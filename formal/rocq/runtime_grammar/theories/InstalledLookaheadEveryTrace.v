@@ -219,8 +219,10 @@ Definition lookahead_v2 : nat := 2.
     channels retain their original subject datum, even when that datum is a
     list beginning with the literal 2.  Mode and reply are modeled separately
     because neither grants authority.
-    A bounded mode's nat abstracts the already-admitted nonnegative integer;
-    the current Rust i64 bound is not the FIPS's full uint64 range. *)
+    A bounded mode's nat abstracts an admitted unsigned 64-bit integer.
+    LookaheadUnsignedBound and SemanticWireScalar specify its source and wire
+    range. This model does not establish scalar encoding or machine-depth
+    arithmetic. *)
 Record RequestEnvelopeV2 := {
   envelope_version : nat;
   envelope_subject : SubjectView;

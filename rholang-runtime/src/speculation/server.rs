@@ -2778,6 +2778,90 @@ mod tests {
     }
 
     #[test]
+    fn generated_bigint_request_bounds_are_canonical_and_bounded() {
+        use mettail_rholang_codegen::ReflectedCodecBudget;
+        use proptest::prelude::*;
+        use proptest::test_runner::{Config, TestRunner};
+
+        let subject = spec_channel_par("subject");
+        let reply = spec_channel_par("results");
+        let mut runner = TestRunner::new(Config::with_cases(256));
+        runner
+            .run(
+                &(
+                    any::<u64>(),
+                    any::<u64>(),
+                    proptest::collection::vec(any::<u8>(), 0..25),
+                    i64::MIN..=-1i64,
+                ),
+                |(first, second, arbitrary, negative_small)| {
+                    let first_wire = crate::semantic_wire::encode_u64_literal(first);
+                    let second_wire = crate::semantic_wire::encode_u64_literal(second);
+                    prop_assert_eq!(first_wire == second_wire, first == second);
+                    let canonical =
+                        num_bigint::BigInt::from(first | (1u64 << 63)).to_signed_bytes_be();
+                    let mut redundant = canonical.clone();
+                    redundant.insert(0, 0);
+                    let mut trailing = canonical.clone();
+                    trailing.push(0);
+                    let mut negative = canonical.clone();
+                    negative[0] = 0xff;
+                    let candidates = [
+                        arbitrary,
+                        canonical.clone(),
+                        canonical[..8].to_vec(),
+                        redundant,
+                        trailing,
+                        negative,
+                        num_bigint::BigInt::from(first & i64::MAX as u64).to_signed_bytes_be(),
+                    ];
+                    for bytes in candidates {
+                        let integer = num_bigint::BigInt::from_signed_bytes_be(&bytes);
+                        let expected = u64::try_from(&integer).ok().filter(|value| {
+                            *value > i64::MAX as u64 && integer.to_signed_bytes_be() == bytes
+                        });
+                        let bound = Par::default()
+                            .with_exprs(vec![models::rust::utils::new_gbigint_expr(bytes.clone())]);
+                        let mut work = 0;
+                        let mut cancel = || false;
+                        let mut budget = ReflectedCodecBudget::new(&mut work, 10, 0, &mut cancel);
+                        let decoded = crate::semantic_wire::decode_u64(&bound, &mut budget);
+                        prop_assert_eq!(decoded.ok(), expected);
+                        prop_assert!(budget.work_used() <= 10);
+                        let actual = parse_request(&[subject.clone(), bound, reply.clone()], true);
+                        match expected {
+                            Some(value) => {
+                                let (read_subject, lookahead, read_reply) =
+                                    actual.map_err(TestCaseError::fail)?;
+                                prop_assert_eq!(read_subject, subject.clone());
+                                prop_assert_eq!(read_reply, reply.clone());
+                                prop_assert_eq!(lookahead, Lookahead::Steps(value));
+                                let encoded = crate::semantic_wire::encode_u64_literal(value);
+                                prop_assert!(matches!(exact_expr(&encoded),
+                                    Some(ExprInstance::GBigInt(actual)) if *actual == bytes));
+                            },
+                            None => prop_assert!(actual.is_err()),
+                        }
+                    }
+                    let bound = new_gint_par(negative_small, Vec::new(), false);
+                    let mut work = 0;
+                    let mut cancel = || false;
+                    let mut budget = ReflectedCodecBudget::new(&mut work, 1, 0, &mut cancel);
+                    prop_assert_eq!(
+                        crate::semantic_wire::decode_u64(&bound, &mut budget),
+                        Err(crate::semantic_wire::SemanticWireError::IntegerRange)
+                    );
+                    prop_assert_eq!(budget.work_used(), 1);
+                    prop_assert!(
+                        parse_request(&[subject.clone(), bound, reply.clone()], true).is_err()
+                    );
+                    Ok(())
+                },
+            )
+            .expect("request integers have one exact encoding and bounded decoding work");
+    }
+
+    #[test]
     fn generated_v3_locator_decodes_only_canonical_single_expression_claims() {
         use proptest::prelude::*;
         use proptest::test_runner::{Config, TestRunner};

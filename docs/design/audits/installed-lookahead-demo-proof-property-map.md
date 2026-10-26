@@ -76,8 +76,56 @@ For the same file's reply declarations, `render_all_preserves_branch_count`, `pu
 
 ### Full unsigned lookahead bound
 
-Related model: [LookaheadUnsignedBound.v](../../../formal/rocq/rho_bridge/theories/LookaheadUnsignedBound.v). `admitted_bound_round_trips`, `admitted_source_bound_round_trips`, `decoded_bound_is_unsigned`, `old_wire_is_preserved`, and `upper_unsigned_half_uses_big_integer` correspond to `generated_unsigned_lookahead_bounds_round_trip_through_the_request_wire`: 256 generated `u64` values pass through the production encoder and request decoder with the exact value, subject, reply channel, and small-integer/big-integer carrier preserved. `signed_max_below_unsigned_max` is proof-local arithmetic. `negative_source_bound_is_refused`, `overflowing_source_bound_is_refused`, `first_big_integer_bound_round_trips`, and `maximum_unsigned_bound_round_trips` have boundary examples in `lookahead_bound_admits_exact_unsigned_range_without_narrowing`, `full_unsigned_lookahead_bounds_use_existing_source_parser_and_exact_wire`, and `request_bound_accepts_full_u64_and_rejects_noncanonical_wide_values`. Generated invalid-source and malformed-big-integer families remain open. The model reasons about decoded integer values; canonical signed-byte encoding is a separate Rust codec obligation.
+The [bound model](../../../formal/rocq/rho_bridge/theories/LookaheadUnsignedBound.v) specifies admitted values and carrier selection.
+The [scalar model](../../../formal/rocq/runtime_grammar/theories/SemanticWireScalar.v) specifies canonical signed-byte encoding.
+The depth theorem covers the bounded explorer's local successor guard.
+
+The following properties exercise the existing parser, source lowerer, scalar codec, request decoder, and explorer.
+Their test names identify runnable cases in [source tests](../../../rholang-runtime/src/rholang_ast/session_tests.rs), [request tests](../../../rholang-runtime/src/speculation/server.rs), [scalar tests](../../../rholang-runtime/src/semantic_wire.rs), and [search tests](../../../rholang-runtime/src/speculation/search.rs).
+
+| Bound declaration | Implementation property or example |
+|---|---|
+| `admitted_bound_round_trips`, `admitted_source_bound_round_trips`, `decoded_bound_is_unsigned` | `generated_lookahead_source_bounds_preserve_range_and_wire` and `generated_unsigned_lookahead_bounds_round_trip_through_the_request_wire` preserve exact values and complete requests. |
+| `old_wire_is_preserved`, `upper_unsigned_half_uses_big_integer` | The same generated properties check the original small-integer carrier and the versioned big-integer request. |
+| `negative_source_bound_is_refused`, `overflowing_source_bound_is_refused` | `generated_lookahead_source_bounds_preserve_range_and_wire` parses negative and overflowing literals before requiring the exact lowering error. |
+| `first_big_integer_bound_round_trips`, `maximum_unsigned_bound_round_trips` | `lookahead_bound_admits_exact_unsigned_range_without_narrowing`, `full_unsigned_lookahead_bounds_use_existing_source_parser_and_exact_wire`, and `request_bound_accepts_full_u64_and_rejects_noncanonical_wide_values` exercise both endpoints. |
+| `admitted_bounded_depth_successor_is_representable` | `generated_bounded_depth_guard_preserves_unsigned_successors` checks the production guard against independent `u128` arithmetic and requires a representable successor. |
+
+`signed_max_below_unsigned_max` is a proof-local arithmetic lemma.
+The endpoint examples also exercise the carrier boundary in Rust.
+The source property generates 32 value pairs and checks both decimal and explicit `n` spellings.
+The wire and depth properties each generate 256 cases.
+Depth checks include the bound itself, its predecessor, and both final unsigned values.
+The depth theorem does not establish safety for every resumed or unbounded absolute depth.
+
+| Scalar declaration | Implementation property or example |
+|---|---|
+| `uint_round_trip` | `generated_unsigned_lookahead_bounds_round_trip_through_the_request_wire` and `semantic_wire_scalar_full_width_round_trips` check full unsigned transport. |
+| `accepted_scalar_is_canonical` | `generated_bigint_request_bounds_are_canonical_and_bounded` compares production decoding with an independent signed-byte integer oracle and requires exact re-encoding. |
+| `uint_encoding_is_injective` | The same property compares encodings of two generated unsigned values. Equal encodings must imply equal values. |
+| `large_encoding_has_nine_bytes` | The generated property checks canonical upper-half bytes. `semantic_wire_scalar_full_width_round_trips` also asserts the nine-byte width and required zero sign byte. |
+| `negative_small_is_refused` | The generated property sends negative `i64` values through the scalar decoder and request parser. It requires `IntegerRange` and one decoding work unit. |
+
+`encoded_width`, `decode_encode_be`, and `encode_decode_be` are proof-local byte lemmas.
+The scalar properties exercise their eight-byte payload instance through production encoding and decoding.
+The generated codec property also tests arbitrary byte vectors, altered signs, truncated bytes, redundant leading bytes, trailing bytes, and small values in big-integer envelopes.
+Each case checks actual request acceptance against the independent canonical-value oracle.
+The subject and reply channel must retain their exact values.
+Decoding must consume at most ten work units.
+
+`full_unsigned_bounds_preserve_finite_search_and_funding_refusal` runs the actual explorer with bounds `2`, `2^63`, and `u64::MAX`.
+Each funded run executes one host communication and returns the same public trace and terminal state fingerprint.
+Each zero-budget run returns `OutOfPhlogistons`, with no successful or truncated branch and no completed transition.
+`semantic_wire_scalar_preserves_limits_and_cancellation` checks exact resource refusal and cancellation.
+The scalar round-trip and refusal examples also check exact allowance, oversized input, and bounded decoding work.
+These tests establish resource behavior for these cases. The two integer models do not prove resource settlement.
+The separate `ChargeSettlement` laws above cover the service's communication-charge boundary.
+
+Both models passed Rocq compilation and kernel checking before the new Rust properties.
+The added depth theorem also passed compilation and kernel checking before its implementation property.
+The focused run passed all 14 source, wire, depth, and finite-search tests.
+The generated codec property passed again after adding the negative-small-integer cases.
 
 ## Verification boundary
 
-The property names above are runnable tests, not declarations of campaign completion. The newly added wire properties need the serialized Rust gate before they count as passing evidence. The remaining generated properties include exhaustion/cancellation and public-publication boundaries for the admitted slice; the actual-owner resume example is not a generated revocation family. The general multi-slot abstraction map, concrete enumeration completeness beyond tested finite stores, host-store transport, full receipt/work refinement, and cross-language authority policy require the separate broader proof and implementation. No parser, matcher, automaton, or rewrite relation is re-derived to close a test gap.
+The property names above are runnable tests, not declarations of campaign completion. Each property counts as passing evidence only after its relevant Rust gate succeeds. The full unsigned-bound checks described above have passed. The remaining generated properties include exhaustion/cancellation and public-publication boundaries for the admitted slice; the actual-owner resume example is not a generated revocation family. The general multi-slot abstraction map, concrete enumeration completeness beyond tested finite stores, host-store transport, full receipt/work refinement, and cross-language authority policy require the separate broader proof and implementation. No parser, matcher, automaton, or rewrite relation is re-derived to close a test gap.

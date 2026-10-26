@@ -160,6 +160,51 @@ fn full_unsigned_lookahead_bounds_use_existing_source_parser_and_exact_wire() {
 }
 
 #[test]
+fn generated_lookahead_source_bounds_preserve_range_and_wire() {
+    use proptest::prelude::*;
+    use proptest::test_runner::{Config, TestRunner};
+
+    let mut runner = TestRunner::new(Config::with_cases(32));
+    runner
+        .run(&(any::<u64>(), 1u64..=u64::MAX), |(value, magnitude)| {
+            for suffix in ["", "n"] {
+                let source = format!(r#"@"r"!(Nil)[{value}{suffix}]"#);
+                let parsed = Proc::parse_via_wpda(&source)
+                    .map_err(|error| TestCaseError::fail(format!("{error:?}")))?;
+                let actual = crate::rholang_ast::lower_rholang_proc(&parsed)
+                    .map_err(|error| TestCaseError::fail(format!("{error:?}")))?;
+                let reply = crate::lookahead::spec_channel_par("r");
+                let expected = match i64::try_from(value) {
+                    Ok(small) => crate::lookahead::spec_n_request(Par::default(), small, reply),
+                    Err(_) => crate::lookahead::spec_n_request_v2(
+                        Par::default(),
+                        value,
+                        Vec::new(),
+                        reply,
+                    ),
+                };
+                prop_assert_eq!(actual, expected);
+                let overflow = u128::from(u64::MAX) + u128::from(magnitude);
+                for literal in [format!("-{magnitude}{suffix}"), format!("{overflow}{suffix}")] {
+                    let source = format!(r#"@"r"!(Nil)[{literal}]"#);
+                    let parsed = Proc::parse_via_wpda(&source)
+                        .map_err(|error| TestCaseError::fail(format!("{error:?}")))?;
+                    let actual = crate::rholang_ast::lower_rholang_proc(&parsed);
+                    prop_assert!(
+                        matches!(
+                            actual,
+                            Err(RholangAstLowerError::LookaheadBoundNotAGroundNonNegativeInt(_))
+                        ),
+                        "source {source} returned {actual:?}"
+                    );
+                }
+            }
+            Ok(())
+        })
+        .expect("parsed source bounds preserve the unsigned range and exact request wire");
+}
+
+#[test]
 fn source_gate_and_body_driver_share_both_existing_budget_dimensions() {
     use mettail_languages::rholang::source_profile::{RholangSourceProfile, SourceRole};
     use mettail_rholang_codegen::{DynamicReflectionError, ReflectedCodecBudget};

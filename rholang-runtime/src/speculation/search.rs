@@ -1609,6 +1609,79 @@ mod checked_guest_search_tests {
         host_send("host c", 1).append(host_receive("host c"))
     }
 
+    #[test]
+    fn generated_bounded_depth_guard_preserves_unsigned_successors() {
+        let mut runner = TestRunner::new(proptest::test_runner::Config::with_cases(256));
+        runner
+            .run(&(any::<u64>(), any::<u64>()), |(level, bound)| {
+                for (level, bound) in [
+                    (level, bound),
+                    (bound.saturating_sub(1), bound),
+                    (bound, bound),
+                    (u64::MAX - 1, u64::MAX),
+                    (u64::MAX, u64::MAX),
+                ] {
+                    let admitted = Lookahead::Steps(bound).admits(level);
+                    let successor = u128::from(level) + 1;
+                    prop_assert_eq!(admitted, successor <= u128::from(bound));
+                    if admitted {
+                        prop_assert!(successor <= u128::from(u64::MAX));
+                        prop_assert_eq!(level.checked_add(1).map(u128::from), Some(successor));
+                    }
+                }
+                Ok(())
+            })
+            .expect("the actual bounded guard admits only representable successors");
+    }
+
+    #[tokio::test]
+    async fn full_unsigned_bounds_preserve_finite_search_and_funding_refusal() {
+        let mut reference = None;
+        for bound in [2, 1u64 << 63, u64::MAX] {
+            let sandbox = sandbox().await;
+            let result = Explorer::with_mode(&sandbox, TraceMode::EveryTrace)
+                .explore(
+                    one_host_comm(),
+                    Blake2b512Random::create_from_bytes(&[43; 128]),
+                    Lookahead::Steps(bound),
+                )
+                .await
+                .expect("finite funded search");
+            assert!(result.failure.is_empty());
+            assert!(result.truncated.is_empty());
+            assert_eq!(result.success.len(), 1);
+            assert_eq!(result.stats.edges_fired, 1);
+            let leaf = &result.success[0];
+            assert_eq!(leaf.trace.len(), 1);
+            let observed = (leaf.trace.public_nodes(), content_fingerprint_digest(&leaf.state));
+            if let Some(expected) = &reference {
+                assert_eq!(&observed, expected);
+            } else {
+                reference = Some(observed);
+            }
+
+            let refused = SpeculativeSandbox::new_standalone().await.expect("sandbox");
+            let empty = CostAccounting::empty_cost();
+            empty.set(Cost::create(0, "unsigned-bound funding refusal"));
+            refused
+                .fund_from_standalone(&empty)
+                .expect("bind zero funding");
+            let result = Explorer::with_mode(&refused, TraceMode::EveryTrace)
+                .explore(
+                    one_host_comm(),
+                    Blake2b512Random::create_from_bytes(&[43; 128]),
+                    Lookahead::Steps(bound),
+                )
+                .await
+                .expect("funding refusal is a failed branch");
+            assert!(result.success.is_empty());
+            assert!(result.truncated.is_empty());
+            assert_eq!(result.failure.len(), 1);
+            assert_eq!(result.failure[0].code, ErrorCode::OutOfPhlogistons);
+            assert_eq!(result.failure[0].trace.len(), 0);
+        }
+    }
+
     fn finite_host_store(choices: &[(bool, u8)]) -> Par {
         let mut process = Par::default();
         let mut channels_used = [false; 2];

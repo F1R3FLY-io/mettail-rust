@@ -119,6 +119,11 @@ Proof.
   now rewrite Hcheck.
 Qed.
 
+Theorem admitted_bounded_depth_successor_is_representable : forall level bound,
+  0 <= level < bound -> bound <= unsigned_max ->
+  0 <= level + 1 <= bound /\ level + 1 <= unsigned_max.
+Proof. intros level bound Hlevel Hbound; lia. Qed.
+
 Example first_big_integer_bound_round_trips :
   decode_bound (encode_bound 9223372036854775808) = Some 9223372036854775808.
 Proof. reflexivity. Qed.
@@ -134,3 +139,4 @@ Print Assumptions negative_source_bound_is_refused.
 Print Assumptions overflowing_source_bound_is_refused.
 Print Assumptions old_wire_is_preserved.
 Print Assumptions upper_unsigned_half_uses_big_integer.
+Print Assumptions admitted_bounded_depth_successor_is_representable.
