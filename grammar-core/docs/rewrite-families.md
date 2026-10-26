@@ -52,14 +52,15 @@ The declaration resolver must check the following conditions:
 - The resolver rejects rewrite-sort names that collide with ordinary category names or conflicting declarations.
 - Each family endpoint has the declared process category.
 - Every rule in the named block has both its source and target in the declared process category.
-- Both projections preserve the same family, ordered lexical arguments, and surrounding constructor context.
+- For endpoint-only family uses, both projections preserve the same family, ordered lexical arguments, and surrounding constructor context.
 - Existing blocks without this declaration retain their current interpretation.
 
-The resolver converts each named family to the existing explicit family descriptor.
+For endpoint-only family uses, the resolver converts each named family to the existing explicit family descriptor.
 For this example, the canonical descriptor can remain `["arrow", "Name", ["rewrite", "Proc"]]`.
 The shared checker then performs its existing normalization into transition premises.
 The diagram above describes those existing downstream checks.
-No new parser generator, transition engine, or runtime witness representation is required.
+The endpoint-only fragment reuses the existing parser generator and transition engine.
+First-class rewrite values have the additional contract below.
 
 The existing normalization, lexical binding, freshness, premise ordering, atomic publication, and root-projection proofs remain applicable.
 Before implementation, declaration resolution needs proofs for unique carrier selection, collision refusal, exact descriptor conversion, and unchanged legacy declarations.
@@ -137,6 +138,171 @@ A negative check for `Fst` must not reject a valid `Snd` result.
 The existing scoped-equivalence proofs support the normalization into ordinary transition premises.
 These proofs do not establish a general higher-order evaluator or universal substitution laws.
 The named declaration must reuse the existing checker and transition machinery.
+
+### First-class rewrite transformers
+
+Status: proposed semantics and syntax. These forms are not implemented by the current rewrite-family adapter.
+The four `Fst`, `Snd`, `Body`, and `Scope` examples above remain requirements.
+Mike's additional example requires rewrite evidence that can occur in constructor fields and function types.
+
+The named declaration `Rewrites R(Proc)` binds one process category and its rewrite sort.
+Resolve this binding throughout the containing composed language before checking constructor signatures.
+Thus, `Terms` can refer to `R` even when the named rewrite block occurs later.
+Existing composition rules must reject conflicting bindings and ambiguous references.
+Without a named declaration, an ordinary category named `R` retains its current meaning.
+
+With this declaration, Mike's proposed constructor uses the existing bracketed arrow notation:
+
+```text
+MakeXForm . xform:[R -> R] |- "K" "<" xform ">" : RewriteTransformer;
+```
+
+This is a proposed `language!` declaration inside `terms`.
+Its signature is $`\mathsf{MakeXForm} : [R \to R] \to \mathsf{RewriteTransformer}`$.
+The module and generated DDL adapters must preserve that same signature.
+`RewriteTransformer` remains a language-declared category.
+The name `MakeXForm` and the presentation `K<...>` have no built-in behavior.
+
+#### Rewrite evidence and endpoints
+
+An `R` value denotes one directed rewrite derivation between processes in the declared process category.
+Its source `s(r)` and target `t(r)` both have that category.
+A context rule with child premises still supplies one parent step.
+The proposal does not add identity edges or sequential composition of steps automatically.
+
+The derivation retains its declared rule identity, typed arguments, and required premise evidence.
+Open `R` variables are hypotheses in a typed lexical context.
+A closed rewrite value requires a valid instance of an admitted rule, with every required premise satisfied.
+A pair of process endpoints alone cannot construct rewrite evidence.
+Constructors with a result of type `R` must therefore correspond to admitted rewrite rules.
+An unrelated term constructor cannot manufacture an edge merely by declaring that result type.
+
+Different derivations can have equal endpoints.
+Preserve those derivations as distinct values unless applicable declared equations identify them.
+Such equations must preserve both endpoints under the declared process equality.
+Let $`P`$ denote the declared process category.
+Let $`=_R`$ denote rewrite equality and $`=_P`$ denote process equality.
+
+```math
+r =_R r' \;\Longrightarrow\;
+s(r) =_P s(r') \;\land\; t(r) =_P t(r').
+```
+
+Equations compare admitted derivations.
+They cannot certify invalid derivations or remove the premise evidence required by a retained derivation.
+Existing lexical renaming and function conversion retain their existing meanings.
+Do not define rewrite equality as equality of endpoint pairs.
+Do not use transient allocation identifiers or work counters as derivation identity.
+
+Rewrite values are symbolic evidence, not execution receipts.
+The existing [transition receipt](../../dovetail-runtime/src/semantic_transition_kernel.rs) records a checked execution and its accounting information.
+The adapter proof must establish how an admitted derivation corresponds to that evidence.
+Copying, storing, projecting, or substituting a rewrite value does not execute its represented process transition or grant host authority.
+
+#### Function and constructor meaning
+
+The type `[R -> R]` denotes an ordinary typed function from rewrite evidence to rewrite evidence.
+It does not denote a rewrite whose endpoints are rewrites.
+It also does not require the output rewrite to preserve the input rewrite's endpoints.
+For example, the identity function returns its argument.
+A function can also return a different valid rewrite using the declared rewrite constructors.
+
+Use the existing abstraction and application operations.
+For a body $`e`$ and an argument $`d`$, application uses capture-avoiding substitution:
+
+```math
+(\lambda r.e)(d) = e[d/r].
+```
+
+The argument and result both have type `R`.
+Typing, lexical scope, and the language's declared equations govern the function body.
+This proposal does not add a function-equality procedure or infer function behavior from its printed syntax.
+
+`MakeXForm` stores this function as a constructor field.
+Existing constructor matching exposes the field.
+Ordinary typed application then applies the extracted function to an `R` argument.
+Neither `MakeXForm` nor a `RewriteTransformer` value becomes callable automatically.
+A language can declare an application operation for its wrapper using existing constructors and equations.
+
+A context lift is one specific kind of rewrite transformer.
+For a fixed process $`q`$, the function $`\lambda r.\mathsf{Fst}(r,q)`$ uses the declared `Fst` rewrite constructor.
+Its endpoints satisfy:
+
+```math
+\begin{aligned}
+s(\mathsf{Fst}(r,q)) &= \mathsf{App}(s(r),q), \\
+t(\mathsf{Fst}(r,q)) &= \mathsf{App}(t(r),q).
+\end{aligned}
+```
+
+These equations follow from that context rule.
+The same-context requirement applies when a function claims to lift a context.
+It is not an extra restriction on every function of type `[R -> R]`.
+`Body` and `Scope` retain their existing pointwise meaning under the same lexical binder.
+Their input functions have types `[P -> R]` and `[N -> R]` respectively.
+
+#### Checked elaboration and compatibility
+
+The resolver must distinguish stored values from the existing transition-family fragment before normalization.
+A constructor parameter, such as `xform`, is an ordinary typed value.
+An ordinary matched field in a rewrite rule also supplies a value binding.
+A value binding permits repeated uses, endpoint projections, and application when its type is a function.
+These uses do not turn its binding into a family.
+
+A context variable introduced solely through the admitted paired `s` and `t` occurrences supplies a transition-family binding.
+Reject conflicting binding roles and attempts to use an unbound transition-family witness as a stored value.
+Ambiguous binding roles also require an explicit diagnostic.
+A failed family check must never trigger a retry as an ordinary value.
+
+Only the endpoint-only family fragment converts named types to the current family descriptors.
+For example, its `R` converts to `["rewrite", "Proc"]`.
+Its `[Name -> R]` converts to `["arrow", "Name", ["rewrite", "Proc"]]`.
+An ordinary stored function instead retains the registered function type `["arrow", "R", "R"]`.
+Erasing that function into a child-transition premise would discard its value and is invalid.
+
+Keep `FamilyAsValue` for the current erasure-only checker.
+Keep the family checker restrictions on paired occurrences, lexical arguments, typed contexts, and unsupported executable forms.
+Preserve the existing explicit `Rewrite(P)` interface and ordinary blocks during named-syntax implementation.
+The value path requires its own checked correspondence to the existing typed term machinery.
+Its admission must not depend on exceptions from the family path.
+
+#### Existing machinery and proof boundary
+
+The [macro generator](../../macros/src/gen/types/enums.rs) already supplies `Lam`, `MLam`, `Apply`, and `MApply` variants for admitted category/domain pairs.
+The shared [eligibility calculation](../../macros/src/logic/common.rs) also controls related syntax and term operations.
+Reuse that calculation, existing `Scope` fields, and existing capture-avoiding substitution.
+Do not add a separate lambda representation or evaluator for rewrite transformers.
+
+The [canonical core](../src/theory_rule.rs) already has registered `Function` sorts and typed `Abstraction` and `Substitution` nodes.
+The [compiler](../../mettail-elab/src/theory_compile.rs) and [validator](../src/language_core.rs) already check domain and codomain correspondence.
+Use these contracts for `[R -> R]` after the named graph and rewrite-evidence boundary are established.
+The generated Rust type for a simple arrow parameter currently falls back to `Box<dyn Any>`.
+That fallback does not establish typed storage or execution of Mike's example.
+
+The current family proofs establish the endpoint-only normalization into existing transition premises.
+They do not establish first-class rewrite values, rewrite equality, or transformer application.
+The [scope-instantiation proof](../../formal/rocq/rho_bridge/theories/MonikerScopeInstantiation.v) supplies a substitution component, not the complete new correspondence proof.
+No new parser generator or replacement transition engine is proposed.
+
+Represent admitted derivation syntax through existing typed constructor, abstraction, and substitution carriers, together with checked rule metadata.
+Keep execution receipts separate.
+Prove this representation correspondence before implementation without adding a separate witness evaluator.
+
+Before implementation, verify the following obligations and extract their invariants into implementation properties.
+Compile each required proof and run an independent kernel check before the corresponding source change.
+Use the existing macro, module, generated DDL, and canonical adapters for the relevant source properties.
+
+| Proof obligation | Required behavior properties |
+|---|---|
+| Named resolution and declaration order | Rename `P`, `N`, and `R`. Place the declaration before and after its uses. Check conflicts, process endpoints, and unchanged legacy declarations. |
+| Rewrite introduction and exact evidence | Construct admitted base and premise-bearing derivations. Reject an endpoint pair, an unsatisfied premise, and an unrelated constructor returning `R`. |
+| Derivation identity and projection | Preserve distinct derivations with equal endpoints. Check endpoint-compatible rewrite equations. Reject equations that bypass validity or required premises. |
+| Typed abstraction, application, and storage | Store and extract an identity transformer. Apply it to a derivation. Test a `Fst` lift and capture-avoiding substitution under nested binders. |
+| Family/value separation and atomic refusal | Preserve stored function types and repeated value projections. Normalize only the checked family fragment. Reject conflicting binding roles without partial publication or fallback. |
+| Conservativity for the four context rules | Reuse independent ordinary-premise controls for `Fst`, `Snd`, `Body`, and `Scope`. Check scoped dependencies, unchanged siblings, and isolated unrelated-transition negatives. |
+
+These checks concern the proposed extension.
+They do not change the acceptance scope of the already tested endpoint-only family implementation.
 
 ## Current surface meaning
 
