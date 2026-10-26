@@ -1357,6 +1357,52 @@ section owner as well as bounded normalization through the actual installed
 fixture. This closes that executable control, not all physical-engine or
 continued/Cost(G) presentation obligations.
 
+#### Selected-carrier completion check
+
+The complete [invariant map](../design/plans/oslf-authored-witness-admission.md#complete-selected-carrier-invariant-map) covers all 18 theorems and 63 helper lemmas.
+Each declaration maps to existing behavioral tests or has an explicit proof-local classification.
+The mapping preserves the model assumptions and the implementation boundaries.
+No production code, model, or test changed for this completion check.
+
+The fresh proof gate compiled 17 current source modules on 2026-10-26.
+The model retains the source hash recorded above and the pre-implementation proof from commit `34379867`.
+All 81 declaration queries reported no unproved assumptions.
+Independent kernel checking passed for the query module and its dependencies.
+The proof, query, and kernel commands passed under the same 512 MiB limit with no swap.
+The final command used 327,436 KiB maximum resident memory and took 35.82 seconds.
+
+The initial command reached the memory limit during assumption reporting.
+The passing retry used `OCAMLRUNPARAM=o=20` to collect unreachable OCaml objects earlier.
+This setting changes collection timing, without changing the model or the memory limit.
+The evidence retains the initial failure and the passing retry.
+
+The exact evidence directory is:
+
+```text
+/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/
+```
+
+The `m1-carrier-formal` directory contains the source manifest, all 81 selectors, query source, assumption reports, kernel log, and resource receipts.
+The assumption-query source has SHA-256 `47961d48e2b2455342fda330a551f625f42b749b8c64058a99f1df61ed54cb29`.
+The source manifest matches both the current files and the compiled copies.
+
+The focused runtime checks ran serially with one Cargo build job and a 32 GiB memory limit.
+They used `nightly-2026-09-03`, LLVM code generation, and ordinary Rust thread stacks.
+All 30 selected tests passed, with no failures or ignored tests.
+
+| Evidence prefix | Selected tests | Test execution time |
+| --- | --- | --- |
+| `m1-carrier-properties` | 11 carrier properties and controls | 1.58 seconds |
+| `m1-carrier-runtime-controls` | 18 equation, collection, typed-input, and resource controls | 2.09 seconds |
+| `m1-carrier-installed` | One installed Regex test covering `Pattern` and `Computation` | 43.33 seconds |
+
+Each prefix has a log, an exit receipt, and a resource receipt in that directory.
+The installed gate also required a 9 minute 58 second build.
+Its combined build-and-test maximum resident memory was 16,560,040 KiB.
+That measurement does not isolate the memory used during test execution.
+These checks establish the selected-carrier task boundary, with the assumptions stated in the invariant map.
+They do not close the separate cut, wrapping, funding, or whole-campaign obligations.
+
 The signed-row run
 `target/verification/rholang-cost-row-lowering-20261012.log` passed twelve of
 thirteen tests, including the explicit authored-nesting control. The generated

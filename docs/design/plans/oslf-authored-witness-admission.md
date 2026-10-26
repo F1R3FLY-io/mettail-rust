@@ -759,16 +759,81 @@ otherwise successful bounded `normalize_in_sort` calls. Invalid identities,
 resource exhaustion, cancellation, and allocation failure remain distinct
 from that unsupported-evidence result.
 
-The theorem-to-implementation obligations are:
+#### Complete selected-carrier invariant map
 
-| Formal result | Implementation and property obligation |
-|---|---|
-| `source_product_projection_retains_arbitrary_arity`, `source_substitution_projection_retains_function_identity`, `source_literal_projection_retains_payload_and_carrier` | Project the checked owner tables into the existing operator contracts. Vary Product arity, constructor names/order, function domain/codomain, exact literal payloads, and source IDs; include a substitution whose result sort is reached only through another declaration. Do not infer dependencies from sort declarations alone. |
-| `contextual_equations_preserve_selected_carrier` | Exercise [`normalize_in_sort`](../../../dovetail-runtime/src/semantic_transition_kernel/equation_section.rs) with a selected sort distinct from the equation-role sort. Preserve the outer constructor and exact output sort; refuse a wrong requested sort and malformed typed inputs. The 24-case selected-carrier property passed in the 401-test library gate, alongside the separate installed Regex selected-sort control. |
-| `finite_closed_key_domain_is_equation_inert`, `equation_inert_typed_terms_are_irreducible` | Check complete forward/reverse dependency closure, including cycles, declared constructors of ordinary rich-sort values, all function dependencies, and every PathMap mode. Admit reachable collections with inert keys and equation-active values; return no certificate for keys that reach the equation sort. The passing physical-entry control shows that an unrelated constructor returning a pair sort does not invalidate a checked Map/PathMap entry contract. |
-| `canonical_input_with_stable_key_sorts_is_in_domain` | Bind the carrier certificate to the exact source, base image, and selected root. Use existing typed collection admission to retain sibling-key uniqueness, Map entry Products, and PathMap mode markers. Reject foreign owners and forged coordinates; ordinary installation remains available when this sufficient check finds no certificate. |
-| `typed_equations_preserve_key_domain`, `canonical_pass_available_in_typed_key_domain`, `typed_key_domain_is_closed` | Compose the existing equation engine and collection canonicalizer without losing Bag multiplicity, Set semantics, Map values, or mode identity. Retain collision refusal for uncertified domains and all shared budget/cancellation refusals. The eleven new carrier-admission checks passed in the separate 412-test library gate. |
-| `stable_selected_carrier_has_mathematical_completion`, `stable_selected_carrier_successful_results_agree` | On admitted generated carriers, check completion with adequate measured limits, exact rerun identity, and agreement across equivalent inputs and engine orderings. Preserve refusal at exhausted limits. The 401-test selected-sort and 412-test carrier-admission gates are distinct from the previous 400-test collection gate. The subsequent installed Regex test passed with carrier certificates for both `Pattern` and `Computation`. |
+The current model contains 18 theorems and 63 helper lemmas.
+Every declaration in [`SourceEquationCarrierDomain.v`](../../../formal/rocq/runtime_grammar/theories/SourceEquationCarrierDomain.v) appears below.
+Its source SHA-256 remains `37c0b9c012ba06b66da29fabf7e9b5e6d4a247725fd3b55dc9468ee7fc60f700`.
+Selectors below name declarations in the model's `SourceEquationCarrierDomain` module.
+
+The mapping identifies existing tests and their scope.
+It does not replace their execution receipts.
+The model assumes exact-key reflection, typed signatures, and the stated collection profile.
+Owner authentication and physical runtime correspondence remain separate implementation obligations.
+Mathematical completion does not promise success within a fixed resource budget.
+
+The following behavior groups use the existing compiler, admission adapter, matcher, and collection canonicalizer.
+Generated fixture bounds do not impose production arity or syntax limits.
+
+| Group | Existing behavioral properties and controls |
+| --- | --- |
+| B1: Product and constructor signatures | [`carrier_domain_preserves_renamed_reordered_arbitrary_product_contexts`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) varies names, order, constructor arity, Product arity, and equation orientation. It checks exact output and idempotence. |
+| B2: Function dependencies | [`carrier_domain_checks_hidden_function_constructors_through_reverse_substitution`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) checks the dependency from a substitution result to its function. `carrier_domain_checks_both_function_positions_and_every_collection_element` checks both function positions. `carrier_domain_function_binders_and_substitution_keep_typed_children` checks actual typed abstraction and substitution terms. |
+| B3: Exact literals | [`carrier_domain_preserves_all_literal_payloads_without_identifying_changed_bytes`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) checks eight literal forms, exact operators and payloads, changed-value distinction, and normalization. |
+| B4: Selected-sort preservation | [`section_runtime_normalizes_nested_terms_in_a_selected_non_equation_sort`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs) checks the selected sort and rejects wrong or unknown requested sorts. `section_runtime_executes_all_ten_laws_in_opaque_ordered_contexts` covers every equation role. `section_runtime_refuses_ground_but_ill_typed_inputs` checks typed admission. B1 also exercises a selected sort distinct from the equation-role sort. |
+| B5: Complete dependency closure | [`carrier_domain_ignores_unreachable_keyed_sorts_but_refuses_each_reachable_product_factor`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) distinguishes unreachable sorts from every reachable Product factor. B2 covers function and collection dependencies. `carrier_domain_map_entries_use_physical_products_without_ordinary_pair_constructors` distinguishes physical entries from ordinary pair-sort values. |
+| B6: Collection closure and key stability | [`carrier_domain_stable_keys_complete_for_every_collection_and_pathmap_mode`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) checks all collection kinds and PathMap modes, exact values, multiplicity, markers, and rerun identity. `carrier_domain_absent_evidence_allows_bounded_success_but_never_hides_key_collision` distinguishes unsupported universal evidence, bounded success, and collision refusal. The existing [collection properties](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs) include `section_runtime_bag_reorders_after_collapse_without_losing_multiplicity`, `section_runtime_set_dedup_exposes_an_enclosing_alt_redex`, `section_runtime_noncolliding_map_keys_reorder_with_their_values`, `section_runtime_collection_key_collisions_refuse_unless_annihilation_erases_the_branch`, `section_runtime_preserves_three_distinct_empty_pathmap_modes`, and `section_runtime_equivalent_collection_enumerations_sharing_and_equation_placements_agree`. |
+| B7: Owner and admission boundaries | [`carrier_domain_certificate_retains_owner_and_selected_root_and_rejects_unknown_ids`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs) checks exact owner/root retention and stale-owner refusal. `carrier_domain_exact_work_and_storage_bounds_and_cancellation_publish_no_partial_certificate` checks exact and insufficient limits, plus early and late cancellation. |
+| B8: Installed carrier and bounded execution | [`full_installed_regex_admits_its_exact_source_equation_section`](../../../rholang-runtime/src/language_install/tests/source_derivation.rs) checks both `Pattern` and `Computation` certificates and exact selected-sort normalization. Existing [runtime controls](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs) include `section_runtime_refuses_cancelled_exhausted_and_nonconverged_operations`, `section_runtime_refuses_node_and_term_boundaries_without_publication`, and `section_runtime_preserves_cumulative_work_at_exact_boundary`. |
+
+All 18 theorem selectors have the following correspondence.
+Runtime tests cover finite generated cases and explicit controls.
+They do not prove the model's statements for every Rust execution.
+
+| Theorem selector | Behavior and scope |
+| --- | --- |
+| `arbitrary_product_keeps_every_factor` | B1 and B5 retain every declared Product factor. |
+| `substitution_keeps_reverse_function_dependency` | B2 checks the otherwise hidden function dependency. |
+| `abstraction_keeps_binder_then_body` | B2 checks both dependency positions and typed binder/body reconstruction. |
+| `source_product_projection_retains_arbitrary_arity` | B1 checks the actual compiled source projection with varied Product arity. |
+| `source_substitution_projection_retains_function_identity` | B2 checks the registered function identity and its domain/codomain. |
+| `source_literal_projection_retains_payload_and_carrier` | B3 checks exact payload and carrier retention. |
+| `every_root_collapse_preserves_its_actual_sort` | B4 covers all ten equation laws and typed refusal controls. |
+| `contextual_equations_preserve_selected_carrier` | B1 and B4 check typed enclosing contexts whose root differs from the equation-role sort. |
+| `equation_phase_preserves_selected_carrier` | B4 checks complete normalization and rerun identity in the selected sort. |
+| `finite_closed_key_domain_is_equation_inert` | B2 and B5 check complete dependencies and stable versus equation-active key domains. |
+| `equation_inert_typed_terms_are_irreducible` | B5 and B6 check admitted stable keys and unchanged exact key values during normalization. The universal irreducibility statement remains mathematical. |
+| `typed_equations_preserve_key_domain` | B6 checks collection values, keys, modes, and multiplicity through equation normalization. |
+| `canonical_pass_available_in_typed_key_domain` | B6 checks successful canonicalization for all admitted collection modes. B7 and B8 retain resource refusal. |
+| `typed_key_domain_is_closed` | B6 checks combined equation/canonicalization behavior and exact rerun identity. |
+| `every_typed_key_domain_term_has_a_joint_normal_form` | B6 observes completion for generated admitted inputs. The theorem supplies mathematical existence, not a fixed runtime budget. |
+| `canonical_input_with_stable_key_sorts_is_in_domain` | B5 and B6 check the sufficient stable-key condition. B7 binds the certificate to the actual source and root. |
+| `stable_selected_carrier_has_mathematical_completion` | B1, B2, B3, B6, and B8 exercise successful selected-carrier normalization. B7 and B8 preserve bounded refusal. |
+| `stable_selected_carrier_successful_results_agree` | B1 and B6 compare exact normal forms across source/equation order, collection order, sharing, and repeated runs. B8 checks exact installed outputs. The theorem retains its exact-key reflection premise. |
+
+The 63 helper lemmas are grouped below.
+Each group supports the stated observable contract through the same tests.
+No helper requires a duplicate Rust implementation or an isolated test of proof syntax.
+
+| Helper selectors | Correspondence or proof-local scope |
+| --- | --- |
+| `typed_entry_shape`, `typed_mode_shape`, `fixed_typing`, `typed_zero`, `typed_unit`, `typed_alternative`, `typed_product`, `typed_closure`, `typed_context_replace` | Typed-shape decomposition and context replacement. B4 tests typed equation execution. B5 and B6 test physical entries and mode markers. These helpers do not introduce additional runtime operations. |
+| `finite_closed_types_contain_every_dependency`, `typed_context_child`, `root_collapse_requires_equation_sort`, `a_typed_redex_requires_sort_reachability` | Dependency and typed-redex decomposition for the inertness theorems. B2, B4, and B5 check the corresponding source and runtime boundaries. |
+| `forall2_repeat`, `repeat_forall2`, `forall_permutation`, `forall_nodup`, `nodup_mapped_refinement` | Proof-local list, permutation, and refinement lemmas. They have no independent runtime semantics. B6 checks their resulting collection contracts. |
+| `product_label_is_not_equation_role`, `product_profile_is_positional`, `marker_profile_is_positional`, `observe_pair`, `observe_mode`, `observe_entries` | Physical entry and marker observation. B5 distinguishes physical Products from ordinary pair-sort constructors. B6 checks exact entries and modes. Numeric model labels alone do not authenticate source ownership. |
+| `good_context_child`, `good_child`, `equation_role_guard`, `good_zero`, `good_unit`, `root_collapse_preserves_good_keys`, `good_context_replace`, `equation_step_preserves_good_keys`, `equations_preserve_good_keys` | Proof decomposition for key-domain preservation under equations. B6 checks key/value retention and collision refusal. These helpers do not authorize Map overwrite or value loss. |
+| `path_guard_permutation`, `canonical_root_preserves_good_keys`, `canonical_step_preserves_good_keys`, `canonical_pass_preserves_good_keys`, `guard_implies_actual_map_key_uniqueness`, `path_set_guard_implies_actual_key_uniqueness`, `path_map_guard_implies_actual_key_uniqueness` | Key uniqueness and mode preservation during canonicalization. B6 checks Map collisions, PathMap Set/Map collisions, mode identity, and successful stable-key cases. |
+| `map_insert_commutes`, `map_sort_commutes` | Proof-local list-operation correspondence. They support the canonical observation argument. B6 checks the resulting collection behavior without reproducing these helper algorithms. |
+| `existing_bag_sort_observation`, `existing_set_sort_observation`, `existing_map_sort_observation`, `ordered_entries_canonical`, `ordered_entries_permutation` | Existing collection-order observations. B6 checks Bag multiplicity, Set semantics, Map associations, and equivalent input orders. |
+| `canonical_reaches_trans`, `canonical_reaches_context`, `canonical_reaches_children`, `canonical_root_reaches` | Proof-local composition of the existing canonicalization relation. B6 checks composed runtime behavior. These lemmas do not specify a second evaluator. |
+| `typed_entry_vector`, `canonical_children_permutation`, `canonical_root_available`, `canonical_children_available` | Typed entry-vector and child decomposition for canonical-pass existence. B5 and B6 cover physical entry shape and successful canonicalization. Mathematical availability does not bypass runtime limits. |
+| `stable_key_sorts_descend`, `canonical_pair_key`, `typed_pair_key`, `inert_canonical_key_observation_reflects`, `canonical_entries_have_distinct_observed_keys`, `locally_canonical_path_set`, `locally_canonical_path_map`, `canonical_node_in_stable_sorts_has_key_guard` | Derivation of the sufficient input-domain condition. B5 checks dependency closure. B6 checks exact stable keys and all keyed modes. Observation reflection retains the model's exact-key premise. |
+
+B7 and B8 supply additional implementation boundary evidence.
+The carrier model does not prove owner authentication, allocation behavior, cancellation, or the physical Rust engine.
+A successful certificate remains conditional on ordinary typed, collection-canonical input admission.
+An absent certificate must not reject ordinary installation or a successful bounded normalization request.
+The existing absent-evidence property checks this distinction directly.
 
 [`check_carrier_domain`](../../../dovetail-runtime/src/semantic_transition_kernel/equation_section/carrier.rs)
 now implements this owner-bound check. Its
