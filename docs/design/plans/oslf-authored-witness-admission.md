@@ -680,6 +680,135 @@ other section construction exists. The installed Regex `Pattern` closure
 contains `Pattern`, `Scalar`, and `Nat`, not unordered collections, but this
 fact must not substitute for the generalized composition obligation.
 
+#### Complete source-section invariant map
+
+The three models contain 196 named proof declarations.
+Every theorem, helper lemma, and example appears once below.
+The tables retain each model's scope assumptions.
+They map observable contracts to existing tests without assigning separate runtime behavior to proof-local helpers.
+Execution receipts remain separate from this mapping.
+
+| Model | Theorems | Helper lemmas | Examples | Source SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [SourceEquationSection.v](../../../formal/rocq/runtime_grammar/theories/SourceEquationSection.v) | 35 | 58 | 11 | `1540a8e1ed0ca2ea275e1f026a9b1774e00649e89adf429c561663d1a5e9d6f7` |
+| [SourceEquationCollections.v](../../../formal/rocq/runtime_grammar/theories/SourceEquationCollections.v) | 18 | 26 | 0 | `654f5effe249ad18d7e4a0b2499772ddad9d1d9938f526726e856a69b03fb893` |
+| [SourceEquationCollectionUniqueness.v](../../../formal/rocq/runtime_grammar/theories/SourceEquationCollectionUniqueness.v) | 7 | 41 | 0 | `749aa25404e8e84e13912e0350d16f0a470f547e4ab0affe53395f757993634e` |
+
+The section model uses local operator tags and a mathematical reference normalizer.
+Production execution uses the existing compiled matcher, saturation, selected extraction, and fresh irreducibility check.
+The model's equality does not authenticate owners or encode Rust operators.
+Actual admission and payload tests cover these implementation boundaries.
+
+The collection models require an injective exact-key observation and a collection profile distinct from the five equation roles.
+PathMap modes retain distinct markers.
+Successful-output uniqueness does not imply successful normalization for every typed input.
+Domain-completion results require equation closure and an available collection pass within the stated domain.
+Resource limits and cancellation can still refuse execution.
+
+The following groups identify actual implementation tests.
+Generated fixture bounds do not impose production syntax or arity limits.
+The tests compare accepted outputs and explicit refusals through existing public boundaries.
+
+| Group | Existing behavioral properties and controls |
+| --- | --- |
+| S1: Source witnesses | [`equation_section_preserves_renamed_reordered_oriented_source_witnesses`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_accepts_every_source_valid_orientation_and_sharing_shape`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_requires_each_law_and_accepts_redundant_schema_rows`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs). These tests check exact owners, roles, source indices, variable identities, directions, coverage, duplicates, and sharing. |
+| S2: Admission refusals | [`equation_section_rejects_distinct_variable_near_misses`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_rejects_extra_plus_optional_and_repeat_expansion_equations`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_rejects_conditional_and_non_input_source_laws`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_rejects_wrong_role_identity_signature_sort_and_aliases`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs), [`equation_section_rejects_malformed_source_and_stale_image_before_recognition`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs). Unsupported compiled sources return no certificate. Invalid sources and stale images fail earlier admission. [`reflexive_product_equation_is_rejected_before_signature_certification`](../../../dovetail-runtime/src/theory_image_compiler/tests/signature_laws.rs) and [`source_limits_and_structurally_non_progressing_rules_fail_closed`](../../../dovetail-runtime/src/theory_image_compiler.rs) check the earlier compiler gate for structurally identical endpoints. |
+| S3: Equation section | [`section_runtime_matches_structural_reference_and_is_idempotent`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_executes_all_ten_laws_in_opaque_ordered_contexts`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_extracts_finite_results_from_retained_cyclic_redexes`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs). Generated cases compare exact output with a test-only structural oracle. Explicit cases exercise all ten laws and finite extraction from productive cycles. |
+| S4: Typed opaque contexts | [`section_runtime_normalizes_nested_terms_in_a_selected_non_equation_sort`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_keeps_plus_optional_repeat_and_order_opaque`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_has_no_schema_depth_limit_on_opaque_contexts`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_preserves_all_eight_literal_payloads_and_distinguishes_changed_bytes`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_refuses_ground_but_ill_typed_inputs`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs). These controls retain ordered fields, selected sort, payload identity, and opaque constructors. Wrong sorts and malformed signatures are refused. |
+| S5: Runtime boundaries | [`section_runtime_refuses_cancelled_exhausted_and_nonconverged_operations`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_refuses_node_and_term_boundaries_without_publication`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs), [`section_runtime_preserves_cumulative_work_at_exact_boundary`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs). [`accounted_admission_retains_success_and_rejection_usage`](../../../dovetail-runtime/src/semantic_transition_kernel.rs) rejects a merged multi-node input through both admission APIs. Limits and cancellation publish no accepted section output. |
+| S6: Occurrence arithmetic | [`section_runtime_counts_repeated_shared_edges_at_exact_occurrence_limits`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime.rs) counts repeated edges independently of stored nodes. [`occurrence_arithmetic_refuses_overflow_and_inexact_weights`](../../../dovetail-runtime/src/semantic_transition_kernel/equation_section.rs) checks overflow and the exact-integer weight boundary. |
+| S7: Bag and Set composition | [`section_runtime_bag_reorders_after_collapse_without_losing_multiplicity`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs), [`section_runtime_set_dedup_exposes_an_enclosing_alt_redex`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs). These properties preserve Bag multiplicity and Set membership. They require a subsequent equation phase when deduplication exposes a redex. Exact shared iteration limits are checked. |
+| S8: Keyed collections | [`section_runtime_noncolliding_map_keys_reorder_with_their_values`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs), [`section_runtime_collection_key_collisions_refuse_unless_annihilation_erases_the_branch`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs), [`section_runtime_preserves_three_distinct_empty_pathmap_modes`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs). These controls retain complete key/value entries and mode identity. Retained collisions refuse, including equal-value duplicates and PathMap Set collisions. |
+| S9: Combined uniqueness | [`section_runtime_equivalent_collection_enumerations_sharing_and_equation_placements_agree`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs). This property varies enumeration, sharing, equation placement, nesting, and value assignment. It checks exact output agreement. S7 and S10 separately check rerun identity. |
+| S10: Conditional completion | [`carrier_domain_stable_keys_complete_for_every_collection_and_pathmap_mode`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs), [`carrier_domain_absent_evidence_allows_bounded_success_but_never_hides_key_collision`](../../../dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs). These properties exercise the existing sufficient stable-key domain and its boundary. [`full_installed_regex_admits_its_exact_source_equation_section`](../../../rholang-runtime/src/language_install/tests/source_derivation.rs) checks the actual installed source and selected carriers. |
+
+The source reader permits either recognized equation orientation.
+Whole-source validation separately rejects reversed erasing equations with unbound variables.
+S1 exercises source-valid orientations.
+S2 checks the earlier rejection for invalid orientations.
+The formal reversed-roster example does not override this validation rule.
+
+Identity equations can be valid source but still fail semantic-image compilation with `NonProgressing`.
+The compiler checks structural endpoint equality before source-section recognition.
+S2's existing compiler controls check source-valid reflexivity and exact `NonProgressing` errors, including the rule name.
+Distinct arena nodes with identical endpoint structure exercise structural equality.
+These controls do not manufacture an image to bypass the compiler gate.
+
+The separate upstream [ExecutableTheoryImage.v](../../../formal/rocq/runtime_grammar/theories/ExecutableTheoryImage.v) contract provides `compiled_rule_progresses`.
+Its compiler model admits a program only when the model's structural-equality check returns false.
+This theorem does not itself prove Rust error names or complete structural-comparator refinement.
+The source-section decrease and exact-roster laws separately exclude identity steps from the ten decreasing schemas.
+No new production behavior or proof model is needed for this refusal control.
+
+Runtime boundary work counts admission, traversal, and publication operations.
+It does not measure every internal saturation or extraction instruction.
+The occurrence arithmetic limit protects exact positive integer weights below `2^53`.
+The mathematical occurrence proofs use unbounded natural numbers.
+S5 and S6 test the separate implementation refusal boundaries.
+
+Selectors below use the module named by each table.
+Definition and inductive-constructor clauses supply each row's vocabulary and hypotheses.
+They do not add a separate runtime algorithm.
+
+**SourceEquationSection**
+
+| Exact declaration selectors | Behavioral correspondence or proof-local scope |
+| --- | --- |
+| `term_eqb_spec`, `term_induction`, `step_in_congruence`, `reaches_in_congruence`, `occurrences_positive`, `child_occurrences_app`, `occurrences_context` | Equality, structural induction, congruence inclusion, and occurrence decomposition. These helpers are proof-local foundations for S3 and S6. |
+| `every_contextual_collapse_strictly_decreases_occurrences`, `collapse_reduction_terminates` | S3 checks reducing equations in nested contexts. S6 checks repeated-edge counts. The well-foundedness result is mathematical, without a fixed execution budget. |
+| `closure_child_sound`, `closure_child_closure`, `normalize_zero`, `normalize_unit`, `normalize_alternative`, `normalize_product`, `normalize_closure`, `smart_alternative_zero_left`, `smart_alternative_zero_right`, `smart_alternative_idempotent`, `smart_product_zero_left`, `smart_product_zero_right`, `smart_product_unit_left`, `smart_product_unit_right`, `smart_closure_zero`, `smart_closure_unit`, `smart_closure_closed`, `smart_closure_idempotent` | Reference closure and smart-constructor identities. These helpers belong to the proof-only normalizer. S3 compares actual engine results with the structural oracle. |
+| `every_root_equation_has_the_same_reference_normal_form`, `normalized_context`, `source_congruence_preserves_reference_normal_form` | S3 checks each root law and nested congruence. S4 checks opaque ordered contexts. The contextual helper supports the reference-normal-form proof. |
+| `smart_alternative_reduces`, `smart_product_reduces`, `smart_closure_reduces`, `smart_node_reduces`, `normal_zero`, `normal_unit`, `alternative_root_cases`, `product_root_cases`, `closure_root_cases`, `smart_alternative_normal`, `smart_product_normal`, `smart_closure_normal`, `smart_node_normal` | Reference reachability and normal-form construction. These proof-local helpers derive the later existence theorem. S3 exercises its resulting observable contract. |
+| `reference_normalization_is_normal`, `reaches_context`, `normalize_children_reachable`, `reference_normalization_is_reachable`, `every_term_has_a_reachable_normal_form` | S3 checks completed normalization against independently constructed expected terms. Child-context lemmas compose mathematical reductions. Existence does not guarantee completion under arbitrary limits. |
+| `normal_has_no_root_step`, `normal_context_child`, `normal_is_irreducible`, `irreducible_is_normal`, `map_fixed`, `normal_terms_are_reference_fixed_points` | S3 checks fresh output irreducibility and rerun identity. Root and child decomposition, plus list fixed-point reasoning, remain proof-local. S5 checks refused incomplete boundaries. |
+| `reference_normalization_idempotent`, `equivalent_normal_forms_are_equal`, `congruence_iff_equal_normal_forms`, `accepted_equivalent_irreducible_output_is_the_section`, `accepted_outputs_do_not_depend_on_extraction_order` | S3 checks exact normal forms, idempotence, and source-order variations. S4 preserves opaque distinctions. These theorems concern the ten-equation quotient before collection composition. |
+| `distinct_idsb_sound`, `traverse_sound`, `input_variableb_sound`, `schema_reader_preserves_actual_source_nodes` | S1 checks exact source witnesses and shared variable identity. S2 checks Input roles, sorts, and constructor identities. List traversal and distinctness helpers support the source reader. |
+| `recognize_sound`, `check_direction_sound`, `checked_equation_retains_exact_source_witness`, `covers_all_laws_sound`, `admitted_roster_is_exact_and_complete` | S1 checks actual direction, variable, source index, and full coverage. S2 checks unsupported rows and wrong variable identities. Recognition and coverage helpers justify the certificate. |
+| `instantiated_law_is_root_step`, `root_step_is_instantiated_law`, `presented_congruence_is_sound`, `complete_roster_generates_every_equation`, `admitted_source_presentation_has_exactly_the_ten_equation_quotient` | S1 and S2 check the exact equation roster. S3 executes each admitted schema. Instantiation and congruence helpers connect that roster to the mathematical ten-equation quotient. |
+| `admitted_source_section_is_sound_and_idempotent`, `admitted_source_section_is_quotient_invariant`, `admitted_source_accepted_output_is_exact` | S1 binds admission to the actual source. S3 checks accepted output, idempotence, and renamed presentations. S5 retains refusal when runtime preconditions or limits fail. |
+| `nonlinear_occurrences_can_reduce_independently`, `nested_closure_is_part_of_the_exact_quotient`, `opaque_constructor_is_not_expanded`, `every_opaque_context_normalizes_its_children` | S3 checks nonlinear alternatives and nested closure. S4 checks opaque constructors and normalization beneath them. These examples illustrate the general quotient results. |
+| `unequal_variables_are_not_an_idempotence_schema`, `closure_expansion_is_not_an_admitted_schema`, `opaque_expansion_is_not_in_the_generated_congruence` | S2 rejects distinct-variable near misses and extra expansion equations. S4 keeps Plus, Optional, and Repeat opaque. The expansion theorem excludes an unproved larger quotient. |
+| `complete_actual_source_roster_is_accepted`, `reversed_actual_source_equations_are_accepted`, `duplicate_actual_source_equation_is_accepted`, `missing_nested_closure_equation_is_rejected`, `additional_unrecognized_equation_is_rejected` | S1 and S2 check accepted, reversed, duplicate, missing, and unsupported rosters. The reversed example assumes the model reader only. Whole-source orientation limits remain separate. |
+| `root_contractum_is_immediate_child_or_seed`, `root_contractum_is_proper_subterm_or_seed`, `child_occurrences_member`, `proper_subterms_have_strictly_fewer_occurrences` | S3 executes each contractum as an existing child or seeded constant. S6 checks occurrence arithmetic. The child-membership helper supports the mathematical subterm argument. |
+| `forall2_right_member`, `represented_child_reuses_an_existing_handle`, `root_contractum_reuses_seeded_finite_carrier`, `represented_equal_class_handle`, `equivalent_child_replacement_reuses_the_parent_cell` | S3 checks seeded finite extraction and retained cycles. These proofs assume a closed cell table and exact representation. The list-member and class-alias helpers are proof-local. They do not measure Rust allocations. |
+| `successful_finite_class_merge_strictly_decreases_classes`, `finite_classes_are_bounded_by_carrier_nodes`, `successful_merge_chain_consumes_finite_class_count`, `successful_merges_are_bounded_by_the_initial_carrier` | Finite-class counting establishes a raw-phase mathematical bound. S3 exercises finite extraction, while S5 checks node and iteration refusals. The tests do not inspect every internal class or prove a runtime allocation ceiling. |
+| `section_root_facts_are_sound`, `existing_saturation_step_preserves_section_soundness`, `existing_iterated_saturation_preserves_section_soundness` | The imported saturation model preserves congruence facts. S3 checks the physical engine through exact accepted results. The root-fact helper supplies sound facts. Physical Rust matching remains an implementation correspondence boundary. |
+
+**SourceEquationCollections**
+
+| Exact declaration selectors | Behavioral correspondence or proof-local scope |
+| --- | --- |
+| `map_injective_on_lists`, `map_reflects_permutation`, `child_occurrences_permutation`, `child_occurrences_nodup`, `repeated_entry_is_not_unique`, `entry_code_reflects`, `entry_keys_are_code_keys` | Proof-local list injectivity, permutation, occurrence, duplicate, and entry-code reasoning. S7 and S8 check the resulting collection contracts. Exact-key reflection remains an explicit premise. |
+| `bag_observation_preserves_multiplicity`, `exact_key_membership`, `set_observation_preserves_membership`, `set_observation_is_dedup_permutation`, `map_observation_preserves_entries`, `map_observation_preserves_key_uniqueness`, `pathset_observation_preserves_key_uniqueness` | S7 checks Bag multiplicity and Set membership. S8 checks complete Map entries and unique keys. These lemmas connect existing constructor observations to their structural meaning. |
+| `maps_refuse_duplicate_keys`, `pathmap_set_refuses_duplicate_keys` | S8 requires refusal for retained duplicate Map keys and PathMap Set keys. Equal values do not authorize overwrite or duplicate-key acceptance. |
+| `canonical_root_is_existing_collection_equality`, `canonical_root_does_not_increase_occurrences`, `canonical_steps_do_not_increase_occurrences`, `canonical_pass_measure` | S7 and S8 check existing collection equality and nonexpanding reconstruction. S6 checks the runtime count boundary. The pass-measure helper composes local canonicalization steps. |
+| `canonical_step_is_sound`, `canonical_pass_is_sound`, `equation_result_is_existing_normal_form`, `equation_result_is_reachable`, `reference_equation_result` | Proof-local soundness and reference-equation correspondence. S3 checks the equation phase. S7 and S8 check canonical reconstruction. These helpers do not introduce another production normalizer. |
+| `equation_reaches_decreases_unless_equal`, `every_continued_cycle_strictly_decreases_occurrences`, `continued_coordination_terminates`, `initial_pass_is_sound`, `continued_cycles_are_bounded_by_unfolded_occurrences` | S7 exercises continued coordination after Set deduplication and checks shared iteration limits. The occurrence argument requires a genuine equation contraction in every continued cycle. Sorting alone is insufficient. |
+| `coordination_is_sound_and_jointly_normal`, `accepted_coordination_is_sound_and_jointly_normal`, `cycle_and_raw_phase_have_separate_finite_bounds` | S7, S8, and S9 check accepted joint normal forms. The raw-phase class bound and the coordination occurrence bound are distinct. Reconstruction may create different cells between raw phases. |
+| `closed_domain_canonical_terms_have_completion`, `closed_domain_has_accepted_completion` | S10 exercises the sufficient stable-key domain. These existence theorems require DomainClosure, including an available canonical pass. They do not assert totality for every rich input or every resource budget. |
+| `stable_keys_preserve_uniqueness`, `unchanged_keys_are_stable`, `equation_irreducible_keys_are_stable` | S10 checks equation-inert stable keys. S8 contrasts preserved distinct keys with collisions. The stability premise concerns actual key identity, beyond preservation of key sort. |
+| `collision_keys_are_distinct`, `collision_keys_normalize_equal`, `distinct_admitted_keys_can_collapse`, `no_collection_observation_can_hide_collapsed_map_keys`, `existing_set_canonicalizer_removes_a_duplicate` | S8 checks distinct admitted keys that collapse, and requires refusal when the colliding branch survives. These counterexample helpers also support S7 Set deduplication. No collision policy is introduced. |
+| `collection_canonicalization_can_expose_an_equation_redex` | S7 checks the concrete Set-deduplication example that exposes an enclosing alternative redex. A subsequent equation phase must complete before publication. |
+
+**SourceEquationCollectionUniqueness**
+
+| Exact declaration selectors | Behavioral correspondence or proof-local scope |
+| --- | --- |
+| `nat_sorted_permutation_unique`, `unique_keys_identify_members`, `sorted_unique_key_permutation`, `sorted_map_projection` | Proof-local sorted-permutation, unique-key, and projection lemmas. S7 and S8 test Bag multiplicity and full Map associations. These lemmas do not specify extra sorting code. |
+| `term_leb_total`, `term_leb_trans`, `ordered_permutation`, `ordered_key_sorted`, `key_sorted_permutation_unique`, `ordered_extensional`, `ordered_reflects_permutation`, `extensional_membership`, `extensional_extensional`, `extensional_reflects_membership`, `map_canonical_permutation_unique` | Proof-local exact-order and membership observations. S7 checks Set membership and Bag multiplicity. S8 checks Map entry uniqueness. S9 varies collection enumeration. |
+| `equation_roles_are_positional`, `collection_children_empty`, `structural_marker`, `mapped_lists_reflect`, `mapped_permutations_reflect`, `mapped_memberships_reflect`, `sorted_memberships_unique`, `pair_term_injective`, `canonical_pair_vectors_unique`, `collection_children_reflect` | Proof-local role separation, marker preservation, mapped equality, and collection-vector reflection. S4 preserves opaque structure. S8 checks mode markers and complete key/value entries. |
+| `structural_reflects_canonical_terms` | S7, S8, and S9 check exact canonical outputs. Reflection assumes canonical terms and the model exact-key premise. It does not admit colliding raw maps. |
+| `structural_zero`, `structural_unit`, `structural_closure`, `structural_reflects_zero`, `structural_reflects_unit`, `structural_reflects_closure`, `structural_smart_node` | Proof-local structural observation of equation roles and smart nodes. S3 checks all ten laws. S8 preserves distinct empty mode markers. |
+| `jointly_normal_observation_is_structural`, `observation_reflects_jointly_normal_terms` | S9 checks exact agreement of jointly normal accepted outputs. These observation theorems require both collection canonicality and equation irreducibility. |
+| `observe_zero`, `observe_unit`, `observe_alternative`, `observe_product`, `observe_closure`, `equation_root_preserves_observation`, `context_preserves_observation`, `equations_preserve_observation`, `collections_preserve_observation` | Proof-local observation preservation under equations, contexts, and collection equality. S3, S7, S8, and S9 exercise the resulting composed behavior. |
+| `combined_congruence_preserves_observation`, `combined_joint_normal_forms_are_unique`, `successful_runs_agree`, `successful_rerun_is_idempotent` | S9 checks successful output agreement. S7 and S10 check rerun idempotence. S8 retains collision refusal. These theorems prove uniqueness conditional on successful joint normalization, without assuming universal completion. |
+
+These mappings preserve the separation between theorem scope and executable evidence.
+No table claims a formal refinement of every Rust instruction.
+Exact owner binding, typed encoding, fresh graph construction, complete matching, and bounded refusal remain implementation obligations.
+S1 through S10 check those boundaries through the existing components.
+The section alone does not establish continued-cut factorization, wrapping, or Cost(G).
+
 ### Selected-carrier domain admission
 
 The selected carrier is the sort of the term being normalized. It need not

@@ -1357,6 +1357,45 @@ section owner as well as bounded normalization through the actual installed
 fixture. This closes that executable control, not all physical-engine or
 continued/Cost(G) presentation obligations.
 
+#### Source-section completion check
+
+The complete [invariant map](../design/plans/oslf-authored-witness-admission.md#complete-source-section-invariant-map) covers all 196 declarations across the three source-section models.
+It connects 33 existing test functions to observable contracts and supporting proof lemmas.
+The mapping preserves source validity, exact ownership, typed encoding, conditional completion, and physical engine correspondence as distinct obligations.
+No production code, proof model, or test source changed in this completion check.
+
+The 17-module proof build recorded below also compiled these three current models on 2026-10-26.
+A separate query module checked every one of their 196 declarations.
+All assumption reports closed, and independent kernel checking passed.
+The query and kernel commands used a 512 MiB memory limit with no swap.
+They took 32.37 seconds and used 213,040 KiB maximum resident memory.
+The query source has SHA-256 `d754d783504885c8b98e9471e4816f977886b887b07bb50ee056ef8e59c31b01`.
+
+The evidence remains in the node worktree under `target/verification/resume-253006b4/logs/`.
+The `m1-carrier-formal` directory contains the source manifest, declaration selectors, query source, assumption reports, kernel log, and resource receipts.
+Source hashes match the files listed in the complete invariant map.
+
+The focused executable checks used the same toolchain, serial execution, LLVM backend, and 32 GiB limit as the selected-carrier checks below.
+
+| Evidence prefix | Selected checks | Result |
+| --- | --- | --- |
+| `m1-section-boundary-r2` | Eight source-section admission tests, two existing compiler refusal tests, and one merged-input admission control | 11 passed, zero failed or ignored, in 0.27 seconds |
+| `m1-section-occurrence` | Checked overflow and the exact-integer extraction-weight boundary | One passed, zero failed or ignored |
+| `m1-carrier-runtime-controls` | Equation execution, collections, typed inputs, occurrences, cycles, and resource boundaries | 18 passed, zero failed or ignored |
+| `m1-carrier-properties` | Selected-carrier properties, including the two domain tests used in this map | 11 passed, zero failed or ignored |
+| `m1-carrier-installed` | Actual installed Regex source admission and normalization for both selected carriers | One passed, zero failed or ignored |
+
+The last three receipts remain current because their implementation and tests did not change.
+Each prefix has a log, an exit receipt, and a resource receipt.
+The logs also retain a temporary test assertion failure and its seed.
+That added assertion incorrectly expected an identity equation to reach section recognition.
+The existing compiler rejects that equation with `NonProgressing` before image construction.
+The redundant test change was removed after review, and the existing exact refusal controls passed in the focused gate.
+The earlier invocation error started no tests and remains recorded separately.
+
+These results complete the source-section admission and runtime task boundaries.
+The section does not establish continued-cut factorization, wrapping, funding, or whole-campaign completion.
+
 #### Selected-carrier completion check
 
 The complete [invariant map](../design/plans/oslf-authored-witness-admission.md#complete-selected-carrier-invariant-map) covers all 18 theorems and 63 helper lemmas.
