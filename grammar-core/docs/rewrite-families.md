@@ -19,7 +19,7 @@ The proposed DDL block header makes that declaration explicit:
 
 ```text
 Rewrites R(Proc) {
-  Body(f:[Name -> R]):
+  Scope(f:[Name -> R]):
     (New ^x.(s (f x))) ~> (New ^x.(t (f x)));
 }
 ```
@@ -34,7 +34,7 @@ The corresponding proposed `language!` spelling retains its existing rule header
 
 ```text
 rewrites R(Proc) {
-  Body . f:[Name -> R] |-
+  Scope . f:[Name -> R] |-
     (New ^x.(s (f x))) ~> (New ^x.(t (f x)));
 }
 ```
@@ -71,6 +71,72 @@ This proposal follows Mike's distinguished process and rewrite sorts.
 The broader definition in Williams and Stay permits a graph for each sort, while its process-calculus example uses one graph over processes.
 See [Native Type Theory, Definition 3 and Example 5](https://doi.org/10.4204/EPTCS.372.9).
 The parameterized implementation therefore has a general mathematical interpretation, but Mike's interface does not need repeated endpoint parameters.
+
+### Mike's context rules
+
+The proposal must express all four context rules in Mike's report.
+In the lambda language, `App` takes two `P` terms and returns a `P` term.
+`Lam` takes a `[P -> P]` body and returns a `P` term.
+
+```text
+Rewrites R(P) {
+  Fst(r:R, q:P):
+    (App (s r) q) ~> (App (t r) q);
+  Snd(p:P, r:R):
+    (App p (s r)) ~> (App p (t r));
+  Body(f:[P -> R]):
+    (Lam ^x.(s (f x))) ~> (Lam ^x.(t (f x)));
+}
+```
+
+In the separate pi language, `New` takes an `[N -> P]` body and returns a `P` term.
+
+```text
+Rewrites R(P) {
+  Scope(f:[N -> R]):
+    (New ^x.(s (f x))) ~> (New ^x.(t (f x)));
+}
+```
+
+These constructor names are examples, not reserved names.
+The macro form uses `rewrites R(P)` with its existing rule headers.
+For example, the headers are `Body . f:[P -> R] |-` and `Scope . f:[N -> R] |-`.
+The source and target expressions remain the same.
+
+The first two rules use a rewrite with no family argument.
+The `Body` family has a process argument, while the `Scope` family has a name argument.
+Every source and target remains a process.
+
+| Proposed context type | Existing canonical descriptor |
+|---|---|
+| `R` | `["rewrite", "P"]` |
+| `[P -> R]` | `["arrow", "P", ["rewrite", "P"]]` |
+| `[N -> R]` | `["arrow", "N", ["rewrite", "P"]]` |
+
+The application `f x` denotes a child transition within the lexical scope of `x`.
+Both endpoints can depend on `x`.
+The premise must match the actual source body in that scope.
+The result must replace that body with the corresponding target under the same binder.
+A transition in an unrelated subterm cannot satisfy this premise.
+The `Fst` rule preserves the right argument, and the `Snd` rule preserves the left argument.
+
+Acceptance requires these checks:
+
+- Prove exact named resolution, collision refusal, unchanged legacy declarations, and process typing for both rule endpoints before implementation.
+- Preserve the scoped child-transition premise during normalization.
+- Compare all four rules with independently authored ordinary-premise rules through the macro, module, generated DDL, and canonical adapters.
+- Generate category names, constructor names, binder names, and bodies that depend on binders.
+- Check exact one-step results, unchanged siblings, and preserved binder dependencies.
+- Reject incorrect argument types, mismatched lexical arguments, escaped binders, and non-process endpoints.
+- Isolate each context rule and reject its step when only an unrelated subterm can make the required child transition.
+- Test execution as well as parsing.
+
+With both `Fst` and `Snd` installed, either rule can independently authorize its own step.
+A negative check for `Fst` must not reject a valid `Snd` result.
+
+The existing scoped-equivalence proofs support the normalization into ordinary transition premises.
+These proofs do not establish a general higher-order evaluator or universal substitution laws.
+The named declaration must reuse the existing checker and transition machinery.
 
 ## Current surface meaning
 
