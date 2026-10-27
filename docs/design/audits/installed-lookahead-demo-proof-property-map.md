@@ -1,12 +1,27 @@
 # Installed-lookahead proof-to-property map
 
-Status: in progress for the admitted Regex demo slice. This map distinguishes a compiled theorem, an executable generated property, an example-based regression, and an assumption still requiring runtime refinement. None is substituted for another.
+Status: complete for the admitted single-guest Regex demo scope of task 9694.
+The map identifies formal declarations, implementation properties, example regressions, and conditional assumptions.
+The broader executable correspondence remains under `mettail-m2-lookahead-executable-correspondence`.
 
-The principal source model is [InstalledLookaheadEveryTrace.v](../../../formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v); [LookaheadTraceDelivery.v](../../../formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v) and [LookaheadUnsignedBound.v](../../../formal/rocq/rho_bridge/theories/LookaheadUnsignedBound.v) state the adjacent public-wire obligations. The admitted runtime domain is one closed installed root or one exact top-level reflected expression beside ordinary Rholang processes. Nested or transported guests, multiple active guest slots, and provider-aware installed-guest resumption are refused. The broader model's multi-slot statements therefore do not establish that those shapes work in Rust. The [integration contract](../plans/installed-gslt-lookahead-integration.md) describes the public boundary and its diagram.
+The principal source model is [InstalledLookaheadEveryTrace.v](../../../formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v).
+[LookaheadTraceDelivery.v](../../../formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v) and [LookaheadUnsignedBound.v](../../../formal/rocq/rho_bridge/theories/LookaheadUnsignedBound.v) state adjacent public-wire obligations.
+The admitted runtime domain is one closed installed root or one exact top-level reflected expression beside ordinary Rholang processes.
+Nested or transported guests and multiple active guest slots are refused.
+
+The public host-only resume API refuses retained installed guests.
+The same `Explorer` can resume a retained guest with its live checked provider.
+The generated resume property tests that path and refusal after owner revocation.
+The broader model's multiple-slot statements do not establish that those shapes work in Rust.
+The [integration contract](../plans/installed-gslt-lookahead-integration.md) describes the public boundary and its diagram.
 
 ## Reading the evidence
 
-An executable property below means a generated test that calls production code, not a second implementation of the matcher. An example is useful regression evidence but does not exhaust an input family. A Rocq theorem is conditional on its stated hypotheses: in particular, `CompleteRoster` asserts that enumeration is complete, and the abstract `HostChecker` is not a proof of RSpace matching. The formal files end each theorem in `Qed` and print assumptions for their exported results; compilation and its assumptions output must still be checked in the campaign's serialized Rocq gate. The one-step semantic validator checks witness shape and bounds; concrete receipt production and host charge correspondence require separate implementation evidence.
+An executable property below means a generated test that calls production code, not a second implementation of the matcher. An example is useful regression evidence but does not exhaust an input family. A Rocq theorem is conditional on its stated hypotheses: in particular, `CompleteRoster` asserts that enumeration is complete, and the abstract `HostChecker` is not a proof of RSpace matching.
+
+The formal gate compiled the eight-file dependency closure and checked all 164 declarations without global axioms. Independent kernel checking also passed. The current source hashes match that verified closure.
+
+The one-step semantic validator checks witness shape and bounds; concrete receipt production and host charge correspondence require separate implementation evidence.
 
 ## Declaration inventory and runtime correspondence
 
@@ -30,7 +45,18 @@ Production seam: [exact occurrence scanning](../../../rholang-runtime/src/specul
 
 Model declarations: `nth_error_replace_nth`, `guest_fire_preserves_owner_sort_and_host`, `guest_fire_requires_live_reduce_binding_and_pure_step`, `guest_fire_preserves_authority_snapshot`, and `guest_fire_has_no_committable_effects`.
 
-Production seam: [installed provider](../../../rholang-runtime/src/speculation/installed_provider.rs), `InstalledFltAdapter`, and [SemanticTransitionKernel](../../../dovetail-runtime/src/semantic_transition_kernel.rs). `installed_regex_root_uses_checked_rewrite_roster_and_retains_proofs` and `top_level_installed_guest_and_host_comm_share_one_every_trace_search` are examples. Generate one-slot checked rewrites across valid and invalid owner/sort/source/effect cases; assert the host snapshot is unchanged by a guest edge and its exact guest location alone changes. `nth_error_replace_nth` is a proof-local list lemma whose runtime obligation is that frame property, not a separately exported list algorithm.
+Production seams are the [installed provider](../../../rholang-runtime/src/speculation/installed_provider.rs), `InstalledFltAdapter`, and [SemanticTransitionKernel](../../../dovetail-runtime/src/semantic_transition_kernel.rs).
+`generated_one_slot_roster_matches_the_shared_kernel_occurrence_for_occurrence` compares the exact input commitment, relation sort, owner, target, ordinal, and receipt against the shared kernel.
+`generated_installed_guest_and_host_comm_keep_both_bfs_interleavings` requires both edge orders to preserve the same host identity, guest identity, and final configuration.
+The admission properties above reject wrong owners, sorts, categories, and locations.
+`generated_retained_resume_rechecks_live_owner_without_an_extra_charge` checks actual revocation before a retained guest step.
+
+`installed_regex_root_uses_checked_rewrite_roster_and_retains_proofs` and `top_level_installed_guest_and_host_comm_share_one_every_trace_search` remain complementary examples.
+`semantic_service_checks_every_fresh_receipt_envelope_coordinate` rejects altered owner, image, input, output sort, and effect fields at the shared receipt validator.
+That test is an example with a fixed mutation set.
+The admitted provider returns configurations from the existing pure rewrite roster.
+These tests do not establish arbitrary effectful guest execution.
+`nth_error_replace_nth` is a proof-local list lemma whose applicable behavior is preservation of the unchanged host and exact guest location.
 
 ### Complete roster, receipts, and work
 
@@ -170,6 +196,32 @@ The provider-refusal properties establish that an error cannot become a complete
 The focused speculation run passed all 110 tests.
 The supporting staging, semantic-service, and scalar-codec runs passed ten tests.
 These runs used `cargo test --locked -p rholang-runtime --no-default-features --features rholang-runtime --lib` with the corresponding test filters.
+
+## Evidence ledger
+
+The [evidence manifest](installed-lookahead-demo-proof-property-evidence.json) records the source hashes, formal declaration inventory, and passing test receipts.
+Its Rust source revision is `8ed311239da464c195258fdc969def90632cbafa`.
+The manifest includes each executed test name, so an empty test selection cannot satisfy this record.
+
+| Model | Mapped declarations | Evidence |
+|---|---:|---|
+| `InstalledLookaheadEveryTrace` | 57 | Current source matches the compiled and independently kernel-checked closure. |
+| `LookaheadTraceDelivery` | 15 | Current source matches the same verified closure. |
+| `LookaheadUnsignedBound` | 11 | Current source matches the prior compiled and kernel-checked source. The source and wire properties passed again. |
+| `SemanticWireScalar` | 8 | Current source matches the prior compiled and kernel-checked source. Canonical encoding, limits, and cancellation checks pass. |
+| Total | 91 | Every declaration appears in the correspondence sections above. |
+
+The current verification runs passed 124 tests with no failures or ignored tests.
+They comprise 110 speculation tests, ten semantic-service and codec checks, and four source and scalar checks.
+The test command uses `--locked`, `--no-default-features`, `--features rholang-runtime`, and `--lib` for package `rholang-runtime`.
+The evidence manifest records the test filters and exact local log hashes.
+The logs reside under `f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs` in the integration workspace.
+
+The assumptions audit queries 133 declarations from `InstalledLookaheadEveryTrace` and 31 from `LookaheadTraceDelivery`.
+These 164 queries include definitions, inductives, and other declarations in addition to theorem, lemma, and example statements.
+The six dependency modules compile as part of the closure. They do not account for the additional query count.
+`CompleteRoster`, the pure-step condition, and `HostChecker` remain theorem hypotheses.
+Kernel verification does not replace the concrete implementation properties or extend their tested domain.
 
 ## Verification boundary
 
