@@ -240,23 +240,44 @@ impl CollectionSemanticHashPda {
                         | Kind::PathSet
                         | Kind::PathMap => self.items.len(),
                     };
-                    self.phase = if matches!(self.kind, Kind::Bag { .. }) {
-                        Phase::Prefix1
-                    } else {
-                        Phase::Items
-                    };
+                    self.phase = Phase::Items;
                     return CollectionSemanticHashStep::WriteUsize(prefix);
                 },
                 Phase::Prefix1 => {
-                    self.phase = Phase::Items;
-                    return CollectionSemanticHashStep::WriteUsize(self.items.len());
+                    self.phase = Phase::Emit;
+                    return CollectionSemanticHashStep::WriteUsize(self.counted_keys.len());
                 },
                 Phase::Items => {
                     if self.item_index == self.items.len() {
                         self.unary_keys.sort();
                         self.pair_keys.sort();
                         self.counted_keys.sort();
-                        self.phase = Phase::Emit;
+                        if matches!(self.kind, Kind::Bag { .. }) {
+                            if !self.counted_keys.is_empty() {
+                                let mut write = 0;
+                                for read in 1..self.counted_keys.len() {
+                                    if self.counted_keys[write].0 == self.counted_keys[read].0 {
+                                        let Some(count) = self.counted_keys[write]
+                                            .1
+                                            .checked_add(self.counted_keys[read].1)
+                                        else {
+                                            self.phase = Phase::Done;
+                                            return CollectionSemanticHashStep::Error(
+                                                ContentKeyCacheError::ConstructionInvariant,
+                                            );
+                                        };
+                                        self.counted_keys[write].1 = count;
+                                    } else {
+                                        write += 1;
+                                        self.counted_keys.swap(write, read);
+                                    }
+                                }
+                                self.counted_keys.truncate(write + 1);
+                            }
+                            self.phase = Phase::Prefix1;
+                        } else {
+                            self.phase = Phase::Emit;
+                        }
                         continue;
                     }
                     let item = self.items[self.item_index];
@@ -672,5 +693,238 @@ mod tests {
                 | CollectionSemanticHashStep::WriteKey(_) => {},
             }
         }
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct BagObservation {
+        source: usize,
+        bytes: Vec<u8>,
+    }
+
+    fn observation_key(bytes: &[u8]) -> Vec<u8> {
+        let mut builder = SemanticKeyBuilder::default();
+        std::hash::Hasher::write(&mut builder, bytes);
+        builder
+            .into_key()
+            .expect("bounded observation")
+            .as_bytes()
+            .to_vec()
+    }
+
+    fn run_observations(
+        mut pda: CollectionSemanticHashPda,
+    ) -> Result<Vec<TraceWrite>, ContentKeyCacheError> {
+        let mut output = Vec::new();
+        loop {
+            match pda.resume() {
+                CollectionSemanticHashStep::Hash { value, state, .. } => unsafe {
+                    let child = &*value.cast::<BagObservation>();
+                    std::hash::Hasher::write(&mut *state, &child.bytes);
+                },
+                CollectionSemanticHashStep::WriteU8(value) => output.push(TraceWrite::U8(value)),
+                CollectionSemanticHashStep::WriteUsize(value) => {
+                    output.push(TraceWrite::Usize(value))
+                },
+                CollectionSemanticHashStep::WriteKey(value) => {
+                    output.push(TraceWrite::Key(value.as_bytes().to_vec()));
+                },
+                CollectionSemanticHashStep::Error(error) => {
+                    assert!(matches!(pda.resume(), CollectionSemanticHashStep::Done));
+                    return Err(error);
+                },
+                CollectionSemanticHashStep::Done => return Ok(output),
+            }
+        }
+    }
+
+    fn observed_bag(rows: &[(BagObservation, usize)]) -> Vec<TraceWrite> {
+        let total = rows.iter().map(|(_, count)| count).sum();
+        let items = rows
+            .iter()
+            .map(|(child, count)| CollectionSemanticHashItem::repeated(child, *count))
+            .collect();
+        run_observations(CollectionSemanticHashPda::bag(total, items)).expect("admitted bag")
+    }
+
+    fn bag_oracle(rows: &[(BagObservation, usize)]) -> Vec<TraceWrite> {
+        let mut masses = std::collections::BTreeMap::<Vec<u8>, usize>::new();
+        let mut total = 0;
+        for (child, count) in rows {
+            *masses.entry(observation_key(&child.bytes)).or_default() += count;
+            total += count;
+        }
+        let mut output = vec![
+            TraceWrite::U8(COLLECTION_SEMANTIC_KEY_ABI_V2),
+            TraceWrite::U8(2),
+            TraceWrite::Usize(total),
+            TraceWrite::Usize(masses.len()),
+        ];
+        for (key, count) in masses {
+            output.push(TraceWrite::Key(key));
+            output.push(TraceWrite::Usize(count));
+        }
+        output
+    }
+
+    fn observed_rows(values: &[(Vec<u8>, usize)]) -> Vec<(BagObservation, usize)> {
+        values
+            .iter()
+            .enumerate()
+            .map(|(source, (bytes, count))| {
+                (BagObservation { source, bytes: bytes.clone() }, *count)
+            })
+            .collect()
+    }
+
+    fn rows_from_bag_trace(
+        trace: &[TraceWrite],
+        source: &[(BagObservation, usize)],
+    ) -> Vec<(BagObservation, usize)> {
+        trace[4..]
+            .chunks_exact(2)
+            .enumerate()
+            .map(|(identity, pair)| {
+                let [TraceWrite::Key(key), TraceWrite::Usize(count)] = pair else {
+                    panic!("bag output must contain framed counted keys");
+                };
+                let bytes = source
+                    .iter()
+                    .find_map(|(child, _)| {
+                        (observation_key(&child.bytes) == *key).then(|| child.bytes.clone())
+                    })
+                    .expect("normalization preserves support");
+                (BagObservation { source: identity, bytes }, *count)
+            })
+            .collect()
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn bag_normalization_matches_exact_mass_oracle(
+            values in proptest::collection::vec(
+                (proptest::collection::vec(0u8..5, 0..6), 1usize..64), 0..40),
+        ) {
+            let rows = observed_rows(&values);
+            let actual = observed_bag(&rows);
+            proptest::prop_assert_eq!(&actual, &bag_oracle(&rows));
+            let canonical = rows_from_bag_trace(&actual, &rows);
+            proptest::prop_assert!(canonical.len() <= rows.len());
+            proptest::prop_assert!(canonical.iter().all(|(_, count)| *count > 0));
+            proptest::prop_assert_eq!(observed_bag(&canonical), actual);
+        }
+
+        #[test]
+        fn bag_normalization_preserves_permutations_repartitions_and_substitutions(
+            values in proptest::collection::vec(
+                (proptest::collection::vec(0u8..5, 0..6), 1usize..32), 0..32),
+            pivot in proptest::prelude::any::<usize>(),
+        ) {
+            let rows = observed_rows(&values);
+            let expected = observed_bag(&rows);
+            let mut partitioned = Vec::new();
+            for (child, count) in &rows {
+                let mut replacement = child.clone();
+                replacement.source += rows.len() + 1;
+                if *count > 1 {
+                    let part = count / 2;
+                    partitioned.push((child.clone(), part));
+                    partitioned.push((replacement, count - part));
+                } else {
+                    partitioned.push((replacement, *count));
+                }
+            }
+            partitioned.reverse();
+            if !partitioned.is_empty() {
+                let amount = pivot % partitioned.len();
+                partitioned.rotate_left(amount);
+            }
+            proptest::prop_assert_eq!(observed_bag(&partitioned), expected);
+        }
+
+        #[test]
+        fn bag_normalization_distinguishes_different_masses(
+            values in proptest::collection::vec(
+                (proptest::collection::vec(0u8..5, 0..6), 1usize..32), 1..32),
+        ) {
+            let rows = observed_rows(&values);
+            let original = observed_bag(&rows);
+            let mut changed_count = rows.clone();
+            changed_count[0].1 += 1;
+            proptest::prop_assert_ne!(&original, &observed_bag(&changed_count));
+            let mut changed_key = rows;
+            changed_key[0].0.bytes = vec![255];
+            proptest::prop_assert_ne!(&original, &observed_bag(&changed_key));
+        }
+    }
+
+    #[test]
+    fn bag_normalization_compacts_multiple_equal_key_runs() {
+        let values = [
+            (vec![0], 1),
+            (vec![1], 2),
+            (vec![0], 3),
+            (vec![1, 0], 4),
+            (vec![1], 5),
+            (vec![1, 0], 6),
+            (vec![0, 0], 7),
+            (vec![0], 8),
+            (vec![], 9),
+        ];
+        let rows = observed_rows(&values);
+        assert_eq!(observed_bag(&rows), bag_oracle(&rows));
+        assert_eq!(observed_bag(&[]), bag_oracle(&[]));
+    }
+
+    #[test]
+    fn bag_normalization_accepts_maximum_total_without_expansion() {
+        for values in [
+            vec![(vec![0], usize::MAX)],
+            vec![(vec![0], usize::MAX - 1), (vec![0], 1)],
+            vec![(vec![0], usize::MAX - 2), (vec![1], 1), (vec![0], 1)],
+        ] {
+            let rows = observed_rows(&values);
+            assert_eq!(observed_bag(&rows), bag_oracle(&rows));
+        }
+    }
+
+    #[test]
+    fn bag_normalization_preserves_admission_and_child_errors() {
+        let child = BagObservation { source: 1, bytes: vec![1, 2, 3] };
+        let malformed = [
+            CollectionSemanticHashPda::bag(
+                0,
+                vec![CollectionSemanticHashItem::repeated(&child, 0)],
+            ),
+            CollectionSemanticHashPda::bag(
+                2,
+                vec![CollectionSemanticHashItem::repeated(&child, 1)],
+            ),
+            CollectionSemanticHashPda::bag(
+                1,
+                vec![CollectionSemanticHashItem::pair(&child, &child)],
+            ),
+            CollectionSemanticHashPda::bag(
+                0,
+                vec![
+                    CollectionSemanticHashItem::repeated(&child, usize::MAX),
+                    CollectionSemanticHashItem::repeated(&child, 1),
+                ],
+            ),
+        ];
+        for pda in malformed {
+            assert!(matches!(
+                run_observations(pda),
+                Err(ContentKeyCacheError::ConstructionInvariant)
+            ));
+        }
+        let exhausted = CollectionSemanticHashPda::bag_with_max_bytes(
+            2,
+            vec![CollectionSemanticHashItem::repeated(&child, 2)],
+            1,
+        );
+        assert!(matches!(
+            run_observations(exhausted),
+            Err(ContentKeyCacheError::KeyBytesExhausted { limit: 1, .. })
+        ));
     }
 }

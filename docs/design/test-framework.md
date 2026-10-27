@@ -673,6 +673,164 @@ The repair uses the existing transition and action classifier.
 
 The parity suite checks exact weighted readings, randomized collection inputs, ordinary fallback, and rejection of a missing required parenthesis.
 
+#### Semantic bag normalization
+
+A semantic bag key identifies each exact child observation and its total multiplicity.
+Different structural children can have the same observation.
+For example, transparent projection constructors can wrap the same child without changing its semantic key.
+The bag encoder must combine their counts before it writes the distinct-key count.
+
+| Observed input rows | Canonical rows |
+|---|---|
+| `[(k, 1), (k, 1)]` | `[(k, 2)]` |
+| `[(k, 2)]` | `[(k, 2)]` |
+| `[(a, 1), (b, 1)]`, with different exact keys | Two rows in exact-key order |
+
+Let $`E`$ be the input rows, $`k`$ an exact child key, and $`n`$ a positive multiplicity.
+The mass of a key is the sum of its multiplicities.
+The normal form sorts rows by exact key and combines adjacent equal keys.
+
+```math
+\operatorname{mass}(k,E)=\sum_{(q,n)\in E,\ q=k}n
+\qquad
+N(E)=\operatorname{coalesce}(\operatorname{sort}_{key}(E)).
+```
+
+Two admitted bags have equal encoded keys exactly when every key has equal mass.
+The stream retains its total count and contains one counted row for each distinct exact key.
+The encoder writes the StructuralV2 version, bag kind, total count, normalized row count, and framed counted keys.
+
+The [collection machine](../../runtime/src/collection_semantic_hash_pda.rs) uses its existing `counted_keys` vector and tuple sort.
+`ContentKey::Ord` compares exact bytes.
+The tuple count tie-breaker does not affect which equal keys become adjacent.
+The machine does not expand multiplicities or allocate a second normalization map.
+
+The scan keeps a written prefix, one pending row, and an unread suffix.
+The gap between the pending row and the unread suffix contains discarded rows.
+The following pseudocode describes the existing vector representation.
+
+```text
+Sort counted rows by exact key and count.
+If the rows are nonempty:
+    Set write to zero.
+    For each read position from one through the last row:
+        If the read key equals the pending key:
+            Add the read count to the pending count with checked arithmetic.
+        Otherwise:
+            Advance write and swap the complete read row into that position.
+    Truncate the vector after the pending row.
+Emit the normalized row count and the counted keys.
+```
+
+Admission still rejects zero counts, pair-shaped bag entries, mismatched totals, and total overflow.
+The admitted total bounds every intermediate grouped sum.
+Child-key exhaustion still returns an error instead of a completed key.
+Set, map, and PathMap paths retain their existing behavior.
+
+StructuralV2 remains the format identifier.
+Already canonical input retains its exact stream when child observations remain unchanged.
+Previously split equal-key rows receive corrected bytes.
+Their old bytes are not valid canonical observations of the bag.
+
+The [collection model](../../formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v) defines the normalization and checked scan in `BagSemanticKeyNormalization`.
+It reuses the existing exact framing proof and canonical sorting laws.
+The sorting interface requires a total, transitive, antisymmetric exact-key order.
+`sorted_permutation_normalizes` permits the concrete tuple sort to use count ordering between equal keys.
+
+The checked-scan theorem assumes valid admission.
+It does not replace the runtime admission validator.
+The abstract wire model represents framed entries, while `normalization_distinct_count` establishes the concrete header's value.
+The tests check the actual header with the complete emitted stream.
+Proof-only expansion lists never become runtime allocations or maximum-count test data.
+
+The following behavior groups exercise the implementation.
+
+| Group | Tests and observations |
+|---|---|
+| B1 | `bag_normalization_matches_exact_mass_oracle` compares actual machine output with an independent exact-byte `BTreeMap` oracle. It checks multiplicities, order, support, positivity, total, distinct count, nonexpansion, and canonical preservation. `bag_normalization_compacts_multiple_equal_key_runs` adds empty input, shared-prefix keys, and several merge/emit transitions. |
+| B2 | `bag_normalization_preserves_permutations_repartitions_and_substitutions` varies input order, count partitions, and structural child identities. B1 reconstructs the emitted normal form and normalizes it again. `bag_normalization_distinguishes_different_masses` checks unequal-key and unequal-count controls. |
+| B3 | `bag_normalization_accepts_maximum_total_without_expansion` checks admitted totals at `usize::MAX`. `bag_normalization_preserves_admission_and_child_errors` checks malformed shape, zero counts, total mismatch, total overflow, and child-key exhaustion. Errors must terminate the machine. |
+| B4 | `transparent_projection_bags_preserve_exact_observations` in the [bag observer suite](../../macros/tests/semantic_bag_keys.rs) compares mixed and homogeneous generated bags. It checks category-local and category-tagged flat/compositional observers separately, with cache capacities zero, one, and 64. |
+| B5 | The downstream prefix task 10055 owns this integration check. `mixed_projection_bag_preserves_generated_owned_parity` retains the count-two witness explicitly. `collection_projection_specialization_requires_a_result_collection` also varies collection size. The complete [prefix suite](../../macros/tests/prefix_opener_union.rs) compares generated and owned results without changing its acceptance conditions. |
+
+Every new lemma and theorem has a mapping below.
+`Local` identifies a proof step without a separate runtime operation.
+Its observable consequence belongs to the specified behavior groups.
+
+| Declaration | Mapping |
+|---|---|
+| `repeat_plus` | Local. Supports expansion and B1 multiplicity preservation. |
+| `expand_push` | Local. Supports expansion and B1 multiplicity preservation. |
+| `coalesce_preserves_expansion` | Local. Preserves the exact expanded sequence before sorting. B1 checks its multiplicity consequence without expanding runtime data. |
+| `expansion_length` | Local. Connects expansion and total for B1. |
+| `coalesce_preserves_total` | B1. |
+| `coalesce_preserves_each_multiplicity` | B1. |
+| `push_twice` | Local. Supports B2 split/merge and the scan refinement. |
+| `adjacent_split_merge` | B2. |
+| `separated_entries_are_unchanged` | Local. Adjacent separation alone does not describe sorted canonical output. Supports B1 canonical preservation. |
+| `coalesce_preserves_positive_counts` | B1. |
+| `coalesced_count_fits_admitted_total` | B3. |
+| `coalesce_separates_adjacent_keys` | B1. Check the stronger globally distinct normalized output. |
+| `coalesce_idempotent` | Local. Supports B2 full normalization idempotence. |
+| `push_length_bound` | Local. Supports B1 nonexpansion. |
+| `coalesce_does_not_expand_rows` | B1. |
+| `positive_rows_fit_total` | Local. Supports B3 row-count bounds. |
+| `normalized_row_count_fits` | B3. This theorem concerns coalescing before the later sorted normalization definition. |
+| `equal_child_observations_preserve_coalescing` | B2 and B4. |
+| `mass_push` | Local. Supports B1 exact multiplicity. |
+| `mass_coalesce` | Local. Supports B1 exact multiplicity. |
+| `mass_permutation` | Local. Supports B2 permutation invariance. |
+| `total_permutation` | Local. Supports B1 total and B3 sorted-input bounds. |
+| `mass_absent` | Local. Supports B1 exact support and B2 extensional equality. |
+| `positive_mass_membership` | Local. Supports B1 exact support. |
+| `coalesce_key_forall` | Local. Supports B1 output order. |
+| `key_le_refl` | Local. Order obligation used by B1 and B2. |
+| `sort_rows_permutation` | Local. Abstract sorting fact used by B1 and B2. |
+| `sort_rows_sorted` | Local. Abstract sorting fact used by B1 and B2. |
+| `push_sorted` | Local. Supports B1 output order. |
+| `coalesce_preserves_key_order` | B1. |
+| `normalize_sorted` | B1. |
+| `normalize_mass` | B1. |
+| `normalize_positive` | B1. |
+| `normalize_membership` | B1. |
+| `sorted_head_key_minimum` | Local. Supports canonical uniqueness and B1. |
+| `sorted_separated_unique` | Local. Supports B1 global uniqueness. |
+| `normalize_unique_keys` | B1. |
+| `canonical_mass_unique` | Local. Supports B1 and B2 extensional equality. |
+| `normalized_rows_equal_iff_masses_equal` | B1 and B2. Include different-mass negative cases. |
+| `normalization_permutation_invariant` | B2. |
+| `canonical_rows_are_unchanged` | B1. |
+| `normalization_idempotent` | B2. |
+| `normalization_distinct_count` | B1. Check the actual emitted header. |
+| `normalization_preserves_total` | B1. |
+| `normalization_split_merge` | B2. |
+| `normalization_count_fits` | B3. |
+| `normalization_row_count_fits` | B3. |
+| `normalized_wire_equal_iff_masses_equal` | B1, B2, B4, and B5. Include unequal-key and unequal-count controls. |
+| `canonical_wire_is_unchanged` | B1. Preserve exact canonical StructuralV2 writes. |
+| `equal_child_observations_preserve_wire` | B2, B4, and B5. |
+| `push_different_key` | Local. Supports the scan refinement and B2 alternating runs. |
+| `scan_refines_coalescing` | Local. Algorithm bridge observed through B1 and B2. |
+| `scan_rows_refines_coalescing` | Local. Algorithm bridge observed through B1 and B2. |
+| `total_app` | Local. Supports the scan invariants and B3. |
+| `scan_merge_preserves_invariant` | Local. Concrete merge correspondence. B2 and B3 check complete results. |
+| `scan_emit_preserves_invariant` | Local. Concrete emit correspondence. B2 and B3 check complete results. |
+| `scan_group_sum_fits` | B3. |
+| `scan_merge_preserves_result` | Local. Concrete merge correspondence. B1 and B2 check complete results. |
+| `scan_emit_preserves_result` | Local. Concrete emit correspondence. B1 and B2 check complete results. |
+| `checked_scan_refines_scan` | B3. |
+| `checked_rows_refine_coalescing` | B1 and B3. |
+| `sorted_permutation_normalizes` | B1 and B2. Covers the runtime tuple sort. |
+| `checked_sorted_rows_normalize` | B1, B2, and B3. Final implementation-facing theorem. |
+
+Run the focused checks:
+
+```sh
+cargo test --locked -p runtime --lib collection_semantic_hash_pda::tests -- --test-threads=1
+cargo test --locked -p macros --test semantic_bag_keys -- --test-threads=1
+cargo test --locked -p macros --test prefix_opener_union -- --test-threads=1
+```
+
 #### Prefix operand display
 
 A prefix constructor can return a different category from its operand.
