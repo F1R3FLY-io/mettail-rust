@@ -71,6 +71,7 @@ fn synthetic_collection_openers_require_the_parenthesis() {
 fn unique_collection_route_is_stack_safe_under_deep_nesting() {
     let depth = 256;
     let source = format!("{}x{}", "<".repeat(depth), ">".repeat(depth));
+    assert_owned_generated_parity(&[&source]);
     let found = readings(&source);
     assert_eq!(found.len(), 1, "deep collection must have one complete reading");
     assert!(found
@@ -165,23 +166,217 @@ proptest::proptest! {
 }
 
 fn assert_owned_generated_parity(source_texts: &[&str]) {
+    assert_language_parity(
+        PrefixOpenerUnionLanguage.metadata(),
+        PrefixOpenerUnionWpdaEngine,
+        0,
+        source_texts,
+        false,
+    );
+}
+
+type FixtureTerm = std::sync::Arc<dyn std::any::Any + Send + Sync>;
+
+enum FixtureField {
+    Term(FixtureTerm),
+    Collection(mettail_grammar_core::CollectionKind, Vec<FixtureTerm>),
+}
+
+impl FixtureField {
+    fn term<T: std::any::Any + Send + Sync>(&self) -> std::sync::Arc<T> {
+        let Self::Term(value) = self else {
+            panic!("fixture field must contain a term");
+        };
+        value.clone().downcast().expect("fixture child category")
+    }
+
+    fn elements<T: Clone + std::any::Any + Send + Sync>(
+        &self,
+        expected: mettail_grammar_core::CollectionKind,
+    ) -> Vec<T> {
+        let Self::Collection(kind, entries) = self else {
+            panic!("fixture field must contain a collection");
+        };
+        assert_eq!(*kind, expected, "fixture collection kind");
+        entries
+            .iter()
+            .map(|value| {
+                value
+                    .downcast_ref::<T>()
+                    .expect("fixture element category")
+                    .clone()
+            })
+            .collect()
+    }
+}
+
+fn fixture_constructor(category: &str, label: &str, fields: &[FixtureField]) -> FixtureTerm {
+    use mettail_grammar_core::CollectionKind::{Bag, List};
+    use projection_fixture::{Bare, Leaf, Root};
+    use std::sync::Arc;
+
+    match (category, label, fields) {
+        ("Expr", "Atom", []) => Arc::new(Expr::Atom),
+        ("Expr", "Pipe", []) => Arc::new(Expr::Pipe),
+        ("Expr", "SquareComma", [xs]) => {
+            Arc::new(Expr::SquareComma(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Expr", "SquareSemicolon", [xs]) => {
+            Arc::new(Expr::SquareSemicolon(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Expr", "SquareNullary", []) => Arc::new(Expr::SquareNullary),
+        ("Expr", "Round", [xs]) => Arc::new(Expr::Round(xs.elements(Bag).into_iter().collect())),
+        ("Expr", "RoundNullary", []) => Arc::new(Expr::RoundNullary),
+        ("Expr", "Curly", [xs]) => Arc::new(Expr::Curly(xs.elements(Bag).into_iter().collect())),
+        ("Expr", "CurlyNullary", []) => Arc::new(Expr::CurlyNullary),
+        ("Expr", "Compound", [xs]) => {
+            Arc::new(Expr::Compound(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Expr", "CompoundNullary", []) => Arc::new(Expr::CompoundNullary),
+        ("Expr", "HashOpen", [xs]) => {
+            Arc::new(Expr::HashOpen(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Expr", "HashNullary", []) => Arc::new(Expr::HashNullary),
+        ("Expr", "MapRound", [xs]) => {
+            Arc::new(Expr::MapRound(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Expr", "MapRoundNullary", []) => Arc::new(Expr::MapRoundNullary),
+        ("Expr", "Mixed", [xs]) => Arc::new(Expr::Mixed(xs.elements(Bag).into_iter().collect())),
+        ("Expr", "MixedNullary", []) => Arc::new(Expr::MixedNullary),
+        ("Expr", "Deep", [xs]) => Arc::new(Expr::Deep(xs.elements(Bag).into_iter().collect())),
+        ("Expr", "Pair", [left, right]) => Arc::new(Expr::Pair(left.term(), right.term())),
+        ("Expr", "Sequence", [xs]) => Arc::new(Expr::Sequence(xs.elements(List))),
+        ("Root", "RootComma", [xs]) => {
+            Arc::new(Root::RootComma(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Root", "RootSemicolon", [xs]) => {
+            Arc::new(Root::RootSemicolon(xs.elements(Bag).into_iter().collect()))
+        },
+        ("Root", "Group", [body]) => Arc::new(Root::Group(body.term())),
+        ("Root", "Unit", []) => Arc::new(Root::Unit),
+        ("Root", "FromLeaf", [leaf]) => Arc::new(Root::FromLeaf(leaf.term())),
+        ("Root", "OtherLeaf", [leaf]) => Arc::new(Root::OtherLeaf(leaf.term())),
+        ("Bare", "BareLeaf", [leaf]) => Arc::new(Bare::BareLeaf(leaf.term())),
+        ("Leaf", "Atom", []) => Arc::new(Leaf::Atom),
+        ("Leaf", "LeafBag", [xs]) => {
+            Arc::new(Leaf::LeafBag(xs.elements(Bag).into_iter().collect()))
+        },
+        _ => panic!("unexpected fixture constructor or arity: {category}.{label}/{}", fields.len()),
+    }
+}
+
+fn owned_fixture_term(
+    grammar: &mettail_grammar_core::GrammarCoreV1,
+    term: &mettail_prattail::wpda_owned::actions::OwnedTerm,
+) -> FixtureTerm {
+    use mettail_grammar_core::{CollectionKind, DynamicTerm, DynamicValue};
+
+    enum Task<'a> {
+        Visit(&'a DynamicValue),
+        Term(&'a DynamicTerm),
+        Collection(CollectionKind, usize),
+    }
+
+    let DynamicValue::Term(root) = &term.value else {
+        panic!("fixture root must contain a constructor");
+    };
+    assert_eq!(root.category.0, u32::from(term.category));
+    let mut pending = vec![Task::Visit(&term.value)];
+    let mut values = Vec::<FixtureField>::new();
+    while let Some(task) = pending.pop() {
+        match task {
+            Task::Visit(DynamicValue::Term(value)) => {
+                pending.push(Task::Term(value));
+                pending.extend(value.fields.iter().rev().map(Task::Visit));
+            },
+            Task::Visit(DynamicValue::Collection { kind, entries }) => {
+                pending.push(Task::Collection(*kind, entries.len()));
+                pending.extend(entries.iter().rev().map(Task::Visit));
+            },
+            Task::Visit(_) => panic!("fixture contains only constructor terms and collections"),
+            Task::Term(value) => {
+                let production = grammar
+                    .productions
+                    .iter()
+                    .find(|production| production.constructor == value.constructor)
+                    .expect("fixture constructor belongs to the captured grammar");
+                assert_eq!(production.result, value.category);
+                let category = grammar
+                    .categories
+                    .iter()
+                    .find(|category| category.id == value.category)
+                    .expect("fixture category belongs to the captured grammar");
+                let fields = values.split_off(
+                    values
+                        .len()
+                        .checked_sub(value.fields.len())
+                        .expect("complete fixture fields"),
+                );
+                values.push(FixtureField::Term(fixture_constructor(
+                    &category.name,
+                    &production.label,
+                    &fields,
+                )));
+            },
+            Task::Collection(kind, count) => {
+                let entries = values.split_off(
+                    values
+                        .len()
+                        .checked_sub(count)
+                        .expect("complete fixture collection"),
+                );
+                let terms = entries
+                    .into_iter()
+                    .map(|field| {
+                        let FixtureField::Term(value) = field else {
+                            panic!("fixture collection contains only terms");
+                        };
+                        value
+                    })
+                    .collect();
+                values.push(FixtureField::Collection(kind, terms));
+            },
+        }
+    }
+    assert_eq!(values.len(), 1, "exactly one converted fixture root");
+    let FixtureField::Term(value) = values.pop().expect("fixture root") else {
+        panic!("fixture root must contain a term");
+    };
+    value
+}
+
+fn assert_language_parity<E>(
+    metadata: &dyn mettail_runtime::LanguageMetadata,
+    generated_engine: E,
+    category: u16,
+    source_texts: &[&str],
+    check_capacity: bool,
+) -> Vec<
+    mettail_prattail::wpda_walker::WpdaStepAction<
+        mettail_prattail::automata::lex_weight::LexicographicWeight,
+    >,
+>
+where
+    E: mettail_prattail::wpda_walker::WpdaEngine<
+            mettail_prattail::automata::lex_weight::LexicographicWeight,
+        > + Copy,
+{
     use mettail_grammar_core as core;
     use mettail_prattail::runtime_backend::{
         compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
     };
     use mettail_prattail::wpda_owned::absorption::derive_absorption_rows;
     use mettail_prattail::wpda_owned::actions::{OwnedActionProvider, OwnedTerm};
-    use mettail_prattail::wpda_owned::engine::OwnedWpdaEngine;
+    use mettail_prattail::wpda_owned::engine::{OwnedEngineActions, OwnedWpdaEngine};
     use mettail_prattail::wpda_owned::source::{OwnedTokenSource, SourceAdapterLimits};
     use mettail_prattail::wpda_rule_analysis::authored_descriptors::{
         derive_authored_descriptors, DescriptorOptions,
     };
     use mettail_prattail::wpda_rule_analysis::authored_synthesis::derive_authored_rules;
     use mettail_prattail::wpda_runtime::WpdaResolveResult;
-    use mettail_prattail::wpda_walker::{RealizeRequestMode, WpdaWalker};
+    use mettail_prattail::wpda_walker::{RealizeRequestMode, WpdaEngine, WpdaWalker};
     use std::convert::Infallible;
 
-    let metadata = PrefixOpenerUnionLanguage.metadata();
     let artifacts = metadata
         .generated_semantic_artifacts_v1()
         .unwrap_or_else(|| {
@@ -237,6 +432,7 @@ fn assert_owned_generated_parity(source_texts: &[&str]) {
     )
     .expect("fixture runtime parser admits original image");
 
+    let mut steps = Vec::new();
     for &source_text in source_texts {
         let session = parser
             .lexical_session(source_text)
@@ -262,7 +458,24 @@ fn assert_owned_generated_parity(source_texts: &[&str]) {
             |_| Ok(()),
         )
         .expect("owned routing admits standalone collections");
-        let mut owned = WpdaWalker::new_for_category(engine, 0, 0);
+        if check_capacity {
+            assert_prefix_capacity(&descriptors, &actions, &absorption);
+        }
+        for bp in [0, 1, 127, 255] {
+            steps.push(assert_prefix_step(&engine, &generated_engine, category, bp, &source));
+        }
+        for (owner, rules) in descriptors.synthesis.per_category.iter().enumerate() {
+            for rule in 0..rules.len() {
+                for site in [0, 1, 2, 3, 4, 255] {
+                    assert_eq!(
+                        engine.fork_emission_ordinal(site, owner as u16, rule as u16),
+                        generated_engine.fork_emission_ordinal(site, owner as u16, rule as u16),
+                        "election ordinal for site {site}, category {owner}, rule {rule}"
+                    );
+                }
+            }
+        }
+        let mut owned = WpdaWalker::new_for_category(engine, category, 0);
         owned
             .run_to_end_of_input(10000, &source)
             .expect("owned walk");
@@ -270,36 +483,37 @@ fn assert_owned_generated_parity(source_texts: &[&str]) {
         else {
             panic!("owned engine refused {source_text:?}");
         };
+        assert!(!roots.is_empty(), "owned acceptance must contain roots");
         let mut owned_readings = Vec::new();
+        let mut owned_keys =
+            mettail_runtime::exact_semantic_key::ContentKeyCache::with_max_entries(64);
         for root in roots {
-            for (value, weight) in owned
+            let readings = owned
                 .realize_root_to_terms_with_weights(
                     root,
                     Some(32),
                     RealizeRequestMode::BoundedEnumeration,
                 )
-                .expect("owned complete readings")
-            {
+                .expect("owned complete readings");
+            assert!(!readings.is_empty() && readings.len() < 32, "owned enumeration must complete");
+            for (value, weight) in readings {
                 let term = value
                     .downcast_ref::<OwnedTerm>()
                     .expect("owned term carrier");
-                let core::DynamicValue::Term(node) = &term.value else {
-                    panic!("owned root must be a declared constructor")
-                };
-                let label = grammar
-                    .productions
-                    .iter()
-                    .find(|production| production.constructor == node.constructor)
-                    .expect("owned constructor is declared")
-                    .label
-                    .clone();
-                owned_readings.push((label, weight));
+                assert_eq!(term.category, category);
+                assert_eq!(term.syntax, term.value);
+                let converted = owned_fixture_term(&grammar, term);
+                let key = generated_engine
+                    .semantic_content_key(&converted, &mut owned_keys)
+                    .expect("bounded converted key construction")
+                    .expect("converted fixture has an exact semantic key");
+                owned_readings.push((key.as_bytes().to_vec(), weight));
             }
         }
         owned_readings.sort();
-        owned_readings.dedup();
+        owned_readings.dedup_by(|left, right| left.0 == right.0);
 
-        let mut generated = WpdaWalker::new_for_category(PrefixOpenerUnionWpdaEngine, 0, 0);
+        let mut generated = WpdaWalker::new_for_category(generated_engine, category, 0);
         generated
             .run_to_end_of_input(10000, &source)
             .expect("generated walk");
@@ -307,26 +521,267 @@ fn assert_owned_generated_parity(source_texts: &[&str]) {
         else {
             panic!("generated engine refused {source_text:?}");
         };
+        assert!(!roots.is_empty(), "generated acceptance must contain roots");
         let mut generated_readings = Vec::new();
+        let mut generated_keys =
+            mettail_runtime::exact_semantic_key::ContentKeyCache::with_max_entries(64);
         for root in roots {
-            for (value, weight) in generated
+            let readings = generated
                 .realize_root_to_terms_with_weights(
                     root,
                     Some(32),
                     RealizeRequestMode::BoundedEnumeration,
                 )
-                .expect("generated complete readings")
-            {
-                let term = value
-                    .downcast_ref::<Expr>()
-                    .expect("generated term carrier");
-                let debug = format!("{term:?}");
-                let label = debug.split('(').next().expect("constructor debug label");
-                generated_readings.push((label.to_owned(), weight));
+                .expect("generated complete readings");
+            assert!(
+                !readings.is_empty() && readings.len() < 32,
+                "generated enumeration must complete"
+            );
+            for (value, weight) in readings {
+                let key = generated_engine
+                    .semantic_content_key(&value, &mut generated_keys)
+                    .expect("bounded generated key construction")
+                    .expect("generated category has an exact semantic key");
+                generated_readings.push((key.as_bytes().to_vec(), weight));
             }
         }
         generated_readings.sort();
-        generated_readings.dedup();
+        generated_readings.dedup_by(|left, right| left.0 == right.0);
         assert_eq!(owned_readings, generated_readings, "weighted route parity for {source_text:?}");
+    }
+    steps
+}
+
+fn assert_prefix_step<A, B>(
+    owned: &A,
+    generated: &B,
+    category: u16,
+    bp: u8,
+    source: &dyn mettail_prattail::wpda_runtime::WpdaTokenSource,
+) -> mettail_prattail::wpda_walker::WpdaStepAction<
+    mettail_prattail::automata::lex_weight::LexicographicWeight,
+>
+where
+    A: mettail_prattail::wpda_walker::WpdaEngine<
+        mettail_prattail::automata::lex_weight::LexicographicWeight,
+    >,
+    B: mettail_prattail::wpda_walker::WpdaEngine<
+        mettail_prattail::automata::lex_weight::LexicographicWeight,
+    >,
+{
+    use mettail_prattail::gss::{WpdaGss, WpdaGssNode};
+    use mettail_prattail::wpda_runtime::{FrameCtx, StackSymbolV2, WpdaState};
+    use mettail_prattail::wpda_walker::WpdaStepAction;
+
+    let gss = WpdaGss::new();
+    let top = WpdaGssNode {
+        pos: 0,
+        symbol: StackSymbolV2::category_entry(category),
+    };
+    let state = WpdaState::PrefixDispatch { pos: 0, cur_bp: bp };
+    let actual = owned.step(&state, &gss, Some(&top), 0, source, FrameCtx::EMPTY);
+    let expected = generated.step(&state, &gss, Some(&top), 0, source, FrameCtx::EMPTY);
+    match (&actual, &expected) {
+        (
+            WpdaStepAction::Fork {
+                branches: left,
+                consume_trigger: left_consume,
+            },
+            WpdaStepAction::Fork {
+                branches: right,
+                consume_trigger: right_consume,
+            },
+        ) => {
+            assert!(!left.is_empty());
+            assert_eq!(left_consume, right_consume);
+            assert_eq!(left.len(), right.len(), "complete flat route union");
+            for (ordinal, (left, right)) in left.iter().zip(right).enumerate() {
+                assert_eq!(left.symbol, right.symbol, "route identity at {ordinal}");
+                assert_eq!(left.weight, right.weight, "route weight at {ordinal}");
+                assert_eq!(left.new_state, right.new_state, "continuation at {ordinal}");
+                assert_eq!(
+                    format!("{:?}", left.action_kind),
+                    format!("{:?}", right.action_kind),
+                    "action at {ordinal}"
+                );
+            }
+        },
+        (WpdaStepAction::Error(message), _) | (_, WpdaStepAction::Error(message)) => {
+            panic!("declared prefix must have a route: {message}");
+        },
+        _ => assert_eq!(format!("{actual:?}"), format!("{expected:?}"), "singleton route"),
+    }
+    actual
+}
+
+fn assert_prefix_capacity<P>(
+    descriptors: &mettail_prattail::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors<
+        P,
+    >,
+    actions: &dyn mettail_prattail::wpda_owned::engine::OwnedEngineActions,
+    absorption: &mettail_prattail::wpda_owned::engine::AbsorptionRows,
+) {
+    use mettail_prattail::wpda_owned::engine::{OwnedEngineError, OwnedWpdaEngine};
+
+    let mut charges = Vec::new();
+    let measured = OwnedWpdaEngine::new(
+        descriptors,
+        actions,
+        0,
+        &[],
+        absorption,
+        |_| Ok(()),
+        |slots| {
+            charges.push(slots);
+            Ok(())
+        },
+    )
+    .expect("complete route census");
+    drop(measured);
+    assert!(!charges.is_empty());
+    let total: usize = charges.iter().sum();
+    let refused = || OwnedEngineError::Source("test prefix capacity".into());
+    for available in [0, total - 1, total] {
+        let mut remaining = available;
+        let result = OwnedWpdaEngine::new(
+            descriptors,
+            actions,
+            0,
+            &[],
+            absorption,
+            |_| Ok(()),
+            |slots| {
+                remaining = remaining.checked_sub(slots).ok_or_else(refused)?;
+                Ok(())
+            },
+        );
+        if available == total {
+            assert!(result.is_ok());
+            assert_eq!(remaining, 0);
+        } else {
+            assert!(matches!(result, Err(error) if error == refused()));
+        }
+    }
+    for cut in 0..charges.len() {
+        let mut calls = 0;
+        let result = OwnedWpdaEngine::new(
+            descriptors,
+            actions,
+            0,
+            &[],
+            absorption,
+            |_| Ok(()),
+            |slots| {
+                let index = calls;
+                calls += 1;
+                assert_eq!(slots, charges[index]);
+                if index == cut {
+                    Err(refused())
+                } else {
+                    Ok(())
+                }
+            },
+        );
+        assert!(matches!(result, Err(error) if error == refused()));
+        assert_eq!(calls, cut + 1);
+    }
+}
+
+mod projection_fixture {
+    mettail_macros::language! {
+        name: PrefixProjectionCensus,
+        options {
+            emit_tests: false,
+            emit_simulator: false,
+            emit_blockly: false,
+            parse_only: true,
+        },
+        types { noadmit Root noadmit Bare noadmit Leaf },
+        terms {
+            RootComma . xs:HashBag(Root) |- "(" xs.*sep(",") ")" : Root;
+            RootSemicolon . xs:HashBag(Root) |- "(" xs.*sep(";") ")" : Root;
+            Group . body:Root |- "(" body ")" : Root;
+            Unit . |- "(" ")" : Root;
+            FromLeaf . leaf:Leaf |- leaf : Root;
+            OtherLeaf . leaf:Leaf |- leaf : Root;
+            BareLeaf . leaf:Leaf |- leaf : Bare;
+            Atom . |- "leaf" : Leaf;
+            LeafBag . xs:HashBag(Leaf) |- "(" xs.*sep(",") ")" : Leaf;
+        },
+    }
+}
+
+#[test]
+fn mixed_projection_bag_preserves_generated_owned_parity() {
+    assert_language_parity(
+        projection_fixture::PrefixProjectionCensusLanguage.metadata(),
+        projection_fixture::PrefixProjectionCensusWpdaEngine,
+        0,
+        &["(leaf,leaf)"],
+        false,
+    );
+}
+
+#[test]
+fn owned_prefix_capacity_refuses_each_incomplete_census() {
+    assert_language_parity(
+        PrefixOpenerUnionLanguage.metadata(),
+        PrefixOpenerUnionWpdaEngine,
+        0,
+        &["[]"],
+        true,
+    );
+    assert_language_parity(
+        projection_fixture::PrefixProjectionCensusLanguage.metadata(),
+        projection_fixture::PrefixProjectionCensusWpdaEngine,
+        0,
+        &["()"],
+        true,
+    );
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::prelude::ProptestConfig::with_cases(16))]
+
+    #[test]
+    fn collection_projection_specialization_requires_a_result_collection(count in 0usize..5) {
+        use mettail_prattail::wpda_runtime::WpdaState;
+        use mettail_prattail::wpda_walker::{ForkActionKind, WpdaStepAction};
+        use projection_fixture::{PrefixProjectionCensusLanguage, PrefixProjectionCensusWpdaEngine};
+
+        let source = format!("({})", vec!["leaf"; count].join(","));
+        for (category, specialized) in [(0, true), (1, false)] {
+            let steps = assert_language_parity(
+                PrefixProjectionCensusLanguage.metadata(),
+                PrefixProjectionCensusWpdaEngine,
+                category,
+                &["()", "(leaf)", &source],
+                false,
+            );
+            for step in steps {
+                let WpdaStepAction::Fork { branches, .. } = step else {
+                    panic!("grouping and projection must coexist");
+                };
+                let projections: Vec<_> = branches.iter().filter(|branch| matches!(
+                    branch.new_state,
+                    WpdaState::CrossCatDelegate { source_src_idx: 2, .. }
+                )).collect();
+                let identities: Vec<_> = projections.iter().map(|branch| (
+                    branch.symbol.category_src_idx,
+                    branch.symbol.rule_index_in_category,
+                )).collect();
+                if specialized {
+                    assert_eq!(identities, [(0, 4), (0, 5)], "both declared projection rules retain their order");
+                    assert!(projections.iter().all(|branch| matches!(
+                        branch.action_kind, ForkActionKind::PushProjectionInline
+                    )));
+                    assert_eq!(branches.len(), 7, "grouping, binder, two collections, two projections, ordinary");
+                } else {
+                    assert_eq!(identities, [(1, 0)]);
+                    assert!(matches!(projections[0].action_kind, ForkActionKind::Push));
+                    assert_eq!(branches.len(), 3, "two grouping routes and the ordinary projection");
+                }
+            }
+        }
     }
 }

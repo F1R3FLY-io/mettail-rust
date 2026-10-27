@@ -142,14 +142,7 @@ impl ForkEmissionOrdinalModel {
     // (fork_emission.rs + factoring.rs); dead in the non-test lib build.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn emitted_value(&self, site_kind: u8, cat: u16, rule: u16) -> u16 {
-        let _ = (cat, rule);
-        match site_kind {
-            0 => super::binder::OPTIONAL_GROUP_TAKE_BRANCH_INDEX,
-            1 => super::binder::OPTIONAL_GROUP_SKIP_BRANCH_INDEX,
-            2 => 0,
-            3 => 1,
-            _ => u16::MAX,
-        }
+        self.descriptor.emitted_value(site_kind, cat, rule)
     }
 
     /// Emit the module-level table fn. `lang_name` feeds the generated doc

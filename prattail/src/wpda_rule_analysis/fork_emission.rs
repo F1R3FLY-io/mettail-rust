@@ -44,6 +44,15 @@ impl ForkEmissionOrdinalModel {
         Self::default()
     }
 
+    pub fn emitted_value(&self, site_kind: u8, cat: u16, rule: u16) -> u16 {
+        let _ = (cat, rule);
+        match site_kind {
+            0 | 2 => 0,
+            1 | 3 => 1,
+            _ => u16::MAX,
+        }
+    }
+
     /// Record one site-2 row at the rule's static declaration position.
     ///
     /// Amendment-6 detection, Option-A resolution (coordinator decision

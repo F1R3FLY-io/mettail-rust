@@ -673,6 +673,91 @@ The repair uses the existing transition and action classifier.
 
 The parity suite checks exact weighted readings, randomized collection inputs, ordinary fallback, and rejection of a missing required parenthesis.
 
+#### Prefix route union
+
+The generated parser and the owned parser retain every declared route for each opening token.
+Grouping, concrete binder forms, collections, specialized projections, and ordinary constructors keep their established order.
+Specialization removes only an ordinary projection with the same rule identity as an emitted specialized projection.
+Two distinct projection rules remain distinct routes, even when they have the same source category.
+
+The [prefix parity suite](../../macros/tests/prefix_opener_union.rs) compares actual engine steps and complete weighted semantic observations.
+It checks each branch's symbol, continuation, action, weight, and position in the flat fork.
+It also checks the trigger-consumption flag and direct singleton actions.
+The generated engine supplies the independent implementation reference.
+Explicit fixture assertions require both distinct projection identities and the complete branch counts.
+
+A checked fixture conversion maps owned results into the existing generated term types.
+The conversion preserves constructor fields, collection kinds, bag multiplicities, and list order.
+Both result sets then use the existing generated semantic observer, which also preserves the established transparent projection equality.
+The conversion uses an explicit task stack for the deep fixture.
+This comparison does not test an owned `HashBag` semantic-key profile.
+The current owned profile does not support bags.
+
+The result comparison retains the minimum full weight for each exact semantic class.
+Generated realization already performs this fold when exact keys are available.
+Owned realization retains all derivations when its key profile is unavailable.
+Both test result sets therefore receive the same class fold before comparison.
+Separate route assertions preserve declared projection identities and their weights.
+
+The projection property varies collection size and exercises both result categories.
+The first category owns two collections at the opener and two projections from a source collection category.
+Its seven routes include both projections exactly once.
+The second category has no collection at that opener and retains its ordinary projection among three routes.
+The tests therefore check both sides of the specialization condition.
+
+Capacity checks measure every admission charge from the actual constructor.
+Zero capacity and capacity one slot below the complete charge must fail.
+Exact capacity must admit the complete engine.
+Each callback failure must return its original error immediately, without publishing a partial engine.
+These exhaustive checks cover both fixture grammars.
+
+The existing nesting witness now compares both engines at depth 256.
+Collection properties also vary the opener, separator, element count, and compound element form.
+Each accepted root must produce results, and bounded enumeration must finish below its result limit.
+This prevents empty or truncated result sets from passing the parity comparison.
+
+The [prefix model](../../formal/rocq/runtime_grammar/theories/PrefixOpenerUnion.v) proves route conservation, ordering, and checked publication.
+Its abstract capacity counts route slots.
+The Rust constructor additionally charges map and key slots.
+The source-collection theorem characterizes source-route evidence.
+The implementation additionally requires a collection route for the result category at the same opener.
+The projection property checks that concrete admission condition.
+
+| Model invariant | Implementation evidence |
+|---|---|
+| `every_emitted_route_has_an_original`, `every_special_route_is_preserved`, `every_ordinary_route_has_a_retained_equivalent` | `owned_collection_actions_preserve_weighted_readings` checks exact route fields and complete weighted readings across generated inputs. |
+| `special_routes_keep_their_declaration_order`, `retained_ordinary_routes_keep_their_declaration_order` | Both collection properties compare ordered branches through `assert_prefix_step`. The projection property also requires the exact ordered projection identities. |
+| `ordinary_route_is_removed_only_for_an_existing_special_equivalent`, `source_projection_is_specialized_iff_a_source_route_exists` | `collection_projection_specialization_requires_a_result_collection` retains two distinct projections and checks the category without a result collection. |
+| `flat_dispatch_conserves_exactly_the_admitted_routes`, `flat_fork_preserves_action_weight_and_ordinal` | Both collection properties check the flat branch sequence, actions, weights, and complete results. The unique deep route checks singleton behavior. |
+| `admitted_dispatch_preserves_all_routes`, `insufficient_route_capacity_refuses_before_publication` | `owned_prefix_capacity_refuses_each_incomplete_census` checks exact capacity and every admission callback failure, then compares both complete engines. |
+
+Five proof-local lemmas support these invariants.
+`same_route_reflexive` and `same_route_preserves_eligibility` support exact route retention.
+`filter_keeps_relative_order` supports ordinary route order.
+`numbered_routes_preserve_originals` and `numbered_routes_preserve_position` support flat fork conservation and branch positions.
+The separate grouped-send obligations retain their mapping below.
+
+Static branch positions and election ordinals serve different purposes.
+The census records actual branch positions for diagnostics.
+The established election policy returns zero for site 2, independently of that census.
+Using census positions for this query changed the owned parser's election policy and caused the parity regression.
+
+Both the owned engine and the macro wrapper now use the existing `emitted_value` operation in the shared accumulator.
+Generated code and the walker trait default retain their established values.
+The route census, diagnostic history, and transition order remain unchanged.
+
+The [accumulator model](../../formal/rocq/prattail_wpda_runtime/theories/ForkEmissionAccumulatorProjection.v) proves the two applicable election laws.
+`recording_cannot_activate_derived_ordinals` makes election independent of census updates.
+`election_interface_remains_trait_default` fixes the result for every site and key.
+Both collection properties compare actual owned and generated election queries across all declared category/rule pairs and representative site kinds.
+The existing macro tests also check emitted code and census diagnostics.
+
+Run the focused checks:
+
+```sh
+cargo test --locked -p macros --test prefix_opener_union -- --test-threads=1
+cargo test --locked -p macros --lib fork_emission::tests -- --test-threads=1
+```
 #### Semantic bag normalization
 
 A semantic bag key identifies each exact child observation and its total multiplicity.

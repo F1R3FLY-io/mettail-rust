@@ -1679,15 +1679,7 @@ impl<P> WpdaEngine<LexicographicWeight> for OwnedWpdaEngine<'_, P> {
         }
     }
     fn fork_emission_ordinal(&self, site: u8, category: u16, rule: u16) -> u16 {
-        match site {
-            0 => 0,
-            1 | 3 => 1,
-            2 => self
-                .fork_ordinals
-                .site2_ordinal(category, rule)
-                .unwrap_or(0),
-            _ => u16::MAX,
-        }
+        self.fork_ordinals.emitted_value(site, category, rule)
     }
     fn parikh_class_of(&self, kind: &TokenKind) -> Option<u8> {
         let alphabet = &self.descriptors.parikh.alphabet;
