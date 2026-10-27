@@ -36,7 +36,7 @@ Production seam: [installed provider](../../../rholang-runtime/src/speculation/i
 
 Model declarations: `fired_roster_retains_exact_occurrences`, `fired_roster_receipts_and_work_are_exact`, `fired_roster_has_no_guest_committable_effects`, and `guest_occurrence_has_positive_logical_work`.
 
-Production seam: [installed provider](../../../rholang-runtime/src/speculation/installed_provider.rs) `complete_roster`, the existing one-step kernel's `ProvenSteps`, and [Explorer](../../../rholang-runtime/src/speculation/search.rs). `generated_one_slot_roster_matches_the_shared_kernel_occurrence_for_occurrence` checks 128 generated Regex patterns over plus, optional, and star shapes. For each pattern it calls the established kernel and provider independently, compares roster cardinality, every ordinal, owner/image commitment, exact target key, and encoded proof receipt, and checks the kernel's aggregate-work report. It also checks that one additional primitive-work diagnostic receipt covers the aggregate. In cost-accounted Rholang, primitive work is diagnostic while COMMs consume source-token units; a flat `RuntimeBudget::remaining()` delta would be the wrong assertion. `checked_equal_target_proofs_survive_existing_bfs_as_distinct_paths` remains an example of BFS retention. Full Rust-to-Rocq grade, effects, and component-work refinement is not established by this model and belongs to the broader correspondence.
+Production seam: [installed provider](../../../rholang-runtime/src/speculation/installed_provider.rs) `complete_roster`, the existing one-step kernel's `ProvenSteps`, and [Explorer](../../../rholang-runtime/src/speculation/search.rs). `generated_one_slot_roster_matches_the_shared_kernel_occurrence_for_occurrence` checks 128 generated Regex patterns over plus, optional, and star shapes. For each pattern it calls the established kernel and provider independently, compares roster cardinality, every ordinal, owner/image commitment, exact target key, and encoded proof receipt, and checks the kernel's aggregate-work report. The property also requires unchanged host funding and no additional host receipt under DR-131. Kernel logical work and encoded proof receipts remain separate from host funding. `checked_equal_target_proofs_survive_existing_bfs_as_distinct_paths` remains an example of BFS retention. Full Rust-to-Rocq grade, effects, and component-work refinement is not established by this model and belongs to the broader correspondence.
 
 ### Host-only refinement and trace extension
 
@@ -48,7 +48,7 @@ Production seam: `ReductionTrace` in [speculation.rs](../../../rholang-runtime/s
 
 Model declarations: `rejected_current_authority_cannot_publish`, `every_complete_occurrence_gets_one_trace`, `published_complete_roster_has_no_partial_prefix`, `mixed_host_guest_roster_keeps_two_occurrences`, `zero_step_empty_roster_succeeds`, `zero_step_enabled_roster_is_truncated`, `zero_step_incomplete_cannot_succeed`, `zero_step_revoked_is_refused`, `incomplete_roster_cannot_certify_success_or_no_successor`, `failed_roster_never_publishes_a_partial_prefix`, `published_traces_rechecked_live`, `refusal_and_truncation_never_publish_success`, `revoked_at_publication_discards_complete_traces`, and `process_path_retains_every_successor`.
 
-Production seam: `Explorer::explore`, [service response assembly](../../../rholang-runtime/src/speculation/service.rs), and guarded [server publication](../../../rholang-runtime/src/speculation/server.rs). The generated mixed-trace property covers `process_path_retains_every_successor`. `generated_zero_bound_requires_complete_guest_roster_before_classification` checks 64 generated combinations of empty/enabled/refused guest rosters and an optional host COMM: zero steps yield success only for an empty complete roster, a cut with its exact frontier for an enabled roster, and no result for an incomplete roster. It also compares cost with an identically saturated, unfired baseline; administrative send/receive installation is not incorrectly counted as a fired edge. `generated_incomplete_successor_roster_never_returns_a_partial_prefix` checks 32 generated rosters whose later successor refuses after at least one earlier successor completed; the whole exploration returns an error rather than that successful prefix. `revoked_installed_owner_refuses_retained_host_comm_resume_before_firing` is an actual installed-Regex example: after a host-only first edge retains a guest slot, revoking its `Reduce` owner makes `Explorer::resume` refuse before another edge or charge. `checked_guest_cut_retains_slots_and_resume_revalidates_before_firing`, `refused_complete_guest_roster_never_returns_partial_exploration`, `installed_publication_commits_once_only_while_every_owner_is_live`, and the public Regex application route remain complementary examples. Generated exhausted, revoked-publication, and failed-provider publication cases still need to establish that the entire response is withheld on refusal and every published leaf is live. The model does not itself prove atomicity of the real RSpace produce or its guarded commit.
+Production seam: `Explorer::explore`, [service response assembly](../../../rholang-runtime/src/speculation/service.rs), and guarded [server publication](../../../rholang-runtime/src/speculation/server.rs). The generated mixed-trace property covers `process_path_retains_every_successor`. `generated_zero_bound_requires_complete_guest_roster_before_classification` checks 64 generated combinations of empty/enabled/refused guest rosters and an optional host COMM: zero steps yield success only for an empty complete roster, a cut with its exact frontier for an enabled roster, and no result for an incomplete roster. It also compares cost with an identically saturated, unfired baseline; administrative send/receive installation is not incorrectly counted as a fired edge. `generated_incomplete_successor_roster_never_returns_a_partial_prefix` checks 32 generated rosters whose later successor refuses after at least one earlier successor completed; the whole exploration returns an error rather than that successful prefix. `revoked_installed_owner_refuses_retained_host_comm_resume_before_firing` is an actual installed-Regex example: after a host-only first edge retains a guest slot, revoking its `Reduce` owner makes `Explorer::resume` refuse before another edge or charge. `checked_guest_cut_retains_slots_and_resume_revalidates_before_firing`, `refused_complete_guest_roster_never_returns_partial_exploration`, `installed_publication_commits_once_only_while_every_owner_is_live`, and the public Regex application route remain complementary examples. `generated_retained_resume_rechecks_live_owner_without_an_extra_charge` checks live and revoked installed owners after a host COMM. It also requires the host-only resume service to refuse the retained guest without a charge. `generated_installed_publication_checks_live_owner_at_the_rspace_commit` checks the installed owner at actual publication. A revoked owner leaves the reply, receiver, and report channels unchanged. The resource properties below cover exhausted settlement and provider refusal. The model does not itself prove atomicity of the real RSpace produce or its guarded commit.
 
 ### Equal targets and public proof identity
 
@@ -72,7 +72,7 @@ Production seam: `LookaheadAttempt::settle` and `charge_host_comms`. The generat
 
 Related model: [LookaheadTraceDelivery.v](../../../formal/rocq/rho_bridge/theories/LookaheadTraceDelivery.v). Its `published_trace_starts_with_submitted_input`, `published_trace_ends_with_terminal_configuration`, `published_trace_has_two_roots_and_every_successor`, `success_report_retains_the_complete_process_path`, `success_delivery_contains_the_complete_process_path`, `success_delivery_contains_only_the_complete_process_path`, `published_trace_never_substitutes_a_digest_for_a_process`, and `truncated_handle_is_a_name_not_a_trace_node` are represented by `generated_mixed_trace_preserves_every_edge_and_terminal_state`, `generated_host_only_trace_preserves_legacy_public_path`, and the production PathMap property `generated_equal_target_proof_ordinals_are_distinct_pathmap_members`. `last_map_nonempty` is a proof-local list step. Guest paths carry an additional proof marker before each guest successor; the model's two-root-plus-successors length law corresponds directly to host-only paths and to the configuration projection of mixed paths.
 
-For the same file's reply declarations, `render_all_preserves_branch_count`, `published_reply_has_exactly_two_pathmap_names`, `failed_render_publishes_no_reply`, `refused_guard_publishes_no_reply`, `published_reply_contains_every_prepared_branch`, and `internal_truncation_does_not_change_public_reply`, the production seams are `delivery::deliver` and `server::publish_response`. `versioned_reply_is_one_two_pathmap_datum`, `versioned_bound_keeps_truncation_off_the_public_reply`, and `installed_publication_commits_once_only_while_every_owner_is_live` are example regressions. Generated branch-count, failed-render, and actual guarded-produce families remain open; the Rocq file models the guard's decision and does not prove atomicity of the real RSpace commit.
+For the same file's reply declarations, `render_all_preserves_branch_count`, `published_reply_has_exactly_two_pathmap_names`, `failed_render_publishes_no_reply`, `refused_guard_publishes_no_reply`, `published_reply_contains_every_prepared_branch`, and `internal_truncation_does_not_change_public_reply`, the production seams are `delivery::deliver` and `server::publish_response`. `versioned_reply_is_one_two_pathmap_datum`, `versioned_bound_keeps_truncation_off_the_public_reply`, and `installed_publication_commits_once_only_while_every_owner_is_live` are example regressions. `generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves` checks exact membership and cardinality for all three collections. It requires total refusal when a later success or truncated leaf cannot be rendered. `generated_installed_publication_checks_live_owner_at_the_rspace_commit` checks the two-payload publication through the real guarded producer. The Rocq file models the guard decision. It does not prove the concrete RSpace implementation.
 
 ### Full unsigned lookahead bound
 
@@ -126,6 +126,59 @@ The added depth theorem also passed compilation and kernel checking before its i
 The focused run passed all 14 source, wire, depth, and finite-search tests.
 The generated codec property passed again after adding the negative-small-integer cases.
 
+## Boundary property contract
+
+These generated families exercise the existing implementation without adding a parser, evaluator, or publication path.
+Each case uses the installed Regex fixture or the existing typed trace and RSpace fixtures.
+
+| Property | Generated inputs | Required behavior |
+|---|---|---|
+| `generated_retained_resume_rechecks_live_owner_without_an_extra_charge` | 32 host values, random seeds, and revocation choices | Live owners retain the host edge and complete the guest edge. Revoked owners cannot resume. Neither guest resume nor host-only refusal adds a charge. |
+| `generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves` | 128 nonempty rosters, values, refusal kinds, and success/truncation locations | Every complete path remains in its PathMap. Permutation preserves delivery. A late invalid leaf refuses the entire delivery. |
+| `generated_installed_publication_checks_live_owner_at_the_rspace_commit` | 32 native Scalar values, seeds, receiver states, and revocation choices | The live producer stores or dispatches exactly one two-payload reply. Revocation before commit prevents all publication and receiver execution. |
+| `generated_post_comm_refusal_settles_before_exposing_any_outcome` | 32 execution seeds and host capacities | A provider refusal retains the actual committed COMM receipt. Insufficient settlement withholds the outcome and charges only the affordable prefix. |
+
+The delivery property checks terminal mismatch, retained cost authority, and unreifiable system continuations.
+Each invalid leaf follows valid leaves, so an implementation that returns an earlier successful prefix fails the property.
+The publication property calls `LookaheadEngine::publish_response`, `Publisher`, `ContractCall`, and the real RSpace commit guard.
+A waiting receiver records each received datum through the normal dispatcher.
+The property also checks the resting-datum route and all lookahead report channels after refusal.
+
+Revocation occurs before the first guarded commit.
+This property does not establish concurrent atomicity across the reply and later report publications.
+
+`generated_post_comm_refusal_settles_before_exposing_any_outcome` complements `comm_settlement_charges_exact_affordable_prefix`.
+The former preserves the receipt from an actual sandbox COMM through provider refusal.
+The latter checks 128 independent count and capacity combinations against the settlement loop.
+Neither property treats guest logical work as a host COMM charge.
+The post-COMM fixture supplies a controlled provider refusal.
+The retained-resume property separately checks revocation of an actual installed owner.
+
+The installed provider has no caller cancellation input.
+Its `metered` method supplies `never_cancelled` to the existing codec boundary.
+`cancellation_at_any_stage_prevents_publication` exercises the cancellable semantic-service candidate preparation function.
+`insufficient_shared_budget_never_returns_a_prefix` checks work and byte exhaustion at that same function.
+These properties establish the helper contract, not externally cancellable installed lookahead.
+
+`semantic_service_preparation_preserves_wire_prefixes_and_delays_publication` checks actual installed preparation, late work/byte exhaustion, cancellation, and revocation before commit.
+`semantic_service_pairs_whole_receipts_and_never_returns_a_partial_prefix` checks complete receipt transport and refusal under insufficient limits or cancellation.
+Both tests are complementary examples with fixed boundary cases.
+
+`semantic_wire_scalar_preserves_limits_and_cancellation` separately checks the scalar codec boundary.
+The provider-refusal properties establish that an error cannot become a complete search result.
+
+The focused speculation run passed all 110 tests.
+The supporting staging, semantic-service, and scalar-codec runs passed ten tests.
+These runs used `cargo test --locked -p rholang-runtime --no-default-features --features rholang-runtime --lib` with the corresponding test filters.
+
 ## Verification boundary
 
-The property names above are runnable tests, not declarations of campaign completion. Each property counts as passing evidence only after its relevant Rust gate succeeds. The full unsigned-bound checks described above have passed. The remaining generated properties include exhaustion/cancellation and public-publication boundaries for the admitted slice; the actual-owner resume example is not a generated revocation family. The general multi-slot abstraction map, concrete enumeration completeness beyond tested finite stores, host-store transport, full receipt/work refinement, and cross-language authority policy require the separate broader proof and implementation. No parser, matcher, automaton, or rewrite relation is re-derived to close a test gap.
+The property names above identify runnable tests.
+Their passing results establish the stated cases, not completion of the campaign.
+The full unsigned-bound checks described above have passed.
+The boundary families above cover generated revocation, delivery, publication, and settlement cases.
+Cancellation evidence applies only to the callable codec and semantic-service boundaries described above.
+
+Broader obligations include multiple guest slots, unrestricted enumeration completeness, host-store transport, full receipt/work refinement, and cross-language authority policy.
+Those obligations retain their separate proofs and implementation tasks.
+The boundary properties reuse the existing parser, matcher, automata, and rewrite relations.

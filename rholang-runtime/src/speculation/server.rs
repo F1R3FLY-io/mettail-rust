@@ -2584,6 +2584,208 @@ mod tests {
     }
 
     #[test]
+    fn generated_installed_publication_checks_live_owner_at_the_rspace_commit() {
+        use crate::lookahead::{spec_envelope_v2, LookaheadOwnerBinding};
+        use models::rhoapi::tagged_continuation::TaggedCont;
+        use models::rhoapi::{BindPattern, TaggedContinuation};
+        use models::rust::utils::new_freevar_par;
+        use proptest::prelude::*;
+        use proptest::test_runner::{Config, TestRunner};
+        use rholang::rust::interpreter::dispatch::RholangAndScalaDispatcher;
+        use rholang::rust::interpreter::rho_runtime::RhoISpace;
+        use rholang::rust::interpreter::system_processes::RhoDispatchMap;
+        use std::collections::{BTreeSet, HashMap};
+        use std::sync::Mutex;
+
+        let tokio = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("publication property runtime");
+        TestRunner::new(Config::with_cases(32))
+            .run(&(any::<u8>(), any::<bool>(), any::<bool>()), |(seed, matched, revoke)| {
+                tokio.block_on(async {
+                    let (runtime, token, _) =
+                        crate::language_install::tests::installed_flt_adapter_fixture();
+                    let runtime = Arc::new(runtime);
+                    let engine = LookaheadEngine::new().with_language_runtime(Arc::clone(&runtime));
+                    let host = RuntimeBudget::new(Cost::create(10_000_000, "publication property"));
+                    let subject = new_gstring_par(
+                        char::from(b'a' + seed % 26).to_string(),
+                        Vec::new(),
+                        false,
+                    );
+                    let envelope = spec_envelope_v2(
+                        subject.clone(),
+                        vec![LookaheadOwnerBinding {
+                            path: Vec::new(),
+                            handle: token.clone(),
+                            expected_category: "Scalar".into(),
+                            context: 0,
+                        }],
+                    );
+                    let (admitted, bindings) = engine
+                        .admit_subject(envelope, &host, true)
+                        .expect("installed Scalar admission");
+                    let handles = bindings
+                        .iter()
+                        .map(|binding| binding.handle.clone())
+                        .collect();
+                    let response = LookaheadService::serve(
+                        LookaheadRequest::new(admitted, Lookahead::Unbounded)
+                            .with_projection(LeafProjection::InstalledGuestRoot)
+                            .with_installed_bindings(Arc::clone(&runtime), bindings),
+                        Blake2b512Random::create_from_bytes(&[seed; 128]),
+                        &host,
+                    )
+                    .await
+                    .settle(&host, Cost::create(1, "publication property settlement"))
+                    .expect("settled exploration")
+                    .expect("complete Scalar roster");
+                    prop_assert!(response.error.is_none());
+                    prop_assert_eq!(&response.reply, &vec![subject]);
+                    let expected: Vec<_> = response
+                        .delivery
+                        .fips_reply()
+                        .into_iter()
+                        .cloned()
+                        .collect();
+                    prop_assert_eq!(expected.len(), 2);
+                    prop_assert_eq!(pathmap_length(&expected[0]), 1);
+                    prop_assert_eq!(pathmap_length(&expected[1]), 0);
+
+                    let space = crate::speculation::publication_tests::new_space().await;
+                    let raw_space: RhoISpace = Arc::new(Box::new(space));
+                    let table: RhoDispatchMap = Arc::new(tokio::sync::RwLock::new(HashMap::new()));
+                    let call = ContractCall {
+                        space: raw_space.clone().into(),
+                        dispatcher: Arc::new(RholangAndScalaDispatcher {
+                            _dispatch_table: table,
+                            reducer: Arc::new(OnceLock::new()),
+                        }),
+                    };
+                    let reply = spec_channel_par("guarded-property-reply");
+                    let received = Arc::new(Mutex::new(Vec::<Vec<Par>>::new()));
+                    if matched {
+                        let recorded = Arc::clone(&received);
+                        call.dispatcher._dispatch_table.write().await.insert(
+                            777,
+                            Box::new(move |args| {
+                                let recorded = Arc::clone(&recorded);
+                                Box::pin(async move {
+                                    assert_eq!(args.0.len(), 1);
+                                    recorded
+                                        .lock()
+                                        .expect("record received datum")
+                                        .push(args.0[0].pars.clone());
+                                    Ok(Vec::new())
+                                })
+                            }),
+                        );
+                        prop_assert!(
+                            call.space
+                                .consume(
+                                    vec![reply.clone()],
+                                    vec![BindPattern {
+                                        patterns: vec![
+                                            new_freevar_par(0, Vec::new()),
+                                            new_freevar_par(1, Vec::new())
+                                        ],
+                                        remainder: None,
+                                        free_count: 2,
+                                    }],
+                                    TaggedContinuation {
+                                        tagged_cont: Some(TaggedCont::ScalaBodyRef(777)),
+                                        guard: None,
+                                        cost_authority: None,
+                                    },
+                                    false,
+                                    BTreeSet::new(),
+                                )
+                                .await
+                                .expect("waiting two-payload receiver")
+                                .is_none(),
+                            "receiver waits before publication"
+                        );
+                    }
+                    let mut publisher = Publisher {
+                        call: &call,
+                        random: Blake2b512Random::create_from_bytes(&[seed; 128]),
+                        is_replay: false,
+                        previous: Vec::new(),
+                        index: 0,
+                        guard: Some(Arc::new(InstalledLookaheadPublication {
+                            table: Arc::clone(runtime.service().table()),
+                            handles,
+                        })),
+                    };
+                    let publication =
+                        engine.publish_response(&mut publisher, response, None, &reply, true);
+                    if revoke {
+                        runtime
+                            .revoke(&token)
+                            .expect("revoke after preparation before commit");
+                    }
+                    let result = publication.await;
+                    let stored = raw_space.get_data(&reply).await.expect("reply data");
+                    let waiting = raw_space
+                        .get_waiting_continuations(vec![reply])
+                        .await
+                        .expect("reply receivers");
+                    let delivered = received.lock().expect("received data").clone();
+                    if revoke {
+                        prop_assert!(matches!(
+                            result,
+                            Err(InterpreterError::RSpaceError(RSpaceError::ProduceCommitDenied))
+                        ));
+                        prop_assert!(stored.is_empty());
+                        prop_assert!(delivered.is_empty());
+                        prop_assert_eq!(waiting.len(), usize::from(matched));
+                        for channel in [
+                            SPEC_SUCCESS_CHANNEL,
+                            SPEC_FAILURE_CHANNEL,
+                            SPEC_TRUNCATED_CHANNEL,
+                            SPEC_TRUNCATED_V2_CHANNEL,
+                            SPEC_DELIVERY_CHANNEL,
+                            SPEC_ERR_CHANNEL,
+                        ] {
+                            prop_assert!(raw_space
+                                .get_data(&spec_channel_par(channel))
+                                .await
+                                .expect("refused report data")
+                                .is_empty());
+                        }
+                    } else {
+                        prop_assert_eq!(result.expect("authorized publication"), expected.clone());
+                        prop_assert!(waiting.is_empty());
+                        if matched {
+                            prop_assert!(stored.is_empty());
+                            prop_assert_eq!(delivered, vec![expected]);
+                        } else {
+                            prop_assert!(delivered.is_empty());
+                            prop_assert_eq!(stored.len(), 1);
+                            prop_assert_eq!(&stored[0].a.pars, &expected);
+                        }
+                        prop_assert_eq!(
+                            raw_space
+                                .get_data(&spec_channel_par(SPEC_TRUNCATED_V2_CHANNEL))
+                                .await
+                                .expect("truncation extension")
+                                .len(),
+                            1
+                        );
+                        prop_assert!(raw_space
+                            .get_data(&spec_channel_par(SPEC_ERR_CHANNEL))
+                            .await
+                            .expect("error channel")
+                            .is_empty());
+                    }
+                    Ok(())
+                })
+            })
+            .expect("installed authority gates the actual two-payload RSpace commit");
+    }
+
+    #[test]
     fn installed_publication_commits_once_only_while_every_owner_is_live() {
         use rspace_plus_plus::rspace::rspace_interface::commit_produce;
 

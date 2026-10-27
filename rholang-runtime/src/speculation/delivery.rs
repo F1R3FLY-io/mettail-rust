@@ -381,6 +381,110 @@ mod reify_tests {
         }
     }
 
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        #[test]
+        fn generated_delivery_preserves_complete_rosters_and_refuses_late_invalid_leaves(
+            values in proptest::collection::vec(any::<i16>(), 1..9),
+            invalid_truncation in any::<bool>(),
+            invalid_kind in 0u8..3,
+        ) {
+            use crate::speculation::search::{AbortedLeaf, ErrorCode, TruncatedLeaf};
+            use crate::speculation::ResumableBranch;
+
+            let mut exploration = Exploration {
+                success: Vec::new(), truncated: Vec::new(), failure: Vec::new(),
+                stats: ExplorationStats::default(),
+            };
+            let mut expected_success = Vec::new();
+            let mut expected_truncated = Vec::new();
+            let mut expected_failure = Vec::new();
+            for (index, value) in values.iter().copied().enumerate() {
+                let input = ground_list(vec![
+                    new_gint_par(index as i64, Vec::new(), false),
+                    new_gint_par(i64::from(value), Vec::new(), false),
+                ]);
+                let trace = ReductionTrace::from_input_and_configuration(input.clone(), Par::default());
+                let frontier = index + 1;
+                expected_success.push(ground_list(vec![input.clone(), Par::default()]));
+                expected_truncated.push(ground_list(vec![input.clone(), Par::default(), new_etuple_par(vec![
+                    new_gbytearray_par(trace_digest(&trace).bytes(), Vec::new(), false),
+                    new_gint_par(frontier as i64, Vec::new(), false),
+                ])]));
+                expected_failure.push(ground_list(vec![input, Par::default(), ground_list(vec![
+                    new_gint_par(ErrorCode::NotFired.as_i64(), Vec::new(), false),
+                    new_gstring_par(value.to_string(), Vec::new(), false),
+                ])]));
+                exploration.success.push(QuiescentLeaf {
+                    trace: trace.clone(), state: SpeculativeState::default(), guest: None,
+                });
+                exploration.truncated.push(TruncatedLeaf { branch: ResumableBranch {
+                    trace: trace.clone(), state: SpeculativeState::default(), guest: None, frontier,
+                }});
+                exploration.failure.push(AbortedLeaf {
+                    trace, code: ErrorCode::NotFired, message: value.to_string(),
+                });
+            }
+            let complete = deliver(&exploration).expect("complete valid roster");
+            let [public_success, public_failure] = complete.fips_reply();
+            prop_assert_eq!(public_success, &complete.success);
+            prop_assert_eq!(public_failure, &complete.failure);
+            for (collection, expected) in [
+                (&complete.success, &expected_success),
+                (&complete.truncated, &expected_truncated),
+                (&complete.failure, &expected_failure),
+            ] {
+                let Some(ExprInstance::EPathmapBody(map)) = collection.exprs.first()
+                    .and_then(|expr| expr.expr_instance.as_ref()) else {
+                        return Err(TestCaseError::fail("delivery must contain PathMaps"));
+                    };
+                prop_assert_eq!(map.len(), expected.len());
+                for entry in expected {
+                    prop_assert!(map.contains_entry(entry));
+                }
+            }
+            exploration.success.reverse();
+            exploration.truncated.reverse();
+            exploration.failure.reverse();
+            prop_assert_eq!(deliver(&exploration).expect("permuted valid roster"), complete);
+
+            let mut state = SpeculativeState::default();
+            let mut terminal = Par::default();
+            let expected_error = if invalid_kind == 0 {
+                terminal = new_gint_par(1, Vec::new(), false);
+                ReificationError::TraceTerminalMismatch
+            } else {
+                let channels = vec![channel("late-invalid")];
+                let ordinary = waiting(&channels, 1, false, false);
+                let mut continuation = ordinary.continuation.as_ref().clone();
+                let error = if invalid_kind == 1 {
+                    continuation.cost_authority = Some(CostAuthority::default());
+                    ReificationError::UnreifiableCostAuthority
+                } else {
+                    continuation.tagged_cont = Some(TaggedCont::ScalaBodyRef(42));
+                    ReificationError::SystemContinuation { body_ref: 42 }
+                };
+                let retained = WaitingContinuation::create(
+                    &channels, ordinary.patterns.as_ref(), &continuation,
+                    false, std::collections::BTreeSet::new(),
+                );
+                state.continuations[shard_of(&channels)]
+                    .insert(channels, vec![std::sync::Arc::new(retained)]);
+                error
+            };
+            let trace = ReductionTrace::from_input_and_configuration(Par::default(), terminal);
+            if invalid_truncation {
+                exploration.truncated.push(TruncatedLeaf { branch: ResumableBranch {
+                    trace, state, guest: None, frontier: 1,
+                }});
+            } else {
+                exploration.success.push(QuiescentLeaf { trace, state, guest: None });
+            }
+            prop_assert_eq!(deliver(&exploration), Err(expected_error));
+        }
+    }
+
     /// ★ Insertion order into the store must not reach the reified bytes.
     ///
     /// `HotStoreState`'s maps are `HashMap`s with a per-process `RandomState`, so their

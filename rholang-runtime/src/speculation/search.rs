@@ -2052,6 +2052,59 @@ mod checked_guest_search_tests {
         }
     }
 
+    #[test]
+    fn generated_post_comm_refusal_settles_before_exposing_any_outcome() {
+        use proptest::test_runner::{Config, TestRunner};
+
+        let tokio = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("refusal settlement runtime");
+        TestRunner::new(Config::with_cases(32))
+            .run(&(any::<u8>(), 0i64..4), |(seed, capacity)| {
+                tokio.block_on(async {
+                    let sandbox = sandbox().await;
+                    let mut explorer =
+                        Explorer::with_checked_guest_provider(&sandbox, RefuseAfterHostComm);
+                    let outcome = explorer
+                        .explore(
+                            one_host_comm(),
+                            Blake2b512Random::create_from_bytes(&[seed; 128]),
+                            Lookahead::Steps(1),
+                        )
+                        .await;
+                    prop_assert!(outcome.is_err());
+                    let error = outcome.err().expect("provider refusal after COMM");
+                    let attempt = LookaheadAttempt::after_sandbox(&sandbox, Err(error));
+                    let owed = attempt.consumed().value;
+                    prop_assert_eq!(owed, 1);
+                    let host = CostAccounting::empty_cost();
+                    host.set(Cost::create(capacity, "generated refusal settlement"));
+                    match attempt.settle(&host, Cost::create(1, "generated COMM charge")) {
+                        Ok(result) => {
+                            prop_assert!(capacity >= owed);
+                            prop_assert!(
+                                matches!(result, Err(SpeculationError::Bootstrap(message))
+                                if message == "checked owner revoked after host COMM")
+                            );
+                        },
+                        Err(failure) => {
+                            prop_assert!(capacity < owed);
+                            prop_assert_eq!(failure.owed.value, owed);
+                            prop_assert_eq!(failure.charged as i64, capacity);
+                            prop_assert!(matches!(
+                                failure.error,
+                                InterpreterError::OutOfPhlogistonsError
+                            ));
+                        },
+                    }
+                    prop_assert_eq!(host.remaining().value, capacity - capacity.min(owed));
+                    Ok(())
+                })
+            })
+            .expect("post-COMM provider refusal preserves the actual receipt");
+    }
+
     impl HostRevalidatingProvider {
         fn composite(
             host: &SpeculativeState,

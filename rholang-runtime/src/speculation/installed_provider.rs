@@ -1232,6 +1232,95 @@ mod tests {
     }
 
     #[test]
+    fn generated_retained_resume_rechecks_live_owner_without_an_extra_charge() {
+        use proptest::prelude::*;
+        use proptest::test_runner::{Config, TestRunner};
+
+        let tokio = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("resume property runtime");
+        TestRunner::new(Config::with_cases(32))
+            .run(&(any::<i16>(), any::<u8>(), any::<bool>()), |(value, seed, revoke)| {
+                tokio.block_on(async {
+                    let (runtime, token, subject, binding) = mixed_regex_fixture(i64::from(value));
+                    let host = RuntimeBudget::new(Cost::create(10_000_000, "resume property"));
+                    let sandbox = crate::speculation::SpeculativeSandbox::new_standalone()
+                        .await
+                        .expect("standalone sandbox");
+                    sandbox
+                        .fund_from_standalone(&host)
+                        .expect("standalone funding");
+                    let provider = InstalledCheckedGuestProvider::new(
+                        Arc::clone(&runtime),
+                        vec![binding],
+                        host.clone(),
+                    )
+                    .expect("installed provider");
+                    let mut explorer = Explorer::with_checked_guest_provider(&sandbox, provider);
+                    let cut = explorer
+                        .explore(
+                            subject,
+                            Blake2b512Random::create_from_bytes(&[seed; 128]),
+                            Lookahead::Steps(1),
+                        )
+                        .await
+                        .expect("one mixed level");
+                    let branch = cut
+                        .truncated
+                        .iter()
+                        .find(|leaf| {
+                            matches!(
+                                leaf.trace().step_identities().as_slice(),
+                                [TraceStepIdentity::HostComm(_)]
+                            )
+                        })
+                        .expect("retained host-first branch")
+                        .branch
+                        .clone();
+                    prop_assert!(branch.guest.is_some());
+                    let before = sandbox.consumed().value;
+                    let host_before = host.remaining();
+                    let host_only = LookaheadService::resume(
+                        std::slice::from_ref(&branch),
+                        Lookahead::Steps(1),
+                        &LeafProjection::Configuration,
+                        crate::speculation::search::TraceMode::EveryTrace,
+                        Vec::new(),
+                        &host,
+                    )
+                    .await
+                    .settle(&host, Cost::create(1, "host-only resume refusal"))
+                    .expect("pre-sandbox refusal has no charge");
+                    prop_assert!(matches!(host_only, Err(SpeculationError::Bootstrap(message))
+                        if message.contains("live checked provider")));
+                    prop_assert_eq!(&host.remaining(), &host_before);
+                    if revoke {
+                        runtime.revoke(&token).expect("revoke owner after cut");
+                    }
+                    let resumed = explorer.resume(&[branch], Lookahead::Steps(1)).await;
+                    if revoke {
+                        prop_assert!(matches!(resumed, Err(SpeculationError::Bootstrap(message))
+                            if message == "installed lookahead owner is revoked or lacks Reduce"));
+                    } else {
+                        let resumed = resumed.expect("live owner resumes the retained guest");
+                        prop_assert!(resumed.failure.is_empty());
+                        prop_assert!(resumed.truncated.is_empty());
+                        prop_assert_eq!(resumed.success.len(), 1);
+                        prop_assert!(matches!(
+                            resumed.success[0].trace.step_identities().as_slice(),
+                            [TraceStepIdentity::HostComm(_), TraceStepIdentity::GuestRewrite(_)]
+                        ));
+                    }
+                    prop_assert_eq!(sandbox.consumed().value, before);
+                    prop_assert_eq!(&host.remaining(), &host_before);
+                    Ok(())
+                })
+            })
+            .expect("live authority controls retained resume without an extra COMM");
+    }
+
+    #[test]
     fn generated_installed_guest_and_host_comm_keep_both_bfs_interleavings() {
         use proptest::prelude::*;
         use proptest::test_runner::{Config, TestRunner};
