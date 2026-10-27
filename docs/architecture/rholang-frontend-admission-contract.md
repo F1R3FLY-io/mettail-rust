@@ -305,13 +305,15 @@ would lose security-relevant signature identity.
 
 The profile also accepts the *structure* of `{% Nil %}[alice -o bob]` and
 `for({% value <- channel %}[alice]){% Nil %}`. The first still fails
-`UnfundableCostSignature` without a checked transfer rewrite; the second
-currently fails `CostPlanUnavailable` because a standalone signed continuation
-requires a fingerprint-bound plan. An ordinary signed bind remains a distinct
-source node even when its surrounding receive is lowerable. A bare
-`alice :: ()` retains a nonempty stack cell as evidence; it does not mint
-funding. These refusals must not be weakened by treating profile success as a
-`CostTransitionPlan`, a live signature check or a resource certificate.
+`UnfundableCostSignature` without a checked transfer rewrite. AST-only
+preparation rejects the second with `CostPlanUnavailable`. Source-bound public
+preparation supports that signed continuation through the
+[checked receipt boundary](oslf-integration-verification.md#signed-preparation-and-native-offer-binding).
+That boundary binds the exact source, full language identity, and output bytes.
+An ordinary signed bind remains a distinct source node when its surrounding
+receive is lowerable. A bare `alice :: ()` retains a nonempty stack cell
+as evidence. It does not create funding. Source-profile success alone does
+not establish a checked plan, a live signature, or a resource certificate.
 
 The [admission model](../../formal/rocq/rho_bridge/theories/RholangFrontendAdmission.v)
 separates modeled `CostSignature`, `CostStack` and `SignedBind` classification

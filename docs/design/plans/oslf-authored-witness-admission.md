@@ -153,8 +153,11 @@ before native effects.
 This receipt establishes no continued presentation, morphism, native authority,
 or signed monetary controls. It adds no digest-injectivity claim. The
 [preparation correspondence](../../architecture/oslf-integration-verification.md#signed-preparation-and-native-offer-binding)
-records the exact model/test mapping and logical receipt-budget precharge,
-including the separate native length-traversal and encoder-table boundaries.
+records the exact model/test mapping. Public preparation polls cancellation
+without a work or storage-unit ceiling. Its
+[adapter properties](../../architecture/rholang-frontend-admission-contract.md#direct-driver-storage-reservations)
+check exact results, retained operation failures, cancellation, and session recovery.
+Native offer checks retain signed monetary controls and funded authority.
 The first current-batch frontend gate,
 `target/verification/source-bound-prepared-frontend-r2-20261013.log`, passed
 all nineteen tests on 2026-10-13: zero failures or ignored tests, 677 filtered,

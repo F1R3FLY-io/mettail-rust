@@ -1,0 +1,400 @@
+{
+  "task": 10061,
+  "scope": "Source-bound signed receive preparation, native admission, authority, execution, and replay.",
+  "source_revisions": {
+    "mettail": "b4de4231feabfd1b1a056609208512b7e78585ac",
+    "node": "4f1167bfaade56e17f0cfe87f1ada2aec54236c6"
+  },
+  "implementation_commits": {
+    "mettail": [
+      "343798671f81eca106038ca8810f2a67d471f6e3",
+      "1a9b78f56ffacfc499f52f197a7ba11f39974db2"
+    ],
+    "node": [
+      "aed9f44275b89fd1937f685bec19228b64e1e61f"
+    ]
+  },
+  "preparation_model": {
+    "declarations": [
+      {
+        "name": "signed_continuation_marker_is_transparent",
+        "classification": "behavior law"
+      },
+      {
+        "name": "preparation_preserves_per_clause_binders_and_signatures",
+        "classification": "behavior law"
+      },
+      {
+        "name": "preparation_preserves_row_identity_and_guard",
+        "classification": "behavior law"
+      },
+      {
+        "name": "query_requests_preserve_authored_order",
+        "classification": "behavior law"
+      },
+      {
+        "name": "query_rewrite_preserves_return_identity_and_payload",
+        "classification": "behavior law"
+      },
+      {
+        "name": "later_queries_stay_beneath_the_previous_receive",
+        "classification": "behavior law"
+      },
+      {
+        "name": "staged_rows_preserve_order_and_all_clause_metadata",
+        "classification": "behavior law"
+      },
+      {
+        "name": "staging_adds_exactly_one_receive_per_source_row",
+        "classification": "behavior law"
+      },
+      {
+        "name": "marker_erasure_preserves_the_entire_staged_result",
+        "classification": "behavior law"
+      },
+      {
+        "name": "lollipop_signs_only_outer_and_final_continuation",
+        "classification": "behavior law"
+      },
+      {
+        "name": "uniform_signing_retains_an_explicit_final_signature",
+        "classification": "behavior law"
+      },
+      {
+        "name": "uniform_signing_places_authority_on_the_final_unsigned_body",
+        "classification": "behavior law"
+      },
+      {
+        "name": "octets_equal_true",
+        "classification": "proof-local equality helper"
+      },
+      {
+        "name": "receipt_acceptance_binds_all_three_identities",
+        "classification": "behavior law"
+      },
+      {
+        "name": "changed_identity_refuses_the_receipt",
+        "classification": "behavior law"
+      },
+      {
+        "name": "preparation_derives_output_and_checks_its_exact_binding",
+        "classification": "behavior law"
+      },
+      {
+        "name": "failed_preparation_publishes_nothing",
+        "classification": "behavior law"
+      },
+      {
+        "name": "frontend_never_changes_funded_authority",
+        "classification": "behavior law"
+      },
+      {
+        "name": "controls_equal_true",
+        "classification": "proof-local equality helper"
+      },
+      {
+        "name": "native_binding_preserves_the_exact_signed_controls",
+        "classification": "behavior law"
+      },
+      {
+        "name": "missing_checked_offer_refuses_native_binding",
+        "classification": "behavior law"
+      },
+      {
+        "name": "changed_signed_controls_refuse_native_binding",
+        "classification": "behavior law"
+      }
+    ],
+    "mapping": "../../architecture/oslf-integration-verification.md#signed-preparation-and-native-offer-binding",
+    "assumptions": {
+      "path": "target/verification/resume-253006b4/logs/m1-signed-receive-formal/assumptions.log",
+      "sha256": "e8fca100abe95acad7da13731efe1fbbee3e6d6a7fba9a6c14123d47fbab3700",
+      "repository": "node"
+    },
+    "closed_assumption_queries": 22,
+    "reused_compile": {
+      "path": "target/verification/resume-20261017/2.4-rerun2-rocq-rho-bridge.log",
+      "sha256": "44e9a5eb4fd57de6bafb3c4ef2b55f8ffe5fdb4d91021838fb4870bea75acf95",
+      "repository": "mettail"
+    },
+    "reused_kernel": {
+      "path": "target/verification/resume-20261017/2.4-rerun2-coqchk-rho_bridge.log",
+      "sha256": "0e07794246574a0f166393ee328550819fff059e8116d748d74d47f9ea0f59db",
+      "repository": "mettail"
+    },
+    "reused_summary": {
+      "path": "target/verification/resume-20261017/2.4-rho-bridge-rerun-summary.txt",
+      "sha256": "39d4d16e1958ea9b3dd142ce3a434cb14279305e5f4b851988688324aa0bf9ee",
+      "repository": "mettail"
+    }
+  },
+  "native_source_model": {
+    "repository": "node",
+    "receipts": [
+      {
+        "path": "target/verification/resume-253006b4/logs/m1-replay-epoch-formal/declarations.txt",
+        "sha256": "6f11983ea87512e572d3eeea037a6d8563b30fe4e006fcc5595d3d5b8f835134"
+      },
+      {
+        "path": "target/verification/resume-253006b4/logs/m1-replay-epoch-formal/assumptions.log",
+        "sha256": "53a84fa91c301f9a3d5554ff0d8744a3dff1b23e389b1ca8e22d1559ac84e315"
+      },
+      {
+        "path": "target/verification/resume-253006b4/logs/m1-replay-epoch-formal/kernel.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "target/verification/resume-253006b4/logs/m1-replay-epoch-formal/result.txt",
+        "sha256": "39814d6aa30b1894af9689530b5ec7d24a724798beba57de96a273c30c2fc478"
+      }
+    ],
+    "assumption_queries": 18
+  },
+  "test_gates": [
+    {
+      "name": "frontend",
+      "status": "passed",
+      "refreshed": true,
+      "repository": "node",
+      "receipt": {
+        "path": "target/verification/resume-253006b4/logs/m1-signed-receive-frontend.log",
+        "sha256": "15040b3c47a91c12f814d5ff162423f087b417ca29ab63d670fd4b35a0991fda"
+      },
+      "tests": [
+        "rholang_ast::prepared_frontend::tests::actual_inline_regex_fixture_reaches_the_checked_public_adapter",
+        "rholang_ast::prepared_frontend::tests::actual_regex_application_reaches_the_checked_public_adapter",
+        "rholang_ast::prepared_frontend::tests::actual_source_parses_then_borrows_and_moves_existing_node_program",
+        "rholang_ast::prepared_frontend::tests::ast_only_preparation_cannot_obtain_source_bound_cost_authority",
+        "rholang_ast::prepared_frontend::tests::caller_imports_preserve_node_values_and_do_not_become_lexical_binders",
+        "rholang_ast::prepared_frontend::tests::cancellation_signal_is_polled_for_each_independent_request",
+        "rholang_ast::prepared_frontend::tests::checked_preparation_reservations_poll_cancellation_without_a_work_ceiling",
+        "rholang_ast::prepared_frontend::tests::checked_public_frontend_keeps_quoted_name_distinct_from_hash_section",
+        "rholang_ast::prepared_frontend::tests::frontend_is_thread_safe_and_implements_existing_node_abi",
+        "rholang_ast::prepared_frontend::tests::guard_diagnostics_remain_owned_and_disagreement_never_publishes",
+        "rholang_ast::prepared_frontend::tests::malformed_and_trailing_source_preserve_generated_parser_diagnostics",
+        "rholang_ast::prepared_frontend::tests::malformed_or_over_limit_imports_do_not_produce_artifacts",
+        "rholang_ast::prepared_frontend::tests::malformed_source_does_not_poison_the_next_request",
+        "rholang_ast::prepared_frontend::tests::public_preparation_binds_exact_source_language_and_encoded_output",
+        "rholang_ast::prepared_frontend::tests::public_preparation_cancellation_never_publishes_and_releases_the_session",
+        "rholang_ast::prepared_frontend::tests::public_preparation_preserves_checked_operation_results",
+        "rholang_ast::prepared_frontend::tests::public_preparation_retains_checked_operation_failures",
+        "rholang_ast::prepared_frontend::tests::signed_query_preparation_preserves_arbitrary_request_payloads",
+        "rholang_ast::prepared_frontend::tests::signed_source_cancellation_failure_publishes_no_artifact",
+        "rholang_ast::prepared_frontend::tests::source_bound_signed_queries_match_explicit_row_local_expansion",
+        "rholang_ast::prepared_frontend::tests::source_size_and_cancellation_refuse_before_malformed_source_parsing",
+        "rholang_ast::prepared_frontend::tests::unenrolled_fold_output_cannot_be_silently_discarded"
+      ]
+    },
+    {
+      "name": "lowering",
+      "status": "passed",
+      "refreshed": true,
+      "repository": "node",
+      "receipt": {
+        "path": "target/verification/resume-253006b4/logs/m1-signed-receive-lowering.log",
+        "sha256": "b355d580eb68d6981284cd36ccee89b3aaa74c4e6d57eb6d7807ed0b4557cc29"
+      },
+      "tests": [
+        "authority_rewrites_without_a_checked_plan_fail_closed",
+        "bare_stack_is_inert_evidence_not_a_mint",
+        "explicitly_nested_for_retains_its_own_uniform_signature",
+        "lollipop_signed_receive_keeps_both_authority_slots",
+        "parallel_stack_tail_retains_one_shared_prefix",
+        "quote_signature_keeps_enclosing_new_binding",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process",
+        "quoted_name_principal_is_distinct_from_hash_signature",
+        "signed_nil_preserves_exact_ground_principal_bytes",
+        "signed_receive_bind_retains_its_wire_signature",
+        "signed_receive_empty_bind_retains_its_wire_signature",
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "source_bound_native::checked_signed_query_executes_and_replays_the_explicit_native_trace",
+        "unit_is_not_lowered_as_nil"
+      ]
+    },
+    {
+      "name": "prepared admission",
+      "status": "passed",
+      "refreshed": false,
+      "repository": "node",
+      "receipt": {
+        "path": "target/verification/merge2-1-9-nextest-rholang-20261020.log",
+        "sha256": "233326eee1dce0d203f88f8f75f24046eb44cd9800caecc650d344f64bf1578e"
+      },
+      "tests": [
+        "bound_frontend_uses_the_existing_native_funding_path",
+        "bound_artifact_moves_source_identity_output_and_process_without_copying",
+        "artifact_borrows_then_moves_without_cloning_the_process",
+        "source_binding_admission_requires_both_exact_identities",
+        "preparation_is_explicit_versioned_and_invoked_once",
+        "output_binding_rejects_changed_bytes",
+        "preparation_rejects_missing_and_undeclared_source_bindings",
+        "preparation_and_version_failures_do_not_reset_or_charge_prior_state",
+        "native_stack_introduction_retains_continuation_authority_and_trace_identity",
+        "explicit_frontend_does_not_reparse_source_and_uses_native_metering",
+        "native_receive_introduction_retains_outer_authority_in_each_cost_epoch",
+        "output_binding_rejects_a_different_process",
+        "prepared_admission_preserves_explicit_unmetered_mode",
+        "successful_prepared_admission_resets_budget",
+        "negative_budget_rejects_before_frontend_access_and_prepared_execution",
+        "source_binding_refusals_preserve_prior_budget_authority_and_rspace",
+        "raw_prepared_failure_and_source_wrapper_keep_distinct_checkpoint_ownership",
+        "prepared_and_source_paths_preserve_results_costs_rng_and_state",
+        "deep_artifacts_reuse_stack_safe_process_drop_on_both_ownership_paths",
+        "deep_bound_artifact_reuses_stack_safe_encoding_and_drop"
+      ]
+    },
+    {
+      "name": "located authority",
+      "status": "passed",
+      "refreshed": false,
+      "repository": "node",
+      "receipt": {
+        "path": "target/verification/merge2-1-9-nextest-rholang-20261020.log",
+        "sha256": "233326eee1dce0d203f88f8f75f24046eb44cd9800caecc650d344f64bf1578e"
+      },
+      "tests": [
+        "explicit_region_authority_overrides_the_deploy_default",
+        "bound_slot_identity_is_the_runtime_unforgeable_name",
+        "peek_restoration_preserves_neutral_data_and_charges_the_active_deploy",
+        "continuation_cost_stack_is_materialized_after_parent_reduction",
+        "combined_signature_remains_one_indivisible_purse_cell",
+        "cost_v2_introductions_keep_payers_and_stack_birth_identity",
+        "lollipop_consumes_outer_then_continuation_authority_without_rewrapping",
+        "unit_cannot_be_materialized_as_a_stack_cell",
+        "signed_send_payload_retains_its_authority_when_received_and_run",
+        "continuation_cost_stack_introduction_is_charged_to_continuation_authority",
+        "bare_surfaces_are_wrapped_independently_by_construction",
+        "token_stack_send_payload_retains_order_when_received_and_run",
+        "metered_unmatched_send_persists_its_payer_authority",
+        "compound_lollipop_requires_the_joint_outer_purse_then_continuation_purse",
+        "signed_join_collects_all_clause_authorities_in_one_comm",
+        "right_associative_lollipop_chain_threads_each_authority_once",
+        "whole_redex_deduplicates_one_shared_region",
+        "transfer_properties::queued_inner_messages_wait_for_each_outer_transfer",
+        "uniform_signing_does_not_charge_an_inert_continuation",
+        "separately_signed_surfaces_charge_every_distinct_region_atomically",
+        "processed_cost_is_exactly_comm_units_plus_quantitative_bytes",
+        "lollipop_does_not_charge_an_inert_continuation",
+        "parallel_cost_stack_is_materialized_before_sibling_reduction",
+        "checkpoint_reset_preserves_payload_sorts_and_continuation_authority",
+        "derived_timeout_race_emits_one_signed_error_and_cannot_fire_late_funding",
+        "lollipop_receiver_introduction_is_paid_by_its_outer_authority",
+        "unmetered_runtime_communication_has_no_authority_or_byte_trace",
+        "derived_timeout_race_emits_one_funded_result_and_cannot_fire_late_timeout",
+        "transfer_properties::parallel_transfer_chains_preserve_repeated_and_distinct_payers",
+        "generated_introductions_keep_epoch_identity_and_exact_payer",
+        "transfer_properties::generated_parallel_transfer_chains_preserve_authority",
+        "transfer_properties::generated_transfer_arrivals_preserve_causal_authority"
+      ]
+    },
+    {
+      "name": "Casper offered preparation",
+      "status": "passed",
+      "refreshed": false,
+      "repository": "node",
+      "receipt": {
+        "path": "target/verification/merge2-1-9-nextest-casper-3-20261020.log",
+        "sha256": "eb3104a9ab732bb2560923d2a245c9ef893e9f39687136871a8a011a646292cc"
+      },
+      "tests": [
+        "offered_source_preparation_rejects_bad_bindings_before_returning_a_program",
+        "offered_source_preparation_rejects_other_envelopes_without_calling_the_frontend",
+        "offered_preparation_is_repeatable_and_preserves_signed_controls"
+      ],
+      "scope": "This receipt covers only these three passing controls. Unrelated tests in the wider run failed."
+    }
+  ],
+  "passing_tests": 91,
+  "reuse_check": {
+    "node_baseline": "ae35ec0322a712dd9abaaa9f04df06234f9b7327",
+    "changed_runtime_tree_paths": [
+      "rholang/src/rust/interpreter/accounting/native_runtime/replay_authority/tests.rs"
+    ],
+    "lock_changes": "Only lru for mettail-semantic-key and removal of the unused shared dependency from rholang-runtime. The reused native/mock-frontend controls do not use these MeTTaIL routes.",
+    "review_notes": [
+      25196,
+      25198
+    ],
+    "dirty_node_paths": "Existing unrelated regression files and .ri are excluded from this source receipt."
+  },
+  "source_files": {
+    "mettail": [
+      {
+        "path": "rholang-runtime/src/rholang_ast.rs",
+        "sha256": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/prepared_frontend.rs",
+        "sha256": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/prepared_frontend_tests.rs",
+        "sha256": "475242188622cdd494f71b1a4329334daed90d77a53b5df0aca4fffae430743c"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/session.rs",
+        "sha256": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/preparation_source.rs",
+        "sha256": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db"
+      },
+      {
+        "path": "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "sha256": "5c1da8927cb14427a6a5f896fe87de6e36cb4b5bd5026e2def02927d7c4abcbb"
+      },
+      {
+        "path": "languages/src/rholang/source_profile_policy.rs",
+        "sha256": "cb1fcd2b26d8dc63f2259f915df6d93a41fbf747a85715a687948398ca2087e8"
+      },
+      {
+        "path": "languages/src/rholang/receive.rs",
+        "sha256": "7a96fd8a20b180a0565faab0be2398f98c24080d969877f140e7be4a77e9f0e2"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/RholangCostPreparation.v",
+        "sha256": "791656693d7f7778b169288b02e8c69084b4a41fabb8fe7df04f6f10477e9b65"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+        "sha256": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9"
+      }
+    ],
+    "node": [
+      {
+        "path": "rholang/src/rust/interpreter/frontend.rs",
+        "sha256": "c2023f999f74953e1363e9ea5d5ea864b6c8e3121a30403d38ec6f8c5ff9dc0b"
+      },
+      {
+        "path": "rholang/src/rust/interpreter/reduce.rs",
+        "sha256": "e44e5ec6f588a8479d7849af57530bf5c4620617a0152941e37c5cd99b471590"
+      },
+      {
+        "path": "rholang/src/rust/interpreter/dispatch.rs",
+        "sha256": "c6f575e287fe41a8e6f67bd07013893b8a9e2782d3ff7eb500d3c42a21bc6111"
+      },
+      {
+        "path": "rholang/tests/prepared_program_admission_spec.rs",
+        "sha256": "776e3bbed4a434ceb3794c357934beda48cc69d4644fd8033171c682434f361d"
+      },
+      {
+        "path": "rholang/tests/accounting/located_authority_spec.rs",
+        "sha256": "aa3cbe5f658a62f67e0a16ba9785c43eb827213fce336e406351b13d114573b5"
+      },
+      {
+        "path": "casper/src/rust/rholang/runtime.rs",
+        "sha256": "68bc8cc0ffe00d3bd76ec782269c9ab8095624c6a4b867d6aa44ee93cf613bdf"
+      },
+      {
+        "path": "formal/rocq/cost_accounted_rho/theories/NativeSourceEncoding.v",
+        "sha256": "896174f5641b6e4712de22f0f3f81b914158a0a4f6463a7beae85350483273a7"
+      }
+    ]
+  },
+  "limits": [
+    "The preparation model assumes parser and output-encoder correspondence and a complete language identity. It proves no digest injectivity.",
+    "Preparation creates no native authority. Existing native checks retain offered funding and signed monetary controls.",
+    "Public preparation polls cancellation without a work or storage-unit ceiling. Historical host-work reservation results are not current requirements.",
+    "This focused receipt does not establish complete OSLF, public-demo, or campaign acceptance."
+  ]
+}
