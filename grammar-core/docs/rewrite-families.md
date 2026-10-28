@@ -1,8 +1,9 @@
 # Explicit rewrite families
 
-A rewrite family describes a child transition inside a fixed constructor context.
+An endpoint-only rewrite family describes a child transition inside a fixed constructor context.
 The shared checker converts this declaration into an edit plan for existing rewrite premises.
 It does not execute transitions or construct a second syntax tree.
+This document also specifies the M1 extension for named rewrite graphs, first-class derivations, transformers, and typed equation contexts.
 
 ![Rewrite-family checking and publication](rewrite-families.svg)
 
@@ -48,10 +49,10 @@ Function domains remain independently typed, so a family can depend on names or 
 The declaration resolver must check the following conditions:
 
 - The selected process category exists in the composed language signature.
-- Each rewrite-sort name has one unambiguous process-category declaration in its scope.
+- Each rewrite-sort name has one unambiguous endpoint-sort declaration in its scope.
 - The resolver rejects rewrite-sort names that collide with ordinary category names or conflicting declarations.
-- Each family endpoint has the declared process category.
-- Every rule in the named block has both its source and target in the declared process category.
+- Each family endpoint has its declaration's endpoint sort.
+- Every rule in the named block has both endpoints in the declared endpoint sort.
 - For endpoint-only family uses, both projections preserve the same family, ordered lexical arguments, and surrounding constructor context.
 - Existing blocks without this declaration retain their current interpretation.
 
@@ -64,7 +65,7 @@ First-class rewrite values have the additional contract below.
 
 The existing normalization, lexical binding, freshness, premise ordering, atomic publication, and root-projection proofs remain applicable.
 Before implementation, declaration resolution needs proofs for unique carrier selection, collision refusal, exact descriptor conversion, and unchanged legacy declarations.
-The proofs must establish the declared process category for both endpoints of every rule in the named block.
+The proofs must establish the declared endpoint sort for both endpoints of every rule in the named block.
 Property tests must exercise these laws through the macro, module, generated DDL, and canonical adapters.
 The implementation must preserve the existing rejection of unsupported executable types.
 
@@ -303,6 +304,166 @@ Use the existing macro, module, generated DDL, and canonical adapters for the re
 
 These checks concern the proposed extension.
 They do not change the acceptance scope of the already tested endpoint-only family implementation.
+
+## Integrated M1 implementation plan
+
+Status: proposed syntax and semantics, with implementation tracked in M1 tasks 11977–11983.
+The existing endpoint-only implementation remains the compatibility baseline.
+The plan includes all four context rules, stored transformers, nested rewrite graphs, and typing-context-derived freshness.
+Each task requires formal verification before Rust changes and behavioral properties for every applicable formal invariant.
+
+### One declaration, explicit type aliases
+
+The first declaration identifies the distinguished process category and its rewrite sort:
+
+```text
+Rewrites R(Proc) {
+  ...
+}
+```
+
+Here, `R` and `Rewrite(Proc)` name the same declared rewrite sort.
+The explicit spelling does not create a graph implicitly.
+The resolver must find exactly one matching graph declaration in the composed signature.
+It must reject conflicting names, ambiguous aliases, and declaration cycles.
+An ordinary category named `Rewrite` retains its existing meaning outside this declared graph interface.
+
+Mike's transformer example therefore has these equivalent proposed signatures:
+
+```text
+MakeXForm . xform:[R -> R] |-
+  "K" "<" xform ">" : RewriteTransformer;
+
+MakeXForm . xform:[Rewrite(Proc) -> Rewrite(Proc)] |-
+  "K" "<" xform ">" : RewriteTransformer;
+```
+
+These are alternative spellings of one declaration, not two constructors to install together.
+The brackets follow the existing MeTTaIL arrow notation.
+The shared resolver establishes the graph binding before it checks either signature.
+No constructor name or process-category spelling has special implementation behavior.
+
+The existing generated arrow-field fallback to `Box<dyn Any>` does not satisfy this contract.
+The implementation must provide typed storage through the existing function carriers.
+The shared higher-order generation demand must also account for function fields without requiring an unrelated authored binder.
+Ordinary function fields need the same correction.
+
+### Explicit nested rewrite graphs
+
+Declare another graph when rewrites themselves have declared transitions:
+
+```text
+Rewrites R2(R) {
+  ...
+}
+```
+
+Here, `R2` and `Rewrite(Rewrite(Proc))` denote the same declared sort.
+Further finite levels use the same declaration and resolution rules.
+Every level must trace to the distinguished process graph through an acyclic declaration chain.
+The source and target of an `R2` derivation are valid `R` derivations.
+They are not process terms and cannot enter the process graph through an implicit conversion.
+
+The proposed contract is an explicitly declared directed graph on valid derivations.
+For example, assume the language declares `Mark : Proc -> Proc`:
+
+```text
+Rewrites R(Proc) {
+  First(p:Proc): (Mark p) ~> p;
+  Second(p:Proc): (Mark p) ~> p;
+}
+
+Rewrites R2(R) {
+  Prefer(p:Proc): (First p) ~> (Second p);
+}
+```
+
+`First` and `Second` denote distinct checked derivation constructors tied to the two admitted rules.
+`Prefer` supplies a declared transition between those derivations.
+Its execution must preserve valid evidence at both endpoints.
+The same kernel checks and executes the selected graph.
+
+A function of type `[R -> R]` remains different from an `R2` derivation.
+Storing or applying the function does not create a transition between its argument and result.
+The language must declare that transition when it needs one.
+
+One semantic choice remains explicit in this proposal.
+Mike has not specified whether nested rewrites must connect only parallel derivations.
+Parallel derivations have equal process sources and equal process targets.
+The recommended M1 contract permits a declared directed edge between valid derivations without inferring this additional restriction.
+A parallel-only coherence contract would require an explicit boundary law.
+
+This recommendation follows the internal-graph presentation in [Native Type Theory, Definition 3](https://arxiv.org/html/2102.04672).
+The paper distinguishes basic edges from paths with composition.
+The nested declaration does not automatically add identities, composition, inverses, interchange, or globularity laws.
+Here, globularity would require a higher edge to preserve the lower source and target boundaries.
+Any such law must be declared and checked before the implementation uses it.
+
+### Typing contexts establish freshness
+
+Mike's scope-extrusion example uses an explicit typing context:
+
+```text
+Equations {
+  ScopeExtrusion(p:Proc, q:[Name -> Proc]):
+    (Par p (New q))
+      == (New ^x.(Par p (eval q x)));
+}
+```
+
+The corresponding macro form retains the existing typed equation header and `=`:
+
+```text
+ScopeExtrusion . p:Proc, q:[Name -> Proc] |-
+  (Par p (New q)) = (New ^x.(Par p (eval q x)));
+```
+
+These examples specify the intended extension across the existing frontends.
+The parameter `p` belongs to the ambient typing context.
+The RHS introduces `x` as a fresh binder relative to that context.
+The body `q` can depend on `x` through its typed application.
+The parameter `p` can contain other free names.
+The fresh binder cannot capture any free name in `p`.
+The reverse equation direction must preserve the same restriction.
+
+Freshness follows from lexical scope and capture-avoiding substitution, not from a textual name search.
+The implementation must derive checked dependency evidence from the context.
+The existing binder-float classifier must consume that evidence without losing its current side conditions.
+Keep explicit freshness checks when the context does not prove the required condition.
+
+The macro AST and canonical equation compiler already retain typed contexts.
+The module equation representation and generated DDL equation forms need the missing context transport.
+The canonical compiler also needs a proved extension for an introduced RHS binder that has no existing context slot.
+Reuse existing `Scope`, abstraction, application, and substitution operations.
+Arrow syntax alone does not establish general higher-order matching or eta equality.
+
+### Ordered tasks and acceptance
+
+Task 9302 remains the active implementation task through its stable completion boundary.
+The following tasks then execute in dependency order.
+Carrier projection is not a semantic prerequisite for rewrite graphs, so the tracker does not add a false dependency.
+M1 dependency edges accept `claimed_done`, as requested by the user.
+
+| Task | Concrete result | Dependencies | Formal invariants and behavior properties |
+|---|---|---|---|
+| 11977 — Named declarations | Shared graph resolution and complete type transport | None | Unique rooted resolution, alias identity, declaration order, renaming, conflict and cycle refusal, legacy preservation |
+| 11978 — Scoped context rules | Executable `Fst`, `Snd`, `Body`, and `Scope` | 11977 | Exact child premises, binder dependencies, unchanged siblings, one-step correspondence, unrelated-transition refusal |
+| 11979 — Typed equation contexts | Scope extrusion with derived freshness | 11977 | Weakening, fresh binder introduction, substitution, capture avoidance, reverse-direction safety, conditional-rule equivalence |
+| 11980 — Derivation values | Checked introduction, endpoint operations, and evidence equality | 11977–11979 | Valid premise evidence, typed endpoints, derivation identity, compatible equations, family/value separation, no added authority |
+| 11981 — Function fields | Typed storage, extraction, and application of `MakeXForm` | 11980 | Shared generation demand, field typing, captured environments, substitution, ordinary function controls |
+| 11982 — Nested graphs | Actual `R2` execution and further finite levels | 11980, 11981 | Level typing, valid evidence, alias identity, cycle refusal, graph separation, unchanged process execution |
+| 11983 — Integration | Complete examples and documentation across four interfaces | 11978–11982 | Equivalent admitted signatures and exact one-step behavior through macro, module, generated DDL, and canonical data |
+
+Each implementation task reuses existing proofs when their assumptions and source correspondence hold.
+Changed proofs require compilation, exported assumption checks, and an independent kernel check before Rust changes.
+Every applicable invariant must map to an implementation behavior property.
+Proof results and test results remain separate evidence.
+The implementation must pass the relevant example, negative, property, and integration tests.
+
+The final checks include actual transformer application and nested rewrite execution.
+Parsing examples or comparing final normal forms cannot replace one-step behavior checks.
+Documentation must explain the implemented syntax, semantic boundaries, formal models, and property evidence under the pgmcp guidelines.
+No replacement parser, evaluator, or language-specific rewrite handler is part of this plan.
 
 ## Current surface meaning
 
