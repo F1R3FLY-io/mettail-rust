@@ -3,7 +3,7 @@
 An endpoint-only rewrite family describes a child transition inside a fixed constructor context.
 The shared checker converts this declaration into an edit plan for existing rewrite premises.
 It does not execute transitions or construct a second syntax tree.
-This document also specifies the M1 extension for named rewrite graphs, first-class derivations, transformers, and typed equation contexts.
+This document also specifies the M1 extension for named rewrite graphs, first-class derivations, transformers, and generic typed contexts.
 
 ![Rewrite-family checking and publication](rewrite-families.svg)
 
@@ -309,8 +309,30 @@ They do not change the acceptance scope of the already tested endpoint-only fami
 
 Status: proposed syntax and semantics, with implementation tracked in M1 tasks 11977–11983.
 The existing endpoint-only implementation remains the compatibility baseline.
-The plan includes all four context rules, stored transformers, nested rewrite graphs, and typing-context-derived freshness.
+The plan includes all four context rules, stored transformers, nested rewrite graphs, and generic freshness derived from typing contexts.
 Each task requires formal verification before Rust changes and behavioral properties for every applicable formal invariant.
+
+### Primary DDL and shared frontend contract
+
+The F1r3lang DDL is the primary application interface for this extension.
+Every feature must work through the existing generated host parser and structural DDL lowerer.
+The resulting canonical language passes through installation and the existing semantic kernel.
+Macro tests alone cannot satisfy this requirement.
+
+The macro, module, generated DDL, and canonical data interfaces share one checked graph, type, and lexical-context contract.
+Their surface punctuation can differ, but their declarations must retain equivalent typed meanings and one-step behavior.
+Full type transport includes constructor fields, equation contexts, and rewrite contexts.
+Supporting arrows only in rewrite headers does not support Mike's stored transformer.
+
+| Interface | Required integration |
+|---|---|
+| Primary F1r3lang DDL | Extend the existing generated grammar and structural lowering for named graphs, recursive field types, and typed equation contexts. Execute installed examples. |
+| `language!` macro | Reuse the existing type generator, scopes, and term operations for the same declarations and behavior. |
+| Module authoring | Preserve graph declarations, complete field types, contexts, and binding roles through composition and canonical encoding. |
+| Canonical `language/3` data | Retain the same registered graph identities, recursive types, lexical dependencies, and evidence checks without source reparsing. |
+
+No feature requires an opaque source block, a `Data` escape, or another parser.
+The ordinary generated parser remains the host entrypoint.
 
 ### One declaration, explicit type aliases
 
@@ -401,6 +423,23 @@ Any such law must be declared and checked before the implementation uses it.
 
 ### Typing contexts establish freshness
 
+Freshness is a general lexical-context property for equations and directed rewrite rules in any admitted language.
+It does not require a named rewrite graph, scope extrusion, or a particular constructor.
+The same property applies to ordinary terms, collections, stored functions, derivation values, and every declared rewrite level.
+
+A context records the lexical dependencies permitted for each binding.
+Matching and substitution must check those dependencies in actual values, including captured environments and retained premise evidence.
+Weakening extends a context with a fresh binder without adding that binder to an existing value's permitted dependencies.
+A newly introduced binder therefore cannot capture an ambient value.
+The value can still contain other free names from its original context.
+
+A type such as `p:Proc` does not establish freshness without these scope checks.
+The absence of the spelling `x` from a source expression does not establish freshness either.
+Endpoint projections can omit dependencies that remain in a derivation's premise evidence.
+Check the complete retained evidence when admitting a derivation under a new binder.
+Retain explicit checks or refuse admission when the representation cannot establish the required dependency fact.
+Do not assume that an opaque payload has no free dependencies.
+
 Mike's scope-extrusion example uses an explicit typing context:
 
 ```text
@@ -428,6 +467,7 @@ The reverse equation direction must preserve the same restriction.
 
 Freshness follows from lexical scope and capture-avoiding substitution, not from a textual name search.
 The implementation must derive checked dependency evidence from the context.
+Both equation directions and directed rewrite application must preserve that evidence.
 The existing binder-float classifier must consume that evidence without losing its current side conditions.
 Keep explicit freshness checks when the context does not prove the required condition.
 
@@ -436,6 +476,56 @@ The module equation representation and generated DDL equation forms need the mis
 The canonical compiler also needs a proved extension for an introduced RHS binder that has no existing context slot.
 Reuse existing `Scope`, abstraction, application, and substitution operations.
 Arrow syntax alone does not establish general higher-order matching or eta equality.
+
+### Composition requirements
+
+These features form one extension with shared resolution, typing, and scope rules.
+Each later feature must preserve the earlier feature's evidence and lexical dependencies.
+
+| Composition | Required behavior |
+|---|---|
+| Scoped families and derivation values | Preserve the actual child premise, lexical arguments, and full derivation evidence under the binder. |
+| Stored transformers and generic freshness | Preserve captured dependencies through constructor storage, extraction, and application. Fresh binders cannot capture stored values. |
+| Nested graphs and generic freshness | Apply the same dependency checks to valid derivations at each level, including their retained premises. |
+| Named aliases and legacy families | Resolve declared value aliases before value-type validation. Keep legacy family restrictions for unresolved markers and endpoint-only family bindings. Never retry a failed family as a value. |
+| Equations and rewrite evidence | Preserve derivation validity and typed endpoints when admitted equations identify evidence values. |
+
+Task 11983 must exercise these features together in one composed signature through the primary F1r3lang DDL.
+The fixture must execute a scoped context rule, store and apply a transformer, and execute an explicitly declared higher rewrite.
+It must also apply an equation whose context establishes freshness without an explicit annotation.
+Independent controls must check exact one-step results, retained evidence, and captured dependencies.
+Negative variants must reject capture, escaped premise dependencies, wrong graph levels, and unresolved aliases.
+Equivalent macro, module, and canonical cases must preserve these results.
+Separate feature examples remain useful controls, but cannot replace this composed execution.
+
+### Formal verification before implementation
+
+The integrated extension is not yet formally verified or implemented.
+The existing endpoint-family proofs establish only their documented fragment.
+They do not establish the new value types, generic freshness, stored transformers, or nested graphs.
+
+Before any Rust implementation of this extension, verify one integrated syntax and semantics model.
+Task 11977 owns this initial formal stage under parent task 11803.
+The model must specify declaration resolution, typing, binding roles, elaboration, and operational meaning for all proposed features.
+Prove the modeled frontend elaborations against independent source semantics and audited existing contracts.
+This does not establish correspondence with unwritten Rust.
+Verify each implementation refinement before its source changes.
+Map every applicable invariant to a behavior property before implementation, then run those properties against the completed code.
+
+The common dependency theorem must connect authored contexts to matching and reconstruction.
+It must cover context extension, shadowing, weakening, substitution, both equation directions, and directed rule application.
+It must also cover generated family premises, stored function environments, and complete derivation evidence at every declared level.
+The composition proof must show that each feature preserves these laws when the features occur together.
+
+Compile the complete proof dependency closure, inspect exported assumptions, and pass an independent proof-kernel check before implementation starts.
+Record the exact model sources, assumptions, existing-code correspondences, and proof-to-property map in pgmcp.
+Every applicable formal invariant must have an implementation behavior property.
+The initial checkpoint requires all these proofs, not only a signature-resolution proof.
+
+Resolve model failures in the design before implementing the affected behavior.
+If implementation needs a semantic change, revise and verify the model before implementing that change.
+Later implementation details require checked refinements before their source changes when the initial model does not already cover them.
+Existing machinery and proofs remain the first reuse candidates within their established assumptions.
 
 ### Ordered tasks and acceptance
 
@@ -446,13 +536,13 @@ M1 dependency edges accept `claimed_done`, as requested by the user.
 
 | Task | Concrete result | Dependencies | Formal invariants and behavior properties |
 |---|---|---|---|
-| 11977 — Named declarations | Shared graph resolution and complete type transport | None | Unique rooted resolution, alias identity, declaration order, renaming, conflict and cycle refusal, legacy preservation |
+| 11977 — Formal foundation and declarations | Verify the integrated model, then implement shared graph resolution and complete type transport | None | Complete composition and frontend correspondence, unique resolution, alias identity, declaration order, renaming, conflict and cycle refusal, legacy preservation |
 | 11978 — Scoped context rules | Executable `Fst`, `Snd`, `Body`, and `Scope` | 11977 | Exact child premises, binder dependencies, unchanged siblings, one-step correspondence, unrelated-transition refusal |
-| 11979 — Typed equation contexts | Scope extrusion with derived freshness | 11977 | Weakening, fresh binder introduction, substitution, capture avoidance, reverse-direction safety, conditional-rule equivalence |
+| 11979 — Generic typed contexts | Context-derived freshness for equations and directed rules | 11977 | Weakening, substitution, capture avoidance, complete value dependencies, equation-direction safety, conditional-rule equivalence |
 | 11980 — Derivation values | Checked introduction, endpoint operations, and evidence equality | 11977–11979 | Valid premise evidence, typed endpoints, derivation identity, compatible equations, family/value separation, no added authority |
 | 11981 — Function fields | Typed storage, extraction, and application of `MakeXForm` | 11980 | Shared generation demand, field typing, captured environments, substitution, ordinary function controls |
 | 11982 — Nested graphs | Actual `R2` execution and further finite levels | 11980, 11981 | Level typing, valid evidence, alias identity, cycle refusal, graph separation, unchanged process execution |
-| 11983 — Integration | Complete examples and documentation across four interfaces | 11978–11982 | Equivalent admitted signatures and exact one-step behavior through macro, module, generated DDL, and canonical data |
+| 11983 — Integration | Composed execution through the primary DDL and equivalent frontend examples | 11978–11982 | Exact one-step behavior, complete evidence, captured dependencies, refusal parity, and equivalent admitted signatures across all four interfaces |
 
 Each implementation task reuses existing proofs when their assumptions and source correspondence hold.
 Changed proofs require compilation, exported assumption checks, and an independent kernel check before Rust changes.
@@ -465,7 +555,14 @@ Parsing examples or comparing final normal forms cannot replace one-step behavio
 Documentation must explain the implemented syntax, semantic boundaries, formal models, and property evidence under the pgmcp guidelines.
 No replacement parser, evaluator, or language-specific rewrite handler is part of this plan.
 
-## Current surface meaning
+## Implemented endpoint-only baseline
+
+The following sections describe the existing endpoint-family path.
+Their restrictions do not define the proposed first-class value path.
+A declared graph alias must resolve to an ordinary registered sort before value-type validation.
+Unresolved legacy family markers retain their existing refusals, and failed family validation never triggers a value fallback.
+
+### Current surface meaning
 
 An explicit family has the type `Rewrite(P)` or an ordered function type that ends in `Rewrite(P)`.
 Here, `P` denotes the endpoint category.
@@ -512,7 +609,7 @@ The generated live DDL transports complete context types.
 The canonical compiler adapter normalizes families before ordinary context compilation.
 [Runtime properties](../../dovetail-runtime/tests/rewrite_families.rs) compare canonical family execution with independently authored ordinary rules.
 
-## Context transport
+### Context transport
 
 The elaborator stores each rewrite context type as a validated canonical value.
 The type payload is private and has no mutable accessor.
@@ -562,7 +659,7 @@ Wire depth admission runs before type validation.
 If an input exceeds the depth limit and also has malformed types, the depth error takes precedence.
 Direct canonical validation does not inherit this source and wire restriction.
 
-## Shared checker
+### Shared checker
 
 [`plan_rewrite_families`](../src/rewrite_family.rs) accepts borrowed node, name, and sort handles through `RewriteFamilyReader`.
 It returns a complete `RewriteFamilyPlan` or one error.
