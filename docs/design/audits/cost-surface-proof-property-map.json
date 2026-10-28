@@ -1,0 +1,1617 @@
+{
+  "schema": "cost-surface-proof-property-map/v1",
+  "task": "mettail-m1-cost-surface-formal",
+  "status": "formal_and_focused_behavior_verified",
+  "plan_notes": [
+    25325,
+    25330,
+    25332,
+    25334,
+    25335,
+    25336,
+    25339,
+    25342
+  ],
+  "formal_receipt": {
+    "repository": "node",
+    "path": "target/verification/resume-253006b4/logs/m1-cost-refinement-formal-r15/manifest.json",
+    "sha256": "d195d00f764e7518935cb13e05e44048f9d50c341a78d54bef8339e5e228eac5",
+    "declaration_checks": 106,
+    "laws": 59,
+    "global_axioms": []
+  },
+  "surface_baseline": {
+    "repository": "node",
+    "path": "target/verification/resume-253006b4/logs/m1-cost-surface-formal-baseline/manifest.json",
+    "sha256": "5c367204f9680e827c9a962bac4b5a076a09994f981d9c5ba187fdc7d00ab897"
+  },
+  "groups": {
+    "C1": {
+      "behavior": "Compare every generated parser reading with independent signature and stack shapes.",
+      "assertions": [
+        "Right transfer and left compound association",
+        "Compound precedence above transfer",
+        "Higher prefix powers and grouping",
+        "Chain precedence and one shared prefix"
+      ],
+      "files": [
+        "languages/tests/rholang_cost_syntax.rs",
+        "languages/tests/rholang_cost_syntax/properties.rs"
+      ],
+      "status": "passed",
+      "tests": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ],
+      "receipts": [
+        "syntax"
+      ]
+    },
+    "C2": {
+      "behavior": "Compare complete lowered wire values with independently assembled values after canonicalization.",
+      "assertions": [
+        "Exact principal bytes and Name/Quote tags",
+        "Every authored cell occurrence",
+        "One grouped tail and ordered siblings",
+        "No minted sends",
+        "Fundable transfer refusal"
+      ],
+      "files": [
+        "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "rholang-runtime/tests/rholang_cost_lowering/properties.rs"
+      ],
+      "status": "passed",
+      "tests": [
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ],
+      "receipts": [
+        "lowering"
+      ]
+    },
+    "C3": {
+      "behavior": "Generate enclosing binder widths and selected variables through actual public preparation.",
+      "assertions": [
+        "Exact bound indices in bodies, signatures, signed binds, quotes, compounds, and stack children",
+        "No root or sibling environment substitution",
+        "Inner slots and shifted outer slots"
+      ],
+      "files": [
+        "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "rholang-runtime/tests/rholang_cost_lowering/scope_properties.rs"
+      ],
+      "status": "passed",
+      "tests": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ],
+      "receipts": [
+        "lowering",
+        "scheduling"
+      ]
+    },
+    "C4": {
+      "behavior": "Measure actual Worklist storage and actual cost child scheduling, then exercise a deep direct AST.",
+      "assertions": [
+        "Rescanned counters equal stored counters",
+        "Storage debt at each completed transition",
+        "Logical work and value slots satisfy the proved bound",
+        "Potential never increases",
+        "Exact ordered suffix and singleton completion",
+        "Actual coalesced child references and continuation arity",
+        "Full-driver lowering and cleanup on a small thread stack"
+      ],
+      "files": [
+        "runtime/src/worklist.rs",
+        "rholang-runtime/src/rholang_ast/preparation_tests.rs",
+        "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "rholang-runtime/tests/rholang_cost_lowering/properties.rs"
+      ],
+      "status": "passed",
+      "tests": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ],
+      "receipts": [
+        "storage",
+        "scheduling",
+        "lowering"
+      ]
+    },
+    "CURSOR": {
+      "behavior": "Reuse the native authority cursor properties.",
+      "files": [
+        "NODE/rholang/tests/authority_stack_tree.rs"
+      ],
+      "tests": [
+        "one_shared_prefix_then_independent_siblings",
+        "apply_preserves_unspent_siblings_and_linear_stack_semantics"
+      ],
+      "status": "reused_passed_unchanged_sources",
+      "receipt": "target/verification/resume-253006b4/logs/m1-ematches-source-receipt.json",
+      "receipt_sha256": "789dc5fa2cec055562dd75e8876031a4aabc18eea849903755ec9dbbf5bd324e",
+      "unchanged_from": "7d1e6eadc39b6a48b490e0c709d86e53a7a984d0",
+      "source_comparison": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "diff",
+        "--name-only",
+        "7d1e6eadc39b6a48b490e0c709d86e53a7a984d0",
+        "--",
+        "models",
+        "rholang/src/rust/interpreter/accounting",
+        "rholang/tests/authority_stack_tree.rs"
+      ]
+    },
+    "SIGNED": {
+      "behavior": "Reuse signed preparation and continuation properties with matching source identities.",
+      "files": [
+        "rholang-runtime/tests/rholang_cost_lowering.rs"
+      ],
+      "tests": [
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "explicitly_nested_for_retains_its_own_uniform_signature"
+      ],
+      "evidence_map": "docs/design/audits/signed-receive-preparation-evidence.json",
+      "status": "passed_and_reused",
+      "receipts": [
+        "lowering"
+      ]
+    },
+    "HISTORY": {
+      "behavior": "Retain the four historical host-work charge laws without recreating the removed meter.",
+      "decision": "DR131",
+      "runtime_assertions": [],
+      "status": "historical_not_current_runtime"
+    }
+  },
+  "laws": [
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.transfer_admission_is_the_factored_signature_rule",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 17,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.compound_admission_is_the_factored_compound_rule",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 31,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.higher_prefix_atom_has_the_same_binary_admission",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 49,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.atom_is_not_a_transfer_separator",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 123,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.compound_has_no_top_level_transfer",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 126,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.compound_words_are_nonempty",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 137,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.transfer_separator_is_present",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 140,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.first_separator_has_unique_split",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 144,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.ranked_signature_yield_is_injective",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 162,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.admitted_signature_shape_is_unique",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 212,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.nontransfer_has_compound_view",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 228,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.atomic_has_atom_view",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 232,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.admitted_reading_factors_without_changing_words_or_shape",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 265,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.independently_admitted_signature_shape_is_unique",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 301,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.transfer_associates_to_the_right",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 315,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.compound_associates_to_the_left",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 320,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.grouping_preserves_the_inner_cost_shape",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 325,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.last_separator_has_unique_split",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 329,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.chain_has_no_top_level_parallel",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 367,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.joined_stack_has_parallel_separator",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 376,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.factored_stack_yield_is_injective",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 384,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.admitted_stack_shape_is_unique",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 412,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.chain_precedes_parallel",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 421,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostPrecedence.RholangCostPrecedence.grouping_keeps_a_single_shared_prefix",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v",
+      "line": 426,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C1"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.scheduled_child_count_matches_roster",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 47,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.every_cost_child_keeps_parent_environment",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 51,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.every_source_child_is_scheduled",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 58,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.source_order_and_environment_are_preserved",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 65,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.distinct_environment_is_never_substituted",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 70,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.siblings_keep_the_same_parent",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 77,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.each_cost_child_preserves_lexical_lookup",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 83,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.chain_batch_has_one_grouped_tail",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 92,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.ordinary_cost_edge_preserves_binding_depth",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 102,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.cost_sibling_results_do_not_change_inherited_depth",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 106,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.enclosing_binders_select_local_or_shift_outer_reference",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 116,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostChildScope.RholangCostChildScope.cost_child_under_binders_uses_the_extended_environment",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostChildScope.v",
+      "line": 124,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C3"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_scope_properties::generated_cost_children_keep_outer_inner_and_sibling_indices",
+        "cost_scope_properties::generated_signed_rows_keep_source_and_continuation_binding_indices",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.work_weight_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 29,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.child_work_weight",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 39,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.work_frames_bounded_by_weight",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 49,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.transition_does_not_increase_potential",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 73,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.reachable_does_not_increase_potential",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 91,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.reachable_work_and_values_have_linear_bound",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 100,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.both_stacks_are_individually_bounded",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 110,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.assembly_consumes_only_the_completed_suffix",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 117,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.work_length_is_enter_plus_combine",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 121,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.debt_is_frame_equation",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 130,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.total_owed_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 140,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.entered_roster_owes_no_results",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 149,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.transition_preserves_storage_debt",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 153,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.reachable_preserves_storage_debt",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 171,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.reachable_empty_work_has_one_result",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 180,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.signature_has_an_authored_node",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 230,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.stack_has_an_authored_node",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 233,
+      "classification": "proof_local_helper",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.coalescing_preserves_each_signature_occurrence",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 236,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.grouped_tail_is_scheduled_once",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 240,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.coalescing_preserves_prefix_order_and_tail",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 244,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.coalesced_tree_is_bounded_by_authored_nodes",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 249,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.temporary_signature_roster_is_bounded",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 260,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostWorklist.RholangCostWorklist.coalesced_run_is_bounded_by_authored_nodes",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostWorklist.v",
+      "line": 271,
+      "classification": "behavioral_invariant",
+      "groups": [
+        "C4",
+        "C2"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "generated_storage_transitions_preserve_counts_order_and_linear_slots",
+        "generated_cost_schedule_keeps_exact_repeated_children_and_environment",
+        "cost_properties::deep_direct_cost_ast_lowers_and_drops_on_a_small_stack",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.run_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 101,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "proof_local_helper",
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.fundable_code_is_exact",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 113,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.transfer_is_not_fundable",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 139,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.compound_events_preserve_authored_order",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 144,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.quoted_name_and_cryptographic_section_remain_distinct",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 149,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.run_stack_events_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 218,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "proof_local_helper",
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.stack_events_retain_the_authored_tree",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 230,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.event_cons_count_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 256,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "proof_local_helper",
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.stack_events_never_duplicate_a_cell",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 265,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.parallel_tail_has_one_shared_prefix",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 275,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.factored_siblings_erase_to_independent_chains",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 325,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.factored_shared_prefix_erases_once",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 330,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.factored_shared_prefix_emits_three_cells",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 337,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "cost_properties::generated_signature_readings_have_one_precedence_shape",
+        "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+        "cost_properties::generated_signed_compounds_preserve_complete_canonical_wire",
+        "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+        "quoted_name_and_hash_section_retain_distinct_wire_tags_for_the_same_process"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.shared_prefix_cursor_gate",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 375,
+      "groups": [
+        "CURSOR"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "one_shared_prefix_then_independent_siblings",
+        "apply_preserves_unspent_siblings_and_linear_stack_semantics"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.parallel_children_advance_independently",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 385,
+      "groups": [
+        "CURSOR"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "one_shared_prefix_then_independent_siblings",
+        "apply_preserves_unspent_siblings_and_linear_stack_semantics"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.same_event_prefix_cannot_release_child",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 408,
+      "groups": [
+        "CURSOR"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "one_shared_prefix_then_independent_siblings",
+        "apply_preserves_unspent_siblings_and_linear_stack_semantics"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.ready_siblings_can_advance_in_one_event",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 416,
+      "groups": [
+        "CURSOR"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "one_shared_prefix_then_independent_siblings",
+        "apply_preserves_unspent_siblings_and_linear_stack_semantics"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.branch_charge_counts_app",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 478,
+      "groups": [
+        "C1",
+        "C2"
+      ],
+      "classification": "proof_local_helper",
+      "formal_status": "passed",
+      "behavioral_status": "proof_local_no_separate_runtime_obligation"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.branch_search_charges_cover_full_tree",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 489,
+      "groups": [
+        "HISTORY"
+      ],
+      "classification": "historical_removed_host_work",
+      "formal_status": "passed",
+      "behavioral_status": "historical_not_current_runtime"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.early_branch_match_never_exceeds_precharged_walk",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 505,
+      "groups": [
+        "HISTORY"
+      ],
+      "classification": "historical_removed_host_work",
+      "formal_status": "passed",
+      "behavioral_status": "historical_not_current_runtime"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.any_linear_stack_application_has_no_branch_search_charge",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 524,
+      "groups": [
+        "HISTORY"
+      ],
+      "classification": "historical_removed_host_work",
+      "formal_status": "passed",
+      "behavioral_status": "historical_not_current_runtime"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.linear_stack_application_has_no_branch_search_charge",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 529,
+      "groups": [
+        "HISTORY"
+      ],
+      "classification": "historical_removed_host_work",
+      "formal_status": "passed",
+      "behavioral_status": "historical_not_current_runtime"
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.signed_rewrite_never_adds_a_receive",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 571,
+      "groups": [
+        "SIGNED"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "explicitly_nested_for_retains_its_own_uniform_signature"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.lollipop_reassigns_only_the_continuation",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 582,
+      "groups": [
+        "SIGNED"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "explicitly_nested_for_retains_its_own_uniform_signature"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.lollipop_without_receive_is_rejected",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 590,
+      "groups": [
+        "SIGNED"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "explicitly_nested_for_retains_its_own_uniform_signature"
+      ]
+    },
+    {
+      "name": "RhoBridge.RholangCostSurface.RholangCostSurface.uniform_sign_keeps_an_already_signed_continuation",
+      "file": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "line": 595,
+      "groups": [
+        "SIGNED"
+      ],
+      "classification": "behavioral_invariant",
+      "formal_status": "passed",
+      "behavioral_status": "passed_or_reused_with_stated_correspondence_limits",
+      "properties": [
+        "signed_semicolon_rows_keep_only_outer_and_authored_final_wrappers",
+        "explicitly_nested_for_retains_its_own_uniform_signature"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "formal/rocq/rho_bridge/theories/RholangCostPrecedence.v": "cb808cf4aa7e49722af3cd6b018ca5615e2755d6f844010b3843385a525f5882",
+    "formal/rocq/rho_bridge/theories/RholangCostChildScope.v": "25e011fe43aa9c126a25b31605c6685b4a4a1eda2f35448def134d7e89271730",
+    "formal/rocq/rho_bridge/theories/RholangCostWorklist.v": "020855dc44ff782aee600ae6cba8ef8e3eb466edad887911a9045bb3ee8b03f1",
+    "formal/rocq/rho_bridge/theories/RholangCostSurface.v": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9",
+    "languages/src/rholang.rs": "3381401fe524873cc7ff5fbfeb739ef46ee20628a9a2e296eac94013032cf105",
+    "rholang-runtime/src/rholang_ast.rs": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+    "runtime/src/worklist.rs": "fdced04fc29775de97ce314bf7ad921598777d34627987837b913c25650ec8c7",
+    "rholang-runtime/tests/rholang_cost_lowering/scope_properties.rs": "4cb0f98da60c104c07fd059150ceb9290f49575bf56be104a53ea08db8473e39",
+    "languages/tests/rholang_cost_syntax/properties.rs": "7ff54deb9f0369342d7df111453ea457c7a964f914bac9b8a26833db4df181f7",
+    "rholang-runtime/tests/rholang_cost_lowering/properties.rs": "c2ecf84067c6ab0136e6717e43a013f8fbc8098c4febe5852bb2f8c4c62e03d5",
+    "rholang-runtime/tests/rholang_cost_lowering.rs": "f1b9576b54dd3128fea996e66fb172f911ad2e863ce2cd3b034c5fd0843bd416",
+    "rholang-runtime/src/rholang_ast/preparation_tests.rs": "32c08a61748fdde4a16c6e30b9d85f3d6031fe14e09a65804119a206e2a1886e",
+    "languages/tests/rholang_cost_syntax.rs": "10f870167dae0a23dff0fbe85160c967262ee56536c95963dcc604adf15a4679"
+  },
+  "reused_preparation": {
+    "path": "docs/design/audits/signed-receive-preparation-evidence.json",
+    "sha256": "6fd4ccbc6bb2b609f80c6ea9bc31d7be3c387a855b8979eb5d20ef275a233dd7",
+    "laws": 22,
+    "source_identity": [
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/src/rholang_ast.rs",
+        "expected": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+        "actual": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/src/rholang_ast/prepared_frontend.rs",
+        "expected": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad",
+        "actual": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/src/rholang_ast/prepared_frontend_tests.rs",
+        "expected": "475242188622cdd494f71b1a4329334daed90d77a53b5df0aca4fffae430743c",
+        "actual": "475242188622cdd494f71b1a4329334daed90d77a53b5df0aca4fffae430743c",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/src/rholang_ast/session.rs",
+        "expected": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a",
+        "actual": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/src/rholang_ast/preparation_source.rs",
+        "expected": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db",
+        "actual": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "expected": "5c1da8927cb14427a6a5f896fe87de6e36cb4b5bd5026e2def02927d7c4abcbb",
+        "actual": "f1b9576b54dd3128fea996e66fb172f911ad2e863ce2cd3b034c5fd0843bd416",
+        "matches": false,
+        "change": "Existing test bodies are unchanged. The preparation helper is visible to sibling tests, and two new test modules are included.",
+        "validation": "The complete current lowering test target passed in the lowering receipt."
+      },
+      {
+        "repository": "mettail",
+        "path": "languages/src/rholang/source_profile_policy.rs",
+        "expected": "cb1fcd2b26d8dc63f2259f915df6d93a41fbf747a85715a687948398ca2087e8",
+        "actual": "cb1fcd2b26d8dc63f2259f915df6d93a41fbf747a85715a687948398ca2087e8",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "languages/src/rholang/receive.rs",
+        "expected": "7a96fd8a20b180a0565faab0be2398f98c24080d969877f140e7be4a77e9f0e2",
+        "actual": "7a96fd8a20b180a0565faab0be2398f98c24080d969877f140e7be4a77e9f0e2",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "formal/rocq/rho_bridge/theories/RholangCostPreparation.v",
+        "expected": "791656693d7f7778b169288b02e8c69084b4a41fabb8fe7df04f6f10477e9b65",
+        "actual": "791656693d7f7778b169288b02e8c69084b4a41fabb8fe7df04f6f10477e9b65",
+        "matches": true
+      },
+      {
+        "repository": "mettail",
+        "path": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+        "expected": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9",
+        "actual": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "rholang/src/rust/interpreter/frontend.rs",
+        "expected": "c2023f999f74953e1363e9ea5d5ea864b6c8e3121a30403d38ec6f8c5ff9dc0b",
+        "actual": "c2023f999f74953e1363e9ea5d5ea864b6c8e3121a30403d38ec6f8c5ff9dc0b",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "rholang/src/rust/interpreter/reduce.rs",
+        "expected": "e44e5ec6f588a8479d7849af57530bf5c4620617a0152941e37c5cd99b471590",
+        "actual": "e44e5ec6f588a8479d7849af57530bf5c4620617a0152941e37c5cd99b471590",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "rholang/src/rust/interpreter/dispatch.rs",
+        "expected": "c6f575e287fe41a8e6f67bd07013893b8a9e2782d3ff7eb500d3c42a21bc6111",
+        "actual": "c6f575e287fe41a8e6f67bd07013893b8a9e2782d3ff7eb500d3c42a21bc6111",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "rholang/tests/prepared_program_admission_spec.rs",
+        "expected": "776e3bbed4a434ceb3794c357934beda48cc69d4644fd8033171c682434f361d",
+        "actual": "776e3bbed4a434ceb3794c357934beda48cc69d4644fd8033171c682434f361d",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "rholang/tests/accounting/located_authority_spec.rs",
+        "expected": "aa3cbe5f658a62f67e0a16ba9785c43eb827213fce336e406351b13d114573b5",
+        "actual": "aa3cbe5f658a62f67e0a16ba9785c43eb827213fce336e406351b13d114573b5",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "casper/src/rust/rholang/runtime.rs",
+        "expected": "68bc8cc0ffe00d3bd76ec782269c9ab8095624c6a4b867d6aa44ee93cf613bdf",
+        "actual": "68bc8cc0ffe00d3bd76ec782269c9ab8095624c6a4b867d6aa44ee93cf613bdf",
+        "matches": true
+      },
+      {
+        "repository": "node",
+        "path": "formal/rocq/cost_accounted_rho/theories/NativeSourceEncoding.v",
+        "expected": "896174f5641b6e4712de22f0f3f81b914158a0a4f6463a7beae85350483273a7",
+        "actual": "896174f5641b6e4712de22f0f3f81b914158a0a4f6463a7beae85350483273a7",
+        "matches": true
+      }
+    ]
+  },
+  "limits": [
+    "Uniqueness is conditional on admitted opaque Name and Proc atoms and grouping boundaries. It is not whole-parser completeness.",
+    "Signature order is observed before the existing wire canonicalizer. Canonical compounds can reorder operands.",
+    "The storage bound counts scheduled occurrences, including repeated continuation signatures. It does not count distinct AST allocations.",
+    "The bound concerns logical work/value slots. Temporary rosters have a separate extent bound. Payload bytes and EnvArena storage remain separate.",
+    "Immediate cost edges inherit one immutable environment entry. Delegated Proc, Name, and receive jobs retain their existing binder rules.",
+    "The numeric storage property and direct cost scheduling property must both pass. Deep execution alone does not measure the numeric bound.",
+    "The source roster property checks exact scheduled references, arity, and independently counted authored/coalesced sizes. The generic storage property checks every completed operation transition."
+  ],
+  "behavioral_receipts": {
+    "syntax": {
+      "receipt": "target/verification/resume-253006b4/logs/m1-cost-syntax-run-r1.receipt.json",
+      "sha256": "3a83ef47a4409d4f041e297010de32fc7e8b5497ad1cf2e6c3d256daa41eeb3d",
+      "log": "target/verification/resume-253006b4/logs/m1-cost-syntax-run-r1.log",
+      "log_sha256": "c3d240b52935094b4eedf033c8f2a328865c2555aaf9f5804f0f9830d559fdc4",
+      "exit": 0
+    },
+    "storage": {
+      "receipt": "target/verification/resume-253006b4/logs/m1-cost-storage-run-r1.receipt.json",
+      "sha256": "e28367f33a925146fb768e57416f143a1eb8f32c6907ba028b0831be84c1a18d",
+      "log": "target/verification/resume-253006b4/logs/m1-cost-storage-run-r1.log",
+      "log_sha256": "db6443068756f078c47965111ba9d1681d860114b8c4d2321f86da165889e73a",
+      "exit": 0
+    },
+    "lowering": {
+      "receipt": "target/verification/resume-253006b4/logs/m1-cost-lowering-run-r1.receipt.json",
+      "sha256": "c2dcb45052b11659447fc491cf0e33aed87dd02831f8e68fad380028d47ebf02",
+      "log": "target/verification/resume-253006b4/logs/m1-cost-lowering-run-r1.log",
+      "log_sha256": "e0e9d66e34bfa462b2b7dc65623733e991f2a13aa3ff9d687429f791f8f15941",
+      "exit": 0
+    },
+    "scheduling": {
+      "receipt": "target/verification/resume-253006b4/logs/m1-cost-scheduling-run-r1.receipt.json",
+      "sha256": "15068b051770f6baadd0711608e3e806df2910484eee167701c4a2bffdb7fab6",
+      "log": "target/verification/resume-253006b4/logs/m1-cost-scheduling-run-r1.log",
+      "log_sha256": "6dac65ddbd54a629ceb479e694392650e0fe496b53f9024e38f2e213ea91045c",
+      "exit": 0
+    }
+  }
+}

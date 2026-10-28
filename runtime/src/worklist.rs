@@ -521,4 +521,141 @@ mod tests {
             .join()
             .expect("iterative stack storage");
     }
+    use proptest::prelude::*;
+
+    #[derive(Clone, Debug)]
+    enum StorageTree {
+        Leaf(u32),
+        Alias(Box<StorageTree>),
+        Branch(Vec<StorageTree>),
+    }
+
+    fn storage_tree() -> impl Strategy<Value = StorageTree> {
+        (0u32..8)
+            .prop_map(StorageTree::Leaf)
+            .prop_recursive(4, 64, 4, |child| {
+                prop_oneof![
+                    child
+                        .clone()
+                        .prop_map(|tree| StorageTree::Alias(Box::new(tree))),
+                    prop::collection::vec(child, 0..5).prop_map(StorageTree::Branch),
+                ]
+            })
+    }
+
+    struct StorageNode {
+        tree: StorageTree,
+        children: Vec<u32>,
+        nodes: usize,
+        expected: Vec<u32>,
+    }
+
+    fn storage_roster(tree: &StorageTree, arena: &mut Vec<StorageNode>) -> u32 {
+        let children = match tree {
+            StorageTree::Leaf(_) => Vec::new(),
+            StorageTree::Alias(child) => vec![storage_roster(child, arena)],
+            StorageTree::Branch(children) => {
+                children.iter().map(|c| storage_roster(c, arena)).collect()
+            },
+        };
+        let nodes = 1 + children
+            .iter()
+            .map(|id| arena[*id as usize].nodes)
+            .sum::<usize>();
+        let expected = match tree {
+            StorageTree::Leaf(value) => vec![*value],
+            _ => children
+                .iter()
+                .flat_map(|id| arena[*id as usize].expected.iter().copied())
+                .collect(),
+        };
+        let id = arena.len() as u32;
+        arena.push(StorageNode {
+            tree: tree.clone(),
+            children,
+            nodes,
+            expected,
+        });
+        id
+    }
+
+    fn observe_storage(
+        stack: &Worklist<Job, Vec<u32>>,
+        arena: &[StorageNode],
+        bound: usize,
+    ) -> usize {
+        let mut exact = Counts::default();
+        let mut potential = stack.values.len();
+        for job in &stack.work {
+            match job {
+                Job::Enter(id) => {
+                    exact.enters += 1;
+                    potential += 2 * arena[*id as usize].nodes;
+                },
+                Job::Combine(arity) => {
+                    exact.continuations += 1;
+                    exact.operands += arity;
+                    potential += 1;
+                },
+            }
+        }
+        assert_eq!(stack.counts, exact);
+        assert_eq!(stack.values.len() + exact.enters + exact.continuations, 1 + exact.operands);
+        assert!(stack.work.len() + stack.values.len() <= bound);
+        stack.check().expect("completed storage transition");
+        potential
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(64))]
+
+        #[test]
+        fn generated_storage_transitions_preserve_counts_order_and_linear_slots(tree in storage_tree()) {
+            let tree = StorageTree::Branch(vec![
+                StorageTree::Alias(Box::new(StorageTree::Leaf(7))),
+                tree,
+                StorageTree::Branch(Vec::new()),
+                StorageTree::Leaf(7),
+            ]);
+            let mut arena = Vec::new();
+            let root = storage_roster(&tree, &mut arena);
+            let bound = 2 * arena[root as usize].nodes;
+            let mut stack = Worklist::with_capacity(0, 0);
+            let mut assemblies = Vec::new();
+            stack.push(Job::Enter(root), classify).unwrap();
+            let mut potential = observe_storage(&stack, &arena, bound);
+            while let Some(job) = stack.pop(classify).unwrap() {
+                match job {
+                    Job::Enter(id) => {
+                        let node = &arena[id as usize];
+                        match &node.tree {
+                            StorageTree::Leaf(value) => stack.value(vec![*value]),
+                            StorageTree::Alias(_) => stack.push(Job::Enter(node.children[0]), classify).unwrap(),
+                            StorageTree::Branch(_) => {
+                                assemblies.push(id);
+                                stack.push(Job::Combine(node.children.len()), classify).unwrap();
+                                for child in node.children.iter().rev() {
+                                    stack.push(Job::Enter(*child), classify).unwrap();
+                                }
+                            },
+                        }
+                    },
+                    Job::Combine(arity) => {
+                        let node = &arena[assemblies.pop().expect("matching source assembly") as usize];
+                        prop_assert_eq!(arity, node.children.len());
+                        let values = stack.pop_values(arity).unwrap();
+                        let expected = node.children.iter().map(|id| arena[*id as usize].expected.clone()).collect::<Vec<_>>();
+                        prop_assert_eq!(&values, &expected);
+                        stack.value(values.into_iter().flatten().collect());
+                    },
+                }
+                let next = observe_storage(&stack, &arena, bound);
+                prop_assert!(next <= potential);
+                potential = next;
+            }
+            prop_assert!(assemblies.is_empty());
+            prop_assert_eq!(stack.values.len(), 1);
+            prop_assert_eq!(stack.finish().unwrap(), arena[root as usize].expected.clone());
+        }
+    }
 }

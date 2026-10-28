@@ -337,3 +337,6 @@ fn nested_signed_operator_terms_preserve_the_complete_body() {
     assert!(readings.contains(&cast), "signed cast body missing: {source:?}");
     assert_eq!(Proc::parse(&source).expect("cast facade"), cast);
 }
+
+#[path = "rholang_cost_syntax/properties.rs"]
+mod cost_properties;

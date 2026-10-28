@@ -298,7 +298,7 @@ mod source_bound_native {
     use rspace_plus_plus::rspace::shared::in_mem_store_manager::InMemoryStoreManager;
     use rspace_plus_plus::rspace::shared::key_value_store_manager::KeyValueStoreManager;
 
-    fn prepare(source: &str) -> PreparedProgram {
+    pub(super) fn prepare(source: &str) -> PreparedProgram {
         let frontend = RholangProgramFrontend::new(
             RholangPreparationPolicy {
                 max_source_bytes: 16_384,
@@ -541,3 +541,9 @@ mod source_bound_native {
         }
     }
 }
+
+#[path = "rholang_cost_lowering/properties.rs"]
+mod cost_properties;
+
+#[path = "rholang_cost_lowering/scope_properties.rs"]
+mod cost_scope_properties;

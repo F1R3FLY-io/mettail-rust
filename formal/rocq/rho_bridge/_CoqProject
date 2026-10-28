@@ -31,6 +31,8 @@
 -Q ../runtime_grammar/theories RuntimeGrammar
 ../runtime_grammar/theories/SemanticResultMerge.v
 ../runtime_grammar/theories/SemanticComparisonLaws.v
+../runtime_grammar/theories/CategoricalPrattFloor.v
+../runtime_grammar/theories/JuxtapositionPrecedence.v
 
 theories/BridgeInertness.v
 theories/HostRhoMachineReuse.v
@@ -193,6 +195,9 @@ theories/CommReductionCorrespondence.v
 theories/RhoCommScheduleFamily.v
 theories/RholangCostSurface.v
 theories/RholangCostPreparation.v
+theories/RholangCostPrecedence.v
+theories/RholangCostChildScope.v
+theories/RholangCostWorklist.v
 theories/LinearCommCorrespondence.v
 theories/EndToEndCommCorrespondence.v
 theories/RhoGroundingAndNames.v

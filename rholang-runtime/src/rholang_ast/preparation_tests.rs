@@ -1016,3 +1016,113 @@ fn empty_context_is_paid_once_and_cached_only_after_success() {
         assert_eq!(budget.remaining_bytes(), 0);
     }
 }
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_cost_schedule_keeps_exact_repeated_children_and_environment(
+        heads in proptest::collection::vec(0usize..4, 1..33),
+        grouped in proptest::bool::ANY,
+    ) {
+        let signatures = (0..4).map(|_| Arc::new(CostSig::CostSigHash(Arc::new(Proc::PZero)))).collect::<Vec<_>>();
+        let inner = Arc::new(SurfaceCostStack::CostStackPar(
+            Arc::new(SurfaceCostStack::CostStackLift(Arc::new(SurfaceCostStackChain::CostStackChainEmpty))),
+            Arc::new(SurfaceCostStackChain::CostStackChainEmpty),
+        ));
+        let mut tail = Arc::new(if grouped {
+            SurfaceCostStackChain::CostStackChainGroup(Arc::clone(&inner))
+        } else {
+            SurfaceCostStackChain::CostStackChainEmpty
+        });
+        for index in heads[1..].iter().rev() {
+            tail = Arc::new(SurfaceCostStackChain::CostStackChainCons(Arc::clone(&signatures[*index]), tail));
+        }
+        let head = signatures[heads[0]].as_ref();
+        let alias = CostSig::CostSigGroup(Arc::clone(&signatures[0]));
+        let lifted = SurfaceCostStack::CostStackLift(Arc::clone(&tail));
+        let grouped_chain = SurfaceCostStackChain::CostStackChainGroup(Arc::clone(&inner));
+        let root = BoundEnv::new();
+        let nodes = Arena::new();
+        let mut reserve = |_, _| Ok(());
+        let mut envs = EnvArena::new(&root);
+        let env = envs.push(root.clone()).expect("distinct immutable environment");
+        assert_ne!(env, ROOT_ENV);
+        let stacks = Stacks::new(Job::CostSig(head, env), &mut reserve).unwrap();
+        let mut drive = Drive {
+            arena: &nodes,
+            envs,
+            stacks,
+            pattern_states: Vec::new(),
+            direct_flt_results: HashMap::new(),
+            empty_env: None,
+            source_preparation: SourcePreparation::Original,
+            parsed_source: None,
+        };
+        drive.stacks.pop().unwrap().expect("seed");
+        drive.enter_cost_stack_chain_cons(head, &tail, env).unwrap();
+        drive.stacks.inner.check().unwrap();
+        let mut queued = 0;
+        for index in &heads {
+            let Some(Job::CostSig(actual, actual_env)) = drive.stacks.pop().unwrap() else {
+                panic!("source-ordered signature child")
+            };
+            assert!(std::ptr::eq(actual, signatures[*index].as_ref()));
+            assert_eq!(actual_env, env);
+            queued += 1;
+        }
+        if grouped {
+            let Some(Job::CostStack(actual, actual_env)) = drive.stacks.pop().unwrap() else {
+                panic!("one grouped tail after every head")
+            };
+            assert!(std::ptr::eq(actual, inner.as_ref()));
+            assert_eq!(actual_env, env);
+            queued += 1;
+        }
+        let Some(Job::Combine(kont)) = drive.stacks.pop().unwrap() else {
+            panic!("one cost assembly")
+        };
+        assert_eq!(kont.arity(), heads.len() + usize::from(grouped));
+        match kont {
+            Kont::CostStackWithGroupedTail(count) if grouped => assert_eq!(count, heads.len()),
+            Kont::CostStack(count) if !grouped => assert_eq!(count, heads.len()),
+            _ => panic!("assembly must preserve the authored tail kind"),
+        }
+        queued += 1;
+        assert_eq!(queued, heads.len() + usize::from(grouped) + 1);
+        let authored_chain_nodes = 3 * heads.len() + if grouped { 5 } else { 1 };
+        let coalesced_root_nodes = 1 + 2 * heads.len() + if grouped { 4 } else { 0 };
+        assert!(coalesced_root_nodes <= authored_chain_nodes);
+        assert!(queued <= 2 * authored_chain_nodes);
+        assert!(drive.stacks.pop().unwrap().is_none());
+        assert_eq!(drive.stacks.value_count(), 0);
+
+        drive.enter_cost_sig(&alias, env).unwrap();
+        drive.stacks.inner.check().unwrap();
+        let Some(Job::CostSig(actual, actual_env)) = drive.stacks.pop().unwrap() else {
+            panic!("signature alias child")
+        };
+        assert!(std::ptr::eq(actual, signatures[0].as_ref()));
+        assert_eq!(actual_env, env);
+        assert!(drive.stacks.pop().unwrap().is_none());
+
+        drive.enter_cost_stack(&lifted, env).unwrap();
+        drive.stacks.inner.check().unwrap();
+        let Some(Job::CostStackChain(actual, actual_env)) = drive.stacks.pop().unwrap() else {
+            panic!("stack alias child")
+        };
+        assert!(std::ptr::eq(actual, tail.as_ref()));
+        assert_eq!(actual_env, env);
+        assert!(drive.stacks.pop().unwrap().is_none());
+
+        drive.enter_cost_stack_chain(&grouped_chain, env).unwrap();
+        drive.stacks.inner.check().unwrap();
+        let Some(Job::CostStack(actual, actual_env)) = drive.stacks.pop().unwrap() else {
+            panic!("grouped chain alias child")
+        };
+        assert!(std::ptr::eq(actual, inner.as_ref()));
+        assert_eq!(actual_env, env);
+        assert!(drive.stacks.pop().unwrap().is_none());
+        assert_eq!(drive.stacks.value_count(), 0);
+    }
+}

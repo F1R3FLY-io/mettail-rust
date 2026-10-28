@@ -40,17 +40,12 @@ grow only with the branches and cells of the stack tree, and each growth uses
 fallible allocation. A mismatched flat list, unknown branch, premature child draw,
 or attempt to spend one cell twice is refused.
 
-Settlement application follows the same boundary. It precharges the lane
-walk and a depth-first lookup for every synthetic branch pop before changing
-the inventory. A lookup reserves one candidate unit per entered branch, one
-hash/preimage/digest charge per traversed child edge, and frame/path storage
-before each worklist growth. The checked authored-index paths then let the
-commit phase drain cells without another search or allocation. Thus a budget
-refusal leaves the inventory unchanged. For a complete tree with $`N`$ branch
-nodes, the lookup has $`N-1`$ child edges; an early match uses only a prefix
-of those charges. A tree-free linear stack takes the historical application
-path and incurs zero new branch-search charges. These count/prefix laws are
-also proved in the formal model.
+Settlement requires a checked chronological witness for branched stacks.
+The native entrypoint compares requested draws with that witness before it selects receipt occurrences.
+Draw, cell, and receipt-byte limits remain explicit.
+The current entrypoint does not use a branch-search host-work budget.
+The four branch-charge laws in `RholangCostSurface.v` describe the historical meter removed by decision DR131.
+These laws do not describe current runtime charging.
 
 The protobuf `CostStack.parallel_tail` field is additive, tag 2. Legacy
 event/cold-store bincode omits that field entirely, including its empty
@@ -68,3 +63,83 @@ Executable obligations cover syntax and lowering
 [`rholang_cost_lowering.rs`](../../rholang-runtime/tests/rholang_cost_lowering.rs)),
 and the integration workspace covers legacy/CostV1 wire fixtures, deep
 protobuf/trait teardown, and physical settlement.
+
+## Cost syntax and lowering proofs
+
+The cost refinement uses the existing parser admission rules, scope models, and worklist storage model.
+The models and their property obligations are listed in the
+[cost proof/property map](../design/audits/cost-surface-proof-property-map.json).
+The map distinguishes formal results, behavioral checks, reused evidence, and historical charge laws.
+
+| Model | Proven behavior | Implementation boundary |
+|---|---|---|
+| [Cost precedence](../../formal/rocq/rho_bridge/theories/RholangCostPrecedence.v) | Independent admitted readings have one erased cost shape. | The proof fixes admitted Name/Proc atoms and grouping boundaries. |
+| [Cost child scope](../../formal/rocq/rho_bridge/theories/RholangCostChildScope.v) | Immediate cost children retain the parent environment and exact lexical lookup. | Delegated process, name, and receive jobs retain their existing binder rules. |
+| [Cost worklist](../../formal/rocq/rho_bridge/theories/RholangCostWorklist.v) | Logical storage has a linear bound, and completed execution retains one result. | The bound counts scheduled occurrences and excludes payload bytes and environment storage. |
+
+For example, `a (*) b -o c (*) d` has a transfer root with two compound children.
+Transfer associates to the right, while compound associates to the left.
+Parentheses preserve the enclosed cost shape.
+The prefix-power law covers `#` when its power exceeds both binary powers.
+Its process body remains an admitted process atom in this model.
+The proof does not establish complete parser recognition or uniqueness across different atomizations.
+
+The worklist bound uses $`N`$ for the number of projected scheduling occurrences.
+Uniform signing can schedule one signature at several continuation boundaries, so each visit contributes separately.
+Let $`W`$ and $`V`$ denote retained work slots and value slots.
+Every reachable modeled state satisfies $`W + V \leq 2N`$.
+The proof also bounds the temporary signature roster by its authored chain extent.
+These logical counts are not allocator or resident-memory limits.
+
+The chain projection preserves signature identities, repeated occurrences, source order, and one optional grouped tail.
+Coalescing consecutive cells reduces the projected scheduling tree without copying a shared prefix.
+Alias projection covers grouping and direct child forwarding.
+Canonical wire sorting remains separate from authored signature order.
+
+Property groups C1 through C4 connect these models to implementation behavior.
+C1 checks every parser reading against independent expected shapes.
+C2 checks complete canonical wire values and authority-preserving refusals.
+C3 checks exact bound indices under generated enclosing scopes.
+C4 measures actual worklist counters, inspects actual cost scheduling, and exercises deep lowering on a small thread stack.
+The numeric storage checks and the deep execution check establish different obligations.
+The property map records their execution status separately.
+
+## Focused verification
+
+Run these commands from the MeTTaIL repository root.
+Use the repository toolchain and one build job.
+
+```sh
+CARGO_BUILD_JOBS=1 cargo test --locked -p languages --no-default-features --features rholang,rho-codegen,dovetail-codegen --test rholang_cost_syntax -- --test-threads=1
+CARGO_BUILD_JOBS=1 cargo test --locked -p runtime --lib worklist::tests -- --test-threads=1
+CARGO_BUILD_JOBS=1 cargo test --locked -p rholang-runtime --no-default-features --features rholang-runtime --test rholang_cost_lowering -- --test-threads=1
+CARGO_BUILD_JOBS=1 cargo test --locked -p rholang-runtime --no-default-features --features rholang-runtime --lib generated_cost_schedule -- --test-threads=1
+```
+
+The syntax properties compare every returned reading with an independently specified constructor shape.
+The wire properties compare complete encoded values after the existing signature canonicalizer.
+The scope properties use the public preparation entrypoint and its source receipt.
+They vary binder widths, selected variables, receive depth, and signing mode.
+
+For an outer binder at position $`j`$ in a scope of width $`n`$, its index is $`b = n - 1 - j`$.
+A nested scope of width $`m`$ shifts that outer index to $`b + m`$.
+A local binder at position $`k`$ has index $`m - 1 - k`$.
+Signed-bind sources and signatures use the environment before their receive introduces new bindings.
+The continuation uses the extended environment.
+
+The storage property reads the real worklist vectors and counters after each complete generated transition.
+The scheduling property calls the real cost entry methods and checks exact child references, including repeated references.
+The deep test supplies a direct abstract syntax tree, with 4,096 grouping nodes and 4,097 stack cells.
+It lowers and destroys that tree on a 256 KiB thread stack.
+It does not use parser depth as evidence for lowering depth.
+
+The Rocq project registers all three refinements in `_CoqProject`.
+Build their dependency closures with these targets.
+
+```sh
+make -C formal/rocq/rho_bridge theories/RholangCostPrecedence.vo theories/RholangCostChildScope.vo theories/RholangCostWorklist.vo
+```
+
+The proof/property map records the exact source hashes and verification receipts.
+The formal receipt includes declaration assumption checks and an independent kernel check.
+Existing signed-preparation and native cursor evidence retain their separate source-identity records.
