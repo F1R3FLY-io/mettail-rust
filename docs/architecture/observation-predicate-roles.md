@@ -8,9 +8,9 @@ language.
 
 ## Canonical declaration
 
-An observation in the `language/3` `oslf.observations` list can contain
-`predicate_role`. For the Regex application, the observation record has this
-shape; its action and constructors must also be declared by that language:
+An observation in the `language/3` `oslf.observations` list can contain `predicate_role`.
+The action-backed Regex compatibility fixture uses the following record shape.
+The language must also declare its action and constructors.
 
 ```rholang
 {

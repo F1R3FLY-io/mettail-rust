@@ -35,9 +35,9 @@ admission check is not a demo setup step.
 The fixture places token regular expressions first in `Terms`, before its
 constructors. Ordinary guest rules precede the projection groups in
 `Rewrites`; the projections occupy the end of that block and are grouped by
-destination and direction. Both current projections target `host::Bool` and
-therefore appear together. This source layout must not collapse distinct rule
-occurrences or alter checked execution order.
+destination and direction. `GuestBoolean` declares both Boolean directions.
+`CompletedBoolean` and `TerminalVerdict` declare only guest-to-host directions.
+This source layout preserves distinct rule occurrences and checked execution order.
 
 Regex semantics belong to declared GSLT rules, compiled by the existing theory
 compiler and executed by the shared semantic transition kernel. The existing
@@ -176,6 +176,43 @@ Search and replacement assertions compare their exact payload and language
 identity. They must not erase the FLT owner or reinterpret its private tag as
 authority. Converting a guest value into a host scalar is a separate explicit
 projection, not an implicit effect of pattern matching.
+
+## Explicit Boolean projection and typed holes
+
+The guest `Bool` category, its native carrier, and the host Boolean endpoint have different roles.
+
+| Representation | Meaning |
+|---|---|
+| `BTrue` / `BFalse` | Constructors owned by the installed guest language |
+| Optional `Bool = bool` carrier | Admission of native Boolean values into that guest category |
+| `host::Bool` | An endpoint in the separately admitted host signature |
+| `GBool(true)` / `GBool(false)` | Concrete Rholang Boolean values |
+| `Sat3` | Predicate evidence: `Sat`, `Unsat`, or `DontKnow` |
+
+The `GuestBoolean` rows explicitly relate `(BTrue)` to host `true` and `(BFalse)` to host `false`.
+Their `<~>` arrows create two independently checked directions.
+Round trips hold on those two declared pairs.
+They do not provide an inverse for an arbitrary `Computation`.
+A non-native guest category can use the same mechanism without declaring a Boolean carrier.
+
+The `rho:mettail:flt:project` endpoint uses the exact relation name, direction, and result policy.
+Its V3 request performs structural projection without preliminary guest normalization.
+The [protocol specification](../design/plans/gslt-projection-rules.md#public-projection-protocol) defines the complete request, result, receipt, and limit schemas.
+Named V2 terminal observations use a separate selector and retain their existing accepted-result or refusal semantics.
+V2 omits candidates whose terminal predicate is uniformly false.
+It returns `StuckNonterminal` if no candidate qualifies.
+Unknown terminal evidence invalidates preparation, even when another candidate qualifies.
+
+To obtain an authored guest constructor from a host value, first apply the declared reverse projection.
+Use the returned guest value as the ordinary structural fill.
+Existing checked native-carrier hole admission remains available for categories that declare the corresponding carrier.
+The construction endpoint checks its installed owner and category.
+A raw host Boolean does not satisfy a non-native guest Boolean category merely because its spelling is familiar.
+
+An already published guest value remains immutable data and grants no authority.
+Subsequent construction reauthorizes the installed handle, including its live host-profile dependency for a projected language.
+Revoking either required authority prevents that new operation.
+The [end-to-end evidence map](../design/audits/flt-boolean-e2e-proof-property-map.json) connects these requirements to model laws and concrete tests.
 
 ## Search and replacement observations
 

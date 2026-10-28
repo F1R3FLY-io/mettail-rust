@@ -16,10 +16,9 @@ String, Integer and Boolean atoms to that kernel in both directions. The
 typed semantic service connects committed limits, bounded matcher preparation,
 exact action/observation selection, existing-kernel execution, complete output and
 receipt preparation, and final capability-authorized publication. Its Rholang
-wire interface and the node's funding/effect transaction are separate connections
-that are not yet implemented by this service.
-This document is their implementation contract, not a claim that the node
-demonstration is runnable or that every language shape is supported.
+wire interfaces are implemented through the registered versioned endpoints.
+The node's funding and effect transaction remains a separate composition boundary.
+This contract does not establish support for every language shape.
 
 ## Reuse and representation
 
@@ -424,6 +423,23 @@ or preparation is not permission to publish. Final publication must use the same
 sealed handle and complete required-right slice. The final table-read callback
 must only move already prepared results: acquiring the capability-directory lock
 there would reverse the existing directory-then-table lock order used by revocation.
+
+## Explicit typed projection endpoint
+
+`rho:mettail:flt:project` uses semantic ABI `mettail-language-semantic/3` at band index 4.
+It selects a named guest/host relation and a declared direction from the installed image.
+The current rule-backed service admits the registered ground Bool and Str codecs.
+Guest categories and constructors remain language-defined.
+
+The Relation policy retains every checked result and receipt.
+The UniqueValue policy requires agreement across the complete nonempty family and retains duplicate proof occurrences.
+Neither policy converts incomplete execution or a failed limit into a Boolean conclusion.
+The [V3 protocol](../design/plans/gslt-projection-rules.md#public-projection-protocol) specifies the complete wire contract.
+The existing V1 semantic endpoints and V2 named terminal observations retain their separate schemas and meanings.
+
+Reverse projection returns an admitted guest value for ordinary typed-hole construction.
+Projection and construction each require current installed authority.
+The [end-to-end map](../design/audits/flt-boolean-e2e-proof-property-map.json) records model, runtime, and actual-node evidence separately.
 
 ## Private execution and complete publication
 

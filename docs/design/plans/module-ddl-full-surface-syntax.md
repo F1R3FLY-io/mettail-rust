@@ -252,7 +252,12 @@ Guard and tree-query data remain available in the exact programmatic schema. A r
 
 ## Boolean values and predicate evidence
 
-The current Regex fixture declares `BTrue`/`BFalse` as constructors in the `Bool` sort. `Bool = bool` admits native Boolean carrier values but **does not equate** those constructors with Rholang `true`/`false`. The application already matches the structural FLT pattern `doneBool(yes)` and then explicitly sends Rholang `true`. Its current `FullMatch` predicate-role record additionally maps `DoneBool(BTrue)` and `DoneBool(BFalse)` to guard evidence; that record is part of the present action-centric service, not a new GSLT axiom or a necessary Theory builder. An unexpected, conflicting, exhausted, or missing result is undetermined, not `false`.
+The Regex fixture declares `BTrue` and `BFalse` as guest constructors in `Bool`.
+The optional `bool` carrier does not equate those constructors with host `true` and `false`.
+The authored `GuestBoolean` projection supplies both declared Boolean directions.
+The one-way `CompletedBoolean` projection supplies Boolean evidence for completed computations.
+Legacy `predicate_role` records remain supported in the action-backed fixture.
+Missing, conflicting, incomplete, or exhausted evidence remains undetermined.
 
 ### How `fullMatch` guards a receive
 
@@ -265,7 +270,12 @@ for(@text <- @"regex.guard.input"
 }
 ```
 
-`language` is an opaque installed handle in lexical scope. The qualified guest parser constructs `CallFullMatch(Pattern, Text)` in the declared `Computation` sort. The **current** predicate service selects the named `FullMatch` observation, runs its checked action through the shared semantic transition kernel, and compares every completed result against its declared positive and negative terms. The required generalization is for a Rholang caller to express that test as an FLT pattern or OSLF query over the theory's reduction relation, without restating the reduction semantics in the Theory. That direct-query `where` path is **not yet implemented**. It must preserve the following classification:
+`language` is an opaque installed handle in lexical scope.
+The qualified guest parser constructs `CallFullMatch(Pattern, Text)` in the declared `Computation` sort.
+The current direct predicate path executes the existing guest rewrite relation and checks every completed result through `CompletedBoolean`.
+This path does not require an action descriptor or observation-role table.
+Named action-backed observations remain a separate compatibility route.
+Both paths preserve the following classification:
 
 | Checked result set | Guard evidence |
 |---|---|

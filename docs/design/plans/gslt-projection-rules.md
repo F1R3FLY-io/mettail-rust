@@ -1,6 +1,10 @@
 # Typed guest–host projection rules for GSLTs
 
-Status: approved design, 2026-09-29; implementation in progress. The approval covers the typed syntax and semantic contract below, not a claim that the complete runtime service already exists. It complements [the Module/Theory surface plan](module-ddl-full-surface-syntax.md). Where that earlier plan describes direct relation predicates as entirely unimplemented, the current feature-worktree code has progressed further; the inventory below distinguishes the two.
+Status: approved design, 2026-09-29.
+The installed rule-backed Bool and Str projection service is implemented.
+The broader endpoint, carrier, and composition requirements remain subject to their explicit contracts.
+This design complements [the Module/Theory surface plan](module-ddl-full-surface-syntax.md).
+The implementation inventory and verification sections distinguish completed behavior from broader requirements.
 
 ## Recommendation
 
@@ -15,7 +19,12 @@ Rewrites {
 }
 ```
 
-This is proposed syntax. `projection` is contextual within `Rewrites`. It selects a typed relation; the rule bodies use the same term patterns, typed contexts, premises, matching, and checked construction machinery as other GSLT rules. `~>` means guest to host, `<~` means host to guest, and `<~>` requests a checked pair of inverse directions. It does not schedule both directions during guest normalization.
+This syntax is implemented in the generated Rholang DDL frontend and the standalone authoring parser.
+`projection` is contextual within `Rewrites` and selects a typed relation.
+Its rows reuse the existing rule patterns, typed contexts, matcher, and checked construction machinery.
+`~>` means guest to host, and `<~` means host to guest.
+`<~>` creates two independently checked directed rows.
+It neither proves an inverse law nor schedules those rows during ordinary guest normalization.
 
 For readable Theory declarations, place every `token` regular-expression declaration at the start of `Terms`, before constructors. At the end of `Rewrites`, keep projection groups contiguous by destination namespace and category, then by direction: for example, the Regex theory places both `Computation ~> host::Bool` and `TerminalQuery ~> host::Bool` in one host-Boolean group. Host-to-guest and guest-to-guest destinations belong in their own groups. This is an authoring layout convention, not permission to coalesce rule occurrences or change the checked execution order.
 
@@ -68,11 +77,23 @@ The Rholang grammar already defines the BigInt, BigRat, and Fixed literal spelli
 
 Rholang itself remains a valid host target. Its generated typed adapter stores the deliberately withheld `MethodCall` receiver as an exact `FieldWithheldProc` leaf, preserving the receiver without making it an independently reducible e-class child ([Rholang declaration](../../../languages/src/rholang.rs), [typed lowering](../../../macros/src/gen/runtime/dovetail_report/typed_lowering.rs)). The separate, optional `GrammarCore`/`SemanticSignature`/`SemanticMachineImage` export currently refuses that field because its source-neutral field projection lacks the corresponding exact whole-child representation ([artifact conversion](../../../macros/src/gen/runtime/dovetail_report/semantic_adapter.rs), [metadata emission](../../../macros/src/gen/runtime/metadata.rs)). This refusal does not disable Rholang's generated parser or typed adapter. Projection installation still needs a trusted generated host-signature fragment and an exact codec-profile binding; it may not treat the refused complete triple as though it were available, nor turn the withheld receiver into an ordinary reducible child.
 
-The actual Regex fixture declares `Bool = bool`, `BTrue` with concrete spelling `yes`, and `BFalse` with spelling `no` ([fixture, lines 17–37](../../../rholang-runtime/tests/fixtures/regex_gslt_application.rho#L17)). It separately contains action/observation metadata, including a `FullMatch` predicate role ([lines 390–413](../../../rholang-runtime/tests/fixtures/regex_gslt_application.rho#L390)). Neither the carrier declaration nor that predicate role implements a general bidirectional value conversion.
+The Regex fixture declares `BTrue` and `BFalse`, with guest spellings `yes` and `no`.
+Its optional native Boolean carrier does not equate those constructors with host values.
+`GuestBoolean` explicitly maps both Boolean pairs in both directions.
+`CompletedBoolean` and `TerminalVerdict` remain one-way relations.
+The action-backed fixture separately retains legacy observation metadata for compatibility.
 
-The current service supports both a native-Boolean direct relation and an explicitly selected guest-to-`host::Bool` projection. It can select a Boolean projection after a chosen observation action or use an actionless authored relation; it retains all candidates until the checked three-valued verdict is known ([selection and execution](../../../rholang-runtime/src/semantic_service.rs), [authored projection tests](../../../rholang-runtime/src/language_install/tests/predicate_where.rs)). The actual RSpace test covers a small authored `Expr ~> host::Bool` theory, including true, false, unknown, and revoked-commit behavior. It is evidence for the shared mechanism, not yet an end-to-end test of every Regex `Computation ~> host::Bool` use, every host category, or the full projection law contract.
+The installed service executes selected rule-backed Bool and Str projections through the existing semantic kernel.
+The V3 endpoint selects an exact name and direction without normalizing its input.
+The direct `where` path completes the applicable guest relation before classifying all projected normal forms.
+Both paths retain complete proof rosters and recheck the exact installed authorities at publication or communication commit.
+The [adapter map](../audits/installed-projection-adapter-proof-property-map.json) records the completed Boolean-domain and refusal checks.
+The [end-to-end map](../audits/flt-boolean-e2e-proof-property-map.json) records the separate Boolean, communication, and node checks.
 
-## Proposed surface
+This completed slice does not establish arbitrary-host codecs, general carrier transport, or every inverse and composition law.
+The remaining requirements retain their stated domains and authority conditions.
+
+## Projection surface
 
 ### Named groups and stable sides
 

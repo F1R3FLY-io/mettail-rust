@@ -1,0 +1,1878 @@
+{
+  "schema": "flt-boolean-e2e-proof-property-map/v1",
+  "task": "mettail-flt-bool-e2e-docs",
+  "plan_notes": [
+    25306,
+    25307,
+    25310,
+    25311,
+    25314,
+    25316,
+    25317
+  ],
+  "status": "passed",
+  "scope": "Typed Boolean projection, predicate classification, COMM composition, and public-node integration. Each formal premise retains its explicit implementation boundary.",
+  "formal_evidence": {
+    "run": "m1-projection-e2e-boolean-formal",
+    "manifest_sha256": "1b0f0ee9b087de00fff5dc79c9bd7a26333401d8b755b39eb06169ba93754651",
+    "principals": [
+      "NativeBooleanPredicate",
+      "WherePredicateCommit",
+      "DataFreeWhereConsensus"
+    ],
+    "compiled_source_files": 7,
+    "assumption_checks": 84,
+    "extracted_laws": 56,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "source_sha256": {
+      "NativeBooleanPredicate": "a0d042d992fb0575749a96b536722f2c0b584d8354b011d8107f2403a24d4dda",
+      "WherePredicateCommit": "13ddb7a49cd759c6bb00e8bd3bdb159063fcf1b806efab707042b97b0bd76bbd",
+      "SemanticTransitionKernel": "35efea205bae45280d56baf4bf6827cc9f4543b73ce5f03eba7d0c3e045d39e4",
+      "CollectionComprehension": "75b60155e2fe0d863122662596e31dd6736daf50df1f0ffab4fbb52da053e9af",
+      "Dovetail.Lowering.CollectionAcLowering": "d40008abfcc1a1148b9ebd43672b3239e84f804e8172256f75099c4e0a92eaed",
+      "Dovetail.Requirements.MeTTaILRewriteCoverage": "e0f9186b58595d29c2ad71dc68277c64738f0ae9665cb504ef4910d31b1d04f3",
+      "DataFreeWhereConsensus": "08ba19505aa24041e0fa46df3f12b97b74432c42246f2c2c61d9e71ed32f5738"
+    }
+  },
+  "groups": {
+    "N1": {
+      "purpose": "Exact authored selection precedes native fallback.",
+      "tests": [
+        "where_authored_projection_precedes_native_boolean_carrier_fallback",
+        "where_native_carrier_fallback_requires_no_applicable_authored_relation",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation"
+      ],
+      "qualifications": [],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N2": {
+      "purpose": "Only checked results supply Boolean evidence.",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "semantic_service_checks_every_fresh_receipt_envelope_coordinate",
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "receipt_validation",
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N3": {
+      "purpose": "Incomplete or unauthorized execution supplies no Boolean conclusion.",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N4": {
+      "purpose": "The complete nonempty result family determines the verdict.",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N5": {
+      "purpose": "Explicit roles agree only under pointwise classifier agreement.",
+      "tests": [
+        "where_uses_selected_gslt_projection_after_existing_observation_action",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "explicit_roles",
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N6": {
+      "purpose": "Unknown has no host Boolean and remains unknown under negation.",
+      "tests": [
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N7": {
+      "purpose": "Unknown or refused evidence cannot commit.",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "N8": {
+      "purpose": "Direct execution reuses the exact existing rewrite selector.",
+      "tests": [
+        "direct_relation_reuses_worklist_and_preserves_distinct_normal_forms",
+        "direct_relation_checks_zero_step_native_booleans_without_action_ids",
+        "nested_transition_relation_excludes_equations",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "qualifications": [],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "W1": {
+      "purpose": "A determinate guard requires complete uniform evidence.",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "W2": {
+      "purpose": "Capture occurrence order and repeated slot identity remain exact.",
+      "tests": [
+        "captures_keep_join_order_repetition_and_payload_scope",
+        "where_predicates_retain_join_captures_without_a_construction_trampoline",
+        "repeated_flt_hole_matches_once_and_rejects_unequal_occurrences_atomically"
+      ],
+      "qualifications": [],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "W3": {
+      "purpose": "Refusal preserves state and admission permits one mutation.",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "W4": {
+      "purpose": "Every required authority must remain live at commit.",
+      "tests": [
+        "where_native_fallback_rechecks_exact_host_profile_at_comm",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+        "projected_guest_publication_is_refused_after_host_profile_revocation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "D1": {
+      "purpose": "Proof-local list lemmas establish the observable fold law.",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "D2": {
+      "purpose": "Determinate consensus requires every complete proof to agree.",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    },
+    "D3": {
+      "purpose": "Missing, incomplete, or conflicting evidence cannot establish truth.",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "status": "behavioral_checks_passed_with_stated_premises"
+    }
+  },
+  "laws": [
+    {
+      "name": "NativeBooleanPredicate.unique_authored_precedes_native",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 38,
+      "group": "N1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_authored_projection_precedes_native_boolean_carrier_fallback",
+        "where_native_carrier_fallback_requires_no_applicable_authored_relation",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.ambiguous_authored_refuses_native",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 42,
+      "group": "N1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_authored_projection_precedes_native_boolean_carrier_fallback",
+        "where_native_carrier_fallback_requires_no_applicable_authored_relation",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.native_requires_absent_authored",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 46,
+      "group": "N1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_authored_projection_precedes_native_boolean_carrier_fallback",
+        "where_native_carrier_fallback_requires_no_applicable_authored_relation",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unmapped_constructor_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 118,
+      "group": "N2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "semantic_service_checks_every_fresh_receipt_envelope_coordinate",
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "receipt_validation",
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.uncertified_result_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 126,
+      "group": "N2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "semantic_service_checks_every_fresh_receipt_envelope_coordinate",
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "receipt_validation",
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.projected_true_is_certified",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 132,
+      "group": "N2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "semantic_service_checks_every_fresh_receipt_envelope_coordinate",
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "receipt_validation",
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.projected_false_is_certified",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 142,
+      "group": "N2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "semantic_service_checks_every_fresh_receipt_envelope_coordinate",
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "receipt_validation",
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.incomplete_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 152,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.empty_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 159,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.missing_rights_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 166,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unsafe_effect_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 172,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.revoked_handle_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 179,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.incomplete_parse_roster_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 187,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.incomplete_semantic_roster_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 194,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.exhausted_budget_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 201,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.cancellation_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 210,
+      "group": "N3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_requires_rights_owner_and_complete_budget",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection",
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms",
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed"
+      ],
+      "qualifications": [
+        "effect_safety",
+        "parse_completeness",
+        "semantic_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.uniform_verdict_classifies",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 219,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.uniform_projected_verdict",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 241,
+      "group": "N4",
+      "kind": "proof_local_consequence",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.true_verdict_is_uniform_and_complete",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 249,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.false_verdict_is_uniform_and_complete",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 266,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.true_verdict_iff_complete_uniform_native_true",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 283,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.false_verdict_iff_complete_uniform_native_false",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 298,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unknown_iff_neither_certified_boolean",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 313,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.accepted_result_is_native_true",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 336,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.rejected_result_is_native_false",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 346,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.mixed_candidates_are_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 356,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unclassified_candidate_is_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 371,
+      "group": "N4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "predicate_roster_classification_keeps_duplicates_and_never_selects_first",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness",
+        "parse_completeness",
+        "receipt_validation"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.explicit_role_compatibility",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 388,
+      "group": "N5",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_selected_gslt_projection_after_existing_observation_action",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "explicit_roles",
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unknown_has_no_host_boolean",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 401,
+      "group": "N6",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.strong_kleene_negation_preserves_native_boolean",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 412,
+      "group": "N6",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.host_boolean_negation",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 417,
+      "group": "N6",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unknown_cannot_commit",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 425,
+      "group": "N7",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.unauthorized_or_incomplete_cannot_commit",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 434,
+      "group": "N7",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.direct_entry_selects_exactly_the_existing_relation",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 448,
+      "group": "N8",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "direct_relation_reuses_worklist_and_preserves_distinct_normal_forms",
+        "direct_relation_checks_zero_step_native_booleans_without_action_ids",
+        "nested_transition_relation_excludes_equations",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "NativeBooleanPredicate.direct_entry_never_selects_an_equation",
+      "file": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "line": 457,
+      "group": "N8",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "direct_relation_reuses_worklist_and_preserves_distinct_normal_forms",
+        "direct_relation_checks_zero_step_native_booleans_without_action_ids",
+        "nested_transition_relation_excludes_equations",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.incomplete_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 29,
+      "group": "W1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.empty_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 31,
+      "group": "W1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.negated_unknown",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 33,
+      "group": "W1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.classified_yes_sound",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 35,
+      "group": "W1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.classified_no_sound",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 47,
+      "group": "W1",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_native_boolean_projection_requires_complete_uniform_evidence",
+        "where_native_boolean_negation_requires_determinate_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.capture_occurrence_order",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 65,
+      "group": "W2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "captures_keep_join_order_repetition_and_payload_scope",
+        "where_predicates_retain_join_captures_without_a_construction_trampoline",
+        "repeated_flt_hole_matches_once_and_rejects_unequal_occurrences_atomically"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.repeated_capture_identity",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 68,
+      "group": "W2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "captures_keep_join_order_repetition_and_payload_scope",
+        "where_predicates_retain_join_captures_without_a_construction_trampoline",
+        "repeated_flt_hole_matches_once_and_rejects_unequal_occurrences_atomically"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.refusal_preserves_state",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 78,
+      "group": "W3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.admitted_single_mutation",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 82,
+      "group": "W3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+        "where_native_boolean_actual_comm_requires_complete_true_evidence",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "where_predicate_reuses_checked_kernel_and_retains_revocable_authority"
+      ],
+      "qualifications": [
+        "atomic_commit",
+        "host_funding"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.revoked_required_host_refuses_atom",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 106,
+      "group": "W4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_fallback_rechecks_exact_host_profile_at_comm",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+        "projected_guest_publication_is_refused_after_host_profile_revocation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.refused_atom_refuses_whole_batch",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 115,
+      "group": "W4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_fallback_rechecks_exact_host_profile_at_comm",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+        "projected_guest_publication_is_refused_after_host_profile_revocation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "WherePredicateCommit.revoked_required_host_preserves_comm",
+      "file": "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v",
+      "line": 125,
+      "group": "W4",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_native_fallback_rechecks_exact_host_profile_at_comm",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+        "projected_guest_publication_is_refused_after_host_profile_revocation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation"
+      ],
+      "qualifications": [
+        "atomic_commit"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.join_yes_only",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 36,
+      "group": "D1",
+      "kind": "proof_local_consequence",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.join_no_only",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 39,
+      "group": "D1",
+      "kind": "proof_local_consequence",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.fold_yes_only",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 42,
+      "group": "D1",
+      "kind": "proof_local_consequence",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.fold_no_only",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 52,
+      "group": "D1",
+      "kind": "proof_local_consequence",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable"
+      ],
+      "qualifications": [],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.yes_requires_every_complete_true_proof",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 62,
+      "group": "D2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.no_requires_every_complete_false_proof",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 77,
+      "group": "D2",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "where_authored_projection_actual_comm_requires_complete_true_evidence",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.no_match_is_not_false",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 92,
+      "group": "D3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.incomplete_is_not_false",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 95,
+      "group": "D3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    },
+    {
+      "name": "DataFreeWhereConsensus.a_later_conflict_rejects_an_early_yes",
+      "file": "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v",
+      "line": 98,
+      "group": "D3",
+      "kind": "behavioral_invariant",
+      "tests": [
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "uniform_candidate_fold_is_order_independent_and_duplicate_stable",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "qualifications": [
+        "semantic_completeness"
+      ],
+      "formal_status": "passed",
+      "behavioral_status": "passed_with_stated_premises"
+    }
+  ],
+  "qualifications": {
+    "effect_safety": {
+      "premise": "The installed operation admits only pure checked rules or a separately certified pure action.",
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "grammar-core/src/language_core.rs",
+        "rholang-runtime/src/semantic_service/predicate.rs"
+      ],
+      "tests": [
+        "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms"
+      ],
+      "boundary": "Admission rejects effectful predicate roles. The predicate adapter refuses non-Pure actions. Generic external callbacks retain their separate isolation contract."
+    },
+    "parse_completeness": {
+      "premise": "The parser supplies its complete bounded result roster.",
+      "implementation": [
+        "rholang-runtime/src/guard_predicate.rs",
+        "rholang-runtime/src/language_install.rs"
+      ],
+      "tests": [
+        "construction_rejects_ambiguous_structural_meanings",
+        "parse_source_distinguishes_ambiguity_exhaustion_and_rejection"
+      ],
+      "boundary": "Construction examines the returned readings and refuses structural disagreement or resource exhaustion. These tests do not establish arbitrary parser completeness."
+    },
+    "semantic_completeness": {
+      "premise": "Only a complete ProvenRelation family can supply determinate predicate evidence.",
+      "implementation": [
+        "rholang-runtime/src/semantic_service/relation_observation.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "tests": [
+        "direct_relation_requires_reduce_right_and_complete_resources",
+        "direct_relation_refuses_cycles_and_insufficient_frontier",
+        "normalization_cancellation_and_fair_bounds_fail_closed",
+        "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates"
+      ],
+      "boundary": "The service checks every retained receipt. Kernel Refuted or Undetermined results cannot become Boolean evidence. One discovered answer does not establish completeness."
+    },
+    "host_funding": {
+      "premise": "The host transaction applies its funding gate before its atomic mutation.",
+      "implementation": [
+        "NODE/node/src/rust/api/repl_grpc_service.rs"
+      ],
+      "test": "finite_public_funding_exhaustion_rolls_back_and_next_request_is_clean",
+      "boundary": "PredicateCommit does not settle funding. COMM fixtures with cost_authority=None do not test funded=false. The node test supplies separate transaction-composition evidence."
+    },
+    "explicit_roles": {
+      "premise": "The explicit role and the projection agree for each original result occurrence.",
+      "boundary": "The compatibility law does not require arbitrary independently authored classifiers to agree."
+    },
+    "atomic_commit": {
+      "premise": "The existing authority batch and host transaction execute their callback atomically.",
+      "implementation": [
+        "rholang-runtime/src/semantic_service.rs"
+      ],
+      "boundary": "The commit gate checks all retained atoms and host profiles. Reply-publication tests are separate from actual COMM tests."
+    },
+    "receipt_validation": {
+      "premise": "The existing kernel supplies the complete candidate roster and checked semantic evidence.",
+      "boundary": "Mutation properties test the real adapter on fresh kernel output. They do not independently authenticate arbitrary forged serialized proofs."
+    }
+  },
+  "tests": {
+    "captures_keep_join_order_repetition_and_payload_scope": {
+      "file": "rholang-runtime/src/guard_predicate.rs",
+      "line": 122,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-runtime"
+      ],
+      "status": "passed"
+    },
+    "construction_rejects_ambiguous_structural_meanings": {
+      "file": "rholang-runtime/src/language_install.rs",
+      "line": 7036,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-runtime"
+      ],
+      "status": "passed"
+    },
+    "direct_relation_checks_zero_step_native_booleans_without_action_ids": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 4192,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "direct_relation_refuses_cycles_and_insufficient_frontier": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 4374,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "direct_relation_requires_reduce_right_and_complete_resources": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 4309,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "direct_relation_reuses_worklist_and_preserves_distinct_normal_forms": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 4153,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "generated_projection_candidate_checks_every_retained_coordinate": {
+      "file": "rholang-runtime/src/semantic_service/projection/tests.rs",
+      "line": 10,
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "nested_transition_relation_excludes_equations": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 6454,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "normalization_cancellation_and_fair_bounds_fail_closed": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 7735,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "parse_source_distinguishes_ambiguity_exhaustion_and_rejection": {
+      "file": "rholang-runtime/src/language_install.rs",
+      "line": 6973,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-runtime"
+      ],
+      "status": "passed"
+    },
+    "predicate_roles_reject_wrong_binding_effect_sort_and_open_terms": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 4797,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-kernel"
+      ],
+      "status": "passed"
+    },
+    "predicate_roster_classification_keeps_duplicates_and_never_selects_first": {
+      "file": "rholang-runtime/src/semantic_service/predicate.rs",
+      "line": 537,
+      "evidence": [
+        "m1-projection-e2e-properties-r1"
+      ],
+      "status": "passed"
+    },
+    "projected_guest_publication_is_refused_after_host_profile_revocation": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 489,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates": {
+      "file": "dovetail-runtime/src/theory_image_compiler.rs",
+      "line": 3450,
+      "evidence": [
+        "m1-projection-reuse-gates-r10"
+      ],
+      "status": "passed"
+    },
+    "projection_publication_guards_actual_matched_and_unmatched_space_mutation": {
+      "file": "rholang-runtime/src/semantic_service/wire/tests/projection.rs",
+      "line": 229,
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-authority-runtime-r11"
+      ],
+      "status": "passed"
+    },
+    "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates": {
+      "file": "rholang-runtime/src/language_install/tests/regex_gslt/projections.rs",
+      "line": 231,
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "repeated_flt_hole_matches_once_and_rejects_unequal_occurrences_atomically": {
+      "file": "rholang-runtime/src/language_install.rs",
+      "line": 8782,
+      "evidence": [
+        "m1-projection-e2e-properties-r1"
+      ],
+      "status": "passed"
+    },
+    "semantic_service_checks_every_fresh_receipt_envelope_coordinate": {
+      "file": "rholang-runtime/src/semantic_service.rs",
+      "line": 2937,
+      "evidence": [
+        "m1-projection-e2e-boundaries-r1-runtime"
+      ],
+      "status": "passed"
+    },
+    "uniform_candidate_fold_is_order_independent_and_duplicate_stable": {
+      "file": "rholang-runtime/src/semantic_service/predicate.rs",
+      "line": 568,
+      "evidence": [
+        "m1-projection-e2e-properties-r1"
+      ],
+      "status": "passed"
+    },
+    "where_authored_projection_actual_comm_requires_complete_true_evidence": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 911,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_authored_projection_precedes_native_boolean_carrier_fallback": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 204,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 376,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_boolean_actual_comm_requires_complete_true_evidence": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 849,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_boolean_negation_requires_determinate_evidence": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 1006,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_boolean_projection_requires_complete_uniform_evidence": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 683,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_boolean_requires_rights_owner_and_complete_budget": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 619,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_carrier_fallback_requires_no_applicable_authored_relation": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 327,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_native_fallback_rechecks_exact_host_profile_at_comm": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 342,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 779,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_predicate_reuses_checked_kernel_and_retains_revocable_authority": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 729,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_predicates_retain_join_captures_without_a_construction_trampoline": {
+      "file": "rholang-runtime/src/rholang_ast/preparation_capture_tests.rs",
+      "line": 193,
+      "evidence": [
+        "m1-projection-e2e-properties-r1"
+      ],
+      "status": "passed"
+    },
+    "where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 1026,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_uses_authored_boolean_projection_without_an_action_descriptor": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 183,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    },
+    "where_uses_selected_gslt_projection_after_existing_observation_action": {
+      "file": "rholang-runtime/src/language_install/tests/predicate_where.rs",
+      "line": 48,
+      "evidence": [
+        "m1-projection-compatibility-runtime-r10"
+      ],
+      "status": "passed"
+    }
+  },
+  "property_domains": {
+    "uniform_candidate_fold_is_order_independent_and_duplicate_stable": "Generated lists of zero through 39 three-valued results. An independent uniformity oracle checks the original, reversed, and duplicated lists.",
+    "generated_projection_candidate_checks_every_retained_coordinate": "Fresh kernel candidates with every checked receipt coordinate mutated in first and later positions. The adapter must reject the whole family.",
+    "reused_adapter_properties": {
+      "file": "installed-projection-adapter-proof-property-map.json",
+      "sha256": "d6a9d344b82d94f02fd0ae42cd032755eb6552e0baf9f0b068220f73f92daecb",
+      "scope": "Reuse the completed adapter, wire, and tuple property map. Preserve all result occurrences and exact owner, relation, direction, endpoint, and authority checks."
+    },
+    "boundary_controls": "Existing finite fixtures exercise real admission, parser, kernel, capture, and COMM paths. Abstract premise flags are not fabricated as Rust behavior."
+  },
+  "evidence_root": "f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs",
+  "evidence": {
+    "m1-projection-e2e-properties-r1": {
+      "log": "m1-projection-e2e-properties-r1.log",
+      "log_sha256": "57ee2957ea2ccc890421616514b8d166049399265e524caa05c5caf354ec3cfa",
+      "exit": 0,
+      "results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 746 filtered out; finished in 0.98s"
+      ]
+    },
+    "m1-projection-e2e-boundaries-r1-runtime": {
+      "log": "m1-projection-e2e-boundaries-r1-runtime.log",
+      "log_sha256": "5b135ef83af4478b661ccd2812f295757dc05acfb9d0689090d790eb2eec0ab1",
+      "exit": 0,
+      "results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 746 filtered out; finished in 3.71s"
+      ]
+    },
+    "m1-projection-e2e-boundaries-r1-kernel": {
+      "log": "m1-projection-e2e-boundaries-r1-kernel.log",
+      "log_sha256": "c5403992523e7e87286d624fba1c73aa0e47899cd1a29a1bf9b6dae0a5969ee4",
+      "exit": 0,
+      "results": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.01s"
+      ]
+    },
+    "m1-projection-compatibility-runtime-r10": {
+      "log": "m1-projection-compatibility-runtime-r10.log",
+      "log_sha256": "aa77d91591593404b2956eabc64b2324c61659ddd8ee9c46c4441b0b4c07b810",
+      "exit": 0,
+      "results": [
+        "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 728 filtered out; finished in 170.69s"
+      ]
+    },
+    "m1-projection-completion-runtime-r10": {
+      "log": "m1-projection-completion-runtime-r10.log",
+      "log_sha256": "42c75d7ba0f79dc9a0be73f2819e5c3485d7861445eaaeaff5282bd50d97c56a",
+      "exit": 101,
+      "results": [
+        "test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 731 filtered out; finished in 977.46s"
+      ]
+    },
+    "m1-projection-authority-runtime-r11": {
+      "log": "m1-projection-authority-runtime-r11.log",
+      "log_sha256": "7de18f13022b78b215d20b72bbf51d01589db55c4d24a24f3900101fde605c4a",
+      "exit": 0,
+      "results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 746 filtered out; finished in 17.86s"
+      ]
+    },
+    "m1-projection-reuse-gates-r10": {
+      "log": "m1-projection-reuse-gates-r10.log",
+      "log_sha256": "bbd61dc1a598852bc1407975ea2dcd7e9cdf2d0676672f53d789a818c48f56a8",
+      "exit": 0,
+      "results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.01s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 214 filtered out; finished in 0.00s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 240 filtered out; finished in 0.00s"
+      ]
+    },
+    "m1-projection-wire-runtime-r7": {
+      "log": "m1-projection-wire-runtime-r7.log",
+      "log_sha256": "925be0930cd91a6fe2fcf73fbf6b61d44c28e88902bfe364c2146a3fc3962538",
+      "exit": 0,
+      "results": [
+        "test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 691 filtered out; finished in 9.82s"
+      ]
+    }
+  },
+  "public_node": {
+    "status": "passed",
+    "runs": {
+      "m1-projection-node-runtime-r1": {
+        "command": [
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/debug/build/node/9fb4dbc3b7cf60c9/out/node-9fb4dbc3b7cf60c9",
+          "rust::api::repl_grpc_service::prepared_route_tests::projection::actual_named_projections_and_reverse_typed_holes_use_public_route",
+          "rust::api::repl_grpc_service::prepared_route_tests::actual_regex_application_uses_shared_provider_public_route",
+          "rust::api::repl_grpc_service::prepared_route_tests::finite_public_funding_exhaustion_rolls_back_and_next_request_is_clean",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "source_sha256": {
+          "Cargo.lock": "746021267911869b5e928b298d897bbf5cbb9d3ae288042ba029d2a236250f10",
+          "node/Cargo.toml": "b7191118f2886ad8235a9c440e390df0b296519c7023a5411654014d7fc92d64",
+          "node/src/rust/api/repl_grpc_service.rs": "9db517033a482ed346f587bfcde937b6ad367178230789aeb0ae8da38b2d5776",
+          "node/src/rust/api/repl_grpc_service/prepared_route_tests/projection.rs": "199242000a4a4de4a0c67d17c9891ef0039a64630fefe6712af646baabf56e72",
+          "node/src/rust/runtime/f1r3lang.rs": "307f66071733f01225a5fe79910f8042df5b851330d7ab2b536803df9e14c6fd"
+        },
+        "binary_sha256": "253db729d7374ce9f3d47d3ac7b942fc2aaff2813596d9e802154403765936fc",
+        "exit": 101,
+        "log_sha256": "2787e5ceaf4cf9530c57c29c9a445f9ddf380b35a3a3d49ae4ded3bb06f6d4e2",
+        "results": [
+          "test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 319 filtered out; finished in 245.76s"
+        ]
+      },
+      "m1-projection-node-runtime-r2": {
+        "command": [
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/debug/build/node/9fb4dbc3b7cf60c9/out/node-9fb4dbc3b7cf60c9",
+          "rust::api::repl_grpc_service::prepared_route_tests::projection::actual_named_projections_and_reverse_typed_holes_use_public_route",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "source_sha256": {
+          "Cargo.lock": "746021267911869b5e928b298d897bbf5cbb9d3ae288042ba029d2a236250f10",
+          "node/Cargo.toml": "b7191118f2886ad8235a9c440e390df0b296519c7023a5411654014d7fc92d64",
+          "node/src/rust/api/repl_grpc_service.rs": "9db517033a482ed346f587bfcde937b6ad367178230789aeb0ae8da38b2d5776",
+          "node/src/rust/api/repl_grpc_service/prepared_route_tests/projection.rs": "a76c7d2b3b172ce9a6e795ee2f0f350700af631388230e668adcf8225f7abced",
+          "node/src/rust/runtime/f1r3lang.rs": "307f66071733f01225a5fe79910f8042df5b851330d7ab2b536803df9e14c6fd"
+        },
+        "binary_sha256": "5800d5e4f33984049a181eae7e2cfb4cb4d6eea9a85128e3a628f32ce1bcefbd",
+        "exit": 101,
+        "log_sha256": "98f4eb1b8842f6beb0fbfa578e66039674fd8ef0d175d54db567a7999d3a3c90",
+        "results": [
+          "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 321 filtered out; finished in 4.01s"
+        ]
+      },
+      "m1-projection-node-runtime-r3": {
+        "command": [
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/debug/build/node/9fb4dbc3b7cf60c9/out/node-9fb4dbc3b7cf60c9",
+          "rust::api::repl_grpc_service::prepared_route_tests::projection::actual_named_projections_and_reverse_typed_holes_use_public_route",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "source_sha256": {
+          "Cargo.lock": "746021267911869b5e928b298d897bbf5cbb9d3ae288042ba029d2a236250f10",
+          "node/Cargo.toml": "b7191118f2886ad8235a9c440e390df0b296519c7023a5411654014d7fc92d64",
+          "node/src/rust/api/repl_grpc_service.rs": "9db517033a482ed346f587bfcde937b6ad367178230789aeb0ae8da38b2d5776",
+          "node/src/rust/api/repl_grpc_service/prepared_route_tests/projection.rs": "782ceb5116792f75813268750d2a746517acc27f539081c2ca10c2f8af63c5f5",
+          "node/src/rust/runtime/f1r3lang.rs": "307f66071733f01225a5fe79910f8042df5b851330d7ab2b536803df9e14c6fd"
+        },
+        "binary_sha256": "e1621c1a7b7e9987bc18a64743a5b91f2e3042a0243ce122c39cee4e1a08290d",
+        "exit": 0,
+        "log_sha256": "b3fcfe98d56191c3b970b61978d1d9015a1e3a7b65893debaaf605dce99d9002",
+        "results": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 321 filtered out; finished in 9.74s"
+        ]
+      }
+    },
+    "tests": {
+      "actual_regex_application_uses_shared_provider_public_route": {
+        "status": "passed",
+        "run": "m1-projection-node-runtime-r1",
+        "full_name": "rust::api::repl_grpc_service::prepared_route_tests::actual_regex_application_uses_shared_provider_public_route",
+        "file": "node/src/rust/api/repl_grpc_service.rs",
+        "source_sha256": "9db517033a482ed346f587bfcde937b6ad367178230789aeb0ae8da38b2d5776"
+      },
+      "finite_public_funding_exhaustion_rolls_back_and_next_request_is_clean": {
+        "status": "passed",
+        "run": "m1-projection-node-runtime-r1",
+        "full_name": "rust::api::repl_grpc_service::prepared_route_tests::finite_public_funding_exhaustion_rolls_back_and_next_request_is_clean",
+        "file": "node/src/rust/api/repl_grpc_service.rs",
+        "source_sha256": "9db517033a482ed346f587bfcde937b6ad367178230789aeb0ae8da38b2d5776"
+      },
+      "actual_named_projections_and_reverse_typed_holes_use_public_route": {
+        "status": "passed",
+        "run": "m1-projection-node-runtime-r3",
+        "full_name": "rust::api::repl_grpc_service::prepared_route_tests::projection::actual_named_projections_and_reverse_typed_holes_use_public_route",
+        "file": "node/src/rust/api/repl_grpc_service/prepared_route_tests/projection.rs",
+        "source_sha256": "782ceb5116792f75813268750d2a746517acc27f539081c2ca10c2f8af63c5f5"
+      }
+    },
+    "remaining_tests": [],
+    "fixture_correction": {
+      "failed_run": "m1-projection-node-runtime-r1",
+      "plan_note": 25316,
+      "cause": "The first fixture mixed URI bindings and fresh names in one new declaration.",
+      "correction": "Nest the fresh-name declaration inside the URI declaration, as the existing grammar and passing Regex fixture require.",
+      "scope": "Only the new test source changed. All projection assertions remain. No parser or model changed."
+    },
+    "refusal_correction": {
+      "failed_run": "m1-projection-node-runtime-r2",
+      "plan_note": 25317,
+      "cause": "The first executable fixture expected an unknown name to produce a diagnostic reply without an authorized publication context.",
+      "correction": "Send the unknown-name request in a separate evaluation. Assert interpreter refusal, no reply, and unchanged stored handle and valid result.",
+      "scope": "No production authorization or formal model changed. Positive V2/V3 assertions remain intact."
+    }
+  },
+  "source_sha256": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "ef1fa678822ddffb38ba14a28434901fe32e3cab3acb1961494ab58f74ba2e72",
+    "dovetail-runtime/src/theory_image_compiler.rs": "6c3921c3ec33f5800f11c9dbc7c519c50541424d090c126daf6af5880b63c4ac",
+    "formal/rocq/runtime_grammar/theories/DataFreeWhereConsensus.v": "08ba19505aa24041e0fa46df3f12b97b74432c42246f2c2c61d9e71ed32f5738",
+    "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v": "a0d042d992fb0575749a96b536722f2c0b584d8354b011d8107f2403a24d4dda",
+    "formal/rocq/runtime_grammar/theories/WherePredicateCommit.v": "13ddb7a49cd759c6bb00e8bd3bdb159063fcf1b806efab707042b97b0bd76bbd",
+    "grammar-core/src/language_core.rs": "2296d5321db37b868508c30ffa43332ec12fc83b397ec92f260378b08ca9c2b9",
+    "rholang-runtime/src/guard_predicate.rs": "43b5dd7a996e2681580327748eb12ed460e066ad6fbd454b38fd88ed75b58c70",
+    "rholang-runtime/src/host_profile.rs": "3546e6c378703b435588b8f4c67914c095ca5400a7d10235484bb52fc599e9ad",
+    "rholang-runtime/src/language_install.rs": "13b8ef71711624d0287a1a6052412ea0c0e0a35978b16763ae771cf5fdf8b3c8",
+    "rholang-runtime/src/language_install/tests/predicate_where.rs": "0971f43fed55bfce382420b3126e7ba314ba26024a9a5fc8a93f9f98986abd0a",
+    "rholang-runtime/src/language_install/tests/regex_gslt/projections.rs": "823325a58d5aaaeb63b9af9c571a47d9e32af13fc5b4eb868b19183759838e3f",
+    "rholang-runtime/src/rholang_ast/preparation_capture_tests.rs": "dbbb4e2b9c08e1cd2fde0b3e05995265a3753b14b0e66a92246270d308ef9439",
+    "rholang-runtime/src/semantic_service.rs": "9bdce791b78f056fb33be02e0e1bd889b61544b75d169ffa39ecdf37b746a9a8",
+    "rholang-runtime/src/semantic_service/predicate.rs": "ef5d05b0c785fea4fba8f272072baf28503ca33d81420113cafe832647d3efa0",
+    "rholang-runtime/src/semantic_service/projection.rs": "845eea256f5f81d7b4ae84e38a2b32905f1dee6a613e34c421d3f5341abab5be",
+    "rholang-runtime/src/semantic_service/projection/tests.rs": "04af47194e6dd51efd50eb9913bfb33867dfe558b79f54d6f81287678826d37c",
+    "rholang-runtime/src/semantic_service/relation_observation.rs": "1da746aa4ec9956848b8ce3168690b04cfa5d114941e7c3b500370a8b3b6a989",
+    "rholang-runtime/src/semantic_service/wire/tests/projection.rs": "2c207e0c589fdcee6cf5e3b5859233206038da9b5b66944dfec84cb0e718269f"
+  },
+  "source_identity": "The runtime sources and selected tests are unchanged from the completed 8563 runtime build. Fresh boundary checks reuse those binaries.",
+  "preserved_failure": "The R10 wire authority expectation failed once. The completed adapter map records its corrected expectation and passing R11 evidence. No failed result is counted as passing."
+}
