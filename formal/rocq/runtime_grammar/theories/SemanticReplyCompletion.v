@@ -318,6 +318,84 @@ Proof.
   apply Nat.leb_le in W, B. lia.
 Qed.
 
+Definition supported_version version :=
+  match version with 1 | 2 | 3 => true | _ => false end.
+
+Definition encode_versioned_reply version body u :=
+  W.Tuple [W.UInt version; W.UInt (status body); encode_body body; encode_usage u].
+
+Definition complete_version version wide s body kernel limits work_limit payload_limit :=
+  if supported_version version then
+    match complete wide s body kernel limits work_limit payload_limit with
+    | Some (_, after) =>
+        Some (encode_versioned_reply version body (snapshot after kernel limits payload_limit), after)
+    | None => None end
+  else None.
+
+Theorem version_one_preserves_existing_completion :
+  forall wide s body kernel limits wl bl,
+  complete_version 1 wide s body kernel limits wl bl =
+  complete wide s body kernel limits wl bl.
+Proof.
+  intros. unfold complete_version. cbn [supported_version].
+  destruct (complete wide s body kernel limits wl bl) as [[reply after]|] eqn:H;
+    [|reflexivity].
+  apply successful_completion_retains_its_exact_shell_and_counters in H.
+  destruct H as [-> _]. reflexivity.
+Qed.
+
+Theorem versioned_completion_retains_exact_shell_and_accounting :
+  forall version wide s body kernel limits wl bl reply after,
+  complete_version version wide s body kernel limits wl bl = Some (reply, after) ->
+  supported_version version = true /\
+  reply = encode_versioned_reply version body (snapshot after kernel limits bl) /\
+  spent_work after = spent_work s /\ spent_payload after = spent_payload s /\
+  spent_work after <= wl /\ spent_payload after <= bl /\ permit_live after = false.
+Proof.
+  intros version wide s body kernel limits wl bl reply after H.
+  unfold complete_version in H. destruct (supported_version version) eqn:V; try discriminate.
+  destruct (complete wide s body kernel limits wl bl) as [[old next]|] eqn:C; try discriminate.
+  inversion H; subst. apply successful_completion_retains_its_exact_shell_and_counters in C.
+  destruct C as [_ C]. repeat split; tauto.
+Qed.
+
+Theorem version_three_shell_keeps_existing_prepaid_bound : forall wide body u,
+  sum (event_work wide) (completion_events (negb (is_proven body)) u) <= reserved_work /\
+  sum (event_payload wide) (completion_events (negb (is_proven body)) u) <= reserved_payload /\
+  encode_versioned_reply 3 body u =
+    W.Tuple [W.UInt 3; W.UInt (status body); encode_body body; encode_usage u].
+Proof. intros. pose proof (exact_completion_shell_is_bounded wide (negb (is_proven body)) u). repeat split; tauto. Qed.
+
+Theorem versioned_cancellation_cannot_publish_proven :
+  forall version wide s payload kernel limits wl bl,
+  complete_version version wide (observe_cancellation s) (ProvenBody payload)
+    kernel limits wl bl = None.
+Proof.
+  intros. unfold complete_version, complete.
+  cbn [is_proven]. rewrite cancellation_forbids_proven_completion.
+  destruct (supported_version version);
+    destruct ((spent_work (observe_cancellation s) <=? wl) &&
+              (spent_payload (observe_cancellation s) <=? bl)); reflexivity.
+Qed.
+
+Theorem versioned_completion_cannot_reuse_permit :
+  forall version wide s body kernel limits wl bl reply after version2 body2,
+  complete_version version wide s body kernel limits wl bl = Some (reply, after) ->
+  complete_version version2 wide after body2 kernel limits wl bl = None.
+Proof.
+  intros. apply versioned_completion_retains_exact_shell_and_accounting in H.
+  destruct H as [_ [_ [_ [_ [_ [_ P]]]]]].
+  unfold complete_version, complete, finish. rewrite P. cbn.
+  destruct (supported_version version2);
+    destruct ((spent_work after <=? wl) && (spent_payload after <=? bl)); reflexivity.
+Qed.
+
+Theorem unsupported_version_has_no_completion :
+  forall version wide s body kernel limits wl bl,
+  supported_version version = false ->
+  complete_version version wide s body kernel limits wl bl = None.
+Proof. intros. unfold complete_version. now rewrite H. Qed.
+
 End SemanticReplyCompletion.
 
 Print Assumptions SemanticReplyCompletion.limits_inverse.

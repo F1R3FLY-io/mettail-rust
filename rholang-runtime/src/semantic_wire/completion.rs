@@ -27,20 +27,19 @@ fn host_word(value: usize) -> Result<u64> {
 impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
     fn limits(&mut self, limits: SemanticServiceLimits) -> Result<Par> {
         let x = limits.execution;
-        self.tuple(|e| {
-            Ok([
-                e.uint(x.work)?,
-                e.uint(host_word(x.normalization_steps)?)?,
-                e.uint(host_word(x.outputs)?)?,
-                e.uint(host_word(x.frontier)?)?,
-                e.uint(host_word(x.proofs)?)?,
-                e.uint(host_word(x.proof_nodes)?)?,
-                e.uint(host_word(x.term_nodes)?)?,
-                e.uint(host_word(x.term_bytes)?)?,
-                e.uint(host_word(x.output_nodes)?)?,
-                e.uint(host_word(x.output_bytes)?)?,
-                e.uint(host_word(limits.boundary_payload_bytes)?)?,
-            ])
+        self.tuple::<11>(|e, fields| {
+            fields.push(e.uint(x.work)?)?;
+            fields.push(e.uint(host_word(x.normalization_steps)?)?)?;
+            fields.push(e.uint(host_word(x.outputs)?)?)?;
+            fields.push(e.uint(host_word(x.frontier)?)?)?;
+            fields.push(e.uint(host_word(x.proofs)?)?)?;
+            fields.push(e.uint(host_word(x.proof_nodes)?)?)?;
+            fields.push(e.uint(host_word(x.term_nodes)?)?)?;
+            fields.push(e.uint(host_word(x.term_bytes)?)?)?;
+            fields.push(e.uint(host_word(x.output_nodes)?)?)?;
+            fields.push(e.uint(host_word(x.output_bytes)?)?)?;
+            fields.push(e.uint(host_word(limits.boundary_payload_bytes)?)?)?;
+            Ok(())
         })
     }
 
@@ -50,19 +49,25 @@ impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
         encode: impl FnOnce(&mut Self, T) -> Result<Par>,
     ) -> Result<Par> {
         match value {
-            None => self.tuple(|e| Ok([e.uint(0u8)?])),
-            Some(value) => self.tuple(|e| Ok([e.uint(1u8)?, encode(e, value)?])),
+            None => self.tuple::<1>(|e, fields| {
+                fields.push(e.uint(0u8)?)?;
+                Ok(())
+            }),
+            Some(value) => self.tuple::<2>(|e, fields| {
+                fields.push(e.uint(1u8)?)?;
+                fields.push(encode(e, value)?)?;
+                Ok(())
+            }),
         }
     }
 
     fn usage(&mut self, usage: SemanticWireUsage) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.uint(usage.work)?,
-                e.option(usage.kernel_work, |e, n| e.uint(n))?,
-                e.option(usage.effective_limits, Self::limits)?,
-                e.uint(host_word(usage.remaining_boundary_payload_bytes)?)?,
-            ])
+        self.tuple::<4>(|e, fields| {
+            fields.push(e.uint(usage.work)?)?;
+            fields.push(e.option(usage.kernel_work, |e, n| e.uint(n))?)?;
+            fields.push(e.option(usage.effective_limits, Self::limits)?)?;
+            fields.push(e.uint(host_word(usage.remaining_boundary_payload_bytes)?)?)?;
+            Ok(())
         })
     }
 }
@@ -192,9 +197,11 @@ impl ReplyBody {
             },
             Self::Refuted(domain, code)
             | Self::Undetermined(domain, code)
-            | Self::Error(domain, code) => {
-                encoder.tuple(|e| Ok([e.uint(domain.tag())?, e.uint(code)?]))
-            },
+            | Self::Error(domain, code) => encoder.tuple::<2>(|e, fields| {
+                fields.push(e.uint(domain.tag())?)?;
+                fields.push(e.uint(code)?)?;
+                Ok(())
+            }),
         }
     }
 }
@@ -263,6 +270,15 @@ impl CompletionPermit {
         self.finish_version(2, body, usage, cancellation)
     }
 
+    pub(crate) fn finish_v3<C: FnMut() -> bool>(
+        self,
+        body: ReplyBody,
+        usage: SemanticWireUsage,
+        cancellation: &mut StickyCancellation<C>,
+    ) -> Result<Par> {
+        self.finish_version(3, body, usage, cancellation)
+    }
+
     fn finish_version<C: FnMut() -> bool>(
         self,
         version: u8,
@@ -303,8 +319,13 @@ impl CompletionPermit {
             COMPLETION_BYTES,
             &mut check,
         );
-        let result = Encoder { budget: &mut local }
-            .tuple(|e| Ok([e.uint(version)?, e.uint(status)?, body.encode(e)?, e.usage(usage)?]))?;
+        let result = Encoder { budget: &mut local }.tuple::<4>(|e, fields| {
+            fields.push(e.uint(version)?)?;
+            fields.push(e.uint(status)?)?;
+            fields.push(body.encode(e)?)?;
+            fields.push(e.usage(usage)?)?;
+            Ok(())
+        })?;
         local.charge(0, 0)?;
         Ok(result)
     }

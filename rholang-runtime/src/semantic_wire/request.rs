@@ -9,6 +9,9 @@ use crate::semantic_service::SemanticServiceLimits;
 use mettail_rholang_codegen::ReflectedCodecBudget;
 use models::rhoapi::{expr::ExprInstance, Par};
 
+mod projection;
+pub(crate) use projection::OwnedProjectionRequest;
+
 pub(crate) struct OwnedSemanticRequest {
     fields: [Par; 6],
     pub(crate) limits: SemanticServiceLimits,

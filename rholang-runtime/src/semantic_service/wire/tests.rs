@@ -1,5 +1,7 @@
 use super::*;
 
+mod projection;
+
 #[test]
 fn native_variable_publication_keeps_an_explicit_boundary_error() {
     let error = DynamicReflectionError::NativeVariablePublication;

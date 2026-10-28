@@ -1,5 +1,7 @@
 use super::*;
 
+mod projections;
+
 const ACTION_SOURCE: &str = include_str!("../../../tests/fixtures/regex_gslt_with_actions.rho");
 const DATA_FREE_SOURCE: &str = include_str!("../../../tests/fixtures/regex_gslt.rho");
 
@@ -413,7 +415,7 @@ fn practical_regex_declarations_group_tokens_first_and_projections_last() {
         assert_eq!(
             projection_headers,
             [
-                "projection GuestBoolean : Bool ~> host::Bool {",
+                "projection GuestBoolean : Bool <~> host::Bool {",
                 "projection CompletedBoolean : Computation ~> host::Bool {",
                 "projection TerminalVerdict : TerminalQuery ~> host::Bool {",
             ],

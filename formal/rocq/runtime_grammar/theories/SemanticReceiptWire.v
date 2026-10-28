@@ -11,7 +11,7 @@
     retains order and multiplicity, including all exhaustive proofs. It does
     not establish canonical sorting, semantic evidence validity, resource
     bounds or authority to publish the decoded records. *)
-From Stdlib Require Import List Arith.PeanoNat.
+From Stdlib Require Import List Arith.PeanoNat Lia.
 From RuntimeGrammar Require Import SemanticReceiptTransport.
 Import ListNotations.
 
@@ -301,6 +301,192 @@ Proof. reflexivity. Qed.
 Example judgment_proof_tag_is_distinct :
   decode_premise (Tuple [UInt 6; UInt 0; UInt 0; Tuple []]) = None.
 Proof. reflexivity. Qed.
+
+Module IncrementalTuple.
+
+Definition push (arity : nat) (fields : list Value) (field : Value) :=
+  if Nat.ltb (length fields) arity then Some (fields ++ [field]) else None.
+
+Definition finish (arity : nat) (fields : list Value) :=
+  if Nat.eqb (length fields) arity then Some (Tuple fields) else None.
+
+Fixpoint emit (arity : nat) (fields : list Value) (children : list (option Value)) :=
+  match children with
+  | [] => finish arity fields
+  | None :: _ => None
+  | Some field :: rest =>
+      match push arity fields field with
+      | None => None
+      | Some fields => emit arity fields rest end
+  end.
+
+Theorem successful_push_preserves_order_and_capacity : forall arity fields field next,
+  push arity fields field = Some next ->
+  next = fields ++ [field] /\ length next <= arity.
+Proof.
+  intros arity fields field next H. unfold push in H.
+  destruct (length fields <? arity) eqn:L; try discriminate.
+  inversion H; subst. split; [reflexivity|].
+  rewrite app_length. cbn. apply Nat.ltb_lt in L. lia.
+Qed.
+
+Theorem full_tuple_refuses_an_additional_field : forall arity fields field,
+  arity <= length fields -> push arity fields field = None.
+Proof. intros. unfold push. apply Nat.ltb_ge in H. now rewrite H. Qed.
+
+Theorem finishing_requires_exact_arity : forall arity fields value,
+  finish arity fields = Some value -> length fields = arity /\ value = Tuple fields.
+Proof.
+  intros arity fields value H. unfold finish in H.
+  destruct (length fields =? arity) eqn:L; try discriminate.
+  apply Nat.eqb_eq in L. inversion H; auto.
+Qed.
+
+Theorem wrong_arity_cannot_finish : forall arity fields,
+  length fields <> arity -> finish arity fields = None.
+Proof. intros. unfold finish. apply Nat.eqb_neq in H. now rewrite H. Qed.
+
+Lemma emit_exact_children : forall children fields arity,
+  length fields + length children = arity ->
+  emit arity fields (map (@Some Value) children) = Some (Tuple (fields ++ children)).
+Proof.
+  induction children as [|field rest IH]; intros fields arity Size; cbn in Size |- *.
+  - unfold finish. rewrite app_nil_r. assert (L : length fields = arity) by lia.
+    now rewrite L, Nat.eqb_refl.
+  - unfold push. assert (L : (length fields <? arity) = true) by (apply Nat.ltb_lt; lia).
+    rewrite L, IH.
+    + now rewrite <- app_assoc.
+    + rewrite app_length. cbn. lia.
+Qed.
+
+Theorem incremental_tuple_matches_batch_tuple : forall fields,
+  emit (length fields) [] (map (@Some Value) fields) = Some (Tuple fields).
+Proof. intros. apply emit_exact_children. reflexivity. Qed.
+
+Theorem child_failure_never_returns_a_prefix : forall prefix fields arity suffix,
+  emit arity fields (map (@Some Value) prefix ++ None :: suffix) = None.
+Proof.
+  induction prefix as [|field prefix IH]; intros fields arity suffix; cbn; [reflexivity|].
+  destruct (push arity fields field) as [next|]; [apply IH|reflexivity].
+Qed.
+
+Record State := state {
+  reserved_arity : nat;
+  retained_fields : list Value;
+  charged_work : nat;
+  charged_payload : nat
+}.
+
+Definition push_state state field :=
+  option_map (fun fields =>
+    {| reserved_arity := reserved_arity state; retained_fields := fields;
+       charged_work := charged_work state; charged_payload := charged_payload state |})
+    (push (reserved_arity state) (retained_fields state) field).
+
+Theorem field_move_never_recharges_or_refunds : forall before field after,
+  push_state before field = Some after ->
+  charged_work after = charged_work before /\
+  charged_payload after = charged_payload before /\
+  reserved_arity after = reserved_arity before /\
+  length (retained_fields after) <= reserved_arity before.
+Proof.
+  intros before field after H. unfold push_state in H.
+  destruct (push (reserved_arity before) (retained_fields before) field) as [fields|] eqn:P; try discriminate.
+  apply successful_push_preserves_order_and_capacity in P.
+  inversion H; subst. cbn. tauto.
+Qed.
+
+Definition tuple_events (children : list (list R.Event)) :=
+  (1, 16 + 8 * length children) :: concat children.
+
+Theorem incremental_children_preserve_the_prepaid_trace : forall children,
+  tuple_events children = (1, 16 + 8 * length children) :: flat_map (fun events => events) children.
+Proof. intros. unfold tuple_events. now rewrite flat_map_concat_map, map_id. Qed.
+
+Theorem exact_tuple_preserves_every_existing_decoder :
+  forall (Result : Type) (decode : Value -> option Result) fields value,
+  decode (Tuple fields) = Some value ->
+  match emit (length fields) [] (map (@Some Value) fields) with
+  | Some encoded => decode encoded | None => None end = Some value.
+Proof. intros. now rewrite incremental_tuple_matches_batch_tuple. Qed.
+
+Section EvaluationTrace.
+Variables BudgetState Error : Type.
+Variable arity_error : Error.
+Definition Action := BudgetState -> ((Error + Value) * BudgetState * list R.Event)%type.
+
+Fixpoint evaluate_fields (actions : list Action) (before : BudgetState)
+    : ((Error + list Value) * BudgetState * list R.Event)%type :=
+  match actions with
+  | [] => (inr [], before, [])
+  | action :: rest =>
+      match action before with
+      | (inl error, after, events) => (inl error, after, events)
+      | (inr value, after, events) =>
+          match evaluate_fields rest after with
+          | (inl error, final, later) => (inl error, final, events ++ later)
+          | (inr values, final, later) => (inr (value :: values), final, events ++ later)
+          end
+      end
+  end.
+
+Fixpoint evaluate_incremental arity fields (actions : list Action) (before : BudgetState)
+    : ((Error + Value) * BudgetState * list R.Event)%type :=
+  match actions with
+  | [] =>
+      (match finish arity fields with Some value => inr value | None => inl arity_error end, before, [])
+  | action :: rest =>
+      match action before with
+      | (inl error, after, events) => (inl error, after, events)
+      | (inr value, after, events) =>
+          match push arity fields value with
+          | None => (inl arity_error, after, events)
+          | Some fields =>
+              match evaluate_incremental arity fields rest after with
+              | (result, final, later) => (result, final, events ++ later) end
+          end
+      end
+  end.
+
+Theorem incremental_evaluation_preserves_values_state_and_trace :
+  forall actions fields arity before,
+  length fields + length actions = arity ->
+  evaluate_incremental arity fields actions before =
+    match evaluate_fields actions before with
+    | (inl error, after, events) => (inl error, after, events)
+    | (inr values, after, events) => (inr (Tuple (fields ++ values)), after, events)
+    end.
+Proof.
+  induction actions as [|action rest IH]; intros fields arity before Size; cbn in Size |- *.
+  - unfold finish. assert (L : (length fields =? arity) = true) by (apply Nat.eqb_eq; lia).
+    now rewrite L, app_nil_r.
+  - destruct (action before) as [[result after] events]. destruct result as [error|value]; [reflexivity|].
+    unfold push. assert (L : (length fields <? arity) = true) by (apply Nat.ltb_lt; lia).
+    rewrite L, IH.
+    + destruct (evaluate_fields rest after) as [[result final] later].
+      destruct result; [reflexivity|]. now rewrite <- app_assoc.
+    + rewrite app_length. cbn. lia.
+Qed.
+
+Theorem first_child_error_preserves_exact_error_state_and_trace :
+  forall action rest arity fields before error after events,
+  action before = (inl error, after, events) ->
+  evaluate_incremental arity fields (action :: rest) before = (inl error, after, events).
+Proof. intros. cbn. now rewrite H. Qed.
+
+Theorem complete_tuple_evaluation_refines_independent_sequence : forall actions before,
+  evaluate_incremental (length actions) [] actions before =
+    match evaluate_fields actions before with
+    | (inl error, after, events) => (inl error, after, events)
+    | (inr values, after, events) => (inr (Tuple values), after, events)
+    end.
+Proof.
+  intros. rewrite incremental_evaluation_preserves_values_state_and_trace; [reflexivity|reflexivity].
+Qed.
+
+End EvaluationTrace.
+
+End IncrementalTuple.
 
 End SemanticReceiptWire.
 

@@ -2,6 +2,65 @@ use super::*;
 use crate::language_install::{exact_expr, exact_list, wire_list};
 use models::rhoapi::{expr::ExprInstance, EList};
 use models::rust::utils::new_gint_par;
+use proptest::prelude::*;
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+    #[test]
+    fn generated_versioned_completion_preserves_shell_usage_and_cancellation(
+        prefix_work in 0u64..10_000, prefix_bytes in 0usize..10_000,
+        intermediate in 0usize..10_000, status in 0u8..4,
+        code in any::<u16>(), value in any::<i64>(), cancelled in any::<bool>(),
+        kernel_present in any::<bool>(), limits_present in any::<bool>(),
+    ) {
+        for version in 1..=3 {
+            let ceiling = limits(usize::MAX, u64::MAX);
+            let mut work = prefix_work;
+            let mut never = || false;
+            let mut budget = ReflectedCodecBudget::new(&mut work, u64::MAX, usize::MAX - prefix_bytes, &mut never);
+            let permit = CompletionPermit::reserve(ceiling, &mut budget).unwrap();
+            budget.charge(intermediate, intermediate).unwrap();
+            let remaining = budget.finish();
+            let usage = SemanticWireUsage {
+                work,
+                kernel_work: kernel_present.then_some(intermediate as u64),
+                effective_limits: limits_present.then_some(ceiling),
+                remaining_boundary_payload_bytes: remaining,
+            };
+            let body = match status {
+                0 => ReplyBody::Proven(int(value)),
+                1 => ReplyBody::Refuted(DiagnosticDomain::Kernel, code),
+                2 => ReplyBody::Undetermined(DiagnosticDomain::Kernel, code),
+                _ => ReplyBody::Error(DiagnosticDomain::Kernel, code),
+            };
+            let mut polls = 0;
+            let mut cancellation = StickyCancellation::new(|| { polls += 1; cancelled && polls == 1 });
+            let reply = match version {
+                1 => permit.finish(body, usage, &mut cancellation),
+                2 => permit.finish_v2(body, usage, &mut cancellation),
+                _ => permit.finish_v3(body, usage, &mut cancellation),
+            };
+            if cancelled && status == 0 {
+                prop_assert_eq!(reply, Err(SemanticWireError::Resource(DynamicReflectionError::Cancelled)));
+                prop_assert!(cancellation.poll());
+            } else {
+                let reply = reply.unwrap();
+                let [actual_version, actual_status, body, report] = exact_list(&reply).unwrap() else { panic!("exact completion") };
+                prop_assert_eq!(actual_version, &int(version));
+                prop_assert_eq!(actual_status, &int(i64::from(status)));
+                let mut decode_work = 0;
+                let mut budget = ReflectedCodecBudget::new(&mut decode_work, 1000, 0, &mut never);
+                prop_assert_eq!(decode_usage_v1(report, &mut budget), Ok(usage));
+                prop_assert_eq!(work, prefix_work + 152 + intermediate as u64);
+                prop_assert_eq!(remaining, usize::MAX - prefix_bytes - 742 - intermediate);
+                let expected = if status == 0 { int(value) } else {
+                    wire_list(vec![int(i64::from(DiagnosticDomain::Kernel.tag())), int(i64::from(code))])
+                };
+                prop_assert_eq!(body, &expected);
+            }
+        }
+    }
+}
 
 fn int(n: i64) -> Par {
     new_gint_par(n, Vec::new(), false)

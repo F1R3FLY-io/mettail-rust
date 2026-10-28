@@ -57,11 +57,13 @@ use std::pin::Pin;
 use std::sync::{Arc, RwLock};
 
 pub use crate::semantic_service::{
-    semantic_runtime_definitions, InstalledSemanticError, RelationObservationReport,
-    RelationObservationRequest, RelationObservationResult, SemanticOperation,
-    SemanticServiceLimits, SemanticServiceReport, SemanticServiceRequest, SemanticServiceResult,
-    LANGUAGE_SEMANTIC_ABI_V1, LANGUAGE_SEMANTIC_ABI_V2, LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN,
-    LANGUAGE_SEMANTIC_OBSERVE_URN, LANGUAGE_SEMANTIC_REDUCE_URN,
+    semantic_runtime_definitions, InstalledSemanticError, ProjectionResultPolicy,
+    ProjectionServiceOutput, ProjectionServiceReport, ProjectionServiceRequest,
+    ProjectionServiceResult, RelationObservationReport, RelationObservationRequest,
+    RelationObservationResult, SemanticOperation, SemanticServiceLimits, SemanticServiceReport,
+    SemanticServiceRequest, SemanticServiceResult, LANGUAGE_SEMANTIC_ABI_V1,
+    LANGUAGE_SEMANTIC_ABI_V2, LANGUAGE_SEMANTIC_ABI_V3, LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN,
+    LANGUAGE_SEMANTIC_OBSERVE_URN, LANGUAGE_SEMANTIC_PROJECT_URN, LANGUAGE_SEMANTIC_REDUCE_URN,
 };
 pub use mettail_elab::wire::DDL_AST_ENVELOPE_V2;
 
@@ -362,6 +364,7 @@ pub struct LanguageInstallService {
     policy: LanguageInstallPolicy,
     builtin_host_profile:
         Result<InstalledHostProfileGrant, crate::host_profile::RholangHostProfileError>,
+    builtin_host_profile_reference: Option<(InstalledHostProfileSnapshot, usize)>,
     revocations: RwLock<BTreeMap<[u8; 32], LanguageRevocationAuthority>>,
 }
 
@@ -409,14 +412,40 @@ impl LanguageInstallService {
         // A source value may describe a host endpoint, but only this checked
         // compiled provider can install its process-local authority. Keep a
         // refusal for the projection path without disabling legacy languages.
-        let builtin_host_profile =
-            crate::host_profile::RholangHostProfileProvider::from_generated()
-                .and_then(|provider| provider.install(&table, host_rights));
+        let mut builtin_host_profile_reference = None;
+        let builtin_host_profile = crate::host_profile::RholangHostProfileProvider::from_generated(
+        )
+        .and_then(|provider| {
+            let grant = provider.install(&table, host_rights)?;
+            let reference = table
+                .authorize_host_profile(&grant.handle, &[])
+                .map_err(|error| {
+                    crate::host_profile::RholangHostProfileError::InvalidGeneratedRecord(format!(
+                        "compiled host reference refused: {error:?}"
+                    ))
+                })?;
+            let manifest = reference.manifest();
+            let comparison_work = provider
+                .record()
+                .len()
+                .checked_add(manifest.key.name.len())
+                .and_then(|work| work.checked_add(manifest.abi.len()))
+                .and_then(|work| work.checked_add(manifest.effects.len()))
+                .and_then(|work| work.checked_add(128))
+                .ok_or(
+                    crate::host_profile::RholangHostProfileError::UnsupportedGeneratedFragment(
+                        "compiled host reference size overflow",
+                    ),
+                )?;
+            builtin_host_profile_reference = Some((reference, comparison_work));
+            Ok(grant)
+        });
         Self {
             registry,
             table,
             policy,
             builtin_host_profile,
+            builtin_host_profile_reference,
             revocations: RwLock::new(BTreeMap::new()),
         }
     }
@@ -438,6 +467,14 @@ impl LanguageInstallService {
                 InstallServiceError::HostProfile(format!("host binding unavailable: {error:?}"))
             })?;
         Ok((grant.handle.clone(), snapshot))
+    }
+
+    pub(crate) fn compiled_scalar_host_profile(
+        &self,
+    ) -> Option<(&InstalledHostProfileSnapshot, usize)> {
+        self.builtin_host_profile_reference
+            .as_ref()
+            .map(|(reference, work)| (reference, *work))
     }
 
     pub fn table(&self) -> &Arc<InstalledLanguageTable> {
@@ -3969,6 +4006,7 @@ pub(crate) mod tests {
     mod predicate_where;
     mod regex_gslt;
     mod regex_quantifiers;
+    pub(crate) mod selected_projection;
     mod source_derivation;
 
     use super::*;
@@ -8575,7 +8613,7 @@ pub(crate) mod tests {
             LanguageInstallPolicy::default(),
         ))));
         let definitions = language_runtime_definitions(runtime);
-        assert_eq!(definitions.len(), 12);
+        assert_eq!(definitions.len(), 13);
         assert_eq!(definitions[0].urn, LANGUAGE_INSTALL_URN);
         assert_eq!(definitions[1].urn, LANGUAGE_PARSE_URN);
         assert_eq!(definitions[2].urn, LANGUAGE_FLT_CONSTRUCT_URN);
@@ -8591,6 +8629,7 @@ pub(crate) mod tests {
             crate::semantic_service::LANGUAGE_SEMANTIC_OBSERVE_RELATION_URN
         );
         assert_eq!(definitions[11].urn, crate::semantic_service::LANGUAGE_SEMANTIC_DISPLAY_URN);
+        assert_eq!(definitions[12].urn, crate::semantic_service::LANGUAGE_SEMANTIC_PROJECT_URN);
         for definition in &definitions[8..] {
             assert_eq!(definition.arity, 1);
             assert!(!rholang::rust::interpreter::system_processes::non_deterministic_ops()

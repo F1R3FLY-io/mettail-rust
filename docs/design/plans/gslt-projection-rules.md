@@ -448,3 +448,199 @@ The first implementation increment should cover the common machinery and both di
 | Add Regex-specific Boolean callbacks or a separate projection evaluator | Easy to demonstrate one example. | Does not support arbitrary categories and duplicates semantic machinery. | Reject. |
 
 The review decision is the qualified-relation design: projections are ordinary GSLT-style rules with explicitly declared endpoint types and selected directions, executed by the existing semantic machinery. Their shared Rholang representation makes that reuse practical; it does not make typing, inverse laws, authority, or completeness optional.
+
+## Installed projection adapter proof and property contract
+
+Task 8563 exposes an explicit selected projection through the existing installed semantic service.
+A caller supplies the installed handle, exact projection name, direction, input, result policy, and limits.
+The operation uses the shared projection kernel.
+A completed reverse result can then fill an ordinary guest-typed foreign-language term (FLT) hole.
+
+The current host profile registers exact ground Bool and Str codecs.
+The adapter selects these codecs through their descriptors.
+Guest constructors and category names remain language-defined.
+The first behavioral witness uses a non-native Flag category and a separate String control.
+
+### Complete results and authority
+
+Each candidate must pass its own root admission, receipt validation, and structural reconstruction.
+The adapter retains every occurrence and receipt in kernel order.
+A failed candidate invalidates the complete preparation.
+
+| Complete admitted family | Relation policy | UniqueValue policy |
+|---|---|---|
+| Empty | Unmapped | Unmapped |
+| One or more equal values | Retain every occurrence | Return the value and retain every receipt |
+| Distinct values | Retain every occurrence | Ambiguous |
+
+Incomplete execution, cancellation, invalid evidence, and exhausted limits cannot produce a successful result prefix.
+An authorized diagnostic reply can still report a preparation refusal.
+Denied publication authority prevents the reply mutation.
+
+Publication rechecks the retained guest handle, selected operation rights, and exact host profile under the existing guard.
+The model keeps the owner identifier separate from the language commitment.
+Image commitments identify the expected evidence but cannot grant authority.
+
+Projection and construction are separate authorized operations.
+An already published guest value remains immutable data and grants no authority.
+Construction reauthorizes the installed guest handle, including its live host-profile dependency for a projected language.
+Construction also checks the guest owner and category through the existing typed-hole contract.
+The hole-index theorem proves structural membership, not authority for a later operation.
+
+### Formal scope and implementation correspondence
+
+The InstalledProjectionAdapter module extends [TypedProjectionRelation.v](../../../formal/rocq/runtime_grammar/theories/TypedProjectionRelation.v).
+Its 48 laws cover exact selection, endpoint admission, ordered complete results, result classification, typed-hole compatibility, and guarded publication.
+The preparation theorems connect these stages.
+The bound-publication theorems connect every retained receipt and publication authority to the selected installed image.
+
+RetainedProjectionContext represents the existing private InstalledSemanticBundle and its retained publication fields.
+BoundPublicationContext requires the exact installed declaration roster, handles, selected rights, and image commitments.
+HostProfileLifecycle supplies the existing projected-image admission law.
+The implementation must establish this correspondence through the actual bundle APIs and behavioral tests.
+
+The model parameterizes the host decoder, complete kernel execution, and structural reconstruction.
+Their existing codec, matcher, and capture-safe graft contracts remain necessary.
+Receipt checks apply to fresh kernel results.
+These checks do not independently authenticate arbitrary serialized premise or resource evidence.
+
+The formal gate compiled the six-file dependency closure.
+All 170 declaration assumption checks passed without global axioms.
+Independent kernel checking also passed.
+The adapter contributes 87 declarations, including the 48 mapped laws.
+These results establish the model proofs.
+Nine focused adapter tests pass, including five generated properties with 24 cases each.
+A separate generated property checks every retained receipt coordinate against actual kernel outputs.
+The public endpoint tests cover transport, guarded publication, and construction authorization.
+The completed map records evidence for all six property groups.
+
+The final combined formal check compiled 16 model files and checked 371 declarations without global axioms.
+Independent kernel checking passed.
+The compatibility run passed 22 tests, and four reused contract tests passed.
+The focused run passed 18 tests and exposed one incorrect post-revocation construction expectation.
+The corrected authority test and its three wire companions passed in the subsequent run.
+The evidence map retains the original failure and the correction rationale.
+
+### Behavioral property map
+
+The [machine-readable map](../audits/installed-projection-adapter-proof-property-map.json) names every new law, its property groups, production interfaces, and current verification status.
+Two list and option lemmas are proof-local helpers.
+Their consequences remain covered by the named-selection and result-policy properties.
+
+| Group | Required behavior |
+|---|---|
+| P1 | Exact names, directions, declaration permutations, competing relations, and current-image receipt coordinates |
+| P2 | Bool and Str conversion, independent expected guest values, actual typed holes, and invalid-owner/category controls |
+| P3 | Empty, distinct, and duplicate families with complete ordered receipt preservation |
+| P4 | Malformed inputs, invalid first or later outputs, unsupported forms, work limits, and cancellation |
+| P5 | Actual guarded publication with exact retained authorities and revocation controls |
+| P6 | Versioned request/result transport, receipt round trips, legacy payload preservation, and public projection followed by construction |
+
+Each property must call the production interface identified in the map.
+The map records planned properties explicitly until their implementation and test evidence exist.
+The existing forward predicate and COMM tests remain required compatibility checks.
+
+### Public projection protocol
+
+The `rho:mettail:flt:project` endpoint uses ABI `mettail-language-semantic/3` at semantic band index 4.
+The existing V1 and V2 endpoints retain their indices, schemas, and diagnostics.
+
+The request contains one datum with this exact list shape:
+
+```text
+[3, handle, projection_name, direction, input, policy, limits, reply]
+```
+
+The projection name must be a nonempty literal string.
+Direction 0 selects guest-to-host rules. Direction 1 selects host-to-guest rules.
+Policy 0 retains the complete relation. Policy 1 requests one value from a complete uniform family.
+Limits use the existing eleven-word encoding. An empty list selects the default limits.
+The request moves its structural input and reply channel through the existing owned decoder.
+Projection applies the selected structural relation. It does not normalize the guest input first.
+
+The completed result body uses these shapes:
+
+| Decision | Body |
+|---|---|
+| Unmapped | `[0]` |
+| Ambiguous | `[1]` |
+| Relation results | `[2, [[term, receipt], ...], [0]]` |
+| Unique value | `[2, [[term, receipt], ...], [1, 0]]` |
+
+A selected result requires at least one row.
+Every row retains its complete sixteen-field projection receipt.
+The unique-value result selects row zero and retains all other rows, including duplicates.
+The adapter checks exact-key agreement across the complete family before it selects that row.
+The decoder checks structure and index bounds. Decoding does not establish semantic validity or publication authority.
+
+Each completed decision uses the existing Proven outer status.
+Incomplete execution, exhausted limits, malformed requests, and denied authority retain their existing diagnostic distinctions.
+The outer reply is `[3, status, body, usage]`.
+Completion uses the existing prepaid allowance of 152 work units and 742 logical bytes.
+These logical bytes do not measure physical memory use.
+The actual publication guard rechecks the retained guest and host authorities before mutation.
+
+The V3 extensions add 30 laws to the existing relation-wire and reply-completion models.
+The formal gate compiled 16 model files and checked 125 declarations without global axioms.
+Independent kernel checking passed before the Rust implementation began.
+The machine-readable map links every new law to its behavioral tests.
+The existing resource codec properties also cover graded trace receipts beyond the base resource model.
+The model does not independently prove those extended resource payloads.
+
+### Regex Boolean domains
+
+The three Regex fixtures declare both directions of the guest Boolean relation:
+
+```text
+projection GuestBoolean : Bool <~> host::Bool {
+  True : (BTrue) <~> true;
+  False : (BFalse) <~> false;
+}
+```
+
+Each bidirectional row expands into two independently checked directed rules.
+The guest category retains its authored `BTrue` and `BFalse` constructors.
+The reverse direction accepts the corresponding exact host Boolean value.
+Its returned guest term can fill a `Bool` hole in `DoneBool`.
+The existing construction endpoint checks the guest owner and category separately.
+
+The roundtrip claim applies only to these two Boolean pairs.
+`CompletedBoolean` and `TerminalVerdict` remain one-way relations.
+Neither relation defines an inverse for a Regex computation.
+An explicit projection of an unfinished computation returns `Unmapped`.
+Call the existing normalization or observation operation before projecting its completed result.
+
+The tests cover the action fixture, data-free fixture, and embedded application declaration.
+The same matrix checks positive and negative `fullMatch` and `nullable` results.
+Additional controls check mixed results, missing mappings, incomplete execution, exhausted work, and revoked publication.
+The machine-readable map records the execution status and evidence for these checks.
+
+### Bounded tuple construction
+
+The receipt encoder reserves its tuple vector before it evaluates child fields.
+The shared tuple helper now moves each field directly into that vector.
+A private bounded writer rejects excess fields before vector growth.
+Completion requires the exact declared field count.
+Field moves add no charges or cancellation polls.
+The existing scalar, receipt, and reply encodings retain their field order and logical accounting.
+
+The prior array-return helper retained temporary field arrays beside the reserved vector.
+A debugger trace measured 37,824 bytes across the receipt closure and its thirteen-field tuple helper.
+The failure occurred during scalar construction on a 128 KiB test thread.
+The trace did not show recursive traversal of the deep result term.
+
+The IncrementalTuple model proves equivalence to independent sequential child evaluation.
+Its thirteen laws preserve ordered values, exact errors, final state, and charge traces.
+The proof also establishes capacity bounds, exact arity, and refusal without a returned prefix.
+The unchanged reservation contract remains a separate premise.
+Nine model files compiled and 76 declarations passed assumption checks without global axioms.
+Independent kernel checking passed before the Rust repair.
+The existing 20,000-level result test passes with its unchanged 128 KiB stack limit.
+The existing large-receipt test also passes with its unchanged 128 KiB limit.
+These tests establish the concrete stack results for this repair.
+
+The r7 runtime check passed all 50 focused tests in 9.82 seconds.
+The test process used at most 166,136 KiB of resident memory.
+Four generated properties each checked 64 cases.
+The check includes the V3 wire codecs, registered projection handler, authority revocation, and existing wire regressions.
+The completed property map records the adapter, wire, publication, and Regex fixture evidence.

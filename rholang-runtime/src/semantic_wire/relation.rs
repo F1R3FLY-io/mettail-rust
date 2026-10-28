@@ -14,43 +14,41 @@ type Result<T> = std::result::Result<T, SemanticWireError>;
 
 impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
     fn relation_receipt(&mut self, r: SemanticRelationNormalFormReceipt) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.fingerprint(r.language_fingerprint)?,
-                e.fingerprint(r.theory_fingerprint)?,
-                e.fingerprint(r.image_fingerprint)?,
-                e.uint(r.relation_sort.0)?,
-                e.bytes(r.input)?,
-                e.bytes(r.output)?,
-                e.roster(r.normalization_hops, Self::hop)?,
-                e.uint(r.work)?,
-            ])
+        self.tuple::<8>(|e, fields| {
+            fields.push(e.fingerprint(r.language_fingerprint)?)?;
+            fields.push(e.fingerprint(r.theory_fingerprint)?)?;
+            fields.push(e.fingerprint(r.image_fingerprint)?)?;
+            fields.push(e.uint(r.relation_sort.0)?)?;
+            fields.push(e.bytes(r.input)?)?;
+            fields.push(e.bytes(r.output)?)?;
+            fields.push(e.roster(r.normalization_hops, Self::hop)?)?;
+            fields.push(e.uint(r.work)?)?;
+            Ok(())
         })
     }
 
-    fn projection_receipt(&mut self, r: SemanticProjectionReceipt) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.fingerprint(r.projected_language_fingerprint)?,
-                e.fingerprint(r.base_image_fingerprint)?,
-                e.fingerprint(r.image_fingerprint)?,
-                e.fingerprint(r.host_signature_fingerprint)?,
-                e.fingerprint(r.host_codec_profile_fingerprint)?,
-                e.uint(r.projection)?,
-                e.uint(match r.direction {
-                    ProjectionDirectionV1::GuestToHost => 0u8,
-                    ProjectionDirectionV1::HostToGuest => 1u8,
-                })?,
-                e.uint(r.input_sort.0)?,
-                e.uint(r.output_sort.0)?,
-                e.uint(r.source_occurrence)?,
-                e.uint(r.rule.0)?,
-                e.bytes(r.input)?,
-                e.bytes(r.output)?,
-                e.resource(r.resource)?,
-                e.roster(r.premises, Self::premise)?,
-                e.uint(r.work)?,
-            ])
+    pub(super) fn projection_receipt(&mut self, r: SemanticProjectionReceipt) -> Result<Par> {
+        self.tuple::<16>(|e, fields| {
+            fields.push(e.fingerprint(r.projected_language_fingerprint)?)?;
+            fields.push(e.fingerprint(r.base_image_fingerprint)?)?;
+            fields.push(e.fingerprint(r.image_fingerprint)?)?;
+            fields.push(e.fingerprint(r.host_signature_fingerprint)?)?;
+            fields.push(e.fingerprint(r.host_codec_profile_fingerprint)?)?;
+            fields.push(e.uint(r.projection)?)?;
+            fields.push(e.uint(match r.direction {
+                ProjectionDirectionV1::GuestToHost => 0u8,
+                ProjectionDirectionV1::HostToGuest => 1u8,
+            })?)?;
+            fields.push(e.uint(r.input_sort.0)?)?;
+            fields.push(e.uint(r.output_sort.0)?)?;
+            fields.push(e.uint(r.source_occurrence)?)?;
+            fields.push(e.uint(r.rule.0)?)?;
+            fields.push(e.bytes(r.input)?)?;
+            fields.push(e.bytes(r.output)?)?;
+            fields.push(e.resource(r.resource)?)?;
+            fields.push(e.roster(r.premises, Self::premise)?)?;
+            fields.push(e.uint(r.work)?)?;
+            Ok(())
         })
     }
 }
@@ -70,7 +68,7 @@ impl<C: FnMut() -> bool> Decoder<'_, '_, C> {
         })
     }
 
-    fn projection_receipt(&mut self, value: &Par) -> Result<SemanticProjectionReceipt> {
+    pub(super) fn projection_receipt(&mut self, value: &Par) -> Result<SemanticProjectionReceipt> {
         let [language, base, image, host, codec, projection, direction, input_sort, output_sort, occurrence, rule, input, output, resource, premises, work] =
             self.tuple(value)?;
         Ok(SemanticProjectionReceipt {
@@ -109,13 +107,16 @@ pub(crate) fn encode_relation_results_v2<C: FnMut() -> bool>(
         if !result.term.locally_free.is_empty() || result.term.connective_used {
             return Err(SemanticWireError::Shape("relation result term is not closed"));
         }
-        e.tuple(|e| {
-            Ok([
-                result.term,
-                e.relation_receipt(result.relation_receipt)?,
+        e.tuple::<4>(|e, fields| {
+            fields.push(result.term)?;
+            fields.push(e.relation_receipt(result.relation_receipt)?)?;
+            fields.push(
                 e.roster(result.terminal_receipts, |e, receipt| e.relation_receipt(receipt))?,
-                e.roster(result.projection_receipts, |e, receipt| e.projection_receipt(receipt))?,
-            ])
+            )?;
+            fields.push(e.roster(result.projection_receipts, |e, receipt| {
+                e.projection_receipt(receipt)
+            })?)?;
+            Ok(())
         })
     })?;
     budget.charge(0, 0)?;

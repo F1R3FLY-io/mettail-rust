@@ -28,6 +28,9 @@ use models::rust::utils::new_gbytearray_par;
 
 type Result<T> = std::result::Result<T, SemanticWireError>;
 
+#[cfg(test)]
+mod tuple_tests;
+
 pub(super) fn slots<T, C: FnMut() -> bool>(
     length: usize,
     visit: usize,
@@ -48,6 +51,27 @@ pub(super) struct Encoder<'a, 'b, C> {
     pub(super) budget: &'a mut ReflectedCodecBudget<'b, C>,
 }
 
+pub(super) struct TupleFields<const N: usize> {
+    values: Vec<Par>,
+}
+
+impl<const N: usize> TupleFields<N> {
+    pub(super) fn push(&mut self, value: Par) -> Result<()> {
+        if self.values.len() >= N {
+            return Err(SemanticWireError::Shape("tuple field overflow"));
+        }
+        self.values.push(value);
+        Ok(())
+    }
+
+    fn finish(self) -> Result<Par> {
+        if self.values.len() != N {
+            return Err(SemanticWireError::Shape("tuple field count"));
+        }
+        Ok(wire_list(self.values))
+    }
+}
+
 impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
     pub(super) fn uint(&mut self, n: impl Into<u64>) -> Result<Par> {
         encode_u64(n.into(), self.budget)
@@ -55,11 +79,11 @@ impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
 
     pub(super) fn tuple<const N: usize>(
         &mut self,
-        fields: impl FnOnce(&mut Self) -> Result<[Par; N]>,
+        fields: impl FnOnce(&mut Self, &mut TupleFields<N>) -> Result<()>,
     ) -> Result<Par> {
-        let mut out = slots(N, 1, self.budget)?;
-        out.extend(fields(self)?);
-        Ok(wire_list(out))
+        let mut out = TupleFields { values: slots(N, 1, self.budget)? };
+        fields(self, &mut out)?;
+        out.finish()
     }
 
     pub(super) fn roster<T>(
@@ -90,147 +114,175 @@ impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
 
     fn optional_uint(&mut self, value: Option<u64>) -> Result<Par> {
         match value {
-            None => self.tuple(|e| Ok([e.uint(0u32)?])),
-            Some(value) => self.tuple(|e| Ok([e.uint(1u32)?, e.uint(value)?])),
+            None => self.tuple::<1>(|e, fields| {
+                fields.push(e.uint(0u32)?)?;
+                Ok(())
+            }),
+            Some(value) => self.tuple::<2>(|e, fields| {
+                fields.push(e.uint(1u32)?)?;
+                fields.push(e.uint(value)?)?;
+                Ok(())
+            }),
         }
     }
 
     fn judgment_proof_step(&mut self, step: SemanticJudgmentProofStep) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.uint(step.activation)?,
-                e.uint(step.rule.0)?,
-                e.optional_uint(step.parent_activation)?,
-                e.optional_uint(step.premise_index.map(u64::from))?,
-            ])
+        self.tuple::<4>(|e, fields| {
+            fields.push(e.uint(step.activation)?)?;
+            fields.push(e.uint(step.rule.0)?)?;
+            fields.push(e.optional_uint(step.parent_activation)?)?;
+            fields.push(e.optional_uint(step.premise_index.map(u64::from))?)?;
+            Ok(())
         })
     }
 
     fn judgment_proof(&mut self, proof: SemanticJudgmentProofReceipt) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.fingerprint(proof.language_fingerprint)?,
-                e.fingerprint(proof.theory_fingerprint)?,
-                e.fingerprint(proof.image_fingerprint)?,
-                e.uint(proof.judgment.0)?,
-                e.roster(proof.arguments, Self::bytes)?,
-                e.roster(proof.steps, Self::judgment_proof_step)?,
-                e.uint(proof.work)?,
-            ])
+        self.tuple::<7>(|e, fields| {
+            fields.push(e.fingerprint(proof.language_fingerprint)?)?;
+            fields.push(e.fingerprint(proof.theory_fingerprint)?)?;
+            fields.push(e.fingerprint(proof.image_fingerprint)?)?;
+            fields.push(e.uint(proof.judgment.0)?)?;
+            fields.push(e.roster(proof.arguments, Self::bytes)?)?;
+            fields.push(e.roster(proof.steps, Self::judgment_proof_step)?)?;
+            fields.push(e.uint(proof.work)?)?;
+            Ok(())
         })
     }
 
     pub(super) fn premise(&mut self, p: SemanticPremiseReceipt) -> Result<Par> {
         let tag = premise_tag(&p);
         match p {
-            SemanticPremiseReceipt::Freshness { rule, premise } => {
-                self.tuple(|e| Ok([e.uint(tag)?, e.uint(rule.0)?, e.uint(premise)?]))
-            },
-            SemanticPremiseReceipt::Transition { rule, premise, child_rule } => self.tuple(|e| {
-                Ok([e.uint(tag)?, e.uint(rule.0)?, e.uint(premise)?, e.uint(child_rule.0)?])
+            SemanticPremiseReceipt::Freshness { rule, premise } => self.tuple::<3>(|e, fields| {
+                fields.push(e.uint(tag)?)?;
+                fields.push(e.uint(rule.0)?)?;
+                fields.push(e.uint(premise)?)?;
+                Ok(())
             }),
+            SemanticPremiseReceipt::Transition { rule, premise, child_rule } => {
+                self.tuple::<4>(|e, fields| {
+                    fields.push(e.uint(tag)?)?;
+                    fields.push(e.uint(rule.0)?)?;
+                    fields.push(e.uint(premise)?)?;
+                    fields.push(e.uint(child_rule.0)?)?;
+                    Ok(())
+                })
+            },
             SemanticPremiseReceipt::Judgment {
                 rule,
                 premise,
                 judgment,
                 proofs,
                 proof_steps,
-            } => self.tuple(|e| {
-                Ok([
-                    e.uint(tag)?,
-                    e.uint(rule.0)?,
-                    e.uint(premise)?,
-                    e.uint(judgment.0)?,
-                    e.uint(proofs)?,
-                    e.uint(proof_steps)?,
-                ])
+            } => self.tuple::<6>(|e, fields| {
+                fields.push(e.uint(tag)?)?;
+                fields.push(e.uint(rule.0)?)?;
+                fields.push(e.uint(premise)?)?;
+                fields.push(e.uint(judgment.0)?)?;
+                fields.push(e.uint(proofs)?)?;
+                fields.push(e.uint(proof_steps)?)?;
+                Ok(())
             }),
-            SemanticPremiseReceipt::JudgmentProof { rule, premise, proof } => self.tuple(|e| {
-                Ok([e.uint(tag)?, e.uint(rule.0)?, e.uint(premise)?, e.judgment_proof(proof)?])
-            }),
-            SemanticPremiseReceipt::ForAll { rule, premise, elements } => self.tuple(|e| {
-                Ok([e.uint(tag)?, e.uint(rule.0)?, e.uint(premise)?, e.uint(elements)?])
-            }),
-            SemanticPremiseReceipt::Intrinsic { rule, premise, receipt } => self.tuple(|e| {
-                Ok([
-                    e.uint(tag)?,
-                    e.uint(rule.0)?,
-                    e.uint(premise)?,
-                    e.uint(opcode_tag(receipt.opcode))?,
-                    e.roster(receipt.inputs, Self::bytes)?,
-                    e.roster(receipt.outputs, Self::bytes)?,
-                    e.uint(receipt.work)?,
-                ])
-            }),
+            SemanticPremiseReceipt::JudgmentProof { rule, premise, proof } => {
+                self.tuple::<4>(|e, fields| {
+                    fields.push(e.uint(tag)?)?;
+                    fields.push(e.uint(rule.0)?)?;
+                    fields.push(e.uint(premise)?)?;
+                    fields.push(e.judgment_proof(proof)?)?;
+                    Ok(())
+                })
+            },
+            SemanticPremiseReceipt::ForAll { rule, premise, elements } => {
+                self.tuple::<4>(|e, fields| {
+                    fields.push(e.uint(tag)?)?;
+                    fields.push(e.uint(rule.0)?)?;
+                    fields.push(e.uint(premise)?)?;
+                    fields.push(e.uint(elements)?)?;
+                    Ok(())
+                })
+            },
+            SemanticPremiseReceipt::Intrinsic { rule, premise, receipt } => {
+                self.tuple::<7>(|e, fields| {
+                    fields.push(e.uint(tag)?)?;
+                    fields.push(e.uint(rule.0)?)?;
+                    fields.push(e.uint(premise)?)?;
+                    fields.push(e.uint(opcode_tag(receipt.opcode))?)?;
+                    fields.push(e.roster(receipt.inputs, Self::bytes)?)?;
+                    fields.push(e.roster(receipt.outputs, Self::bytes)?)?;
+                    fields.push(e.uint(receipt.work)?)?;
+                    Ok(())
+                })
+            },
             SemanticPremiseReceipt::Guard {
                 rule,
                 premise,
                 guard_commitment,
                 evidence_commitment,
-            } => self.tuple(|e| {
-                Ok([
-                    e.uint(tag)?,
-                    e.uint(rule.0)?,
-                    e.uint(premise)?,
-                    e.fingerprint(guard_commitment)?,
-                    e.fingerprint(evidence_commitment)?,
-                ])
+            } => self.tuple::<5>(|e, fields| {
+                fields.push(e.uint(tag)?)?;
+                fields.push(e.uint(rule.0)?)?;
+                fields.push(e.uint(premise)?)?;
+                fields.push(e.fingerprint(guard_commitment)?)?;
+                fields.push(e.fingerprint(evidence_commitment)?)?;
+                Ok(())
             }),
         }
     }
 
     fn step(&mut self, s: SemanticNormalizationStepReceiptV1) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.uint(s.rule.0)?,
-                e.bytes(s.before)?,
-                e.bytes(s.after)?,
-                e.roster(s.premises, Self::premise)?,
-            ])
+        self.tuple::<4>(|e, fields| {
+            fields.push(e.uint(s.rule.0)?)?;
+            fields.push(e.bytes(s.before)?)?;
+            fields.push(e.bytes(s.after)?)?;
+            fields.push(e.roster(s.premises, Self::premise)?)?;
+            Ok(())
         })
     }
 
     pub(super) fn hop(&mut self, h: SemanticNormalizationHopReceiptV1) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.bytes(h.before)?,
-                e.bytes(h.after)?,
-                e.roster(h.exhaustive_proofs, Self::step)?,
-                e.uint(h.charged_work)?,
-            ])
+        self.tuple::<4>(|e, fields| {
+            fields.push(e.bytes(h.before)?)?;
+            fields.push(e.bytes(h.after)?)?;
+            fields.push(e.roster(h.exhaustive_proofs, Self::step)?)?;
+            fields.push(e.uint(h.charged_work)?)?;
+            Ok(())
         })
     }
 
     fn graded_proof(&mut self, proof: SemanticGradedNormalizationProofReceiptV2) -> Result<Par> {
-        self.tuple(|e| Ok([e.step(proof.proof)?, e.bytes(proof.grade)?]))
+        self.tuple::<2>(|e, fields| {
+            fields.push(e.step(proof.proof)?)?;
+            fields.push(e.bytes(proof.grade)?)?;
+            Ok(())
+        })
     }
 
     fn graded_hop(&mut self, hop: SemanticGradedNormalizationHopReceiptV2) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.bytes(hop.before)?,
-                e.bytes(hop.after)?,
-                e.roster(hop.exhaustive_proofs, Self::graded_proof)?,
-                e.uint(hop.selected_proof as u64)?,
-                e.uint(hop.charged_work)?,
-            ])
+        self.tuple::<5>(|e, fields| {
+            fields.push(e.bytes(hop.before)?)?;
+            fields.push(e.bytes(hop.after)?)?;
+            fields.push(e.roster(hop.exhaustive_proofs, Self::graded_proof)?)?;
+            fields.push(e.uint(hop.selected_proof as u64)?)?;
+            fields.push(e.uint(hop.charged_work)?)?;
+            Ok(())
         })
     }
 
     pub(super) fn resource(&mut self, r: SemanticResourceReceipt) -> Result<Par> {
         match r {
-            SemanticResourceReceipt::NoSemanticGrade => self.tuple(|e| Ok([e.uint(0_u32)?])),
+            SemanticResourceReceipt::NoSemanticGrade => self.tuple::<1>(|e, fields| {
+                fields.push(e.uint(0_u32)?)?;
+                Ok(())
+            }),
             SemanticResourceReceipt::Checked {
                 grade_sort,
                 grade,
                 cost_image_fingerprint,
-            } => self.tuple(|e| {
-                Ok([
-                    e.uint(1_u32)?,
-                    e.uint(grade_sort.0)?,
-                    e.bytes(grade)?,
-                    e.fingerprint(cost_image_fingerprint)?,
-                ])
+            } => self.tuple::<4>(|e, fields| {
+                fields.push(e.uint(1_u32)?)?;
+                fields.push(e.uint(grade_sort.0)?)?;
+                fields.push(e.bytes(grade)?)?;
+                fields.push(e.fingerprint(cost_image_fingerprint)?)?;
+                Ok(())
             }),
             SemanticResourceReceipt::CheckedTraceV2 {
                 grade_sort,
@@ -238,36 +290,34 @@ impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
                 cost_image_fingerprint,
                 entry_grade,
                 hops,
-            } => self.tuple(|e| {
-                Ok([
-                    e.uint(2_u32)?,
-                    e.uint(grade_sort.0)?,
-                    e.bytes(grade)?,
-                    e.fingerprint(cost_image_fingerprint)?,
-                    e.bytes(entry_grade)?,
-                    e.roster(hops, Self::graded_hop)?,
-                ])
+            } => self.tuple::<6>(|e, fields| {
+                fields.push(e.uint(2_u32)?)?;
+                fields.push(e.uint(grade_sort.0)?)?;
+                fields.push(e.bytes(grade)?)?;
+                fields.push(e.fingerprint(cost_image_fingerprint)?)?;
+                fields.push(e.bytes(entry_grade)?)?;
+                fields.push(e.roster(hops, Self::graded_hop)?)?;
+                Ok(())
             }),
         }
     }
 
     fn receipt(&mut self, r: SemanticTransitionReceipt) -> Result<Par> {
-        self.tuple(|e| {
-            Ok([
-                e.fingerprint(r.language_fingerprint)?,
-                e.fingerprint(r.theory_fingerprint)?,
-                e.fingerprint(r.image_fingerprint)?,
-                e.uint(r.action.0)?,
-                e.uint(r.rule.0)?,
-                e.bytes(r.input)?,
-                e.bytes(r.output)?,
-                e.uint(r.effect.0)?,
-                e.uint(effect_tag(r.effect_class))?,
-                e.resource(r.resource)?,
-                e.roster(r.premises, Self::premise)?,
-                e.roster(r.normalization_hops, Self::hop)?,
-                e.uint(r.work)?,
-            ])
+        self.tuple::<13>(|e, fields| {
+            fields.push(e.fingerprint(r.language_fingerprint)?)?;
+            fields.push(e.fingerprint(r.theory_fingerprint)?)?;
+            fields.push(e.fingerprint(r.image_fingerprint)?)?;
+            fields.push(e.uint(r.action.0)?)?;
+            fields.push(e.uint(r.rule.0)?)?;
+            fields.push(e.bytes(r.input)?)?;
+            fields.push(e.bytes(r.output)?)?;
+            fields.push(e.uint(r.effect.0)?)?;
+            fields.push(e.uint(effect_tag(r.effect_class))?)?;
+            fields.push(e.resource(r.resource)?)?;
+            fields.push(e.roster(r.premises, Self::premise)?)?;
+            fields.push(e.roster(r.normalization_hops, Self::hop)?)?;
+            fields.push(e.uint(r.work)?)?;
+            Ok(())
         })
     }
 }
@@ -623,7 +673,11 @@ pub(crate) fn encode_results_v1<C: FnMut() -> bool>(
         if !result.term.locally_free.is_empty() || result.term.connective_used {
             return Err(SemanticWireError::Shape("semantic result term is not closed"));
         }
-        e.tuple(|e| Ok([result.term, e.receipt(result.receipt)?]))
+        e.tuple::<2>(|e, fields| {
+            fields.push(result.term)?;
+            fields.push(e.receipt(result.receipt)?)?;
+            Ok(())
+        })
     })?;
     budget.charge(0, 0)?;
     Ok(encoded)

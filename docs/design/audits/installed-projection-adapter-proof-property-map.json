@@ -1,0 +1,2023 @@
+{
+  "schema": "installed-projection-adapter-proof-property-map/v1",
+  "task": "mettail-flt-regex-bool-interpretation",
+  "status": "formal_and_behavioral_checks_passed",
+  "model": "formal/rocq/runtime_grammar/theories/TypedProjectionRelation.v",
+  "module": "InstalledProjectionAdapter",
+  "model_sha256": "b703280fd7e0bada91851c1037620274f315d244946fac90deee34767edc21e8",
+  "formal_evidence": {
+    "source_files_compiled": 6,
+    "declarations_checked": 170,
+    "new_declarations": 87,
+    "global_axioms": [],
+    "independent_kernel_exit": 0
+  },
+  "groups": {
+    "P1": {
+      "purpose": "Select the exact owner-local relation and direction.",
+      "cases": [
+        "Arbitrary declaration names and order",
+        "Two same-endpoint relations with opposite mappings",
+        "Missing and duplicate names",
+        "Selected current-image ordinal and direction",
+        "Unchanged ordinary rewrite roster"
+      ],
+      "seams": [
+        "rholang-runtime/src/semantic_service/projection.rs",
+        "dovetail-runtime/src/theory_image_compiler.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    "P2": {
+      "purpose": "Decode the exact host endpoint and construct an admitted guest value.",
+      "cases": [
+        "Both Bool values with a non-native Flag category",
+        "Registered Str codec control",
+        "Independent expected guest parse and exact key",
+        "Real Box typed-hole construction",
+        "Malformed or non-ground host input",
+        "Wrong endpoint, raw host fill, foreign owner, and wrong guest category"
+      ],
+      "seams": [
+        "rholang-runtime/src/host_profile.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "rholang-runtime/src/language_install.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    "P3": {
+      "purpose": "Classify the complete result family and retain every ordered receipt.",
+      "cases": [
+        "Empty means Unmapped",
+        "Distinct values mean Ambiguous for UniqueValue",
+        "Relation preserves distinct values",
+        "Duplicate equal values keep every receipt",
+        "Permutation preserves the unique value",
+        "Exact keys determine value agreement"
+      ],
+      "seams": [
+        "rholang-runtime/src/semantic_service/projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "generated_projection_result_policy_preserves_complete_receipts",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_candidate_checks_every_retained_coordinate"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    "P4": {
+      "purpose": "Refuse invalid or incomplete preparation without a successful result prefix.",
+      "cases": [
+        "Candidate own-root admission",
+        "Every image/profile/codec/input/output/work field",
+        "Selected rule and source-occurrence coordinates",
+        "Invalid first and later candidates",
+        "Work, codec, and cancellation cuts",
+        "Unsupported codec or relation body"
+      ],
+      "seams": [
+        "rholang-runtime/src/semantic_service/projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ],
+      "boundary": "Mutation properties exercise the actual private checker on fresh kernel output. They cover every checked envelope field, own-root admission, and paired source coordinates. Service resource and cancellation checks establish whole-request refusal. These tests do not claim independent authentication of arbitrary serialized premise or resource evidence."
+    },
+    "P5": {
+      "purpose": "Recheck the retained projection authorities at actual reply publication.",
+      "cases": [
+        "Exact retained guest handle and selected rights",
+        "Exact retained host profile and codec",
+        "Guest or host revocation after preparation",
+        "Foreign live guest or host controls",
+        "Denied publication leaves RSpace unchanged",
+        "Authorized diagnostic replies remain distinct from successful values"
+      ],
+      "seams": [
+        "rholang-runtime/src/semantic_service.rs",
+        "rholang-runtime/src/semantic_service/wire.rs",
+        "rholang-runtime/src/semantic_service/wire/tests.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ],
+      "property_domain": "Exhaustive matched/unmatched, mapped/unmapped, and live/guest-revoked/host-revoked publication states. A foreign live host remains available. Denied publication preserves the exact waiting roster and stored data."
+    },
+    "P6": {
+      "purpose": "Preserve the complete public operation and existing wire meanings.",
+      "cases": [
+        "Versioned request, result, and receipt round trips",
+        "Unknown versions and wrong directions",
+        "Existing V1/V2 identity",
+        "Public explicit projection followed by ordinary typed-hole construction",
+        "Separate publication and construction authorization boundaries"
+      ],
+      "seams": [
+        "rholang-runtime/src/semantic_wire.rs",
+        "rholang-runtime/src/semantic_wire/relation.rs",
+        "rholang-runtime/src/semantic_service/wire.rs"
+      ],
+      "status": "passed",
+      "remaining_cases": [],
+      "tests": [
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ],
+      "authority_boundary": "Public construction succeeds while the projected installed handle and its bound host profile are live. Fresh cases independently revoke the guest or host authority and require the next construction to fail. An already published guest value remains immutable data without granting operation authority."
+    }
+  },
+  "laws": [
+    {
+      "name": "named_selection_exact_roster",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "named_selection_is_owner_local",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "missing_name_refuses",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "duplicate_name_refuses",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "unrelated_declarations_preserve_selection",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "permutation_singleton",
+      "groups": [
+        "P1"
+      ],
+      "kind": "proof_local_helper",
+      "status": "proved_helper_with_behavioral_coverage",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "named_selection_roster_permutation",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "named_index_sound",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "named_index_selection_correspondence",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "admitted_host_input_has_exact_endpoint",
+      "groups": [
+        "P2"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "malformed_host_input_refuses",
+      "groups": [
+        "P2",
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "wrong_host_endpoint_refuses",
+      "groups": [
+        "P2",
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "checked_occurrence_binds_its_own_root_and_selected_coordinates",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "checked_occurrence_has_exact_selected_direction",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "another_root_key_cannot_be_admitted",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "foreign_receipt_commitments_cannot_be_admitted",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "unselected_rule_occurrence_cannot_be_admitted",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "complete_admission_exactly_preserves_occurrences",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "admitted_receipts_preserve_order_and_multiplicity",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "admitted_family_has_every_occurrence",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "any_failed_occurrence_refuses_the_whole_family",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "incomplete_family_has_no_admitted_prefix",
+      "groups": [
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "value_eqb_exact",
+      "groups": [
+        "P2",
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_projection_result_policy_preserves_complete_receipts",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "unique_value_exactly_complete_uniform_nonempty",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "option_values_extensional",
+      "groups": [
+        "P3"
+      ],
+      "kind": "proof_local_helper",
+      "status": "proved_helper_with_behavioral_coverage",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "unique_value_permutation",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "duplicate_value_does_not_change_selection",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "empty_complete_family_is_unmapped",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "successful_selection_is_nonempty",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "nonuniform_complete_family_is_ambiguous",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "relation_mode_keeps_the_complete_nonempty_family",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "result_selection_never_discards_evidence",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "unique_result_requires_all_admitted_values",
+      "groups": [
+        "P3"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_result_policy_preserves_complete_receipts"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10"
+      ]
+    },
+    {
+      "name": "reverse_output_satisfies_the_existing_hole_index",
+      "groups": [
+        "P2"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "refused_publication_preserves_state",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "guest_revocation_returns_no_value_and_preserves_state",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "host_revocation_returns_no_value_and_preserves_state",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "successful_publication_rechecks_both_endpoints",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "checked_reconstruction_requires_own_root_and_receipt",
+      "groups": [
+        "P2",
+        "P4"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_reverse_projection_composes_with_typed_holes",
+        "host_profile_admission_is_sealed_stable_attenuable_and_revocable",
+        "host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "installed_projection_service_roundtrip_uses_existing_typed_hole_admission",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "preparation_exactly_composes_checked_stages",
+      "groups": [
+        "P4",
+        "P6"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+        "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs",
+        "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "missing_name_has_no_prepared_result",
+      "groups": [
+        "P1"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_named_projection_selects_only_exact_relation",
+        "language4_compiles_bidirectional_boolean_through_existing_rule_arena",
+        "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates"
+      ],
+      "evidence": [
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-reuse-gates-r10"
+      ]
+    },
+    {
+      "name": "prepared_selection_has_complete_checked_roster",
+      "groups": [
+        "P3",
+        "P6"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_result_policy_preserves_complete_receipts",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "prepared_selection_preserves_all_receipts",
+      "groups": [
+        "P3",
+        "P6"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_candidate_checks_every_retained_coordinate",
+        "generated_projection_family_permutation_preserves_value_selection",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_result_policy_preserves_complete_receipts",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "published_projection_requires_preparation_and_both_authorities",
+      "groups": [
+        "P5",
+        "P6"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "published_projection_has_complete_checked_roster",
+      "groups": [
+        "P5",
+        "P6"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "generated_projection_request_preserves_every_field_by_move",
+        "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+        "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority",
+        "public_projection_and_construction_recheck_their_separate_authorities",
+        "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "bound_publication_rechecks_the_exact_retained_authorities",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "bound_publication_retains_the_exact_image_commitments",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    },
+    {
+      "name": "bound_context_pins_the_selected_host_image",
+      "groups": [
+        "P5"
+      ],
+      "kind": "behavioral_invariant",
+      "status": "passed",
+      "tests": [
+        "generated_projection_rejects_foreign_handles_and_wrong_guest_membership",
+        "projection_publication_guards_actual_matched_and_unmatched_space_mutation",
+        "projection_reply_preserves_limits_cancellation_and_retained_authority"
+      ],
+      "evidence": [
+        "m1-projection-authority-runtime-r11",
+        "m1-projection-completion-runtime-r10",
+        "m1-projection-wire-runtime-r7"
+      ]
+    }
+  ],
+  "existing_contracts": [
+    {
+      "model": "TypedProjectionRelation",
+      "laws": [
+        "selected_source_correspondence",
+        "selected_result_typed",
+        "backward_is_directed_host_input",
+        "projection_direction_separation",
+        "ordinary_selection_conservative"
+      ],
+      "groups": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "model": "InstalledFltTermCodec",
+      "laws": [
+        "projected_occurrences_restore_exactly",
+        "restored_occurrences_project_exactly"
+      ],
+      "groups": [
+        "P2"
+      ]
+    },
+    {
+      "model": "InstalledFltGraphProjection",
+      "laws": [
+        "reachable_projection_preserves_finite_unfolding"
+      ],
+      "groups": [
+        "P2"
+      ]
+    },
+    {
+      "model": "StructuralConstructMatch",
+      "laws": [
+        "index_eqb_sound",
+        "index_eqb_complete"
+      ],
+      "groups": [
+        "P2"
+      ]
+    },
+    {
+      "model": "HostProfileLifecycle",
+      "laws": [
+        "admitted_projected_image_pins_both_endpoints",
+        "projection_publication_revalidates_both_endpoints"
+      ],
+      "groups": [
+        "P5"
+      ]
+    }
+  ],
+  "refinement_obligations": [
+    "RetainedProjectionContext represents the private InstalledSemanticBundle and its exact installed declaration roster, handles, selected rights, and image claims.",
+    "The owner identifier is distinct from the language commitment and cannot grant authority.",
+    "Kernel completeness, host decoder correctness, exact keys, and capture-safe reconstruction retain their existing contracts and require actual API property tests.",
+    "Receipt checking applies to fresh kernel output. It does not independently authenticate arbitrary serialized premise or resource evidence.",
+    "Denied publication authority preserves storage. Preparation refusal can still permit an authorized diagnostic reply.",
+    "Projection and construction are separate authorized operations. An already published guest value remains immutable data and grants no authority. Construction reauthorizes the installed guest handle, including its live host-profile dependency for a projected language. The hole-index theorem proves structural membership only."
+  ],
+  "behavioral_evidence": {
+    "adapter_run": "m1-projection-completion-runtime-r10",
+    "wire_run": "m1-projection-wire-runtime-r7",
+    "wire_passed_tests": 50,
+    "wire_generated_tests": 4,
+    "wire_cases_per_generated_test": 64,
+    "wire_peak_rss_kib": 166136,
+    "wire_elapsed_seconds": 9.82,
+    "adapter_run_exit": 101,
+    "adapter_run_scope": "All nine selected-projection adapter tests passed. The separate construction expectation failed and was corrected in r11.",
+    "public_authority_rerun": "m1-projection-authority-runtime-r11",
+    "adapter_passed_tests": 9,
+    "adapter_generated_tests": 5,
+    "adapter_cases_per_generated_test": 24,
+    "candidate_mutation_cases": 16,
+    "candidate_mutations_per_position": 19,
+    "candidate_positions": [
+      "first",
+      "later"
+    ],
+    "compatibility_run": "m1-projection-compatibility-runtime-r10",
+    "reused_contract_run": "m1-projection-reuse-gates-r10"
+  },
+  "wire_extension": {
+    "models": {
+      "formal/rocq/runtime_grammar/theories/SemanticReplyCompletion.v": "92c233efd862bac6a5460ac9c9649d5c43155d9432dd15ecfea22024eed316eb",
+      "formal/rocq/runtime_grammar/theories/SemanticRelationWire.v": "ce74d301ed3b080666a56f6a0038c9a55b1cc45ef07ee9b061d6d64c0097d1f3"
+    },
+    "source_files_compiled": 16,
+    "declarations_checked": 125,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "laws": [
+      {
+        "law": "SemanticReplyCompletion.version_one_preserves_existing_completion",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReplyCompletion.versioned_completion_retains_exact_shell_and_accounting",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReplyCompletion.version_three_shell_keeps_existing_prepaid_bound",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReplyCompletion.versioned_cancellation_cannot_publish_proven",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReplyCompletion.versioned_completion_cannot_reuse_permit",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReplyCompletion.unsupported_version_has_no_completion",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_versioned_completion_preserves_shell_usage_and_cancellation"
+        ],
+        "status": "passed",
+        "boundary": "The public completion methods supply only versions 1, 2, and 3. Rust ownership consumes each permit once.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_policy_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_explicit_limits_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_request_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_request_retains_every_field",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_request_encoding_is_injective",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_empty_limits_use_defaults",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_empty_name_refuses",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_invalid_direction_refuses",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_invalid_policy_refuses",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_request_arity_is_exact",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.legacy_versions_cannot_decode_as_projection",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_request_cannot_decode_as_legacy",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_request_preserves_every_field_by_move",
+          "projection_request_rejects_malformed_and_legacy_messages"
+        ],
+        "status": "passed",
+        "boundary": "Par scalar widths, UTF-8 names, metadata, and finite budgets refine the abstract values.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_row_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.selected_option_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.nonzero_selected_index_refuses",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_result_inverse",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_result_encoding_is_injective",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_rows_preserve_pairing_order_and_duplicates",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.projection_empty_selection_refuses",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.invalid_row_prevents_complete_decoding",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.invalid_late_row_returns_no_prefix",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_wire_preserves_all_fields_and_duplicate_rows",
+          "projection_wire_refuses_empty_invalid_index_and_malformed_late_rows",
+          "projection_wire_has_exact_resource_and_cancellation_boundaries"
+        ],
+        "status": "passed",
+        "boundary": "Transport preserves complete receipts without authenticating arbitrary decoded proofs.",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.adapter_selection_transports_the_complete_roster",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_result_policy_preserves_complete_receipts",
+          "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+        ],
+        "status": "passed",
+        "boundary": "The adapter checks complete-family agreement. The decoder does not certify semantic equality.",
+        "evidence": [
+          "m1-projection-authority-runtime-r11",
+          "m1-projection-completion-runtime-r10",
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.relation_wire_keeps_all_rows_and_has_no_selected_index",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_result_policy_preserves_complete_receipts",
+          "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+        ],
+        "status": "passed",
+        "boundary": "The adapter checks complete-family agreement. The decoder does not certify semantic equality.",
+        "evidence": [
+          "m1-projection-authority-runtime-r11",
+          "m1-projection-completion-runtime-r10",
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticRelationWire.unique_wire_selects_first_only_after_complete_agreement",
+        "groups": [
+          "P6"
+        ],
+        "tests": [
+          "generated_projection_result_policy_preserves_complete_receipts",
+          "registered_projection_endpoint_roundtrips_both_directions_and_policies"
+        ],
+        "status": "passed",
+        "boundary": "The adapter checks complete-family agreement. The decoder does not certify semantic equality.",
+        "evidence": [
+          "m1-projection-authority-runtime-r11",
+          "m1-projection-completion-runtime-r10",
+          "m1-projection-wire-runtime-r7"
+        ]
+      }
+    ]
+  },
+  "tuple_refinement": {
+    "model": "formal/rocq/runtime_grammar/theories/SemanticReceiptWire.v",
+    "module": "SemanticReceiptWire.IncrementalTuple",
+    "model_sha256": "0a83ca380af579c9d91565d499e7b6c2ae5a09a7679de88376d6db3a0bc59a90",
+    "source_files_compiled": 9,
+    "declarations_checked": 76,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "scope": "The refinement begins after the unchanged slots(N,1) reservation. Concrete stack bounds require the unchanged small-stack regressions.",
+    "laws": [
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.successful_push_preserves_order_and_capacity",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.full_tuple_refuses_an_additional_field",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.finishing_requires_exact_arity",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.wrong_arity_cannot_finish",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.emit_exact_children",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.incremental_tuple_matches_batch_tuple",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.child_failure_never_returns_a_prefix",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.field_move_never_recharges_or_refunds",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.incremental_children_preserve_the_prepaid_trace",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.exact_tuple_preserves_every_existing_decoder",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.incremental_evaluation_preserves_values_state_and_trace",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.first_child_error_preserves_exact_error_state_and_trace",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      },
+      {
+        "law": "SemanticReceiptWire.IncrementalTuple.complete_tuple_evaluation_refines_independent_sequence",
+        "groups": [
+          "P4",
+          "P6"
+        ],
+        "tests": [
+          "generated_tuple_emission_preserves_sequence_state_charge_and_failure",
+          "bounded_tuple_sink_refuses_wrong_arity_without_growing"
+        ],
+        "status": "passed",
+        "evidence": [
+          "m1-projection-wire-runtime-r7"
+        ]
+      }
+    ],
+    "stack_regressions": [
+      "semantic_wire_results_move_and_drop_deep_terms_on_small_stack",
+      "semantic_wire_receipt_large_rosters_are_stack_safe"
+    ],
+    "stack_regression_status": "passed_unchanged_128_kib"
+  },
+  "corrected_test_expectation": {
+    "initial_run": "m1-projection-completion-runtime-r10",
+    "initial_exit": 101,
+    "initial_passed": 18,
+    "initial_failed": 1,
+    "test": "public_projection_and_construction_recheck_their_separate_authorities",
+    "cause": "The initial test incorrectly expected a new construction through a projected installed handle after host-profile revocation.",
+    "existing_contract": "InstalledLanguageTable::valid_entry requires the bound host profile for each operation through a projected language handle.",
+    "contract_introduced_by": "058f791a",
+    "correction_plan_note": 25297,
+    "formal_scope": "The reverse-output hole-index theorem proves structural membership. It grants no operation authority.",
+    "correction": "Require live construction success and independent guest/host revocation refusal in fresh fixtures for both Boolean values.",
+    "production_change": false,
+    "rerun": "m1-projection-authority-runtime-r11",
+    "rerun_exit": 0,
+    "rerun_passed": 4
+  },
+  "final_formal_evidence": {
+    "run": "m1-projection-final-formal",
+    "source_files_compiled": 16,
+    "declarations_checked": 371,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "source_sha256": {
+      "SemanticReceiptWire": "0a83ca380af579c9d91565d499e7b6c2ae5a09a7679de88376d6db3a0bc59a90",
+      "SemanticReceiptTransport": "ead9980b6fff23279e3bd1c550702378008197c035f361325f6930a535a7c539",
+      "InstalledFltJudgments": "cdb7e0e04fc35c1fc99fc410f78ed759e80d0cce03b89d52e318d348690f5764",
+      "CapabilitySeparation": "a6b4d4926b1b662597e43d3174ebdd658855e669911b709623caf4b0964fe814",
+      "InstalledLanguageAuthority": "a23e3041e96482d3c4fd0566555b4dc9b8e07a789d499e7eb2803ae96b2e1439",
+      "SemanticTransitionKernel": "35efea205bae45280d56baf4bf6827cc9f4543b73ce5f03eba7d0c3e045d39e4",
+      "CollectionComprehension": "75b60155e2fe0d863122662596e31dd6736daf50df1f0ffab4fbb52da053e9af",
+      "Dovetail.Lowering.CollectionAcLowering": "d40008abfcc1a1148b9ebd43672b3239e84f804e8172256f75099c4e0a92eaed",
+      "Dovetail.Requirements.MeTTaILRewriteCoverage": "e0f9186b58595d29c2ad71dc68277c64738f0ae9665cb504ef4910d31b1d04f3",
+      "TypedProjectionRelation": "b703280fd7e0bada91851c1037620274f315d244946fac90deee34767edc21e8",
+      "StructuralConstructMatch": "87f707c46c75cc6ff1b75690b4983ed8be5fa32ae7b84f0b3f0ae07da55f6497",
+      "GuardedReplyPublication": "d83441345efdbf302444facf1af85997c1c08a195100813deec5f9d68e4a4040",
+      "HostProfileLifecycle": "ad0c00afd9e37f1f8668e5920522ac7f3c26f2c3a4058bc1d6201c0b2b86b409",
+      "SemanticReplyCompletion": "92c233efd862bac6a5460ac9c9649d5c43155d9432dd15ecfea22024eed316eb",
+      "InstalledSemanticService": "5a38f6545d843239dd46d61ce7a3cc0eab1805d9108ccec520cda058840527ae",
+      "SemanticRelationWire": "ce74d301ed3b080666a56f6a0038c9a55b1cc45ef07ee9b061d6d64c0097d1f3"
+    }
+  },
+  "regex_fixture_matrix": {
+    "status": "passed",
+    "fixtures": [
+      "rholang-runtime/tests/fixtures/regex_gslt.rho",
+      "rholang-runtime/tests/fixtures/regex_gslt_with_actions.rho",
+      "rholang-runtime/tests/fixtures/regex_gslt_application.rho"
+    ],
+    "domain": "The two authored BTrue/true and BFalse/false pairs. No computation inverse is claimed.",
+    "tests": [
+      "regex_projection_matrix_preserves_direct_reverse_and_completed_boolean_domains",
+      "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates",
+      "regex_projection_matrix_revocation_prevents_actual_reply_mutation",
+      "practical_regex_declarations_group_tokens_first_and_projections_last",
+      "practical_regex_gslt_application_contains_the_checked_declaration_and_parses_once",
+      "practical_regex_gslt_executes_declared_rules_through_the_generated_rholang_entrypoint",
+      "authored_regex_terminal_judgments_observe_all_result_categories_without_actions"
+    ],
+    "evidence": [
+      "m1-projection-compatibility-runtime-r10",
+      "m1-projection-completion-runtime-r10"
+    ]
+  },
+  "test_evidence": {
+    "authored_regex_terminal_judgments_observe_all_result_categories_without_actions": [
+      "m1-projection-compatibility-runtime-r10"
+    ],
+    "generated_named_projection_selects_only_exact_relation": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_projection_candidate_checks_every_retained_coordinate": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_projection_family_permutation_preserves_value_selection": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_projection_rejects_foreign_handles_and_wrong_guest_membership": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_projection_request_preserves_every_field_by_move": [
+      "m1-projection-wire-runtime-r7"
+    ],
+    "generated_projection_result_policy_preserves_complete_receipts": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_projection_wire_preserves_all_fields_and_duplicate_rows": [
+      "m1-projection-wire-runtime-r7"
+    ],
+    "generated_reverse_projection_composes_with_typed_holes": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "generated_versioned_completion_preserves_shell_usage_and_cancellation": [
+      "m1-projection-wire-runtime-r7"
+    ],
+    "host_profile_admission_is_sealed_stable_attenuable_and_revocable": [
+      "m1-projection-reuse-gates-r10"
+    ],
+    "host_profile_rejects_wrong_record_provider_and_manifest_before_publish": [
+      "m1-projection-reuse-gates-r10"
+    ],
+    "installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "installed_projection_refuses_unsupported_host_endpoint_and_carrier_body": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "installed_projection_service_roundtrip_uses_existing_typed_hole_admission": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "language4_compiles_bidirectional_boolean_through_existing_rule_arena": [
+      "m1-projection-reuse-gates-r10"
+    ],
+    "practical_regex_declarations_group_tokens_first_and_projections_last": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "practical_regex_gslt_application_contains_the_checked_declaration_and_parses_once": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "practical_regex_gslt_executes_declared_rules_through_the_generated_rholang_entrypoint": [
+      "m1-projection-compatibility-runtime-r10"
+    ],
+    "projected_image_reuses_flat_rules_and_preserves_overlapping_candidates": [
+      "m1-projection-reuse-gates-r10"
+    ],
+    "projection_publication_guards_actual_matched_and_unmatched_space_mutation": [
+      "m1-projection-completion-runtime-r10",
+      "m1-projection-authority-runtime-r11"
+    ],
+    "projection_reply_preserves_limits_cancellation_and_retained_authority": [
+      "m1-projection-completion-runtime-r10",
+      "m1-projection-authority-runtime-r11",
+      "m1-projection-wire-runtime-r7"
+    ],
+    "public_projection_and_construction_recheck_their_separate_authorities": [
+      "m1-projection-authority-runtime-r11"
+    ],
+    "regex_projection_matrix_preserves_direct_reverse_and_completed_boolean_domains": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "regex_projection_matrix_revocation_prevents_actual_reply_mutation": [
+      "m1-projection-completion-runtime-r10"
+    ],
+    "registered_projection_endpoint_roundtrips_both_directions_and_policies": [
+      "m1-projection-completion-runtime-r10",
+      "m1-projection-authority-runtime-r11",
+      "m1-projection-wire-runtime-r7"
+    ]
+  },
+  "source_identity_scope": {
+    "meaning": "Final source identity after the authority-test correction. These hashes do not identify the pre-correction R10 wire-test source.",
+    "corrected_file": "rholang-runtime/src/semantic_service/wire/tests/projection.rs",
+    "corrected_file_run": "m1-projection-authority-runtime-r11",
+    "unchanged_runtime_sources": "R10 receipts cover the remaining runtime implementation and selected adapter/Regex test sources."
+  },
+  "source_sha256": {
+    "rholang-runtime/src/semantic_service/projection.rs": "845eea256f5f81d7b4ae84e38a2b32905f1dee6a613e34c421d3f5341abab5be",
+    "rholang-runtime/src/semantic_service/projection/tests.rs": "04af47194e6dd51efd50eb9913bfb33867dfe558b79f54d6f81287678826d37c",
+    "rholang-runtime/src/semantic_service/wire.rs": "a8c3c16506f93dcb1d08739a0248083733cfffb30587dd4652ff87c6a457bffa",
+    "rholang-runtime/src/semantic_service/wire/tests/projection.rs": "2c207e0c589fdcee6cf5e3b5859233206038da9b5b66944dfec84cb0e718269f",
+    "rholang-runtime/src/language_install/tests/selected_projection.rs": "3816fcc1158da15180631fea50140f6ad7517d013b6913977357e6b0eb9884fb",
+    "rholang-runtime/src/language_install/tests/regex_gslt/projections.rs": "823325a58d5aaaeb63b9af9c571a47d9e32af13fc5b4eb868b19183759838e3f",
+    "rholang-runtime/tests/fixtures/regex_gslt.rho": "d48315ff1819334a5327bb393b24503d810cefde832e3df6aad41bc92e0aa340",
+    "rholang-runtime/tests/fixtures/regex_gslt_with_actions.rho": "094646b4f2d417a78aba51f698fcb96791ef188da04d7e8a5f8c757c2a93fa65",
+    "rholang-runtime/tests/fixtures/regex_gslt_application.rho": "64f54dc1b1082fb414b80f2535f0df35fe6bd1ff0cd88b739d577ea773076d76"
+  }
+}

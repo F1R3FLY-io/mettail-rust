@@ -7,10 +7,10 @@ use dovetail::egraph::{EClassId, EGraph, EGraphConfig, ENode};
 use dovetail::key::FramedSemanticOperator;
 use mettail_ast::validation::is_reserved_reflect_label;
 use mettail_dovetail_runtime::{
-    theory_positional_native_view, ProvenSemanticRelationNormalForms, ProvenSemanticRewriteSteps,
-    ProvenSemanticTransitions, RuntimeLiteralRef, SemanticInputDecision, SemanticInputLimits,
-    SemanticMatchRefutation, SemanticMatchUndetermined, SemanticTransitionInput,
-    TheoryPositionalNativeEncoding, TheoryPositionalNativeView,
+    theory_positional_native_view, ProvenSemanticProjections, ProvenSemanticRelationNormalForms,
+    ProvenSemanticRewriteSteps, ProvenSemanticTransitions, RuntimeLiteralRef,
+    SemanticInputDecision, SemanticInputLimits, SemanticMatchRefutation, SemanticMatchUndetermined,
+    SemanticTransitionInput, TheoryPositionalNativeEncoding, TheoryPositionalNativeView,
 };
 use mettail_grammar_core::{
     Category, CategoryId, ConstructorId, DynamicValue, InstalledLanguage, Production,
@@ -821,6 +821,24 @@ impl<'a> InstalledFltAdapter<'a> {
                 (form.output, form.output_sort)
             }),
             indices.len(),
+            expected_sort,
+            budget,
+        )
+    }
+
+    pub(crate) fn reflect_projections<C: FnMut() -> bool>(
+        &self,
+        bundle: &ProvenSemanticProjections,
+        expected_sort: TheorySortId,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Vec<Par>, InstalledFltError> {
+        self.reflect_roots(
+            bundle.egraph(),
+            bundle
+                .values
+                .iter()
+                .map(|value| (value.output, value.output_sort)),
+            bundle.values.len(),
             expected_sort,
             budget,
         )
