@@ -157,6 +157,7 @@ theories/RegexGsltApplicationMachine.v
 theories/WherePredicateCommit.v
 theories/NativeBooleanPredicate.v
 theories/TypedProjectionRelation.v
+theories/CarrierProjection.v
 theories/IterativeDropDispatch.v
 theories/ExactStringCarrierProjection.v
 theories/DerivedSExprProjection.v

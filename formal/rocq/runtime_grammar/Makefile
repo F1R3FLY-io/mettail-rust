@@ -109,7 +109,8 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.RegexGsltRules \
 	RuntimeGrammar.RegexGsltOracle \
 	RuntimeGrammar.RegexGsltApplication \
-	RuntimeGrammar.TypedProjectionRelation
+	RuntimeGrammar.TypedProjectionRelation \
+	RuntimeGrammar.CarrierProjection
 
 all: check-security-kernel
 

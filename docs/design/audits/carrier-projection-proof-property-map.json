@@ -1,0 +1,300 @@
+{
+  "schema": "carrier-projection-proof-property-map/v1",
+  "task": "mettail-regex-display-carrier-runtime",
+  "status": "formal_checkpoint_properties_not_run",
+  "model": "formal/rocq/runtime_grammar/theories/CarrierProjection.v",
+  "model_sha256": "2b682e4e60254c865e27827467ebb032512d122fa14d48373edf111db81c0b8f",
+  "formal_evidence": {
+    "source_files_compiled": 17,
+    "declarations_checked": 73,
+    "proofs_checked": 38,
+    "global_axioms": [],
+    "independent_kernel_exit": 0
+  },
+  "groups": {
+    "C1": {
+      "purpose": "Bind the exact selected image, provider descriptor, and endpoint.",
+      "properties": [
+        "Generate category and projection names and declaration order.",
+        "Mutate every binding field, including provider code epoch.",
+        "Reject missing and duplicate descriptor entries, including equal duplicates."
+      ],
+      "implementation_seams": [
+        "dovetail-runtime/src/theory_image_compiler.rs",
+        "rholang-runtime/src/semantic_service/projection.rs"
+      ]
+    },
+    "C2": {
+      "purpose": "Transport only admitted literal payloads in both directions.",
+      "properties": [
+        "Exhaust both Boolean values and generate Unicode strings.",
+        "Compare independently constructed guest literals and host values in both directions.",
+        "Reject wrong owners, sorts, kinds, private names, open variables, and constructors.",
+        "Reject unsupported numeric domains without truncation.",
+        "Require exact payload preservation and admitted-domain round trips."
+      ],
+      "implementation_seams": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/host_profile.rs"
+      ]
+    },
+    "C3": {
+      "purpose": "Retain every source and projection receipt in complete result families.",
+      "properties": [
+        "Generate empty, singleton, equal-duplicate, mixed, invalid-member, and incomplete families.",
+        "Require exact result and receipt ordering and multiplicity.",
+        "Reject the whole family after any invalid member.",
+        "Select a unique value only after complete agreement."
+      ],
+      "implementation_seams": [
+        "rholang-runtime/src/semantic_service/projection.rs",
+        "rholang-runtime/src/semantic_service/relation_observation.rs"
+      ]
+    },
+    "C4": {
+      "purpose": "Admit disjoint carrier evidence and preserve existing rule wire values.",
+      "properties": [
+        "Mutate each header field, carrier kind, output sort, and own-root key.",
+        "Reject carrier evidence for rule relations and rule evidence for carrier relations.",
+        "Round-trip mixed receipt rosters and preserve all duplicate rows.",
+        "Compare legacy rule bytes with independent golden fixtures.",
+        "Reject unknown versions, kinds, directions, incorrect arities, and late invalid rows without a returned prefix."
+      ],
+      "implementation_seams": [
+        "rholang-runtime/src/semantic_wire/relation.rs",
+        "rholang-runtime/src/semantic_service/projection.rs"
+      ]
+    },
+    "C5": {
+      "purpose": "Preserve work prefixes, resource ceilings, and cancellation refusal.",
+      "properties": [
+        "Cut work, payload, node, output, and cancellation allowances at each relevant boundary.",
+        "Require exact retained work and no successful partial family.",
+        "Never classify an incomplete execution as Unmapped."
+      ],
+      "implementation_seams": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/semantic_service/projection.rs"
+      ]
+    },
+    "C6": {
+      "purpose": "Recheck retained authority at the actual publication or COMM mutation.",
+      "properties": [
+        "Revoke guest or host grants after preparation and before mutation.",
+        "Reject stale handles, missing rights, and foreign owners.",
+        "Exercise matched and unmatched publication and guarded COMM.",
+        "Exercise explicit String projection without source reparsing."
+      ],
+      "implementation_seams": [
+        "rholang-runtime/src/language_install/tests/predicate_where.rs",
+        "rholang-runtime/src/semantic_service/wire/tests/projection.rs"
+      ],
+      "reused_models": [
+        "HostProfileLifecycle",
+        "GuardedReplyPublication",
+        "WherePredicateCommit",
+        "NativeBooleanPredicate"
+      ]
+    }
+  },
+  "theorems": [
+    {
+      "theorem": "CarrierProjection.reverse_input_is_output",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.reverse_output_is_input",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.carrier_kinds_match_exact",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.transport_exact",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.admitted_literal_transport",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.transport_preserves_literal_payload",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.transport_has_exact_endpoints",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.different_binding_refuses",
+      "property_group": "C1",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.different_provider_epoch_refuses",
+      "property_group": "C1",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.unsupported_body_refuses",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.rejected_domain_refuses",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.admitted_domain_round_trip",
+      "property_group": "C2",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.carrier_execution_preserves_prefixes_and_limits",
+      "property_group": "C5",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.cancelled_carrier_has_no_result",
+      "property_group": "C5",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.uncharged_carrier_has_no_result",
+      "property_group": "C5",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.checked_carrier_has_exact_header_kind_and_own_root",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.rule_and_carrier_evidence_are_disjoint",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.rule_evidence_admission_is_unchanged",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.changed_carrier_header_refuses",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.selected_descriptor_has_exact_singleton_roster",
+      "property_group": "C1",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.duplicate_descriptor_entries_refuse",
+      "property_group": "C1",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.selected_descriptor_is_registered",
+      "property_group": "C1",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.complete_carrier_family_preserves_both_receipt_rosters",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.incomplete_carrier_family_returns_no_prefix",
+      "property_group": "C3",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjection.invalid_carrier_member_refuses_whole_family",
+      "property_group": "C3",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.kind_inverse",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.carrier_wire_inverse",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.legacy_rule_wire_is_unchanged",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.carrier_and_rule_wire_are_disjoint",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.carrier_is_not_a_legacy_rule",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.legacy_rule_is_not_a_carrier",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.projection_wire_inverse",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.projection_wire_is_injective",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.row_inverse",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.rows_inverse",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.mixed_rows_preserve_pairing_order_and_duplicates",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.failed_row_refuses_all",
+      "property_group": "C4",
+      "property_status": "planned"
+    },
+    {
+      "theorem": "CarrierProjectionWire.late_invalid_row_returns_no_prefix",
+      "property_group": "C4",
+      "property_status": "planned"
+    }
+  ],
+  "refinement_obligations": [
+    "Bind the abstract in_domain decision to the exact installed compiled provider.",
+    "Refine natural-number identifiers and payload atoms to finite-width admitted Rust values.",
+    "Connect expected Binding fields to selected compiler and service evidence.",
+    "Refine abstract charge events and cancellation decisions to concrete allocation and callback boundaries.",
+    "Reuse retained host and guest handles for registry epoch, seal, rights, and revocation. Receipt data does not grant authority.",
+    "Implement and run every mapped behavior property before task completion."
+  ]
+}

@@ -150,6 +150,53 @@ The implementation resolves exact representations, range/refinement restrictions
 
 This shorthand is a declared use of an existing or registered structural codec, not automatic invention of a converter. For a pair lacking a suitable codec, installation reports the missing endpoint contract. The proposal does not require a custom evaluator for each guest language.
 
+### Carrier execution proof boundary
+
+The carrier runtime extension uses the existing semantic kernel and selected projection service.
+Its implementation remains pending under task 9302.
+The [carrier model](../../../formal/rocq/runtime_grammar/theories/CarrierProjection.v) proves the transport and receipt boundaries before Rust changes.
+The [property map](../audits/carrier-projection-proof-property-map.json) assigns every model theorem to implementation behavior checks.
+The map distinguishes proved laws from properties that have not run.
+
+A carrier binding fixes the owner, endpoint sorts, direction, image commitments, and exact compiled descriptor.
+Admission requires exactly one descriptor entry for the selected host sort.
+A matching carrier family alone does not establish representation compatibility.
+The descriptor supplies the native type, admitted domain, and provider code identity.
+Transport preserves the admitted literal payload and changes only its endpoint.
+Constructors, private names, open variables, and unsupported native domains remain refused.
+
+Carrier evidence has a separate representation from rule evidence.
+Its common header retains the selected relation, fingerprints, endpoint sorts, input key, output key, and work.
+Carrier evidence also records the literal carrier kind.
+It has no invented rule coordinate, rule occurrence, resource grade, or premise list.
+The proposed wire format preserves the existing 16-field rule tuple exactly.
+The carrier tuple has 14 fields and an explicit version tag:
+
+```text
+[1, language, base_image, image, host_signature, host_codec,
+ projection, direction, input_sort, output_sort, carrier_kind,
+ input_key, output_key, work]
+```
+
+The initial host provider admits Boolean and String literals.
+Their wire tags are 0 and 5, consistent with the existing theory-image carrier tags.
+Other native domains require an exact compiled codec before execution can admit them.
+The transport model remains parametric in the descriptor and its domain decision.
+The wire model covers the current admitted Boolean and String domain.
+
+Complete result families retain source-normalization receipts and carrier receipts in order, including equal duplicates.
+A failed member or incomplete family produces no successful prefix.
+The existing result policy determines whether distinct complete results are returned as a relation or reported as ambiguous.
+
+The codec fingerprint binds the descriptor and provider code identity.
+It does not replace the installed registry epoch, seal, rights, or revocation checks.
+The existing publication guard must recheck the retained host and guest handles at the actual mutation boundary.
+A decoded receipt cannot grant authority.
+
+The formal model does not prove the Rust implementation automatically.
+The implementation must connect abstract bindings, domain decisions, resource events, and cancellation to their existing checked runtime operations.
+The property map records these correspondence obligations and the required publication tests.
+
 ### Derived structural display is a separate, one-way projection
 
 A guest category need not be a string literal to have a useful `host::Str` *display* projection. An exact ground String carrier, such as Regex `Text`, transports its UTF-8 payload unchanged. For a checked first-order constructor tree, the explicit display service can instead derive a canonical S-expression from the declared constructor labels, ordered fields, and exact native leaves. For example, a Regex `Pattern` may display as `(PStar (PLiteral "a"))`. The category name alone is not enough to derive that value; the complete constructor closure and the installed grammar fingerprint fix its meaning. This is a presentation of the term, not a claim that the guest term itself has String carrier or that the result parses back into a guest term. In particular, it is directed guest-to-host, never an automatically inferred `<~>`.
