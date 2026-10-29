@@ -3262,6 +3262,7 @@ mod tests {
         ));
         let (decision, _) = matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: &image,
                 projection: relation.projection,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -3275,10 +3276,16 @@ mod tests {
             panic!("only selected appended projection rule may interpret a checked grade")
         };
         assert_eq!(proven.values.len(), 1);
-        assert_eq!(proven.values[0].receipt.resource, SemanticResourceReceipt::NoSemanticGrade);
-        assert!(proven.values[0].receipt.rule.0 >= image.base_rule_count);
+        let crate::SemanticProjectionEvidence::Rule { resource, rule, .. } =
+            &proven.values[0].receipt.evidence
+        else {
+            panic!("rule projection evidence");
+        };
+        assert_eq!(*resource, SemanticResourceReceipt::NoSemanticGrade);
+        assert!(rule.0 >= image.base_rule_count);
         let (wrong, _) = matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: &image,
                 projection: relation.projection + 1,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -3753,6 +3760,7 @@ mod tests {
         );
         let (projected_result, _) = matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: &image,
                 projection: 0,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -3770,7 +3778,11 @@ mod tests {
             projected_values
                 .values
                 .iter()
-                .map(|item| item.receipt.source_occurrence)
+                .map(|item| match &item.receipt.evidence {
+                    crate::SemanticProjectionEvidence::Rule { source_occurrence, .. } =>
+                        *source_occurrence,
+                    _ => panic!("selected rule evidence"),
+                })
                 .collect::<BTreeSet<_>>(),
             BTreeSet::from([0, 1])
         );
@@ -3816,6 +3828,7 @@ mod tests {
         let work_limit = unfunded_input.admission_work() + fingerprint_work - 1;
         let (unfunded_execution, observed_work) = matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: &image,
                 projection: 0,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -3838,6 +3851,7 @@ mod tests {
         assert!(observed_work <= work_limit);
         let (insufficient, _) = matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: &image,
                 projection: 0,
                 direction: ProjectionDirectionV1::GuestToHost,

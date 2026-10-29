@@ -2,6 +2,7 @@ use super::*;
 use crate::host_profile::RholangHostProfileProvider;
 use crate::installed_flt::InstalledFltAdapter;
 use dovetail::egraph::{EGraph, EGraphConfig, ENode};
+use mettail_dovetail_runtime::SemanticProjectionEvidence;
 use mettail_dovetail_runtime::{
     theory_operator_to_machine, SemanticInputDecision, SemanticInputLimits,
     SemanticProjectionDecision, SemanticProjectionExecutionRequest, SemanticTransitionInput,
@@ -135,6 +136,7 @@ fn installed_reverse_projection_kernel_uses_named_non_native_category() {
             let input_key = input.exact_key().as_bytes().to_vec();
             let (decision, aggregate) = matcher.execute_rule_projection_accounted(
                 SemanticProjectionExecutionRequest {
+                    scalar_binding: None,
                     image,
                     projection,
                     direction: ProjectionDirectionV1::HostToGuest,
@@ -179,8 +181,13 @@ fn installed_reverse_projection_kernel_uses_named_non_native_category() {
             let ProjectionRelationBodyImageV1::Rules(rows) = &relation.body else {
                 panic!("the selected projection must retain its authored rule rows");
             };
+            let SemanticProjectionEvidence::Rule { source_occurrence, rule, .. } =
+                &receipt.evidence
+            else {
+                panic!("selected rule evidence")
+            };
             assert!(rows.iter().any(|row| {
-                row.program == receipt.rule && row.source_occurrence == receipt.source_occurrence
+                row.program == *rule && row.source_occurrence == *source_occurrence
             }));
             let expected = runtime
                 .construct_template(
@@ -486,7 +493,10 @@ proptest! {
         prop_assert_eq!(results.len(), values.len());
         let mut occurrences = std::collections::BTreeSet::new();
         for result in &results {
-            let source = result.receipt.source_occurrence as usize;
+            let SemanticProjectionEvidence::Rule { source_occurrence, .. } = &result.receipt.evidence else {
+                return Err(TestCaseError::fail("selected rule evidence"));
+            };
+            let source = *source_occurrence as usize;
             prop_assert!(source < values.len());
             prop_assert!(occurrences.insert(source));
             prop_assert_eq!(&result.term, &guest_flag(&runtime, &token, "Flag", values[source]));
@@ -593,7 +603,10 @@ proptest! {
             let mut decoded = Vec::new();
             let mut occurrences = std::collections::BTreeSet::new();
             for result in results {
-                let index = result.receipt.source_occurrence as usize;
+                let SemanticProjectionEvidence::Rule { source_occurrence, .. } = &result.receipt.evidence else {
+                    return Err(TestCaseError::fail("selected rule evidence"));
+                };
+                let index = *source_occurrence as usize;
                 prop_assert!(index < ordered.len());
                 prop_assert!(occurrences.insert(index));
                 prop_assert_eq!(&result.term, &guest_flag(&runtime, &token, "Flag", ordered[index]));
@@ -654,7 +667,7 @@ proptest! {
 }
 
 #[test]
-fn installed_projection_refuses_unsupported_host_endpoint_and_carrier_body() {
+fn installed_projection_refuses_unsupported_host_endpoint_and_nonliteral_carrier_input() {
     let (runtime, _, _) = fixture();
     let count = runtime.service().installed_count().unwrap();
     let unknown = FLAG_SOURCE.replace("host::Bool", "host::UnknownScalar");
@@ -693,8 +706,8 @@ Module CarrierControl {
             ProjectionResultPolicy::Relation
         )
         .outcome,
-        Err(InstalledSemanticError::InvalidSelection(
-            "selected projection requires an executable rule body"
+        Err(InstalledSemanticError::Refuted(
+            mettail_dovetail_runtime::SemanticMatchRefutation::RequestRejected
         ))
     ));
 }

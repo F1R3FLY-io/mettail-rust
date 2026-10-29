@@ -7,8 +7,8 @@
 use dovetail::egraph::EClassId;
 use mettail_dovetail_runtime::{
     theory_positional_native_view, ProvenSemanticProjections, SemanticInputDecision,
-    SemanticInputLimits, SemanticProjectionReceipt, SemanticResourceReceipt,
-    TheoryPositionalNativeView,
+    SemanticInputLimits, SemanticProjectionEvidence, SemanticProjectionReceipt,
+    SemanticResourceReceipt, TheoryPositionalNativeView,
 };
 use mettail_grammar_core::{
     DynamicTerm, DynamicValue, InstalledCompoundHostProfileSnapshotV2,
@@ -134,6 +134,13 @@ pub(crate) fn project_checked_host_value_v2<'a, C: FnMut() -> bool>(
         .get(candidate_index)
         .ok_or(InstalledSemanticError::InvalidEvidence("projection candidate index is absent"))?;
     let receipt = &candidate.receipt;
+    let SemanticProjectionEvidence::Rule { source_occurrence, rule, resource, .. } =
+        &receipt.evidence
+    else {
+        return Err(InstalledSemanticError::InvalidEvidence(
+            "funding projection requires rule evidence",
+        ));
+    };
     budget.charge(
         receipt
             .input
@@ -155,7 +162,7 @@ pub(crate) fn project_checked_host_value_v2<'a, C: FnMut() -> bool>(
         || receipt.input != expected_input
         || receipt.output.is_empty()
         || receipt.work != proven.work
-        || receipt.resource != SemanticResourceReceipt::NoSemanticGrade
+        || *resource != SemanticResourceReceipt::NoSemanticGrade
     {
         return Err(InstalledSemanticError::InvalidEvidence("funding projection receipt envelope"));
     }
@@ -165,9 +172,10 @@ pub(crate) fn project_checked_host_value_v2<'a, C: FnMut() -> bool>(
         ));
     };
     budget.charge(rows.len(), 0)?;
-    if !rows.iter().any(|row| {
-        row.program == receipt.rule && row.source_occurrence == receipt.source_occurrence
-    }) {
+    if !rows
+        .iter()
+        .any(|row| row.program == *rule && row.source_occurrence == *source_occurrence)
+    {
         return Err(InstalledSemanticError::InvalidEvidence(
             "funding projection proof is not a selected source occurrence",
         ));

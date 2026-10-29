@@ -22,6 +22,9 @@ static NEXT_REGISTRY_ID: AtomicU64 = AtomicU64::new(1);
 mod host_profile;
 pub use host_profile::*;
 
+mod scalar_projection;
+pub use scalar_projection::*;
+
 /// Independently attenuable authority over one installed language.
 ///
 /// Proof search, live-space administration, and factory administration are

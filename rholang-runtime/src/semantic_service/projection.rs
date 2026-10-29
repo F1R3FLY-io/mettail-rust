@@ -6,9 +6,8 @@ use mettail_dovetail_runtime::{
     ProvenSemanticProjections, SemanticProjectionValue, TheoryPositionalNativeEncoding,
 };
 use mettail_grammar_core::{
-    InstalledHostProfileSnapshot, ProjectionHostScalarCodecDescriptorV1,
-    ProjectionHostScalarDomainV1, ProjectionHostScalarRouteV1, ProjectionRelationBodyImageV1,
-    ProjectionRelationImageV1,
+    CheckedScalarProjectionV1, InstalledHostProfileSnapshot, ProjectionRelationBodyImageV1,
+    ProjectionRelationImageV1, ScalarProjectionSelectionError,
 };
 use models::rhoapi::expr::ExprInstance;
 
@@ -90,151 +89,78 @@ enum ScalarCodec {
 }
 
 struct SelectedProjection<'a> {
+    binding: CheckedScalarProjectionV1,
     relation: &'a ProjectionRelationImageV1,
     scalar: ScalarCodec,
     required: Vec<LanguageRight>,
 }
 
+pub(super) fn checked_scalar_binding<C: FnMut() -> bool>(
+    installed: &InstalledLanguage,
+    host: &InstalledHostProfileSnapshot,
+    compiled: &InstalledHostProfileSnapshot,
+    comparison_work: usize,
+    name: &str,
+    direction: ProjectionDirectionV1,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(CheckedScalarProjectionV1, Vec<LanguageRight>), InstalledSemanticError> {
+    CheckedScalarProjectionV1::select(
+        installed,
+        host,
+        compiled,
+        comparison_work,
+        name,
+        direction,
+        |work, bytes| budget.charge(work, bytes),
+    )
+    .map_err(|error| match error {
+        ScalarProjectionSelectionError::InvalidSelection(reason) => {
+            InstalledSemanticError::InvalidSelection(reason)
+        },
+        ScalarProjectionSelectionError::InvalidEvidence(reason) => {
+            InstalledSemanticError::InvalidEvidence(reason)
+        },
+        ScalarProjectionSelectionError::MissingSemanticImage => {
+            InstalledSemanticError::MissingSemanticImage
+        },
+        ScalarProjectionSelectionError::AllocationFailed => {
+            DynamicReflectionError::AllocationFailed.into()
+        },
+        ScalarProjectionSelectionError::Resource(error) => error.into(),
+    })
+}
+
 fn select_projection<'a, C: FnMut() -> bool>(
     installed: &'a InstalledLanguage,
     host: &InstalledHostProfileSnapshot,
+    compiled: &InstalledHostProfileSnapshot,
+    comparison_work: usize,
     name: &str,
     direction: ProjectionDirectionV1,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<SelectedProjection<'a>, InstalledSemanticError> {
-    let core = installed
-        .projected_core()
-        .ok_or(InstalledSemanticError::InvalidSelection(
-            "installed language has no projections",
-        ))?;
-    let image = installed
+    let (binding, required) = checked_scalar_binding(
+        installed,
+        host,
+        compiled,
+        comparison_work,
+        name,
+        direction,
+        budget,
+    )?;
+    let scalar = match binding.scalar_entry().carrier {
+        TheoryLiteralCarrierV1::Boolean => ScalarCodec::Boolean,
+        TheoryLiteralCarrierV1::String => ScalarCodec::String,
+        _ => {
+            return Err(InstalledSemanticError::InvalidEvidence("unsupported checked scalar codec"))
+        },
+    };
+    let relation = installed
         .projected_image()
-        .ok_or(InstalledSemanticError::MissingSemanticImage)?;
-    let index =
-        find_exact_name(core.projections.iter().map(|item| item.name.as_str()), name, budget)?
-            .ok_or(InstalledSemanticError::InvalidSelection("unknown projection name"))?;
-    let projection = u32::try_from(index)
-        .map_err(|_| InstalledSemanticError::InvalidSelection("projection index overflow"))?;
-    let declaration = &core.projections[index];
-    let mut selected = None;
-    for relation in &image.relations {
-        budget.charge(1, 0)?;
-        if relation.projection == projection && relation.direction == direction {
-            if selected.replace(relation).is_some() {
-                return Err(InstalledSemanticError::InvalidEvidence(
-                    "duplicate projection direction",
-                ));
-            }
-        }
-    }
-    let relation = selected
-        .ok_or(InstalledSemanticError::InvalidSelection("projection direction is not declared"))?;
-    if !matches!(relation.body, ProjectionRelationBodyImageV1::Rules(_)) {
-        return Err(InstalledSemanticError::InvalidSelection(
-            "selected projection requires an executable rule body",
-        ));
-    }
-    let guest_index = find_exact_name(
-        installed
-            .language_core()
-            .theory
-            .sorts
-            .iter()
-            .map(|sort| sort.name.as_str()),
-        &declaration.guest_category,
-        budget,
-    )?
-    .ok_or(InstalledSemanticError::InvalidEvidence("projection guest endpoint"))?;
-    let record = host.record();
-    let host_index = find_exact_name(
-        record.payload.sorts.iter().map(|sort| sort.name.as_str()),
-        &declaration.host.category,
-        budget,
-    )?
-    .ok_or(InstalledSemanticError::InvalidSelection("host endpoint is not registered"))?;
-    let host_coordinate = installed
-        .language_core()
-        .theory
-        .sorts
-        .len()
-        .checked_add(host_index)
-        .ok_or(InstalledSemanticError::InvalidEvidence("host sort overflow"))?;
-    let host_sort = TheorySortId(
-        u32::try_from(host_coordinate)
-            .map_err(|_| InstalledSemanticError::InvalidEvidence("host sort overflow"))?,
-    );
-    let guest_sort = TheorySortId(
-        u32::try_from(guest_index)
-            .map_err(|_| InstalledSemanticError::InvalidEvidence("guest sort overflow"))?,
-    );
-    let expected = match direction {
-        ProjectionDirectionV1::GuestToHost => (guest_sort, host_sort),
-        ProjectionDirectionV1::HostToGuest => (host_sort, guest_sort),
-    };
-    budget.charge(6, 0)?;
-    if (relation.input_sort, relation.output_sort) != expected
-        || image.projected_language_fingerprint != installed.commitment().language_fingerprint
-        || installed
-            .projected_host_profile()
-            .map(|handle| handle.fingerprint())
-            != Some(record.claimed_digests.profile_fingerprint)
-        || image.host_signature_fingerprint != record.claimed_digests.signature_fingerprint
-        || image.host_codec_profile_fingerprint != record.claimed_digests.codec_profile_fingerprint
-        || declaration.host.signature_fingerprint != image.host_signature_fingerprint
-        || declaration.host.codec_profile_fingerprint != image.host_codec_profile_fingerprint
-    {
-        return Err(InstalledSemanticError::InvalidEvidence("projection endpoint binding"));
-    }
-    let descriptor_bytes = &record.payload.codec.descriptor;
-    budget.charge(descriptor_bytes.len(), descriptor_bytes.len())?;
-    let descriptor: ProjectionHostScalarCodecDescriptorV1 = postcard::from_bytes(descriptor_bytes)
-        .map_err(|_| {
-            InstalledSemanticError::InvalidEvidence("registered scalar descriptor is invalid")
-        })?;
-    let entry_index = find_exact_name(
-        descriptor.entries.iter().map(|entry| entry.sort.as_str()),
-        &declaration.host.category,
-        budget,
-    )?
-    .ok_or(InstalledSemanticError::InvalidSelection("host scalar codec is unavailable"))?;
-    let entry = &descriptor.entries[entry_index];
-    if entry.domain != ProjectionHostScalarDomainV1::GroundLiteralOnly
-        || !matches!(entry.route, ProjectionHostScalarRouteV1::SemanticTransit { .. })
-    {
-        return Err(InstalledSemanticError::InvalidSelection("host scalar codec domain"));
-    }
-    let scalar = match (&entry.carrier, entry.native_type.as_str()) {
-        (TheoryLiteralCarrierV1::Boolean, "bool") => ScalarCodec::Boolean,
-        (TheoryLiteralCarrierV1::String, "str") => ScalarCodec::String,
-        _ => return Err(InstalledSemanticError::InvalidSelection("unsupported host scalar codec")),
-    };
-    let host_image_sort = image
-        .execution
-        .sorts
-        .get(host_coordinate)
-        .ok_or(InstalledSemanticError::InvalidEvidence("host image sort is absent"))?;
-    if host_image_sort.id != host_sort
-        || !matches!(&host_image_sort.kind, TheorySortKindImageV1::Syntax { literal: Some(carrier) } if *carrier == entry.carrier)
-    {
-        return Err(InstalledSemanticError::InvalidEvidence("host scalar image carrier"));
-    }
-    let action_id = relation
-        .dispatch_action
-        .ok_or(InstalledSemanticError::InvalidEvidence("projection dispatch action is absent"))?;
-    let action = image
-        .execution
-        .actions
-        .get(action_id.0 as usize)
-        .filter(|action| action.id == action_id)
-        .ok_or(InstalledSemanticError::InvalidEvidence("projection dispatch action is invalid"))?;
-    let count = action.required_rights.iter().count();
-    budget.charge(count, count)?;
-    let mut required = Vec::new();
-    required
-        .try_reserve_exact(count)
-        .map_err(|_| DynamicReflectionError::AllocationFailed)?;
-    required.extend(action.required_rights.iter());
-    Ok(SelectedProjection { relation, scalar, required })
+        .filter(|image| binding.same_image(image))
+        .and_then(|image| image.relations.get(binding.relation_index()))
+        .ok_or(InstalledSemanticError::InvalidEvidence("checked projection owner changed"))?;
+    Ok(SelectedProjection { binding, relation, scalar, required })
 }
 
 impl RholangLanguageRuntime {
@@ -307,15 +233,11 @@ impl RholangLanguageRuntime {
                     .ok_or(InstalledSemanticError::InvalidSelection(
                         "compiled host codec is unavailable",
                     ))?;
-                budget.charge(comparison_work, 0)?;
-                if host.record() != compiled.record() || host.manifest() != compiled.manifest() {
-                    return Err(InstalledSemanticError::InvalidSelection(
-                        "selected host profile has no matching compiled scalar codec",
-                    ));
-                }
                 let mut selected = select_projection(
                     &installed,
                     &host,
+                    compiled,
+                    comparison_work,
                     request.projection,
                     request.direction,
                     &mut budget,
@@ -505,9 +427,10 @@ fn reflect_host_output<C: FnMut() -> bool>(
     })
 }
 
-fn check_candidate<C: FnMut() -> bool>(
+pub(super) fn check_candidate<C: FnMut() -> bool>(
     installed: &InstalledLanguage,
-    selected: &SelectedProjection<'_>,
+    relation_index: usize,
+    binding: Option<&CheckedScalarProjectionV1>,
     proven: &ProvenSemanticProjections,
     index: usize,
     expected_input: &[u8],
@@ -522,7 +445,10 @@ fn check_candidate<C: FnMut() -> bool>(
         .get(index)
         .ok_or(InstalledSemanticError::InvalidEvidence("projection output index is absent"))?;
     let receipt = &value.receipt;
-    let relation = selected.relation;
+    let relation = image
+        .relations
+        .get(relation_index)
+        .ok_or(InstalledSemanticError::InvalidEvidence("projection relation index is absent"))?;
     let bytes = receipt
         .input
         .len()
@@ -544,16 +470,38 @@ fn check_candidate<C: FnMut() -> bool>(
     {
         return Err(InstalledSemanticError::InvalidEvidence("projection receipt envelope"));
     }
-    let ProjectionRelationBodyImageV1::Rules(rows) = &relation.body else {
-        return Err(InstalledSemanticError::InvalidEvidence("projection rule roster is absent"));
-    };
-    budget.charge(rows.len(), 0)?;
-    if !rows.iter().any(|row| {
-        row.program == receipt.rule && row.source_occurrence == receipt.source_occurrence
-    }) {
-        return Err(InstalledSemanticError::InvalidEvidence(
-            "projection receipt source occurrence",
-        ));
+    match (&relation.body, &receipt.evidence) {
+        (
+            ProjectionRelationBodyImageV1::Rules(rows),
+            SemanticProjectionEvidence::Rule { source_occurrence, rule, .. },
+        ) => {
+            budget.charge(rows.len(), 0)?;
+            if !rows
+                .iter()
+                .any(|row| row.program == *rule && row.source_occurrence == *source_occurrence)
+            {
+                return Err(InstalledSemanticError::InvalidEvidence(
+                    "projection receipt source occurrence",
+                ));
+            }
+        },
+        (
+            ProjectionRelationBodyImageV1::Carrier,
+            SemanticProjectionEvidence::Carrier { carrier },
+        ) => {
+            budget.charge(1, 0)?;
+            let binding = binding.ok_or(InstalledSemanticError::InvalidEvidence(
+                "projection carrier binding is absent",
+            ))?;
+            if relation.dispatch_action.is_some()
+                || *carrier != binding.scalar_entry().carrier
+                || binding.relation_index() != relation_index
+                || !binding.same_image(image)
+            {
+                return Err(InstalledSemanticError::InvalidEvidence("projection carrier evidence"));
+            }
+        },
+        _ => return Err(InstalledSemanticError::InvalidEvidence("projection evidence kind")),
     }
     let decision = budget.run_accounted_stage(|remaining, cancel| {
         proven.admit_output_at(
@@ -611,6 +559,7 @@ fn run_projection<C: FnMut() -> bool>(
         };
         let (decision, aggregate) = bundle.matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: selected.binding.is_carrier().then_some(&selected.binding),
                 image,
                 projection: relation.projection,
                 direction: relation.direction,
@@ -655,7 +604,8 @@ fn run_projection<C: FnMut() -> bool>(
     for index in 0..proven.values.len() {
         check_candidate(
             installed,
-            selected,
+            selected.binding.relation_index(),
+            Some(&selected.binding),
             &proven,
             index,
             expected_input.as_bytes(),

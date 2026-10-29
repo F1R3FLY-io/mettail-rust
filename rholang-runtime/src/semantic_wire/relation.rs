@@ -5,8 +5,12 @@
 use super::receipt::{slots, Decoder, Encoder};
 use super::{decode_u32, SemanticWireError};
 use crate::semantic_service::RelationObservationResult;
-use mettail_dovetail_runtime::{SemanticProjectionReceipt, SemanticRelationNormalFormReceipt};
-use mettail_grammar_core::{ProjectionDirectionV1, TheoryRuleProgramId, TheorySortId};
+use mettail_dovetail_runtime::{
+    SemanticProjectionEvidence, SemanticProjectionReceipt, SemanticRelationNormalFormReceipt,
+};
+use mettail_grammar_core::{
+    ProjectionDirectionV1, TheoryLiteralCarrierV1, TheoryRuleProgramId, TheorySortId,
+};
 use mettail_rholang_codegen::ReflectedCodecBudget;
 use models::rhoapi::Par;
 
@@ -28,28 +32,62 @@ impl<C: FnMut() -> bool> Encoder<'_, '_, C> {
     }
 
     pub(super) fn projection_receipt(&mut self, r: SemanticProjectionReceipt) -> Result<Par> {
-        self.tuple::<16>(|e, fields| {
-            fields.push(e.fingerprint(r.projected_language_fingerprint)?)?;
-            fields.push(e.fingerprint(r.base_image_fingerprint)?)?;
-            fields.push(e.fingerprint(r.image_fingerprint)?)?;
-            fields.push(e.fingerprint(r.host_signature_fingerprint)?)?;
-            fields.push(e.fingerprint(r.host_codec_profile_fingerprint)?)?;
-            fields.push(e.uint(r.projection)?)?;
-            fields.push(e.uint(match r.direction {
-                ProjectionDirectionV1::GuestToHost => 0u8,
-                ProjectionDirectionV1::HostToGuest => 1u8,
-            })?)?;
-            fields.push(e.uint(r.input_sort.0)?)?;
-            fields.push(e.uint(r.output_sort.0)?)?;
-            fields.push(e.uint(r.source_occurrence)?)?;
-            fields.push(e.uint(r.rule.0)?)?;
-            fields.push(e.bytes(r.input)?)?;
-            fields.push(e.bytes(r.output)?)?;
-            fields.push(e.resource(r.resource)?)?;
-            fields.push(e.roster(r.premises, Self::premise)?)?;
-            fields.push(e.uint(r.work)?)?;
-            Ok(())
-        })
+        match r.evidence {
+            SemanticProjectionEvidence::Rule {
+                source_occurrence,
+                rule,
+                resource,
+                premises,
+            } => self.tuple::<16>(|e, fields| {
+                fields.push(e.fingerprint(r.projected_language_fingerprint)?)?;
+                fields.push(e.fingerprint(r.base_image_fingerprint)?)?;
+                fields.push(e.fingerprint(r.image_fingerprint)?)?;
+                fields.push(e.fingerprint(r.host_signature_fingerprint)?)?;
+                fields.push(e.fingerprint(r.host_codec_profile_fingerprint)?)?;
+                fields.push(e.uint(r.projection)?)?;
+                fields.push(e.uint(match r.direction {
+                    ProjectionDirectionV1::GuestToHost => 0u8,
+                    ProjectionDirectionV1::HostToGuest => 1u8,
+                })?)?;
+                fields.push(e.uint(r.input_sort.0)?)?;
+                fields.push(e.uint(r.output_sort.0)?)?;
+                fields.push(e.uint(source_occurrence)?)?;
+                fields.push(e.uint(rule.0)?)?;
+                fields.push(e.bytes(r.input)?)?;
+                fields.push(e.bytes(r.output)?)?;
+                fields.push(e.resource(resource)?)?;
+                fields.push(e.roster(premises, Self::premise)?)?;
+                fields.push(e.uint(r.work)?)?;
+                Ok(())
+            }),
+            SemanticProjectionEvidence::Carrier { carrier } => {
+                let kind = match carrier {
+                    TheoryLiteralCarrierV1::Boolean => 0u8,
+                    TheoryLiteralCarrierV1::String => 5u8,
+                    _ => return Err(SemanticWireError::Shape("unsupported projection carrier")),
+                };
+                self.tuple::<14>(|e, fields| {
+                    fields.push(e.uint(1u8)?)?;
+                    fields.push(e.fingerprint(r.projected_language_fingerprint)?)?;
+                    fields.push(e.fingerprint(r.base_image_fingerprint)?)?;
+                    fields.push(e.fingerprint(r.image_fingerprint)?)?;
+                    fields.push(e.fingerprint(r.host_signature_fingerprint)?)?;
+                    fields.push(e.fingerprint(r.host_codec_profile_fingerprint)?)?;
+                    fields.push(e.uint(r.projection)?)?;
+                    fields.push(e.uint(match r.direction {
+                        ProjectionDirectionV1::GuestToHost => 0u8,
+                        ProjectionDirectionV1::HostToGuest => 1u8,
+                    })?)?;
+                    fields.push(e.uint(r.input_sort.0)?)?;
+                    fields.push(e.uint(r.output_sort.0)?)?;
+                    fields.push(e.uint(kind)?)?;
+                    fields.push(e.bytes(r.input)?)?;
+                    fields.push(e.bytes(r.output)?)?;
+                    fields.push(e.uint(r.work)?)?;
+                    Ok(())
+                })
+            },
+        }
     }
 }
 
@@ -69,8 +107,73 @@ impl<C: FnMut() -> bool> Decoder<'_, '_, C> {
     }
 
     pub(super) fn projection_receipt(&mut self, value: &Par) -> Result<SemanticProjectionReceipt> {
-        let [language, base, image, host, codec, projection, direction, input_sort, output_sort, occurrence, rule, input, output, resource, premises, work] =
-            self.tuple(value)?;
+        let (
+            language,
+            base,
+            image,
+            host,
+            codec,
+            projection,
+            direction,
+            input_sort,
+            output_sort,
+            input,
+            output,
+            work,
+            evidence,
+        ) = match self.list(value)? {
+            [language, base, image, host, codec, projection, direction, input_sort, output_sort, occurrence, rule, input, output, resource, premises, work] =>
+            {
+                let evidence = SemanticProjectionEvidence::Rule {
+                    source_occurrence: decode_u32(occurrence, self.budget)?,
+                    rule: TheoryRuleProgramId(decode_u32(rule, self.budget)?),
+                    resource: self.resource(resource)?,
+                    premises: self.roster(premises, Self::premise)?,
+                };
+                (
+                    language,
+                    base,
+                    image,
+                    host,
+                    codec,
+                    projection,
+                    direction,
+                    input_sort,
+                    output_sort,
+                    input,
+                    output,
+                    work,
+                    evidence,
+                )
+            },
+            [version, language, base, image, host, codec, projection, direction, input_sort, output_sort, carrier, input, output, work] =>
+            {
+                if decode_u32(version, self.budget)? != 1 {
+                    return Err(SemanticWireError::Shape("unknown carrier receipt version"));
+                }
+                let carrier = match decode_u32(carrier, self.budget)? {
+                    0 => TheoryLiteralCarrierV1::Boolean,
+                    5 => TheoryLiteralCarrierV1::String,
+                    _ => return Err(SemanticWireError::Shape("unsupported projection carrier")),
+                };
+                (
+                    language,
+                    base,
+                    image,
+                    host,
+                    codec,
+                    projection,
+                    direction,
+                    input_sort,
+                    output_sort,
+                    input,
+                    output,
+                    work,
+                    SemanticProjectionEvidence::Carrier { carrier },
+                )
+            },
+            _ => return Err(SemanticWireError::Shape("projection receipt field count")),
+        };
         Ok(SemanticProjectionReceipt {
             projected_language_fingerprint: self.fingerprint(language)?,
             base_image_fingerprint: self.fingerprint(base)?,
@@ -85,12 +188,9 @@ impl<C: FnMut() -> bool> Decoder<'_, '_, C> {
             },
             input_sort: TheorySortId(decode_u32(input_sort, self.budget)?),
             output_sort: TheorySortId(decode_u32(output_sort, self.budget)?),
-            source_occurrence: decode_u32(occurrence, self.budget)?,
-            rule: TheoryRuleProgramId(decode_u32(rule, self.budget)?),
+            evidence,
             input: self.bytes(input)?,
             output: self.bytes(output)?,
-            resource: self.resource(resource)?,
-            premises: self.roster(premises, Self::premise)?,
             work: self.uint(work)?,
         })
     }
@@ -160,6 +260,7 @@ pub fn decode_relation_results_v2<'a, C: FnMut() -> bool>(
 
 #[cfg(test)]
 mod tests {
+    mod mixed;
     use super::*;
     use crate::language_install::exact_list;
     use mettail_dovetail_runtime::{SemanticPremiseReceipt, SemanticResourceReceipt};
@@ -190,21 +291,23 @@ mod tests {
             direction: ProjectionDirectionV1::GuestToHost,
             input_sort: TheorySortId(14),
             output_sort: TheorySortId(15),
-            source_occurrence: 16,
-            rule: TheoryRuleProgramId(17),
+            evidence: SemanticProjectionEvidence::Rule {
+                source_occurrence: 16,
+                rule: TheoryRuleProgramId(17),
+                resource: SemanticResourceReceipt::NoSemanticGrade,
+                premises: vec![
+                    SemanticPremiseReceipt::Freshness {
+                        rule: TheoryRuleProgramId(17),
+                        premise: 0,
+                    },
+                    SemanticPremiseReceipt::Freshness {
+                        rule: TheoryRuleProgramId(17),
+                        premise: 0,
+                    },
+                ],
+            },
             input: vec![18],
             output: vec![19],
-            resource: SemanticResourceReceipt::NoSemanticGrade,
-            premises: vec![
-                SemanticPremiseReceipt::Freshness {
-                    rule: TheoryRuleProgramId(17),
-                    premise: 0,
-                },
-                SemanticPremiseReceipt::Freshness {
-                    rule: TheoryRuleProgramId(17),
-                    premise: 0,
-                },
-            ],
             work: 20,
         }
     }

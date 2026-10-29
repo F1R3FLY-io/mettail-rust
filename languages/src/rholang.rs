@@ -2780,6 +2780,7 @@ language! {
             carrier:DdlCarrier |- "noadmit" name@Ident "=" carrier ";" : DdlCatDecl;
         DdlCarrierIdent . |- name@Ident : DdlCarrier;
         DdlCarrierBool . |- "bool" : DdlCarrier;
+        DdlCarrierStr . |- "str" : DdlCarrier;
         DdlOptionSemanticsLimits . entries:Vec(DdlLimitEntry)
             |- "Semantics" "{" "Limits" "{" entries.*sep("") "}" "}" : DdlOptionSection;
         DdlLimitAssignment . value:Int

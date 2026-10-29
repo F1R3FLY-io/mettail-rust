@@ -243,6 +243,8 @@ pub(super) fn role_keys<C: FnMut() -> bool>(
 /// guest-to-host rule relation may connect those endpoints. No constructor
 /// spelling, source text, or first-match ordering selects a projection.
 pub(super) struct SelectedBooleanProjection {
+    pub relation_index: usize,
+    pub scalar_binding: Option<mettail_grammar_core::CheckedScalarProjectionV1>,
     pub projection: u32,
     pub input_sort: TheorySortId,
     pub output_sort: TheorySortId,
@@ -292,7 +294,7 @@ fn select_boolean_projection_inner<C: FnMut() -> bool>(
         .get(action_output_sort.0 as usize)
         .ok_or(InstalledSemanticError::InvalidEvidence("action output sort coordinate"))?;
     let mut selected = None;
-    for relation in &projected.relations {
+    for (relation_index, relation) in projected.relations.iter().enumerate() {
         budget.charge(1, 0)?;
         if relation.direction != ProjectionDirectionV1::GuestToHost
             || relation.input_sort != action_output_sort
@@ -364,13 +366,12 @@ fn select_boolean_projection_inner<C: FnMut() -> bool>(
                         "carrier projection requires a native Boolean guest category",
                     ));
                 }
-                (
-                    true,
-                    vec![LanguageRight::Match, LanguageRight::Construct, LanguageRight::Bridge],
-                )
+                (true, Vec::new())
             },
         };
         selected = Some(SelectedBooleanProjection {
+            relation_index,
+            scalar_binding: None,
             projection: relation.projection,
             input_sort: relation.input_sort,
             output_sort: relation.output_sort,
@@ -594,3 +595,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod carrier_tests;

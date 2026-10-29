@@ -134,11 +134,6 @@ fn select_relation_query<C: FnMut() -> bool>(
         budget,
     )?
     .ok_or(InstalledSemanticError::InvalidSelection("terminal projection not found"))?;
-    if projection.carrier {
-        return Err(InstalledSemanticError::InvalidSelection(
-            "relation observation requires projection receipts from executable rules",
-        ));
-    }
     let count = 3usize
         .checked_add(projection.required.len())
         .ok_or(DynamicReflectionError::WorkLimit)?;
@@ -223,6 +218,23 @@ impl RholangLanguageRuntime {
                     request.terminal_projection,
                     &mut budget,
                 )?;
+                let host_profile =
+                    self.bind_boolean_carrier(&installed, &mut selected.projection, &mut budget)?;
+                if selected.projection.carrier {
+                    budget.charge(
+                        selected.projection.required.len(),
+                        selected.projection.required.len(),
+                    )?;
+                    selected
+                        .required
+                        .try_reserve(selected.projection.required.len())
+                        .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                    for right in &selected.projection.required {
+                        if !selected.required.contains(right) {
+                            selected.required.push(*right);
+                        }
+                    }
+                }
                 let required = std::mem::take(&mut selected.required);
                 let authorized = table
                     .authorize_all(&handle, &required)
@@ -231,7 +243,7 @@ impl RholangLanguageRuntime {
                     table: Arc::clone(table),
                     handle,
                     required,
-                    host_profile: None,
+                    host_profile,
                 });
                 if !Arc::ptr_eq(&authorized, &installed) {
                     return Err(InstalledSemanticError::InvalidEvidence("installed owner changed"));
@@ -376,7 +388,11 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
     budget: &mut ReflectedCodecBudget<'_, C>,
     kernel_work: &mut Option<u64>,
 ) -> Result<
-    (Vec<SemanticRelationNormalFormReceipt>, mettail_prattail::algebra_tower::Sat3),
+    (
+        Vec<SemanticRelationNormalFormReceipt>,
+        Vec<PredicateReceiptGroup>,
+        mettail_prattail::algebra_tower::Sat3,
+    ),
     InstalledSemanticError,
 > {
     use mettail_prattail::algebra_tower::Sat3;
@@ -384,19 +400,6 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
         return Err(InstalledSemanticError::InvalidEvidence(
             "authored predicate category/projection sort mismatch",
         ));
-    }
-    if projection.carrier {
-        // The selected installed relation and pinned host profile authorize
-        // transport of this guest carrier. The existing native path supplies
-        // the complete checked normal-form roster and original receipts.
-        return prepare_native_predicate_results(
-            prepared,
-            sort,
-            source,
-            limits,
-            budget,
-            kernel_work,
-        );
     }
     let adapter = InstalledFltAdapter::new(prepared.installed(), budget)?;
     let category = adapter.input_category(sort, budget)?;
@@ -412,6 +415,7 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
     )?;
     let proven = normalize_relation(prepared, sort, input, limits, budget, kernel_work)?;
     let mut verdict = None;
+    let mut groups = Vec::new();
     for index in 0..proven.normal_forms().len() {
         budget.charge(1, 0)?;
         let decision = budget.run_accounted_stage(|remaining, cancel| {
@@ -436,6 +440,15 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
                 current
             },
         );
+        retain_predicate_group(
+            &mut groups,
+            PredicateReceiptGroup {
+                source_index: index,
+                normalization: None,
+                projections: proofs,
+            },
+            budget,
+        )?;
     }
     let count = proven.normal_forms().len();
     let bytes = count
@@ -448,7 +461,8 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
         .map_err(|_| DynamicReflectionError::AllocationFailed)?;
     let (_graph, forms) = proven.into_parts();
     receipts.extend(forms.into_iter().map(|form| form.receipt));
-    Ok((receipts, verdict.unwrap_or(Sat3::DontKnow)))
+    budget.charge(0, 0)?;
+    Ok((receipts, groups, verdict.unwrap_or(Sat3::DontKnow)))
 }
 
 struct AcceptedRelationCandidate {
@@ -492,6 +506,7 @@ fn run_selected_relation_query<C: FnMut() -> bool>(
             budget,
             kernel_work,
         )? {
+            budget.charge(1, std::mem::size_of::<AcceptedRelationCandidate>())?;
             accepted
                 .try_reserve(1)
                 .map_err(|_| DynamicReflectionError::AllocationFailed)?;
@@ -611,6 +626,13 @@ fn classify_terminal_candidate<C: FnMut() -> bool>(
             kernel_work,
         )?;
         verdict = predicate::fold_uniform_candidate(verdict, current);
+        budget.charge(
+            receipts.len(),
+            receipts
+                .len()
+                .checked_mul(std::mem::size_of::<SemanticProjectionReceipt>())
+                .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+        )?;
         projection_receipts
             .try_reserve(receipts.len())
             .map_err(|_| DynamicReflectionError::AllocationFailed)?;
@@ -619,6 +641,13 @@ fn classify_terminal_candidate<C: FnMut() -> bool>(
     match verdict.unwrap_or(Sat3::DontKnow) {
         Sat3::Sat => {
             let (_graph, normal_forms) = terminal.into_parts();
+            budget.charge(
+                normal_forms.len(),
+                normal_forms
+                    .len()
+                    .checked_mul(std::mem::size_of::<SemanticRelationNormalFormReceipt>())
+                    .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+            )?;
             let mut terminal_receipts = Vec::new();
             terminal_receipts
                 .try_reserve_exact(normal_forms.len())
@@ -631,7 +660,7 @@ fn classify_terminal_candidate<C: FnMut() -> bool>(
     }
 }
 
-fn execute_terminal_projection<C: FnMut() -> bool>(
+pub(super) fn execute_terminal_projection<C: FnMut() -> bool>(
     prepared: &InstalledSemanticBundle<'_>,
     projection: &predicate::SelectedBooleanProjection,
     input: SemanticTransitionInput,
@@ -669,6 +698,7 @@ fn execute_terminal_projection<C: FnMut() -> bool>(
         };
         let (decision, aggregate) = prepared.matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: projection.scalar_binding.as_ref(),
                 image,
                 projection: projection.projection,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -708,25 +738,38 @@ fn execute_terminal_projection<C: FnMut() -> bool>(
         return Err(InstalledSemanticError::InvalidEvidence("projection result aggregate"));
     }
     let mut verdict = None;
+    let count = proven.values.len();
+    budget.charge(
+        count,
+        count
+            .checked_mul(std::mem::size_of::<SemanticProjectionReceipt>())
+            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+    )?;
     let mut receipts = Vec::new();
     receipts
-        .try_reserve_exact(proven.values.len())
+        .try_reserve_exact(count)
         .map_err(|_| DynamicReflectionError::AllocationFailed)?;
-    for value in &proven.values {
+    for index in 0..proven.values.len() {
         let current = classify_fresh_projection_value(
             installed,
             image,
             projection,
             &proven,
-            value,
+            index,
             &expected_input,
-            aggregate,
+            SemanticInputLimits {
+                work: limits.execution.work,
+                nodes: limits.execution.output_nodes,
+                bytes: limits.execution.output_bytes,
+            },
             budget,
         )?;
-        charge_projection_receipt_transport(&value.receipt, budget)?;
         verdict = predicate::fold_uniform_candidate(verdict, current);
     }
     let (_graph, values) = proven.into_parts();
     receipts.extend(values.into_iter().map(|value| value.receipt));
     Ok((verdict.unwrap_or(Sat3::DontKnow), receipts))
 }
+
+#[cfg(test)]
+mod carrier_tests;

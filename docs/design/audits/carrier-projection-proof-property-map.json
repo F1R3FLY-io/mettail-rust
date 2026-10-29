@@ -1,7 +1,7 @@
 {
   "schema": "carrier-projection-proof-property-map/v1",
   "task": "mettail-regex-display-carrier-runtime",
-  "status": "formal_checkpoint_properties_not_run",
+  "status": "formal_models_verified_before_implementation_behavior_properties_passed",
   "model": "formal/rocq/runtime_grammar/theories/CarrierProjection.v",
   "model_sha256": "2b682e4e60254c865e27827467ebb032512d122fa14d48373edf111db81c0b8f",
   "formal_evidence": {
@@ -17,11 +17,28 @@
       "properties": [
         "Generate category and projection names and declaration order.",
         "Mutate every binding field, including provider code epoch.",
-        "Reject missing and duplicate descriptor entries, including equal duplicates."
+        "Reject missing and duplicate descriptor entries, including equal duplicates.",
+        "Compare accepted selections against independently assembled source declarations and image rows.",
+        "Retain the exact installed image after caller references drop.",
+        "Reject foreign image allocations, including equal-content copies.",
+        "Keep execution bytes unchanged while mutating relations, headers, or other image metadata.",
+        "Mutate complete profile records, manifests, descriptor routes, key ABI, native type, domain, and provider identity.",
+        "Check duplicate descriptor names through the shared singleton selector, independently of provider-specific admission."
       ],
       "implementation_seams": [
+        "grammar-core/src/installed.rs",
         "dovetail-runtime/src/theory_image_compiler.rs",
         "rholang-runtime/src/semantic_service/projection.rs"
+      ],
+      "implementation_tests": [
+        "installed::host_profile::tests::duplicate_profile_from_distinct_provider_is_not_authorized_as_same_epoch",
+        "installed::host_profile::tests::host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
       ]
     },
     "C2": {
@@ -36,6 +53,12 @@
       "implementation_seams": [
         "dovetail-runtime/src/semantic_transition_kernel.rs",
         "rholang-runtime/src/host_profile.rs"
+      ],
+      "implementation_tests": [
+        "language_install::tests::selected_projection::installed_projection_refuses_unsupported_host_endpoint_and_nonliteral_carrier_input",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
       ]
     },
     "C3": {
@@ -44,11 +67,28 @@
         "Generate empty, singleton, equal-duplicate, mixed, invalid-member, and incomplete families.",
         "Require exact result and receipt ordering and multiplicity.",
         "Reject the whole family after any invalid member.",
-        "Select a unique value only after complete agreement."
+        "Select a unique value only after complete agreement.",
+        "Resolve every stored source index against the original action or relation outcome.",
+        "Compare complete ordered source, optional normalization, and projection receipt associations.",
+        "Keep empty projection groups and repeated equal sources as distinct occurrences.",
+        "Keep the original source index across each inner normalization result.",
+        "Refuse invalid source indices in the independent reconstruction observer.",
+        "Return no prepared prefix after first or late nested admission failure."
       ],
       "implementation_seams": [
         "rholang-runtime/src/semantic_service/projection.rs",
-        "rholang-runtime/src/semantic_service/relation_observation.rs"
+        "rholang-runtime/src/semantic_service/relation_observation.rs",
+        "rholang-runtime/src/semantic_service/predicate.rs"
+      ],
+      "implementation_tests": [
+        "language_install::tests::selected_projection::generated_projection_family_permutation_preserves_value_selection",
+        "language_install::tests::selected_projection::generated_projection_result_policy_preserves_complete_receipts",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection"
       ]
     },
     "C4": {
@@ -63,6 +103,16 @@
       "implementation_seams": [
         "rholang-runtime/src/semantic_wire/relation.rs",
         "rholang-runtime/src/semantic_service/projection.rs"
+      ],
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows",
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters",
+        "semantic_wire::relation::tests::relation_codec_round_trips_every_result_and_duplicate_proof_occurrence"
       ]
     },
     "C5": {
@@ -70,11 +120,17 @@
       "properties": [
         "Cut work, payload, node, output, and cancellation allowances at each relevant boundary.",
         "Require exact retained work and no successful partial family.",
-        "Never classify an incomplete execution as Unmapped."
+        "Never classify an incomplete execution as Unmapped.",
+        "Cut the checked factory charge callback at every boundary and require no returned binding."
       ],
       "implementation_seams": [
         "dovetail-runtime/src/semantic_transition_kernel.rs",
         "rholang-runtime/src/semantic_service/projection.rs"
+      ],
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure"
       ]
     },
     "C6": {
@@ -87,13 +143,20 @@
       ],
       "implementation_seams": [
         "rholang-runtime/src/language_install/tests/predicate_where.rs",
-        "rholang-runtime/src/semantic_service/wire/tests/projection.rs"
+        "rholang-runtime/src/semantic_service/wire/tests/projection.rs",
+        "rholang-runtime/src/semantic_service/predicate/carrier_tests.rs"
       ],
       "reused_models": [
         "HostProfileLifecycle",
         "GuardedReplyPublication",
         "WherePredicateCommit",
         "NativeBooleanPredicate"
+      ],
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation",
+        "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights",
+        "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
       ]
     }
   },
@@ -101,192 +164,864 @@
     {
       "theorem": "CarrierProjection.reverse_input_is_output",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.reverse_output_is_input",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.carrier_kinds_match_exact",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.transport_exact",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.admitted_literal_transport",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.transport_preserves_literal_payload",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.transport_has_exact_endpoints",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.different_binding_refuses",
       "property_group": "C1",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
     },
     {
       "theorem": "CarrierProjection.different_provider_epoch_refuses",
       "property_group": "C1",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::host_profile::tests::host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed::host_profile::tests::duplicate_profile_from_distinct_provider_is_not_authorized_as_same_epoch",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
     },
     {
       "theorem": "CarrierProjection.unsupported_body_refuses",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec",
+        "language_install::tests::selected_projection::installed_projection_refuses_unsupported_host_endpoint_and_nonliteral_carrier_input"
+      ]
     },
     {
       "theorem": "CarrierProjection.rejected_domain_refuses",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.admitted_domain_round_trip",
       "property_group": "C2",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec"
+      ]
     },
     {
       "theorem": "CarrierProjection.carrier_execution_preserves_prefixes_and_limits",
       "property_group": "C5",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure"
+      ]
     },
     {
       "theorem": "CarrierProjection.cancelled_carrier_has_no_result",
       "property_group": "C5",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure"
+      ]
     },
     {
       "theorem": "CarrierProjection.uncharged_carrier_has_no_result",
       "property_group": "C5",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure"
+      ]
     },
     {
       "theorem": "CarrierProjection.checked_carrier_has_exact_header_kind_and_own_root",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
     },
     {
       "theorem": "CarrierProjection.rule_and_carrier_evidence_are_disjoint",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
     },
     {
       "theorem": "CarrierProjection.rule_evidence_admission_is_unchanged",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
     },
     {
       "theorem": "CarrierProjection.changed_carrier_header_refuses",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
     },
     {
       "theorem": "CarrierProjection.selected_descriptor_has_exact_singleton_roster",
       "property_group": "C1",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
     },
     {
       "theorem": "CarrierProjection.duplicate_descriptor_entries_refuse",
       "property_group": "C1",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
     },
     {
       "theorem": "CarrierProjection.selected_descriptor_is_registered",
       "property_group": "C1",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
     },
     {
       "theorem": "CarrierProjection.complete_carrier_family_preserves_both_receipt_rosters",
-      "property_group": "C4",
-      "property_status": "planned"
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate",
+        "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection",
+        "language_install::tests::selected_projection::generated_projection_result_policy_preserves_complete_receipts",
+        "language_install::tests::selected_projection::generated_projection_family_permutation_preserves_value_selection"
+      ]
     },
     {
       "theorem": "CarrierProjection.incomplete_carrier_family_returns_no_prefix",
       "property_group": "C3",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate",
+        "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection"
+      ]
     },
     {
       "theorem": "CarrierProjection.invalid_carrier_member_refuses_whole_family",
       "property_group": "C3",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups",
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate",
+        "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.kind_inverse",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.carrier_wire_inverse",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.legacy_rule_wire_is_unchanged",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.carrier_and_rule_wire_are_disjoint",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.carrier_is_not_a_legacy_rule",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.legacy_rule_is_not_a_carrier",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.projection_wire_inverse",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.projection_wire_is_injective",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.row_inverse",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.rows_inverse",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.mixed_rows_preserve_pairing_order_and_duplicates",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.failed_row_refuses_all",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows"
+      ]
     },
     {
       "theorem": "CarrierProjectionWire.late_invalid_row_returns_no_prefix",
       "property_group": "C4",
-      "property_status": "planned"
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence",
+        "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.only_exact",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.selected_source_has_complete_evidence",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.selected_full_descriptor_is_unique",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.selected_authored_declaration_is_unique",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+        "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+        "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses",
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.constructed_binding_has_exact_sources",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.constructed_binding_is_expected",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.exact_allocation_retains_complete_image",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.foreign_allocation_refuses",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.changed_image_metadata_refuses",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.equal_execution_fingerprint_does_not_admit_changed_metadata",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.changed_full_provider_profile_refuses",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest",
+        "installed::host_profile::tests::host_profile_rejects_wrong_record_provider_and_manifest_before_publish",
+        "installed::host_profile::tests::duplicate_profile_from_distinct_provider_is_not_authorized_as_same_epoch"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.construction_is_complete_for_exact_selection",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.constructed_binding_refines_existing_transport",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.installed_construction_retains_exact_sources",
+      "property_group": "C1",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.carrier_use_requires_match_construct_and_bridge",
+      "property_group": "C6",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights",
+        "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+        "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.metadata_result_does_not_replace_guest_authority",
+      "property_group": "C6",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights",
+        "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+        "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation"
+      ]
+    },
+    {
+      "theorem": "CarrierProjectionBinding.metadata_result_does_not_replace_host_authority",
+      "property_group": "C6",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner",
+        "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights",
+        "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+        "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.ordered_frame_length",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.retarget_preserves_inner_size",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.retarget_preserves_framed_size",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.leaf_key_length_matches_existing_framing",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.retarget_preserves_leaf_key_length",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.preflight_exact",
+      "property_group": "C5",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.successful_preflight_bounds_actual_target_key",
+      "property_group": "C5",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    },
+    {
+      "theorem": "CarrierNativeLeafBounds.admitted_leaf_frame_and_text_fit_key_bound",
+      "property_group": "C2",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.recover_append",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.recover_block",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.recover_store_with_prefix",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.indexed_storage_reconstructs_every_group",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.indexed_storage_preserves_group_count",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.indexed_storage_preserves_local_rosters",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.source_occurrence_has_its_original_index",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.missing_source_index_refuses_reconstruction",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.indexed_storage_preserves_every_receipt_pair",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.admitted_branch_preserves_exact_roster",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.incomplete_branch_has_no_group",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.failed_member_has_no_group",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.failed_branch_has_no_source",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.failed_source_has_no_preparation",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.incomplete_nested_family_has_no_prepared_prefix",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.failed_nested_member_has_no_prepared_prefix",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+        "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.admitted_source_keeps_its_source",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.preparation_preserves_source_order_and_multiplicity",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "PredicateReceiptGroups.prepared_storage_reconstructs_the_admitted_groups",
+      "property_group": "C3",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+        "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.result_inverse",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.results_inverse",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.complete_results_preserve_every_field_and_occurrence",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.mixed_result_encoding_is_injective",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.legacy_result_encoding_is_unchanged",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::relation_codec_round_trips_every_result_and_duplicate_proof_occurrence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.legacy_result_roster_encoding_is_unchanged",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::relation_codec_round_trips_every_result_and_duplicate_proof_occurrence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.encoded_legacy_results_decode_without_changing_their_fields",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::relation_codec_round_trips_every_result_and_duplicate_proof_occurrence",
+        "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts",
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.failed_member_refuses_roster",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.invalid_projection_receipt_returns_no_result",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.late_invalid_result_returns_no_prefix",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
+    },
+    {
+      "theorem": "CarrierRelationWire.wrong_result_arity_refuses",
+      "property_group": "C4",
+      "property_status": "passed",
+      "implementation_tests": [
+        "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate",
+        "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters"
+      ]
     }
   ],
   "refinement_obligations": [
@@ -295,6 +1030,429 @@
     "Connect expected Binding fields to selected compiler and service evidence.",
     "Refine abstract charge events and cancellation decisions to concrete allocation and callback boundaries.",
     "Reuse retained host and guest handles for registry epoch, seal, rights, and revocation. Receipt data does not grant authority.",
-    "Implement and run every mapped behavior property before task completion."
+    "Implement and run every mapped behavior property before task completion.",
+    "Obtain source and projected image from the same admitted InstalledLanguage owner.",
+    "Use the retained VerifiedProjectedImageV1 allocation and its exact identity, never a digest as metadata equality.",
+    "Decode the selected full descriptor from the same compiled profile record that the factory compares.",
+    "Resolve names with the existing exact lookup and reject duplicate names before using numeric coordinates.",
+    "Reuse one checked selection factory for rule and carrier relations. Preserve existing rule-action checks.",
+    "Delegate factory accounting to the existing fallible charge callback. Prepay exact profile comparison and allocations.",
+    "Keep the immutable metadata result separate from guest Match/Construct and host Bridge authorization."
+  ],
+  "binding_model": {
+    "model": "formal/rocq/runtime_grammar/theories/CarrierProjectionBinding.v",
+    "model_sha256": "edc0b8691b8aa4d277df95f41fc5d9b6cd2a00c8e1eeae0a9359990604b3a451",
+    "source_files_checked": 18,
+    "declarations_checked": 47,
+    "proofs_checked": 17,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "status": "formal_and_behavior_properties_passed"
+  },
+  "receipt_implementation_evidence": {
+    "runtime_tests_passed": 33,
+    "kernel_tests_passed": 2,
+    "test_groups": [
+      {
+        "group": "projection-wire",
+        "passed": 7
+      },
+      {
+        "group": "relation-wire",
+        "passed": 2
+      },
+      {
+        "group": "projection-candidate",
+        "passed": 1
+      },
+      {
+        "group": "selected-projection",
+        "passed": 9
+      },
+      {
+        "group": "funding-roster",
+        "passed": 10
+      },
+      {
+        "group": "public-projection-wire",
+        "passed": 4
+      },
+      {
+        "group": "projection-family",
+        "passed": 1
+      },
+      {
+        "group": "cost-projection",
+        "passed": 1
+      }
+    ],
+    "test_runtime_memory_limit_bytes": 2147483648,
+    "maximum_runtime_rss_kib": 120796,
+    "runtime_compiler_maximum_rss_kib": 16527052,
+    "wire_resource_property": "semantic_wire::projection::tests::carrier_projection_wire_preserves_resource_and_cancellation_boundaries"
+  },
+  "leaf_bounds_model": {
+    "path": "formal/rocq/runtime_grammar/theories/CarrierNativeLeafBounds.v",
+    "sha256": "af73f246b500ad0f00ee22780f7e19680e1c3c392fff8cf41956d2c5fb6826f8",
+    "source_files_compiled": 10,
+    "declarations_checked": 12,
+    "proofs_checked": 8,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "source_correspondence": [
+      "Reuse KernelOperatorMaterialization for the existing operator writer and materialization observer.",
+      "ContentKey::tree uses ordered operator framing and the fixed eight-byte child count.",
+      "The admitted input key and checked childless native view establish the preflight premise.",
+      "Carrier transport changes the fixed-width sort coordinate and preserves the literal payload.",
+      "Term and output byte limits bound exact key size, not resident memory."
+    ]
+  },
+  "selector_implementation_evidence": {
+    "properties_passed": [
+      "installed::scalar_projection::tests::singleton_selection_matches_complete_roster",
+      "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes",
+      "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses"
+    ],
+    "evidence_prefix": "m1-carrier-factory-"
+  },
+  "kernel_implementation_evidence": {
+    "build_prefix": "m1-carrier-dovetail-build-r5",
+    "runtime_manifest": "m1-carrier-kernel-runtime-r5.json",
+    "passed_tests": 5,
+    "new_leaf_property": "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size",
+    "scope": "Native encoding, viewing, leaf-size laws, complete rule families, and cost projection regression."
+  },
+  "predicate_group_model": {
+    "path": "formal/rocq/runtime_grammar/theories/PredicateReceiptGroups.v",
+    "sha256": "6ed6143f81de52857e2735b0416ce1c0ec0c4becc955aff829b6d634a0b984ef",
+    "source_files_compiled": 18,
+    "declarations_checked": 35,
+    "proofs_checked": 19,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "implementation_status": "implemented_behavior_properties_passed",
+    "source_correspondence": [
+      "Original action results and relation receipts remain in PreparedSemanticOutput.",
+      "Each private group retains its original source index, optional additional normalization, and complete projection receipt roster.",
+      "The independent test observer resolves indices against the retained outcome and compares owned receipt pairs.",
+      "Complete preparation retains source and group order, duplicates, and empty projection rosters.",
+      "Failed nested admission returns no prepared prefix.",
+      "PredicateEvidence and PredicateCommit retain the report through the existing guest and host authorization gate."
+    ]
+  },
+  "ddl_carrier_refinement": {
+    "property_map": "ddl-carrier-keyword-proof-property-map.json",
+    "model_sha256": "bc72e7c6a204e971a0a354357f65e13373ed8d434e5cf908214182d30650160e",
+    "status": "formal_model_and_implementation_properties_passed"
+  },
+  "relation_wire_model": {
+    "path": "formal/rocq/runtime_grammar/theories/CarrierRelationWire.v",
+    "sha256": "56ca8c2b87960519d9ac2f55ce43f61fb0a38325954b6e603a06bcbeef8c9cb6",
+    "source_files_compiled": 18,
+    "declarations_checked": 17,
+    "proofs_checked": 11,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "formal_manifest": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-relation-wire-formal/manifest.json",
+    "verified_before_implementation": true,
+    "implementation_status": "existing_codec_composition_and_service_properties_passed",
+    "source_correspondence": [
+      "The existing V2 result contains a closed term, relation receipt, terminal receipt roster, and projection receipt roster.",
+      "The V2 codec already delegates projection receipts to the shared disjoint Rule/Carrier encoder and decoder.",
+      "Legacy conservation assumes unchanged scalar codecs, closed term representation, field order, and the existing 16-field Rule encoding.",
+      "The proof establishes structural wire equality and complete roster refusal. Decoding grants no authority.",
+      "Existing finite-width, closure, resource, and cancellation checks remain required."
+    ],
+    "properties": [
+      "Generate mixed Rule/Carrier V2 results with duplicate source, terminal, and projection occurrences. Compare every field and exact order.",
+      "Preserve existing Rules-only V2 wire values and decoded receipts.",
+      "Reject corrupt inner Carrier tags, late projection receipts, late outer results, and wrong outer arity without a prefix."
+    ]
+  },
+  "implementation_evidence": {
+    "evidence_root": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs",
+    "test_groups": [
+      {
+        "manifest": "m1-carrier-service-runtime-r11.json",
+        "group": "predicate-groups",
+        "passed": 6,
+        "test_log": "m1-carrier-service-predicate-groups-r11.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r11.json",
+        "group": "relation-carrier",
+        "passed": 2,
+        "test_log": "m1-carrier-service-relation-carrier-r11.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r11.json",
+        "group": "relation-wire",
+        "passed": 4,
+        "test_log": "m1-carrier-service-relation-wire-r11.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r11.json",
+        "group": "projection-candidate",
+        "passed": 4,
+        "test_log": "m1-carrier-service-projection-candidate-r11.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r9.json",
+        "group": "predicate-where",
+        "passed": 17,
+        "test_log": "m1-carrier-service-predicate-where-r9.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r9.json",
+        "group": "selected-projection",
+        "passed": 9,
+        "test_log": "m1-carrier-service-selected-projection-r9.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r9.json",
+        "group": "regex-projection",
+        "passed": 3,
+        "test_log": "m1-carrier-service-regex-projection-r9.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r8.json",
+        "group": "ddl-carrier",
+        "passed": 5,
+        "test_log": "m1-carrier-service-ddl-carrier-r8.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r8.json",
+        "group": "ddl-admission",
+        "passed": 7,
+        "test_log": "m1-carrier-service-ddl-admission-r8.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r8.json",
+        "group": "ddl-host-reservation",
+        "passed": 1,
+        "test_log": "m1-carrier-service-ddl-host-reservation-r8.log"
+      },
+      {
+        "manifest": "m1-carrier-service-runtime-r6.json",
+        "group": "projection-wire",
+        "passed": 7,
+        "test_log": "m1-carrier-service-projection-wire-r6.log"
+      },
+      {
+        "manifest": "m1-carrier-service-remainder-runtime-r6.json",
+        "group": "funding-roster",
+        "passed": 10,
+        "test_log": "m1-carrier-service-remainder-funding-roster-r6.log"
+      },
+      {
+        "manifest": "m1-carrier-service-remainder-runtime-r6.json",
+        "group": "public-projection-wire",
+        "passed": 4,
+        "test_log": "m1-carrier-service-remainder-public-projection-wire-r6.log"
+      },
+      {
+        "manifest": "m1-carrier-factory-runtime-r1.json",
+        "group": "scalar-selector",
+        "passed": 3,
+        "test_log": "m1-carrier-factory-scalar-selector-r1.log"
+      },
+      {
+        "manifest": "m1-carrier-factory-runtime-r2.json",
+        "group": "host-profile-refusal",
+        "passed": 1,
+        "test_log": "m1-carrier-factory-host-profile-refusal-r2.log"
+      },
+      {
+        "manifest": "m1-carrier-factory-runtime-r2.json",
+        "group": "provider-epoch",
+        "passed": 1,
+        "test_log": "m1-carrier-factory-provider-epoch-r2.log"
+      },
+      {
+        "manifest": "m1-carrier-kernel-runtime-r5.json",
+        "group": "leaf-bounds",
+        "passed": 1,
+        "test_log": "m1-carrier-kernel-leaf-bounds-r5.log"
+      },
+      {
+        "manifest": "m1-carrier-kernel-runtime-r5.json",
+        "group": "native-encoding",
+        "passed": 1,
+        "test_log": "m1-carrier-kernel-native-encoding-r5.log"
+      },
+      {
+        "manifest": "m1-carrier-kernel-runtime-r5.json",
+        "group": "native-view",
+        "passed": 1,
+        "test_log": "m1-carrier-kernel-native-view-r5.log"
+      },
+      {
+        "manifest": "m1-carrier-kernel-runtime-r5.json",
+        "group": "projection-family",
+        "passed": 1,
+        "test_log": "m1-carrier-kernel-projection-family-r5.log"
+      },
+      {
+        "manifest": "m1-carrier-kernel-runtime-r5.json",
+        "group": "cost-projection",
+        "passed": 1,
+        "test_log": "m1-carrier-kernel-cost-projection-r5.log"
+      }
+    ],
+    "unique_tests_passed": 89,
+    "test_logs": {
+      "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups": "m1-carrier-service-predicate-groups-r11.log",
+      "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure": "m1-carrier-service-relation-carrier-r11.log",
+      "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection": "m1-carrier-service-relation-carrier-r11.log",
+      "semantic_wire::relation::tests::mixed::mixed_relation_wire_preserves_every_field_order_and_duplicate": "m1-carrier-service-relation-wire-r11.log",
+      "semantic_wire::relation::tests::mixed::relation_wire_preserves_admitted_empty_rosters": "m1-carrier-service-relation-wire-r11.log",
+      "semantic_wire::relation::tests::relation_codec_rejects_unknown_projection_direction_and_small_allowance": "m1-carrier-service-relation-wire-r11.log",
+      "semantic_wire::relation::tests::relation_codec_round_trips_every_result_and_duplicate_proof_occurrence": "m1-carrier-service-relation-wire-r11.log",
+      "semantic_service::projection::tests::carrier_service_refuses_foreign_owners_wrong_categories_and_missing_numeric_codec": "m1-carrier-service-projection-candidate-r11.log",
+      "semantic_service::projection::tests::checked_carrier_factory_matches_source_and_preserves_its_owner": "m1-carrier-service-projection-candidate-r11.log",
+      "semantic_service::projection::tests::generated_projection_candidate_checks_every_retained_coordinate": "m1-carrier-service-projection-candidate-r11.log",
+      "semantic_service::projection::tests::scalar_factory_compares_complete_admitted_profile_and_manifest": "m1-carrier-service-projection-candidate-r11.log",
+      "language_install::tests::predicate_where::projected_guest_publication_is_refused_after_host_profile_revocation": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_authored_projection_actual_comm_requires_complete_true_evidence": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_authored_projection_precedes_native_boolean_carrier_fallback": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_carrier_relation_guards_actual_rspace_comm": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_carrier_relation_uses_complete_checked_native_roster": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_boolean_actual_comm_requires_complete_true_evidence": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_boolean_negation_requires_determinate_evidence": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_boolean_projection_requires_complete_uniform_evidence": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_boolean_requires_rights_owner_and_complete_budget": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_carrier_fallback_requires_no_applicable_authored_relation": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_native_fallback_rechecks_exact_host_profile_at_comm": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_predicate_reuses_checked_kernel_and_retains_revocable_authority": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_uses_authored_boolean_projection_without_an_action_descriptor": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::predicate_where::where_uses_selected_gslt_projection_after_existing_observation_action": "m1-carrier-service-predicate-where-r9.log",
+      "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::generated_projection_family_permutation_preserves_value_selection": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::generated_projection_rejects_foreign_handles_and_wrong_guest_membership": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::generated_projection_result_policy_preserves_complete_receipts": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::generated_reverse_projection_composes_with_typed_holes": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::installed_projection_refuses_incomplete_cancelled_and_wrong_endpoint_inputs": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::installed_projection_refuses_unsupported_host_endpoint_and_nonliteral_carrier_input": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::installed_projection_service_roundtrip_uses_existing_typed_hole_admission": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::selected_projection::installed_reverse_projection_kernel_uses_named_non_native_category": "m1-carrier-service-selected-projection-r9.log",
+      "language_install::tests::regex_gslt::projections::regex_projection_matrix_preserves_direct_reverse_and_completed_boolean_domains": "m1-carrier-service-regex-projection-r9.log",
+      "language_install::tests::regex_gslt::projections::regex_projection_matrix_refuses_mixed_unmapped_incomplete_and_exhausted_predicates": "m1-carrier-service-regex-projection-r9.log",
+      "language_install::tests::regex_gslt::projections::regex_projection_matrix_revocation_prevents_actual_reply_mutation": "m1-carrier-service-regex-projection-r9.log",
+      "ddl_ast::carrier_tests::carrier_keywords_preserve_host_reservation_and_source_admission": "m1-carrier-service-ddl-carrier-r8.log",
+      "ddl_ast::carrier_tests::carrier_lowering_refuses_every_failed_reservation_without_a_prefix": "m1-carrier-service-ddl-carrier-r8.log",
+      "ddl_ast::carrier_tests::every_scalar_carrier_spelling_has_exact_generated_lowering": "m1-carrier-service-ddl-carrier-r8.log",
+      "ddl_ast::carrier_tests::generated_carrier_rows_preserve_names_flags_order_and_exact_wire": "m1-carrier-service-ddl-carrier-r8.log",
+      "ddl_ast::carrier_tests::unknown_carrier_names_still_fail_canonical_admission": "m1-carrier-service-ddl-carrier-r8.log",
+      "ddl_ast::admission_tests::captured_strings_decode_once_and_malformed_projection_stays_an_error": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::deep_ddl_plans_use_the_existing_heap_worklist_and_leave_data_to_the_host": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::every_build_and_finish_cut_refuses_without_a_partial_result_or_budget_reset": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::finishing_rejects_arity_underflow_repeated_missing_and_unused_process_slots": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::generated_projection_groups_lower_as_typed_structural_ddl_nodes": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::overflow_is_checked_before_a_roster_or_canonical_list_is_allocated": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::admission_tests::paid_plan_preserves_exact_postorder_process_identity_and_closed_wire_metadata": "m1-carrier-service-ddl-admission-r8.log",
+      "ddl_ast::context_tests::context_tokens_preserve_existing_host_primary_and_reservation": "m1-carrier-service-ddl-host-reservation-r8.log",
+      "semantic_wire::projection::tests::carrier_projection_wire_preserves_resource_and_cancellation_boundaries": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::carrier_projection_wire_refuses_unknown_tags_arities_and_late_rows": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::generated_carrier_projection_wire_preserves_mixed_evidence": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::generated_projection_wire_preserves_all_fields_and_duplicate_rows": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::projection_wire_has_exact_resource_and_cancellation_boundaries": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::projection_wire_keeps_legacy_rule_and_disjoint_carrier_layouts": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_wire::projection::tests::projection_wire_refuses_empty_invalid_index_and_malformed_late_rows": "m1-carrier-service-projection-wire-r6.log",
+      "semantic_service::funding_roster_tests::finite_checker_refuses_duplicate_generators_and_uncertified_host_templates": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_installation_rejects_wrong_selector_and_proof_commitments": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_authenticates_every_base_owner_byte": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_authenticates_grade_sort_and_cost_owner": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_never_publishes_after_work_exhaustion_or_cancellation": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_rejects_altered_base_roster_owners": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_rejects_altered_cost_owner_sort_and_grade_key": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_rejects_revoked_language_and_host_owners": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::funding_preparation_requires_both_rights_and_the_original_registry": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::funding_roster_tests::installed_cost_grade_projects_through_typed_inverse_to_canonical_par": "m1-carrier-service-remainder-funding-roster-r6.log",
+      "semantic_service::wire::tests::projection::projection_publication_guards_actual_matched_and_unmatched_space_mutation": "m1-carrier-service-remainder-public-projection-wire-r6.log",
+      "semantic_service::wire::tests::projection::projection_reply_preserves_limits_cancellation_and_retained_authority": "m1-carrier-service-remainder-public-projection-wire-r6.log",
+      "semantic_service::wire::tests::projection::public_projection_and_construction_recheck_their_separate_authorities": "m1-carrier-service-remainder-public-projection-wire-r6.log",
+      "semantic_service::wire::tests::projection::registered_projection_endpoint_roundtrips_both_directions_and_policies": "m1-carrier-service-remainder-public-projection-wire-r6.log",
+      "installed::scalar_projection::tests::equal_duplicate_after_unrelated_names_refuses": "m1-carrier-factory-scalar-selector-r1.log",
+      "installed::scalar_projection::tests::singleton_selection_cannot_publish_before_the_roster_finishes": "m1-carrier-factory-scalar-selector-r1.log",
+      "installed::scalar_projection::tests::singleton_selection_matches_complete_roster": "m1-carrier-factory-scalar-selector-r1.log",
+      "installed::host_profile::tests::host_profile_rejects_wrong_record_provider_and_manifest_before_publish": "m1-carrier-factory-host-profile-refusal-r2.log",
+      "installed::host_profile::tests::duplicate_profile_from_distinct_provider_is_not_authorized_as_same_epoch": "m1-carrier-factory-provider-epoch-r2.log",
+      "semantic_transition_kernel::tests::native_carrier_retarget_preserves_exact_leaf_size": "m1-carrier-kernel-leaf-bounds-r5.log",
+      "semantic_transition_kernel::tests::positional_native_encoding_matches_the_existing_writer_exactly": "m1-carrier-kernel-native-encoding-r5.log",
+      "semantic_transition_kernel::tests::positional_native_view_decodes_exact_native_values_and_work": "m1-carrier-kernel-native-view-r5.log",
+      "theory_image_compiler::tests::projected_image_reuses_flat_rules_and_preserves_overlapping_candidates": "m1-carrier-kernel-projection-family-r5.log",
+      "theory_image_compiler::tests::checked_cost_projection_dispatch_is_ungraded_only_for_selected_appended_rule": "m1-carrier-kernel-cost-projection-r5.log"
+    },
+    "formal_models": [
+      {
+        "model": "formal/rocq/runtime_grammar/theories/CarrierProjection.v",
+        "sha256": "2b682e4e60254c865e27827467ebb032512d122fa14d48373edf111db81c0b8f",
+        "proofs_checked": 38,
+        "manifest": "m1-carrier-projection-formal/manifest.json",
+        "global_axioms": [],
+        "independent_kernel_exit": 0
+      },
+      {
+        "model": "formal/rocq/runtime_grammar/theories/CarrierProjectionBinding.v",
+        "sha256": "edc0b8691b8aa4d277df95f41fc5d9b6cd2a00c8e1eeae0a9359990604b3a451",
+        "proofs_checked": 17,
+        "manifest": "m1-carrier-binding-formal/manifest.json",
+        "global_axioms": [],
+        "independent_kernel_exit": 0
+      },
+      {
+        "model": "formal/rocq/runtime_grammar/theories/CarrierNativeLeafBounds.v",
+        "sha256": "af73f246b500ad0f00ee22780f7e19680e1c3c392fff8cf41956d2c5fb6826f8",
+        "proofs_checked": 8,
+        "manifest": "m1-carrier-leaf-formal/manifest.json",
+        "global_axioms": [],
+        "independent_kernel_exit": 0
+      },
+      {
+        "model": "formal/rocq/runtime_grammar/theories/PredicateReceiptGroups.v",
+        "sha256": "6ed6143f81de52857e2735b0416ce1c0ec0c4becc955aff829b6d634a0b984ef",
+        "proofs_checked": 19,
+        "manifest": "m1-predicate-groups-formal/manifest.json",
+        "global_axioms": [],
+        "independent_kernel_exit": 0
+      },
+      {
+        "model": "formal/rocq/runtime_grammar/theories/CarrierRelationWire.v",
+        "sha256": "56ca8c2b87960519d9ac2f55ce43f61fb0a38325954b6e603a06bcbeef8c9cb6",
+        "proofs_checked": 11,
+        "manifest": "m1-carrier-relation-wire-formal/manifest.json",
+        "global_axioms": [],
+        "independent_kernel_exit": 0
+      }
+    ],
+    "scope": "The model proofs and behavior properties establish the recorded refinement obligations. They are not a machine-checked proof of Rust.",
+    "current_host_carriers": [
+      "Boolean",
+      "String"
+    ],
+    "production_checkpoint": "m1-carrier-service-build-r9",
+    "final_test_checkpoint": "m1-carrier-service-build-r11",
+    "runtime_memory_limit_bytes": 2147483648,
+    "production_changed_after_r9": false
+  },
+  "evidence_qualifications": [
+    "Profile mutation properties test the complete compiled-reference comparison. They do not separately reach later descriptor-domain branches.",
+    "Provider identity belongs to installation and live authorization. Equal metadata from another provider does not itself require metadata selection refusal.",
+    "Image mutation properties preserve executable data and reject another retained allocation. They do not assume fingerprint injectivity.",
+    "The shared receipt checker tests common coordinates with Rule evidence. Carrier properties separately test native evidence and exact keys.",
+    "Logical work, payload reservations, and exact-key byte limits do not measure resident memory.",
+    "The current host provider transports Boolean and String leaves. Numeric controls establish refusal without truncation, not numeric transport.",
+    "The group model assumes a complete kernel family. Direct kernel comparison establishes adapter preservation, not an independent proof of the kernel.",
+    "Missing-index refusal belongs to the independent reconstruction observer. Production groups remain private and use checked construction.",
+    "Legacy V2 conservation assumes unchanged field order, scalar codecs, closed terms, and the existing Rule receipt layout.",
+    "Group helper lemmas describe ordered recovery and nested failure. Their mapped behavior properties do not require duplicate runtime functions."
   ]
 }

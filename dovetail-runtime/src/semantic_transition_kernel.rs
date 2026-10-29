@@ -15,17 +15,17 @@ use dovetail::set_automaton::{
 };
 use dovetail::{egraph::EClassId, egraph::EGraph, egraph::EGraphConfig, egraph::ENode};
 use mettail_grammar_core::{
-    AccountedTheoryFingerprintError, CollectionKind, LanguageRight, LanguageRights, PathMapModeV1,
-    ProjectedTheorySemanticImageV1, ProjectionDirectionV1, ProjectionRelationBodyImageV1,
-    SemanticEffectClassV1, SemanticNormalizationBranchingV1, TheoryActionExecutionImageV1,
-    TheoryActionId, TheoryConstructorId, TheoryConstructorImageV1, TheoryEffectId,
-    TheoryImageError, TheoryImageIntrinsicV1, TheoryImageOperatorV1, TheoryImageTermFormV1,
-    TheoryJudgmentId, TheoryJudgmentPatternAutomatonV1, TheoryJudgmentRuleProgramId,
-    TheoryLimitsV1, TheoryLiteralCarrierV1, TheoryLiteralV1, TheoryPatternAutomatonV1,
-    TheoryPatternStateFormV1, TheoryPatternStateId, TheoryPatternStateV1, TheoryResourceProfileV1,
-    TheoryRuleDispositionV1, TheoryRuleOriginV1, TheoryRuleProgramId, TheoryRuleProgramV1,
-    TheorySemanticImageV1, TheorySortId, TheorySortKindImageV1, TheoryVariableId,
-    VerifiedCostImageV1, VerifiedProjectedImageV1, PROJECTED_THEORY_IMAGE_ABI_V1,
+    AccountedTheoryFingerprintError, CheckedScalarProjectionV1, CollectionKind, LanguageRight,
+    LanguageRights, PathMapModeV1, ProjectedTheorySemanticImageV1, ProjectionDirectionV1,
+    ProjectionRelationBodyImageV1, SemanticEffectClassV1, SemanticNormalizationBranchingV1,
+    TheoryActionExecutionImageV1, TheoryActionId, TheoryConstructorId, TheoryConstructorImageV1,
+    TheoryEffectId, TheoryImageError, TheoryImageIntrinsicV1, TheoryImageOperatorV1,
+    TheoryImageTermFormV1, TheoryJudgmentId, TheoryJudgmentPatternAutomatonV1,
+    TheoryJudgmentRuleProgramId, TheoryLimitsV1, TheoryLiteralCarrierV1, TheoryLiteralV1,
+    TheoryPatternAutomatonV1, TheoryPatternStateFormV1, TheoryPatternStateId, TheoryPatternStateV1,
+    TheoryResourceProfileV1, TheoryRuleDispositionV1, TheoryRuleOriginV1, TheoryRuleProgramId,
+    TheoryRuleProgramV1, TheorySemanticImageV1, TheorySortId, TheorySortKindImageV1,
+    TheoryVariableId, VerifiedCostImageV1, VerifiedProjectedImageV1, PROJECTED_THEORY_IMAGE_ABI_V1,
 };
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -837,6 +837,7 @@ pub struct SemanticActionExecutionRequest<'a> {
 /// Execute one installed, rule-backed projection direction. The installed
 /// service must bind this image to its handle and codec profile before use.
 pub struct SemanticProjectionExecutionRequest<'a> {
+    pub scalar_binding: Option<&'a CheckedScalarProjectionV1>,
     pub image: &'a ProjectedTheorySemanticImageV1,
     pub projection: u32,
     pub direction: ProjectionDirectionV1,
@@ -987,6 +988,151 @@ impl SemanticTransitionMatcher {
         Ok(matcher)
     }
 
+    fn execute_carrier_projection_accounted<C: FnMut() -> bool>(
+        &self,
+        binding: &CheckedScalarProjectionV1,
+        granted_rights: &LanguageRights,
+        input: SemanticTransitionInput,
+        limits: SemanticTransitionLimits,
+        mut is_cancelled: C,
+    ) -> (SemanticProjectionDecision, u64) {
+        let mut work = input.admission_work;
+        let outcome = (|| {
+            charge_work_units(&mut work, limits.work, 0, &mut is_cancelled)?;
+            if !granted_rights.contains(LanguageRight::Match)
+                || !granted_rights.contains(LanguageRight::Construct)
+            {
+                return Ok(None);
+            }
+            let image = binding.image();
+            let relation = binding.relation();
+            let carrier = binding.scalar_entry().carrier.clone();
+            let view = theory_positional_native_view(
+                &image.execution,
+                &input.egraph,
+                input.root,
+                relation.input_sort,
+                &mut work,
+                limits.work,
+                &mut is_cancelled,
+            )?;
+            let Some(TheoryPositionalNativeView::Literal { value, .. }) = view else {
+                return Ok(None);
+            };
+            if !matches!(
+                (&carrier, value),
+                (TheoryLiteralCarrierV1::Boolean, RuntimeLiteralRef::Boolean(_))
+                    | (TheoryLiteralCarrierV1::String, RuntimeLiteralRef::String(_))
+            ) {
+                return Ok(None);
+            }
+            let key_bytes = input.exact_key.len();
+            if limits.term_nodes == 0 || key_bytes > limits.term_bytes {
+                return Err(SemanticMatchUndetermined::InputLimitExceeded);
+            }
+            if limits.outputs == 0 || limits.output_nodes == 0 || key_bytes > limits.output_bytes {
+                return Err(SemanticMatchUndetermined::OutputLimitExceeded);
+            }
+            let literal = match value {
+                RuntimeLiteralRef::Boolean(value) => TheoryLiteralV1::Boolean(value),
+                RuntimeLiteralRef::String(value) => {
+                    charge_work_units(&mut work, limits.work, value.len(), &mut is_cancelled)?;
+                    let mut owned = String::new();
+                    owned
+                        .try_reserve_exact(value.len())
+                        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                    owned.push_str(value);
+                    TheoryLiteralV1::String(owned)
+                },
+                _ => return Ok(None),
+            };
+            let operator = TheoryImageOperatorV1::Literal {
+                sort: relation.output_sort,
+                value: literal,
+            };
+            let encoding = TheoryPositionalNativeEncoding::new(&operator)?
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            charge_work_units(
+                &mut work,
+                limits.work,
+                encoding.fresh_node_payload_bytes(0)?,
+                &mut is_cancelled,
+            )?;
+            let mut graph = EGraph::with_config(EGraphConfig { max_nodes: 1 });
+            let output = graph
+                .try_add_with_budget(ENode::leaf(encoding.encode()?))
+                .ok_or(SemanticMatchUndetermined::EGraphNodeBudgetExhausted)?;
+            charge_work_units(&mut work, limits.work, key_bytes, &mut is_cancelled)?;
+            let output_key = exact_ground_key(
+                &graph,
+                output,
+                &mut work,
+                GroundKeyLimits {
+                    work: limits.work,
+                    nodes: limits.output_nodes,
+                    bytes: limits.output_bytes,
+                    limit_reason: SemanticMatchUndetermined::OutputLimitExceeded,
+                },
+                &mut is_cancelled,
+            )?;
+            if output_key.len() != key_bytes {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            }
+            let receipt_bytes = key_bytes
+                .checked_add(output_key.len())
+                .ok_or(SemanticMatchUndetermined::OutputLimitExceeded)?;
+            charge_work_units(&mut work, limits.work, receipt_bytes, &mut is_cancelled)?;
+            let input_key = clone_copy_slice(input.exact_key.as_bytes())?;
+            let output_key = clone_copy_slice(output_key.as_bytes())?;
+            charge_work(&mut work, limits.work, &mut is_cancelled)?;
+            let mut values = Vec::new();
+            values
+                .try_reserve_exact(1)
+                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+            charge_work_units(&mut work, limits.work, 0, &mut is_cancelled)?;
+            values.push(SemanticProjectionValue {
+                output,
+                output_sort: relation.output_sort,
+                substitution: SemanticActionSubstitution { bindings: Vec::new() },
+                receipt: SemanticProjectionReceipt {
+                    projected_language_fingerprint: image.projected_language_fingerprint,
+                    base_image_fingerprint: image.base_image_fingerprint,
+                    image_fingerprint: self
+                        .projected_execution_fingerprint
+                        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?,
+                    host_signature_fingerprint: image.host_signature_fingerprint,
+                    host_codec_profile_fingerprint: image.host_codec_profile_fingerprint,
+                    projection: relation.projection,
+                    direction: relation.direction,
+                    input_sort: relation.input_sort,
+                    output_sort: relation.output_sort,
+                    evidence: SemanticProjectionEvidence::Carrier { carrier },
+                    input: input_key,
+                    output: output_key,
+                    work,
+                },
+            });
+            Ok(Some(ProvenSemanticProjections {
+                egraph: graph,
+                values,
+                work,
+                stats: SetAutomatonStats::default(),
+            }))
+        })();
+        let decision = match outcome {
+            Ok(Some(proven)) => SemanticProjectionDecision::Proven(proven),
+            Ok(None) => {
+                SemanticProjectionDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+            },
+            Err(reason) => SemanticProjectionDecision::Undetermined {
+                reason,
+                work,
+                stats: SetAutomatonStats::default(),
+            },
+        };
+        (decision, work)
+    }
+
     /// Execute a selected cross-sort relation through the existing bounded
     /// one-step action machine. The private action is a backend dispatch key,
     /// never part of the resulting projection receipt or the guest theory.
@@ -999,6 +1145,7 @@ impl SemanticTransitionMatcher {
         C: FnMut() -> bool,
     {
         let SemanticProjectionExecutionRequest {
+            scalar_binding,
             image,
             projection,
             direction,
@@ -1032,6 +1179,27 @@ impl SemanticTransitionMatcher {
                 input.admission_work,
             );
         };
+        if let Some(binding) = scalar_binding {
+            if !binding.is_carrier()
+                || !binding.same_image(image)
+                || !self
+                    .installed_projected_image
+                    .as_ref()
+                    .is_some_and(|witness| witness.same_image(image))
+                || binding.relation().projection != projection
+                || binding.relation().direction != direction
+                || binding.relation().dispatch_action.is_some()
+            {
+                return invalid(input.admission_work);
+            }
+            return self.execute_carrier_projection_accounted(
+                binding,
+                granted_rights,
+                input,
+                limits,
+                is_cancelled,
+            );
+        }
         let (fingerprint, hash_work) = if let Some(witness) = self
             .installed_projected_image
             .as_ref()
@@ -1262,12 +1430,14 @@ impl SemanticTransitionMatcher {
                     direction,
                     input_sort: relation.input_sort,
                     output_sort,
-                    source_occurrence,
-                    rule: receipt.rule,
+                    evidence: SemanticProjectionEvidence::Rule {
+                        source_occurrence,
+                        rule: receipt.rule,
+                        resource: receipt.resource,
+                        premises: receipt.premises,
+                    },
                     input: receipt.input,
                     output: receipt.output,
-                    resource: receipt.resource,
-                    premises: receipt.premises,
                     work: receipt.work,
                 },
             });
@@ -6134,8 +6304,19 @@ pub enum SemanticTransitionDecision {
     },
 }
 
-/// Published proof for one selected, cross-endpoint GSLT rule occurrence.
-/// Internal dispatch action/effect identifiers never cross this boundary.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SemanticProjectionEvidence {
+    Rule {
+        source_occurrence: u32,
+        rule: TheoryRuleProgramId,
+        resource: SemanticResourceReceipt,
+        premises: Vec<SemanticPremiseReceipt>,
+    },
+    Carrier {
+        carrier: TheoryLiteralCarrierV1,
+    },
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SemanticProjectionReceipt {
     pub projected_language_fingerprint: [u8; 32],
@@ -6147,12 +6328,9 @@ pub struct SemanticProjectionReceipt {
     pub direction: ProjectionDirectionV1,
     pub input_sort: TheorySortId,
     pub output_sort: TheorySortId,
-    pub source_occurrence: u32,
-    pub rule: TheoryRuleProgramId,
+    pub evidence: SemanticProjectionEvidence,
     pub input: Vec<u8>,
     pub output: Vec<u8>,
-    pub resource: SemanticResourceReceipt,
-    pub premises: Vec<SemanticPremiseReceipt>,
     pub work: u64,
 }
 
@@ -12345,6 +12523,44 @@ mod tests {
             Err(SemanticMatchUndetermined::InvalidImageEvidence),
         );
         assert_eq!(work, 10, "an invalid child report is not a fabricated charge");
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn native_carrier_retarget_preserves_exact_leaf_size(
+            source_sort in proptest::prelude::any::<u32>(),
+            target_sort in proptest::prelude::any::<u32>(),
+            text in proptest::collection::vec(proptest::prelude::any::<char>(), 0..128),
+            boolean in proptest::prelude::any::<bool>(),
+        ) {
+            let text: String = text.into_iter().collect();
+            for value in [TheoryLiteralV1::Boolean(boolean), TheoryLiteralV1::String(text)] {
+                let source = TheoryImageOperatorV1::Literal { sort: TheorySortId(source_sort), value: value.clone() };
+                let target = TheoryImageOperatorV1::Literal { sort: TheorySortId(target_sort), value: value.clone() };
+                let mut source_inner = Vec::new();
+                let mut target_inner = Vec::new();
+                source.write_content(&mut source_inner);
+                target.write_content(&mut target_inner);
+                proptest::prop_assert_eq!(source_inner.len(), target_inner.len());
+                let source_machine = theory_operator_to_machine(&source);
+                let target_machine = theory_operator_to_machine(&target);
+                let mut source_frame = Vec::new();
+                let mut target_frame = Vec::new();
+                source_machine.write_content(&mut source_frame);
+                target_machine.write_content(&mut target_frame);
+                let source_key = ContentKey::tree(&source_machine, Vec::new());
+                let target_key = ContentKey::tree(&target_machine, Vec::new());
+                proptest::prop_assert_eq!(source_frame.len(), target_frame.len());
+                proptest::prop_assert_eq!(source_key.len(), 2 * source_frame.len() + 9);
+                proptest::prop_assert_eq!(target_key.len(), 2 * target_frame.len() + 9);
+                proptest::prop_assert_eq!(source_key.len(), target_key.len());
+                proptest::prop_assert!(target_frame.len() <= target_key.len());
+                proptest::prop_assert_eq!(source_key == target_key, source_sort == target_sort);
+                if let TheoryLiteralV1::String(text) = value {
+                    proptest::prop_assert!(text.len() <= target_key.len());
+                }
+            }
+        }
     }
 
     #[test]

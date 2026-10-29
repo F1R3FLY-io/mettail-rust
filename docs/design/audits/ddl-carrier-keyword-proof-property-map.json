@@ -1,0 +1,241 @@
+{
+  "schema": "ddl-carrier-keyword-proof-property-map/v1",
+  "task": "mettail-regex-display-carrier-runtime",
+  "status": "formal_and_implementation_properties_passed",
+  "model": "formal/rocq/rho_bridge/theories/DdlCarrierKeywordExtension.v",
+  "model_sha256": "bc72e7c6a204e971a0a354357f65e13373ed8d434e5cf908214182d30650160e",
+  "formal_evidence": {
+    "source_files_compiled": 16,
+    "declarations_checked": 59,
+    "new_theorems": 11,
+    "global_axioms": [],
+    "independent_kernel_exit": 0,
+    "manifest": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-ddl-carrier-formal/manifest.json",
+    "verified_before_implementation": true
+  },
+  "source_correspondence": {
+    "local_productions": "languages/src/rholang.rs: DdlCarrierIdent, DdlCarrierBool, DdlCarrierStr",
+    "spelling": "rholang-runtime/src/ddl_ast.rs: carrier_spelling",
+    "source_admission": "languages/src/rholang/source_profile_policy.rs: nullary DdlCarrierStr row",
+    "ordered_lowering": "rholang-runtime/src/ddl_ast.rs: Task::CatDecl and existing finishing paths",
+    "canonical_admission": "mettail-elab/src/schema.rs: decode_carrier",
+    "properties": "rholang-runtime/src/ddl_ast/carrier_tests.rs"
+  },
+  "assumptions": [
+    "Symbolic fixed-token numbers identify bool and str. They are not generated token discriminants.",
+    "The existing lexer supplies exact fixed-token spelling. Other token families do not match these carrier productions.",
+    "Only bool and str in the 21-name canonical scalar roster coincide with fixed host terminals.",
+    "The existing text encoder supplies the stated erasure equation.",
+    "The model covers the local production extension. Generated-parser and installed-consumer tests establish source correspondence.",
+    "This increment changes no parser algorithm, kernel algorithm, worklist count, or physical-memory policy."
+  ],
+  "groups": {
+    "D1": {
+      "purpose": "Preserve existing readings and add the fixed str carrier.",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ]
+    },
+    "D2": {
+      "purpose": "Preserve host keyword reservation and ToStr parsing.",
+      "properties": [
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ]
+    },
+    "D3": {
+      "purpose": "Preserve exact category names, flags, spellings, order, and wire values.",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire"
+      ]
+    },
+    "D4": {
+      "purpose": "Preserve canonical rejection and complete reservation refusal.",
+      "properties": [
+        "unknown_carrier_names_still_fail_canonical_admission",
+        "carrier_lowering_refuses_every_failed_reservation_without_a_prefix"
+      ]
+    },
+    "D5": {
+      "purpose": "Exercise the original str fixture through installed carrier execution.",
+      "properties": [
+        "checked_carrier_factory_matches_source_and_preserves_its_owner"
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "theorem": "prior_carrier_readings_are_preserved",
+      "group": "D1",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "only_the_missing_string_reading_is_added",
+      "group": "D1",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "admitted_carrier_spelling_is_exact",
+      "group": "D3",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "existing_keyword_redeclaration_preserves_lexing",
+      "group": "D2",
+      "properties": [
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "string_keyword_keeps_its_own_accept",
+      "group": "D2",
+      "properties": [
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "complete_scalar_roster_has_exact_carrier_readings",
+      "group": "D1",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "reserved_string_witness_was_missing",
+      "group": "D1",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json",
+      "evidence_qualification": "This theorem characterizes the legacy production. The saved r6 failure supplies historical source evidence. The r8 properties exercise the repaired production.",
+      "historical_failure_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-projection-candidate-r6.log"
+    },
+    {
+      "theorem": "boolean_and_named_string_controls_are_unchanged",
+      "group": "D1",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire",
+        "carrier_keywords_preserve_host_reservation_and_source_admission"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "string_constructor_has_exact_existing_category_payload",
+      "group": "D3",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "category_payload_preserves_name_flag_and_order",
+      "group": "D3",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    },
+    {
+      "theorem": "carrier_text_uses_existing_encoder_erasure",
+      "group": "D3",
+      "properties": [
+        "every_scalar_carrier_spelling_has_exact_generated_lowering",
+        "generated_carrier_rows_preserve_names_flags_order_and_exact_wire"
+      ],
+      "status": "passed",
+      "evidence": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json"
+    }
+  ],
+  "reused_models": {
+    "KeywordReservation": {
+      "laws": [
+        "T3_reserving_removes_ident_co_accept",
+        "T3_resolve_is_refinement",
+        "T3_keeps_keyword",
+        "T4_no_legit_var_lost",
+        "T4_nonreserved_keeps_ident",
+        "T8_shipped_parses",
+        "T8_nullary_keyword_lexfork_seeds_own_accept"
+      ],
+      "groups": [
+        "D1",
+        "D2"
+      ]
+    },
+    "DdlFinishErasure": {
+      "laws": [
+        "push_erases_exactly",
+        "take_slot_erases_exactly",
+        "assemble_suffix_erases_exactly",
+        "text_constructor_erases_exactly"
+      ],
+      "groups": [
+        "D3",
+        "D4"
+      ]
+    },
+    "RholangPreparationReservation": {
+      "scope": "Unchanged paid-action laws. This increment uses existing carrier text and category operations.",
+      "groups": [
+        "D4"
+      ],
+      "existing_properties": [
+        "paid_plan_preserves_exact_postorder_process_identity_and_closed_wire_metadata",
+        "every_build_and_finish_cut_refuses_without_a_partial_result_or_budget_reset",
+        "finishing_rejects_arity_underflow_repeated_missing_and_unused_process_slots",
+        "overflow_is_checked_before_a_roster_or_canonical_list_is_allocated"
+      ]
+    },
+    "CarrierProjectionBinding_and_CarrierProjection": {
+      "property_map": "carrier-projection-proof-property-map.json",
+      "groups": [
+        "D5"
+      ]
+    }
+  },
+  "implementation_evidence": {
+    "manifest": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/logs/m1-carrier-service-runtime-r8.json",
+    "ddl_carrier_tests_passed": 5,
+    "ddl_admission_tests_passed": 7,
+    "host_reservation_tests_passed": 1,
+    "installed_carrier_properties_passed": 2,
+    "runtime_memory_limit_bytes": 2147483648,
+    "scope": "Primary generated DDL, structural lowering, canonical admission, and the original installed str carrier fixture."
+  }
+}

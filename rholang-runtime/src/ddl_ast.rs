@@ -1011,6 +1011,7 @@ fn carrier_spelling(carrier: &DdlCarrier) -> &str {
     match carrier {
         DdlCarrier::DdlCarrierIdent(name) => name,
         DdlCarrier::DdlCarrierBool => "bool",
+        DdlCarrier::DdlCarrierStr => "str",
     }
 }
 
@@ -1494,6 +1495,10 @@ fn context_unary_task<'a>(
         children: vec![Task::RewriteContextType(element, false)],
     }
 }
+
+#[cfg(test)]
+#[path = "ddl_ast/carrier_tests.rs"]
+mod carrier_tests;
 
 #[cfg(test)]
 #[path = "ddl_ast/context_tests.rs"]

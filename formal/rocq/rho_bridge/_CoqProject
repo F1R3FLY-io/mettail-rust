@@ -24,6 +24,7 @@
 # lets coq_makefile build this dependency without building the whole WPDA suite.
 -Q ../prattail_wpda_runtime/theories PrattailWpdaRuntime
 ../prattail_wpda_runtime/theories/ReconstructionWorkBudget.v
+../prattail_wpda_runtime/theories/KeywordReservation.v
 # Reuse the structural fold machine for operation-specific binding state.
 -Q ../trampoline/theories Trampoline
 ../trampoline/theories/WorklistFoldEquivalence.v
@@ -180,6 +181,7 @@ theories/RholangBoundMetadata.v
 theories/RholangDeepConstructionSize.v
 theories/RholangAnnotatedValueWorklist.v
 theories/DdlFinishErasure.v
+theories/DdlCarrierKeywordExtension.v
 theories/RholangFreshMetadataPasses.v
 theories/RholangConstructionCleanup.v
 theories/NativeAppendOperationBound.v

@@ -158,6 +158,10 @@ theories/WherePredicateCommit.v
 theories/NativeBooleanPredicate.v
 theories/TypedProjectionRelation.v
 theories/CarrierProjection.v
+theories/CarrierProjectionBinding.v
+theories/CarrierNativeLeafBounds.v
+theories/PredicateReceiptGroups.v
+theories/CarrierRelationWire.v
 theories/IterativeDropDispatch.v
 theories/ExactStringCarrierProjection.v
 theories/DerivedSExprProjection.v

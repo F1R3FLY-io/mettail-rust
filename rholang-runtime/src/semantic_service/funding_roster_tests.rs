@@ -8,6 +8,7 @@ use crate::language_install::{
 };
 use dovetail::egraph::{EGraph, ENode};
 use mettail_dovetail_runtime::theory_operator_to_machine;
+use mettail_dovetail_runtime::SemanticProjectionEvidence;
 use mettail_grammar_core as core;
 use mettail_languages::rholang::{CostSig, Proc};
 use mettail_prattail::runtime_backend::{
@@ -370,13 +371,18 @@ fn installed_cost_grade_projects_through_typed_inverse_to_canonical_par() {
     assert_eq!(receipt.projection, binding.projection);
     assert_eq!(receipt.direction, ProjectionDirectionV1::GuestToHost);
     assert_eq!(receipt.output_sort, binding.host_proc_sort);
-    assert_eq!(receipt.source_occurrence, PROJECTION_OCCURRENCE);
+    let SemanticProjectionEvidence::Rule { source_occurrence, rule, resource, .. } =
+        &receipt.evidence
+    else {
+        panic!("funding rule evidence")
+    };
+    assert_eq!(*source_occurrence, PROJECTION_OCCURRENCE);
     assert_eq!(receipt.base_image_fingerprint, roster.image_fingerprint);
     assert_eq!(receipt.projected_language_fingerprint, language.handle.fingerprint());
     assert_eq!(receipt.host_signature_fingerprint, projected.host_signature_fingerprint);
     assert_eq!(receipt.host_codec_profile_fingerprint, projected.host_codec_profile_fingerprint);
-    assert_eq!(receipt.resource, SemanticResourceReceipt::NoSemanticGrade);
-    assert!(receipt.rule.0 >= projected.base_rule_count);
+    assert_eq!(*resource, SemanticResourceReceipt::NoSemanticGrade);
+    assert!(rule.0 >= projected.base_rule_count);
     let repeated =
         prepare(&table, &language.handle, &roster).expect("repeat exact installed route");
     assert_eq!(repeated.candidates()[0].par(), candidate.par());

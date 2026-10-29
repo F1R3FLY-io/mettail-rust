@@ -150,13 +150,34 @@ The implementation resolves exact representations, range/refinement restrictions
 
 This shorthand is a declared use of an existing or registered structural codec, not automatic invention of a converter. For a pair lacking a suitable codec, installation reports the missing endpoint contract. The proposal does not require a custom evaluator for each guest language.
 
+### Native carrier spellings
+
+The primary DDL accepts `Text = str;` and `Text = String;` in a `Types` block.
+Both select the native String carrier.
+Structural lowering preserves the exact authored spelling.
+An explicit `via carrier` projection declares transport between compatible native leaves.
+
+The generated grammar includes a fixed `str` carrier alternative beside the existing `bool` alternative.
+The host already reserves `str` for `str(process)`.
+The carrier alternative uses that existing token and the existing structural lowerer.
+
+The [extension model](../../../formal/rocq/rho_bridge/theories/DdlCarrierKeywordExtension.v) passed verification before the grammar change.
+Its 11 laws cover prior readings, keyword reservation, exact spelling, and ordered category payloads.
+The [property map](../audits/ddl-carrier-keyword-proof-property-map.json) records source correspondence and checks across all 21 scalar spellings.
+All five carrier tests passed, including generated properties.
+Seven DDL admission tests and the host reservation control also passed.
+The original installed `str` carrier property passed through the same generated DDL path.
+
 ### Carrier execution proof boundary
 
 The carrier runtime extension uses the existing semantic kernel and selected projection service.
-Its implementation remains pending under task 9302.
+Carrier execution and Boolean predicate receipt retention are implemented in task 9302.
+Their formal models passed verification before the corresponding Rust changes.
+All mapped behavior properties passed.
+The receipt representation and wire codecs support distinct rule and carrier evidence.
 The [carrier model](../../../formal/rocq/runtime_grammar/theories/CarrierProjection.v) proves the transport and receipt boundaries before Rust changes.
 The [property map](../audits/carrier-projection-proof-property-map.json) assigns every model theorem to implementation behavior checks.
-The map distinguishes proved laws from properties that have not run.
+The map links all 93 carrier proof declarations to passing implementation tests and exact evidence logs.
 
 A carrier binding fixes the owner, endpoint sorts, direction, image commitments, and exact compiled descriptor.
 Admission requires exactly one descriptor entry for the selected host sort.
@@ -169,7 +190,7 @@ Carrier evidence has a separate representation from rule evidence.
 Its common header retains the selected relation, fingerprints, endpoint sorts, input key, output key, and work.
 Carrier evidence also records the literal carrier kind.
 It has no invented rule coordinate, rule occurrence, resource grade, or premise list.
-The proposed wire format preserves the existing 16-field rule tuple exactly.
+The wire format preserves the existing 16-field rule tuple exactly.
 The carrier tuple has 14 fields and an explicit version tag:
 
 ```text
@@ -196,6 +217,154 @@ A decoded receipt cannot grant authority.
 The formal model does not prove the Rust implementation automatically.
 The implementation must connect abstract bindings, domain decisions, resource events, and cancellation to their existing checked runtime operations.
 The property map records these correspondence obligations and the required publication tests.
+
+### Relation observation and carrier receipts
+
+The existing V2 relation-result codec uses the shared projection-receipt codec.
+Each result retains its term, source relation receipt, terminal receipt roster, and projection receipt roster.
+The [composition model](../../../formal/rocq/runtime_grammar/theories/CarrierRelationWire.v) admits mixed Rule and Carrier receipts without changing that four-field result layout.
+
+Its 11 proof declarations passed compilation, assumption checks, and independent kernel checking before service changes.
+The laws preserve every result field, ordered duplicate receipts, and existing Rules-only structural wire values.
+An invalid inner receipt or later result prevents the decoder from returning a successful prefix.
+The property map records passing mixed-roster, empty-roster, legacy-layout, and malformed-receipt tests.
+
+V2 Carrier execution uses the existing named selector, checked carrier binding, and terminal-projection helper.
+The service retains the exact installed host handle and rechecks its authority before publication.
+Predicate groups retain complete normalization and projection evidence until the existing communication commit.
+Matched and unmatched RSpace tests confirm that guest or host revocation prevents the actual mutation.
+
+### Checked carrier binding
+
+The [binding model](../../../formal/rocq/runtime_grammar/theories/CarrierProjectionBinding.v) connects checked installation metadata to the transport model.
+Its 16 theorems and one helper lemma passed Rocq and independent kernel checks.
+All 47 declaration queries closed without global axioms.
+The property map records the exact model hash and all 17 proof declarations.
+Three singleton-selector properties pass.
+Generated factory properties cover exact source selection, image ownership, complete provider metadata, both directions, and refused inputs.
+Kernel properties cover exact work, every cancellation boundary, and exact key limits.
+Service tests cover complete receipt groups and authority at the actual RSpace mutation.
+
+The execution fingerprint covers the executable image.
+It does not establish equality of relation metadata or host headers.
+The binding therefore retains the existing `VerifiedProjectedImageV1` allocation.
+The kernel must compare the request and binding with its own retained image.
+Equal execution bytes cannot admit another image allocation, including an equal-content copy.
+
+The model obtains source declarations and the image allocation from the same admitted installation.
+It requires exactly one source declaration, descriptor entry, and selected relation.
+The selected relation must match the declaration, direction, endpoint sorts, Carrier body, and absent dispatch action.
+The complete profile record and manifest must equal the trusted compiled reference.
+The selected descriptor retains its route, key ABI, native type, domain, carrier, and provider contract.
+
+The checked factory in `grammar-core::installed` shares selection and profile comparison.
+Generic profile admission does not guarantee unique scalar descriptor entries.
+The private singleton selector charges each row and name comparison.
+The selector scans the complete roster before success and refuses a second match.
+The factory preserves the existing rule-action checks for rule relations.
+Its result fields remain private and expose borrowed observations.
+The service retains native conversion and live authorization.
+
+The factory accepts a fallible charge callback.
+The service connects that callback to its existing codec budget.
+The factory charges selection, profile comparison, descriptor decoding, and allocation before those operations.
+Cancellation or exhaustion returns no binding.
+The metadata result grants no authority.
+
+The source correspondence relies on the existing installation checks and immutable retained allocations.
+Descriptor decoding must use the same record that the factory compares.
+Exact name lookup must establish the resolved coordinates and reject duplicate names.
+The native domain decision remains an existing codec obligation.
+Publication must recheck the retained guest and host handles.
+These assumptions and boundaries remain explicit implementation obligations in the property map.
+
+### Carrier allocation bounds
+
+The [leaf-bound model](../../../formal/rocq/runtime_grammar/theories/CarrierNativeLeafBounds.v) proves the byte preflight used by carrier execution.
+Six theorems and two helper lemmas passed before the transport implementation changed.
+All 12 declaration checks closed without global axioms.
+The independent kernel check passed.
+
+A native leaf has no children.
+Its exact key contains the ordered operator bytes, one terminator, and the eight-byte child count.
+Let $`F`$ denote the framed operator length and $`K`$ denote the exact leaf-key length.
+
+```math
+K = 2F + 9.
+```
+
+Carrier transport changes only the fixed-width sort coordinate.
+The framed operator length and exact key length therefore remain equal at both endpoints.
+The checked native view establishes this premise before allocation.
+The kernel uses the admitted input-key length to check both byte limits before copying String data.
+
+The implementation follows this sequence:
+
+1. Check the retained image, selection, and guest rights.
+2. Validate the childless native value through the existing borrowed view.
+3. Check one result, one term node, one output node, and both exact-key byte limits.
+4. Charge and copy the unchanged literal payload.
+5. Charge the existing materialization observer and encode the target leaf.
+6. Derive its exact key with the existing ground-key operation.
+7. Charge receipt copies and retain the complete result.
+8. Check cancellation before returning the result.
+
+Carrier transport performs no normalization or proof search.
+Zero normalization, frontier, proof, or proof-node limits do not prevent this operation.
+A resource or cancellation failure returns no result and preserves the completed work prefix.
+These byte limits describe logical key size, not resident memory.
+The property map covers endpoint retargeting, exact byte boundaries, allocation accounting, and cancellation.
+
+The logical work property uses an independent calculation from the existing operator writer.
+Let $`A`$ be input-admission work and $`B`$ be the String payload length in UTF-8 bytes.
+For Boolean leaves, $`B`$ is zero.
+The existing materialization observer charges $`P = 4F + 13`$ units.
+Complete transport uses $`A + 4 + 2B + P + 3K`$ work units.
+The property checks the exact ceiling and the charged prefix at each cancellation callback.
+These work units do not measure resident memory.
+
+### Predicate receipt retention
+
+The [receipt-group model](../../../formal/rocq/runtime_grammar/theories/PredicateReceiptGroups.v) proves the private storage correspondence before its implementation.
+Thirteen theorems and six helper lemmas passed all 35 declaration checks without global axioms.
+The independent kernel check passed.
+The Rust representation and its behavior properties pass.
+The test oracle compares complete receipt groups with independent calls to the existing kernel.
+
+The existing prepared outcome retains each original action result or relation receipt.
+A private ordered group records the original source index, optional additional normalization receipt, and complete projection receipt roster.
+Repeated equal sources retain distinct occurrence indices.
+Empty projection rosters remain explicit groups.
+Inner normalization results keep their original outer source index.
+
+The reference model owns each source with its ordered groups.
+The indexed model stores source positions and reconstructs the same complete owned roster.
+Reconstruction preserves every source, normalization, and projection receipt association.
+A failed or incomplete nested family returns no prepared prefix.
+
+The implementation assigns the group vector and predicate verdict only after complete preparation.
+Existing predicate evidence owns the report until the existing communication commit gate.
+The commit gate rechecks the retained guest and host handles.
+Storage adds no authority, public wire schema, or evaluator.
+The property map includes every reconstruction, ordering, empty-group, and nested-failure law.
+
+The shared terminal-projection helper applies to these service routes:
+
+| Route | Source processing | Retained group |
+| --- | --- | --- |
+| Authored predicate | Normalize the input, then project every normal form. | Source index and complete projection receipts. |
+| Carrier action predicate | Normalize each action output, then project every normal form. | Outer action index, normalization receipt, and complete projection receipts. |
+| Rules action predicate | Project each action output directly. | Action index and complete projection receipts. |
+| Named V2 terminal query | Use the existing normalizer and selected terminal projection. | Existing source, terminal, and projection receipt rosters. |
+
+Carrier selection requires guest `Match` and `Construct` rights.
+The retained host handle separately requires `Bridge` authority.
+An action also retains its existing action rights.
+Neither metadata nor receipt decoding grants these rights.
+
+The generated properties exercise both native carriers through the primary F1r3lang DDL.
+They cover Unicode payloads, declaration order, foreign owners, malformed leaves, complete groups, and failed preparation.
+The existing Regex full-match, search, replacement, and predicate regression groups also pass.
 
 ### Derived structural display is a separate, one-way projection
 
@@ -620,7 +789,7 @@ The request contains one datum with this exact list shape:
 ```
 
 The projection name must be a nonempty literal string.
-Direction 0 selects guest-to-host rules. Direction 1 selects host-to-guest rules.
+Direction 0 selects the guest-to-host relation. Direction 1 selects the host-to-guest relation.
 Policy 0 retains the complete relation. Policy 1 requests one value from a complete uniform family.
 Limits use the existing eleven-word encoding. An empty list selects the default limits.
 The request moves its structural input and reply channel through the existing owned decoder.
@@ -636,7 +805,8 @@ The completed result body uses these shapes:
 | Unique value | `[2, [[term, receipt], ...], [1, 0]]` |
 
 A selected result requires at least one row.
-Every row retains its complete sixteen-field projection receipt.
+Every row retains its complete projection receipt.
+Rule receipts have 16 fields. Carrier receipts have 14 fields.
 The unique-value result selects row zero and retains all other rows, including duplicates.
 The adapter checks exact-key agreement across the complete family before it selects that row.
 The decoder checks structure and index bounds. Decoding does not establish semantic validity or publication authority.

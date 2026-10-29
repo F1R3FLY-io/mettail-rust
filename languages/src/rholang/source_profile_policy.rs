@@ -175,6 +175,7 @@ macro_rules! rholang_source_profile_rows {
             DdlCatDecl::DdlCategoryNoAdmitCarrier => [String => Opaque, Arc<DdlCarrier> => D];
             DdlCarrier::DdlCarrierIdent => [String => Opaque];
             DdlCarrier::DdlCarrierBool => [];
+            DdlCarrier::DdlCarrierStr => [];
             DdlExport::DdlExportDirect => [String => Opaque];
             DdlExport::DdlExportRename => [String => Opaque, String => Opaque];
             DdlReplacement::DdlReplacementRule => [String => Opaque, Arc<DdlTermRule> => D];

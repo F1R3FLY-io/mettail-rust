@@ -10,11 +10,12 @@ use mettail_dovetail_runtime::{
     theory_positional_native_view, ProjectedMatcherRestoreError, ProvenSemanticRewriteSteps,
     RuntimeLiteralRef, SemanticActionExecutionRequest, SemanticInputDecision, SemanticInputLimits,
     SemanticMatchRefutation, SemanticMatchUndetermined, SemanticNormalizationHopReceiptV1,
-    SemanticPremiseReceipt, SemanticProjectionDecision, SemanticProjectionExecutionRequest,
-    SemanticProjectionReceipt, SemanticRelationExecutionRequest, SemanticRelationNormalFormReceipt,
-    SemanticResourceReceipt, SemanticTransition, SemanticTransitionDecision,
-    SemanticTransitionInput, SemanticTransitionLimits, SemanticTransitionMatcher,
-    SemanticTransitionReceipt, TheoryPatternRestoreError, TheoryPositionalNativeView,
+    SemanticPremiseReceipt, SemanticProjectionDecision, SemanticProjectionEvidence,
+    SemanticProjectionExecutionRequest, SemanticProjectionReceipt,
+    SemanticRelationExecutionRequest, SemanticRelationNormalFormReceipt, SemanticResourceReceipt,
+    SemanticTransition, SemanticTransitionDecision, SemanticTransitionInput,
+    SemanticTransitionLimits, SemanticTransitionMatcher, SemanticTransitionReceipt,
+    TheoryPatternRestoreError, TheoryPositionalNativeView,
 };
 use mettail_grammar_core::{
     BuiltinCarrier, Carrier, InstallCommitment, InstalledHostProfileHandle, InstalledLanguage,
@@ -277,10 +278,30 @@ struct SemanticServiceUsage {
     remaining_boundary_payload_bytes: usize,
 }
 
+struct PredicateReceiptGroup {
+    source_index: usize,
+    normalization: Option<SemanticRelationNormalFormReceipt>,
+    projections: Vec<SemanticProjectionReceipt>,
+}
+
+fn retain_predicate_group<C: FnMut() -> bool>(
+    groups: &mut Vec<PredicateReceiptGroup>,
+    group: PredicateReceiptGroup,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledSemanticError> {
+    budget.charge(1, std::mem::size_of::<PredicateReceiptGroup>())?;
+    groups
+        .try_reserve(1)
+        .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+    groups.push(group);
+    Ok(())
+}
+
 struct PreparedSemanticReport {
     outcome: Result<PreparedSemanticOutput, InstalledSemanticError>,
     publication: Option<InstalledSemanticPublication>,
     predicate_verdict: Option<mettail_prattail::algebra_tower::Sat3>,
+    predicate_receipts: Vec<PredicateReceiptGroup>,
     usage: SemanticServiceUsage,
 }
 
@@ -321,6 +342,64 @@ impl PreparedSemanticReport {
 }
 
 impl RholangLanguageRuntime {
+    fn bind_boolean_carrier<C: FnMut() -> bool>(
+        &self,
+        installed: &InstalledLanguage,
+        selected: &mut predicate::SelectedBooleanProjection,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Option<InstalledHostProfileHandle>, InstalledSemanticError> {
+        if !selected.carrier {
+            return Ok(None);
+        }
+        let host_handle = installed
+            .projected_host_profile()
+            .ok_or(InstalledSemanticError::InvalidSelection("projection host profile is absent"))?;
+        let host = self
+            .service()
+            .table()
+            .authorize_host_profile(host_handle, &[LanguageRight::Bridge])
+            .map_err(|_| {
+                InstalledSemanticError::Access(LanguageAccessError::HostProfileUnavailable)
+            })?;
+        let declaration = installed
+            .projected_core()
+            .and_then(|core| core.projections.get(selected.projection as usize))
+            .ok_or(InstalledSemanticError::InvalidEvidence("projection source coordinate"))?;
+        let (compiled, comparison_work) = self.service().compiled_scalar_host_profile().ok_or(
+            InstalledSemanticError::InvalidSelection("compiled host codec is unavailable"),
+        )?;
+        let (binding, required) = projection::checked_scalar_binding(
+            installed,
+            &host,
+            compiled,
+            comparison_work,
+            &declaration.name,
+            ProjectionDirectionV1::GuestToHost,
+            budget,
+        )?;
+        let image = installed
+            .projected_image()
+            .ok_or(InstalledSemanticError::MissingSemanticImage)?;
+        let relation = binding.relation();
+        budget.charge(6, 0)?;
+        if !binding.is_carrier()
+            || !binding.same_image(image)
+            || binding.relation_index() != selected.relation_index
+            || relation.projection != selected.projection
+            || relation.direction != ProjectionDirectionV1::GuestToHost
+            || relation.input_sort != selected.input_sort
+            || relation.output_sort != selected.output_sort
+            || binding.scalar_entry().carrier != TheoryLiteralCarrierV1::Boolean
+        {
+            return Err(InstalledSemanticError::InvalidEvidence(
+                "selected Boolean carrier binding",
+            ));
+        }
+        selected.required = required;
+        selected.scalar_binding = Some(binding);
+        Ok(Some(host_handle.clone()))
+    }
+
     /// Execute one exact installed action or declared observation using the
     /// existing semantic kernel. Input is an already constructed structural FLT.
     pub fn execute_semantic<C: FnMut() -> bool>(
@@ -353,6 +432,7 @@ impl RholangLanguageRuntime {
         let mut effective_limits = None;
         let mut publication = None;
         let mut predicate_verdict = None;
+        let mut predicate_receipts = Vec::new();
         let host = self.service().policy().semantic_service;
         let mut remaining = 0;
         let outcome = (|| {
@@ -452,7 +532,7 @@ impl RholangLanguageRuntime {
                 } else {
                     None
                 };
-                let selected_projection = if predicate && selected_observation.is_some() {
+                let mut selected_projection = if predicate && selected_observation.is_some() {
                     selection
                         .as_ref()
                         .map(|selected| {
@@ -472,6 +552,11 @@ impl RholangLanguageRuntime {
                         "selected projected observation lost its Boolean relation",
                     ));
                 }
+                let projection_host = selected_projection
+                    .as_mut()
+                    .map(|selected| self.bind_boolean_carrier(&installed, selected, &mut budget))
+                    .transpose()?
+                    .flatten();
                 let mut required = if let Some(selected) = &mut selection {
                     if let Some(category) = predicate_category {
                         let actual = &installed.language_core().theory.sorts
@@ -501,6 +586,9 @@ impl RholangLanguageRuntime {
                 }
                 if let Some(projection) = &selected_projection {
                     budget.charge(projection.required.len(), projection.required.len())?;
+                    required
+                        .try_reserve(projection.required.len())
+                        .map_err(|_| DynamicReflectionError::AllocationFailed)?;
                     for right in &projection.required {
                         if !required.contains(right) {
                             required.push(*right);
@@ -536,7 +624,7 @@ impl RholangLanguageRuntime {
                     table: Arc::clone(table),
                     handle,
                     required,
-                    host_profile: native_host_profile,
+                    host_profile: projection_host.or(native_host_profile),
                 });
                 if !Arc::ptr_eq(&authorized, &installed) {
                     return Err(InstalledSemanticError::InvalidEvidence("installed owner changed"));
@@ -574,14 +662,16 @@ impl RholangLanguageRuntime {
                             Some(predicate::classify_results(&results, &keys, &mut budget)?);
                     }
                     if let Some(projection) = selected_projection {
-                        predicate_verdict = Some(prepare_projected_predicate_results(
+                        let (receipts, verdict) = prepare_projected_predicate_results(
                             &bundle,
                             &results,
                             &projection,
                             limits,
                             &mut budget,
                             &mut kernel_work,
-                        )?);
+                        )?;
+                        predicate_receipts = receipts;
+                        predicate_verdict = Some(verdict);
                     }
                     Ok(PreparedSemanticOutput::Action(results))
                 } else if let Some(projection) = selected_projection {
@@ -589,7 +679,7 @@ impl RholangLanguageRuntime {
                         category_sort.ok_or(InstalledSemanticError::InvalidEvidence(
                             "authored predicate lost its category",
                         ))?;
-                    let (receipts, verdict) =
+                    let (receipts, groups, verdict) =
                         relation_observation::prepare_authored_predicate_results(
                             &bundle,
                             sort,
@@ -599,6 +689,7 @@ impl RholangLanguageRuntime {
                             &mut budget,
                             &mut kernel_work,
                         )?;
+                    predicate_receipts = groups;
                     predicate_verdict = Some(verdict);
                     Ok(PreparedSemanticOutput::PredicateRelation(receipts))
                 } else {
@@ -624,6 +715,7 @@ impl RholangLanguageRuntime {
             outcome,
             publication,
             predicate_verdict,
+            predicate_receipts,
             usage: SemanticServiceUsage {
                 work,
                 kernel_work,
@@ -925,6 +1017,7 @@ pub(crate) fn prepare_checked_host_demand_v2<'a, C: FnMut() -> bool>(
         };
         let (decision, aggregate) = prepared.matcher.execute_rule_projection_accounted(
             SemanticProjectionExecutionRequest {
+                scalar_binding: None,
                 image: projected_image,
                 projection: binding.projection,
                 direction: ProjectionDirectionV1::GuestToHost,
@@ -1051,121 +1144,78 @@ fn prepare_projected_predicate_results<C: FnMut() -> bool>(
     limits: SemanticServiceLimits,
     budget: &mut ReflectedCodecBudget<'_, C>,
     kernel_work: &mut Option<u64>,
-) -> Result<mettail_prattail::algebra_tower::Sat3, InstalledSemanticError> {
+) -> Result<
+    (Vec<PredicateReceiptGroup>, mettail_prattail::algebra_tower::Sat3),
+    InstalledSemanticError,
+> {
     use mettail_prattail::algebra_tower::Sat3;
-    if projection.carrier {
-        let mut verdict = None;
-        for result in results {
-            budget.charge(1, 0)?;
-            let mut native_work = None;
-            let (_, current) = prepare_native_predicate_results(
-                prepared,
-                projection.input_sort,
+    let adapter = InstalledFltAdapter::new(prepared.installed(), budget)?;
+    let category = adapter.input_category(projection.input_sort, budget)?;
+    let mut groups = Vec::new();
+    let mut verdict = None;
+    for (source_index, result) in results.iter().enumerate() {
+        budget.charge(1, 0)?;
+        let current = if projection.carrier {
+            let (normalizations, current_groups, current) =
+                relation_observation::prepare_authored_predicate_results(
+                    prepared,
+                    projection.input_sort,
+                    &result.term,
+                    projection,
+                    limits,
+                    budget,
+                    kernel_work,
+                )?;
+            if normalizations.len() != current_groups.len() {
+                return Err(InstalledSemanticError::InvalidEvidence(
+                    "predicate normalization group count",
+                ));
+            }
+            for (normalization, mut group) in normalizations.into_iter().zip(current_groups) {
+                group.source_index = source_index;
+                group.normalization = Some(normalization);
+                retain_predicate_group(&mut groups, group, budget)?;
+            }
+            current
+        } else {
+            let input = adapter.to_kernel(
                 &result.term,
+                category,
+                SemanticInputLimits {
+                    work: limits.execution.work,
+                    nodes: limits.execution.term_nodes,
+                    bytes: limits.execution.term_bytes,
+                },
+                budget,
+            )?;
+            let (current, projections) = relation_observation::execute_terminal_projection(
+                prepared,
+                projection,
+                input,
                 limits,
                 budget,
-                &mut native_work,
+                kernel_work,
             )?;
-            *kernel_work = Some(
-                kernel_work
-                    .unwrap_or(0)
-                    .checked_add(native_work.ok_or(InstalledSemanticError::InvalidEvidence(
-                        "carrier projection has no kernel work",
-                    ))?)
-                    .ok_or(InstalledSemanticError::InvalidEvidence("kernel work overflow"))?,
-            );
-            verdict = predicate::fold_uniform_candidate(verdict, current);
-        }
-        budget.charge(0, 0)?;
-        return Ok(verdict.unwrap_or(Sat3::DontKnow));
-    }
-    let installed = prepared.installed();
-    let image = installed
-        .projected_image()
-        .ok_or(InstalledSemanticError::InvalidEvidence("selected projection has no image"))?;
-    let adapter = InstalledFltAdapter::new(installed, budget)?;
-    let category = adapter.input_category(projection.input_sort, budget)?;
-    let mut verdict = None;
-    for result in results {
-        budget.charge(1, 0)?;
-        let input = adapter.to_kernel(
-            &result.term,
-            category,
-            SemanticInputLimits {
-                work: limits.execution.work,
-                nodes: limits.execution.term_nodes,
-                bytes: limits.execution.term_bytes,
-            },
-            budget,
-        )?;
-        let admission = input.admission_work();
-        budget.charge(1, 8)?;
-        let expected_input = input.exact_key().clone();
-        let decision = budget.run_accounted_stage(|remaining, cancel| {
-            let Some(ceiling) = admission.checked_add(remaining) else {
-                return (
-                    Err(InstalledSemanticError::InvalidEvidence("projection ceiling overflow")),
-                    0,
-                );
+            let current = if projections.is_empty() {
+                Sat3::DontKnow
+            } else {
+                current
             };
-            let (decision, aggregate) = prepared.matcher.execute_rule_projection_accounted(
-                SemanticProjectionExecutionRequest {
-                    image,
-                    projection: projection.projection,
-                    direction: ProjectionDirectionV1::GuestToHost,
-                    granted_rights: prepared.handle.rights(),
-                    input,
-                    limits: SemanticTransitionLimits { work: ceiling, ..limits.execution },
+            retain_predicate_group(
+                &mut groups,
+                PredicateReceiptGroup {
+                    source_index,
+                    normalization: None,
+                    projections,
                 },
-                cancel,
-            );
-            let Some(increment) = aggregate.checked_sub(admission) else {
-                return (
-                    Err(InstalledSemanticError::InvalidEvidence(
-                        "projection underreported admission",
-                    )),
-                    0,
-                );
-            };
-            let Some(total) = kernel_work.unwrap_or(0).checked_add(aggregate) else {
-                return (
-                    Err(InstalledSemanticError::InvalidEvidence("projection work overflow")),
-                    increment,
-                );
-            };
-            *kernel_work = Some(total);
-            (Ok((decision, aggregate)), increment)
-        })??;
-        let (decision, aggregate) = decision;
-        let proven = match decision {
-            SemanticProjectionDecision::Proven(proven) => proven,
-            SemanticProjectionDecision::Refuted(_) => {
-                verdict = predicate::fold_uniform_candidate(verdict, Sat3::DontKnow);
-                continue;
-            },
-            SemanticProjectionDecision::Undetermined { reason, .. } => {
-                return Err(InstalledSemanticError::Undetermined(reason));
-            },
-        };
-        if proven.work != aggregate || proven.work < admission || proven.values.is_empty() {
-            return Err(InstalledSemanticError::InvalidEvidence("projection result aggregate"));
-        }
-        for value in &proven.values {
-            let current = classify_fresh_projection_value(
-                installed,
-                image,
-                projection,
-                &proven,
-                value,
-                expected_input.as_bytes(),
-                aggregate,
                 budget,
             )?;
-            verdict = predicate::fold_uniform_candidate(verdict, current);
-        }
+            current
+        };
+        verdict = predicate::fold_uniform_candidate(verdict, current);
     }
     budget.charge(0, 0)?;
-    Ok(verdict.unwrap_or(Sat3::DontKnow))
+    Ok((groups, verdict.unwrap_or(Sat3::DontKnow)))
 }
 
 /// The action predicate and authored terminal query inspect the same fresh
@@ -1176,35 +1226,26 @@ fn classify_fresh_projection_value<C: FnMut() -> bool>(
     image: &mettail_grammar_core::ProjectedTheorySemanticImageV1,
     projection: &predicate::SelectedBooleanProjection,
     proven: &mettail_dovetail_runtime::ProvenSemanticProjections,
-    value: &mettail_dovetail_runtime::SemanticProjectionValue,
+    index: usize,
     expected_input: &[u8],
-    aggregate: u64,
+    limits: SemanticInputLimits,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<mettail_prattail::algebra_tower::Sat3, InstalledSemanticError> {
     use mettail_prattail::algebra_tower::Sat3;
-    let receipt = &value.receipt;
-    budget.charge(
-        expected_input
-            .len()
-            .checked_add(1)
-            .ok_or(DynamicReflectionError::WorkLimit)?,
-        0,
+    projection::check_candidate(
+        installed,
+        projection.relation_index,
+        projection.scalar_binding.as_ref(),
+        proven,
+        index,
+        expected_input,
+        limits,
+        budget,
     )?;
-    if receipt.projected_language_fingerprint != installed.commitment().language_fingerprint
-        || receipt.base_image_fingerprint != image.base_image_fingerprint
-        || Some(receipt.image_fingerprint) != installed.commitment().semantic_image_fingerprint
-        || receipt.host_signature_fingerprint != image.host_signature_fingerprint
-        || receipt.host_codec_profile_fingerprint != image.host_codec_profile_fingerprint
-        || receipt.projection != projection.projection
-        || receipt.direction != ProjectionDirectionV1::GuestToHost
-        || receipt.input_sort != projection.input_sort
-        || receipt.output_sort != projection.output_sort
-        || value.output_sort != projection.output_sort
-        || receipt.input != expected_input
-        || receipt.work != aggregate
-    {
-        return Err(InstalledSemanticError::InvalidEvidence("projection receipt envelope"));
-    }
+    let value = proven
+        .values
+        .get(index)
+        .ok_or(InstalledSemanticError::InvalidEvidence("projection output index is absent"))?;
     let viewed = budget
         .run_accounted_stage(|limit, cancel| {
             let mut used = 0;
@@ -2104,17 +2145,21 @@ fn charge_relation_receipt_transport<C: FnMut() -> bool>(
     charge_normalization_hops(&receipt.normalization_hops, budget)
 }
 
-/// Projection receipts use the same bounded proof-payload traversal as the
-/// existing action and relation receipts. Their fixed descriptor contains five
-/// full commitments, endpoint coordinates, source occurrence, rule, and work.
 fn charge_projection_receipt_transport<C: FnMut() -> bool>(
     receipt: &SemanticProjectionReceipt,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<(), DynamicReflectionError> {
-    budget.charge(1, 189)?;
+    let fixed_bytes = match &receipt.evidence {
+        SemanticProjectionEvidence::Rule { .. } => 189,
+        SemanticProjectionEvidence::Carrier { .. } => 183,
+    };
+    budget.charge(1, fixed_bytes)?;
     charge_receipt_payload(&receipt.input, budget)?;
     charge_receipt_payload(&receipt.output, budget)?;
-    match &receipt.resource {
+    let SemanticProjectionEvidence::Rule { resource, premises, .. } = &receipt.evidence else {
+        return Ok(());
+    };
+    match resource {
         SemanticResourceReceipt::NoSemanticGrade => budget.charge(1, 1)?,
         SemanticResourceReceipt::Checked { grade, .. } => {
             budget.charge(1, 37)?;
@@ -2140,7 +2185,7 @@ fn charge_projection_receipt_transport<C: FnMut() -> bool>(
             }
         },
     }
-    charge_receipt_premises(&receipt.premises, budget)
+    charge_receipt_premises(premises, budget)
 }
 
 fn charge_normalization_hops<C: FnMut() -> bool>(
