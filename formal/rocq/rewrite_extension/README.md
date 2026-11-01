@@ -64,6 +64,12 @@ An input check confirmed the same logical modules and source hashes.
 This packaging change did not change a proof source.
 The `--check-inputs-only` option checks registration and source identity without claiming a new proof run.
 
+The second 2026-11-01 shared run checked 91 modules and 160 component declarations.
+P02G added 32 declarations, and P03 added 17 declarations.
+Compilation, closed-assumption checks, and the independent kernel check passed.
+Peak child memory was 924356 KiB under the same 1 GiB limit with swap disabled.
+The `evidence/20261101-r2` directory preserves separate receipts and the shared checker inputs.
+
 ## Behavior-property ownership
 
 | Owner | Required implementation observations |

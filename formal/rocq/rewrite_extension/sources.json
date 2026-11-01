@@ -1,5 +1,37 @@
 [
   {
+    "module": "PrattailWpdaRuntime.NativeFirstDescriptorProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/NativeFirstDescriptorProjection.v",
+    "sha256": "b2e9e115ee77aa11cfaa89510225b11659212701c9d53acb3a8cae495592a06c",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "PrattailWpdaRuntime.NativeKindProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/NativeKindProjection.v",
+    "sha256": "805ecd935b65a026fd38c31f9307ae005b35842569a04263c8b251bea9c48a34",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "PrattailWpdaRuntime.SyntheticRuleProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/SyntheticRuleProjection.v",
+    "sha256": "479b90f6a972b7a38bd673ae1425595b1c89e6bbd984a0bf10bc5de058190e3e",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "PrattailWpdaRuntime.ConstructorLabelProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/ConstructorLabelProjection.v",
+    "sha256": "01982f93f9bf610bf7752d8bee18a4f6d4cadf083d6ae22a6e1f435ab3960848",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
     "module": "RuntimeGrammar.NativeReflectionCodec",
     "stage_path": "deps/RuntimeGrammar/NativeReflectionCodec.v",
     "sha256": "e859322a2206473d921cae686797bfcc44bc5dc17796140f7b6e690cb53a1bf1",

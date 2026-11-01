@@ -1,0 +1,395 @@
+{
+  "alias": "P03",
+  "task_id": 12321,
+  "module": "IntegratedRewrite.RewriteProductFieldCorrespondence",
+  "source": "theories/RewriteProductFieldCorrespondence.v",
+  "source_sha256": "a1faad2c8d9cf33a351a8c0abc0f6420a5868e92a26226aa37246d68846b805b",
+  "local_compile_revision": 3,
+  "declaration_count": 17,
+  "invariants": [
+    {
+      "name": "existing_source_and_occurrence_views_derive_the_complete_factor_join",
+      "kind": "Theorem",
+      "statement": "forall parent references classes arguments values factors,\n  Forall2 (Build.PriorFactor arena parent) references factors ->\n  Forall2 (fun reference argument => P.SourceInstantiation construction_sorts operations arena activation\n    reference environment argument) references arguments ->\n  Forall2 (Product.Occurrence graph (Product.SymbolView context owner graph_head)) classes arguments ->\n  View.ArgumentViews context environment arguments values factors ->\n  FactorsAt parent references classes arguments values factors",
+      "line": 39,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Join each exact source reference to its construction result, selected class occurrence, object value, and declared factor. Generate distinct coordinate systems and repeated references. Derive the join from existing observations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_factor_joins_recover_every_original_observation",
+      "kind": "Theorem",
+      "statement": "forall parent references classes arguments values factors,\n  FactorsAt parent references classes arguments values factors ->\n  Forall2 (Build.PriorFactor arena parent) references factors /\\\n  Forall2 (fun reference argument => P.SourceInstantiation construction_sorts operations arena activation\n    reference environment argument) references arguments /\\\n  Forall2 (Product.Occurrence graph (Product.SymbolView context owner graph_head)) classes arguments /\\\n  View.ArgumentViews context environment arguments values factors",
+      "line": 56,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Recover all four complete observation lists from the joined factors. The join must preserve every original source admission, construction, occurrence, and object view.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_factor_join_is_exactly_the_existing_observations",
+      "kind": "Theorem",
+      "statement": "forall parent references classes arguments values factors,\n  FactorsAt parent references classes arguments values factors <->\n  Forall2 (Build.PriorFactor arena parent) references factors /\\\n  Forall2 (fun reference argument => P.SourceInstantiation construction_sorts operations arena activation\n    reference environment argument) references arguments /\\\n  Forall2 (Product.Occurrence graph (Product.SymbolView context owner graph_head)) classes arguments /\\\n  View.ArgumentViews context environment arguments values factors",
+      "line": 73,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "The joined factor representation must accept exactly the existing four complete observations. Do not add an alignment rejection or omit an observation.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_factor_joins_retain_all_five_lengths",
+      "kind": "Theorem",
+      "statement": "forall parent references classes arguments values factors,\n  FactorsAt parent references classes arguments values factors ->\n  length references = length classes /\\ length classes = length arguments /\\\n  length arguments = length values /\\ length values = length factors",
+      "line": 87,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Preserve equal lengths for source references, classes, constructed arguments, object values, and factor sorts. Reject dropped or extra positions.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_joined_position_retains_its_exact_source_value_class_and_sort",
+      "kind": "Theorem",
+      "statement": "forall parent references classes arguments values factors,\n  FactorsAt parent references classes arguments values factors ->\n  forall index reference, nth_error references index = Some reference ->\n  exists class argument value factor,\n    nth_error classes index = Some class /\\ nth_error arguments index = Some argument /\\\n    nth_error values index = Some value /\\ nth_error factors index = Some factor /\\\n    FactorAt parent reference class argument value factor",
+      "line": 94,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Inspect every original factor position. Preserve its source reference, class, full argument, object value, and nominal sort. Exercise duplicate references and same-sort permutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "one_joined_factor_cannot_change_its_view_or_factor_type",
+      "kind": "Theorem",
+      "statement": "forall parent reference class argument first first_sort second second_sort,\n  FactorAt parent reference class argument first first_sort ->\n  FactorAt parent reference class argument second second_sort ->\n  first = second /\\ first_sort = second_sort",
+      "line": 110,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "For a fixed constructed argument and context, two successful views have the same complete value and factor sort. A common carrier or tag is insufficient.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "joined_factors_refuse_a_forward_source_reference",
+      "kind": "Theorem",
+      "statement": "forall parent reference class argument value factor,\n  parent <= reference -> ~ FactorAt parent reference class argument value factor",
+      "line": 121,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject a source factor reference at or beyond its parent. Do not replace source coordinates with e-class identifiers.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "joined_factors_refuse_a_wrong_source_sort",
+      "kind": "Theorem",
+      "statement": "forall parent reference class argument value factor node,\n  nth_error (S.terms arena) reference = Some node -> S.node_sort node <> factor ->\n  ~ FactorAt parent reference class argument value factor",
+      "line": 126,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject a factor whose actual source node has another nominal sort. Inspect the actual node at the exact source reference.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_source_product_join_derives_registered_aggregate_typing",
+      "kind": "Theorem",
+      "statement": "forall runtime_sorts root sort references factors arguments output output_class symbol operator classes values scope observe,\n  Build.SourceProductAt runtime_sorts construction_sorts arena root sort references factors ->\n  Forall2 (fun reference value => P.SourceInstantiation construction_sorts operations arena activation\n    reference environment value) references arguments ->\n  Build.ProductCanonicalIdentity operations sort ->\n  Product.InsertionAt operations context owner graph graph_head sort arguments output output_class symbol operator classes ->\n  View.CheckedRegistry context ->\n  D.product_view (View.context_sorts context) sort (length arguments) = Some factors ->\n  View.ArgumentViews context environment arguments values factors ->\n  NoDup (map F.binder_identity scope) ->\n  FactorsAt root references classes arguments values factors /\\\n  P.SourceInstantiation construction_sorts operations arena activation root environment output /\\\n  Product.Occurrence graph (Product.SymbolView context owner graph_head) output_class output /\\\n  Product.Occurrence graph (Product.SymbolView context owner graph_head) output_class\n    (K.LogicApplication operator arguments) /\\\n  exists after,\n    Forall2 (Typing.SourceLabels context environment) arguments after /\\\n    Forall2 (Typing.LabelTransport context) values after /\\\n    T.RegisteredTyped (View.context_sorts context) (Typing.OperatorNodeContract context)\n      (View.literal_sorts context) scope (F.Node operator after) sort /\\\n    Product.product_support observe values = Product.product_support observe after",
+      "line": 135,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose source admission, child construction, insertion membership, and independent value views. Preserve the selected operator and every factor. Return the registered source-guided aggregate and exact dependency support. Retain the actual returned occurrence separately.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixture_native_construction_is_inhabited",
+      "kind": "Lemma",
+      "statement": "forall (value : bool) activation environment,\n  P.SourceInstantiation Product.product_fixture_construction_sorts fixture_operations Product.product_fixture_arena\n    activation (if value then 0 else 1) environment (K.LogicApplication (if value then 61 else 62) [])",
+      "line": 191,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise both Boolean source leaves through the existing literal construction and concrete insertion observations. Preserve their complete values.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_unary_products_have_complete_source_factor_joins",
+      "kind": "Example",
+      "statement": "forall (value : bool) activation environment,\n  FactorsAt Product.product_fixture_construction_sorts fixture_operations Product.product_fixture_arena activation environment\n    Product.product_fixture_context RewriteProductOccurrence.Native.native_fixture_owner\n    Product.product_fixture_graph Product.product_fixture_heads (if value then 2 else 3)\n    [if value then 0 else 1] [if value then 0 else 1]\n    [K.LogicApplication (if value then 61 else 62) []] [F.Atom (if value then 61 else 62)] [10]",
+      "line": 196,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise unary Products with both Boolean values through source construction, selected membership, and object readback. Preserve the single factor position.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixture_three_factor_construction_is_inhabited",
+      "kind": "Lemma",
+      "statement": "forall activation environment,\n  Forall2 (fun reference value => P.SourceInstantiation Product.product_fixture_construction_sorts fixture_operations\n    Product.product_fixture_arena activation reference environment value)\n    [0; 1; 0] [Product.true_value; Product.false_value; Product.true_value]",
+      "line": 213,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Construct a three-factor Product with a repeated source reference. Preserve the exact ordered child results.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_repeated_three_factor_source_has_a_complete_ordered_join",
+      "kind": "Example",
+      "statement": "forall activation environment,\n  FactorsAt Product.product_fixture_construction_sorts fixture_operations Product.product_fixture_arena activation environment\n    Product.product_fixture_context RewriteProductOccurrence.Native.native_fixture_owner\n    Product.product_fixture_graph Product.product_fixture_heads 4\n    [0; 1; 0] [0; 1; 0] [Product.true_value; Product.false_value; Product.true_value]\n    [F.Atom 61; F.Atom 62; F.Atom 61] [10; 10; 10]",
+      "line": 223,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Join every position of a three-factor Product, including repeated references, to its exact class, full value, and factor sort.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_join_keeps_distinct_returned_and_source_guided_occurrences",
+      "kind": "Example",
+      "statement": "forall activation environment,\n  P.SourceInstantiation Product.product_fixture_construction_sorts fixture_operations Product.product_fixture_arena\n    activation 4 environment Product.reversed_triple_value /\\\n  Product.Occurrence Product.product_fixture_graph Product.product_fixture_symbol_view 4 Product.reversed_triple_value /\\\n  Product.Occurrence Product.product_fixture_graph Product.product_fixture_symbol_view 4 Product.triple_value /\\\n  exists after,\n    Forall2 (Typing.SourceLabels Product.product_fixture_context environment)\n      [Product.true_value; Product.false_value; Product.true_value] after /\\\n    T.RegisteredTyped Product.product_fixture_sorts (Typing.OperatorNodeContract Product.product_fixture_context)\n      (View.literal_sorts Product.product_fixture_context) [] (F.Node 64 after) 32 /\\\n    Product.triple_value <> Product.reversed_triple_value",
+      "line": 239,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise a class with distinct returned and source-guided Product occurrences. Type the source-guided aggregate without assuming that the returned syntax equals it or that the class has one head.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "one_same_sort_position_cannot_substitute_another_native_value",
+      "kind": "Example",
+      "statement": "forall activation environment,\n  ~ FactorAt Product.product_fixture_construction_sorts fixture_operations Product.product_fixture_arena activation environment\n    Product.product_fixture_context RewriteProductOccurrence.Native.native_fixture_owner\n    Product.product_fixture_graph Product.product_fixture_heads 4 0 0 Product.true_value (F.Atom 62) 10",
+      "line": 272,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Keep two Boolean payloads distinct despite their identical nominal sort. Reject a changed object view at a fixed source argument.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_empty_source_product_cannot_supply_the_join",
+      "kind": "Theorem",
+      "statement": "forall runtime_sorts construction_sorts arena root sort references,\n  ~ Build.SourceProductAt runtime_sorts construction_sorts arena root sort references []",
+      "line": 285,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject an empty source Product declaration even when a kernel shape lookup can describe an empty factor vector.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "keyed_product_sources_keep_their_binary_contract",
+      "kind": "Theorem",
+      "statement": "forall runtime_sorts sort key factors,\n  Build.KeyedPair runtime_sorts sort key -> nth_error runtime_sorts sort = Some (K.RuntimeProduct factors) ->\n  length factors = 2 /\\ nth_error factors 0 = Some key",
+      "line": 291,
+      "property_group": "product-source-factor-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Preserve the exact binary key/value factor contract for keyed pairs. Ordinary unary and larger Products do not change this contract.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "b76d58313c6c32d81b7fcaf2b7ac0e7225246267a873a433c065b87a0efab458",
+      "lines": "1138",
+      "observation": "Product lowering copies the exact ordered factors into Apply arguments with no slots or remainder."
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "sha256": "8d28fe4d612467d72cc8f76783ad0d28f4cdb87fe0e25d2866cd5c6be4856542",
+      "lines": "2352",
+      "observation": "The canonical image check reconstructs the same Product operator and ordered source factors."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "9333",
+      "observation": "The runtime signature retains the complete declared Product factor vector."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "11249",
+      "observation": "The current concrete Product reader requires a singleton class. This proof does not establish or relax that implementation boundary."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "7703",
+      "observation": "Product structural validation checks exact result sort and factor arity before child validation."
+    }
+  ],
+  "source_refinement_limits": [
+    "The factor join derives from existing source admission, child construction, selected membership, and legacy ValueView observations. It does not prove their physical Rust adapters.",
+    "ValueView covers its existing constructor, literal, and resolved-slot fragment. This component does not add recursive Product readback or arbitrary native carriers.",
+    "InsertionAt retains both the returned occurrence and the source-guided occurrence. It does not assert syntactic equality or a unique e-class head.",
+    "Full e-graph mutation, installed value adoption, and source-head provenance remain separate components.",
+    "The current concrete_product_factors singleton-class requirement remains an implementation boundary. This model supplies no new production selector."
+  ],
+  "reused_source_order_controls": [
+    "RewriteProductConstruction.a_product_image_cannot_reorder_a_fixed_source",
+    "RewriteProductConstruction.differently_ordered_same_sort_source_products_are_both_admitted"
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteProductFieldCorrespondence",
+    "stage_path": "proof/RewriteProductFieldCorrespondence.v",
+    "sha256": "a1faad2c8d9cf33a351a8c0abc0f6420a5868e92a26226aa37246d68846b805b",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteProductFieldCorrespondence.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261101-r2/IntegratedRewrite.RewriteProductFieldCorrespondence.assumptions.log",
+  "contracts_sha256": "15a4342facb2c274f92e965712c6a56a59abd4d694180e8b7cf39ba0516d7848",
+  "kernel_check": "passed",
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261101-r2/shared-kernel.log",
+  "dependency_closure": "checked-sources.json"
+}

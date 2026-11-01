@@ -1,0 +1,684 @@
+{
+  "alias": "P02G",
+  "task_id": 12432,
+  "module": "IntegratedRewrite.RewriteGeneratedNativeDispatch",
+  "source": "theories/RewriteGeneratedNativeDispatch.v",
+  "source_sha256": "bfee3265d629bcfdd84f2516516f301b1093f36441d35a45c6418241fd0207d4",
+  "local_compile_revision": 2,
+  "declaration_count": 32,
+  "invariants": [
+    {
+      "name": "every_source_schema_row_is_selected_exactly",
+      "kind": "Lemma",
+      "statement": "Forall (fun row => schema_from_terminal (fst row) = Some (snd row)) schema_rows",
+      "line": 35,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate every supported normalized terminal spelling. Preserve its exact builtin schema and declared width.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_schema_selection_preserves_the_exact_source_row",
+      "kind": "Theorem",
+      "statement": "forall name schema,\n  schema_from_terminal name = Some schema -> In (name, schema) schema_rows",
+      "line": 39,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Every selected schema must come from the exact source name table. Reject suffix-only and carrier-name guesses.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_declared_schema_row_has_its_exact_selection",
+      "kind": "Theorem",
+      "statement": "forall name schema,\n  In (name, schema) schema_rows -> schema_from_terminal name = Some schema",
+      "line": 49,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Every supported source spelling must select its declared schema without an extra admission restriction.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "schema_selection_has_exactly_the_existing_finite_domain",
+      "kind": "Theorem",
+      "statement": "forall name schema,\n  schema_from_terminal name = Some schema <-> In (name, schema) schema_rows",
+      "line": 57,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate both listed and unlisted terminal spellings. Schema selection must accept exactly the existing finite domain.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_unlisted_terminal_cannot_acquire_a_schema",
+      "kind": "Theorem",
+      "statement": "forall name,\n  ~ In name (map fst schema_rows) -> schema_from_terminal name = None",
+      "line": 64,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Reject unlisted names, including names that reach an independent native writer fallback.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_generated_schema_fits_the_existing_validator",
+      "kind": "Lemma",
+      "statement": "Forall (fun row => valid_builtin_schema (snd row) = true) schema_rows",
+      "line": 80,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Validate all selected schema widths through the existing builtin schema validator.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "selected_schemas_have_valid_declared_widths",
+      "kind": "Theorem",
+      "statement": "forall name schema,\n  schema_from_terminal name = Some schema -> valid_builtin_schema schema = true",
+      "line": 84,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "A generated integer schema has a nonzero byte-aligned width. A generated float schema has width32 or64.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "content_writer_reuses_the_original_native_type_observation",
+      "kind": "Theorem",
+      "statement": "forall source,\n  projected_writer source = writer_from_source_type source",
+      "line": 133,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Use the existing richer NativeType classifier and its source adapter for content writer selection.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "path_prefix_and_generic_arguments_do_not_change_the_native_writer",
+      "kind": "Theorem",
+      "statement": "forall qself colon segments,\n  writer_from_source_type (Native.SourcePath qself colon segments) =\n  writer_from_source_type (Native.SourcePath None false\n    (map (fun segment => {| Native.ident_spelling := Native.ident_spelling segment;\n                           Native.unobserved_arguments := 0 |}) segments))",
+      "line": 137,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Preserve the writer classifier last-identifier observation across path prefixes, generic arguments, and QSelf. Do not apply this law to full-spelling schema selection.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "nonpath_types_retain_the_existing_writer_fallback",
+      "kind": "Theorem",
+      "statement": "forall payload,\n  writer_from_source_type (Native.SourceNonPath payload) = DebugWriter",
+      "line": 147,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Retain the existing Debug writer for a present non-Path native type. This is distinct from absent native metadata.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_generated_schema_names_retain_their_actual_writer_dispatch",
+      "kind": "Theorem",
+      "statement": "map (fun row => writer_from_path_terminal (fst row)) schema_rows = expected_writer_rows",
+      "line": 161,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "For every schema name, inspect its actual typed content operation. Matching schema aliases need not use the same writer.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonical_float_schema_alias_keeps_the_explicit_writer_fallback",
+      "kind": "Example",
+      "statement": "schema_from_terminal \"f64\" = Some (FloatAtom 64) /\\\n  schema_from_terminal \"CanonicalFloat64\" = Some (FloatAtom 64) /\\\n  writer_from_path_terminal \"f64\" = CanonicalFloatWriter 64 /\\\n  writer_from_path_terminal \"CanonicalFloat64\" = DebugWriter",
+      "line": 165,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare f64 and explicit CanonicalFloat64. Both select a64-bit float schema, but the explicit wrapper uses the current Other/Debug content branch.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "unit_schema_admission_does_not_supply_an_empty_content_writer",
+      "kind": "Example",
+      "statement": "forall payload,\n  schema_from_terminal \"()\" = Some UnitAtom /\\\n  writer_from_source_type (Native.SourceNonPath payload) = DebugWriter",
+      "line": 172,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Unit selects its atom schema, while the non-Path native type uses the Debug content operation. Do not substitute empty atom bytes.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "platform_integer_writers_do_not_grant_generated_schema_admission",
+      "kind": "Example",
+      "statement": "schema_from_terminal \"isize\" = None /\\ schema_from_terminal \"usize\" = None /\\\n  writer_from_path_terminal \"isize\" = PlatformIntegerWriter true /\\\n  writer_from_path_terminal \"usize\" = PlatformIntegerWriter false",
+      "line": 177,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Preserve isize and usize writer support and their generated atom-schema refusals.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_bigint_suffix_rule_does_not_extend_the_schema_name_table",
+      "kind": "Example",
+      "statement": "schema_from_terminal \"BigInt\" = Some (SignedAtom None) /\\\n  schema_from_terminal \"CanonicalBigInt\" = Some (SignedAtom None) /\\\n  schema_from_terminal \"UserBigInt\" = None /\\\n  writer_from_path_terminal \"UserBigInt\" = CanonicalBigIntegerWriter",
+      "line": 183,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "A custom BigInt suffix selects the native wrapper writer but does not gain a generated atom schema.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "unsupported_native_schema_names_remain_unsupported",
+      "kind": "Example",
+      "statement": "map schema_from_terminal [\"CanonicalBigRat\"; \"CanonicalFixedPoint\"; \"CanonicalFloat32\";\n    \"UserBigInt\"; \"r#String\"; \"boolx\"; \"unknown\"] = repeat None 7",
+      "line": 190,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Keep explicit unsupported aliases and arbitrary unknown names outside generated schema admission.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonical_rational_and_fixed_point_writers_retain_their_separate_domain",
+      "kind": "Example",
+      "statement": "writer_from_path_terminal \"CanonicalBigRat\" = CanonicalRationalWriter /\\\n  writer_from_path_terminal \"CanonicalFixedPoint\" = CanonicalFixedPointWriter /\\\n  schema_from_terminal \"CanonicalBigRat\" = None /\\\n  schema_from_terminal \"CanonicalFixedPoint\" = None",
+      "line": 195,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Keep canonical rational and fixed-point writer support distinct from absent generated atom schemas.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_string_spellings_share_the_same_schema_and_native_writer",
+      "kind": "Example",
+      "statement": "schema_from_terminal \"String\" = Some Utf8Atom /\\ schema_from_terminal \"str\" = Some Utf8Atom /\\\n  writer_from_path_terminal \"String\" = Utf8Writer /\\ writer_from_path_terminal \"str\" = Utf8Writer",
+      "line": 202,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "String and str retain the existing Utf8 schema and byte writer.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "schema_aliases_do_not_determine_content_writer_identity",
+      "kind": "Theorem",
+      "statement": "~ (forall first second schema,\n     schema_from_terminal first = Some schema -> schema_from_terminal second = Some schema ->\n     writer_from_path_terminal first = writer_from_path_terminal second)",
+      "line": 207,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Exercise equal-schema names whose writer operations differ. Do not infer byte correspondence from schema equality.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "content_writer_identity_does_not_determine_schema_admission",
+      "kind": "Theorem",
+      "statement": "~ (forall first second,\n     writer_from_path_terminal first = writer_from_path_terminal second ->\n     schema_from_terminal first = schema_from_terminal second)",
+      "line": 216,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Exercise equal-writer names whose schema admission differs. A content writer does not grant a schema.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "one_native_handle_supplies_both_exact_dispatch_observations",
+      "kind": "Theorem",
+      "statement": "forall category schema writer,\n  collection_kind category = None ->\n  (source_schema category = Some schema /\\ scalar_writer_observation category = Some writer <->\n   exists handle,\n     native_type_handle category = Some handle /\\\n     schema_from_terminal (compact_terminal handle) = Some schema /\\\n     writer_from_source_type (native_ast handle) = writer)",
+      "line": 246,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Resolve one native declaration handle. Obtain both its native AST observation and its compact full-spelling terminal from that same handle. Preserve the scalar category guard.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixed_native_lookup_prevents_a_different_source_handle",
+      "kind": "Theorem",
+      "statement": "forall category first second,\n  native_type_handle category = Some first -> native_type_handle category = Some second -> first = second",
+      "line": 265,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "For a fixed category lookup, both dispatch observations must use the same returned native declaration handle.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "missing_native_metadata_preserves_schema_refusal_and_empty_framing",
+      "kind": "Theorem",
+      "statement": "forall category,\n  native_type_handle category = None -> collection_kind category = None ->\n  source_schema category = None /\\ scalar_writer_observation category = Some EmptyFramedWriter",
+      "line": 269,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "When native metadata is absent, schema selection fails and the scalar content path writes the existing empty frame.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_collection_category_is_outside_the_scalar_writer_observation",
+      "kind": "Theorem",
+      "statement": "forall category kind,\n  collection_kind category = Some kind -> scalar_writer_observation category = None",
+      "line": 274,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "A declared collection follows its existing collection writer branch. Do not apply scalar writer claims to that branch.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_qualified_native_declaration_supplies_both_original_dispatches",
+      "kind": "Example",
+      "statement": "source_schema fixture_native_handle fixture_terminal (Some QualifiedBigInt) = Some (SignedAtom None) /\\\n  scalar_writer_observation fixture_native_handle fixture_collection fixture_ast (Some QualifiedBigInt) =\n    Some CanonicalBigIntegerWriter",
+      "line": 305,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Exercise a qualified BigInt source declaration through both exact getters. Retain the existing schema and wrapper writer.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "generic_spelling_and_last_identifier_remain_distinct_observations",
+      "kind": "Example",
+      "statement": "source_schema fixture_native_handle fixture_terminal (Some GenericBigInt) = None /\\\n  scalar_writer_observation fixture_native_handle fixture_collection fixture_ast (Some GenericBigInt) =\n    Some CanonicalBigIntegerWriter",
+      "line": 311,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Exercise BigInt<Proc>. Full-spelling schema selection refuses it, while the writer observes the BigInt last identifier.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_unit_declaration_preserves_both_actual_source_views",
+      "kind": "Example",
+      "statement": "source_schema fixture_native_handle fixture_terminal (Some UnitType) = Some UnitAtom /\\\n  scalar_writer_observation fixture_native_handle fixture_collection fixture_ast (Some UnitType) = Some DebugWriter",
+      "line": 317,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Observe a single Unit declaration through both source getters. Preserve atom-schema acceptance and Debug writer selection.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_explicit_float_wrapper_preserves_both_actual_source_views",
+      "kind": "Example",
+      "statement": "source_schema fixture_native_handle fixture_terminal (Some ExplicitFloat64) = Some (FloatAtom 64) /\\\n  scalar_writer_observation fixture_native_handle fixture_collection fixture_ast (Some ExplicitFloat64) = Some DebugWriter",
+      "line": 322,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Observe explicit CanonicalFloat64 through both source getters. Preserve its schema/writer mismatch.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "absent_metadata_and_nonpath_metadata_keep_distinct_writer_operations",
+      "kind": "Example",
+      "statement": "scalar_writer_observation fixture_native_handle fixture_collection fixture_ast None = Some EmptyFramedWriter /\\\n  scalar_writer_observation fixture_native_handle fixture_collection fixture_ast (Some UnitType) = Some DebugWriter /\\\n  EmptyFramedWriter <> DebugWriter",
+      "line": 327,
+      "property_group": "generated-native-dispatch",
+      "owner_alias": "U02",
+      "behavior_contract": "Distinguish absent metadata from a present non-Path type. Empty framing and Debug formatting are different operations.",
+      "planned_property_locations": [
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+        "grammar-core/src/native_type.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "generated_float_schema_admission_does_not_supply_an_inbound_carrier_branch",
+      "kind": "Example",
+      "statement": "schema_from_terminal \"f64\" = Some (FloatAtom 64) /\\\n  installed_inbound_has_carrier_branch Literal.FloatCarrier = false",
+      "line": 341,
+      "property_group": "installed-native-route-boundary",
+      "owner_alias": "U03",
+      "behavior_contract": "A generated float schema must not imply that the current installed native input match has a Float carrier branch.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_current_inbound_carrier_branch_roster_is_exact",
+      "kind": "Theorem",
+      "statement": "forall carrier,\n  installed_inbound_has_carrier_branch carrier = true <->\n  carrier = Literal.StringCarrier \\/ carrier = Literal.IntegerCarrier \\/ carrier = Literal.BooleanCarrier",
+      "line": 346,
+      "property_group": "installed-native-route-boundary",
+      "owner_alias": "U03",
+      "behavior_contract": "The current native input match has only String, Integer, and Boolean carrier branches. This is a necessary condition, not full payload admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_literal_carrier_support_is_not_implied_by_generated_unit_schema",
+      "kind": "Theorem",
+      "statement": "schema_from_terminal \"()\" = Some UnitAtom /\\\n  installed_inbound_has_carrier_branch Literal.UnitCarrier = false",
+      "line": 351,
+      "property_group": "installed-native-route-boundary",
+      "owner_alias": "U03",
+      "behavior_contract": "A generated Unit schema must not imply that the current installed native input match has a Unit carrier branch.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "1421",
+      "observation": "The schema selector removes whitespace from full type spelling and uses the final namespace segment. Its exact finite table retains platform and unknown refusals."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+      "sha256": "438d1fa36a4805089ae094d7365753b459cdb21fdff11d40fda4d69e7dd4316c",
+      "lines": "125",
+      "observation": "The content writer checks collection_kind before native metadata. Missing metadata writes an empty frame. Present native metadata uses the existing richer classifier and its selected writer operation."
+    },
+    {
+      "path": "macros/src/gen/native/mod.rs",
+      "sha256": "99203256708034b6e41f5d53bc6eead7d0097aac35d6d2cd6cf761c3b83b003b",
+      "lines": "24",
+      "observation": "The writer observes NativeType through native_type_to_string and the original from_type_str classifier."
+    },
+    {
+      "path": "macros/src/gen/native/mod.rs",
+      "sha256": "99203256708034b6e41f5d53bc6eead7d0097aac35d6d2cd6cf761c3b83b003b",
+      "lines": "44",
+      "observation": "The source helper observes the last path identifier and returns unknown for non-Path types. Full spelling comes from the separate token-stream helper."
+    },
+    {
+      "path": "grammar-core/src/native_type.rs",
+      "sha256": "c568bb7dc8fd311b05850bfb2ceeecccd670404fffdc4af5ebed24001e878101",
+      "lines": "53",
+      "observation": "The richer classifier preserves25 variants, exact names, the BigInt suffix, and opaque Other spelling."
+    },
+    {
+      "path": "grammar-core/src/semantic_term.rs",
+      "sha256": "cf17b0258271ff7136eafda41170f634d995dc93478fe122d10d5d3b957862e6",
+      "lines": "380",
+      "observation": "The builtin schema validator requires nonzero byte-aligned integer widths and float width32 or64."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12",
+      "lines": "477",
+      "observation": "The current native input match contains String, Integer, and Boolean carrier branches. This is not sufficient payload or owner admission."
+    }
+  ],
+  "source_refinement_limits": [
+    "The native AST and compact terminal are observations from the same native type handle. The model does not reconstruct full token spelling from the erased SourceType.",
+    "Full type rendering, whitespace removal, and the final rsplit observation remain unchanged source-extraction boundaries. The proof does not add a tokenizer or Rust type parser.",
+    "The scalar content theorem requires collection_kind=None. None from scalar_writer_observation means the collection branch lies outside this observation, not production refusal.",
+    "The content writer result identifies an operation. It does not prove payload equality, Debug injectivity, canonical atom bytes, or availability of an installed conversion.",
+    "The inbound carrier census is a necessary branch condition only. Complete decoded payload, source, owner, fingerprint, category, and constructor precedence checks belong to P02S/P08B/U03.",
+    "The generic type fixture covers parsed source observations only. It does not prove general Rust type syntax or parser correctness.",
+    "IntegerCarrier branch presence does not admit BigInt. Exact payload conversion and installed source admission remain separate obligations."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteGeneratedNativeDispatch",
+    "stage_path": "proof/RewriteGeneratedNativeDispatch.v",
+    "sha256": "bfee3265d629bcfdd84f2516516f301b1093f36441d35a45c6418241fd0207d4",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteGeneratedNativeDispatch.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261101-r2/IntegratedRewrite.RewriteGeneratedNativeDispatch.assumptions.log",
+  "contracts_sha256": "378cfd9e06dc4cc633303390f888cd9370193712f5b2dc44b8e3d884dd017845",
+  "kernel_check": "passed",
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261101-r2/shared-kernel.log",
+  "dependency_closure": "checked-sources.json"
+}
