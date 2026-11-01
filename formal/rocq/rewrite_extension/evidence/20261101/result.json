@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "source_modules": 85,
+  "components": [
+    {
+      "alias": "P01",
+      "task_id": 12006,
+      "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+      "declaration_count": 19,
+      "source_sha256": "09c5a599996151ebaa87a8aeee75e971c14a340bc09a997f386608940ded335f"
+    },
+    {
+      "alias": "P06",
+      "task_id": 12324,
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "declaration_count": 61,
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+    },
+    {
+      "alias": "F04G",
+      "task_id": 12338,
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "declaration_count": 31,
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa"
+    }
+  ],
+  "closed_declarations": 111,
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "task_completion_audits_run": false,
+  "peak_child_rss_kib": 893680,
+  "manifest_sha256": "39e3fb58ad44b21636deb4260605da9eec1b9ed1f104b46e8486a2b6911914e7",
+  "verifier_sha256": "257782a61a11ab968bfec20e97d2c0571886e42e69d96bd528d9397d41317d48"
+}

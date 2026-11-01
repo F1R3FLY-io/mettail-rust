@@ -1,0 +1,41 @@
+--- formal/rocq/runtime_grammar/theories/SemanticTransitionKernel.v
++++ refinements/RuntimeGrammar/SemanticTransitionKernel.v
+@@ -1396 +1396 @@
+-      | Some (RuntimeProduct [left_sort; right_sort]) =>
++      | Some (RuntimeProduct factors) =>
+@@ -1399 +1399 @@
+-                    FixedChildren [left_sort; right_sort] |}
++                    FixedChildren factors |}
+@@ -1445,0 +1446,25 @@
++Theorem product_signature_preserves_all_product_factors :
++  forall sorts product_sort factors,
++    nth_error sorts product_sort = Some (RuntimeProduct factors) ->
++    runtime_operator_signature sorts (RuntimeProductNode product_sort) =
++      Some {| runtime_result_sort := product_sort;
++              runtime_child_contract := FixedChildren factors |}.
++Proof.
++  intros sorts product_sort factors Hproduct.
++  simpl. now rewrite Hproduct.
++Qed.
++
++Theorem product_signature_recovers_the_exact_product_row :
++  forall sorts product_sort signature,
++    runtime_operator_signature sorts (RuntimeProductNode product_sort) = Some signature ->
++    exists factors,
++      nth_error sorts product_sort = Some (RuntimeProduct factors) /\
++      signature = {| runtime_result_sort := product_sort;
++                     runtime_child_contract := FixedChildren factors |}.
++Proof.
++  intros sorts product_sort signature Hsignature. simpl in Hsignature.
++  destruct (nth_error sorts product_sort) as [shape|] eqn:Hrow; try discriminate.
++  destruct shape; try discriminate. inversion Hsignature; subst.
++  eexists. split; reflexivity.
++Qed.
++
+@@ -1455,2 +1480 @@
+-  intros sorts product_sort left_sort right_sort Hproduct.
+-  simpl. now rewrite Hproduct.
++  intros. now apply product_signature_preserves_all_product_factors.
+@@ -2069,0 +2094,2 @@
++Print Assumptions product_signature_preserves_all_product_factors.
++Print Assumptions product_signature_recovers_the_exact_product_row.

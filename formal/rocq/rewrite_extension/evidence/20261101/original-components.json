@@ -1,0 +1,23 @@
+[
+  {
+    "alias": "P01",
+    "task_id": 12006,
+    "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+    "contracts": "contracts/RewriteRecursiveSourceTyping.json",
+    "declarations": 19
+  },
+  {
+    "alias": "P06",
+    "task_id": 12324,
+    "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+    "contracts": "contracts/RewriteVariantFieldLayout.json",
+    "declarations": 61
+  },
+  {
+    "alias": "F04G",
+    "task_id": 12338,
+    "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+    "contracts": "contracts/RewriteDdlGrammarExtension.json",
+    "declarations": 31
+  }
+]

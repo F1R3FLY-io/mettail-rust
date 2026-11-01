@@ -1,0 +1,32 @@
+--- formal/rocq/runtime_grammar/theories/StructuralProjectionImage.v
++++ refinements/RuntimeGrammar/StructuralProjectionImage.v
+@@ -94 +94,2 @@
+-  | ProjectUnit : MachineOp -> FieldProjection.
++  | ProjectUnit : MachineOp -> FieldProjection
++  | ProjectBytes : MachineOp -> FieldProjection.
+@@ -384,0 +386,2 @@
++    | ProjectBytes template, ByteString bytes =>
++        Some (compiled_field [leaf (instantiate template bytes)] [base])
+@@ -504,0 +508,6 @@
++    | ProjectBytes template,
++      [machine_node actual [] false], [root] =>
++        match decode_dynamic template actual with
++        | Some bytes => if Nat.eqb base root then Some (ByteString bytes) else None
++        | None => None
++        end
+@@ -866,0 +876,11 @@
++  Lemma bytes_projection_is_lossless :
++    forall base template field compiled,
++      compile_field base (ProjectBytes template) field = Some compiled ->
++      decode_field base (ProjectBytes template) compiled = Some field.
++  Proof.
++    intros base template field compiled Hcompile.
++    destruct field; simpl in Hcompile; try discriminate.
++    inversion Hcompile; subst; simpl.
++    now rewrite decode_dynamic_instantiate, Nat.eqb_refl.
++  Qed.
++
+@@ -890 +910,2 @@
+-                  unit_projection_is_lossless.
++                  unit_projection_is_lossless,
++                  bytes_projection_is_lossless.
