@@ -89,4 +89,3 @@ It does not authorize partial adoption or permanently unsupported required langu
 - `rholang-runtime/src/installed_flt.rs` selects constructors before native input and emits the six native output variants.
 
 The P02S contract records the inspected source hashes and line anchors.
-
