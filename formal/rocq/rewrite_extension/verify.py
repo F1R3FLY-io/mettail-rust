@@ -62,6 +62,22 @@ def main():
         assert set(names) == {row['name'] for row in contract['invariants']}
         for row in contract['source_observations']:
             assert digest(repo / row['path']) == row['sha256'], row['path']
+        helpers = contract.get('changed_dependency_invariants', [])
+        helper_names = []
+        for helper in helpers:
+            matches = [row for row in checked_sources
+                if row['storage'] == 'package' and row['path'] == helper['source']]
+            assert len(matches) == 1, helper['source']
+            dependency = matches[0]
+            helper_source = package / helper['source']
+            assert digest(helper_source) == contract['changed_dependency_source_sha256']
+            declarations = re.findall(r'^(?:Lemma|Theorem|Corollary|Example)\s+(\w+)\s*:',
+                helper_source.read_text(), re.M)
+            assert declarations.count(helper['name']) == 1, helper['name']
+            module = dependency['module']
+            helper_names.append(module + '.' + module.rsplit('.', 1)[1] + '.' + helper['name'])
+        assert len(helper_names) == len(set(helper_names))
+        component['dependency_assumption_queries'] = helper_names
     if args.check_inputs_only:
         summary = {'status': 'inputs_checked', 'source_modules': len(checked_sources), 'components': components,
             'proofs_checked': False, 'source_modules_and_hashes': {row['module']: row['sha256'] for row in sources}}
@@ -73,14 +89,20 @@ def main():
     version = subprocess.check_output([coqc, '--version'], text=True).strip()
     operations = []
 
-    def run(label, command, timeout=300):
+    def run(label, command, timeout=300, cwd=None, stdout_path=None):
         started = time.monotonic()
         log = output / (label + '.log')
         with log.open('x') as stream:
-            result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+            if stdout_path is None:
+                result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, cwd=cwd)
+            else:
+                with stdout_path.open('x') as ordered:
+                    result = subprocess.run(command, stdout=ordered, stderr=stream, timeout=timeout, cwd=cwd)
         receipt = {'operation': label, 'exit_code': result.returncode,
             'elapsed_seconds': round(time.monotonic() - started, 3), 'log': str(log),
             'peak_child_rss_kib_so_far': resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
+        if stdout_path is not None:
+            receipt['stdout_path'] = str(stdout_path)
         operations.append(receipt)
         write_json(output / 'operations.json', operations)
         print(json.dumps(receipt), flush=True)
@@ -89,7 +111,17 @@ def main():
             raise SystemExit(result.returncode)
         return log
 
-    for row in checked_sources:
+    order_path = output / 'source-order.paths'
+    run('source-order', [os.environ.get('COQDEP', 'coqdep'), '-sort', *flags,
+        *[row['stage_path'] for row in checked_sources]], cwd=output, stdout_path=order_path)
+    ordered_paths = [(output / path).resolve() for path in order_path.read_text().split()]
+    source_by_path = {Path(row['compiled_source']).resolve(): row for row in checked_sources}
+    assert len(source_by_path) == len(checked_sources)
+    assert len(ordered_paths) == len(set(ordered_paths)) == len(checked_sources)
+    assert set(ordered_paths) == set(source_by_path)
+    ordered_sources = [source_by_path[path] for path in ordered_paths]
+    write_json(output / 'source-order.json', [dict(module=row['module'], stage_path=row['stage_path']) for row in ordered_sources])
+    for row in ordered_sources:
         run(row['module'] + '.compile', [coqc, *flags, row['compiled_source']])
     results = []
     for component in components:
@@ -107,26 +139,37 @@ def main():
         module = component['module']
         name = module.rsplit('.', 1)[1]
         assumptions = output / 'proof' / (name + 'Assumptions.v')
+        queries = [module + '.' + name + '.' + declaration for declaration in declarations]
+        queries += component['dependency_assumption_queries']
         assumptions.write_text('From IntegratedRewrite Require Import ' + name + '.\n' +
-            ''.join('Print Assumptions ' + module + '.' + name + '.' + declaration + '.\n' for declaration in declarations))
+            ''.join('Print Assumptions ' + query + '.\n' for query in queries))
         log = run(module + '.assumptions', [coqc, *flags, str(assumptions)])
-        assert log.read_text().splitlines().count('Closed under the global context') == len(declarations)
+        assert log.read_text().splitlines().count('Closed under the global context') == len(queries)
         results.append({**contract, 'compile': 'passed', 'exported_assumptions': 'closed',
-            'assumptions_log': str(log), 'contracts_sha256': digest(contract_path)})
-    kernel = run('shared-kernel', [coqchk, '-silent', *flags, *[row['module'] for row in components]], timeout=600)
+            'assumptions_log': str(log), 'contracts_sha256': digest(contract_path),
+            'closed_dependency_declarations': len(component['dependency_assumption_queries'])})
+    kernel_logs = {}
+    for component in components:
+        module = component['module']
+        kernel_logs[module] = run(module + '.kernel', [coqchk, '-silent', *flags, module], timeout=600)
     for row in checked_sources:
         assert digest(Path(row['input_path'])) == row['sha256']
         assert digest(Path(row['compiled_source'])) == row['sha256']
         row['vo_sha256'] = digest(Path(row['compiled_source']).with_suffix('.vo'))
     write_json(output / 'checked-sources.json', checked_sources)
     for result in results:
-        result.update(kernel_check='passed', kernel_log=str(kernel), dependency_closure='checked-sources.json')
+        result.update(kernel_check='passed', kernel_log=str(kernel_logs[result['module']]),
+            dependency_closure='checked-sources.json', kernel_check_mode='separate_process_full_dependency_closure')
         for row in result['invariants']:
+            row.update(compile='passed', exported_assumptions='closed', kernel_check='passed')
+        for row in result.get('changed_dependency_invariants', []):
             row.update(compile='passed', exported_assumptions='closed', kernel_check='passed')
         write_json(output / (result['alias'] + '-result.json'), result)
     summary = {'status': 'passed', 'compiler_version': version, 'source_modules': len(checked_sources),
+        'kernel_check_mode': 'separate_process_full_dependency_closure',
         'components': [{key: result[key] for key in ['alias', 'task_id', 'module', 'declaration_count', 'source_sha256']} for result in results],
         'closed_declarations': sum(row['declaration_count'] for row in results),
+        'closed_dependency_declarations': sum(row['closed_dependency_declarations'] for row in results),
         'integrated_gate_passed': False, 'extension_rust_changed': False,
         'implementation_properties_run': False, 'task_completion_audits_run': False,
         'peak_child_rss_kib': resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,

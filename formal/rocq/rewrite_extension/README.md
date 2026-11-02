@@ -44,9 +44,15 @@ systemd-run --user --scope -p MemoryMax=1G -p MemorySwapMax=0 \
   --output target/formal/rewrite-extension-run
 ```
 
-The checker stages only manifest sources and compiles the closure once.
+The checker stages only the registered sources.
+The installed `coqdep` command orders that exact source roster by dependency.
+The checker rejects missing, extra, or duplicate paths before compiling each source once.
 It checks every exported assumption in every registered component.
-It then runs one independent kernel check over all registered targets.
+A component can also identify changed dependency laws for the same assumption check.
+The result counts those laws separately and retains the dependency as one existing source.
+It then checks each registered target in a fresh independent kernel process.
+Each process checks the target and its complete transitive dependency closure.
+The checker uses no dependency-admission or dependency-skipping option.
 Source hashes must remain unchanged throughout the run.
 
 Each task receives a separate result file and invariant map.
@@ -54,51 +60,37 @@ The shared result records compiler identity, source hashes, logs, and peak child
 A passing run establishes these scoped formal results only.
 It does not run implementation properties or final task-completion audits.
 
-The 2026-11-01 shared run checked 85 modules and 111 component declarations.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 893680 KiB under a 1 GiB limit with swap disabled.
-The `evidence/20261101` directory preserves the receipts and original checker inputs.
+## Checked component evidence
 
-Component registration subsequently moved into each component contract to permit separate stable commits.
-An input check confirmed the same logical modules and source hashes.
-This packaging change did not change a proof source.
-The `--check-inputs-only` option checks registration and source identity without claiming a new proof run.
+The current checked closure contains 98 source modules and ten registered components.
+Compilation, exported-assumption checks, and every component kernel check passed.
+The package records 419 component declarations and four changed dependency laws separately.
+The [current result](evidence/20261102-r7/result.json) preserves the exact source closure and check boundaries.
 
-The second 2026-11-01 shared run checked 91 modules and 160 component declarations.
-P02G added 32 declarations, and P03 added 17 declarations.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 924356 KiB under the same 1 GiB limit with swap disabled.
-The `evidence/20261101-r2` directory preserves separate receipts and the shared checker inputs.
+The combined kernel process exceeded its 1 GiB memory limit.
+Separate kernel processes then checked every component with its complete dependency closure under the same limit.
+The [recovery receipt](evidence/20261102-r7/recovery.json) records the preserved compilation and assumption evidence.
+It also retains exact input checks and the original failed-run record.
+No proof statement, dependency coverage, or acceptance requirement changed for this recovery.
 
-The third shared run checked 94 modules and 236 component declarations.
-P02A added 43 declarations, and P02K added 33 declarations.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 944404 KiB under the same 1 GiB limit with swap disabled.
-The `evidence/20261101-r3` directory preserves both component receipts and all shared checker inputs.
-It also records the earlier proof-evaluation memory issue and its correction.
+| Component | Subject | Component receipt |
+|---|---|---|
+| P01 | Recursive constructor and unary-scope source typing | [P01](evidence/20261102-r7/P01-result.json) |
+| P02G | Generated native schema and writer dispatch | [P02G](evidence/20261102-r7/P02G-result.json) |
+| P02A | Canonical atom payloads | [P02A](evidence/20261102-r7/P02A-result.json) |
+| P02K | Kernel literal payloads | [P02K](evidence/20261102-r7/P02K-result.json) |
+| P02R1 | Exact native labels and reservations | [P02R1](evidence/20261102-r7/P02R1-result.json) |
+| P02R2 | Bounded native codec calls | [P02R2](evidence/20261102-r7/P02R2-result.json) |
+| P02S | Installed native source joins | [P02S](evidence/20261102-r7/P02S-result.json) |
+| P03 | Product field correspondence | [P03](evidence/20261102-r7/P03-result.json) |
+| P06 | Shared field-layout producer | [P06](evidence/20261102-r7/P06-result.json) |
+| F04G | Generated DDL grammar transport | [F04G](evidence/20261102-r7/F04G-result.json) |
 
-The 2026-11-02 shared run checked 95 modules and 283 component declarations.
-The P02R codec checkpoint added 47 declarations.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 967732 KiB under the same 1 GiB limit with swap disabled.
-The `evidence/20261102-r4` directory preserves the checkpoint receipt and shared checker inputs.
-Plan 26154 assigns the unchanged 47-declaration codec result to child P02R1.
-P02R2 owns source-bound resource and failure observations.
-The P02R aggregate remains open until both child components complete.
-
-The next shared run checked 97 modules and 318 component declarations.
-The P02R2 source-call checkpoint added 35 declarations.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 987992 KiB under the same 1 GiB limit with swap disabled.
-The `evidence/20261102-r5` directory preserves the checkpoint receipt and shared checker inputs.
-P02R2 remains in progress for finite source-call and route-order controls.
-
-The complete P02R2 run checked 97 modules and 358 component declarations.
-P02R2 now contains 75 declarations, including complete source-call controls.
-Compilation, closed-assumption checks, and the independent kernel check passed.
-Peak child memory was 983192 KiB under the same 1 GiB limit with swap disabled.
-The `evidence/20261102-r6` directory preserves the complete component receipt and shared checker inputs.
-P02S is the next source-join component. G01 still precedes extension Rust.
+[P02S](docs/P02S.md) explains the complete installed native source joins and their formal limits.
+Its [route matrix](docs/P02-native-routes.md) retains every required missing adapter mapping.
+The earlier evidence directories preserve the original completion and checkpoint receipts.
+The `--check-inputs-only` option checks registration and source identity without claiming a proof run.
+G01 still precedes extension Rust.
 
 ## Behavior-property ownership
 

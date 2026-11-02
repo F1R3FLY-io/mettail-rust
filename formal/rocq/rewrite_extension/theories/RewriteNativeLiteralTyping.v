@@ -452,8 +452,10 @@ Definition native_fixture_context value := View.Build_SourceContext native_fixtu
   [(99, ([20; 30], 10))]
   (fun operator => if Nat.eqb operator 61 then Some (P.LiteralOperator 10 (S.BooleanLiteral value)) else None)
   (NativeAdmission native_fixture_carrier).
-Definition native_fixture_node value := C.node (C.core_op 7 44 2 (Some (C.scalar 0 (boolean_bytes value)))) [].
-Definition native_fixture_nodes value := [(7, composed_name_node); (2, native_fixture_node value); (0, composed_ordinary_node)].
+Definition literal_body_node payload := C.node (C.core_op 7 44 2 (Some (C.scalar 0 payload))) [].
+Definition literal_body_nodes payload := [(7, composed_name_node); (2, literal_body_node payload); (0, composed_ordinary_node)].
+Definition native_fixture_node value := literal_body_node (boolean_bytes value).
+Definition native_fixture_nodes value := literal_body_nodes (boolean_bytes value).
 Definition native_fixture_codecs schema := if Nat.eqb schema 0 then Some boolean_codec else None.
 Definition native_fixture_constructor (_ : unit) sort label :=
   if Nat.eqb sort 10 && String.eqb label "Ordinary"%string then Some 99 else None.
@@ -489,28 +491,32 @@ Proof.
   - exists 0. split; reflexivity.
 Qed.
 
-Lemma native_fixture_references_are_strictly_backward : forall value,
-  C.well_formed_arena (map snd (native_fixture_nodes value)).
+Lemma literal_body_references_are_strictly_backward : forall payload,
+  C.well_formed_arena (map snd (literal_body_nodes payload)).
 Proof.
-  intros value [|[|[|index]]] references Hreferences; cbn in Hreferences.
+  intros payload [|[|[|index]]] references Hreferences; cbn in Hreferences.
   - injection Hreferences as <-. constructor.
   - injection Hreferences as <-. constructor.
   - injection Hreferences as <-. repeat constructor; lia.
   - destruct index; discriminate.
 Qed.
 
-Definition NativeFixtureVariableAt value := @U.VariableAt unit nat nat nat unit unit
+Lemma native_fixture_references_are_strictly_backward : forall value,
+  C.well_formed_arena (map snd (native_fixture_nodes value)).
+Proof. intros value. apply literal_body_references_are_strictly_backward. Qed.
+
+Definition LiteralBodyVariableAt payload codec_env := @U.VariableAt unit nat nat nat unit unit
   (fun _ => [0; 1]) B.fixture_category_name (fun category => category)
   composed_roster composed_layout B.fixture_kind B.fixture_label composed_variant composed_tag composed_discriminant
   B.fixture_grammar_category B.fixture_production composed_generated composed_qualified composed_fields composed_payload
-  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => native_fixture_nodes value) (fun _ => native_fixture_codecs)
+  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => literal_body_nodes payload) (fun _ => codec_env)
   composed_category_sort (fun _ => composed_sorts).
 
-Example native_fixture_name_uses_the_actual_name_producer : forall value,
-  NativeFixtureVariableAt value tt 1 0 7 1 2 102 composed_name_row composed_name_projection 0 (7, composed_name_node)
+Example literal_body_name_uses_the_actual_name_producer : forall payload codec_env,
+  LiteralBodyVariableAt payload codec_env tt 1 0 7 1 2 102 composed_name_row composed_name_projection 0 (7, composed_name_node)
     (C.BoundVariable 0 0) (F.binding 20 20) 20 (O.scope_limits 8 8) 8 composed_frames [] (fun _ => None).
 Proof.
-  intros value. constructor; try reflexivity.
+  intros payload codec_env. constructor; try reflexivity.
   - constructor; try reflexivity; try discriminate. split; reflexivity.
   - constructor.
     + constructor; try reflexivity.
@@ -520,7 +526,7 @@ Proof.
       * split; [|constructor]. split; [exact I|].
         unfold RewriteFieldOccurrences.Payload.FieldPayloadFits, Bytes.VariableFits, Bytes.U32Fits, Bytes.WordFits.
         split; vm_compute; reflexivity.
-    + exact (native_fixture_references_are_strictly_backward value).
+    + exact (literal_body_references_are_strictly_backward payload).
     + exact composed_rows_have_unique_grammar_operator_pairs.
     + constructor. unfold Fields.NonScope. intros domain arity body Hequal. discriminate Hequal.
   - split.
@@ -533,21 +539,28 @@ Proof.
 Qed.
 
 
-Definition NativeFixtureUnaryScopeAt value := @U.UnaryScopeAt unit nat nat nat unit unit
+Definition NativeFixtureVariableAt value := LiteralBodyVariableAt (boolean_bytes value) native_fixture_codecs.
+
+Example native_fixture_name_uses_the_actual_name_producer : forall value,
+  NativeFixtureVariableAt value tt 1 0 7 1 2 102 composed_name_row composed_name_projection 0 (7, composed_name_node)
+    (C.BoundVariable 0 0) (F.binding 20 20) 20 (O.scope_limits 8 8) 8 composed_frames [] (fun _ => None).
+Proof. intros value. apply literal_body_name_uses_the_actual_name_producer. Qed.
+
+Definition LiteralBodyUnaryScopeAt payload codec_env := @U.UnaryScopeAt unit nat nat nat unit unit
   (fun _ => [0; 1]) B.fixture_category_name (fun category => category)
   composed_roster composed_layout B.fixture_kind B.fixture_label composed_variant composed_tag composed_discriminant
   B.fixture_grammar_category B.fixture_production composed_generated composed_qualified composed_fields composed_payload
-  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => native_fixture_nodes value) (fun _ => native_fixture_codecs)
+  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => literal_body_nodes payload) (fun _ => codec_env)
   composed_category_sort (fun _ => composed_sorts) (nat * bool)%type composed_plan (fun _ => composed_descriptors)
   Bridge.fixture_scope_names B.fixture_raw_fields Bridge.fixture_prefix_fields Bridge.fixture_field_action Bridge.fixture_field_schema (fun _ => true).
 
-Example native_fixture_scope_retains_its_actual_name_and_literal_body : forall value,
-  NativeFixtureUnaryScopeAt value tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) (B.fixture_descriptor 0)
+Example literal_body_scope_retains_its_actual_name_and_literal_body : forall payload codec_env,
+  LiteralBodyUnaryScopeAt payload codec_env tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) (B.fixture_descriptor 0)
     2 (0, composed_ordinary_node) "Name"%string "Proc"%string [R.CategoryField 1 R.Required] [Q.SchemaChild 8] 0
     (O.scope_schema 8 7 1 (Some 1)) [C.ChildRef 0] 8 1 1 [F.binding 10 20] 30 20 10
     (O.scope_limits 8 8) composed_frames [] composed_extended.
 Proof.
-  intros value. constructor; try reflexivity.
+  intros payload codec_env. constructor; try reflexivity.
   - constructor; try reflexivity.
     + constructor; try reflexivity. constructor; try reflexivity; try discriminate. split; reflexivity.
     + constructor; [reflexivity|constructor].
@@ -563,10 +576,10 @@ Proof.
         -- split.
            ++ split; [reflexivity|]. split; [cbn; lia|]. intros maximum Hmaximum. injection Hmaximum as <-. lia.
            ++ unfold RewriteFieldOccurrences.Payload.FieldPayloadFits, Bytes.U32Fits, Bytes.WordFits. vm_compute. reflexivity.
-        -- constructor; [|constructor]. split; [lia|]. exists (2, native_fixture_node value), (B.fixture_row 3). repeat split; reflexivity.
-    + exact (native_fixture_references_are_strictly_backward value).
+        -- constructor; [|constructor]. split; [lia|]. exists (2, literal_body_node payload), (B.fixture_row 3). repeat split; reflexivity.
+    + exact (literal_body_references_are_strictly_backward payload).
     + exact composed_rows_have_unique_grammar_operator_pairs.
-    + constructor. eapply O.scope_checked with (body_node := native_fixture_node value) (domain_sort := 20) (body_sort := 10);
+    + constructor. eapply O.scope_checked with (body_node := literal_body_node payload) (domain_sort := 20) (body_sort := 10);
         try reflexivity.
       * exists D.Syntax. reflexivity.
       * exists D.Syntax. reflexivity.
@@ -579,11 +592,20 @@ Proof.
 Qed.
 
 
-Definition NativeFixtureConstructorAt value := @ConstructorAt unit nat nat nat unit unit (nat * bool)%type
+Definition NativeFixtureUnaryScopeAt value := LiteralBodyUnaryScopeAt (boolean_bytes value) native_fixture_codecs.
+
+Example native_fixture_scope_retains_its_actual_name_and_literal_body : forall value,
+  NativeFixtureUnaryScopeAt value tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) (B.fixture_descriptor 0)
+    2 (0, composed_ordinary_node) "Name"%string "Proc"%string [R.CategoryField 1 R.Required] [Q.SchemaChild 8] 0
+    (O.scope_schema 8 7 1 (Some 1)) [C.ChildRef 0] 8 1 1 [F.binding 10 20] 30 20 10
+    (O.scope_limits 8 8) composed_frames [] composed_extended.
+Proof. intros value. apply literal_body_scope_retains_its_actual_name_and_literal_body. Qed.
+
+Definition LiteralBodyConstructorAt payload codec_env := @ConstructorAt unit nat nat nat unit unit (nat * bool)%type
   (fun _ => [0; 1]) B.fixture_category_name (fun category => category)
   composed_roster composed_layout B.fixture_kind B.fixture_label composed_variant composed_tag composed_discriminant
   B.fixture_grammar_category B.fixture_production composed_generated composed_qualified composed_fields composed_payload
-  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => native_fixture_nodes value) (fun _ => native_fixture_codecs)
+  (fun _ => composed_signature) (fun _ => composed_context) (fun _ => literal_body_nodes payload) (fun _ => codec_env)
   composed_category_sort (fun _ => composed_sorts) composed_plan (fun _ => composed_descriptors)
   Bridge.fixture_scope_names B.fixture_raw_fields Bridge.fixture_prefix_fields Bridge.fixture_field_action Bridge.fixture_field_schema (fun _ => true)
   (fun _ => [B.fixture_installed_binding]) (fun _ => [(99, ([20; 30], 10))])
@@ -593,6 +615,8 @@ Definition NativeFixtureConstructorAt value := @ConstructorAt unit nat nat nat u
   (fun _ => composed_parameters) (fun _ _ _ => 0) (fun _ _ entry => if Nat.eqb entry 0 then composed_slots else [])
   composed_slot_schema composed_source_type composed_source_name composed_type_name composed_resolve_sort (fun _ => [composed_binder_metadata]).
 
+
+Definition NativeFixtureConstructorAt value := LiteralBodyConstructorAt (boolean_bytes value) native_fixture_codecs.
 
 Definition native_fixture_values := [F.Bound (F.binding 20 20); F.Bind [F.binding 10 20] (F.Atom 61)].
 
@@ -639,13 +663,15 @@ Proof.
     + exists (F.Bind [F.binding 10 20] (F.Atom 61)). split; reflexivity.
 Qed.
 
-Example the_complete_constructor_accepts_both_native_boolean_bodies : forall boolean,
-  NativeFixtureConstructorAt boolean tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) B.fixture_installed_binding
+Theorem the_complete_constructor_accepts_exact_literal_body_observations : forall payload codec_env interpret,
+  interpret composed_frames 0 (F.Bound (F.binding 20 20)) 20 ->
+  interpret composed_extended 1 (F.Atom 61) 10 ->
+  LiteralBodyConstructorAt payload codec_env tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) B.fixture_installed_binding
     2 (0, composed_ordinary_node) composed_leaves composed_slots native_fixture_values (map (@Some F.Value) native_fixture_values)
     (G.typed_op 7 41 0 None) [G.TypedChild 0; G.TypedScope 8 1 1] (O.scope_limits 8 8) composed_frames []
-    (NativeFixtureInterpretation boolean).
+    interpret.
 Proof.
-  intros boolean. constructor; try reflexivity.
+  intros payload codec_env interpret Hname Hbody. constructor; try reflexivity.
   - split.
     + constructor; try reflexivity; try discriminate. split; reflexivity.
     + split; [reflexivity|]. exists B.fixture_installed_signature, "Proc"%string, (E.SyntaxShape (Some 0)),
@@ -672,10 +698,10 @@ Proof.
               ** repeat split; reflexivity.
               ** split; [split; exact I|]. constructor; [|constructor]. split; [lia|].
                  exists (7, composed_name_node), composed_name_row. repeat split; reflexivity.
-           ++ exact (native_fixture_references_are_strictly_backward boolean).
+           ++ exact (literal_body_references_are_strictly_backward payload).
            ++ exact composed_rows_have_unique_grammar_operator_pairs.
            ++ constructor. unfold Fields.NonScope. intros domain arity body Hequal. discriminate Hequal.
-        -- apply native_name_argument. apply native_fixture_name_uses_the_actual_name_producer.
+        -- exact Hname.
       * injection Hfield as <-. discriminate Hsource.
       * destruct position; discriminate.
     + injection Hvalue as <-. injection Hexpected as <-. injection Hleaf as <-.
@@ -689,14 +715,25 @@ Proof.
         -- constructor; try reflexivity. left. reflexivity.
         -- exact Hassociation.
         -- reflexivity.
-        -- apply native_fixture_scope_retains_its_actual_name_and_literal_body.
-        -- apply native_boolean_argument.
-           ++ apply the_actual_literal_producer_supplies_both_boolean_values.
-           ++ change (NoDup [30; 20; 10]). repeat constructor; cbn; intuition discriminate.
+        -- apply literal_body_scope_retains_its_actual_name_and_literal_body.
+        -- exact Hbody.
       * destruct position; discriminate.
     + destruct argument; discriminate.
   - change (NoDup [99]). repeat constructor; cbn; intuition discriminate.
   - change (NoDup [30; 20]). repeat constructor; cbn; intuition discriminate.
+Qed.
+
+Example the_complete_constructor_accepts_both_native_boolean_bodies : forall boolean,
+  NativeFixtureConstructorAt boolean tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) B.fixture_installed_binding
+    2 (0, composed_ordinary_node) composed_leaves composed_slots native_fixture_values (map (@Some F.Value) native_fixture_values)
+    (G.typed_op 7 41 0 None) [G.TypedChild 0; G.TypedScope 8 1 1] (O.scope_limits 8 8) composed_frames []
+    (NativeFixtureInterpretation boolean).
+Proof.
+  intros boolean. apply the_complete_constructor_accepts_exact_literal_body_observations.
+  - apply native_name_argument. apply native_fixture_name_uses_the_actual_name_producer.
+  - apply native_boolean_argument.
+    + apply the_actual_literal_producer_supplies_both_boolean_values.
+    + change (NoDup [30; 20; 10]). repeat constructor; cbn; intuition discriminate.
 Qed.
 
 Example the_actual_constructor_composes_its_name_and_scoped_native_literal : forall boolean,

@@ -1,0 +1,1308 @@
+{
+  "alias": "P02S",
+  "task_id": 12436,
+  "aggregate_task_id": 12320,
+  "module": "IntegratedRewrite.RewriteInstalledNativeSourceJoins",
+  "source": "theories/RewriteInstalledNativeSourceJoins.v",
+  "source_sha256": "329d324a8c3e7d2e13561ea95e2ca1addef160f2d3c7b18073c1c4e1626f193a",
+  "declaration_count": 61,
+  "invariants": [
+    {
+      "name": "a_constructor_binding_precedes_every_native_input",
+      "kind": "Theorem",
+      "statement": "forall identity children carrier decoded,\n  select_input (Some identity) children carrier decoded = ConstructorSelected identity",
+      "line": 51,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate constructor bindings with arbitrary children, carriers, and decoder values. Require constructor selection before native matching.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_native_input_selection_retains_the_exact_nullary_branch",
+      "kind": "Theorem",
+      "statement": "forall constructor children carrier decoded literal,\n  select_input constructor children carrier decoded = NativeSelected literal <->\n  constructor = None /\\ children = [] /\\ decoded = Some literal /\\\n  exists declared, carrier = Some declared /\\ input_supported declared literal = true",
+      "line": 55,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all selector inputs. A native result requires no constructor, no children, the same decoded value, and a supported exact carrier.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_installed_input_match_has_exactly_three_payload_families",
+      "kind": "Theorem",
+      "statement": "forall carrier literal,\n  input_supported carrier literal = true ->\n  carrier = Native.literal_carrier literal /\\\n  (exists bytes, literal = S.StringLiteral bytes) \\/\n  carrier = Native.literal_carrier literal /\\\n  ((exists value, literal = S.IntegerLiteral value) \\/ (exists value, literal = S.BooleanLiteral value))",
+      "line": 71,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all kernel literal variants and carriers. Current inbound selection admits only String, i128, and Boolean with matching carriers.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_standalone_big_number_is_not_an_installed_input",
+      "kind": "Theorem",
+      "statement": "forall carrier bytes numerator denominator scale,\n  input_supported carrier (S.BigIntegerLiteral bytes) = false /\\\n  input_supported carrier (S.BigRationalLiteral numerator denominator) = false /\\\n  input_supported carrier (S.FixedPointLiteral bytes scale) = false",
+      "line": 79,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode canonical BigInt, BigRat, and FixedPoint labels. Preserve the current installed-input refusal until the owned adapter refinement changes it.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "i128_observation_is_the_exact_sixteen_byte_signed_bound",
+      "kind": "Theorem",
+      "statement": "forall value,\n  Codec.in_i128 value = true <-> Atom.SignedFits 15 value",
+      "line": 85,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite and overflowing signed values. Compare the actual i128 range with the exact sixteen-byte signed payload bound.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "source_dispatch_retains_one_actual_declaration_handle",
+      "kind": "Theorem",
+      "statement": "forall source category schema writer,\n  SourceDispatch source category schema writer ->\n  Dispatch.source_schema (native_type_handle source) compact_terminal category = Some schema /\\\n  Dispatch.scalar_writer_observation (native_type_handle source) (collection_kind source) native_ast category = Some writer",
+      "line": 170,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate native declarations and collection flags. Require schema and writer observations from the same declaration handle.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_source_payload_has_exact_finite_native_representation",
+      "kind": "Theorem",
+      "statement": "forall source category root literal bytes schema,\n  SourcePayload source category root literal bytes schema ->\n  Payload.PayloadRepresentable utf8 payload_limit literal /\\\n  Native.canonical_literal literal = true /\\ input_supported (Native.literal_carrier literal) literal = true",
+      "line": 181,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate the three admitted source payload families. Preserve full representation bounds, canonicality, and exact inbound carrier matching.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_source_payload_supplies_the_exact_atom_admission",
+      "kind": "Theorem",
+      "statement": "forall source category root literal bytes schema tag,\n  SourcePayload source category root literal bytes schema -> atom_schemas source tag = Some schema ->\n  Atom.AtomAdmission canonical_nan (atom_schemas source) utf8 (C.scalar tag bytes)",
+      "line": 187,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Serialize each admitted native payload with its selected schema. Require exact canonical atom admission, including UTF-8 and integer width.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_decoder_call_supplies_the_exact_reflected_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected bounds raw_parse before attempts after,\n  NativeSourceAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  Calls.NativeCallObserved bounds utf8 raw_parse (Calls.Decode label) before attempts after (Calls.Decoded (Some literal)) ->\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 245,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use actual bounded decoder calls on the source label. Successful values must supply the same complete reflected source join.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_same_installed_sort_row_derives_finite_native_admission",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  Payload.FiniteNativeAdmission utf8 payload_limit (sort_carrier source) expected literal",
+      "line": 258,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Project the carrier from the same installed SyntaxShape row used by constructors. Require finite native admission without a separate carrier registry.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_exact_source_join_derives_its_owner_bound_literal_view",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected environment,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  View.SourceValueView (value_context source) owner environment (K.LogicApplication operator []) (F.Atom operator) expected",
+      "line": 275,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Build exact native source bundles. Require the owner-bound literal view with no semantic children.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_exact_source_join_derives_registered_typing_and_closed_support",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected (environment : S.Environment) scope,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  NoDup (map F.binder_identity scope) ->\n  T.RegisteredTyped (View.context_sorts (value_context source)) (View.node_contract (value_context source))\n    (View.literal_sorts (value_context source)) scope (F.Atom operator) expected /\\\n  Native.native_literal_support (sort_carrier source) (View.context_operators (value_context source)) operator = Some []",
+      "line": 291,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Validate native source bundles under generated lexical scopes. Require registered result typing and empty primitive lexical support.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_source_join_keeps_the_full_scalar_reflected_value_and_operator",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  C.core_payload (C.node_op (snd canonical_source)) = Some (C.scalar tag bytes) /\\\n  Atom.AtomAdmission canonical_nan (atom_schemas source) utf8 (C.scalar tag bytes) /\\\n  Routes.DecodedLabelAt utf8 literal label /\\\n  View.context_operators (value_context source) operator = Some (P.LiteralOperator expected literal)",
+      "line": 310,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare the complete canonical scalar, decoded label value, and owner-bound LiteralOperator payload. All representations must preserve the full value.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_source_codec_retains_its_arbitrary_coefficient_and_exact_tag",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  G.decode_coefficient (codecs source) (Some tag) (Some (C.scalar tag bytes)) = Some (Some coefficient)",
+      "line": 327,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Vary exact codecs and coefficient identities. Decode the exact schema tag and complete payload back to the same coefficient.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_exact_source_join_selects_the_actual_installed_native_branch",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  select_input (reflected_constructor source expected label) (reflected_children source root)\n    (sort_carrier source expected) (Some literal) = NativeSelected literal",
+      "line": 342,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run the installed selector on the joined constructor, children, carrier, and decoded value. Require the exact native branch.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "one_owner_operator_retains_the_complete_literal",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected other_sort other,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  View.context_operators (value_context source) operator = Some (P.LiteralOperator other_sort other) ->\n  other_sort = expected /\\ other = literal",
+      "line": 361,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Resolve an operator in one owner context. Require the exact sort and complete literal payload for repeated lookup.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_literal_source_view_has_no_semantic_children",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected environment children viewed result,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  View.ValueView (value_context source) environment (K.LogicApplication operator children) viewed result ->\n  children = [] /\\ viewed = F.Atom operator /\\ result = expected",
+      "line": 375,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Attempt literal views with generated child lists. Successful views require no children, the exact atom identity, and the declared result sort.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_source_root_observation_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  nth_error (nodes source) root <> Some canonical_source -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 392,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Replace the selected source node at the observed root. Require refusal of the old source bundle.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_source_row_index_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  fst canonical_source <> ri -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 403,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change the source row index while preserving other fields. Require refusal.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_ordinary_source_role_cannot_supply_the_native_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  source_kind variant <> B.Literal -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 414,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Supply an ordinary constructor role to the native source relation. Require refusal without reclassification from label text.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_full_scalar_payload_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  C.core_payload (C.node_op (snd canonical_source)) <> Some (C.scalar tag bytes) -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 425,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change canonical scalar bytes or tag under the same source header. Require refusal of the original full-payload join.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_scalar_schema_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  atom_schemas source tag <> Some schema -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 436,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change the selected atom schema. Require refusal even when the coefficient remains unchanged.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_reflected_category_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  reflected_category source root <> Some (G.layout_category (Q.signature_layout row)) -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 447,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change the reflected category under the same owner and label. Require refusal.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_foreign_reflected_fingerprint_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  reflected_fingerprint source root <> Some (installed_fingerprint source) -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 458,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use a reflected value from another installed fingerprint. Require refusal.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_foreign_reflected_owner_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  reflected_owner source root <> Some (View.context_owner (value_context source)) -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 469,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use a reflected owner different from the source context owner. Require refusal.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_nominal_sort_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  category_sort source (G.layout_category (Q.signature_layout row)) <> Some expected -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 480,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change the category-to-sort observation. Require refusal of the original source join.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "nonempty_reflected_children_refuse_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  reflected_children source root <> [] -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 491,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Attach children to a native reflected head. Require refusal before native admission.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_scalar_codec_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  codecs source tag = None -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 502,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Remove the exact schema codec. Require refusal instead of deriving the value from its coefficient.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_present_constructor_binding_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  reflected_constructor source expected label <> None -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 513,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Add a constructor binding for the same sort and label. Require constructor precedence and refusal of the native-only join.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_wrong_native_carrier_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  sort_carrier source expected <> Some (Native.literal_carrier literal) -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 524,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Change the installed carrier projection. Require refusal when it differs from the complete literal carrier.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_unrepresentable_full_payload_refuses_the_join",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected,\n  ~ Payload.PayloadRepresentable utf8 payload_limit literal -> ~ NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected",
+      "line": 537,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate invalid UTF-8, excessive String lengths, and i128 overflow. Require refusal before successful source typing.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "one_source_root_cannot_change_its_full_literal_or_owner",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected other_tag other_coefficient other_literal other_bytes other_schema other_label other_owner other_operator,\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    tag coefficient literal bytes schema label owner operator expected ->\n  NativeLiteralAt source ci ordinal ri category variant entry row projection root canonical_source\n    other_tag other_coefficient other_literal other_bytes other_schema other_label other_owner other_operator expected ->\n  literal = other_literal /\\ owner = other_owner /\\ bytes = other_bytes",
+      "line": 550,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe one source root through two joins. Require the same full literal, owner, and canonical payload bytes without requiring unique operator IDs.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_installed_output_has_exactly_the_six_native_codec_routes",
+      "kind": "Theorem",
+      "statement": "forall literal,\n  output_supported literal = true <-> Routes.SupportedRoute literal",
+      "line": 574,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Enumerate RuntimeLiteralRef output variants. Require exact correspondence with the six native codec routes.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_nine_kernel_literal_families_keep_their_actual_input_and_output_routes",
+      "kind": "Example",
+      "statement": "map (fun literal => (input_supported (Native.literal_carrier literal) literal, output_supported literal))\n    kernel_literal_controls =\n  [(true, true); (false, false); (true, true); (false, true); (false, true);\n   (false, true); (false, false); (true, true); (false, false)]",
+      "line": 588,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all nine kernel literal variants. Compare current inbound and outbound availability with the explicit route matrix.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_generated_schema_spellings_keep_the_existing_writer_matrix",
+      "kind": "Theorem",
+      "statement": "map (fun row => Dispatch.writer_from_path_terminal (fst row)) Dispatch.schema_rows = Dispatch.expected_writer_rows",
+      "line": 595,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate every registered schema spelling. Preserve the actual writer dispatch, including CanonicalFloat64 and Unit fallback cases.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_boolean_values_take_the_same_native_input_route",
+      "kind": "Example",
+      "statement": "forall value, select_input None [] (Some Native.BooleanCarrier) (Some (S.BooleanLiteral value)) =\n    NativeSelected (S.BooleanLiteral value)",
+      "line": 599,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run both Boolean values through nullary native input selection. Preserve each exact value.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "constructor_precedence_and_nonnullary_refusal_are_distinct",
+      "kind": "Example",
+      "statement": "select_input (Some 99) [0] (Some Native.StringCarrier) (Some (S.StringLiteral [])) = ConstructorSelected 99 /\\\n  select_input None [0] (Some Native.StringCarrier) (Some (S.StringLiteral [])) = NativeRefused",
+      "line": 604,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare a bound constructor head with an unbound nonnullary native head. Require constructor selection for the first and native refusal for the second.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bigint_carrier_agreement_does_not_enable_an_installed_input",
+      "kind": "Example",
+      "statement": "Native.literal_carrier (S.BigIntegerLiteral [1]) = Native.IntegerCarrier /\\\n  select_input None [] (Some Native.IntegerCarrier) (Some (S.BigIntegerLiteral [1])) = NativeRefused",
+      "line": 609,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use an Integer carrier with a decoded BigInt. Preserve current exact-variant refusal despite carrier agreement.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "i128_controls_cover_negative_one_zero_both_endpoints_and_adjacent_overflows",
+      "kind": "Theorem",
+      "statement": "Forall (fun value => Codec.in_i128 value = true)\n    [(-1)%Z; 0%Z; (-170141183460469231731687303715884105728)%Z; 170141183460469231731687303715884105727%Z] /\\\n  Codec.in_i128 (-170141183460469231731687303715884105729)%Z = false /\\\n  Codec.in_i128 170141183460469231731687303715884105728%Z = false",
+      "line": 614,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Test negative one, zero, both i128 endpoints, and both adjacent overflows with the actual source range predicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_i128_source_payloads_retain_all_sixteen_bytes_and_the_complete_value",
+      "kind": "Theorem",
+      "statement": "forall value,\n  Codec.in_i128 value = true ->\n  List.length (Atom.le_bytes 16 (Atom.signed_word 15 value)) = 16 /\\\n  Atom.read_le 16 (Atom.le_bytes 16 (Atom.signed_word 15 value)) = Some (Atom.signed_word 15 value) /\\\n  Atom.signed_value 15 (Atom.signed_word 15 value) = value",
+      "line": 626,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate i128 values. Require sixteen little-endian bytes and exact signed readback.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "generated_i128_payload_equality_retains_full_signed_value",
+      "kind": "Theorem",
+      "statement": "forall first second,\n  Codec.in_i128 first = true -> Codec.in_i128 second = true ->\n  Atom.le_bytes 16 (Atom.signed_word 15 first) = Atom.le_bytes 16 (Atom.signed_word 15 second) ->\n  first = second",
+      "line": 637,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate pairs of admitted i128 values. Equal complete generated payloads must imply equal signed values.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixture_codec_recovers_every_encoded_coefficient",
+      "kind": "Lemma",
+      "statement": "forall payload coefficient selected bytes,\n  fixture_encode payload coefficient selected = Some bytes ->\n  fixture_decode payload coefficient bytes = Some selected",
+      "line": 658,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Use finite fixture codecs with varied nonidentity coefficients. Every encoded payload must decode to its original coefficient.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixture_codec_reencodes_every_decoded_payload",
+      "kind": "Lemma",
+      "statement": "forall payload coefficient selected value,\n  fixture_decode payload coefficient selected = Some value ->\n  fixture_encode payload coefficient value = Some selected",
+      "line": 668,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U02",
+      "behavior_contract": "Use finite fixture codecs with varied payload bytes. Every decoded coefficient must reencode the same complete payload.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_fixture_native_label_has_no_ordinary_constructor_binding",
+      "kind": "Lemma",
+      "statement": "forall literal,\n  Native.native_fixture_constructor tt 10 (fixture_label literal) = None",
+      "line": 732,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Keep native labels distinct from the fixture ordinary constructor binding. Do not infer a native role solely from that distinction.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_fixture_retains_an_arbitrary_exact_codec_coefficient",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit literal payload schema terminal coefficient,\n  FixturePayload utf8 limit literal payload schema terminal ->\n  Routes.DecodedLabelAt utf8 literal (fixture_label literal) ->\n  FixtureAt utf8 limit literal payload schema terminal coefficient",
+      "line": 736,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete fixture source bundles with exact codec observations. Preserve arbitrary coefficient identities through whole-node decoding.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_finite_canonical_native_fixture_has_its_exact_reflected_label",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit literal,\n  Routes.SupportedRoute literal -> Payload.PayloadRepresentable utf8 limit literal ->\n  Native.canonical_literal literal = true -> Routes.DecodedLabelAt utf8 literal (fixture_label literal)",
+      "line": 759,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Encode and decode supported finite canonical fixture values. Preserve the exact native label and full value.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_string_source_supplies_complete_empty_and_nonempty_joins",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit bytes coefficient,\n  Payload.ByteSequenceFits limit bytes -> utf8 bytes = true ->\n  FixtureAt utf8 limit (S.StringLiteral bytes) bytes Atom.Utf8Schema \"String\"%string coefficient",
+      "line": 769,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run generated String values through all current source joins. Include empty, non-ASCII, and embedded-zero payloads.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_i128_source_supplies_complete_finite_joins",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit value coefficient,\n  Codec.in_i128 value = true ->\n  FixtureAt utf8 limit (S.IntegerLiteral value) (Atom.le_bytes 16 (Atom.signed_word 15 value))\n    (Atom.SignedSchema (Some 128)) \"i128\"%string coefficient",
+      "line": 786,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run admitted i128 values through generated payload, canonical atom, reflected label, installed owner, and typed operator joins.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_boolean_source_supplies_both_complete_joins",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit value coefficient,\n  FixtureAt utf8 limit (S.BooleanLiteral value) (Native.boolean_bytes value)\n    Atom.BooleanSchema \"bool\"%string coefficient",
+      "line": 803,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run both Boolean values through the richer complete source bundle while retaining the existing Boolean fixtures.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_string_fixture_children_derive_registered_typing",
+      "kind": "Lemma",
+      "statement": "forall utf8 limit bytes coefficient frames root value expected,\n  StringFixtureInterpretation utf8 limit bytes coefficient frames root value expected ->\n  T.RegisteredTyped composed_sorts (View.node_contract (fixture_context (S.StringLiteral bytes)))\n    (View.literal_sorts (fixture_context (S.StringLiteral bytes))) (O.lexical_scope frames []) value expected",
+      "line": 830,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Derive child typing from actual Name and String source witnesses under their exact lexical frames.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_source_constructor_accepts_its_actual_string_body",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit bytes coefficient,\n  Payload.ByteSequenceFits limit bytes -> utf8 bytes = true ->\n  Native.LiteralBodyConstructorAt bytes (fixture_codecs bytes coefficient)\n    tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) B.fixture_installed_binding\n    2 (0, composed_ordinary_node) composed_leaves composed_slots Native.native_fixture_values\n    (map (@Some F.Value) Native.native_fixture_values) (G.typed_op 7 41 0 None)\n    [G.TypedChild 0; G.TypedScope 8 1 1] (O.scope_limits 8 8) composed_frames []\n    (StringFixtureInterpretation utf8 limit bytes coefficient)",
+      "line": 843,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose the actual Name and String child observations through the existing source-parameter and scope interfaces.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_parent_derives_typing_and_complete_readback_from_the_string_children",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit bytes coefficient,\n  Payload.ByteSequenceFits limit bytes -> utf8 bytes = true ->\n  T.RegisteredTyped composed_sorts (T.ConstructorNodeContract [(99, ([20; 30], 10))])\n    (View.literal_sorts (fixture_context (S.StringLiteral bytes)))\n    (O.lexical_scope composed_frames []) (F.Node 99 Native.native_fixture_values) 10 /\\\n  G.decode_typed_node (fixture_codecs bytes coefficient)\n    (RewriteFieldOccurrences.Readback.selected_layout (B.fixture_row 0)) composed_ordinary_node =\n    Some (G.typed_node (G.typed_op 7 41 0 None) [G.TypedChild 0; G.TypedScope 8 1 1])",
+      "line": 860,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Construct the ordinary parent with a scoped String body. Require parent typing and complete typed-node readback from concrete child witnesses.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "empty_and_non_ascii_string_controls_have_complete_native_joins",
+      "kind": "Example",
+      "statement": "forall utf8 limit,\n  3 <= limit -> utf8 [] = true -> utf8 [195; 169; 0] = true ->\n  FixtureAt utf8 limit (S.StringLiteral []) [] Atom.Utf8Schema \"String\"%string 17 /\\\n  FixtureAt utf8 limit (S.StringLiteral [195; 169; 0]) [195; 169; 0] Atom.Utf8Schema \"String\"%string 23",
+      "line": 879,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use empty String and UTF-8 bytes [195,169,0] with different nonidentity coefficients. Require complete native joins.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_non_ascii_string_control_composes_under_the_existing_binder",
+      "kind": "Example",
+      "statement": "forall utf8 limit,\n  3 <= limit -> utf8 [195; 169; 0] = true ->\n  T.RegisteredTyped composed_sorts (T.ConstructorNodeContract [(99, ([20; 30], 10))])\n    (View.literal_sorts (fixture_context (S.StringLiteral [195; 169; 0])))\n    (O.lexical_scope composed_frames []) (F.Node 99 Native.native_fixture_values) 10",
+      "line": 893,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Place UTF-8 bytes [195,169,0] under the existing Name binder. Require registered parent constructor typing.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_i128_boundary_controls_have_complete_native_joins",
+      "kind": "Example",
+      "statement": "forall utf8 limit,\n  Forall (fun value => FixtureAt utf8 limit (S.IntegerLiteral value)\n    (Atom.le_bytes 16 (Atom.signed_word 15 value)) (Atom.SignedSchema (Some 128)) \"i128\"%string 17)\n    [(-1)%Z; 0%Z; (-170141183460469231731687303715884105728)%Z; 170141183460469231731687303715884105727%Z]",
+      "line": 904,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run negative one, zero, and both i128 endpoints through complete native source fixtures.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_invalid_utf8_string_cannot_supply_a_complete_native_join",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit bytes coefficient,\n  utf8 bytes = false ->\n  ~ FixtureAt utf8 limit (S.StringLiteral bytes) bytes Atom.Utf8Schema \"String\"%string coefficient",
+      "line": 914,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject String payloads when the actual UTF-8 observation is false.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_overflowing_i128_cannot_supply_a_complete_native_join",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit value coefficient,\n  Codec.in_i128 value = false ->\n  ~ FixtureAt utf8 limit (S.IntegerLiteral value) (Atom.le_bytes 16 (Atom.signed_word 15 value))\n    (Atom.SignedSchema (Some 128)) \"i128\"%string coefficient",
+      "line": 923,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject values outside the exact signed i128 range through complete native fixture admission.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_str_spelling_supplies_the_same_complete_string_join",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit bytes coefficient,\n  Payload.ByteSequenceFits limit bytes -> utf8 bytes = true ->\n  FixtureAt utf8 limit (S.StringLiteral bytes) bytes Atom.Utf8Schema \"str\"%string coefficient",
+      "line": 934,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Run the str declaration spelling through the same exact UTF-8 source joins as String.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_full_string_payload_refuses_even_the_same_schema_and_coefficient",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit original changed coefficient,\n  original <> changed ->\n  ~ FixtureAt utf8 limit (S.StringLiteral original) changed Atom.Utf8Schema \"String\"%string coefficient",
+      "line": 951,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Keep the String schema and coefficient fixed while changing the complete scalar payload. Require source-join refusal.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "same_carrier_string_payload_mismatch_is_refused",
+      "kind": "Example",
+      "statement": "forall utf8 limit,\n  Native.literal_carrier (S.StringLiteral [65]) = Native.literal_carrier (S.StringLiteral [66]) /\\\n  ~ FixtureAt utf8 limit (S.StringLiteral [65]) [66] Atom.Utf8Schema \"String\"%string 17",
+      "line": 960,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Use distinct String payloads [65] and [66] with the same carrier and coefficient. Require refusal of the mismatched source value.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "invalid_utf8_and_adjacent_i128_overflow_controls_are_refused",
+      "kind": "Example",
+      "statement": "forall utf8 limit,\n  utf8 [255] = false ->\n  ~ FixtureAt utf8 limit (S.StringLiteral [255]) [255] Atom.Utf8Schema \"String\"%string 17 /\\\n  ~ FixtureAt utf8 limit (S.IntegerLiteral 170141183460469231731687303715884105728%Z)\n    (Atom.le_bytes 16 (Atom.signed_word 15 170141183460469231731687303715884105728%Z))\n    (Atom.SignedSchema (Some 128)) \"i128\"%string 17 /\\\n  ~ FixtureAt utf8 limit (S.IntegerLiteral (-170141183460469231731687303715884105729)%Z)\n    (Atom.le_bytes 16 (Atom.signed_word 15 (-170141183460469231731687303715884105729)%Z))\n    (Atom.SignedSchema (Some 128)) \"i128\"%string 17",
+      "line": 968,
+      "property_group": "installed-native-source-joins",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise UTF-8 refusal for [255] and both adjacent i128 overflows through complete source fixtures.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "rholang-codegen/src/reflected_codec.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "reviewed_plans": [
+    26172,
+    26178,
+    26185
+  ],
+  "source_observations": [
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "lines": "422-510,855-942",
+      "observation": "Constructor precedence, three exact inbound variants, same installed carrier, and six outbound native variants.",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "lines": "797-870,1421-1468",
+      "observation": "Generated schema selection and full typed native content payloads.",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+      "lines": "125-180",
+      "observation": "The original typed content writer dispatch.",
+      "sha256": "438d1fa36a4805089ae094d7365753b459cdb21fdff11d40fda4d69e7dd4316c"
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_reflection.rs",
+      "lines": "18-23,243-285,368-404",
+      "observation": "Six native labels and the separate general Bytes and Unit reflection cases.",
+      "sha256": "075a3a2b5e1d6c1598dfdcd0abbbc1dc1aa71d4a8b58dff341535296b9d61069"
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "lines": "324-459",
+      "observation": "The existing bounded native label encoder and decoder.",
+      "sha256": "21cc53ce6e84353dc1b47b19a762691f1fdf3b8de0add8923965db228e33e50d"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "lines": "9358-9392,10382-10402,10520-10607",
+      "observation": "Nine kernel literal carriers and the six RuntimeLiteralRef output cases.",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c"
+    }
+  ],
+  "source_refinement_limits": [
+    "Source getters are fixed observations of the same producer, generated typed value, canonical arena, reflected value, installed sort, and operator context.",
+    "UTF-8 validity is the actual library observation. The model adds no UTF-8 parser.",
+    "Payload limits record the source representation limit. Logical codec allowances remain in P02R2.",
+    "ExactCodec coefficients transport complete scalar payloads. They are not native literal identities.",
+    "An exact owner-bound LiteralOperator lookup does not prove physical e-class adoption or canonical-root identity. P08B retains that obligation.",
+    "Current installed input admits only String, i128, and Boolean. Current refusals do not waive required future native mapping work.",
+    "The six-route output selector records variant availability. It does not infer a successful bounded execution from a variant tag.",
+    "General Bytes and Unit reflection is distinct from the six-route native codec and RuntimeLiteralRef output.",
+    "The finite fixture codec is test transport. It does not add a production literal-ID table or assert arbitrary generated codec availability.",
+    "The existing context admission remains NativeAdmission. Finite bounds are derived separately and do not silently strengthen that context."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "component_scope_complete": true,
+  "task_completion_claimed": false,
+  "remaining_work": [],
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteInstalledNativeSourceJoins",
+    "stage_path": "proof/RewriteInstalledNativeSourceJoins.v",
+    "sha256": "329d324a8c3e7d2e13561ea95e2ca1addef160f2d3c7b18073c1c4e1626f193a",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteInstalledNativeSourceJoins.v"
+  },
+  "changed_dependency_invariants": [
+    {
+      "name": "literal_body_references_are_strictly_backward",
+      "kind": "Lemma",
+      "statement": "forall payload,\n  C.well_formed_arena (map snd (literal_body_nodes payload))",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "line": 494,
+      "owner_alias": "U03",
+      "behavior_contract": "Vary literal payloads in the shared fixture. Preserve backward child references and root positions.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "literal_body_name_uses_the_actual_name_producer",
+      "kind": "Example",
+      "statement": "forall payload codec_env,\n  LiteralBodyVariableAt payload codec_env tt 1 0 7 1 2 102 composed_name_row composed_name_projection 0 (7, composed_name_node)\n    (C.BoundVariable 0 0) (F.binding 20 20) 20 (O.scope_limits 8 8) 8 composed_frames [] (fun _ => None)",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "line": 515,
+      "owner_alias": "U03",
+      "behavior_contract": "Vary literal payloads and codecs. Preserve the actual Name producer, reference, and registered sort.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "literal_body_scope_retains_its_actual_name_and_literal_body",
+      "kind": "Example",
+      "statement": "forall payload codec_env,\n  LiteralBodyUnaryScopeAt payload codec_env tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) (B.fixture_descriptor 0)\n    2 (0, composed_ordinary_node) \"Name\"%string \"Proc\"%string [R.CategoryField 1 R.Required] [Q.SchemaChild 8] 0\n    (O.scope_schema 8 7 1 (Some 1)) [C.ChildRef 0] 8 1 1 [F.binding 10 20] 30 20 10\n    (O.scope_limits 8 8) composed_frames [] composed_extended",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "line": 557,
+      "owner_alias": "U03",
+      "behavior_contract": "Vary literal payloads and codecs. Preserve the exact unary scope, Name prefix, literal body occurrence, and whole-node readback.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_constructor_accepts_exact_literal_body_observations",
+      "kind": "Theorem",
+      "statement": "forall payload codec_env interpret,\n  interpret composed_frames 0 (F.Bound (F.binding 20 20)) 20 ->\n  interpret composed_extended 1 (F.Atom 61) 10 ->\n  LiteralBodyConstructorAt payload codec_env tt 0 0 0 0 0 0 (B.fixture_row 0) (U.fixture_projection 0) B.fixture_installed_binding\n    2 (0, composed_ordinary_node) composed_leaves composed_slots native_fixture_values (map (@Some F.Value) native_fixture_values)\n    (G.typed_op 7 41 0 None) [G.TypedChild 0; G.TypedScope 8 1 1] (O.scope_limits 8 8) composed_frames []\n    interpret",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "line": 666,
+      "owner_alias": "U03",
+      "behavior_contract": "Compose the two exact Name and literal child observations through the existing constructor parameters and fields. Do not assume parent typing.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "changed_dependency_source_sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545",
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "kernel_check": "passed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7/IntegratedRewrite.RewriteInstalledNativeSourceJoins.assumptions.log",
+  "contracts_sha256": "6cf000abcd8b3c05a1c56d1cae754eeb4e04b277580203f54f10cbdf5215ba9e",
+  "closed_dependency_declarations": 4,
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7-kernel-recovery/IntegratedRewrite.RewriteInstalledNativeSourceJoins.kernel.log",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "dependency_closure": "checked-sources.json",
+  "compilation_recovery": "recovery.json"
+}

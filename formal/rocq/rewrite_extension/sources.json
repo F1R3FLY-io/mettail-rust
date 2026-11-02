@@ -632,8 +632,8 @@
   {
     "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
     "stage_path": "proof/RewriteNativeLiteralTyping.v",
-    "sha256": "b888e9f41d1e9d40500b7a14736386ee469000b469fe0727bb2d63032cef04cb",
-    "role": "prior_checked_foundation",
+    "sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545",
+    "role": "checked_foundation_with_payload_parameterized_fixture",
     "storage": "package",
     "path": "theories/RewriteNativeLiteralTyping.v"
   },

@@ -1,0 +1,28 @@
+{
+  "status": "recovered_checks_passed",
+  "original_run_status": "aggregate_kernel_oom",
+  "original_run": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7",
+  "checkpoint": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7/completed-compilation-checkpoint",
+  "reused_passed_operations": 109,
+  "checkpoint_hashes": {
+    "checked-sources.json": "c740b53c85464908e317585b7adf48fcf8972b7f86d9fc18fb78fe3049f526c6",
+    "original-verify.py": "ffedad394aeffe6ae101c7ed311d5ae5af6dd9eaea1cc414b4c84f19d99c1e6d",
+    "log-hashes.json": "8846d39a798737ce7b7966f8d84f3311795acb1392b48ac171a3927649dadd9d",
+    "original-sources.json": "f07c861744cee47b6fa6fc5d14aea6d24b69f061c3b990ed6e95f964893ba2d2",
+    "operations.json": "e59657dfb6df8bf6d860323ebf3f0b20728c59f8725b331c0e2132f9660764d7",
+    "contracts/RewriteReflectedNativeSourceCalls.json": "58393e7c3ac36619af84920aa8ed9aee89ee6b18a452a45f4d18c1a93284b396",
+    "contracts/RewriteGeneratedNativeDispatch.json": "378cfd9e06dc4cc633303390f888cd9370193712f5b2dc44b8e3d884dd017845",
+    "contracts/RewriteVariantFieldLayout.json": "7f7d95d14c5817475e4fe3cc1c47c4aa2650f2b0cc83acfb500558f84c57da9b",
+    "contracts/RewriteCanonicalAtomPayloads.json": "6750e0df46596bac2e5b4587f20be5dacf565f61697a2418b61298ea001d4aec",
+    "contracts/RewriteReflectedNativeRoutes.json": "e2a24f3f579881681fda74788f8278c5d21a844902db0a99305d4fc82af75623",
+    "contracts/RewriteInstalledNativeSourceJoins.json": "6cf000abcd8b3c05a1c56d1cae754eeb4e04b277580203f54f10cbdf5215ba9e",
+    "contracts/RewriteDdlGrammarExtension.json": "40e385acebbe0d8be8f32451546e50d8fb2f819c85a602c3dc7c992428e433f4",
+    "contracts/RewriteRecursiveSourceTyping.json": "08b6899e6595ffe70e143dcdd3f85e5ec8fb08b20ce86b742f20a6b7b5ec6db6",
+    "contracts/RewriteProductFieldCorrespondence.json": "15a4342facb2c274f92e965712c6a56a59abd4d694180e8b7cf39ba0516d7848",
+    "contracts/RewriteKernelNativePayloads.json": "4410034896850e4bb82850e8e24abb6adf0217c1cf4d96987cfcfc49800b8aef"
+  },
+  "current_verifier_sha256": "5749dbf90e3cc11cb94a9c31b147a87762304d16d8571aeff8c76b2416a5e17b",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "checker_version": "The Rocq Proof Checker, version 9.1.1"
+}

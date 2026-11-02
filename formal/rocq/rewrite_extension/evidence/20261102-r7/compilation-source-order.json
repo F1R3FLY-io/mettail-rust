@@ -1,0 +1,394 @@
+[
+  {
+    "module": "PrattailWpdaRuntime.TermParamReaderProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/TermParamReaderProjection.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.TermContextItemsProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/TermContextItemsProjection.v"
+  },
+  {
+    "module": "RuntimeGrammar.CapabilitySeparation",
+    "stage_path": "deps/RuntimeGrammar/CapabilitySeparation.v"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledLanguageAuthority",
+    "stage_path": "deps/RuntimeGrammar/InstalledLanguageAuthority.v"
+  },
+  {
+    "module": "Dovetail.Requirements.MeTTaILRewriteCoverage",
+    "stage_path": "deps/Dovetail/Requirements/MeTTaILRewriteCoverage.v"
+  },
+  {
+    "module": "Dovetail.Lowering.CollectionAcLowering",
+    "stage_path": "deps/Dovetail/Lowering/CollectionAcLowering.v"
+  },
+  {
+    "module": "RuntimeGrammar.CollectionComprehension",
+    "stage_path": "deps/RuntimeGrammar/CollectionComprehension.v"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticTransitionKernel",
+    "stage_path": "deps/RuntimeGrammar/SemanticTransitionKernel.v"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltJudgments",
+    "stage_path": "deps/RuntimeGrammar/InstalledFltJudgments.v"
+  },
+  {
+    "module": "RuntimeGrammar.ReflectedHeadEnrollment",
+    "stage_path": "deps/RuntimeGrammar/ReflectedHeadEnrollment.v"
+  },
+  {
+    "module": "RuntimeGrammar.KernelOperatorMaterialization",
+    "stage_path": "deps/RuntimeGrammar/KernelOperatorMaterialization.v"
+  },
+  {
+    "module": "IntegratedRewrite.NamedRewriteGraphs",
+    "stage_path": "proof/NamedRewriteGraphs.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyNormalization",
+    "stage_path": "proof/RewriteFamilyNormalization.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyAllocator",
+    "stage_path": "proof/RewriteFamilyAllocator.v"
+  },
+  {
+    "module": "IntegratedRewrite.MonikerLeafOperations",
+    "stage_path": "proof/MonikerLeafOperations.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyExtraction",
+    "stage_path": "proof/RewriteFamilyExtraction.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyPremises",
+    "stage_path": "proof/RewriteFamilyPremises.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyBoundary",
+    "stage_path": "proof/RewriteFamilyBoundary.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyAuthored",
+    "stage_path": "proof/RewriteFamilyAuthored.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyFocus",
+    "stage_path": "proof/RewriteFamilyFocus.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyDescriptors",
+    "stage_path": "proof/RewriteFamilyDescriptors.v"
+  },
+  {
+    "module": "RhoBridge.DeBruijnSubstTRS",
+    "stage_path": "deps/RhoBridge/DeBruijnSubstTRS.v"
+  },
+  {
+    "module": "RhoBridge.MonikerScopeInstantiation",
+    "stage_path": "deps/RhoBridge/MonikerScopeInstantiation.v"
+  },
+  {
+    "module": "IntegratedRewrite.TypedRewriteContext",
+    "stage_path": "proof/TypedRewriteContext.v"
+  },
+  {
+    "module": "RuntimeGrammar.ExecutableTheoryCore",
+    "stage_path": "deps/RuntimeGrammar/ExecutableTheoryCore.v"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticIntrinsics",
+    "stage_path": "deps/RuntimeGrammar/SemanticIntrinsics.v"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticTermImage",
+    "stage_path": "deps/RuntimeGrammar/CanonicalSemanticTermImage.v"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceExecution",
+    "stage_path": "deps/RuntimeGrammar/AuthoredSourceExecution.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidence",
+    "stage_path": "proof/RewriteEvidence.v"
+  },
+  {
+    "module": "RuntimeGrammar.StructuralProjectionImage",
+    "stage_path": "deps/RuntimeGrammar/StructuralProjectionImage.v"
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionDispatch",
+    "stage_path": "deps/RuntimeGrammar/TaggedReconstructionDispatch.v"
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionMachine",
+    "stage_path": "deps/RuntimeGrammar/TaggedReconstructionMachine.v"
+  },
+  {
+    "module": "RuntimeGrammar.GeneratedSemanticAdapter",
+    "stage_path": "deps/RuntimeGrammar/GeneratedSemanticAdapter.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+    "stage_path": "proof/RewriteEvidenceRepresentation.v"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredTermConstruction",
+    "stage_path": "deps/RuntimeGrammar/AuthoredTermConstruction.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceValueView",
+    "stage_path": "proof/RewriteSourceValueView.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteObjectScopeView",
+    "stage_path": "proof/RewriteObjectScopeView.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteStructuralScopeReadback",
+    "stage_path": "proof/RewriteStructuralScopeReadback.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRoots",
+    "stage_path": "proof/RewriteProjectionRoots.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionBytes",
+    "stage_path": "proof/RewriteProjectionBytes.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRows",
+    "stage_path": "proof/RewriteProjectionRows.v"
+  },
+  {
+    "module": "RuntimeGrammar.KbestCompositionalSemanticKey",
+    "stage_path": "deps/RuntimeGrammar/KbestCompositionalSemanticKey.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.FacadeDriverFallThrough",
+    "stage_path": "deps/PrattailWpdaRuntime/FacadeDriverFallThrough.v"
+  },
+  {
+    "module": "RuntimeGrammar.OwnedSemanticVisitor",
+    "stage_path": "deps/RuntimeGrammar/OwnedSemanticVisitor.v"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltHeadCodec",
+    "stage_path": "deps/RuntimeGrammar/InstalledFltHeadCodec.v"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltBindingEnrollment",
+    "stage_path": "deps/RuntimeGrammar/InstalledFltBindingEnrollment.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProducerBinding",
+    "stage_path": "proof/RewriteProducerBinding.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionEmission",
+    "stage_path": "proof/RewriteProjectionEmission.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionComposition",
+    "stage_path": "proof/RewriteProjectionComposition.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionArena",
+    "stage_path": "proof/RewriteProjectionArena.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionResources",
+    "stage_path": "proof/RewriteProjectionResources.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPublication",
+    "stage_path": "proof/RewriteProjectionPublication.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPreparation",
+    "stage_path": "proof/RewriteProjectionPreparation.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldPreparation",
+    "stage_path": "proof/RewriteProjectionFieldPreparation.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCases",
+    "stage_path": "proof/RewriteProjectionFieldCases.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPairPreparation",
+    "stage_path": "proof/RewriteProjectionPairPreparation.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionCollectionFields",
+    "stage_path": "proof/RewriteProjectionCollectionFields.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPathMapFields",
+    "stage_path": "proof/RewriteProjectionPathMapFields.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionParentComposition",
+    "stage_path": "proof/RewriteProjectionParentComposition.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldDispatch",
+    "stage_path": "proof/RewriteProjectionFieldDispatch.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCompletion",
+    "stage_path": "proof/RewriteProjectionFieldCompletion.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldLoop",
+    "stage_path": "proof/RewriteProjectionFieldLoop.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceCaller",
+    "stage_path": "proof/RewriteProjectionSourceCaller.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceTraversal",
+    "stage_path": "proof/RewriteProjectionSourceTraversal.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionAdmission",
+    "stage_path": "proof/RewriteProjectionAdmission.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceEntry",
+    "stage_path": "proof/RewriteProjectionSourceEntry.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionReferenceChecks",
+    "stage_path": "proof/RewriteProjectionReferenceChecks.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRowChecks",
+    "stage_path": "proof/RewriteProjectionRowChecks.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalFieldReadback",
+    "stage_path": "proof/RewriteCanonicalFieldReadback.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteBinderFieldBridge",
+    "stage_path": "proof/RewriteBinderFieldBridge.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFieldOccurrences",
+    "stage_path": "proof/RewriteFieldOccurrences.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceBoundTyping",
+    "stage_path": "proof/RewriteSourceBoundTyping.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteConstructorArguments",
+    "stage_path": "proof/RewriteConstructorArguments.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+    "stage_path": "proof/RewriteVariantFieldLayout.v"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticReceiptTransport",
+    "stage_path": "deps/RuntimeGrammar/SemanticReceiptTransport.v"
+  },
+  {
+    "module": "RuntimeGrammar.NativeReflectionCodec",
+    "stage_path": "deps/RuntimeGrammar/NativeReflectionCodec.v"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticWireScalar",
+    "stage_path": "deps/RuntimeGrammar/SemanticWireScalar.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
+    "stage_path": "proof/RewriteNativeLiteralTyping.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteKernelNativePayloads",
+    "stage_path": "proof/RewriteKernelNativePayloads.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+    "stage_path": "proof/RewriteCanonicalAtomPayloads.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteReflectedNativeRoutes",
+    "stage_path": "proof/RewriteReflectedNativeRoutes.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteReflectedNativeSourceCalls",
+    "stage_path": "proof/RewriteReflectedNativeSourceCalls.v"
+  },
+  {
+    "module": "Dovetail.EGraph.EGraphCongruence",
+    "stage_path": "deps/Dovetail/EGraph/EGraphCongruence.v"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceImage",
+    "stage_path": "deps/RuntimeGrammar/AuthoredSourceImage.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProductConstruction",
+    "stage_path": "proof/RewriteProductConstruction.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProductOccurrence",
+    "stage_path": "proof/RewriteProductOccurrence.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteOperatorValueTyping",
+    "stage_path": "proof/RewriteOperatorValueTyping.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFieldLeafTyping",
+    "stage_path": "proof/RewriteFieldLeafTyping.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+    "stage_path": "proof/RewriteRecursiveSourceTyping.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProductFieldCorrespondence",
+    "stage_path": "proof/RewriteProductFieldCorrespondence.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.NativeFirstDescriptorProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/NativeFirstDescriptorProjection.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.NativeKindProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/NativeKindProjection.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.SyntheticRuleProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/SyntheticRuleProjection.v"
+  },
+  {
+    "module": "PrattailWpdaRuntime.ConstructorLabelProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/ConstructorLabelProjection.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteGeneratedNativeDispatch",
+    "stage_path": "proof/RewriteGeneratedNativeDispatch.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteInstalledNativeSourceJoins",
+    "stage_path": "proof/RewriteInstalledNativeSourceJoins.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyContext",
+    "stage_path": "proof/RewriteFamilyContext.v"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+    "stage_path": "proof/RewriteDdlGrammarExtension.v"
+  }
+]

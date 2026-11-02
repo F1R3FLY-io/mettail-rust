@@ -1,0 +1,514 @@
+{
+  "alias": "P01",
+  "task_id": 12006,
+  "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+  "source": "theories/RewriteRecursiveSourceTyping.v",
+  "source_sha256": "09c5a599996151ebaa87a8aeee75e971c14a340bc09a997f386608940ded335f",
+  "local_compile_revision": 8,
+  "declaration_count": 19,
+  "invariants": [
+    {
+      "name": "source_argument_observations_transfer_only_at_their_actual_earlier_roots",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain frames before after argument position value expected,\n  SourceArgument source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient before argument position value expected ->\n  (forall child_frames child child_value child_sort, child < parent ->\n    before child_frames child child_value child_sort -> after child_frames child child_value child_sort) ->\n  SourceArgument source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient after argument position value expected.",
+      "line": 151,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "For each admitted ordinary child or unary scope body, replacing its observation relation preserves the exact source argument only when the new observation covers that actual earlier root and its exact frames. Exercise reordered and repeated parameter/storage associations. Do not replace canonical roots with e-class IDs.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_constructor_observations_transfer_without_changing_any_field",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields frames before after,\n  SourceConstructor source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields limits frames ambient before ->\n  (forall child_frames child child_value child_sort, child < parent ->\n    before child_frames child child_value child_sort -> after child_frames child child_value child_sort) ->\n  SourceConstructor source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields limits frames ambient after.",
+      "line": 180,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Replacing recursive child observations must preserve the complete ConstructorAt record, including the decoded node, field count, semantic parameter roster, storage occurrences, and registered constructor identity. Test exact field retention across nested observation construction.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "actual_constructor_arguments_keep_their_order_for_any_node_contract",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields frames interpret contract literals,\n  SourceConstructor source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields limits frames ambient interpret ->\n  (forall child_frames child value expected, child < parent -> interpret child_frames child value expected ->\n    T.RegisteredTyped (sorts source) contract literals (O.lexical_scope child_frames ambient) value expected) ->\n  Forall2 (T.RegisteredTyped (sorts source) contract literals (O.lexical_scope frames ambient))\n    arguments (H.semantic_domain binding).",
+      "line": 198,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Given the actual complete constructor observation and valid earlier-child interpretation, the ordered semantic argument vector must have the declared domain sorts under the selected node contract. Generate differing storage and semantic argument orders. The supporting theorem's child premise is discharged by the recursive closure in the final typing theorem.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_exact_constructor_operator_types_the_complete_decoded_source_node",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields frames interpret operator,\n  SourceConstructor source ci ordinal ri category variant entry row projection binding parent canonical_source\n    leaves slots arguments stored typed_operator typed_fields limits frames ambient interpret ->\n  View.context_operators (value_context source) operator = Some (P.ConstructorOperator (H.semantic_constructor binding)) ->\n  (forall child_frames child value expected, child < parent -> interpret child_frames child value expected ->\n    T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))\n      (View.literal_sorts (value_context source)) (O.lexical_scope child_frames ambient) value expected) ->\n  T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient)\n    (F.Node operator arguments) (H.semantic_result binding) /\\\n  G.decode_typed_node (codecs source) (RewriteFieldOccurrences.Readback.selected_layout row) (snd canonical_source) =\n    Some (G.typed_node typed_operator typed_fields).",
+      "line": 224,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The ordinary constructor route must use an operator row that denotes the exact selected semantic constructor and preserve full decoded fields. The theorem permits an explicitly selected alias. Physical source operator selection remains a separate obligation.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "recursive_source_observations_derive_registered_typing",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  SourceValueAt source frames root value expected ->\n  T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient) value expected.",
+      "line": 280,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The variable/Boolean, ordinary-constructor, and genuine unary-HOL observation fragment must derive registered typing from actual source observations and backward references. Test nested constructor children and scoped bodies without supplying an external child-typing oracle. This fragment does not cover all native or aggregate carriers.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "recursive_source_observations_retain_an_actual_canonical_root",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  SourceValueAt source frames root value expected ->\n  exists target, nth_error (nodes source) root = Some target.",
+      "line": 308,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Every value admitted by this recursive source fragment must retain an existing node at its actual canonical source root, including genuine HOL nodes whose category describes their body.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "missing_roots_cannot_supply_recursive_source_values",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  nth_error (nodes source) root = None -> ~ SourceValueAt source frames root value expected.",
+      "line": 320,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "An absent canonical root must reject this source observation even if a separately constructed value has a valid semantic type.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "recursive_constructor_values_require_the_exact_constructor_operator",
+      "kind": "Theorem",
+      "statement": "forall source frames root operator arguments expected,\n  SourceValueAt source frames root (F.Node operator arguments) expected ->\n  exists constructor, View.context_operators (value_context source) operator = Some (P.ConstructorOperator constructor).",
+      "line": 328,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Within this fragment, each Node is an ordinary constructor and must name a registered ConstructorOperator. This property applies to the ordinary constructor observation route and does not prohibit valid Product or collection routes in the complete language.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "unknown_operator_ids_cannot_label_recursive_constructor_values",
+      "kind": "Theorem",
+      "statement": "forall source frames root operator arguments expected,\n  View.context_operators (value_context source) operator = None ->\n  ~ SourceValueAt source frames root (F.Node operator arguments) expected.",
+      "line": 338,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject an ordinary constructor observation whose selected operator ID is absent from the exact installed operator table.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "product_operator_ids_cannot_label_recursive_constructor_values",
+      "kind": "Theorem",
+      "statement": "forall source frames root operator arguments expected product,\n  View.context_operators (value_context source) operator = Some (P.ProductOperator product) ->\n  ~ SourceValueAt source frames root (F.Node operator arguments) expected.",
+      "line": 348,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject interpreting an ordinary source constructor with an operator row whose kind is ProductOperator. Preserve valid Product construction through its separate checked route.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "recursively_observed_hol_application_reuses_existing_substitution",
+      "kind": "Theorem",
+      "statement": "forall source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    prefix hol final pair_index selected_domain domain_name body_name actions schemas body_tag schema prefix_fields\n    domain arity body selected function_sort domain_sort body_sort frames extended\n    body_value observe argument argument_object body_object,\n  SelectedHol source ci ordinal ri category variant entry row prefix hol final pair_index selected_domain ->\n  CanonicalHolPair source category variant ->\n  SelectedUnaryScope source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    domain_name body_name actions schemas body_tag schema prefix_fields domain arity body [selected]\n    function_sort domain_sort body_sort limits frames ambient extended ->\n  SourceValueAt source extended body body_value body_sort ->\n  T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient) argument domain_sort ->\n  T.ReplacementRostersFit argument (O.lexical_scope frames ambient) body_value ->\n  T.encode_unary observe (T.unary_frames (rev (O.lexical_scope frames ambient))) argument = Some argument_object ->\n  T.encode_unary observe (T.unary_frames (selected :: rev (O.lexical_scope frames ambient))) body_value = Some body_object ->\n  T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient)\n    (T.replace_lexical selected argument body_value) body_sort /\\\n  T.encode_unary observe (T.unary_frames (rev (O.lexical_scope frames ambient)))\n    (T.replace_lexical selected argument body_value) = Some (DeBruijnSubstTRS.odbeta argument_object body_object).",
+      "line": 358,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U04",
+      "behavior_contract": "Under the retained genuine-HOL provenance, exact unary scope, recursive body observation, argument typing, replacement-roster, and encoding premises, existing lexical substitution must preserve the result type and match the existing de Bruijn beta operation. This is a substitution correspondence, not installed kernel execution evidence.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_extended_fixture_retains_its_original_native_admission",
+      "kind": "Lemma",
+      "statement": "forall boolean,\n  Product.TargetBooleanAt boolean (recursive_fixture_context boolean) tt 0 3 2 0 3 3\n    (B.fixture_row 3) (U.fixture_projection 3) 1 (2, native_fixture_node boolean)\n    0 (boolean_index boolean) boolean (RewriteNativeLiteralTyping.N.encode_boolean boolean) native_fixture_owner 61 10.",
+      "line": 432,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Adding the explicitly selected constructor operator to the formal fixture must preserve the original Boolean carrier admission, owner, sorts, and exact literal observation. The added label is a permitted fixture choice, not a physical reflected-source origin.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "native_fixture_children_enter_the_recursive_source_closure",
+      "kind": "Lemma",
+      "statement": "forall boolean frames root value expected,\n  NativeFixtureInterpretation boolean frames root value expected ->\n  FixtureValueAt boolean (native_fixture_nodes boolean) tt frames root value expected.",
+      "line": 441,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The actual Name and Boolean fixture observations must enter the recursive closure with unchanged roots, values, sorts, and frames for both Boolean payloads.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_boolean_constructors_enter_the_recursive_source_closure",
+      "kind": "Example",
+      "statement": "forall boolean,\n  FixtureValueAt boolean (native_fixture_nodes boolean) tt composed_frames 2\n    (F.Node 99 native_fixture_values) 10.",
+      "line": 452,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The existing ordinary constructor fixture must enter the recursive observation with its actual Name child and Boolean scope body for both Boolean values. Retain the complete source and parameter/storage metadata.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_complete_native_constructors_derive_typing_without_a_child_oracle",
+      "kind": "Example",
+      "statement": "forall boolean,\n  T.RegisteredTyped composed_sorts (Typing.OperatorNodeContract (recursive_fixture_context boolean))\n    (View.literal_sorts (recursive_fixture_context boolean)) (O.lexical_scope composed_frames [])\n    (F.Node 99 native_fixture_values) 10.",
+      "line": 463,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The actual complete native constructor fixtures must receive their registered constructor result type through the recursive theorem, without an assumed child-typing oracle.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_genuine_hol_source_enters_the_same_recursive_closure",
+      "kind": "Example",
+      "statement": "FixtureValueAt false composed_nodes tt composed_frames 3\n    (F.Bind [F.binding 10 20] (F.Bound (F.binding 30 10))) 30.",
+      "line": 473,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The actual generated HOL fixture must enter the closure through its callback provenance and exact empty-prefix scope, while preserving the outer Proc reference under the Name binder.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_genuine_hol_result_retains_its_function_sort_and_body_category",
+      "kind": "Example",
+      "statement": "T.RegisteredTyped composed_sorts (Typing.OperatorNodeContract (recursive_fixture_context false))\n    (View.literal_sorts (recursive_fixture_context false)) (O.lexical_scope composed_frames [])\n    (F.Bind [F.binding 10 20] (F.Bound (F.binding 30 10))) 30 /\\\n  composed_category_sort tt (C.core_category (C.node_op composed_hol_node)) = Some 10 /\\ 30 <> 10.",
+      "line": 485,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Preserve the genuine HOL fixture's nominal function result sort30 while its canonical node retains body sort10. Do not impose the source-leaf category/result equality on standalone functions.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_native_root_cannot_be_replaced_by_a_typed_value",
+      "kind": "Example",
+      "statement": "forall boolean frames value expected,\n  ~ FixtureValueAt boolean (native_fixture_nodes boolean) tt frames 3 value expected.",
+      "line": 497,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The native fixture's absent root3 must reject arbitrary values, frames, and expected sorts. Semantic typing alone cannot fabricate source membership.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_literal_operator_cannot_label_the_ordinary_constructor",
+      "kind": "Example",
+      "statement": "forall boolean arguments,\n  ~ FixtureValueAt boolean (native_fixture_nodes boolean) tt composed_frames 2 (F.Node 61 arguments) 10.",
+      "line": 501,
+      "property_group": "recursive-source-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "The ordinary constructor fixture must reject literal operator61 as its Node label for either Boolean payload and any argument vector.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/variant_roster.rs",
+      "sha256": "713454363ce8dd80cd56c7c6bd6dc7542cf68171a7650ef7867e0b290d84a319",
+      "lines": "1",
+      "observation": "The existing producer roster retains source roles and callback provenance."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/CanonicalSemanticTermImage.v",
+      "sha256": "3b4e97d3bee12c88d3493b2f30771481bca4cbc249614e467eaf13a6c6d082d5",
+      "lines": "63",
+      "observation": "The original Field retains all carrier distinctions and exact reference occurrence order."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GeneratedSemanticAdapter.v",
+      "sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b",
+      "lines": "156",
+      "observation": "The existing typed-field codec preserves complete fields through partial inverse laws."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "1725",
+      "observation": "Generated field schemas and projections retain source positions, categories, and payload forms."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "1802",
+      "observation": "Scope fields preserve domain/body categories and declared bounds."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "1",
+      "observation": "Opaque and native field dependencies require their actual carrier support contract."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_lowering.rs",
+      "sha256": "0fc120029581ba6598a442f221d44023b6be8e242f7ba91c214dd096377b6686",
+      "lines": "913",
+      "observation": "The Literal AST match copies its exact typed payload into the generated operator."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+      "sha256": "438d1fa36a4805089ae094d7365753b459cdb21fdff11d40fda4d69e7dd4316c",
+      "lines": "153",
+      "observation": "The Boolean writer frames exactly one byte, zero or one."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+      "sha256": "438d1fa36a4805089ae094d7365753b459cdb21fdff11d40fda4d69e7dd4316c",
+      "lines": "268",
+      "observation": "Retain the actual operator discriminant, payload type, and writer."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "830",
+      "observation": "Select the atom schema from the same native category."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "1421",
+      "observation": "Retain the supported generated native schemas. Kernel support does not imply generated support."
+    },
+    {
+      "path": "grammar-core/src/semantic_term.rs",
+      "sha256": "cf17b0258271ff7136eafda41170f634d995dc93478fe122d10d5d3b957862e6",
+      "lines": "861",
+      "observation": "Charge the actual payload bytes and validate the selected atom schema."
+    },
+    {
+      "path": "grammar-core/src/semantic_term.rs",
+      "sha256": "cf17b0258271ff7136eafda41170f634d995dc93478fe122d10d5d3b957862e6",
+      "lines": "887",
+      "observation": "The Boolean atom admits exactly the single bytes zero and one."
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_reflection.rs",
+      "sha256": "075a3a2b5e1d6c1598dfdcd0abbbc1dc1aa71d4a8b58dff341535296b9d61069",
+      "lines": "251",
+      "observation": "Dynamic Boolean reflection preserves the value in a nullary head."
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_reflection.rs",
+      "sha256": "075a3a2b5e1d6c1598dfdcd0abbbc1dc1aa71d4a8b58dff341535296b9d61069",
+      "lines": "374",
+      "observation": "Write the exact Boolean label prefix and lowercase Boolean text."
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_admission.rs",
+      "sha256": "b5ebb1b570fb637bf86f3194efcf32f5f83f00f4cb837b20cf4664307dd6690d",
+      "lines": "1247",
+      "observation": "Decode only the exact true and false suffixes."
+    },
+    {
+      "path": "grammar-core/src/theory_rule.rs",
+      "sha256": "7a79b805022f19aa9ef385d2300fe09548e4e5bdab7a9243337db598f074fbaa",
+      "lines": "102",
+      "observation": "Canonicality checks minimal signed bytes and positive coprime rational denominators."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "9342",
+      "observation": "The native branch retains the selected Syntax carrier, complete literal, and zero children."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12",
+      "lines": "373",
+      "observation": "Retain the installed language fingerprint."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12",
+      "lines": "420",
+      "observation": "Use the checked owner and category, then retain absent constructor lookup before selecting the native branch."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12",
+      "lines": "1175",
+      "observation": "Use the existing kernel node encoder after budget reservation."
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "sha256": "21cc53ce6e84353dc1b47b19a762691f1fdf3b8de0add8923965db228e33e50d",
+      "lines": "225",
+      "observation": "The checked reflected head retains the expected owner fingerprint."
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "sha256": "21cc53ce6e84353dc1b47b19a762691f1fdf3b8de0add8923965db228e33e50d",
+      "lines": "324",
+      "observation": "The decoder charges actual label length and decodes the exact native suffix."
+    }
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+    "stage_path": "proof/RewriteRecursiveSourceTyping.v",
+    "sha256": "09c5a599996151ebaa87a8aeee75e971c14a340bc09a997f386608940ded335f",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteRecursiveSourceTyping.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "kernel_check": "passed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7/IntegratedRewrite.RewriteRecursiveSourceTyping.assumptions.log",
+  "contracts_sha256": "08b6899e6595ffe70e143dcdd3f85e5ec8fb08b20ce86b742f20a6b7b5ec6db6",
+  "closed_dependency_declarations": 0,
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7-kernel-recovery/IntegratedRewrite.RewriteRecursiveSourceTyping.kernel.log",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "dependency_closure": "checked-sources.json",
+  "compilation_recovery": "recovery.json"
+}

@@ -1,0 +1,924 @@
+{
+  "alias": "P02R1",
+  "task_id": 12494,
+  "module": "IntegratedRewrite.RewriteReflectedNativeRoutes",
+  "source": "theories/RewriteReflectedNativeRoutes.v",
+  "source_sha256": "0c60652eeec2c665a70c8b557b59ec393923d3c148db35a182fc3ed5b1ab0fb9",
+  "local_compile_revision": 1,
+  "declaration_count": 47,
+  "invariants": [
+    {
+      "name": "byte_strings_recover_every_octet",
+      "kind": "Lemma",
+      "statement": "forall bytes,\n  Bytes.Octets bytes -> string_bytes (byte_string bytes) = bytes",
+      "line": 23,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate byte vectors. Preserve every octet through the borrowed byte-string conversion.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "string_bytes_are_octets",
+      "kind": "Lemma",
+      "statement": "forall text, Bytes.Octets (string_bytes text)",
+      "line": 30,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Convert arbitrary byte strings. Require every observed byte to be below 256.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "strings_recover_every_byte",
+      "kind": "Lemma",
+      "statement": "forall text, byte_string (string_bytes text) = text",
+      "line": 36,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Round-trip arbitrary byte strings through the byte-vector view without loss.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "hexadecimal_round_trip_retains_all_payload_bytes",
+      "kind": "Theorem",
+      "statement": "forall bytes,\n  Bytes.Octets bytes -> decode_bytes (encode_bytes bytes) = Some bytes",
+      "line": 43,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate arbitrary byte vectors and round-trip the existing lowercase hexadecimal writer and decoder.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_hexadecimal_decoding_recovers_its_exact_text",
+      "kind": "Theorem",
+      "statement": "forall text bytes,\n  decode_bytes text = Some bytes -> Bytes.Octets bytes /\\ encode_bytes bytes = text",
+      "line": 51,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate accepted hexadecimal payloads. Re-encode every decoded byte and require exact input text.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "string_append_length",
+      "kind": "Lemma",
+      "statement": "forall first second,\n  String.length (first ++ second) = String.length first + String.length second",
+      "line": 60,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare the complete reflected label length with the sum of its prefix and payload byte lengths.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "byte_string_length",
+      "kind": "Lemma",
+      "statement": "forall bytes, String.length (byte_string bytes) = List.length bytes",
+      "line": 64,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Preserve byte counts through the byte-string conversion, including non-ASCII and zero bytes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "hexadecimal_string_length",
+      "kind": "Lemma",
+      "statement": "forall text, String.length (Codec.encode_hex text) = 2 * String.length text",
+      "line": 67,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Require exactly two hexadecimal digits per source byte.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "hexadecimal_payload_length_is_twice_the_byte_count",
+      "kind": "Theorem",
+      "statement": "forall bytes,\n  String.length (encode_bytes bytes) = 2 * List.length bytes",
+      "line": 70,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare the actual hexadecimal writer output length with twice the byte-vector length.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "hexadecimal_digits_are_not_separators",
+      "kind": "Lemma",
+      "statement": "forall nibble, Codec.hex_digit nibble <> \":\"%char",
+      "line": 76,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise all hexadecimal digits and require that none is the rational separator.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "hexadecimal_payloads_have_no_separator",
+      "kind": "Theorem",
+      "statement": "forall text, NoColon (Codec.encode_hex text)",
+      "line": 79,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate arbitrary payload bytes and require no colon in their hexadecimal representation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_first_separator_determines_both_ordered_parts",
+      "kind": "Theorem",
+      "statement": "forall text first second other_first other_second,\n  SplitAtColon text first second -> SplitAtColon text other_first other_second ->\n  first = other_first /\\ second = other_second",
+      "line": 93,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate paired hexadecimal payloads. Preserve the exact first separator and ordered numerator and denominator.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "scale_bytes_are_four_octets",
+      "kind": "Lemma",
+      "statement": "forall scale,\n  Bytes.Octets (scale_bytes scale) /\\ List.length (scale_bytes scale) = 4",
+      "line": 126,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate u32 scales. Require four exact bytes in the hexadecimal display view.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_scale_has_exactly_eight_hexadecimal_digits",
+      "kind": "Theorem",
+      "statement": "forall scale,\n  String.length (encode_scale scale) = 8",
+      "line": 137,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Require eight lowercase hexadecimal digits for every u32 scale, including zero padding.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bounded_scale_decoding_recovers_the_complete_u32",
+      "kind": "Theorem",
+      "statement": "forall scale,\n  Bytes.U32Fits scale -> decode_scale (encode_scale scale) = Some scale",
+      "line": 144,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Round-trip generated u32 scales through the existing formatting and radix-parse boundary.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_scale_decoding_keeps_the_exact_width_value_and_text",
+      "kind": "Theorem",
+      "statement": "forall text scale,\n  decode_scale text = Some scale ->\n  Bytes.U32Fits scale /\\ encode_scale scale = text /\\ String.length text = 8",
+      "line": 154,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful scale reads. Require u32 bounds, exact input text, and eight digits.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "scale_identity_preserves_every_bit",
+      "kind": "Theorem",
+      "statement": "forall first second,\n  Bytes.U32Fits first -> Bytes.U32Fits second ->\n  encode_scale first = encode_scale second -> first = second",
+      "line": 173,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate distinct u32 scales and require distinct encoded scale fields.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixed_route_prefixes_determine_the_route_and_payload",
+      "kind": "Theorem",
+      "statement": "forall first second left right,\n  route_prefix first ++ left = route_prefix second ++ right -> first = second /\\ left = right",
+      "line": 241,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare every pair of the six native prefixes. Require exact route selection and unchanged payload.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_successful_payload_decode_retains_the_full_canonical_value",
+      "kind": "Theorem",
+      "statement": "forall utf8 route text literal,\n  DecodedPayloadAt utf8 route text literal ->\n  LabelDomain utf8 literal /\\ literal_route literal = Some route /\\ label_payload literal = text",
+      "line": 245,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate accepted labels for every native route. Check complete payload bytes, scale, canonicality, and variant.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_admitted_payload_decodes_to_its_original_value",
+      "kind": "Theorem",
+      "statement": "forall utf8 literal route,\n  LabelDomain utf8 literal -> literal_route literal = Some route ->\n  DecodedPayloadAt utf8 route (label_payload literal) literal",
+      "line": 283,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate supported representable canonical literals. Require exact decoded variants and complete payloads.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "encoded_and_decoded_labels_have_the_same_complete_value",
+      "kind": "Theorem",
+      "statement": "forall utf8 literal label,\n  EncodedLabelAt utf8 literal label <-> DecodedLabelAt utf8 literal label",
+      "line": 309,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check both codec inverse directions across all six native routes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "supported_finite_canonical_values_have_an_exact_label",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit literal,\n  SupportedRoute literal -> Payload.PayloadRepresentable utf8 limit literal ->\n  Native.canonical_literal literal = true ->\n  exists label, EncodedLabelAt utf8 literal label /\\ DecodedLabelAt utf8 literal label",
+      "line": 320,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite canonical literals for all six routes. Encode and decode the complete value.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "payload_decoding_determines_the_complete_literal",
+      "kind": "Theorem",
+      "statement": "forall utf8 route text first second,\n  DecodedPayloadAt utf8 route text first -> DecodedPayloadAt utf8 route text second -> first = second",
+      "line": 334,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare successful decodes of the same route payload. Require equality of every literal field.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_label_decoding_is_unique",
+      "kind": "Theorem",
+      "statement": "forall utf8 label first second,\n  DecodedLabelAt utf8 first label -> DecodedLabelAt utf8 second label -> first = second",
+      "line": 346,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode identical labels and require complete literal equality, including numerator order and scale.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "label_encoding_is_injective_on_complete_literals",
+      "kind": "Theorem",
+      "statement": "forall utf8 label first second,\n  EncodedLabelAt utf8 first label -> EncodedLabelAt utf8 second label -> first = second",
+      "line": 355,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate unequal complete literals. Require unequal labels on supported admitted routes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bytes_float_and_unit_have_no_standalone_native_route",
+      "kind": "Theorem",
+      "statement": "forall utf8 label bytes word,\n  ~ DecodedLabelAt utf8 (S.BytesLiteral bytes) label /\\\n  ~ DecodedLabelAt utf8 (S.FloatLiteral word) label /\\\n  ~ DecodedLabelAt utf8 S.UnitLiteral label",
+      "line": 363,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Require no DynamicNativeRef route for Bytes, FloatBits, or Unit. Do not infer a route from UNIT_LABEL.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "unsigned_decimal_length_is_the_binary_digit_count",
+      "kind": "Lemma",
+      "statement": "forall digits,\n  N.of_nat (String.length (DecimalString.NilEmpty.string_of_uint digits)) = DecimalPos.Unsigned.usize digits",
+      "line": 372,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare actual unsigned decimal length with an independent decimal digit count.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalized_decimal_values_below_ten_to_39_have_at_most_39_digits",
+      "kind": "Lemma",
+      "statement": "forall digits,\n  (N.of_uint (Decimal.unorm digits) < 10 ^ 39)%N ->\n  (DecimalPos.Unsigned.usize (Decimal.unorm digits) <= 39)%N",
+      "line": 379,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate canonical magnitudes below ten to the thirty-ninth power. Require at most 39 digits.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bounded_positive_decimal_rendering_has_at_most_39_digits",
+      "kind": "Lemma",
+      "statement": "forall value,\n  (N.pos value < 10 ^ 39)%N ->\n  String.length (DecimalString.NilEmpty.string_of_uint (Pos.to_uint value)) <= 39",
+      "line": 394,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check positive i128 magnitudes and the maximum signed magnitude against the 39-digit bound.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_i128_decimal_rendering_fits_the_existing_40_byte_reservation",
+      "kind": "Theorem",
+      "statement": "forall value,\n  Codec.in_i128 value = true -> String.length (Codec.encode_integer value) <= 40",
+      "line": 407,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all i128 signs and boundary values. Require at most 40 decimal bytes, including the sign.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_checked_length_chain_preserves_every_intermediate_bound",
+      "kind": "Theorem",
+      "statement": "forall maximum literal,\n  Forall (fun size => size <= maximum) (length_checks literal) <-> reservation literal <= maximum",
+      "line": 440,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate input lengths and machine limits. Check each source arithmetic step, including the rational byte-count sum.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_non_integer_reservation_is_the_exact_output_length",
+      "kind": "Theorem",
+      "statement": "forall utf8 literal label,\n  EncodedLabelAt utf8 literal label ->\n  (forall value, literal <> S.IntegerLiteral value) -> String.length label = reservation literal",
+      "line": 447,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Require exact reservation lengths for Text, Boolean, BigInt, BigRat, and FixedPoint.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_encoded_label_fits_its_exact_or_conservative_reservation",
+      "kind": "Theorem",
+      "statement": "forall utf8 literal label,\n  EncodedLabelAt utf8 literal label -> String.length label <= reservation literal",
+      "line": 461,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Require every emitted label to fit its reservation. Keep the integer reservation conservative.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "finite_label_admission_keeps_the_callers_exact_payload_limit",
+      "kind": "Theorem",
+      "statement": "forall utf8 limit carriers sort literal label,\n  DecodedLabelAt utf8 literal label -> Payload.PayloadRepresentable utf8 limit literal ->\n  carriers sort = Some (Native.literal_carrier literal) ->\n  Payload.FiniteNativeAdmission utf8 limit carriers sort literal",
+      "line": 473,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Join a decoded literal to the actual caller limit and selected carrier before finite native admission.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "empty_text_and_non_ascii_nul_payloads_preserve_all_bytes",
+      "kind": "Example",
+      "statement": "encode_bytes [] = \"\" /\\ decode_bytes \"\" = Some [] /\\\n  encode_bytes [195; 169; 0] = \"c3a900\" /\\ decode_bytes \"c3a900\" = Some [195; 169; 0]",
+      "line": 484,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check empty Text and the UTF-8 sequence c3a900, including the final NUL byte.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "malformed_hexadecimal_payloads_are_refused",
+      "kind": "Example",
+      "statement": "decode_bytes \"a\" = None /\\ decode_bytes \"4A\" = None /\\ decode_bytes \"00:01\" = None",
+      "line": 489,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject odd, uppercase, and embedded-separator hexadecimal payloads.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "invalid_utf8_is_refused_after_byte_decoding",
+      "kind": "Theorem",
+      "statement": "forall utf8 text bytes,\n  decode_bytes text = Some bytes -> utf8 bytes = false ->\n  ~ DecodedPayloadAt utf8 TextRoute text (S.StringLiteral bytes)",
+      "line": 493,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate valid hexadecimal bytes with invalid UTF-8. Refuse the Text literal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_signed_i128_endpoints_round_trip",
+      "kind": "Example",
+      "statement": "Codec.decode_integer \"-170141183460469231731687303715884105728\" = Some (-(2 ^ 127))%Z /\\\n  Codec.decode_integer \"170141183460469231731687303715884105727\" = Some (2 ^ 127 - 1)%Z",
+      "line": 498,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Round-trip both exact i128 endpoints.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "decimal_overflow_and_noncanonical_spellings_are_refused",
+      "kind": "Example",
+      "statement": "Codec.decode_integer \"-170141183460469231731687303715884105729\" = None /\\\n  Codec.decode_integer \"170141183460469231731687303715884105728\" = None /\\\n  Codec.decode_integer \"+1\" = None /\\ Codec.decode_integer \"01\" = None /\\ Codec.decode_integer \"-0\" = None",
+      "line": 503,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject both adjacent i128 overflows, a leading plus, a leading zero, and negative zero.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_boolean_spellings_are_exact",
+      "kind": "Example",
+      "statement": "Codec.decode_boolean \"true\" = Some true /\\ Codec.decode_boolean \"false\" = Some false /\\\n  Codec.decode_boolean \"True\" = None /\\ Codec.decode_boolean \"false0\" = None",
+      "line": 509,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Accept true and false only. Refuse wrong case and trailing data.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_big_integer_payloads_keep_zero_negative_and_sign_extension",
+      "kind": "Example",
+      "statement": "Native.canonical_signed_bytes [0] = true /\\ Native.canonical_signed_bytes [255] = true /\\\n  Native.canonical_signed_bytes [0; 128] = true /\\ Native.canonical_signed_bytes [] = false /\\\n  Native.canonical_signed_bytes [0; 1] = false /\\ Native.canonical_signed_bytes [255; 255] = false",
+      "line": 514,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check zero, negative one, required positive extension, empty input, and redundant sign extensions.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "rational_payloads_require_reduction_and_a_positive_denominator",
+      "kind": "Example",
+      "statement": "Native.canonical_rational_bytes [255] [2] = true /\\\n  Native.canonical_rational_bytes [0] [1] = true /\\\n  Native.canonical_rational_bytes [1] [0] = false /\\\n  Native.canonical_rational_bytes [1] [255] = false /\\\n  Native.canonical_rational_bytes [2] [4] = false",
+      "line": 520,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check reduced signed rationals and zero over one. Refuse zero or negative denominators and common divisors.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixedpoint_scale_zero_and_maximum_have_exact_eight_digit_forms",
+      "kind": "Example",
+      "statement": "decode_scale \"00000000\" = Some 0 /\\\n  Wire.decode_be 4 [255%N; 255%N; 255%N; 255%N] = Some (4294967295%N, []) /\\\n  decode_scale \"0000000\" = None /\\ decode_scale \"000000000\" = None /\\ decode_scale \"0000000A\" = None",
+      "line": 528,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Check scale endpoints. Refuse seven digits, nine digits, and uppercase hexadecimal scale digits.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_same_unscaled_payload_keeps_distinct_fixedpoint_scales",
+      "kind": "Example",
+      "statement": "label_payload (S.FixedPointLiteral [1] 0) = \"00000000:01\" /\\\n  label_payload (S.FixedPointLiteral [1] 1) = \"00000001:01\"",
+      "line": 534,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Keep distinct scales for identical unscaled bytes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "maximum_u32_scale_keeps_all_eight_hexadecimal_digits",
+      "kind": "Example",
+      "statement": "encode_scale (N.to_nat 4294967295%N) = \"ffffffff\" /\\\n  decode_scale \"ffffffff\" = Some (N.to_nat 4294967295%N)",
+      "line": 539,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Round-trip the maximum u32 scale as ffffffff.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "unknown_prefixes_cannot_decode_as_native_literals",
+      "kind": "Theorem",
+      "statement": "forall utf8 label literal,\n  (forall route payload, label <> route_prefix route ++ payload) ->\n  ~ DecodedLabelAt utf8 literal label",
+      "line": 546,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate labels outside all six exact prefixes. Require no native decoded literal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_six_routes_have_complete_inhabited_round_trips",
+      "kind": "Example",
+      "statement": "Forall (fun literal => exists label,\n    EncodedLabelAt fixture_utf8 literal label /\\ DecodedLabelAt fixture_utf8 literal label) route_controls",
+      "line": 558,
+      "property_group": "reflected-native-labels",
+      "owner_alias": "U03",
+      "behavior_contract": "Run the full positive route table through the actual codec, including both Booleans and the three big-number families.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "rholang-codegen/src/dynamic_reflection.rs",
+      "lines": "18-23,100-112,368-404",
+      "observation": "The six exact prefixes, DynamicNativeRef variants, and shared native label writer.",
+      "sha256": "075a3a2b5e1d6c1598dfdcd0abbbc1dc1aa71d4a8b58dff341535296b9d61069"
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_admission.rs",
+      "lines": "1203-1255",
+      "observation": "Existing lowercase hexadecimal, canonical i128 decimal, and exact Boolean helpers.",
+      "sha256": "b5ebb1b570fb637bf86f3194efcf32f5f83f00f4cb837b20cf4664307dd6690d"
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "lines": "324-459",
+      "observation": "The six standalone codec routes and exact checked reservation formulas.",
+      "sha256": "21cc53ce6e84353dc1b47b19a762691f1fdf3b8de0add8923965db228e33e50d"
+    },
+    {
+      "path": "grammar-core/src/theory_rule.rs",
+      "lines": "83-139",
+      "observation": "Exact literal variants and canonical signed-byte and rational predicates.",
+      "sha256": "7a79b805022f19aa9ef385d2300fe09548e4e5bdab7a9243337db598f074fbaa"
+    }
+  ],
+  "source_refinement_limits": [
+    "The UTF-8 predicate records the actual library result on the same bytes. It is not a new UTF-8 parser.",
+    "Decimal, radix, and numeric-library correspondence remain explicit source-library observations.",
+    "The fixed-width hexadecimal scale view uses big-endian display bytes. It is separate from canonical atom encoding.",
+    "Decoded syntax alone supplies no caller limit, installed owner, category, nullary-head condition, or capability.",
+    "The standalone codec has six routes. Current installed inbound admission has three routes, owned by P02S.",
+    "This component does not prove charge, cancellation, allocation, or failure-state correspondence.",
+    "BigRat canonicality invokes numeric-library allocation before the encoder codec charge. Codec reservation counts do not measure RSS.",
+    "Raw i128 parsing must remain a separate observation because parsing can succeed before canonical reformatting rejects a spelling."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteReflectedNativeRoutes",
+    "stage_path": "proof/RewriteReflectedNativeRoutes.v",
+    "sha256": "0c60652eeec2c665a70c8b557b59ec393923d3c148db35a182fc3ed5b1ab0fb9",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteReflectedNativeRoutes.v"
+  },
+  "aggregate_task_id": 12435,
+  "component_scope": "Exact codec, canonical payload, separator, scale, and finite output-length correspondence.",
+  "component_scope_complete": true,
+  "aggregate_completion_claimed": false,
+  "aggregate_remaining_work": [
+    "Implement source-bound charge, buffer, and native-call observations from plan26152.",
+    "Prove exact failure sites, atomic failed charges, preflight order, and retained accepted prefixes.",
+    "Add malformed separator and source-resource controls to the complete branch observations.",
+    "Complete P02R2 before claiming aggregate P02R done."
+  ],
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "kernel_check": "passed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7/IntegratedRewrite.RewriteReflectedNativeRoutes.assumptions.log",
+  "contracts_sha256": "e2a24f3f579881681fda74788f8278c5d21a844902db0a99305d4fc82af75623",
+  "closed_dependency_declarations": 0,
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r7-kernel-recovery/IntegratedRewrite.RewriteReflectedNativeRoutes.kernel.log",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "dependency_closure": "checked-sources.json",
+  "compilation_recovery": "recovery.json"
+}

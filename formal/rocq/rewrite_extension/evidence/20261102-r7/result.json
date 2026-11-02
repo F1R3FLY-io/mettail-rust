@@ -1,0 +1,91 @@
+{
+  "status": "passed",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "checker_version": "The Rocq Proof Checker, version 9.1.1",
+  "source_modules": 98,
+  "components": [
+    {
+      "alias": "P02A",
+      "task_id": 12433,
+      "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+      "declaration_count": 43,
+      "source_sha256": "04a95aa0651dfcc29fb0a0b7632f70d617308c5f88ccf08d10afe37ee600dfe4"
+    },
+    {
+      "alias": "F04G",
+      "task_id": 12338,
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "declaration_count": 31,
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa"
+    },
+    {
+      "alias": "P02G",
+      "task_id": 12432,
+      "module": "IntegratedRewrite.RewriteGeneratedNativeDispatch",
+      "declaration_count": 32,
+      "source_sha256": "bfee3265d629bcfdd84f2516516f301b1093f36441d35a45c6418241fd0207d4"
+    },
+    {
+      "alias": "P02S",
+      "task_id": 12436,
+      "module": "IntegratedRewrite.RewriteInstalledNativeSourceJoins",
+      "declaration_count": 61,
+      "source_sha256": "329d324a8c3e7d2e13561ea95e2ca1addef160f2d3c7b18073c1c4e1626f193a"
+    },
+    {
+      "alias": "P02K",
+      "task_id": 12434,
+      "module": "IntegratedRewrite.RewriteKernelNativePayloads",
+      "declaration_count": 33,
+      "source_sha256": "673d6d52384f504e5e4c411a171147c020fc73776b0545bba71fd696061664f2"
+    },
+    {
+      "alias": "P03",
+      "task_id": 12321,
+      "module": "IntegratedRewrite.RewriteProductFieldCorrespondence",
+      "declaration_count": 17,
+      "source_sha256": "a1faad2c8d9cf33a351a8c0abc0f6420a5868e92a26226aa37246d68846b805b"
+    },
+    {
+      "alias": "P01",
+      "task_id": 12006,
+      "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+      "declaration_count": 19,
+      "source_sha256": "09c5a599996151ebaa87a8aeee75e971c14a340bc09a997f386608940ded335f"
+    },
+    {
+      "alias": "P02R1",
+      "task_id": 12494,
+      "module": "IntegratedRewrite.RewriteReflectedNativeRoutes",
+      "declaration_count": 47,
+      "source_sha256": "0c60652eeec2c665a70c8b557b59ec393923d3c148db35a182fc3ed5b1ab0fb9"
+    },
+    {
+      "alias": "P02R2",
+      "task_id": 12495,
+      "module": "IntegratedRewrite.RewriteReflectedNativeSourceCalls",
+      "declaration_count": 75,
+      "source_sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe"
+    },
+    {
+      "alias": "P06",
+      "task_id": 12324,
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "declaration_count": 61,
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+    }
+  ],
+  "closed_declarations": 419,
+  "closed_dependency_declarations": 4,
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "task_completion_audits_run": false,
+  "peak_child_rss_kib": 892916,
+  "manifest_sha256": "f07c861744cee47b6fa6fc5d14aea6d24b69f061c3b990ed6e95f964893ba2d2",
+  "verifier_sha256": "5749dbf90e3cc11cb94a9c31b147a87762304d16d8571aeff8c76b2416a5e17b",
+  "recovery_script_sha256": "5607e3d6bb3d475f2e1d50276b8771fea55baca3017f3f8b81d191b6f104b8b0",
+  "compilation_recovery": "recovery.json",
+  "original_aggregate_check_passed": false
+}
