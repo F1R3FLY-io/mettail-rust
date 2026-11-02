@@ -8,6 +8,7 @@ Module J := Receipt.J.
 Module Codec := RewriteReflectedNativeRoutes.Codec.
 Module Native := RewriteReflectedNativeRoutes.Native.
 Module Payload := RewriteReflectedNativeRoutes.Payload.
+Module Bytes := RewriteReflectedNativeRoutes.Bytes.
 Module S := RewriteReflectedNativeRoutes.S.
 
 Module RewriteReflectedNativeSourceCalls.
@@ -707,4 +708,725 @@ Proof.
     + apply Forall_app. split; [destruct literal|]; repeat constructor.
 Qed.
 
+Theorem successful_native_branches_have_no_refused_attempt :
+  forall bounds utf8 raw_parse label before attempts after result,
+  BranchObserved bounds utf8 raw_parse label before attempts after result ->
+  forall literal, result = BranchValue (Some literal) -> no_refusal attempts.
+Proof.
+  intros bounds utf8 raw_parse label before attempts after result Hbranch.
+  destruct Hbranch; intros literal Hresult; try discriminate.
+  - unfold literal_if in Hresult. destruct (utf8 bytes) eqn:Hutf8; try discriminate.
+    match goal with Hbuffer : BufferObserved _ _ _ _ _ _ _ |- _ =>
+      apply buffer_calls_stop_after_the_first_refusal in Hbuffer;
+      destruct Hbuffer as [_ Hbuffer]; specialize (Hbuffer eq_refl) end.
+    constructor; [reflexivity|]. apply concatenating_successful_prefixes_keeps_every_attempt_successful;
+      [assumption|repeat constructor].
+  - unfold literal_if in Hresult.
+    destruct (String.eqb (Codec.encode_integer value) text) eqn:Hcanonical; try discriminate.
+    repeat constructor.
+  - constructor.
+  - unfold literal_if in Hresult. destruct (Native.canonical_signed_bytes bytes) eqn:Hcanonical; try discriminate.
+    match goal with Hhex : ExactHexObserved _ _ _ _ _ _ _ |- _ =>
+      apply exact_hex_calls_stop_after_the_first_refusal in Hhex;
+      destruct Hhex as [_ Hhex]; specialize (Hhex _ eq_refl) end.
+    apply concatenating_successful_prefixes_keeps_every_attempt_successful; [assumption|repeat constructor].
+  - unfold literal_if in Hresult.
+    destruct (Native.canonical_rational_bytes numerator denominator) eqn:Hcanonical; try discriminate.
+    repeat match goal with Hhex : ExactHexObserved _ _ _ _ _ _ _ |- _ =>
+      apply exact_hex_calls_stop_after_the_first_refusal in Hhex;
+      destruct Hhex as [_ Hhex]; specialize (Hhex _ eq_refl) end.
+    constructor; [reflexivity|]. apply concatenating_successful_prefixes_keeps_every_attempt_successful;
+      [assumption|]. apply concatenating_successful_prefixes_keeps_every_attempt_successful;
+      [assumption|repeat constructor].
+  - unfold literal_if in Hresult. destruct (Native.canonical_signed_bytes unscaled) eqn:Hcanonical; try discriminate.
+    match goal with Hhex : ExactHexObserved _ _ _ _ _ _ _ |- _ =>
+      apply exact_hex_calls_stop_after_the_first_refusal in Hhex;
+      destruct Hhex as [_ Hhex]; specialize (Hhex _ eq_refl) end.
+    constructor; [reflexivity|]. constructor; [reflexivity|].
+    apply concatenating_successful_prefixes_keeps_every_attempt_successful; [assumption|repeat constructor].
+Qed.
+
+Definition published_value result := match result with
+  | Encoded _ | Decoded (Some _) => true
+  | _ => false
+  end.
+
+Theorem a_native_call_returns_a_value_only_after_successful_attempts :
+  forall bounds utf8 raw_parse input before attempts after result,
+  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->
+  published_value result = true -> no_refusal attempts.
+Proof.
+  intros bounds utf8 raw_parse input before attempts after result [_ [_ Hsteps]] Hpublished.
+  destruct Hsteps; try discriminate.
+  - apply concatenating_successful_prefixes_keeps_every_attempt_successful.
+    + now apply accepted_canonicality_checks_have_no_refusal.
+    + constructor; [reflexivity|].
+      match goal with Hbuffer : BufferObserved _ _ _ _ _ _ _ |- _ =>
+        apply buffer_calls_stop_after_the_first_refusal in Hbuffer; now apply Hbuffer end.
+  - destruct result as [[literal|]|site failure]; try discriminate.
+    constructor; [reflexivity|]. eapply successful_native_branches_have_no_refused_attempt; eauto.
+Qed.
+
+Theorem any_refused_attempt_prevents_a_returned_value :
+  forall bounds utf8 raw_parse input before attempts after result refused,
+  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->
+  In refused attempts -> refused_attempt refused = true -> published_value result = false.
+Proof.
+  intros bounds utf8 raw_parse input before attempts after result refused Hcall Hin Hrefused.
+  destruct (published_value result) eqn:Hpublished; [|reflexivity].
+  apply a_native_call_returns_a_value_only_after_successful_attempts in Hcall; [|exact Hpublished].
+  apply Forall_forall with (x := refused) in Hcall; [congruence|exact Hin].
+Qed.
+
+Definition reserved_trace site bytes :=
+  [ChargeCall site false (bytes, bytes) None; ReserveCall site bytes true].
+Definition exact_hex_trace site bytes := CheckCall site true :: reserved_trace site bytes.
+
+Lemma a_charge_with_sufficient_source_bounds_succeeds : forall bounds before units bytes,
+  StateFits bounds before -> work_limit bounds <= u64_max bounds -> units <= usize_max bounds ->
+  work_used before + units <= work_limit bounds -> bytes <= remaining_bytes before ->
+  ChargeObserved bounds false before (units, bytes)
+    (balance (work_used before + units) (remaining_bytes before - bytes)) None.
+Proof.
+  intros bounds before units bytes Hstate Hlimit Hunits Hwork Hbytes.
+  split.
+  - unfold ChargeInputsFit. cbn. unfold StateFits in *. repeat split; intuition lia.
+  - constructor; lia.
+Qed.
+
+Lemma a_sufficient_buffer_has_the_exact_successful_trace : forall bounds site before bytes,
+  StateFits bounds before -> work_limit bounds <= u64_max bounds ->
+  work_used before + bytes <= work_limit bounds -> bytes <= remaining_bytes before ->
+  BufferObserved bounds site bytes before (reserved_trace site bytes)
+    (balance (work_used before + bytes) (remaining_bytes before - bytes)) (Value tt).
+Proof.
+  intros bounds site before bytes Hstate Hlimit Hwork Hbytes. constructor.
+  apply a_charge_with_sufficient_source_bounds_succeeds; try assumption.
+  unfold StateFits in Hstate. lia.
+Qed.
+
+Lemma successful_encoding_has_exact_source_calls :
+  forall bounds utf8 raw_parse literal route before,
+  InputFits bounds utf8 (Encode literal) -> StateFits bounds before ->
+  Native.canonical_literal literal = true -> Routes.literal_route literal = Some route ->
+  work_used before + Routes.reservation literal <= work_limit bounds ->
+  Routes.reservation literal <= remaining_bytes before ->
+  NativeCallObserved bounds utf8 raw_parse (Encode literal) before
+    (canonical_checks literal ++ CheckCall EncoderLength true ::
+      reserved_trace EncoderOutput (Routes.reservation literal))%list
+    (balance (work_used before + Routes.reservation literal)
+      (remaining_bytes before - Routes.reservation literal))
+    (Encoded (Routes.route_prefix route ++ Routes.label_payload literal)).
+Proof.
+  intros bounds utf8 raw_parse literal route before Hinput Hstate Hcanonical Hroute Hwork Hbytes.
+  split; [exact Hinput|]. split; [exact Hstate|]. apply encode_output_success with (route := route); try assumption.
+  - unfold StateFits in Hstate. lia.
+  - apply a_sufficient_buffer_has_the_exact_successful_trace; try assumption. exact (proj1 Hinput).
+Qed.
+
+Lemma a_scanned_branch_forms_a_complete_native_call :
+  forall bounds utf8 raw_parse label before branch after result,
+  InputFits bounds utf8 (Decode label) -> StateFits bounds before ->
+  work_used before + String.length label <= work_limit bounds ->
+  BranchObserved bounds utf8 raw_parse label
+    (balance (work_used before + String.length label) (remaining_bytes before)) branch after result ->
+  NativeCallObserved bounds utf8 raw_parse (Decode label) before
+    (ChargeCall DecoderScan false (String.length label, 0) None :: branch) after (finish_decode result).
+Proof.
+  intros bounds utf8 raw_parse label before branch after result Hinput Hstate Hwork Hbranch.
+  split; [exact Hinput|]. split; [exact Hstate|].
+  eapply decode_after_scan; [|exact Hbranch].
+  replace (remaining_bytes before) with (remaining_bytes before - 0) at 1 by lia.
+  apply a_charge_with_sufficient_source_bounds_succeeds; try assumption; try lia.
+  - exact (proj1 Hinput).
+  - exact (proj1 (proj2 Hinput)).
+Qed.
+
+Record DecodeControl := decode_control {
+  control_literal : S.Literal;
+  control_label : string;
+  control_attempts : list Attempt;
+  control_payload : nat
+}.
+
+Definition positive_decode_controls := [
+  decode_control (S.StringLiteral [195; 169; 0]) "^dynamic-text:c3a900"
+    (CheckCall TextHex true :: reserved_trace TextBuffer 3 ++ [CheckCall TextUtf8 true])%list 3;
+  decode_control (S.IntegerLiteral 1%Z) "^dynamic-integer:1"
+    [ChargeCall IntegerReservation false (40, 40) None; ParseIntegerCall "1" (Some 1%Z);
+     FormatIntegerCall 1%Z; CheckCall IntegerCanonicality true] 40;
+  decode_control (S.BooleanLiteral true) "^dynamic-boolean:true" [] 0;
+  decode_control (S.BooleanLiteral false) "^dynamic-boolean:false" [] 0;
+  decode_control (S.BigIntegerLiteral [1]) "^dynamic-bigint:01"
+    (exact_hex_trace BigIntHex 1 ++ [CheckCall BigIntCanonicality true])%list 1;
+  decode_control (S.BigRationalLiteral [1] [1]) "^dynamic-bigrat:01:01"
+    (CheckCall BigRatSplit true :: exact_hex_trace BigRatNumerator 1 ++
+      exact_hex_trace BigRatDenominator 1 ++ [CheckCall BigRatCanonicality true])%list 2;
+  decode_control (S.FixedPointLiteral [1] 0) "^dynamic-fixed-point:00000000:01"
+    (CheckCall FixedPointSplit true :: CheckCall FixedPointScale true ::
+      exact_hex_trace FixedPointUnscaled 1 ++ [CheckCall FixedPointCanonicality true])%list 1
+].
+
+Section FiniteControls.
+Variables usize u64 : nat.
+Hypotheses (usize_has_fixture_room : 128 <= usize) (u64_has_fixture_room : 128 <= u64).
+Variable utf8 : list nat -> bool.
+Variable raw_parse : string -> option Z.
+Definition fixture_limits ceiling := limits usize u64 ceiling.
+
+Lemma fixture_successful_buffer : forall site work remaining bytes ceiling,
+  work + bytes <= ceiling -> ceiling <= u64 -> remaining <= usize -> bytes <= remaining ->
+  BufferObserved (fixture_limits ceiling) site bytes (balance work remaining)
+    (reserved_trace site bytes) (balance (work + bytes) (remaining - bytes)) (Value tt).
+Proof.
+  intros site work remaining bytes ceiling Hwork Hceiling Hremaining Hbytes.
+  apply a_sufficient_buffer_has_the_exact_successful_trace; cbn; try assumption.
+  unfold StateFits, fixture_limits. cbn. split; lia.
+Qed.
+
+Lemma fixture_exact_hex_success : forall site text bytes work remaining ceiling,
+  Routes.decode_bytes text = Some bytes -> bytes <> [] -> work + List.length bytes <= ceiling ->
+  ceiling <= u64 -> remaining <= usize -> List.length bytes <= remaining ->
+  ExactHexObserved (fixture_limits ceiling) site text (balance work remaining)
+    (exact_hex_trace site (List.length bytes))
+    (balance (work + List.length bytes) (remaining - List.length bytes)) (Value (Some bytes)).
+Proof.
+  intros. apply exact_hex_decoded; try assumption. now apply fixture_successful_buffer.
+Qed.
+
+Theorem positive_controls_inhabit_every_source_branch :
+  utf8 [195; 169; 0] = true -> raw_parse "1" = Some 1%Z ->
+  Forall (fun control => BranchObserved (fixture_limits 128) utf8 raw_parse (control_label control)
+    (balance (3 + String.length (control_label control)) 64) (control_attempts control)
+    (balance (3 + String.length (control_label control) + control_payload control)
+      (64 - control_payload control)) (BranchValue (Some (control_literal control)))) positive_decode_controls.
+Proof.
+  intros Hutf8 Hparse. unfold positive_decode_controls. repeat (apply Forall_cons); [| | | | | | |constructor].
+  - cbn [control_label control_literal control_payload control_attempts].
+    assert (Hbuffer : BufferObserved (fixture_limits 128) TextBuffer 3 (balance 23 64)
+      (reserved_trace TextBuffer 3) (balance 26 61) (Value tt)).
+    { apply fixture_successful_buffer; cbn; lia. }
+    pose proof (branch_text_value (fixture_limits 128) utf8 raw_parse "^dynamic-text:c3a900"
+      (balance 23 64) "c3a900" [195; 169; 0] (reserved_trace TextBuffer 3)
+      (balance 26 61) eq_refl eq_refl Hbuffer) as Hbranch.
+    rewrite Hutf8 in Hbranch. exact Hbranch.
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_integer_value with (text := "1") (value := 1%Z); try reflexivity; try assumption.
+    + apply a_charge_with_sufficient_source_bounds_succeeds; unfold StateFits, fixture_limits; cbn; lia.
+    + rewrite Hparse. constructor; [intros value H; injection H as <-; reflexivity|reflexivity].
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_boolean with (text := "true"). reflexivity.
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_boolean with (text := "false"). reflexivity.
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_bigint_value with (text := "01") (bytes := [1]); try reflexivity.
+    apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_bigrat_value with (payload := "01:01") (numerator_hex := "01")
+      (denominator_hex := "01") (numerator := [1]) (denominator := [1]) (middle := balance 25 63);
+      try reflexivity.
+    + unfold Routes.SplitAtColon, Routes.NoColon. cbn. repeat split; intuition discriminate.
+    + apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+    + apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+  - cbn [control_label control_literal control_payload control_attempts].
+    apply branch_fixedpoint_value with (payload := "00000000:01") (scale_hex := "00000000")
+      (unscaled_hex := "01") (scale := 0) (unscaled := [1]); try reflexivity.
+    + unfold Routes.SplitAtColon, Routes.NoColon. cbn. repeat split; intuition discriminate.
+    + apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+Qed.
+
+Theorem all_six_native_decode_routes_have_complete_source_calls :
+  utf8 [195; 169; 0] = true -> raw_parse "1" = Some 1%Z ->
+  Forall (fun control => utf8 (Routes.string_bytes (control_label control)) = true) positive_decode_controls ->
+  Forall (fun control => NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode (control_label control)) (balance 3 64)
+    (ChargeCall DecoderScan false (String.length (control_label control), 0) None :: control_attempts control)
+    (balance (3 + String.length (control_label control) + control_payload control)
+      (64 - control_payload control)) (Decoded (Some (control_literal control)))) positive_decode_controls.
+Proof.
+  intros Hutf8 Hparse Hlabels.
+  pose proof (positive_controls_inhabit_every_source_branch Hutf8 Hparse) as Hbranches.
+  apply Forall_forall. intros control Hin.
+  apply Forall_forall with (x := control) in Hlabels, Hbranches; try assumption.
+  assert (Hlength : String.length (control_label control) <= 32).
+  { unfold positive_decode_controls in Hin. cbn in Hin.
+    repeat destruct Hin as [<-|Hin]; cbn; intuition lia. }
+  eapply a_scanned_branch_forms_a_complete_native_call with
+    (result := BranchValue (Some (control_literal control))); [| | |exact Hbranches].
+  - unfold InputFits, fixture_limits. cbn. repeat split; try assumption; lia.
+  - unfold StateFits, fixture_limits. cbn. split; lia.
+  - cbn [fixture_limits work_limit work_used]. lia.
+Qed.
+
+Lemma fixture_scan_call : forall label ceiling remaining attempts after result,
+  utf8 (Routes.string_bytes label) = true -> String.length label <= ceiling -> ceiling <= 128 ->
+  remaining <= usize ->
+  BranchObserved (fixture_limits ceiling) utf8 raw_parse label (balance (String.length label) remaining)
+    attempts after result ->
+  NativeCallObserved (fixture_limits ceiling) utf8 raw_parse (Decode label) (balance 0 remaining)
+    (ChargeCall DecoderScan false (String.length label, 0) None :: attempts) after (finish_decode result).
+Proof.
+  intros label ceiling remaining attempts after result Hutf8 Hlength Hceiling Hremaining Hbranch.
+  eapply a_scanned_branch_forms_a_complete_native_call with (result := result); [| | |exact Hbranch].
+  - unfold InputFits, fixture_limits. cbn. repeat split; try assumption; lia.
+  - unfold StateFits, fixture_limits. cbn. split; lia.
+  - exact Hlength.
+Qed.
+
+Record BufferRefusalControl := buffer_refusal_control {
+  refusal_ceiling : nat;
+  refusal_remaining : nat;
+  refusal_attempts : list Attempt;
+  refusal_after : Balance;
+  refusal_failure : Failure
+}.
+
+Definition text_buffer_refusal_controls := [
+  buffer_refusal_control 16 1 [ChargeCall TextBuffer false (1, 1) (Some WorkLimit)] (balance 16 1) WorkLimit;
+  buffer_refusal_control 17 0 [ChargeCall TextBuffer false (1, 1) (Some PayloadLimit)] (balance 16 0) PayloadLimit;
+  buffer_refusal_control 16 0 [ChargeCall TextBuffer false (1, 1) (Some WorkLimit)] (balance 16 0) WorkLimit;
+  buffer_refusal_control 17 1 [ChargeCall TextBuffer true (1, 1) (Some Cancelled)] (balance 16 1) Cancelled;
+  buffer_refusal_control 17 1 [ChargeCall TextBuffer false (1, 1) None; ReserveCall TextBuffer 1 false]
+    (balance 17 0) AllocationFailed
+].
+
+Lemma every_buffer_refusal_control_retains_its_actual_balance :
+  Forall (fun control => BufferObserved (fixture_limits (refusal_ceiling control)) TextBuffer 1
+    (balance 16 (refusal_remaining control)) (refusal_attempts control)
+    (refusal_after control) (Error (refusal_failure control))) text_buffer_refusal_controls.
+Proof.
+  unfold text_buffer_refusal_controls. repeat (apply Forall_cons); [| | | | |constructor];
+    cbn [refusal_ceiling refusal_remaining refusal_attempts refusal_after refusal_failure].
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + apply charge_total_overflow; cbn [fixture_limits u64_max work_limit work_used]; intuition lia.
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + apply charge_payload_short; cbn [fixture_limits u64_max work_limit work_used remaining_bytes]; lia.
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + apply charge_total_overflow; cbn [fixture_limits u64_max work_limit work_used]; intuition lia.
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + constructor.
+  - apply buffer_reservation_refused; [|lia].
+    apply a_charge_with_sufficient_source_bounds_succeeds; unfold StateFits, fixture_limits; cbn; intuition lia.
+Qed.
+
+Theorem one_short_limits_late_cancellation_and_allocation_refusal_are_full_calls :
+  utf8 (Routes.string_bytes "^dynamic-text:00") = true ->
+  Forall (fun control => NativeCallObserved (fixture_limits (refusal_ceiling control)) utf8 raw_parse
+    (Decode "^dynamic-text:00") (balance 0 (refusal_remaining control))
+    (ChargeCall DecoderScan false (16, 0) None :: CheckCall TextHex true :: refusal_attempts control)
+    (refusal_after control) (NativeError TextBuffer (refusal_failure control))) text_buffer_refusal_controls.
+Proof.
+  intros Hutf8. apply Forall_forall. intros control Hin.
+  pose proof every_buffer_refusal_control_retains_its_actual_balance as Hbuffers.
+  apply Forall_forall with (x := control) in Hbuffers; [|exact Hin].
+  assert (Hbounds : 16 <= refusal_ceiling control /\ refusal_ceiling control <= 128 /\ refusal_remaining control <= usize).
+  { unfold text_buffer_refusal_controls in Hin. cbn in Hin.
+    repeat destruct Hin as [<-|Hin]; cbn; intuition lia. }
+  apply fixture_scan_call with (result := BranchError TextBuffer (refusal_failure control)); try assumption; try tauto.
+  apply branch_text_buffer_error with (text := "00") (bytes := [0]); try reflexivity. exact Hbuffers.
+Qed.
+
+Theorem initial_scan_cancellation_precedes_work_and_byte_limits :
+  utf8 (Routes.string_bytes "^dynamic-text:00") = true ->
+  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Decode "^dynamic-text:00") (balance 7 0)
+    [ChargeCall DecoderScan true (16, 0) (Some Cancelled)] (balance 7 0) (NativeError DecoderScan Cancelled).
+Proof.
+  intros Hutf8. split.
+  - unfold InputFits, fixture_limits. cbn [work_limit u64_max usize_max String.length]. repeat split; try assumption; lia.
+  - split.
+    + unfold StateFits, fixture_limits. cbn. split; lia.
+    + apply decode_scan_refusal. split; [|constructor].
+      unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+Qed.
+
+Theorem checked_add_overflow_refuses_a_small_scan_without_mutation :
+  utf8 (Routes.string_bytes "^dynamic-text:00") = true ->
+  NativeCallObserved (fixture_limits u64) utf8 raw_parse (Decode "^dynamic-text:00") (balance u64 1)
+    [ChargeCall DecoderScan false (16, 0) (Some WorkLimit)] (balance u64 1) (NativeError DecoderScan WorkLimit).
+Proof.
+  intros Hutf8. split.
+  - unfold InputFits, fixture_limits. cbn [work_limit u64_max usize_max String.length]. repeat split; try assumption; lia.
+  - split.
+    + unfold StateFits, fixture_limits. cbn. split; lia.
+    + apply decode_scan_refusal. split.
+      * unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+      * apply charge_total_overflow.
+        -- change (16 <= u64). lia.
+        -- left. change (u64 < u64 + 16). lia.
+Qed.
+
+Theorem encoder_canonicality_refusal_precedes_an_overdrawn_work_check :
+  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Encode (S.BigIntegerLiteral [0; 1])) (balance 7 0)
+    [CheckCall EncoderCanonicality false] (balance 7 0) (NativeError EncoderCanonicality InvalidNativeLiteral).
+Proof.
+  split.
+  - unfold InputFits, fixture_limits. cbn [work_limit u64_max usize_max]. split; [lia|]. split.
+    + exists Routes.BigIntRoute. reflexivity.
+    + unfold Payload.PayloadRepresentable, Payload.ByteSequenceFits, Bytes.Octets.
+      cbn. split; [repeat constructor|]; lia.
+  - split.
+    + unfold StateFits, fixture_limits. cbn. split; lia.
+    + apply encode_canonical_refusal. reflexivity.
+Qed.
+
+Theorem symbolic_encoder_length_refusal_does_not_sample_cancellation : forall bytes,
+  Payload.ByteSequenceFits usize bytes -> utf8 bytes = true ->
+  usize < Routes.reservation (S.StringLiteral bytes) ->
+  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Encode (S.StringLiteral bytes)) (balance 7 0)
+    [CheckCall EncoderLength false] (balance 7 0) (NativeError EncoderLength PayloadLimit).
+Proof.
+  intros bytes Hbytes Hutf8 Hlength. split.
+  - unfold InputFits, fixture_limits. cbn [work_limit u64_max usize_max]. split; [lia|]. split.
+    + exists Routes.TextRoute. reflexivity.
+    + split; assumption.
+  - split.
+    + unfold StateFits, fixture_limits. cbn. split; lia.
+    + apply encode_length_refusal; [reflexivity|exact Hlength].
+Qed.
+
+Theorem positive_controls_have_complete_encoding_inputs :
+  utf8 [195; 169; 0] = true ->
+  Forall (fun control => exists route,
+    Routes.literal_route (control_literal control) = Some route /\
+    Native.canonical_literal (control_literal control) = true /\
+    Routes.reservation (control_literal control) <= 64 /\
+    Payload.PayloadRepresentable utf8 usize (control_literal control) /\
+    control_label control = Routes.route_prefix route ++ Routes.label_payload (control_literal control))
+    positive_decode_controls.
+Proof.
+  intros Hutf8. unfold positive_decode_controls. repeat (apply Forall_cons);
+    [exists Routes.TextRoute | exists Routes.IntegerRoute | exists Routes.BooleanRoute |
+     exists Routes.BooleanRoute | exists Routes.BigIntRoute | exists Routes.BigRatRoute |
+     exists Routes.FixedPointRoute | constructor].
+  all: cbn [control_literal control_label Payload.PayloadRepresentable Payload.ByteSequenceFits];
+    repeat split; try reflexivity; try assumption.
+  all: try (unfold Bytes.Octets; repeat constructor; lia).
+  all: try (unfold Bytes.U32Fits, Bytes.WordFits; reflexivity).
+  all: cbn; lia.
+Qed.
+
+Theorem all_six_native_encode_routes_have_complete_source_calls :
+  utf8 [195; 169; 0] = true ->
+  Forall (fun control => NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Encode (control_literal control)) (balance 3 64)
+    (canonical_checks (control_literal control) ++ CheckCall EncoderLength true ::
+      reserved_trace EncoderOutput (Routes.reservation (control_literal control)))%list
+    (balance (3 + Routes.reservation (control_literal control))
+      (64 - Routes.reservation (control_literal control))) (Encoded (control_label control))) positive_decode_controls.
+Proof.
+  intros Hutf8. pose proof (positive_controls_have_complete_encoding_inputs Hutf8) as Hcontrols.
+  apply Forall_forall. intros control Hin. apply Forall_forall with (x := control) in Hcontrols; [|exact Hin].
+  destruct Hcontrols as [route [Hroute [Hcanonical [Hsize [Hpayload Hlabel]]]]]. rewrite Hlabel.
+  apply successful_encoding_has_exact_source_calls; try assumption.
+  - split; [cbn [fixture_limits work_limit u64_max]; lia|]. split; [now exists route|exact Hpayload].
+  - unfold StateFits, fixture_limits. cbn. split; lia.
+  - cbn [fixture_limits work_limit work_used]. lia.
+Qed.
+
+Lemma text_at_exact_limits_has_a_complete_call : forall text bytes,
+  Routes.decode_bytes text = Some bytes ->
+  utf8 (Routes.string_bytes (Routes.route_prefix Routes.TextRoute ++ text)) = true ->
+  String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes <= 128 ->
+  NativeCallObserved
+    (fixture_limits (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes))
+    utf8 raw_parse (Decode (Routes.route_prefix Routes.TextRoute ++ text)) (balance 0 (List.length bytes))
+    (ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.TextRoute ++ text), 0) None ::
+      CheckCall TextHex true :: reserved_trace TextBuffer (List.length bytes) ++ [CheckCall TextUtf8 (utf8 bytes)])%list
+    (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes) 0)
+    (Decoded (literal_if (utf8 bytes) (S.StringLiteral bytes))).
+Proof.
+  intros text bytes Hdecode Hlabel Hsize.
+  apply fixture_scan_call with (result := BranchValue (literal_if (utf8 bytes) (S.StringLiteral bytes)));
+    try assumption; try lia.
+  apply branch_text_value with (text := text); try assumption; try reflexivity.
+  replace (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes) 0)
+    with (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes)
+      (List.length bytes - List.length bytes)) by (f_equal; lia).
+  apply fixture_successful_buffer; lia.
+Qed.
+
+Theorem empty_text_performs_its_zero_sized_buffer_call :
+  utf8 [] = true -> utf8 (Routes.string_bytes "^dynamic-text:") = true ->
+  NativeCallObserved (fixture_limits 14) utf8 raw_parse (Decode "^dynamic-text:") (balance 0 0)
+    [ChargeCall DecoderScan false (14, 0) None; CheckCall TextHex true;
+     ChargeCall TextBuffer false (0, 0) None; ReserveCall TextBuffer 0 true; CheckCall TextUtf8 true]
+    (balance 14 0) (Decoded (Some (S.StringLiteral []))).
+Proof.
+  intros Hempty Hlabel. pose proof (text_at_exact_limits_has_a_complete_call "" [] eq_refl Hlabel ltac:(cbn; lia)) as H.
+  rewrite Hempty in H. exact H.
+Qed.
+
+Theorem one_byte_text_succeeds_at_both_exact_limits :
+  utf8 [0] = true -> utf8 (Routes.string_bytes "^dynamic-text:00") = true ->
+  NativeCallObserved (fixture_limits 17) utf8 raw_parse (Decode "^dynamic-text:00") (balance 0 1)
+    [ChargeCall DecoderScan false (16, 0) None; CheckCall TextHex true;
+     ChargeCall TextBuffer false (1, 1) None; ReserveCall TextBuffer 1 true; CheckCall TextUtf8 true]
+    (balance 17 0) (Decoded (Some (S.StringLiteral [0]))).
+Proof.
+  intros Hbyte Hlabel. pose proof (text_at_exact_limits_has_a_complete_call "00" [0] eq_refl Hlabel ltac:(cbn; lia)) as H.
+  rewrite Hbyte in H. exact H.
+Qed.
+
+Theorem invalid_utf8_refuses_after_its_byte_charge_and_reservation :
+  utf8 [255] = false -> utf8 (Routes.string_bytes "^dynamic-text:ff") = true ->
+  NativeCallObserved (fixture_limits 17) utf8 raw_parse (Decode "^dynamic-text:ff") (balance 0 1)
+    [ChargeCall DecoderScan false (16, 0) None; CheckCall TextHex true;
+     ChargeCall TextBuffer false (1, 1) None; ReserveCall TextBuffer 1 true; CheckCall TextUtf8 false]
+    (balance 17 0) (Decoded None).
+Proof.
+  intros Hbyte Hlabel. pose proof (text_at_exact_limits_has_a_complete_call "ff" [255] eq_refl Hlabel ltac:(cbn; lia)) as H.
+  rewrite Hbyte in H. exact H.
+Qed.
+
+Theorem malformed_text_hex_refuses_before_any_buffer_call : forall text,
+  In text ["a"; "4A"] -> utf8 (Routes.string_bytes (Routes.route_prefix Routes.TextRoute ++ text)) = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode (Routes.route_prefix Routes.TextRoute ++ text)) (balance 0 1)
+    [ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.TextRoute ++ text), 0) None;
+     CheckCall TextHex false]
+    (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text)) 1) (Decoded None).
+Proof.
+  intros text Hin Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try lia.
+  - destruct Hin as [<-|[<-|[]]]; cbn; lia.
+  - apply branch_text_invalid_hex with (text := text); [reflexivity|].
+    destruct Hin as [<-|[<-|[]]]; reflexivity.
+Qed.
+
+Lemma the_empty_payload_has_no_split : NoSplit "".
+Proof.
+  intros first second [Hsplit _]. apply (f_equal String.length) in Hsplit.
+  repeat rewrite Routes.string_append_length in Hsplit. cbn in Hsplit. lia.
+Qed.
+
+Theorem missing_rational_separator_stops_before_either_buffer :
+  utf8 (Routes.string_bytes "^dynamic-bigrat:") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode "^dynamic-bigrat:") (balance 0 2)
+    [ChargeCall DecoderScan false (16, 0) None; CheckCall BigRatSplit false]
+    (balance 16 2) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_bigrat_no_split with (payload := ""); [reflexivity|exact the_empty_payload_has_no_split].
+Qed.
+
+Theorem invalid_rational_numerator_never_reaches_the_denominator :
+  utf8 (Routes.string_bytes "^dynamic-bigrat:zz:01") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode "^dynamic-bigrat:zz:01") (balance 0 2)
+    [ChargeCall DecoderScan false (21, 0) None; CheckCall BigRatSplit true; CheckCall BigRatNumerator false]
+    (balance 21 2) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_bigrat_numerator_invalid with (payload := "zz:01") (numerator_hex := "zz") (denominator_hex := "01");
+    try reflexivity.
+  - unfold Routes.SplitAtColon, Routes.NoColon. cbn. intuition discriminate.
+  - apply exact_hex_invalid. left. reflexivity.
+Qed.
+
+Theorem malformed_denominator_retains_the_successful_numerator : forall text,
+  In text ["zz"; "01:01"] ->
+  utf8 (Routes.string_bytes ("^dynamic-bigrat:01:" ++ text)) = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode ("^dynamic-bigrat:01:" ++ text)) (balance 0 2)
+    (ChargeCall DecoderScan false (String.length ("^dynamic-bigrat:01:" ++ text), 0) None ::
+      CheckCall BigRatSplit true :: exact_hex_trace BigRatNumerator 1 ++ [CheckCall BigRatDenominator false])%list
+    (balance (String.length ("^dynamic-bigrat:01:" ++ text) + 1) 1) (Decoded None).
+Proof.
+  intros text Hin Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try lia.
+  - destruct Hin as [<-|[<-|[]]]; cbn; lia.
+  - apply branch_bigrat_denominator_invalid with (payload := "01:" ++ text) (numerator_hex := "01")
+      (denominator_hex := text) (numerator := [1])
+      (middle := balance (String.length ("^dynamic-bigrat:01:" ++ text) + 1) 1); try reflexivity.
+    + unfold Routes.SplitAtColon, Routes.NoColon. cbn. intuition discriminate.
+    + apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; try lia.
+      all: destruct Hin as [<-|[<-|[]]]; cbn; lia.
+    + apply exact_hex_invalid. left. destruct Hin as [<-|[<-|[]]]; reflexivity.
+Qed.
+
+Definition denominator_refusal_controls := [
+  buffer_refusal_control 22 1 [ChargeCall BigRatDenominator false (1, 1) (Some WorkLimit)] (balance 22 1) WorkLimit;
+  buffer_refusal_control 23 0 [ChargeCall BigRatDenominator false (1, 1) (Some PayloadLimit)] (balance 22 0) PayloadLimit;
+  buffer_refusal_control 23 1 [ChargeCall BigRatDenominator true (1, 1) (Some Cancelled)] (balance 22 1) Cancelled
+].
+
+Lemma denominator_buffer_refusals_retain_the_numerator_balance :
+  Forall (fun control => BufferObserved (fixture_limits (refusal_ceiling control)) BigRatDenominator 1
+    (balance 22 (refusal_remaining control)) (refusal_attempts control)
+    (refusal_after control) (Error (refusal_failure control))) denominator_refusal_controls.
+Proof.
+  unfold denominator_refusal_controls. repeat (apply Forall_cons); [| | |constructor];
+    cbn [refusal_ceiling refusal_remaining refusal_attempts refusal_after refusal_failure].
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + apply charge_total_overflow; cbn [fixture_limits u64_max work_limit work_used]; intuition lia.
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + apply charge_payload_short; cbn [fixture_limits u64_max work_limit work_used remaining_bytes]; lia.
+  - apply buffer_charge_refused. split.
+    + unfold ChargeInputsFit, StateFits, fixture_limits. cbn. repeat split; lia.
+    + constructor.
+Qed.
+
+Theorem denominator_resource_refusals_follow_successful_numerator_calls :
+  utf8 (Routes.string_bytes "^dynamic-bigrat:01:01") = true ->
+  Forall (fun control => NativeCallObserved (fixture_limits (refusal_ceiling control)) utf8 raw_parse
+    (Decode "^dynamic-bigrat:01:01") (balance 0 (Datatypes.S (refusal_remaining control)))
+    (ChargeCall DecoderScan false (21, 0) None :: CheckCall BigRatSplit true ::
+      exact_hex_trace BigRatNumerator 1 ++ CheckCall BigRatDenominator true :: refusal_attempts control)%list
+    (refusal_after control) (NativeError BigRatDenominator (refusal_failure control))) denominator_refusal_controls.
+Proof.
+  intros Hlabel. apply Forall_forall. intros control Hin.
+  pose proof denominator_buffer_refusals_retain_the_numerator_balance as Hbuffer.
+  apply Forall_forall with (x := control) in Hbuffer; [|exact Hin].
+  assert (Hbounds : 22 <= refusal_ceiling control /\ refusal_ceiling control <= 128 /\
+    Datatypes.S (refusal_remaining control) <= usize).
+  { unfold denominator_refusal_controls in Hin. cbn in Hin.
+    repeat destruct Hin as [<-|Hin]; cbn; intuition lia. }
+  apply fixture_scan_call with (result := BranchError BigRatDenominator (refusal_failure control));
+    try assumption; try tauto; try (cbn; lia).
+  apply branch_bigrat_denominator_error with (payload := "01:01") (numerator_hex := "01")
+    (denominator_hex := "01") (numerator := [1]) (middle := balance 22 (refusal_remaining control));
+    try reflexivity.
+  - unfold Routes.SplitAtColon, Routes.NoColon. cbn. intuition discriminate.
+  - replace (balance 22 (refusal_remaining control))
+      with (balance (21 + 1) (Datatypes.S (refusal_remaining control) - 1)) by (f_equal; lia).
+    apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+  - apply exact_hex_buffer_refused with (bytes := [1]); try reflexivity; try discriminate. exact Hbuffer.
+Qed.
+
+Theorem zero_denominator_refuses_only_after_both_buffers :
+  utf8 (Routes.string_bytes "^dynamic-bigrat:01:00") = true ->
+  NativeCallObserved (fixture_limits 23) utf8 raw_parse (Decode "^dynamic-bigrat:01:00") (balance 0 2)
+    (ChargeCall DecoderScan false (21, 0) None :: CheckCall BigRatSplit true ::
+      exact_hex_trace BigRatNumerator 1 ++ exact_hex_trace BigRatDenominator 1 ++
+      [CheckCall BigRatCanonicality false])%list (balance 23 0) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_bigrat_value with (payload := "01:00") (numerator_hex := "01") (denominator_hex := "00")
+    (numerator := [1]) (denominator := [0]) (middle := balance 22 1); try reflexivity.
+  - unfold Routes.SplitAtColon, Routes.NoColon. cbn. intuition discriminate.
+  - apply fixture_exact_hex_success with (bytes := [1]); try reflexivity; try discriminate; cbn; lia.
+  - apply fixture_exact_hex_success with (bytes := [0]); try reflexivity; try discriminate; cbn; lia.
+Qed.
+
+Theorem missing_fixedpoint_separator_stops_before_scale_and_buffer :
+  utf8 (Routes.string_bytes "^dynamic-fixed-point:") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode "^dynamic-fixed-point:") (balance 0 1)
+    [ChargeCall DecoderScan false (21, 0) None; CheckCall FixedPointSplit false]
+    (balance 21 1) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_fixedpoint_no_split with (payload := ""); [reflexivity|exact the_empty_payload_has_no_split].
+Qed.
+
+Theorem malformed_fixedpoint_scales_prevent_the_unscaled_buffer : forall scale,
+  In scale ["0000000"; "000000000"; "0000000A"] ->
+  utf8 (Routes.string_bytes ("^dynamic-fixed-point:" ++ scale ++ ":01")) = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode ("^dynamic-fixed-point:" ++ scale ++ ":01")) (balance 0 1)
+    [ChargeCall DecoderScan false (String.length ("^dynamic-fixed-point:" ++ scale ++ ":01"), 0) None;
+     CheckCall FixedPointSplit true; CheckCall FixedPointScale false]
+    (balance (String.length ("^dynamic-fixed-point:" ++ scale ++ ":01")) 1) (Decoded None).
+Proof.
+  intros scale Hin Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try lia.
+  - destruct Hin as [<-|[<-|[<-|[]]]]; cbn; lia.
+  - apply branch_fixedpoint_scale_invalid with (payload := scale ++ ":01") (scale_hex := scale)
+      (unscaled_hex := "01"); try reflexivity.
+    + destruct Hin as [<-|[<-|[<-|[]]]]; unfold Routes.SplitAtColon, Routes.NoColon; cbn; intuition discriminate.
+    + destruct Hin as [<-|[<-|[<-|[]]]]; reflexivity.
+Qed.
+
+Theorem an_extra_unscaled_separator_refuses_after_a_valid_scale :
+  utf8 (Routes.string_bytes "^dynamic-fixed-point:00000000:01:01") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode "^dynamic-fixed-point:00000000:01:01") (balance 0 1)
+    [ChargeCall DecoderScan false (35, 0) None; CheckCall FixedPointSplit true;
+     CheckCall FixedPointScale true; CheckCall FixedPointUnscaled false]
+    (balance 35 1) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_fixedpoint_invalid with (payload := "00000000:01:01") (scale_hex := "00000000")
+    (unscaled_hex := "01:01") (scale := 0); try reflexivity.
+  - unfold Routes.SplitAtColon, Routes.NoColon. cbn. intuition discriminate.
+  - apply exact_hex_invalid. left. reflexivity.
+Qed.
+
+Definition noncanonical_integer_controls := [("+1", 1%Z); ("01", 1%Z); ("-0", 0%Z)].
+
+Lemma finite_noncanonical_integer_observations_keep_the_successful_raw_parse : forall text value,
+  In (text, value) noncanonical_integer_controls -> raw_parse text = Some value ->
+  I128ParseObserved text (raw_parse text) /\ String.eqb (Codec.encode_integer value) text = false.
+Proof.
+  intros text value Hin Hparse. unfold noncanonical_integer_controls in Hin.
+  destruct Hin as [H|[H|[H|[]]]]; injection H as <- <-; rewrite Hparse.
+  all: split; [constructor; [intros parsed H; injection H as <-; reflexivity|reflexivity]|reflexivity].
+Qed.
+
+Theorem noncanonical_integer_spellings_format_only_after_raw_parse_success : forall text value,
+  In (text, value) noncanonical_integer_controls -> raw_parse text = Some value ->
+  utf8 (Routes.string_bytes (Routes.route_prefix Routes.IntegerRoute ++ text)) = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode (Routes.route_prefix Routes.IntegerRoute ++ text)) (balance 0 40)
+    [ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.IntegerRoute ++ text), 0) None;
+     ChargeCall IntegerReservation false (40, 40) None; ParseIntegerCall text (Some value);
+     FormatIntegerCall value; CheckCall IntegerCanonicality false]
+    (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text) + 40) 0) (Decoded None).
+Proof.
+  intros text value Hin Hparse Hlabel.
+  destruct (finite_noncanonical_integer_observations_keep_the_successful_raw_parse text value Hin Hparse)
+    as [Hparsed Hcanonical].
+  assert (Hlength : String.length (Routes.route_prefix Routes.IntegerRoute ++ text) <= 20).
+  { unfold noncanonical_integer_controls in Hin. destruct Hin as [H|[H|[H|[]]]]; injection H as <- <-; cbn; lia. }
+  apply fixture_scan_call with (result := BranchValue None); try assumption; try lia.
+  assert (Hcharge : ChargeObserved (fixture_limits 128) false
+    (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text)) 40) (40, 40)
+    (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text) + 40) 0) None).
+  { apply a_charge_with_sufficient_source_bounds_succeeds; unfold StateFits, fixture_limits;
+      cbn [work_used remaining_bytes usize_max u64_max work_limit]; intuition lia. }
+  pose proof (branch_integer_value (fixture_limits 128) utf8 raw_parse
+    (Routes.route_prefix Routes.IntegerRoute ++ text)
+    (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text)) 40)
+    text false (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text) + 40) 0)
+    value eq_refl Hcharge Hparse Hparsed) as Hbranch.
+  rewrite Hcanonical in Hbranch. exact Hbranch.
+Qed.
+
+Theorem an_overflowing_integer_is_charged_but_never_formatted :
+  raw_parse "170141183460469231731687303715884105728" = None ->
+  utf8 (Routes.string_bytes "^dynamic-integer:170141183460469231731687303715884105728") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse
+    (Decode "^dynamic-integer:170141183460469231731687303715884105728") (balance 0 40)
+    [ChargeCall DecoderScan false (56, 0) None; ChargeCall IntegerReservation false (40, 40) None;
+     ParseIntegerCall "170141183460469231731687303715884105728" None]
+    (balance 96 0) (Decoded None).
+Proof.
+  intros Hparse Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_integer_parse_error with (text := "170141183460469231731687303715884105728");
+    try reflexivity; try assumption.
+  - apply a_charge_with_sufficient_source_bounds_succeeds; unfold StateFits, fixture_limits; cbn; intuition lia.
+  - rewrite Hparse. constructor; [intros value H; discriminate|reflexivity].
+Qed.
+
+Theorem invalid_boolean_spelling_keeps_only_the_scan_charge :
+  utf8 (Routes.string_bytes "^dynamic-boolean:True") = true ->
+  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode "^dynamic-boolean:True") (balance 0 0)
+    [ChargeCall DecoderScan false (21, 0) None] (balance 21 0) (Decoded None).
+Proof.
+  intros Hlabel. apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_boolean with (text := "True"). reflexivity.
+Qed.
+
+Theorem the_empty_unknown_label_has_no_recorded_refusal_after_its_scan :
+  utf8 [] = true ->
+  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Decode "") (balance 0 0)
+    [ChargeCall DecoderScan false (0, 0) None] (balance 0 0) (Decoded None) /\
+  no_refusal [ChargeCall DecoderScan false (0, 0) None].
+Proof.
+  intros Hutf8. split; [|repeat constructor].
+  apply fixture_scan_call with (result := BranchValue None); try assumption; try (cbn; lia).
+  apply branch_unknown. intros route payload Hlabel. destruct route; discriminate Hlabel.
+Qed.
+
+End FiniteControls.
 End RewriteReflectedNativeSourceCalls.

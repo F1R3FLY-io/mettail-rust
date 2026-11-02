@@ -1,0 +1,1898 @@
+{
+  "alias": "P02R2",
+  "task_id": 12495,
+  "aggregate_task_id": 12435,
+  "module": "IntegratedRewrite.RewriteReflectedNativeSourceCalls",
+  "source": "theories/RewriteReflectedNativeSourceCalls.v",
+  "source_sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe",
+  "local_compile_revision": 2,
+  "declaration_count": 75,
+  "invariants": [
+    {
+      "name": "a_failed_charge_preserves_both_incoming_balances",
+      "kind": "Theorem",
+      "statement": "forall bounds cancelled before event after failure,\n  ChargeObserved bounds cancelled before event after (Some failure) -> after = before",
+      "line": 54,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate failed cancellation, work, and payload charges. Require both counters to remain unchanged.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_accepted_charge_retains_exact_work_and_payload_cost",
+      "kind": "Theorem",
+      "statement": "forall bounds cancelled before units bytes after,\n  ChargeObserved bounds cancelled before (units, bytes) after None ->\n  cancelled = false /\\ work_used after = work_used before + units /\\\n  remaining_bytes before = remaining_bytes after + bytes /\\\n  work_used after <= work_limit bounds /\\ StateFits bounds after",
+      "line": 58,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful charges. Require exact work addition, exact payload subtraction, and both machine bounds.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "cancellation_precedes_all_arithmetic_and_allowance_checks",
+      "kind": "Theorem",
+      "statement": "forall bounds before event after outcome,\n  ChargeObserved bounds true before event after outcome -> after = before /\\ outcome = Some Cancelled",
+      "line": 69,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Set cancellation with arbitrary arithmetic and byte limits. Require cancellation to win before either counter changes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "zero_work_charge_still_refuses_an_overdrawn_counter",
+      "kind": "Theorem",
+      "statement": "forall bounds before bytes after outcome,\n  work_limit bounds < work_used before ->\n  ChargeObserved bounds false before (0, bytes) after outcome ->\n  outcome = Some WorkLimit /\\ after = before",
+      "line": 73,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Start above the work ceiling and request zero work. Require work refusal and unchanged balances.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_buffer_reservation_follows_its_accepted_charge",
+      "kind": "Theorem",
+      "statement": "forall bounds site bytes before attempts after result,\n  BufferObserved bounds site bytes before attempts after result ->\n  (exists cancelled failure, attempts = [ChargeCall site cancelled (bytes, bytes) (Some failure)] /\\\n    result = Error failure /\\ after = before) \\/\n  (exists succeeded, attempts = [ChargeCall site false (bytes, bytes) None; ReserveCall site bytes succeeded] /\\\n    accepted_events attempts = [(bytes, bytes)] /\\\n    work_used after = work_used before + bytes /\\ remaining_bytes before = remaining_bytes after + bytes)",
+      "line": 110,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe each fresh codec buffer. Require its successful charge before reservation and exact retained costs.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_zero_sized_fresh_buffer_has_no_allocator_refusal",
+      "kind": "Theorem",
+      "statement": "forall bounds site before attempts after,\n  ~ BufferObserved bounds site 0 before attempts after (Error AllocationFailed)",
+      "line": 127,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Reserve an empty fresh buffer after an accepted zero charge. Require no allocator refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_hex_success_retains_the_source_payload_and_nonempty_requirement",
+      "kind": "Theorem",
+      "statement": "forall bounds site text before attempts after bytes,\n  ExactHexObserved bounds site text before attempts after (Value (Some bytes)) ->\n  Routes.decode_bytes text = Some bytes /\\ bytes <> [] /\\\n  accepted_events attempts = [(List.length bytes, List.length bytes)]",
+      "line": 148,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful exact-hex calls. Require the same nonempty bytes and exactly one payload charge.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonical_integer_projection_keeps_raw_parsing_separate",
+      "kind": "Theorem",
+      "statement": "I128ParseObserved \"+1\" (Some 1%Z) /\\ I128ParseObserved \"01\" (Some 1%Z) /\\\n  I128ParseObserved \"-0\" (Some 0%Z)",
+      "line": 167,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe raw parsing of +1, 01, and -0. Require successful raw parsing followed by canonical spelling refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_successful_branch_derives_the_complete_existing_label_relation",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse label before attempts after result,\n  BranchObserved bounds utf8 raw_parse label before attempts after result ->\n  forall literal, result = BranchValue (Some literal) -> Routes.DecodedLabelAt utf8 literal label",
+      "line": 349,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful native branches. Compare the complete decoded literal with the existing exact label relation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_native_encoding_derives_value_identity_and_a_sufficient_reservation",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse literal before attempts after label,\n  NativeCallObserved bounds utf8 raw_parse (Encode literal) before attempts after (Encoded label) ->\n  Routes.EncodedLabelAt utf8 literal label /\\ String.length label <= Routes.reservation literal /\\\n  Routes.reservation literal <= usize_max bounds",
+      "line": 380,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful encodes. Require the exact label and an output length within the requested reservation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_native_decoding_derives_the_exact_six_route_value",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse label before attempts after literal,\n  NativeCallObserved bounds utf8 raw_parse (Decode label) before attempts after (Decoded (Some literal)) ->\n  Routes.DecodedLabelAt utf8 literal label",
+      "line": 396,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful decodes across all six routes. Require exact payload, variant, and scale retention.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "accepted_call_projection_preserves_concatenation",
+      "kind": "Lemma",
+      "statement": "forall first second,\n  accepted_events (first ++ second)%list = (accepted_events first ++ accepted_events second)%list",
+      "line": 407,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Concatenate observed call traces. Preserve the order of every accepted charge.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "event_sums_preserve_ordered_concatenation",
+      "kind": "Lemma",
+      "statement": "forall first second,\n  Receipt.work_sum (first ++ second) = Receipt.work_sum first + Receipt.work_sum second /\\\n  Receipt.payload_sum (first ++ second) = Receipt.payload_sum first + Receipt.payload_sum second",
+      "line": 414,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Concatenate accepted charge traces. Preserve the sum of work and payload costs.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_empty_accepted_prefix_keeps_balances_without_a_ceiling_check",
+      "kind": "Lemma",
+      "statement": "forall bounds before,\n  Accounted bounds before [] before",
+      "line": 428,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse before any charge. Preserve incoming counters even when the work counter exceeds its current ceiling.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "accepted_prefix_accounting_composes_at_the_actual_intermediate_balance",
+      "kind": "Lemma",
+      "statement": "forall bounds before middle after first second,\n  Accounted bounds before first middle -> Accounted bounds middle second after ->\n  Accounted bounds before (first ++ second) after",
+      "line": 435,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose two observed prefixes through their actual intermediate counters. Preserve total charges and final bounds.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_charge_observation_accounts_only_its_successful_event",
+      "kind": "Theorem",
+      "statement": "forall bounds cancelled before event after outcome,\n  ChargeObserved bounds cancelled before event after outcome ->\n  Accounted bounds before (match outcome with None => [event] | Some _ => [] end) after",
+      "line": 450,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare successful and failed charge calls. Include only successful calls in the accepted charge sequence.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "buffer_observations_retain_successful_charges_on_allocator_failure",
+      "kind": "Theorem",
+      "statement": "forall bounds site bytes before attempts after result,\n  BufferObserved bounds site bytes before attempts after result ->\n  Accounted bounds before (accepted_events attempts) after",
+      "line": 461,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse an allocator reservation after a successful charge. Retain that charge in both counters.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_hex_observations_keep_the_exact_accepted_prefix",
+      "kind": "Theorem",
+      "statement": "forall bounds site text before attempts after result,\n  ExactHexObserved bounds site text before attempts after result ->\n  Accounted bounds before (accepted_events attempts) after",
+      "line": 470,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise invalid, refused, and successful exact-hex calls. Preserve their exact accepted charge prefixes.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_native_branch_preserves_its_exact_accepted_charge_prefix",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse label before attempts after result,\n  BranchObserved bounds utf8 raw_parse label before attempts after result ->\n  Accounted bounds before (accepted_events attempts) after",
+      "line": 481,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise every native branch and exit. Compare both counters with the ordered successful charge calls.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonicality_checks_never_charge",
+      "kind": "Lemma",
+      "statement": "forall literal, accepted_events (canonical_checks literal) = []",
+      "line": 502,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe canonicality preflight. Require no codec charge in that preflight trace.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_native_call_preserves_the_actual_charge_prefix_on_every_outcome",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse input before attempts after result,\n  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->\n  Accounted bounds before (accepted_events attempts) after /\\ StateFits bounds after",
+      "line": 505,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise complete native calls. Preserve exact accepted charges and final machine bounds on every outcome.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "receipt_charges_accept_exact_totals_within_both_limits",
+      "kind": "Lemma",
+      "statement": "forall events wl bl w b,\n  w + Receipt.work_sum events <= wl -> b + Receipt.payload_sum events <= bl ->\n  Receipt.charge_events events wl bl w b =\n    Some (w + Receipt.work_sum events, b + Receipt.payload_sum events)",
+      "line": 525,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate accepted event lists whose exact totals fit both limits. Require the existing receipt walker to accept those totals.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "native_accepted_prefixes_reuse_the_existing_receipt_accounting",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse input before attempts after result,\n  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->\n  (accepted_events attempts = [] -> after = before) /\\\n  (accepted_events attempts <> [] ->\n    Receipt.charge_events (accepted_events attempts) (work_limit bounds)\n      (remaining_bytes before) (work_used before) 0 =\n      Some (work_used after, remaining_bytes before - remaining_bytes after))",
+      "line": 544,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare native charge prefixes with existing receipt accounting. Treat an empty prefix as unchanged state without an extra check.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_successful_prefix_preserves_the_suffix_stop_condition",
+      "kind": "Lemma",
+      "statement": "forall prefix suffix,\n  no_refusal prefix -> stops_at_refusal (prefix ++ suffix) = stops_at_refusal suffix",
+      "line": 578,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Append a trace after successful calls. Preserve the suffix stop behavior.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "concatenating_successful_prefixes_keeps_every_attempt_successful",
+      "kind": "Lemma",
+      "statement": "forall prefix suffix,\n  no_refusal prefix -> no_refusal suffix -> no_refusal (prefix ++ suffix)",
+      "line": 585,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Join successful call prefixes. Require every joined attempt to remain successful.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_trace_without_refusal_satisfies_the_stop_condition",
+      "kind": "Lemma",
+      "statement": "forall attempts,\n  no_refusal attempts -> stops_at_refusal attempts = true",
+      "line": 589,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe a trace with no refused calls. Require its stop condition to hold.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "buffer_calls_stop_after_the_first_refusal",
+      "kind": "Theorem",
+      "statement": "forall bounds site bytes before attempts after result,\n  BufferObserved bounds site bytes before attempts after result ->\n  stops_at_refusal attempts = true /\\ (result = Value tt -> no_refusal attempts)",
+      "line": 595,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse either a codec charge or a buffer reservation. Require no subsequent buffer attempt.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_hex_calls_stop_after_the_first_refusal",
+      "kind": "Theorem",
+      "statement": "forall bounds site text before attempts after result,\n  ExactHexObserved bounds site text before attempts after result ->\n  stops_at_refusal attempts = true /\\ (forall bytes, result = Value (Some bytes) -> no_refusal attempts)",
+      "line": 604,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse exact-hex validation, charge, or allocation. Require no later helper attempt.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "final_checks_stop_and_successful_checks_have_no_refusal",
+      "kind": "Lemma",
+      "statement": "forall site accepted,\n  stops_at_refusal [CheckCall site accepted] = true /\\\n  (accepted = true -> no_refusal [CheckCall site accepted])",
+      "line": 619,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe final validity checks. Require a failed final check to terminate the trace.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_native_branch_traces_stop_at_the_first_refusal",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse label before attempts after result,\n  BranchObserved bounds utf8 raw_parse label before attempts after result ->\n  stops_at_refusal attempts = true",
+      "line": 624,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Inject a refusal at every reached native branch step. Require no subsequent attempt.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonicality_checks_stop_at_refusal",
+      "kind": "Lemma",
+      "statement": "forall literal,\n  stops_at_refusal (canonical_checks literal) = true",
+      "line": 650,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse encoder canonicality. Require the canonicality trace to end at that refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "accepted_canonicality_checks_have_no_refusal",
+      "kind": "Lemma",
+      "statement": "forall literal,\n  Native.canonical_literal literal = true -> no_refusal (canonical_checks literal)",
+      "line": 657,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Accept encoder canonicality. Require every canonicality preflight attempt to succeed.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "all_native_calls_stop_at_the_first_refusal",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse input before attempts after result,\n  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->\n  stops_at_refusal attempts = true",
+      "line": 664,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Inject a refusal into complete native encode and decode calls. Require the whole call trace to stop there.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "refused_calls_cannot_have_later_attempts",
+      "kind": "Theorem",
+      "statement": "forall attempts prefix refused suffix,\n  stops_at_refusal attempts = true -> attempts = (prefix ++ refused :: suffix)%list ->\n  refused_attempt refused = true -> suffix = []",
+      "line": 685,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Split a source call trace at a refused attempt. Require an empty suffix after that attempt.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "preflight_refusals_keep_the_incoming_state_without_charges",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse literal before attempts after site failure,\n  NativeCallObserved bounds utf8 raw_parse (Encode literal) before attempts after (NativeError site failure) ->\n  (site = EncoderCanonicality \\/ site = EncoderLength) ->\n  after = before /\\ accepted_events attempts = [] /\\\n  Forall (fun attempt => match attempt with CheckCall _ _ => True | _ => False end) attempts",
+      "line": 696,
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse encoder canonicality or checked length. Require only check observations, no accepted charges, and unchanged counters.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate successful branch results. Require every recorded check, charge, parse, and reservation to succeed.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "successful_native_branches_have_no_refused_attempt",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse label before attempts after result,\n  BranchObserved bounds utf8 raw_parse label before attempts after result ->\n  forall literal, result = BranchValue (Some literal) -> no_refusal attempts",
+      "line": 711,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Return complete encoded or decoded values only after a trace without any recorded refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "a_native_call_returns_a_value_only_after_successful_attempts",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse input before attempts after result,\n  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->\n  published_value result = true -> no_refusal attempts",
+      "line": 754,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Inject a refusal at a reached native call. Require no completed encoded label or decoded literal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "any_refused_attempt_prevents_a_returned_value",
+      "kind": "Theorem",
+      "statement": "forall bounds utf8 raw_parse input before attempts after result refused,\n  NativeCallObserved bounds utf8 raw_parse input before attempts after result ->\n  In refused attempts -> refused_attempt refused = true -> published_value result = false",
+      "line": 770,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate representable charge inputs within both caller limits. Require exact accepted counters.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "a_charge_with_sufficient_source_bounds_succeeds",
+      "kind": "Lemma",
+      "statement": "forall bounds before units bytes,\n  StateFits bounds before -> work_limit bounds <= u64_max bounds -> units <= usize_max bounds ->\n  work_used before + units <= work_limit bounds -> bytes <= remaining_bytes before ->\n  ChargeObserved bounds false before (units, bytes)\n    (balance (work_used before + units) (remaining_bytes before - bytes)) None",
+      "line": 785,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe successful fresh-buffer reservation with sufficient limits. Require the exact charge-then-reserve trace.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "a_sufficient_buffer_has_the_exact_successful_trace",
+      "kind": "Lemma",
+      "statement": "forall bounds site before bytes,\n  StateFits bounds before -> work_limit bounds <= u64_max bounds ->\n  work_used before + bytes <= work_limit bounds -> bytes <= remaining_bytes before ->\n  BufferObserved bounds site bytes before (reserved_trace site bytes)\n    (balance (work_used before + bytes) (remaining_bytes before - bytes)) (Value tt)",
+      "line": 797,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate canonical encodable literals with sufficient limits. Require exact encoder calls, label, and final counters.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "successful_encoding_has_exact_source_calls",
+      "kind": "Lemma",
+      "statement": "forall bounds utf8 raw_parse literal route before,\n  InputFits bounds utf8 (Encode literal) -> StateFits bounds before ->\n  Native.canonical_literal literal = true -> Routes.literal_route literal = Some route ->\n  work_used before + Routes.reservation literal <= work_limit bounds ->\n  Routes.reservation literal <= remaining_bytes before ->\n  NativeCallObserved bounds utf8 raw_parse (Encode literal) before\n    (canonical_checks literal ++ CheckCall EncoderLength true ::\n      reserved_trace EncoderOutput (Routes.reservation literal))%list\n    (balance (work_used before + Routes.reservation literal)\n      (remaining_bytes before - Routes.reservation literal))\n    (Encoded (Routes.route_prefix route ++ Routes.label_payload literal))",
+      "line": 808,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Join each actual native branch to its successful initial scan. Preserve the same input, branch result, and intermediate balance.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "a_scanned_branch_forms_a_complete_native_call",
+      "kind": "Lemma",
+      "statement": "forall bounds utf8 raw_parse label before branch after result,\n  InputFits bounds utf8 (Decode label) -> StateFits bounds before ->\n  work_used before + String.length label <= work_limit bounds ->\n  BranchObserved bounds utf8 raw_parse label\n    (balance (work_used before + String.length label) (remaining_bytes before)) branch after result ->\n  NativeCallObserved bounds utf8 raw_parse (Decode label) before\n    (ChargeCall DecoderScan false (String.length label, 0) None :: branch) after (finish_decode result)",
+      "line": 827,
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise successful fixture buffers with the actual machine maxima and separate caller limits. Require exact traces and balances.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "fixture_successful_buffer",
+      "kind": "Lemma",
+      "statement": "forall site work remaining bytes ceiling,\n  work + bytes <= ceiling -> ceiling <= u64 -> remaining <= usize -> bytes <= remaining ->\n  BufferObserved (fixture_limits ceiling) site bytes (balance work remaining)\n    (reserved_trace site bytes) (balance (work + bytes) (remaining - bytes)) (Value tt)",
+      "line": 877,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode finite nonempty hexadecimal fixtures through the existing helper. Preserve every source byte and accepted charge.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "fixture_exact_hex_success",
+      "kind": "Lemma",
+      "statement": "forall site text bytes work remaining ceiling,\n  Routes.decode_bytes text = Some bytes -> bytes <> [] -> work + List.length bytes <= ceiling ->\n  ceiling <= u64 -> remaining <= usize -> List.length bytes <= remaining ->\n  ExactHexObserved (fixture_limits ceiling) site text (balance work remaining)\n    (exact_hex_trace site (List.length bytes))\n    (balance (work + List.length bytes) (remaining - List.length bytes)) (Value (Some bytes))",
+      "line": 887,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise the positive fixture table for all six routes. Check every branch call, literal, and final balance.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "positive_controls_inhabit_every_source_branch",
+      "kind": "Theorem",
+      "statement": "utf8 [195; 169; 0] = true -> raw_parse \"1\" = Some 1%Z ->\n  Forall (fun control => BranchObserved (fixture_limits 128) utf8 raw_parse (control_label control)\n    (balance (3 + String.length (control_label control)) 64) (control_attempts control)\n    (balance (3 + String.length (control_label control) + control_payload control)\n      (64 - control_payload control)) (BranchValue (Some (control_literal control)))) positive_decode_controls",
+      "line": 897,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode the complete positive label table. Require exact full-call traces and balances, including the initial scan.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "all_six_native_decode_routes_have_complete_source_calls",
+      "kind": "Theorem",
+      "statement": "utf8 [195; 169; 0] = true -> raw_parse \"1\" = Some 1%Z ->\n  Forall (fun control => utf8 (Routes.string_bytes (control_label control)) = true) positive_decode_controls ->\n  Forall (fun control => NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode (control_label control)) (balance 3 64)\n    (ChargeCall DecoderScan false (String.length (control_label control), 0) None :: control_attempts control)\n    (balance (3 + String.length (control_label control) + control_payload control)\n      (64 - control_payload control)) (Decoded (Some (control_literal control)))) positive_decode_controls",
+      "line": 938,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Combine each finite branch with its actual label scan. Require valid input strings and exact caller limits.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "fixture_scan_call",
+      "kind": "Lemma",
+      "statement": "forall label ceiling remaining attempts after result,\n  utf8 (Routes.string_bytes label) = true -> String.length label <= ceiling -> ceiling <= 128 ->\n  remaining <= usize ->\n  BranchObserved (fixture_limits ceiling) utf8 raw_parse label (balance (String.length label) remaining)\n    attempts after result ->\n  NativeCallObserved (fixture_limits ceiling) utf8 raw_parse (Decode label) (balance 0 remaining)\n    (ChargeCall DecoderScan false (String.length label, 0) None :: attempts) after (finish_decode result)",
+      "line": 961,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe work, payload, cancellation, and allocator refusals at the Text buffer. Compare each final balance with the accepted prefix.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "every_buffer_refusal_control_retains_its_actual_balance",
+      "kind": "Lemma",
+      "statement": "Forall (fun control => BufferObserved (fixture_limits (refusal_ceiling control)) TextBuffer 1\n    (balance 16 (refusal_remaining control)) (refusal_attempts control)\n    (refusal_after control) (Error (refusal_failure control))) text_buffer_refusal_controls",
+      "line": 993,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise complete Text calls with one-short work and byte limits, competing failures, late cancellation, and observed allocator refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "one_short_limits_late_cancellation_and_allocation_refusal_are_full_calls",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-text:00\") = true ->\n  Forall (fun control => NativeCallObserved (fixture_limits (refusal_ceiling control)) utf8 raw_parse\n    (Decode \"^dynamic-text:00\") (balance 0 (refusal_remaining control))\n    (ChargeCall DecoderScan false (16, 0) None :: CheckCall TextHex true :: refusal_attempts control)\n    (refusal_after control) (NativeError TextBuffer (refusal_failure control))) text_buffer_refusal_controls",
+      "line": 1016,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Cancel the initial scan with an overdrawn work counter. Require cancellation and unchanged state before other checks.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "initial_scan_cancellation_precedes_work_and_byte_limits",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-text:00\") = true ->\n  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Decode \"^dynamic-text:00\") (balance 7 0)\n    [ChargeCall DecoderScan true (16, 0) (Some Cancelled)] (balance 7 0) (NativeError DecoderScan Cancelled)",
+      "line": 1033,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Start at the maximum u64 work count and scan a small label. Require checked-add refusal without mutation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "checked_add_overflow_refuses_a_small_scan_without_mutation",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-text:00\") = true ->\n  NativeCallObserved (fixture_limits u64) utf8 raw_parse (Decode \"^dynamic-text:00\") (balance u64 1)\n    [ChargeCall DecoderScan false (16, 0) (Some WorkLimit)] (balance u64 1) (NativeError DecoderScan WorkLimit)",
+      "line": 1046,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Encode noncanonical signed bytes with an overdrawn work counter. Require canonicality refusal before any charge or cancellation sample.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "encoder_canonicality_refusal_precedes_an_overdrawn_work_check",
+      "kind": "Theorem",
+      "statement": "NativeCallObserved (fixture_limits 0) utf8 raw_parse (Encode (S.BigIntegerLiteral [0; 1])) (balance 7 0)\n    [CheckCall EncoderCanonicality false] (balance 7 0) (NativeError EncoderCanonicality InvalidNativeLiteral)",
+      "line": 1062,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise checked encoder length overflow symbolically. Require no charge or cancellation sample, without allocating a machine-sized fixture.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "symbolic_encoder_length_refusal_does_not_sample_cancellation",
+      "kind": "Theorem",
+      "statement": "forall bytes,\n  Payload.ByteSequenceFits usize bytes -> utf8 bytes = true ->\n  usize < Routes.reservation (S.StringLiteral bytes) ->\n  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Encode (S.StringLiteral bytes)) (balance 7 0)\n    [CheckCall EncoderLength false] (balance 7 0) (NativeError EncoderLength PayloadLimit)",
+      "line": 1076,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Check every positive fixture literal for representable payload, canonicality, exact label, and sufficient reservation size.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "positive_controls_have_complete_encoding_inputs",
+      "kind": "Theorem",
+      "statement": "utf8 [195; 169; 0] = true ->\n  Forall (fun control => exists route,\n    Routes.literal_route (control_literal control) = Some route /\\\n    Native.canonical_literal (control_literal control) = true /\\\n    Routes.reservation (control_literal control) <= 64 /\\\n    Payload.PayloadRepresentable utf8 usize (control_literal control) /\\\n    control_label control = Routes.route_prefix route ++ Routes.label_payload (control_literal control))\n    positive_decode_controls",
+      "line": 1091,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Encode the complete six-route positive table. Require exact full-call traces, labels, and balances.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "all_six_native_encode_routes_have_complete_source_calls",
+      "kind": "Theorem",
+      "statement": "utf8 [195; 169; 0] = true ->\n  Forall (fun control => NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Encode (control_literal control)) (balance 3 64)\n    (canonical_checks (control_literal control) ++ CheckCall EncoderLength true ::\n      reserved_trace EncoderOutput (Routes.reservation (control_literal control)))%list\n    (balance (3 + Routes.reservation (control_literal control))\n      (64 - Routes.reservation (control_literal control))) (Encoded (control_label control))) positive_decode_controls",
+      "line": 1112,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode Text with exactly sufficient work and byte allowances. Preserve its exact bytes and final UTF-8 result.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "text_at_exact_limits_has_a_complete_call",
+      "kind": "Lemma",
+      "statement": "forall text bytes,\n  Routes.decode_bytes text = Some bytes ->\n  utf8 (Routes.string_bytes (Routes.route_prefix Routes.TextRoute ++ text)) = true ->\n  String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes <= 128 ->\n  NativeCallObserved\n    (fixture_limits (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes))\n    utf8 raw_parse (Decode (Routes.route_prefix Routes.TextRoute ++ text)) (balance 0 (List.length bytes))\n    (ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.TextRoute ++ text), 0) None ::\n      CheckCall TextHex true :: reserved_trace TextBuffer (List.length bytes) ++ [CheckCall TextUtf8 (utf8 bytes)])%list\n    (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text) + List.length bytes) 0)\n    (Decoded (literal_if (utf8 bytes) (S.StringLiteral bytes)))",
+      "line": 1130,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode empty Text at exact limits. Require the zero charge, successful zero-size reservation, and empty Text result.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "empty_text_performs_its_zero_sized_buffer_call",
+      "kind": "Theorem",
+      "statement": "utf8 [] = true -> utf8 (Routes.string_bytes \"^dynamic-text:\") = true ->\n  NativeCallObserved (fixture_limits 14) utf8 raw_parse (Decode \"^dynamic-text:\") (balance 0 0)\n    [ChargeCall DecoderScan false (14, 0) None; CheckCall TextHex true;\n     ChargeCall TextBuffer false (0, 0) None; ReserveCall TextBuffer 0 true; CheckCall TextUtf8 true]\n    (balance 14 0) (Decoded (Some (S.StringLiteral [])))",
+      "line": 1152,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode a one-byte Text value with exact work and byte limits. Require zero remaining bytes and the exact result.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "one_byte_text_succeeds_at_both_exact_limits",
+      "kind": "Theorem",
+      "statement": "utf8 [0] = true -> utf8 (Routes.string_bytes \"^dynamic-text:00\") = true ->\n  NativeCallObserved (fixture_limits 17) utf8 raw_parse (Decode \"^dynamic-text:00\") (balance 0 1)\n    [ChargeCall DecoderScan false (16, 0) None; CheckCall TextHex true;\n     ChargeCall TextBuffer false (1, 1) None; ReserveCall TextBuffer 1 true; CheckCall TextUtf8 true]\n    (balance 17 0) (Decoded (Some (S.StringLiteral [0])))",
+      "line": 1163,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode invalid UTF-8 from valid hexadecimal. Require its byte charge and reservation before UTF-8 refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "invalid_utf8_refuses_after_its_byte_charge_and_reservation",
+      "kind": "Theorem",
+      "statement": "utf8 [255] = false -> utf8 (Routes.string_bytes \"^dynamic-text:ff\") = true ->\n  NativeCallObserved (fixture_limits 17) utf8 raw_parse (Decode \"^dynamic-text:ff\") (balance 0 1)\n    [ChargeCall DecoderScan false (16, 0) None; CheckCall TextHex true;\n     ChargeCall TextBuffer false (1, 1) None; ReserveCall TextBuffer 1 true; CheckCall TextUtf8 false]\n    (balance 17 0) (Decoded None)",
+      "line": 1174,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Refuse odd and uppercase Text hexadecimal before any buffer call. Retain only the scan charge.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "malformed_text_hex_refuses_before_any_buffer_call",
+      "kind": "Theorem",
+      "statement": "forall text,\n  In text [\"a\"; \"4A\"] -> utf8 (Routes.string_bytes (Routes.route_prefix Routes.TextRoute ++ text)) = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode (Routes.route_prefix Routes.TextRoute ++ text)) (balance 0 1)\n    [ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.TextRoute ++ text), 0) None;\n     CheckCall TextHex false]\n    (balance (String.length (Routes.route_prefix Routes.TextRoute ++ text)) 1) (Decoded None)",
+      "line": 1185,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Require an empty split payload to have no separator.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "the_empty_payload_has_no_split",
+      "kind": "Lemma",
+      "statement": "NoSplit \"\"",
+      "line": 1199,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode a rational label without a separator. Require refusal before either numeric buffer.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "missing_rational_separator_stops_before_either_buffer",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-bigrat:\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode \"^dynamic-bigrat:\") (balance 0 2)\n    [ChargeCall DecoderScan false (16, 0) None; CheckCall BigRatSplit false]\n    (balance 16 2) (Decoded None)",
+      "line": 1205,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode an invalid rational numerator. Require no denominator check, charge, or reservation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "invalid_rational_numerator_never_reaches_the_denominator",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-bigrat:zz:01\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode \"^dynamic-bigrat:zz:01\") (balance 0 2)\n    [ChargeCall DecoderScan false (21, 0) None; CheckCall BigRatSplit true; CheckCall BigRatNumerator false]\n    (balance 21 2) (Decoded None)",
+      "line": 1215,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode malformed denominator text, including an extra separator. Preserve the successful numerator charge and reservation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "malformed_denominator_retains_the_successful_numerator",
+      "kind": "Theorem",
+      "statement": "forall text,\n  In text [\"zz\"; \"01:01\"] ->\n  utf8 (Routes.string_bytes (\"^dynamic-bigrat:01:\" ++ text)) = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode (\"^dynamic-bigrat:01:\" ++ text)) (balance 0 2)\n    (ChargeCall DecoderScan false (String.length (\"^dynamic-bigrat:01:\" ++ text), 0) None ::\n      CheckCall BigRatSplit true :: exact_hex_trace BigRatNumerator 1 ++ [CheckCall BigRatDenominator false])%list\n    (balance (String.length (\"^dynamic-bigrat:01:\" ++ text) + 1) 1) (Decoded None)",
+      "line": 1228,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe denominator work, payload, and cancellation refusals at the actual balance after the numerator.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "denominator_buffer_refusals_retain_the_numerator_balance",
+      "kind": "Lemma",
+      "statement": "Forall (fun control => BufferObserved (fixture_limits (refusal_ceiling control)) BigRatDenominator 1\n    (balance 22 (refusal_remaining control)) (refusal_attempts control)\n    (refusal_after control) (Error (refusal_failure control))) denominator_refusal_controls",
+      "line": 1253,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise complete rational calls with late denominator refusals. Require successful numerator preparation before the failure.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "denominator_resource_refusals_follow_successful_numerator_calls",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-bigrat:01:01\") = true ->\n  Forall (fun control => NativeCallObserved (fixture_limits (refusal_ceiling control)) utf8 raw_parse\n    (Decode \"^dynamic-bigrat:01:01\") (balance 0 (Datatypes.S (refusal_remaining control)))\n    (ChargeCall DecoderScan false (21, 0) None :: CheckCall BigRatSplit true ::\n      exact_hex_trace BigRatNumerator 1 ++ CheckCall BigRatDenominator true :: refusal_attempts control)%list\n    (refusal_after control) (NativeError BigRatDenominator (refusal_failure control))) denominator_refusal_controls",
+      "line": 1271,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode a zero denominator. Require both buffer preparations before rational canonicality refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "zero_denominator_refuses_only_after_both_buffers",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-bigrat:01:00\") = true ->\n  NativeCallObserved (fixture_limits 23) utf8 raw_parse (Decode \"^dynamic-bigrat:01:00\") (balance 0 2)\n    (ChargeCall DecoderScan false (21, 0) None :: CheckCall BigRatSplit true ::\n      exact_hex_trace BigRatNumerator 1 ++ exact_hex_trace BigRatDenominator 1 ++\n      [CheckCall BigRatCanonicality false])%list (balance 23 0) (Decoded None)",
+      "line": 1298,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode a FixedPoint label without a separator. Require refusal before scale validation and unscaled-buffer preparation.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "missing_fixedpoint_separator_stops_before_scale_and_buffer",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-fixed-point:\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode \"^dynamic-fixed-point:\") (balance 0 1)\n    [ChargeCall DecoderScan false (21, 0) None; CheckCall FixedPointSplit false]\n    (balance 21 1) (Decoded None)",
+      "line": 1313,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject short, long, and uppercase FixedPoint scales before any unscaled buffer call.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "malformed_fixedpoint_scales_prevent_the_unscaled_buffer",
+      "kind": "Theorem",
+      "statement": "forall scale,\n  In scale [\"0000000\"; \"000000000\"; \"0000000A\"] ->\n  utf8 (Routes.string_bytes (\"^dynamic-fixed-point:\" ++ scale ++ \":01\")) = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode (\"^dynamic-fixed-point:\" ++ scale ++ \":01\")) (balance 0 1)\n    [ChargeCall DecoderScan false (String.length (\"^dynamic-fixed-point:\" ++ scale ++ \":01\"), 0) None;\n     CheckCall FixedPointSplit true; CheckCall FixedPointScale false]\n    (balance (String.length (\"^dynamic-fixed-point:\" ++ scale ++ \":01\")) 1) (Decoded None)",
+      "line": 1323,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Accept the scale then refuse an extra separator in unscaled hexadecimal. Require no unscaled buffer charge.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "an_extra_unscaled_separator_refuses_after_a_valid_scale",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-fixed-point:00000000:01:01\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode \"^dynamic-fixed-point:00000000:01:01\") (balance 0 1)\n    [ChargeCall DecoderScan false (35, 0) None; CheckCall FixedPointSplit true;\n     CheckCall FixedPointScale true; CheckCall FixedPointUnscaled false]\n    (balance 35 1) (Decoded None)",
+      "line": 1340,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Record successful raw parses of +1, 01, and -0 separately from failed canonical spelling checks.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "finite_noncanonical_integer_observations_keep_the_successful_raw_parse",
+      "kind": "Lemma",
+      "statement": "forall text value,\n  In (text, value) noncanonical_integer_controls -> raw_parse text = Some value ->\n  I128ParseObserved text (raw_parse text) /\\ String.eqb (Codec.encode_integer value) text = false",
+      "line": 1357,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise full noncanonical integer calls. Require the 40-byte charge, successful raw parse, formatting, and then canonical refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "noncanonical_integer_spellings_format_only_after_raw_parse_success",
+      "kind": "Theorem",
+      "statement": "forall text value,\n  In (text, value) noncanonical_integer_controls -> raw_parse text = Some value ->\n  utf8 (Routes.string_bytes (Routes.route_prefix Routes.IntegerRoute ++ text)) = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode (Routes.route_prefix Routes.IntegerRoute ++ text)) (balance 0 40)\n    [ChargeCall DecoderScan false (String.length (Routes.route_prefix Routes.IntegerRoute ++ text), 0) None;\n     ChargeCall IntegerReservation false (40, 40) None; ParseIntegerCall text (Some value);\n     FormatIntegerCall value; CheckCall IntegerCanonicality false]\n    (balance (String.length (Routes.route_prefix Routes.IntegerRoute ++ text) + 40) 0) (Decoded None)",
+      "line": 1366,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Exercise adjacent i128 overflow with the actual failed raw parse. Retain the 40-byte charge and require no formatting call.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "an_overflowing_integer_is_charged_but_never_formatted",
+      "kind": "Theorem",
+      "statement": "raw_parse \"170141183460469231731687303715884105728\" = None ->\n  utf8 (Routes.string_bytes \"^dynamic-integer:170141183460469231731687303715884105728\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse\n    (Decode \"^dynamic-integer:170141183460469231731687303715884105728\") (balance 0 40)\n    [ChargeCall DecoderScan false (56, 0) None; ChargeCall IntegerReservation false (40, 40) None;\n     ParseIntegerCall \"170141183460469231731687303715884105728\" None]\n    (balance 96 0) (Decoded None)",
+      "line": 1395,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode an invalid Boolean spelling. Require only the scan charge and no returned value.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "invalid_boolean_spelling_keeps_only_the_scan_charge",
+      "kind": "Theorem",
+      "statement": "utf8 (Routes.string_bytes \"^dynamic-boolean:True\") = true ->\n  NativeCallObserved (fixture_limits 128) utf8 raw_parse (Decode \"^dynamic-boolean:True\") (balance 0 0)\n    [ChargeCall DecoderScan false (21, 0) None] (balance 21 0) (Decoded None)",
+      "line": 1411,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "property_group": "reflected-native-source-calls",
+      "owner_alias": "U03",
+      "behavior_contract": "Decode an unknown empty label. Preserve its zero scan charge and absent value without inventing a recorded refusal.",
+      "planned_property_locations": [
+        "rholang-codegen/src/reflected_codec.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "name": "the_empty_unknown_label_has_no_recorded_refusal_after_its_scan",
+      "kind": "Theorem",
+      "statement": "utf8 [] = true ->\n  NativeCallObserved (fixture_limits 0) utf8 raw_parse (Decode \"\") (balance 0 0)\n    [ChargeCall DecoderScan false (0, 0) None] (balance 0 0) (Decoded None) /\\\n  no_refusal [ChargeCall DecoderScan false (0, 0) None]",
+      "line": 1420,
+      "source_section_context": {
+        "section": "FiniteControls",
+        "parameters": [
+          "usize : nat",
+          "u64 : nat",
+          "utf8 : list nat -> bool",
+          "raw_parse : string -> option Z"
+        ],
+        "hypotheses": [
+          "128 <= usize",
+          "128 <= u64"
+        ],
+        "interpretation": "Rocq generalizes the parameters and hypotheses used by each declaration. Machine maxima remain actual source parameters. Fixture caller limits are separate."
+      },
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "lines": "24-71,324-459",
+      "observation": "The actual cancellation, charge, buffer, helper, and six native branch order.",
+      "sha256": "21cc53ce6e84353dc1b47b19a762691f1fdf3b8de0add8923965db228e33e50d"
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_admission.rs",
+      "lines": "1203-1255",
+      "observation": "The raw i128 parse precedes conditional formatting and exact canonical spelling comparison.",
+      "sha256": "b5ebb1b570fb637bf86f3194efcf32f5f83f00f4cb837b20cf4664307dd6690d"
+    },
+    {
+      "path": "rholang-codegen/src/dynamic_reflection.rs",
+      "lines": "18-23,100-112,368-404",
+      "observation": "The six native variants, exact label prefixes, and existing shared label writer.",
+      "sha256": "075a3a2b5e1d6c1598dfdcd0abbbc1dc1aa71d4a8b58dff341535296b9d61069"
+    },
+    {
+      "path": "grammar-core/src/theory_rule.rs",
+      "lines": "83-139",
+      "observation": "The existing canonical signed-byte and rational library predicates.",
+      "sha256": "7a79b805022f19aa9ef385d2300fe09548e4e5bdab7a9243337db598f074fbaa"
+    }
+  ],
+  "source_refinement_limits": [
+    "The raw_parse function records the actual i128 library observation on the same input. Canonical projection agreement does not certify the complete raw parser.",
+    "The utf8 function records the actual library result. Decoded Rust string inputs must themselves be valid UTF-8.",
+    "Limits retain actual usize and u64 representation bounds. The caller work ceiling must fit u64.",
+    "Allocator success and refusal are source observations. A fresh zero-sized buffer cannot produce allocator refusal.",
+    "Logical codec charges and requested reservation bytes do not measure allocator RSS or physical memory.",
+    "BigRat canonicality invokes numeric-library work before the encoder codec charge. No all-allocation precharge theorem is claimed.",
+    "Incoming work may exceed the current work ceiling. Early encoder preflight refusal does not invoke the cancellation hook or check that ceiling.",
+    "A canonicality check or raw parse observation does not add a runtime charge that the source does not perform.",
+    "The model records the existing six standalone routes. P02S owns installed owner, sort, and nullary-head joins.",
+    "Finite controls keep the actual machine maxima as parameters with a fixture-size lower bound. Small caller ceilings never replace those maxima.",
+    "Complete decoder fixtures require actual UTF-8 observations for the complete labels as well as the Text payloads.",
+    "Positive and refused allocation traces describe observed allocator outcomes. No small allocation is asserted to fail deterministically.",
+    "The symbolic encoder length-overflow property must not allocate a machine-sized runtime fixture.",
+    "The units-conversion refusal is covered by the general charge relation. It is unreachable on the current equal-width usize/u64 target.",
+    "A recorded refusal excludes a completed native value. The converse is false for unknown labels and invalid Boolean spellings."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteReflectedNativeSourceCalls",
+    "stage_path": "proof/RewriteReflectedNativeSourceCalls.v",
+    "sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteReflectedNativeSourceCalls.v"
+  },
+  "component_scope": "Complete source call relations, exact successful values, accepted charge conservation, refusal termination, and finite source-call controls.",
+  "component_scope_complete": true,
+  "task_completion_claimed": false,
+  "remaining_work": [],
+  "reviewed_plans": [
+    26152,
+    26154,
+    26160,
+    26162,
+    26164,
+    26168,
+    26170
+  ],
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r6/IntegratedRewrite.RewriteReflectedNativeSourceCalls.assumptions.log",
+  "contracts_sha256": "58393e7c3ac36619af84920aa8ed9aee89ee6b18a452a45f4d18c1a93284b396",
+  "kernel_check": "passed",
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r6/shared-kernel.log",
+  "dependency_closure": "checked-sources.json"
+}

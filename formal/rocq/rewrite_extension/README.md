@@ -93,6 +93,13 @@ Peak child memory was 987992 KiB under the same 1 GiB limit with swap disabled.
 The `evidence/20261102-r5` directory preserves the checkpoint receipt and shared checker inputs.
 P02R2 remains in progress for finite source-call and route-order controls.
 
+The complete P02R2 run checked 97 modules and 358 component declarations.
+P02R2 now contains 75 declarations, including complete source-call controls.
+Compilation, closed-assumption checks, and the independent kernel check passed.
+Peak child memory was 983192 KiB under the same 1 GiB limit with swap disabled.
+The `evidence/20261102-r6` directory preserves the complete component receipt and shared checker inputs.
+P02S is the next source-join component. G01 still precedes extension Rust.
+
 ## Behavior-property ownership
 
 | Owner | Required implementation observations |
