@@ -1,0 +1,751 @@
+[
+  {
+    "operation": "PrattailWpdaRuntime.NativeFirstDescriptorProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.615,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.NativeFirstDescriptorProjection.compile.log",
+    "peak_child_rss_kib_so_far": 390576
+  },
+  {
+    "operation": "PrattailWpdaRuntime.NativeKindProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.665,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.NativeKindProjection.compile.log",
+    "peak_child_rss_kib_so_far": 397412
+  },
+  {
+    "operation": "PrattailWpdaRuntime.SyntheticRuleProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.565,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.SyntheticRuleProjection.compile.log",
+    "peak_child_rss_kib_so_far": 397412
+  },
+  {
+    "operation": "PrattailWpdaRuntime.ConstructorLabelProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.565,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.ConstructorLabelProjection.compile.log",
+    "peak_child_rss_kib_so_far": 397412
+  },
+  {
+    "operation": "RuntimeGrammar.NativeReflectionCodec.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.765,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.NativeReflectionCodec.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "PrattailWpdaRuntime.TermParamReaderProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.765,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.TermParamReaderProjection.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "PrattailWpdaRuntime.TermContextItemsProjection.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.665,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.TermContextItemsProjection.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "RuntimeGrammar.CanonicalSemanticTermImage.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.314,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.CanonicalSemanticTermImage.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "RuntimeGrammar.StructuralProjectionImage.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.615,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.StructuralProjectionImage.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "RuntimeGrammar.TaggedReconstructionDispatch.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.966,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.TaggedReconstructionDispatch.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "RuntimeGrammar.TaggedReconstructionMachine.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.066,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.TaggedReconstructionMachine.compile.log",
+    "peak_child_rss_kib_so_far": 427388
+  },
+  {
+    "operation": "RuntimeGrammar.GeneratedSemanticAdapter.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.717,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.GeneratedSemanticAdapter.compile.log",
+    "peak_child_rss_kib_so_far": 440800
+  },
+  {
+    "operation": "Dovetail.Requirements.MeTTaILRewriteCoverage.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.164,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/Dovetail.Requirements.MeTTaILRewriteCoverage.compile.log",
+    "peak_child_rss_kib_so_far": 440800
+  },
+  {
+    "operation": "Dovetail.Lowering.CollectionAcLowering.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.515,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/Dovetail.Lowering.CollectionAcLowering.compile.log",
+    "peak_child_rss_kib_so_far": 440800
+  },
+  {
+    "operation": "RuntimeGrammar.CollectionComprehension.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.865,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.CollectionComprehension.compile.log",
+    "peak_child_rss_kib_so_far": 440800
+  },
+  {
+    "operation": "RuntimeGrammar.SemanticTransitionKernel.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.917,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.SemanticTransitionKernel.compile.log",
+    "peak_child_rss_kib_so_far": 443280
+  },
+  {
+    "operation": "RuntimeGrammar.ExecutableTheoryCore.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.264,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.ExecutableTheoryCore.compile.log",
+    "peak_child_rss_kib_so_far": 443280
+  },
+  {
+    "operation": "RuntimeGrammar.SemanticIntrinsics.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.266,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.SemanticIntrinsics.compile.log",
+    "peak_child_rss_kib_so_far": 443280
+  },
+  {
+    "operation": "RuntimeGrammar.AuthoredSourceExecution.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.715,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.AuthoredSourceExecution.compile.log",
+    "peak_child_rss_kib_so_far": 443280
+  },
+  {
+    "operation": "RuntimeGrammar.AuthoredTermConstruction.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.667,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.AuthoredTermConstruction.compile.log",
+    "peak_child_rss_kib_so_far": 469304
+  },
+  {
+    "operation": "IntegratedRewrite.NamedRewriteGraphs.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.865,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.NamedRewriteGraphs.compile.log",
+    "peak_child_rss_kib_so_far": 469304
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteEvidence.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.116,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteEvidence.compile.log",
+    "peak_child_rss_kib_so_far": 469304
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteEvidenceRepresentation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.018,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteEvidenceRepresentation.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RhoBridge.DeBruijnSubstTRS.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.915,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RhoBridge.DeBruijnSubstTRS.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RhoBridge.MonikerScopeInstantiation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.665,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RhoBridge.MonikerScopeInstantiation.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.MonikerLeafOperations.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.016,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.MonikerLeafOperations.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyAllocator.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.416,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyAllocator.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyNormalization.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.965,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyNormalization.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyExtraction.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.416,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyExtraction.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyPremises.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.765,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyPremises.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyBoundary.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.715,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyBoundary.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyAuthored.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.717,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyAuthored.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyFocus.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.166,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyFocus.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyDescriptors.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.665,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyDescriptors.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.TypedRewriteContext.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.567,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.TypedRewriteContext.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteSourceValueView.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.015,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteSourceValueView.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteObjectScopeView.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.965,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteObjectScopeView.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RuntimeGrammar.CapabilitySeparation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.264,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.CapabilitySeparation.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RuntimeGrammar.InstalledLanguageAuthority.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.515,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.InstalledLanguageAuthority.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RuntimeGrammar.InstalledFltJudgments.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.316,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.InstalledFltJudgments.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RuntimeGrammar.ReflectedHeadEnrollment.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.865,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.ReflectedHeadEnrollment.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "RuntimeGrammar.KernelOperatorMaterialization.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.366,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.KernelOperatorMaterialization.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteStructuralScopeReadback.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.965,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteStructuralScopeReadback.compile.log",
+    "peak_child_rss_kib_so_far": 484768
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionRoots.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.667,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionRoots.compile.log",
+    "peak_child_rss_kib_so_far": 501240
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionBytes.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.015,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionBytes.compile.log",
+    "peak_child_rss_kib_so_far": 501240
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionRows.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.216,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionRows.compile.log",
+    "peak_child_rss_kib_so_far": 501240
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionEmission.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.168,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionEmission.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionComposition.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.817,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionComposition.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionArena.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.316,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionArena.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionResources.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.516,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionResources.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionPublication.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.518,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionPublication.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionPreparation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.066,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionPreparation.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionFieldPreparation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.366,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionFieldPreparation.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionFieldCases.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.767,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionFieldCases.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionPairPreparation.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.266,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionPairPreparation.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionCollectionFields.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.316,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionCollectionFields.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionPathMapFields.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.216,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionPathMapFields.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionParentComposition.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.216,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionParentComposition.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionFieldDispatch.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.266,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionFieldDispatch.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionFieldCompletion.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.767,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionFieldCompletion.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionFieldLoop.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.416,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionFieldLoop.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionSourceCaller.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.617,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionSourceCaller.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionSourceTraversal.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.466,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionSourceTraversal.compile.log",
+    "peak_child_rss_kib_so_far": 567352
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionAdmission.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.517,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionAdmission.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionSourceEntry.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.216,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionSourceEntry.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionReferenceChecks.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.216,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionReferenceChecks.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProjectionRowChecks.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.366,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProjectionRowChecks.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteCanonicalFieldReadback.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.517,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteCanonicalFieldReadback.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "RuntimeGrammar.InstalledFltHeadCodec.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.565,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.InstalledFltHeadCodec.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "RuntimeGrammar.InstalledFltBindingEnrollment.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.715,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.InstalledFltBindingEnrollment.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "PrattailWpdaRuntime.FacadeDriverFallThrough.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.166,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/PrattailWpdaRuntime.FacadeDriverFallThrough.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "RuntimeGrammar.KbestCompositionalSemanticKey.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.166,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.KbestCompositionalSemanticKey.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "RuntimeGrammar.OwnedSemanticVisitor.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.465,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.OwnedSemanticVisitor.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProducerBinding.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.316,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProducerBinding.compile.log",
+    "peak_child_rss_kib_so_far": 573260
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteBinderFieldBridge.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.516,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteBinderFieldBridge.compile.log",
+    "peak_child_rss_kib_so_far": 595440
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFieldOccurrences.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.567,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFieldOccurrences.compile.log",
+    "peak_child_rss_kib_so_far": 595440
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteSourceBoundTyping.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.667,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteSourceBoundTyping.compile.log",
+    "peak_child_rss_kib_so_far": 605756
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteConstructorArguments.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.168,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteConstructorArguments.compile.log",
+    "peak_child_rss_kib_so_far": 636548
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteNativeLiteralTyping.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.268,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteNativeLiteralTyping.compile.log",
+    "peak_child_rss_kib_so_far": 663104
+  },
+  {
+    "operation": "RuntimeGrammar.AuthoredSourceImage.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.168,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.AuthoredSourceImage.compile.log",
+    "peak_child_rss_kib_so_far": 663104
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProductConstruction.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.967,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProductConstruction.compile.log",
+    "peak_child_rss_kib_so_far": 663104
+  },
+  {
+    "operation": "Dovetail.EGraph.EGraphCongruence.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.364,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/Dovetail.EGraph.EGraphCongruence.compile.log",
+    "peak_child_rss_kib_so_far": 663104
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProductOccurrence.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.418,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProductOccurrence.compile.log",
+    "peak_child_rss_kib_so_far": 721940
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteOperatorValueTyping.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.368,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteOperatorValueTyping.compile.log",
+    "peak_child_rss_kib_so_far": 727448
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFieldLeafTyping.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.318,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFieldLeafTyping.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteFamilyContext.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.314,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteFamilyContext.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "RuntimeGrammar.SemanticWireScalar.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.667,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.SemanticWireScalar.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "RuntimeGrammar.SemanticReceiptTransport.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.066,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/RuntimeGrammar.SemanticReceiptTransport.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteCanonicalAtomPayloads.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.617,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteCanonicalAtomPayloads.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteDdlGrammarExtension.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 0.615,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteDdlGrammarExtension.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteGeneratedNativeDispatch.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.867,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteGeneratedNativeDispatch.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteKernelNativePayloads.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 6.525,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteKernelNativePayloads.compile.log",
+    "peak_child_rss_kib_so_far": 735296
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProductFieldCorrespondence.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.418,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProductFieldCorrespondence.compile.log",
+    "peak_child_rss_kib_so_far": 747120
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteRecursiveSourceTyping.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.769,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteRecursiveSourceTyping.compile.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteReflectedNativeRoutes.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.719,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteReflectedNativeRoutes.compile.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteReflectedNativeSourceCalls.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 2.168,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteReflectedNativeSourceCalls.compile.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteVariantFieldLayout.compile",
+    "exit_code": 0,
+    "elapsed_seconds": 1.667,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteVariantFieldLayout.compile.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteCanonicalAtomPayloads.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 4.673,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteCanonicalAtomPayloads.assumptions.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteDdlGrammarExtension.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 0.314,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteDdlGrammarExtension.assumptions.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteGeneratedNativeDispatch.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 1.516,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteGeneratedNativeDispatch.assumptions.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteKernelNativePayloads.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 5.273,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteKernelNativePayloads.assumptions.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteProductFieldCorrespondence.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 2.969,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteProductFieldCorrespondence.assumptions.log",
+    "peak_child_rss_kib_so_far": 780716
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteRecursiveSourceTyping.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 3.921,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteRecursiveSourceTyping.assumptions.log",
+    "peak_child_rss_kib_so_far": 787872
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteReflectedNativeRoutes.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 5.373,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteReflectedNativeRoutes.assumptions.log",
+    "peak_child_rss_kib_so_far": 787872
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteReflectedNativeSourceCalls.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 3.97,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteReflectedNativeSourceCalls.assumptions.log",
+    "peak_child_rss_kib_so_far": 787872
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteVariantFieldLayout.assumptions",
+    "exit_code": 0,
+    "elapsed_seconds": 1.316,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/IntegratedRewrite.RewriteVariantFieldLayout.assumptions.log",
+    "peak_child_rss_kib_so_far": 787872
+  },
+  {
+    "operation": "shared-kernel",
+    "exit_code": 0,
+    "elapsed_seconds": 34.625,
+    "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r5/shared-kernel.log",
+    "peak_child_rss_kib_so_far": 987992
+  }
+]

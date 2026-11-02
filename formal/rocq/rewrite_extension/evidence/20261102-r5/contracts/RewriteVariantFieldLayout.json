@@ -1,0 +1,926 @@
+{
+  "alias": "P06",
+  "task_id": 12324,
+  "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+  "source": "theories/RewriteVariantFieldLayout.v",
+  "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+  "local_compile_revision": 12,
+  "declaration_count": 61,
+  "invariants": [
+    {
+      "name": "leaf_slot_preserves_original_identity_and_optionality",
+      "kind": "Lemma",
+      "statement": "forall leaf,\n  SlotMatches leaf (leaf_slot leaf).",
+      "line": 53,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "reached_has_an_exact_parameter_occurrence",
+      "kind": "Lemma",
+      "statement": "forall original walk,\n  reached original walk = true <->\n  exists slot, In slot walk /\\ A.slot_source slot = A.ParameterSlot original.",
+      "line": 57,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "auxiliary_capture_spellings_cannot_hide_a_parameter",
+      "kind": "Theorem",
+      "statement": "forall original name token open close kind optional,\n  reached original [A.slot name (A.TokenTextSlot token) optional;\n    A.slot name (A.GuestBodySlot open close kind) optional] = false.",
+      "line": 69,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "completion_retains_every_walk_position",
+      "kind": "Theorem",
+      "statement": "forall walk selected leaves index slot,\n  nth_error walk index = Some slot ->\n  nth_error (complete_layout walk selected leaves) index = Some slot.",
+      "line": 74,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "completion_preserves_every_declared_parameter",
+      "kind": "Theorem",
+      "statement": "forall leaves walk selected leaf,\n  ConsistentDeclarations leaves -> WalkFromDeclarations leaves walk ->\n  SelectedFromDeclarations leaves selected -> In leaf leaves ->\n  exists slot, In slot (complete_layout walk selected leaves) /\\ SlotMatches leaf slot.",
+      "line": 82,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "completion_invents_no_parameter_origin",
+      "kind": "Theorem",
+      "statement": "forall leaves walk selected slot original,\n  WalkFromDeclarations leaves walk -> SelectedFromDeclarations leaves selected ->\n  In slot (complete_layout walk selected leaves) ->\n  A.slot_source slot = A.ParameterSlot original ->\n  exists leaf, In leaf leaves /\\ Params.original_handle leaf = original /\\\n    A.slot_optional slot = Params.is_optional leaf.",
+      "line": 107,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "completed_layout_has_both_semantic_storage_associations",
+      "kind": "Theorem",
+      "statement": "forall leaves walk selected,\n  ConsistentDeclarations leaves -> WalkFromDeclarations leaves walk ->\n  SelectedFromDeclarations leaves selected ->\n  A.CompleteAssociations leaves (complete_layout walk selected leaves).",
+      "line": 126,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "no_pattern_preserves_the_original_declaration_roster",
+      "kind": "Theorem",
+      "statement": "forall walk selected leaves,\n  produced_layout false walk selected leaves = map leaf_slot leaves.",
+      "line": 144,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_scope_retains_the_entire_prefix",
+      "kind": "Theorem",
+      "statement": "forall walk scope leaves,\n  complete_layout walk (Some scope) leaves =\n    (walk ++ map leaf_slot (missing_leaves walk (Some scope) leaves)) ++ [leaf_slot scope].",
+      "line": 148,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "no_selected_scope_adds_no_special_trailing_field",
+      "kind": "Theorem",
+      "statement": "forall walk leaves,\n  complete_layout walk None leaves = walk ++ map leaf_slot (missing_leaves walk None leaves).",
+      "line": 153,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_scope_comes_from_the_original_top_level_roster",
+      "kind": "Theorem",
+      "statement": "forall store top selected,\n  select_top_scope store top = Some selected ->\n  In (Params.original_handle selected) top /\\ Params.is_optional selected = false.",
+      "line": 177,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "false_membership_has_no_filtered_occurrence",
+      "kind": "Lemma",
+      "statement": "forall (X : Type) (predicate : X -> bool) values,\n  existsb predicate values = false -> filter predicate values = [].",
+      "line": 194,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_completion_has_no_selected_parameter",
+      "kind": "Lemma",
+      "statement": "forall walk scope leaves,\n  filter (has_origin (Params.original_handle scope))\n    (map leaf_slot (missing_leaves walk (Some scope) leaves)) = [].",
+      "line": 201,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_scope_occurs_once_after_the_complete_prefix",
+      "kind": "Theorem",
+      "statement": "forall walk scope leaves,\n  reached (Params.original_handle scope) walk = false ->\n  filter (has_origin (Params.original_handle scope)) (complete_layout walk (Some scope) leaves) =\n    [leaf_slot scope].",
+      "line": 221,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_lookup_retains_original_parameter_and_declared_optionality",
+      "kind": "Theorem",
+      "statement": "forall selected name leaves leaf,\n  lookup_leaf selected name leaves = Some leaf ->\n  In leaf leaves /\\ is_selected selected leaf = false /\\ leaf_name leaf = name.",
+      "line": 232,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_source_yield_retains_its_complete_payload",
+      "kind": "Lemma",
+      "statement": "forall store work leaf rest observations,\n  Params.source_step store work = Params.Yield leaf rest observations ->\n  LeafFromStore store leaf.",
+      "line": 250,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "actual_parameter_runs_retain_every_source_payload",
+      "kind": "Theorem",
+      "statement": "forall store work leaves,\n  A.ParameterRun (Params.source_step store) work leaves -> Forall (LeafFromStore store) leaves.",
+      "line": 260,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_top_level_scope_survives_the_existing_finite_run",
+      "kind": "Lemma",
+      "statement": "forall store work leaves,\n  A.ParameterRun (Params.source_step store) work leaves -> forall original scope,\n  In (original, false) work -> scope_leaf store original = Some scope -> In scope leaves.",
+      "line": 269,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_scope_retains_its_exact_source_observation",
+      "kind": "Lemma",
+      "statement": "forall store top scope,\n  select_top_scope store top = Some scope ->\n  scope_leaf store (Params.original_handle scope) = Some scope.",
+      "line": 293,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_selected_scope_belongs_to_the_same_source_roster",
+      "kind": "Theorem",
+      "statement": "forall store root leaves,\n  A.SourceParameters store root false leaves ->\n  SelectedFromDeclarations leaves (select_top_scope store (Params.source_parameters store root)).",
+      "line": 306,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "exact_walk_insertions_derive_parameter_provenance",
+      "kind": "Theorem",
+      "statement": "forall leaves selected walk,\n  ObservedWalk leaves selected walk -> WalkFromDeclarations leaves walk.",
+      "line": 332,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "exact_walk_insertions_exclude_the_selected_scope",
+      "kind": "Theorem",
+      "statement": "forall leaves scope walk,\n  ObservedWalk leaves (Some scope) walk -> reached (Params.original_handle scope) walk = false.",
+      "line": 343,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_bound_completion_derives_both_argument_associations",
+      "kind": "Theorem",
+      "statement": "forall store root leaves walk,\n  A.SourceParameters store root false leaves -> ConsistentDeclarations leaves ->\n  ObservedWalk leaves (select_top_scope store (Params.source_parameters store root)) walk ->\n  A.CompleteAssociations leaves\n    (complete_layout walk (select_top_scope store (Params.source_parameters store root)) leaves).",
+      "line": 355,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_bound_completion_appends_the_selected_scope_once",
+      "kind": "Theorem",
+      "statement": "forall store root leaves walk scope,\n  A.SourceParameters store root false leaves ->\n  select_top_scope store (Params.source_parameters store root) = Some scope ->\n  ObservedWalk leaves (Some scope) walk ->\n  filter (has_origin (Params.original_handle scope)) (complete_layout walk (Some scope) leaves) =\n    [leaf_slot scope].",
+      "line": 367,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_metadata_projection_retains_each_exact_slot",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store slots index slot,\n  nth_error slots index = Some slot ->\n  nth_error (map (project_slot names is_ident extract_base source_type store) slots) index =\n    Some (slot, slot_info names is_ident extract_base source_type store slot).",
+      "line": 432,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "metadata_projection_cannot_reorder_or_deduplicate_sources",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store slots,\n  map fst (map (project_slot names is_ident extract_base source_type store) slots) = slots.",
+      "line": 439,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "optionality_updates_preserve_all_other_field_flags",
+      "kind": "Theorem",
+      "statement": "forall optional info,\n  field_category (set_optional optional info) = field_category info /\\\n  field_collection (set_optional optional info) = field_collection info /\\\n  field_collection_kind (set_optional optional info) = field_collection_kind info /\\\n  field_predicate (set_optional optional info) = field_predicate info /\\\n  field_optional (set_optional optional info) = optional /\\\n  field_opaque (set_optional optional info) = field_opaque info.",
+      "line": 444,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "optional_scopes_retain_their_full_domain_and_body",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store original binder body ty domain codomain slot_name,\n  Params.source_param store original = Params.SAbstraction binder body ty ->\n  source_type ty = Types.Arrow domain codomain ->\n  slot_info names is_ident extract_base source_type store (A.slot slot_name (A.ParameterSlot original) true) =\n    ScopeField false ty (Types.Arrow domain codomain) true.",
+      "line": 453,
+      "property_group": "layout-scope-interface",
+      "owner_alias": "I02L",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. U02 separately supplies executable typed carriers and their round-trip properties.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "optional_multiple_scopes_retain_both_flags",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store original binder body ty domain codomain slot_name,\n  Params.source_param store original = Params.SMultiAbstraction binder body ty ->\n  source_type ty = Types.Arrow domain codomain ->\n  slot_info names is_ident extract_base source_type store (A.slot slot_name (A.ParameterSlot original) true) =\n    ScopeField true ty (Types.Arrow domain codomain) true.",
+      "line": 461,
+      "property_group": "layout-scope-interface",
+      "owner_alias": "I02L",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. U02 separately supplies executable typed carriers and their round-trip properties.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "scope_fields_cannot_be_represented_as_ordinary_optional_children",
+      "kind": "Theorem",
+      "statement": "forall multiple ty shape optional info,\n  ScopeField multiple ty shape optional <> OrdinaryField info.",
+      "line": 469,
+      "property_group": "layout-scope-interface",
+      "owner_alias": "I02L",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. U02 separately supplies executable typed carriers and their round-trip properties.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "shared_projection_composes_with_existing_argument_association",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store leaves slots metadata argument position,\n  A.MetadataProjection (project_slot names is_ident extract_base source_type store) slots metadata ->\n  A.ArgumentAssociation leaves slots argument position ->\n  exists leaf slot, nth_error leaves argument = Some leaf /\\\n    nth_error metadata position = Some (slot, slot_info names is_ident extract_base source_type store slot) /\\\n    SlotMatches leaf slot.",
+      "line": 473,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "actual_leaf_metadata_cannot_retain_an_optional_group",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store leaf children optional,\n  LeafFromStore store leaf ->\n  slot_info names is_ident extract_base source_type store (leaf_slot leaf) <>\n    UnflattenedOptional children optional.",
+      "line": 489,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_bound_completed_metadata_has_no_optional_groups",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store root leaves walk slot children optional,\n  A.SourceParameters store root false leaves ->\n  ObservedWalk leaves (select_top_scope store (Params.source_parameters store root)) walk ->\n  In slot (complete_layout walk (select_top_scope store (Params.source_parameters store root)) leaves) ->\n  slot_info names is_ident extract_base source_type store slot <> UnflattenedOptional children optional.",
+      "line": 500,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_bound_completed_projection_joins_the_same_parameter_store",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store root leaves walk argument position,\n  A.SourceParameters store root false leaves -> ConsistentDeclarations leaves ->\n  ObservedWalk leaves (select_top_scope store (Params.source_parameters store root)) walk ->\n  let slots := complete_layout walk (select_top_scope store (Params.source_parameters store root)) leaves in\n  A.ArgumentAssociation leaves slots argument position ->\n  exists leaf slot,\n    nth_error leaves argument = Some leaf /\\ LeafFromStore store leaf /\\\n    nth_error (map (project_slot names is_ident extract_base source_type store) slots) position =\n      Some (slot, slot_info names is_ident extract_base source_type store slot) /\\\n    SlotMatches leaf slot /\\\n    forall children optional, slot_info names is_ident extract_base source_type store slot <>\n      UnflattenedOptional children optional.",
+      "line": 523,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_scope_in_the_prefix_requires_the_typed_scope_carrier",
+      "kind": "Theorem",
+      "statement": "forall fields multiple ty shape optional,\n  In (ScopeField multiple ty shape optional) fields -> ~ LegacyPrefix fields.",
+      "line": 565,
+      "property_group": "layout-scope-interface",
+      "owner_alias": "I02L",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. U02 separately supplies executable typed carriers and their round-trip properties.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "optional_single_collections_remain_regular",
+      "kind": "Theorem",
+      "statement": "forall category kind,\n  legacy_shape [OrdinaryField (field_info category true (Some kind) false true None)] None = Regular.",
+      "line": 573,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "required_single_collections_keep_the_collection_shape",
+      "kind": "Theorem",
+      "statement": "forall category kind,\n  legacy_shape [OrdinaryField (field_info category true (Some kind) false false None)] None = Collection.",
+      "line": 577,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "captures_never_select_a_collection_shape",
+      "kind": "Theorem",
+      "statement": "forall names optional,\n  legacy_shape [OrdinaryField (set_optional optional (token_field names))] None = Regular /\\\n  legacy_shape [OrdinaryField (set_optional optional (guest_field names))] None = Regular.",
+      "line": 581,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "joined_source_projection_retains_parameter_and_type_identity",
+      "kind": "Corollary",
+      "statement": "forall names is_ident extract_base source root leaves walk argument position,\n  A.SourceParameters (Types.terms source) root false leaves -> ConsistentDeclarations leaves ->\n  ObservedWalk leaves (select_top_scope (Types.terms source)\n    (Params.source_parameters (Types.terms source) root)) walk ->\n  let slots := complete_layout walk (select_top_scope (Types.terms source)\n    (Params.source_parameters (Types.terms source) root)) leaves in\n  A.ArgumentAssociation leaves slots argument position ->\n  exists leaf slot,\n    nth_error leaves argument = Some leaf /\\ LeafFromStore (Types.terms source) leaf /\\\n    nth_error (source_metadata names is_ident extract_base source slots) position =\n      Some (slot, slot_info names is_ident extract_base (Types.types source) (Types.terms source) slot) /\\\n    SlotMatches leaf slot /\\\n    forall children optional,\n      slot_info names is_ident extract_base (Types.types source) (Types.terms source) slot <>\n        UnflattenedOptional children optional.",
+      "line": 589,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "classification_retains_the_complete_original_metadata",
+      "kind": "Theorem",
+      "statement": "forall selected metadata,\n  reconstructed_metadata (classify_metadata selected metadata) = metadata.",
+      "line": 630,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "only_the_exact_required_arrow_scope_can_supply_the_trailing_field",
+      "kind": "Theorem",
+      "statement": "forall selected metadata field,\n  variant_trailing (classify_metadata selected metadata) = Some field ->\n  exists scope slot multiple ty domain codomain prefix,\n    selected = Some scope /\\ field = (slot, ScopeField multiple ty (Types.Arrow domain codomain) false) /\\\n    A.slot_source slot = A.ParameterSlot (Params.original_handle scope) /\\\n    metadata = prefix ++ [field] /\\\n    variant_shape (classify_metadata selected metadata) = (if multiple then MultiBinder else Binder).",
+      "line": 647,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_selected_trailing_arrow_scope_preserves_every_prefix_field",
+      "kind": "Theorem",
+      "statement": "forall scope prefix slot multiple ty domain codomain,\n  A.slot_source slot = A.ParameterSlot (Params.original_handle scope) ->\n  classify_metadata (Some scope) (prefix ++ [(slot, ScopeField multiple ty (Types.Arrow domain codomain) false)]) =\n    variant_observation (if multiple then MultiBinder else Binder) prefix\n      (Some (slot, ScopeField multiple ty (Types.Arrow domain codomain) false)).",
+      "line": 671,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "no_selected_scope_retains_all_fields_in_the_ordinary_variant",
+      "kind": "Theorem",
+      "statement": "forall metadata,\n  classify_metadata None metadata = ordinary_variant metadata.",
+      "line": 683,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "declaration_order_remains_exact_through_classification",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source walk selected leaves,\n  reconstructed_metadata (classify_metadata selected\n    (source_metadata names is_ident extract_base source (produced_layout false walk selected leaves))) =\n    source_metadata names is_ident extract_base source (map leaf_slot leaves).",
+      "line": 687,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_scope_metadata_recovers_its_original_kind_and_type",
+      "kind": "Lemma",
+      "statement": "forall names is_ident extract_base source slot original multiple ty domain codomain,\n  A.slot_source slot = A.ParameterSlot original ->\n  slot_info names is_ident extract_base (Types.types source) (Types.terms source) slot =\n    ScopeField multiple ty (Types.Arrow domain codomain) false ->\n  exists binder body,\n    Params.source_param (Types.terms source) original =\n      (if multiple then Params.SMultiAbstraction binder body ty else Params.SAbstraction binder body ty) /\\\n    Types.types source ty = Types.Arrow domain codomain /\\ A.slot_optional slot = false.",
+      "line": 694,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "classified_source_binders_use_the_same_parameter_and_arrow_observations",
+      "kind": "Corollary",
+      "statement": "forall names is_ident extract_base source root has_pattern leaves walk field,\n  let selected := select_top_scope (Types.terms source) (Params.source_parameters (Types.terms source) root) in\n  let slots := produced_layout has_pattern walk selected leaves in\n  let metadata := source_metadata names is_ident extract_base source slots in\n  variant_trailing (classify_metadata selected metadata) = Some field ->\n  exists scope slot multiple ty domain codomain binder body prefix,\n    selected = Some scope /\\ field = (slot, ScopeField multiple ty (Types.Arrow domain codomain) false) /\\\n    A.slot_source slot = A.ParameterSlot (Params.original_handle scope) /\\\n    Params.source_param (Types.terms source) (Params.original_handle scope) =\n      (if multiple then Params.SMultiAbstraction binder body ty else Params.SAbstraction binder body ty) /\\\n    Types.types source ty = Types.Arrow domain codomain /\\ A.slot_optional slot = false /\\\n    metadata = prefix ++ [field].",
+      "line": 713,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "shared_metadata_is_compatible_with_an_already_identical_roster",
+      "kind": "Theorem",
+      "statement": "forall names is_ident extract_base source_type store old observed,\n  old = observed ->\n  map (project_slot names is_ident extract_base source_type store) old =\n    map (project_slot names is_ident extract_base source_type store) observed.",
+      "line": 740,
+      "property_group": "layout-source-metadata",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "corrected_fallback_retains_an_omitted_optional_scope",
+      "kind": "Example",
+      "statement": "complete_layout [] None [optional_scope_leaf] = [leaf_slot optional_scope_leaf].",
+      "line": 753,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_optional_multiple_scope_does_not_become_the_selected_scope",
+      "kind": "Example",
+      "statement": "complete_layout [] (Some trailing_scope_leaf) [optional_multi_leaf; trailing_scope_leaf] =\n    [leaf_slot optional_multi_leaf; leaf_slot trailing_scope_leaf].",
+      "line": 757,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "repeated_surface_occurrences_survive_without_extra_fallback_copies",
+      "kind": "Example",
+      "statement": "complete_layout [leaf_slot second_leaf; leaf_slot first_leaf; leaf_slot second_leaf]\n    None [first_leaf; second_leaf] =\n    [leaf_slot second_leaf; leaf_slot first_leaf; leaf_slot second_leaf].",
+      "line": 762,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_capture_with_the_same_spelling_does_not_remove_a_parameter",
+      "kind": "Example",
+      "statement": "complete_layout [A.slot 100 (A.TokenTextSlot 8) false] None [first_leaf] =\n    [A.slot 100 (A.TokenTextSlot 8) false; leaf_slot first_leaf].",
+      "line": 768,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "reordered_parameters_keep_distinct_identity_even_with_equal_metadata",
+      "kind": "Example",
+      "statement": "forall names is_ident extract_base source_type store,\n  project_slot names is_ident extract_base source_type store (leaf_slot first_leaf) <>\n    project_slot names is_ident extract_base source_type store (leaf_slot second_leaf).",
+      "line": 773,
+      "property_group": "layout-identity",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "non_selected_scope_parameters_remain_before_the_selected_scope",
+      "kind": "Example",
+      "statement": "complete_layout [] (Some trailing_scope_leaf)\n    [optional_scope_leaf; optional_multi_leaf; trailing_scope_leaf] =\n    [leaf_slot optional_scope_leaf; leaf_slot optional_multi_leaf; leaf_slot trailing_scope_leaf].",
+      "line": 779,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_old_scope_omission_cannot_satisfy_complete_associations",
+      "kind": "Example",
+      "statement": "~ A.CompleteAssociations [optional_scope_leaf] [].",
+      "line": 785,
+      "property_group": "layout-completion",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_actual_reader_yields_optional_scopes_from_the_same_source",
+      "kind": "Example",
+      "statement": "A.SourceParameters optional_scope_store 0 false optional_scope_roster.",
+      "line": 805,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_selection_does_not_promote_an_optional_multiple_scope",
+      "kind": "Example",
+      "statement": "select_top_scope optional_scope_store (Params.source_parameters optional_scope_store 0) =\n    Some trailing_scope_leaf.",
+      "line": 815,
+      "property_group": "layout-scope-selection",
+      "owner_alias": "I02L",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "planned_property_locations": [
+        "macros/src/gen/capture.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "observed_optional_scope_body_keeps_its_declared_value",
+      "kind": "Example",
+      "statement": "ObservedWalk optional_scope_roster (Some trailing_scope_leaf)\n    [leaf_slot optional_multi_leaf; A.slot 100 (A.TokenTextSlot 8) false].",
+      "line": 820,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_same_source_supplies_reader_completion_and_exact_scope_metadata",
+      "kind": "Example",
+      "statement": "forall names is_ident extract_base source_type,\n  let selected := select_top_scope optional_scope_store (Params.source_parameters optional_scope_store 0) in\n  let walk := [leaf_slot optional_multi_leaf; A.slot 100 (A.TokenTextSlot 8) false] in\n  let slots := complete_layout walk selected optional_scope_roster in\n  A.SourceParameters optional_scope_store 0 false optional_scope_roster /\\\n  slots = [leaf_slot optional_multi_leaf; A.slot 100 (A.TokenTextSlot 8) false;\n    leaf_slot first_leaf; leaf_slot optional_scope_leaf; leaf_slot trailing_scope_leaf] /\\\n  nth_error (map (project_slot names is_ident extract_base source_type optional_scope_store) slots) 0 =\n    Some (leaf_slot optional_multi_leaf, ScopeField true 50 (source_type 50) true) /\\\n  nth_error (map (project_slot names is_ident extract_base source_type optional_scope_store) slots) 3 =\n    Some (leaf_slot optional_scope_leaf, ScopeField false 40 (source_type 40) true) /\\\n  nth_error (map (project_slot names is_ident extract_base source_type optional_scope_store) slots) 4 =\n    Some (leaf_slot trailing_scope_leaf, ScopeField false 40 (source_type 40) false).",
+      "line": 828,
+      "property_group": "layout-scope-interface",
+      "owner_alias": "I02L",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. U02 separately supplies executable typed carriers and their round-trip properties.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_abstraction_leaf_cannot_claim_a_simple_or_optional_source",
+      "kind": "Theorem",
+      "statement": "forall store original binder body ty optional name value_type children,\n  Params.source_param store original = Params.SSimple name value_type \\/\n    Params.source_param store original = Params.SOptional children ->\n  ~ LeafFromStore store (Params.Build_Leaf (Params.LAbstraction original binder body ty) optional).",
+      "line": 847,
+      "property_group": "layout-source-observations",
+      "owner_alias": "I02L",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "planned_property_locations": [
+        "macros/src/gen/term_param_walk.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_nonfinal_scope_keeps_no_pattern_declaration_order",
+      "kind": "Example",
+      "statement": "forall names is_ident extract_base source_type,\n  let selected := select_top_scope optional_scope_store (Params.source_parameters optional_scope_store 1) in\n  let slots := produced_layout false [] selected [trailing_scope_leaf; first_leaf] in\n  let metadata := map (project_slot names is_ident extract_base source_type optional_scope_store) slots in\n  A.SourceParameters optional_scope_store 1 false [trailing_scope_leaf; first_leaf] /\\\n  slots = [leaf_slot trailing_scope_leaf; leaf_slot first_leaf] /\\\n  classify_metadata selected metadata = variant_observation Regular metadata None.",
+      "line": 857,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_non_arrow_scope_does_not_supply_a_legacy_binder",
+      "kind": "Example",
+      "statement": "forall scope slot ty category,\n  classify_metadata (Some scope) [(slot, ScopeField false ty (Types.Base category) false)] =\n    variant_observation Regular [(slot, ScopeField false ty (Types.Base category) false)] None.",
+      "line": 872,
+      "property_group": "layout-classification",
+      "owner_alias": "I02L",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "planned_property_locations": [
+        "macros/src/gen/term_ops/subst.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/capture.rs",
+      "sha256": "8c6fcfba579679f2b0873a23be6dec8d297b4250c0f816c187616dd10a052d52",
+      "lines": "190-288",
+      "observation": "field_layout returns surface-order non-scope slots, declaration-order uncovered slots, and the selected trailing Scope. The no-pattern branch uses declaration order."
+    },
+    {
+      "path": "macros/src/gen/capture.rs",
+      "sha256": "8c6fcfba579679f2b0873a23be6dec8d297b4250c0f816c187616dd10a052d52",
+      "lines": "298-375",
+      "observation": "capture_layout is a gated projection of field_layout. Its gate checks only top-level token/guest expressions. find_param uses TermParamLeaves and returns the first matching Simple or GuardBody with declared optionality."
+    },
+    {
+      "path": "macros/src/gen/capture.rs",
+      "sha256": "8c6fcfba579679f2b0873a23be6dec8d297b4250c0f816c187616dd10a052d52",
+      "lines": "378-447",
+      "observation": "walk_pattern uses the existing worklist. Parameter optionality comes from the declaration. Token and guest optionality comes from pattern nesting."
+    },
+    {
+      "path": "macros/src/gen/types/enums.rs",
+      "sha256": "af7d5599d56c3e6e08093612a82fcd871bf7e12036f70478fb8fc6d8b9674f1b",
+      "lines": "468-600",
+      "observation": "The enum producer always consumes field_layout. Required and optional parameter fields have distinct materialization branches."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "3798-3945",
+      "observation": "The metadata producer uses capture_layout only when that gate succeeds. Otherwise it flattens the declaration roster. Reordered capture-free syntax can therefore disagree with enum field order."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "197-245,4093-4256",
+      "observation": "FieldInfo retains category, collection flag/kind, predicate flag, optionality, and opaque leaf kind. TokenText and GuestBody differ. The type reader currently treats an ordinary Arrow as Unknown. P06 must not claim that this proves recursive function-field support."
+    },
+    {
+      "path": "macros/src/gen/term_param_walk.rs",
+      "sha256": "d575551be29fd03bdaf55fcbdb617402bc92bfed57eb4350301f930fcc64df45",
+      "lines": "1-32",
+      "observation": "The macro iterator delegates to the existing shared TermParamLeaves through AstTermParamReader."
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "74c301609eb0e2c001818273292be789f8f44b97a6b15801f39698c074a01873",
+      "lines": "5314-5380",
+      "observation": "Semantic argument order advances over Plain, Binder, and Guard. Optional groups flatten. This order remains distinct from storage position."
+    }
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+    "stage_path": "proof/RewriteVariantFieldLayout.v",
+    "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteVariantFieldLayout.v"
+  }
+}

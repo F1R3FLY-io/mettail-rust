@@ -86,6 +86,13 @@ Plan 26154 assigns the unchanged 47-declaration codec result to child P02R1.
 P02R2 owns source-bound resource and failure observations.
 The P02R aggregate remains open until both child components complete.
 
+The next shared run checked 97 modules and 318 component declarations.
+The P02R2 source-call checkpoint added 35 declarations.
+Compilation, closed-assumption checks, and the independent kernel check passed.
+Peak child memory was 987992 KiB under the same 1 GiB limit with swap disabled.
+The `evidence/20261102-r5` directory preserves the checkpoint receipt and shared checker inputs.
+P02R2 remains in progress for finite source-call and route-order controls.
+
 ## Behavior-property ownership
 
 | Owner | Required implementation observations |

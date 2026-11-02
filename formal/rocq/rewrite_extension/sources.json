@@ -700,5 +700,13 @@
     "role": "dependency",
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/SemanticWireScalar.v"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticReceiptTransport",
+    "stage_path": "deps/RuntimeGrammar/SemanticReceiptTransport.v",
+    "sha256": "ead9980b6fff23279e3bd1c550702378008197c035f361325f6930a535a7c539",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SemanticReceiptTransport.v",
+    "role": "existing_exact_source"
   }
 ]
