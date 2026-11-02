@@ -692,5 +692,13 @@
     "storage": "repository",
     "path": "formal/rocq/rewrite_family/theories/RewriteFamilyContext.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticWireScalar",
+    "stage_path": "deps/RuntimeGrammar/SemanticWireScalar.v",
+    "sha256": "6047ff127427a4ff8b30e759fbe1d52767baeadf25bee59977b99343d88a3f03",
+    "role": "dependency",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SemanticWireScalar.v"
   }
 ]

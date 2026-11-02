@@ -70,6 +70,13 @@ Compilation, closed-assumption checks, and the independent kernel check passed.
 Peak child memory was 924356 KiB under the same 1 GiB limit with swap disabled.
 The `evidence/20261101-r2` directory preserves separate receipts and the shared checker inputs.
 
+The third shared run checked 94 modules and 236 component declarations.
+P02A added 43 declarations, and P02K added 33 declarations.
+Compilation, closed-assumption checks, and the independent kernel check passed.
+Peak child memory was 944404 KiB under the same 1 GiB limit with swap disabled.
+The `evidence/20261101-r3` directory preserves both component receipts and all shared checker inputs.
+It also records the earlier proof-evaluation memory issue and its correction.
+
 ## Behavior-property ownership
 
 | Owner | Required implementation observations |

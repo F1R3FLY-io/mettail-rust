@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "source_modules": 94,
+  "components": [
+    {
+      "alias": "P02A",
+      "task_id": 12433,
+      "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+      "declaration_count": 43,
+      "source_sha256": "04a95aa0651dfcc29fb0a0b7632f70d617308c5f88ccf08d10afe37ee600dfe4"
+    },
+    {
+      "alias": "F04G",
+      "task_id": 12338,
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "declaration_count": 31,
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa"
+    },
+    {
+      "alias": "P02G",
+      "task_id": 12432,
+      "module": "IntegratedRewrite.RewriteGeneratedNativeDispatch",
+      "declaration_count": 32,
+      "source_sha256": "bfee3265d629bcfdd84f2516516f301b1093f36441d35a45c6418241fd0207d4"
+    },
+    {
+      "alias": "P02K",
+      "task_id": 12434,
+      "module": "IntegratedRewrite.RewriteKernelNativePayloads",
+      "declaration_count": 33,
+      "source_sha256": "673d6d52384f504e5e4c411a171147c020fc73776b0545bba71fd696061664f2"
+    },
+    {
+      "alias": "P03",
+      "task_id": 12321,
+      "module": "IntegratedRewrite.RewriteProductFieldCorrespondence",
+      "declaration_count": 17,
+      "source_sha256": "a1faad2c8d9cf33a351a8c0abc0f6420a5868e92a26226aa37246d68846b805b"
+    },
+    {
+      "alias": "P01",
+      "task_id": 12006,
+      "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+      "declaration_count": 19,
+      "source_sha256": "09c5a599996151ebaa87a8aeee75e971c14a340bc09a997f386608940ded335f"
+    },
+    {
+      "alias": "P06",
+      "task_id": 12324,
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "declaration_count": 61,
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+    }
+  ],
+  "closed_declarations": 236,
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "task_completion_audits_run": false,
+  "peak_child_rss_kib": 944404,
+  "manifest_sha256": "db706abeb2a8b78c66deed1c650872625e0fd27cd71ea0f35fb6bff7a5604bcd",
+  "verifier_sha256": "4ef248692c66ac5bbc38d747bbdcd11f8e02a3c4b3de4e9913e1d3b177ad90aa"
+}

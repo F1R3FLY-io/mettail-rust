@@ -1,0 +1,500 @@
+{
+  "alias": "F04G",
+  "task_id": 12338,
+  "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+  "source": "theories/RewriteDdlGrammarExtension.v",
+  "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+  "local_compile_revision": 5,
+  "declaration_count": 31,
+  "invariants": [
+    {
+      "name": "every_recursive_type_has_its_exact_constructor_observation",
+      "kind": "Theorem",
+      "statement": "forall ast,\n  TypeObservation ast (type_observation ast).",
+      "line": 56,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "recursive_type_observations_have_no_alternative_payload",
+      "kind": "Theorem",
+      "statement": "forall ast value,\n  TypeObservation ast value -> value = type_observation ast.",
+      "line": 60,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_type_observations_are_injective",
+      "kind": "Theorem",
+      "statement": "forall first second,\n  type_observation first = type_observation second -> first = second.",
+      "line": 64,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "existing_shallow_types_keep_their_exact_observation",
+      "kind": "Theorem",
+      "statement": "forall value,\n  type_observation (embed_shallow value) = shallow_observation value.",
+      "line": 82,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_existing_type_production_has_an_exact_reading",
+      "kind": "Theorem",
+      "statement": "forall ast,\n  TypeReading (type_parts ast) ast.",
+      "line": 133,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "type_readings_preserve_exact_keyword_and_ordered_children",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  TypeReading parts ast -> parts = type_parts ast /\\ TypeObservation ast (type_observation ast).",
+      "line": 137,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "arrow_reading_cannot_omit_its_closing_bracket",
+      "kind": "Theorem",
+      "statement": "forall domain codomain,\n  ~ TypeReading [Literal \"[\"; TypeChild domain; Literal \"->\"; TypeChild codomain] (Arrow domain codomain).",
+      "line": 141,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "applied_type_keywords_cannot_be_substituted",
+      "kind": "Theorem",
+      "statement": "forall element,\n  ~ TypeReading [TypeKeyword \"Set\"; Literal \"(\"; TypeChild element; Literal \")\"] (HashBag element).",
+      "line": 145,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_graph_production_has_its_exact_source_reading",
+      "kind": "Theorem",
+      "statement": "forall ast,\n  GraphReading (graph_parts ast) ast.",
+      "line": 175,
+      "property_group": "ddl-graphs",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "graph_reading_retains_every_mandatory_field",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  GraphReading parts ast -> parts = graph_parts ast.",
+      "line": 179,
+      "property_group": "ddl-graphs",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "graph_reading_requires_its_closing_delimiter",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  GraphReading parts ast -> last parts (Literal \"\") = Literal \"}\".",
+      "line": 183,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_graph_closing_delimiter_has_no_reading",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  last parts (Literal \"\") <> Literal \"}\" -> ~ GraphReading parts ast.",
+      "line": 190,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "named_graph_headers_do_not_resolve_or_change_endpoints",
+      "kind": "Theorem",
+      "statement": "forall base name endpoint rules,\n  graph_header (graph_ast base (Some (name, endpoint)) rules) = Some (name, endpoint) /\\\n  graph_base (graph_ast base (Some (name, endpoint)) rules) = base /\\\n  graph_rules (graph_ast base (Some (name, endpoint)) rules) = rules.",
+      "line": 194,
+      "property_group": "ddl-graphs",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "graph_rule_occurrences_retain_order_and_duplicates",
+      "kind": "Theorem",
+      "statement": "forall rules index rule,\n  nth_error rules index = Some rule -> nth_error (map RuleChild rules) index = Some (RuleChild rule).",
+      "line": 200,
+      "property_group": "ddl-graphs",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "full_recursive_types_remain_available_in_both_binding_forms",
+      "kind": "Theorem",
+      "statement": "forall name binder body ty,\n  BindingReading [Name name; Literal \":\"; TypeChild ty] (PlainBinding name ty) /\\\n  BindingReading [Literal \"^\"; Name binder; Literal \".\"; Name body; Literal \":\"; TypeChild ty]\n    (BinderBinding binder body ty) /\\\n  TypeObservation (binding_type (PlainBinding name ty)) (type_observation ty) /\\\n  TypeObservation (binding_type (BinderBinding binder body ty)) (type_observation ty).",
+      "line": 217,
+      "property_group": "ddl-bindings",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate plain and binder declarations with complete recursive types. Compare binder names, body names, domain trees, and codomain trees in the generated AST.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "binder_transport_does_not_erase_domain_or_body_types",
+      "kind": "Theorem",
+      "statement": "forall binder body domain codomain,\n  type_observation (binding_type (BinderBinding binder body (Arrow domain codomain))) =\n    Context.Arrow (type_observation domain) (type_observation codomain).",
+      "line": 225,
+      "property_group": "ddl-bindings",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate plain and binder declarations with complete recursive types. Compare binder names, body names, domain trees, and codomain trees in the generated AST.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "equation_readings_preserve_context_freshness_and_both_endpoints",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  EquationReading parts ast -> parts = equation_parts ast.",
+      "line": 266,
+      "property_group": "ddl-equations",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "empty_explicit_freshness_cannot_replace_the_direct_branch",
+      "kind": "Theorem",
+      "statement": "forall parts context left right,\n  ~ EquationReading parts (equation_ast context (Some []) left right).",
+      "line": 270,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "equation_readings_retain_the_existing_terminator",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  EquationReading parts ast -> last parts (Literal \"\") = Literal \";\".",
+      "line": 274,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_equation_terminator_has_no_reading",
+      "kind": "Theorem",
+      "statement": "forall parts ast,\n  last parts (Literal \"\") <> Literal \";\" -> ~ EquationReading parts ast.",
+      "line": 278,
+      "property_group": "ddl-refusals",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "equation_context_occurrences_preserve_names_types_and_order",
+      "kind": "Theorem",
+      "statement": "forall bindings index name ty,\n  nth_error bindings index = Some (name, ty) ->\n  nth_error (context_observation bindings) index = Some (name, type_observation ty).",
+      "line": 285,
+      "property_group": "ddl-equations",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_legacy_branch_retains_its_existing_reading",
+      "kind": "Theorem",
+      "statement": "forall parts,\n  LegacyReading parts -> ExtendedReading parts.",
+      "line": 308,
+      "property_group": "ddl-legacy",
+      "owner_alias": "I05G",
+      "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "all_existing_base_parts",
+      "kind": "Lemma",
+      "statement": "forall base, Forall is_existing_part (base_parts base).",
+      "line": 325,
+      "property_group": "ddl-legacy",
+      "owner_alias": "I05G",
+      "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "all_existing_rule_parts",
+      "kind": "Lemma",
+      "statement": "forall rules, Forall is_existing_part (map RuleChild rules).",
+      "line": 328,
+      "property_group": "ddl-legacy",
+      "owner_alias": "I05G",
+      "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "outer_productions_use_only_existing_literal_spellings",
+      "kind": "Theorem",
+      "statement": "forall parts,\n  ExtendedReading parts -> Forall is_existing_part parts.",
+      "line": 331,
+      "property_group": "ddl-legacy",
+      "owner_alias": "I05G",
+      "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "stored_transformer_keeps_both_rewrite_type_children",
+      "kind": "Example",
+      "statement": "forall proc,\n  type_observation (Arrow (RewriteType (Category proc)) (RewriteType (Category proc))) =\n    Context.Arrow (Context.Rewrite (Context.Atom proc)) (Context.Rewrite (Context.Atom proc)).",
+      "line": 342,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "nested_rewrite_and_function_types_retain_every_level",
+      "kind": "Example",
+      "statement": "forall name proc,\n  type_observation (Arrow (Category name)\n    (Arrow (RewriteType (Category proc)) (RewriteType (RewriteType (Category proc))))) =\n    Context.Arrow (Context.Atom name)\n      (Context.Arrow (Context.Rewrite (Context.Atom proc))\n        (Context.Rewrite (Context.Rewrite (Context.Atom proc)))).",
+      "line": 347,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "bare_and_applied_constructor_names_remain_distinct",
+      "kind": "Example",
+      "statement": "forall name child,\n  type_observation (Category name) <> type_observation (RewriteType child) /\\\n  type_observation (Category name) <> type_observation (MapType child child).",
+      "line": 355,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "postfix_multi_position_remains_distinct",
+      "kind": "Example",
+      "statement": "forall domain codomain,\n  type_observation (Multi (Arrow domain codomain)) <>\n    type_observation (Arrow domain (Multi codomain)).",
+      "line": 360,
+      "property_group": "ddl-types",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "named_higher_graph_reading_is_inhabited",
+      "kind": "Example",
+      "statement": "forall graph endpoint first second,\n  GraphReading\n    [Literal \"Rewrites\"; Name graph; Literal \"(\"; Name endpoint; Literal \")\"; Literal \"{\";\n      RuleChild first; RuleChild second; Literal \"}\"]\n    (graph_ast None (Some (graph, endpoint)) [first; second]).",
+      "line": 365,
+      "property_group": "ddl-graphs",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "typed_scope_equation_reading_is_inhabited",
+      "kind": "Example",
+      "statement": "forall label p q proc name left right,\n  let context := [(p, Category proc); (q, Arrow (Category name) (Category proc))] in\n  EquationReading\n    [Name label; Literal \"(\"; ContextChildren context; Literal \")\"; Literal \":\";\n      RuleChild left; Literal \"==\"; RuleChild right; Literal \";\"]\n    (equation_ast (Some (label, context)) None left right).",
+      "line": 372,
+      "property_group": "ddl-equations",
+      "owner_alias": "I05G",
+      "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
+      "planned_property_locations": [
+        "languages/src/rholang.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "f9594b42f8c30f7d724b5aa51a8151f9f478acfa59310485ff592a5353f7220d",
+      "lines": "2697-2746",
+      "observation": "The generated theory grammar has explicit-base and implicit Rewrites builders. Both accept only an unnamed block."
+    },
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "f9594b42f8c30f7d724b5aa51a8151f9f478acfa59310485ff592a5353f7220d",
+      "lines": "2794-2820",
+      "observation": "Plain constructor bindings use shallow DdlSort. Binder fields capture only Ident endpoints. DdlSort has category, HashBag, Set, and List."
+    },
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "f9594b42f8c30f7d724b5aa51a8151f9f478acfa59310485ff592a5353f7220d",
+      "lines": "2832-2835",
+      "observation": "Equation AST variants have no name or typed context. They retain direct or explicit-freshness forms."
+    },
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "f9594b42f8c30f7d724b5aa51a8151f9f478acfa59310485ff592a5353f7220d",
+      "lines": "2848-2878",
+      "observation": "DdlRewriteContextType already has category, Arrow, Multi, HashBag, Set, List, Rewrite, Map, and PathMap. Typed rewrites already retain ordered contexts and premises."
+    },
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "f9594b42f8c30f7d724b5aa51a8151f9f478acfa59310485ff592a5353f7220d",
+      "lines": "601-607",
+      "observation": "Priority-zero custom context tokens preserve contextual type names and applied type constructors without reserving ordinary names globally."
+    },
+    {
+      "path": "rholang-runtime/src/ddl_ast.rs",
+      "sha256": "ad7a25dc294994a5e019ad37fe68c980661d64873182755f540b850fdf231742",
+      "lines": "472-535,738-790",
+      "observation": "The lowerer currently has shallow binding/equation branches and a complete recursive context-type branch. F04L owns changes to these jobs and wire output."
+    },
+    {
+      "path": "grammar-core/docs/rewrite-families.md",
+      "sha256": "e324f1daf0c319a58e07d8130825a81ca6ece0ab3cfc1b2a9e401058da120d4f",
+      "lines": "340-359,378-399,443-459",
+      "observation": "The accepted proposal gives named Rewrites headers, recursive transformer types, nested graph declarations, and typed ScopeExtrusion equation syntax."
+    }
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+    "stage_path": "proof/RewriteDdlGrammarExtension.v",
+    "sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteDdlGrammarExtension.v"
+  }
+}
