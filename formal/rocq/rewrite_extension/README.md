@@ -77,6 +77,15 @@ Peak child memory was 944404 KiB under the same 1 GiB limit with swap disabled.
 The `evidence/20261101-r3` directory preserves both component receipts and all shared checker inputs.
 It also records the earlier proof-evaluation memory issue and its correction.
 
+The 2026-11-02 shared run checked 95 modules and 283 component declarations.
+The P02R codec checkpoint added 47 declarations.
+Compilation, closed-assumption checks, and the independent kernel check passed.
+Peak child memory was 967732 KiB under the same 1 GiB limit with swap disabled.
+The `evidence/20261102-r4` directory preserves the checkpoint receipt and shared checker inputs.
+Plan 26154 assigns the unchanged 47-declaration codec result to child P02R1.
+P02R2 owns source-bound resource and failure observations.
+The P02R aggregate remains open until both child components complete.
+
 ## Behavior-property ownership
 
 | Owner | Required implementation observations |
