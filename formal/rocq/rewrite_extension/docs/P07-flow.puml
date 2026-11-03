@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam rectangleBorderColor #334155
+rectangle "SourceBinder / ScopeAt\nDomain, body, ordered roster" as source #DBEAFE
+rectangle "Application admission\nExact arity and argument categories" as admission #DBEAFE
+rectangle "Existing instantiate_leaf\nDepth and slot stay separate" as leaf #DCFCE7
+rectangle "Existing replace_lexical fold\nComplete freshness and capture premises" as fold #DCFCE7
+rectangle "RosterInstantiation\nUnique complete result" as result #EDE9FE
+rectangle "Checked addition and shift\nShared failure flag" as finite #FEF3C7
+rectangle "None\nNo partial successful result" as refusal #FEE2E2
+source --> admission
+admission --> leaf
+leaf --> result : frame and slot laws
+fold --> result : whole-value correspondence
+admission --> fold
+leaf --> finite
+finite --> result : success
+finite --> refusal : failure
+@enduml

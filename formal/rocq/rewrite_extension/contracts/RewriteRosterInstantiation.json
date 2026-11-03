@@ -1,0 +1,903 @@
+{
+  "alias": "P07",
+  "task_id": 12325,
+  "module": "IntegratedRewrite.RewriteRosterInstantiation",
+  "source": "theories/RewriteRosterInstantiation.v",
+  "source_sha256": "51bbb03b9258a6e8a46c8fd401aeed441a886fccec194d6cfdaac211a83d5686",
+  "declaration_count": 42,
+  "invariants": [
+    {
+      "name": "lookup_prefix",
+      "kind": "Lemma",
+      "statement": "forall inner outer name,\n  T.locate_reference name (inner ++ outer) =\n  match T.locate_reference name inner with\n  | Some (depth, slot) => Some (depth, slot)\n  | None => option_map (fun position => (length inner + fst position, snd position))\n      (T.locate_reference name outer)\n  end",
+      "line": 19,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "ordered_relations_have_unique_results",
+      "kind": "Lemma",
+      "statement": "forall (A B : Type) (relation : A -> B -> Prop) inputs,\n  Forall (fun input => forall left right, relation input left -> relation input right -> left = right) inputs ->\n  forall left right, Forall2 relation inputs left -> Forall2 relation inputs right -> left = right",
+      "line": 34,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "lookup_depth_is_in_range",
+      "kind": "Lemma",
+      "statement": "forall frames name depth slot,\n  T.locate_reference name frames = Some (depth, slot) -> depth < length frames",
+      "line": 42,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "absent_roster_lookup",
+      "kind": "Lemma",
+      "statement": "forall roster name,\n  ~ In name (names roster) -> K.roster_lookup name (T.moniker_roster roster) = None",
+      "line": 52,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_slot_has_exact_coordinates",
+      "kind": "Lemma",
+      "statement": "forall inner outer selected slot reference,\n  NoDup (names selected) -> frames_avoid selected inner ->\n  nth_error selected slot = Some reference ->\n  T.locate_reference (binder_identity reference) (inner ++ selected :: outer) =\n    Some (length inner, slot)",
+      "line": 59,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unselected_reference_removes_exactly_one_frame",
+      "kind": "Lemma",
+      "statement": "forall inner outer selected name scope slot arity,\n  ~ In name (names selected) ->\n  T.locate_reference name (inner ++ selected :: outer) = Some (scope, slot) ->\n  exists next, M.instantiate_leaf (length inner) scope slot arity = M.Keep next /\\\n    T.locate_reference name (inner ++ outer) = Some (next, slot)",
+      "line": 78,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "ambient_reference_survives_frame_removal",
+      "kind": "Lemma",
+      "statement": "forall inner outer selected name,\n  T.locate_reference name (inner ++ selected :: outer) = None ->\n  T.locate_reference name (inner ++ outer) = None /\\ ~ In name (names selected)",
+      "line": 95,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "insertion_preserves_internal_coordinates",
+      "kind": "Lemma",
+      "statement": "forall local added outer name depth slot,\n  T.locate_reference name local = Some (depth, slot) ->\n  T.locate_reference name (local ++ added ++ outer) = Some (depth, slot)",
+      "line": 106,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "insertion_shifts_external_coordinates",
+      "kind": "Lemma",
+      "statement": "forall local added outer name depth slot,\n  T.locate_reference name local = None -> T.locate_reference name added = None ->\n  T.locate_reference name outer = Some (depth, slot) ->\n  T.locate_reference name (local ++ added ++ outer) =\n    Some (length local + length added + depth, slot)",
+      "line": 111,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "insertion_preserves_ambient_references",
+      "kind": "Lemma",
+      "statement": "forall local added outer name,\n  T.locate_reference name local = None -> T.locate_reference name added = None ->\n  T.locate_reference name outer = None ->\n  T.locate_reference name (local ++ added ++ outer) = None",
+      "line": 121,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "checked_argument_freshness_excludes_every_selected_dependency",
+      "kind": "Lemma",
+      "statement": "forall observe selected arguments,\n  ArgumentsFresh observe selected arguments ->\n  forall selected_binding argument, In selected_binding selected -> In argument arguments ->\n    ~ T.FreeDependency observe (binder_identity selected_binding) argument",
+      "line": 134,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "replacement_fold_fixes_fresh_values",
+      "kind": "Lemma",
+      "statement": "forall observe rows value,\n  (forall binding argument, In (binding, argument) rows ->\n    ~ T.FreeDependency observe (binder_identity binding) value) ->\n  replace_many rows value = value",
+      "line": 143,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "replacement_fold_retains_atoms",
+      "kind": "Lemma",
+      "statement": "forall rows literal,\n  replace_many rows (Atom literal) = Atom literal",
+      "line": 154,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "replacement_fold_retains_unselected_references",
+      "kind": "Lemma",
+      "statement": "forall rows reference,\n  ~ In (binder_identity reference) (map (fun pair => binder_identity (fst pair)) rows) ->\n  replace_many rows (Bound reference) = Bound reference",
+      "line": 158,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "combined_roster_keeps_all_names",
+      "kind": "Lemma",
+      "statement": "forall selected (arguments : list Value),\n  length selected = length arguments ->\n  map (fun pair => binder_identity (fst pair)) (combine selected arguments) = names selected",
+      "line": 168,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_replacement_is_simultaneous",
+      "kind": "Lemma",
+      "statement": "forall observe selected arguments slot reference argument actual,\n  length selected = length arguments -> NoDup (names selected) ->\n  ArgumentsFresh observe selected arguments ->\n  nth_error selected slot = Some reference -> nth_error arguments slot = Some argument ->\n  binder_identity actual = binder_identity reference ->\n  roster_replace selected arguments (Bound actual) = argument",
+      "line": 176,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "replacement_fold_preserves_ordered_children",
+      "kind": "Lemma",
+      "statement": "forall rows label children,\n  replace_many rows (Node label children) = Node label (map (replace_many rows) children)",
+      "line": 208,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "replacement_fold_crosses_one_complete_roster",
+      "kind": "Lemma",
+      "statement": "forall rows roster body,\n  (forall binding argument, In (binding, argument) rows -> ~ In (binder_identity binding) (names roster)) ->\n  replace_many rows (Bind roster body) = Bind roster (replace_many rows body)",
+      "line": 217,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "whole_value_instantiation_refines_the_existing_replacement_fold",
+      "kind": "Theorem",
+      "statement": "forall observe body outer selected arguments inner,\n  length selected = length arguments -> NoDup (names selected) -> frames_avoid selected inner ->\n  ArgumentsFresh observe selected arguments -> BodyCaptureSafe observe selected arguments body ->\n  RosterInstantiation outer selected arguments inner body (roster_replace selected arguments body)",
+      "line": 258,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "roster_instantiation_has_a_unique_result",
+      "kind": "Theorem",
+      "statement": "forall body outer selected arguments inner left right,\n  RosterInstantiation outer selected arguments inner body left ->\n  RosterInstantiation outer selected arguments inner body right -> left = right",
+      "line": 313,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_admitted_result_equals_the_existing_fold",
+      "kind": "Theorem",
+      "statement": "forall observe body outer selected arguments inner result,\n  length selected = length arguments -> NoDup (names selected) -> frames_avoid selected inner ->\n  ArgumentsFresh observe selected arguments -> BodyCaptureSafe observe selected arguments body ->\n  RosterInstantiation outer selected arguments inner body result ->\n  result = roster_replace selected arguments body",
+      "line": 325,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kept_reference_has_the_derived_output_coordinate",
+      "kind": "Theorem",
+      "statement": "forall inner outer selected (arguments : list Value) reference scope slot next,\n  NoDup (names selected) -> frames_avoid selected inner ->\n  T.locate_reference (binder_identity reference) (inner ++ selected :: outer) = Some (scope, slot) ->\n  M.instantiate_leaf (length inner) scope slot (length arguments) = M.Keep next ->\n  T.locate_reference (binder_identity reference) (inner ++ outer) = Some (next, slot)",
+      "line": 335,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_capture_fresh_arguments_have_whole_value_shift_correspondence",
+      "kind": "Theorem",
+      "statement": "forall observe value added outer local,\n  T.ClosedAtoms observe value ->\n  (forall name, T.FreeDependency observe name value ->\n    T.locate_reference name local <> None \\/ T.locate_reference name added = None) ->\n  ArgumentShift observe added outer local value",
+      "line": 376,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_singleton_fragment_reuses_the_existing_moniker_bridge",
+      "kind": "Theorem",
+      "statement": "forall observe body selected argument argument_object inner outer body_object,\n  T.encode_unary observe (T.unary_frames outer) argument = Some argument_object ->\n  ~ In (binder_identity selected) (names inner) ->\n  (forall reference, In reference inner -> ~ T.FreeDependency observe (binder_identity reference) argument) ->\n  T.CaptureFreeReplacement observe selected argument body ->\n  T.encode_unary observe (T.unary_frames (inner ++ selected :: outer)) body = Some body_object ->\n  T.encode_unary observe (T.unary_frames (inner ++ outer)) (roster_replace [selected] [argument] body) =\n    Some (osubst (length inner) argument_object body_object)",
+      "line": 408,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "ordered_replacement_preserves_existing_registered_body_typing",
+      "kind": "Theorem",
+      "statement": "forall rows sorts contract literals scope body sort,\n  T.RegisteredTyped sorts contract literals scope body sort ->\n  ReplacementInputs sorts contract literals rows scope body ->\n  T.RegisteredTyped sorts contract literals (remove_roster rows scope) (replace_many rows body) sort",
+      "line": 436,
+      "property_group": "admitted-scope-and-existing-typing",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate exact source scope fields and ordered argument rosters. Reject application arity mismatches. Preserve body identity, domain, and the existing registered body sort under each stated replacement input.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "admitted_application_checks_the_complete_roster",
+      "kind": "Theorem",
+      "statement": "forall selected arguments,\n  exact_arity selected arguments = true <-> length selected = length arguments",
+      "line": 450,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "admitted_scope_preserves_source_body_and_argument_count",
+      "kind": "Theorem",
+      "statement": "forall category_sorts sorts arena schema limits frames ambient roster field body extended arguments,\n  O.ScopeView category_sorts sorts arena schema limits frames ambient roster field body extended ->\n  exact_arity roster arguments = true ->\n  field = RewriteObjectScopeView.C.ScopeRef (O.scope_domain schema) (length arguments) body /\\\n  extended = O.frame (O.scope_domain schema) roster :: frames",
+      "line": 454,
+      "property_group": "admitted-scope-and-existing-typing",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate exact source scope fields and ordered argument rosters. Reject application arity mismatches. Preserve body identity, domain, and the existing registered body sort under each stated replacement input.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "checked_depth_addition_has_exact_success_and_failure",
+      "kind": "Theorem",
+      "statement": "forall maximum left right,\n  (checked_add maximum left right = Some (left + right) <-> left + right <= maximum) /\\\n  (checked_add maximum left right = None <-> maximum < left + right)",
+      "line": 481,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "one_scope_increments_depth_once",
+      "kind": "Theorem",
+      "statement": "forall maximum depth (roster : list Binding),\n  checked_add maximum depth 1 = if S depth <=? maximum then Some (S depth) else None",
+      "line": 489,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "any_failed_leaf_prevents_a_partial_result",
+      "kind": "Theorem",
+      "statement": "forall (A : Type) (value : A) earlier later,\n  earlier = true \\/ later = true -> finish_instantiation (earlier || later) value = None",
+      "line": 493,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_leaf_requires_the_exact_category_and_successful_shift",
+      "kind": "Theorem",
+      "statement": "forall maximum depth slot categories wanted actual shifted,\n  depth <= maximum -> nth_error categories slot = Some actual ->\n  checked_leaf maximum depth depth slot categories wanted shifted = Some (M.Insert slot depth) <->\n    actual = wanted /\\ shifted = true",
+      "line": 497,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_selected_slot_refuses",
+      "kind": "Theorem",
+      "statement": "forall maximum depth slot categories wanted shifted,\n  length categories <= slot -> checked_leaf maximum depth depth slot categories wanted shifted = None",
+      "line": 511,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "zero_roster_removes_one_outer_frame",
+      "kind": "Example",
+      "statement": "T.locate_reference 3 ([[]] ++ [] :: [[binding 3 0]]) = Some (2, 0) /\\\n  T.locate_reference 3 ([[]] ++ [[binding 3 0]]) = Some (1, 0) /\\\n  M.instantiate_leaf 1 2 0 0 = M.Keep 1",
+      "line": 518,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "three_slots_keep_their_selected_order",
+      "kind": "Example",
+      "statement": "roster_replace [binding 10 0; binding 11 0; binding 12 0] [Atom 2; Atom 3; Atom 5]\n    (Node 7 [Bound (binding 12 0); Bound (binding 10 0); Bound (binding 11 0)]) =\n    Node 7 [Atom 5; Atom 2; Atom 3]",
+      "line": 524,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_nonzero_slot_below_an_empty_scope_is_selected",
+      "kind": "Example",
+      "statement": "RosterInstantiation [] [binding 10 0; binding 11 0] [Atom 2; Atom 3] []\n    (Bind [] (Bound (binding 11 0))) (Bind [] (Atom 3))",
+      "line": 530,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "distinct_lexical_identities_preserve_shadowing",
+      "kind": "Example",
+      "statement": "roster_replace [binding 10 0] [Atom 2]\n    (Bind [binding 11 0] (Node 0 [Bound (binding 11 0); Bound (binding 10 0)])) =\n    Bind [binding 11 0] (Node 0 [Bound (binding 11 0); Atom 2])",
+      "line": 537,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "argument_internal_bindings_and_external_slots_remain_distinct",
+      "kind": "Example",
+      "statement": "ShiftCoordinates [[binding 20 0; binding 21 0]] [[]; [binding 30 0]] [[binding 40 0; binding 41 0]] (binding 21 0) /\\\n  ShiftCoordinates [[binding 20 0; binding 21 0]] [[]; [binding 30 0]] [[binding 40 0; binding 41 0]] (binding 41 0) /\\\n  T.locate_reference 41 ([[binding 20 0; binding 21 0]] ++ [[]; [binding 30 0]] ++ [[binding 40 0; binding 41 0]]) = Some (3, 1)",
+      "line": 543,
+      "property_group": "ordered-frame-coordinates",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate zero, one, and multiple slots, empty nested frames, and outer references. Preserve slot order. Count each frame once. Compare generated instantiate and shift with the existing scope model.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_argument_capture_is_excluded",
+      "kind": "Example",
+      "statement": "~ BodyCaptureSafe (fun _ => Some []) [binding 10 0] [Bound (binding 11 0)]\n    (Bind [binding 11 0] (Bound (binding 10 0)))",
+      "line": 549,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "low_level_extra_unused_replacements_do_not_fail",
+      "kind": "Example",
+      "statement": "checked_leaf 99 0 1 0 [0; 0; 0] 0 false = Some (M.Keep 0) /\\\n  exact_arity [binding 10 0] [Atom 1; Atom 2] = false",
+      "line": 560,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_or_wrong_category_replacements_fail",
+      "kind": "Example",
+      "statement": "checked_leaf 99 0 0 1 [0] 0 true = None /\\\n  checked_leaf 99 0 0 1 [0; 1] 0 true = None /\\\n  checked_leaf 99 0 0 1 [0; 0] 0 false = None",
+      "line": 565,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "symbolic_machine_depth_overflow_refuses",
+      "kind": "Example",
+      "statement": "forall maximum,\n  checked_add maximum maximum 1 = None",
+      "line": 571,
+      "property_group": "finite-source-refusal",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate reached slots, exact replacement categories, depth and shift boundaries, and shared failure flags. Preserve None on failure. Extra unused arguments can succeed only at the low-level leaf boundary.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unknown_argument_support_cannot_prove_capture_safety",
+      "kind": "Example",
+      "statement": "~ ArgumentsFresh (fun _ => None) [binding 10 0] [Atom 2]",
+      "line": 575,
+      "property_group": "simultaneous-capture-free-substitution",
+      "owner_alias": "U04",
+      "behavior_contract": "Generate complete values and fresh positional arguments. Compare simultaneous replacement with generated scope instantiation. Preserve every ordered child, distinct lexical identity, and existing unary behavior. Reject capture and unknown dependency support.",
+      "planned_property_locations": [
+        "languages/tests/binder_context_witness.rs"
+      ],
+      "existing_property_functions": [
+        "generated_instantiation_matches_scope_model",
+        "generated_shift_preserves_internal_bindings",
+        "normalizer_multiple_binders_keep_the_selected_argument",
+        "shift_overflow_is_rejected_without_changing_the_source"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "636-666,1538-1580,2047-2050,3272-3283",
+      "observation": "Instantiate selects indexed replacement, shifts its external scopes, decrements an outer scope once, and retains the shared failure flag. Each scope adds one depth. The low-level wrapper has no exact argument-count check."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_report.rs",
+      "sha256": "13ea9fed410da81ff2386d0191fd26c41ef1bdb26595bc7265b1060126878345",
+      "lines": "1403-1413",
+      "observation": "Generated multiple-scope application refuses a roster/replacement count mismatch before instantiation."
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "8a66e0bec0d760dd809728ccbd58b8f73cb41051ff2ba0b06b018b5a6fc3e65e",
+      "lines": "4464-4488",
+      "observation": "Multiple application runs beta only after exact roster arity and successful instantiation. Failure preserves MApply."
+    },
+    {
+      "path": "languages/tests/binder_context_witness.rs",
+      "sha256": "aab23ec1f98a64e12c91dca0e7a196002946d38cefec900169fa7431cd24159c",
+      "lines": "150-227",
+      "observation": "Existing generated instantiation, shift, multiple application, and overflow properties provide U04 ownership. Zero-roster and full new-invariant execution remain planned."
+    }
+  ],
+  "source_refinement_limits": [
+    "The proof uses the existing F.Value, replace_lexical fold, ordered frame lookup, and Moniker instantiate_leaf. It defines no new term AST or runtime evaluator.",
+    "ScopeView fixes source domain, body, declared roster, schema bounds, and active identity uniqueness. SourceBinder and ScopeAt transport remain the checked P02 interfaces.",
+    "ArgumentsFresh requires checked complete support. BodyCaptureSafe supplies each local-roster capture premise. Unknown atom support cannot establish freshness.",
+    "ArgumentShift proves every stored reference coordinate for the explicit ClosedAtoms fragment. It does not invent transport for opaque payloads with retained bindings.",
+    "ReplacementInputs requires each existing typed argument, selected context membership, and local roster fit. RegisteredTyped stays unchanged and admits only its existing unary binder fragment.",
+    "The finite leaf model observes the actual selected category and argument shift result. Machine references come from representable u32 source fields. It does not prove heap allocation success or early traversal termination.",
+    "Exact application arity belongs to the admitted scope boundary. The low-level wrapper can accept unused extra replacements. The shared failed flag prevents returning a partial successful result.",
+    "General registered multi-function typing and installed physical adoption remain P09/U02/U04 responsibilities. No implementation properties were run."
+  ],
+  "reused_controls": [
+    "RewriteObjectScopeView.an_empty_multibinder_scope_is_constructively_admitted",
+    "RewriteObjectScopeView.a_unary_scope_is_constructively_admitted",
+    "RewriteObjectScopeView.a_multiple_binder_scope_is_constructively_admitted",
+    "MonikerScopeInstantiation.corrected_w1_preserves_argument_binding"
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteRosterInstantiation",
+    "stage_path": "proof/RewriteRosterInstantiation.v",
+    "sha256": "51bbb03b9258a6e8a46c8fd401aeed441a886fccec194d6cfdaac211a83d5686",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteRosterInstantiation.v"
+  }
+}

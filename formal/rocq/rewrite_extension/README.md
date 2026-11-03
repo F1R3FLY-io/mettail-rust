@@ -69,10 +69,11 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The registered package contains 103 source modules and thirteen components.
+The registered package contains 104 source modules and fourteen components.
 The prior [r9 result](evidence/20261103-r9/result.json) records twelve components, 630 declarations, and four changed dependency laws.
 The [P05 result](evidence/20261103-p05-r1/result.json) adds 72 checked declarations.
-The combined component count is 702 declarations.
+The [P07 result](evidence/20261103-p07-r1/result.json) adds 42 checked declarations.
+The combined component count is 744 declarations.
 
 P05 reused 102 unchanged compiled dependencies after checking their source and object hashes against the r9 receipt.
 P05 compilation, every exported-assumption check, and the independent full dependency kernel check passed.
@@ -104,6 +105,7 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 | P03 | Product field correspondence | [P03](evidence/20261103-r9/P03-result.json) |
 | P04 | Sequence and unkeyed collection fields | [P04](evidence/20261103-r9/P04-result.json) |
 | P05 | Map and PathMap field correspondence | [P05](evidence/20261103-p05-r1/P05-result.json) |
+| P07 | Ordered binder substitution | [P07](evidence/20261103-p07-r1/P07-result.json) |
 | P08A | Source roots and physical machine heads | [P08A](evidence/20261103-r9/P08A-result.json) |
 | P06 | Shared field-layout producer | [P06](evidence/20261103-r9/P06-result.json) |
 | F04G | Generated DDL grammar transport | [F04G](evidence/20261103-r9/F04G-result.json) |
@@ -131,3 +133,7 @@ They preserve negative controls and state the intended source locations.
 They make no claim that unimplemented properties have passed.
 
 [P05](docs/P05.md) explains keyed child roles, explicit modes, complete normalization, and physical handoff premises.
+
+[P07](docs/P07.md) explains ordered binder substitution, exact frame coordinates, capture premises, and finite refusal.
+P07 reused 103 unchanged dependencies with source and object hash checks.
+Compilation, all exported assumptions, and the independent recursive kernel check passed.
