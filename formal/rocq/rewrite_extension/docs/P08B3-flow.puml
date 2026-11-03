@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam rectangleRoundCorner 12
+rectangle "Actual source\nconstructor and field plan" as source #D9EAF7
+rectangle "Complete typed codec\noriginal child references" as codec #D9EAF7
+rectangle "P03 authored Product\nor P04/P05 canonical field" as prior #E4DDF4
+rectangle "Same child conversion witnesses\nordered physical occurrences" as children #E4DDF4
+rectangle "Existing normalization\nexact original source indices" as normalized #FFF0C2
+rectangle "Derived parent type\nexact selected aggregate head" as typed #DCF0D5
+rectangle "Actual insertion\ncomplete physical children" as insert #DCF0D5
+rectangle "Completed root\nexact reachable graph publication" as publish #DCF0D5
+source --> codec
+codec --> prior
+prior --> children
+children --> normalized
+normalized --> typed
+typed --> insert
+insert --> publish
+note right of insert
+PathMap keeps its mode marker.
+Structural and semantic classes stay distinct.
+end note
+note left of children
+G01 must instantiate concrete producers.
+No arbitrary source-root/value mapping.
+end note
+@enduml

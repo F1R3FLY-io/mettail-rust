@@ -69,12 +69,13 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The registered package contains 106 source modules and fifteen components.
+The registered package contains 107 source modules and sixteen components.
 The prior [r9 result](evidence/20261103-r9/result.json) records twelve components, 630 declarations, and four changed dependency laws.
 The [P05 result](evidence/20261103-p05-r1/result.json) adds 72 checked declarations.
 The [P07 result](evidence/20261103-p07-r1/result.json) adds 42 checked declarations.
 The [P08B1 result](evidence/20261103-p08b1-r1/result.json) adds 50 checked declarations.
-The combined component count is 794 declarations.
+The [P08B3 result](evidence/20261103-p08b3-r1/result.json) adds 64 checked declarations.
+The combined component count is 858 declarations.
 
 P05 reused 102 unchanged compiled dependencies after checking their source and object hashes against the r9 receipt.
 P05 compilation, every exported-assumption check, and the independent full dependency kernel check passed.
@@ -109,6 +110,7 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 | P07 | Ordered binder substitution | [P07](evidence/20261103-p07-r1/P07-result.json) |
 | P08A | Source roots and physical machine heads | [P08A](evidence/20261103-r9/P08A-result.json) |
 | P08B1 | Structural and lexical adoption through exact publication | [P08B1](evidence/20261103-p08b1-r1/P08B1-result.json) |
+| P08B3 | Aggregate adoption through exact publication | [P08B3](evidence/20261103-p08b3-r1/P08B3-result.json) |
 | P06 | Shared field-layout producer | [P06](evidence/20261103-r9/P06-result.json) |
 | F04G | Generated DDL grammar transport | [F04G](evidence/20261103-r9/F04G-result.json) |
 
@@ -144,4 +146,10 @@ Compilation, all exported assumptions, and the independent recursive kernel chec
 It retains the full prepared child vector and checks source closure and reverse target coverage.
 Its scoped check reused 104 unchanged dependencies and compiled the unchanged traversal dependency before the new component.
 All exported assumptions and the independent recursive kernel check passed.
-Constructor/native and aggregate semantic conversion remain required in P08B2 and P08B3 before G01.
+Constructor and native conversion remain required in P08B2 before G01.
+
+[P08B3](docs/P08B3.md) connects actual aggregate child conversions, selected operators, source-index retention, and exact publication.
+It preserves all PathMap modes and the physical mode marker.
+Its scoped check reused 106 dependencies after checking source and compiled-object hashes.
+All 64 exported assumptions and the independent full dependency kernel check passed.
+G01 must instantiate concrete child producers and source-index observations before extension Rust.
