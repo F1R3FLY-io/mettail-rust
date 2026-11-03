@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontName SansSerif
+skinparam rectangleBorderColor #475569
+skinparam noteBackgroundColor #FFF7D6
+left to right direction
+rectangle "Original canonical source\nExact owner and installed context" as source #DBEAFE
+rectangle "Complete typed node\nSelected row and exact codec\nEvery original field" as typed #DBEAFE
+rectangle "Lexical judgments\nExact frame and slot\nOne ordered scope frame" as lexical #EDE9FE
+rectangle "Existing P08A loader\nSource root -> machine root\nMachine root -> physical class" as loader #DCFCE7
+rectangle "Physical structural head\nFull segmented operator\nExact prepared child vector" as physical #DCFCE7
+rectangle "Existing reachable projection\nComplete source view\nExact graph and root remap\nReverse target coverage" as projection #FEF3C7
+rectangle "Completed adoption\nOne root and no pending work\nProven graph-bound input" as complete #CCFBF1
+rectangle "No returned input\nCancellation, allocation failure\nRefusal or undetermined result" as failure #FEE2E2
+rectangle "P08B2 and P08B3\nSeparate semantic target graph\nSame decoded source evidence" as semantic #F1F5F9
+source --> typed
+source --> loader
+typed --> lexical
+typed --> physical : exact source joins
+loader --> physical
+physical --> projection
+projection --> complete
+projection --> failure : late cut
+typed ..> semantic : separate required handoffs
+note bottom of physical
+A matching head alone does not
+identify the original children.
+end note
+note bottom of semantic
+No graph or class identity is inferred.
+Apply publication to the actual target.
+end note
+@enduml

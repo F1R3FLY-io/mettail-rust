@@ -1,0 +1,1032 @@
+{
+  "alias": "P08B1",
+  "task_id": 12704,
+  "module": "IntegratedRewrite.RewriteInstalledValueAdoption",
+  "source": "theories/RewriteInstalledValueAdoption.v",
+  "source_sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+  "declaration_count": 50,
+  "invariants": [
+    {
+      "name": "an_admitted_input_has_the_same_physical_root_head_and_ordered_children",
+      "kind": "Theorem",
+      "statement": "forall graph publication root input,\n  InputAdmissionAt graph publication root input ->\n  exists original children,\n    publication root = Some original /\\\n    Member.NodeMember graph root (K.publication_label original) (K.publication_children original) /\\\n    input_graph input (input_root input) =\n      Some {| K.publication_label := K.publication_label original; K.publication_children := children |} /\\\n    length children = length (K.publication_children original)",
+      "line": 52,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_reachable_source_node_refuses_input_admission",
+      "kind": "Theorem",
+      "statement": "forall graph publication root input child,\n  K.ReachableFrom publication [root] child -> publication child = None ->\n  ~ InputAdmissionAt graph publication root input",
+      "line": 70,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_published_node_has_an_actual_reachable_original_head",
+      "kind": "Theorem",
+      "statement": "forall graph publication root input target node,\n  InputAdmissionAt graph publication root input -> input_graph input target = Some node ->\n  exists original source,\n    K.ReachableFrom publication [root] original /\\ publication original = Some source /\\\n    Member.NodeMember graph original (K.publication_label source) (K.publication_children source) /\\\n    K.publication_label source = K.publication_label node /\\\n    length (K.publication_children source) = length (K.publication_children node)",
+      "line": 78,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "independent_source_and_loader_observations_construct_adoption",
+      "kind": "Theorem",
+      "statement": "forall memo_lookup projection_limits max_nodes allocate machine_labels operator_labels labels\n    requested machine_requested returned payload children count parent source row projection typed,\n  H.SourceLoadObserved compare_key canonical_class_key graph_head memo_lookup projection_limits max_nodes allocate\n    concrete machine_labels operator_labels source_owner installed_owner context installed_context labels\n    sources roots chunks emitted requested machine_requested returned graph classes payload children count ->\n  TypedSourceAt parent source row projection typed ->\n  exists output, StructuralAdoptionAt parent source row projection typed output",
+      "line": 151,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adoption_retains_the_exact_invocation_owner_and_context",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  StructuralAdoptionAt parent source row projection typed output ->\n  source_owner = installed_owner /\\ context = installed_context",
+      "line": 168,
+      "property_group": "owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate distinct opaque owners and immutable projection contexts. Require equality to the actual installed invocation. Equal fingerprints, labels, or head bytes do not establish ownership or context equality.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "foreign_owner_cannot_supply_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  source_owner <> installed_owner -> ~ StructuralAdoptionAt parent source row projection typed output",
+      "line": 173,
+      "property_group": "owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate distinct opaque owners and immutable projection contexts. Require equality to the actual installed invocation. Equal fingerprints, labels, or head bytes do not establish ownership or context equality.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "another_installed_context_cannot_supply_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  context <> installed_context -> ~ StructuralAdoptionAt parent source row projection typed output",
+      "line": 177,
+      "property_group": "owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate distinct opaque owners and immutable projection contexts. Require equality to the actual installed invocation. Equal fingerprints, labels, or head bytes do not establish ownership or context equality.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adoption_recovers_the_entire_original_typed_carrier",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  StructuralAdoptionAt parent source row projection typed output ->\n  G.encode_typed_node codecs (Readback.selected_layout row) typed = Some (snd source)",
+      "line": 181,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "malformed_whole_payload_cannot_supply_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  G.decode_typed_node codecs (Readback.selected_layout row) (snd source) = None ->\n  ~ StructuralAdoptionAt parent source row projection typed output",
+      "line": 189,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixed_source_decode_cannot_change_the_complete_typed_fields",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection first second first_class second_class,\n  StructuralAdoptionAt parent source row projection first first_class ->\n  StructuralAdoptionAt parent source row projection second second_class -> first = second",
+      "line": 197,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adoption_composes_source_machine_and_class_coordinates",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  StructuralAdoptionAt parent source row projection typed output ->\n  exists machine, nth_error roots parent = Some machine /\\ nth_error classes machine = Some output",
+      "line": 203,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_source_root_cannot_return_a_class",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  nth_error roots parent = None -> ~ StructuralAdoptionAt parent source row projection typed output",
+      "line": 212,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adoption_retains_a_real_complete_physical_head",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output,\n  StructuralAdoptionAt parent source row projection typed output ->\n  exists machine observation before prior_classes suffix mapped prepared symbol,\n    nth_error roots parent = Some machine /\\ nth_error concrete machine = Some observation /\\\n    length prior_classes = machine /\\ classes = prior_classes ++ suffix /\\\n    K.ChildrenRemapped (nth_error prior_classes) (U.observation_children observation) mapped /\\\n    H.ChildrenPrepared compare_key (canonical_class_key before) (snd observation) mapped prepared /\\\n    graph_head symbol = Some (fst (fst observation)) /\\ Member.NodeMember graph output symbol prepared",
+      "line": 219,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_adoption_retains_each_original_field",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position field,\n  StructuralAdoptionAt parent source row projection typed output ->\n  nth_error (C.node_fields (snd source)) position = Some field ->\n  exists schema typed_field extended,\n    nth_error (G.typed_node_fields typed) position = Some typed_field /\\\n    @Fields.FieldCarrierAt Grammar Bindings context sources codecs category_sorts sorts limits frames ambient\n      (binder_roster position) parent position source (fst source) row projection schema field typed_field extended",
+      "line": 234,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "complete_adoption_retains_each_reference_category_and_frame",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position field occurrence reference,\n  StructuralAdoptionAt parent source row projection typed output ->\n  nth_error (C.node_fields (snd source)) position = Some field ->\n  nth_error (C.field_refs field) occurrence = Some reference ->\n  exists schema typed_field extended category,\n    nth_error (G.typed_node_fields typed) position = Some typed_field /\\\n    @Fields.FieldOccurrenceAt Grammar Bindings context sources codecs category_sorts sorts limits frames ambient\n      (binder_roster position) parent position source (fst source) row projection schema field typed_field\n      occurrence reference category extended /\\ Admission.TypedReference context sources parent category reference",
+      "line": 244,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "ordinary_adopted_fields_keep_outer_frames",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position field,\n  StructuralAdoptionAt parent source row projection typed output ->\n  nth_error (C.node_fields (snd source)) position = Some field -> Fields.NonScope field ->\n  exists schema typed_field,\n    @Fields.FieldCarrierAt Grammar Bindings context sources codecs category_sorts sorts limits frames ambient\n      (binder_roster position) parent position source (fst source) row projection schema field typed_field frames",
+      "line": 264,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adopted_scope_extends_exactly_one_ordered_roster",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position domain arity body,\n  StructuralAdoptionAt parent source row projection typed output ->\n  nth_error (C.node_fields (snd source)) position = Some (C.ScopeRef domain arity body) ->\n  arity = length (binder_roster position) /\\\n  exists schema typed_field,\n    @Fields.FieldCarrierAt Grammar Bindings context sources codecs category_sorts sorts limits frames ambient\n      (binder_roster position) parent position source (fst source) row projection schema (C.ScopeRef domain arity body)\n      typed_field (O.frame domain (binder_roster position) :: frames)",
+      "line": 280,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "wrong_scope_roster_length_refuses",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position domain arity body,\n  nth_error (C.node_fields (snd source)) position = Some (C.ScopeRef domain arity body) ->\n  arity <> length (binder_roster position) -> ~ StructuralAdoptionAt parent source row projection typed output",
+      "line": 298,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adopted_object_references_have_their_actual_lexical_type",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position category variable reference ambient_lookup contract literals,\n  ReferenceAdoptionAt parent source row projection typed output position category variable reference ambient_lookup ->\n  T.RegisteredTyped sorts contract literals (O.lexical_scope frames ambient)\n    (F.Bound reference) (F.binder_category reference)",
+      "line": 314,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_adopted_reference_cannot_change_its_lexical_identity",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position category variable first second ambient_lookup,\n  ReferenceAdoptionAt parent source row projection typed output position category variable first ambient_lookup ->\n  ReferenceAdoptionAt parent source row projection typed output position category variable second ambient_lookup -> first = second",
+      "line": 325,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_invalid_bound_slot_cannot_supply_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position category depth slot selected reference ambient_lookup,\n  nth_error frames depth = Some selected -> nth_error (O.frame_roster selected) slot = None ->\n  ~ ReferenceAdoptionAt parent source row projection typed output position category\n      (C.BoundVariable depth slot) reference ambient_lookup",
+      "line": 335,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_unknown_ambient_reference_cannot_supply_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position category identity reference ambient_lookup,\n  ambient_lookup identity = None ->\n  ~ ReferenceAdoptionAt parent source row projection typed output position category\n      (C.FreeVariable identity) reference ambient_lookup",
+      "line": 346,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adopted_scopes_retain_the_exact_existing_scope_judgment",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output position domain arity body,\n  StructuralAdoptionAt parent source row projection typed output ->\n  nth_error (C.node_fields (snd source)) position = Some (C.ScopeRef domain arity body) ->\n  exists schema,\n    O.ScopeView category_sorts sorts (map snd sources) schema limits frames ambient (binder_roster position)\n      (C.ScopeRef domain arity body) body (O.frame domain (binder_roster position) :: frames)",
+      "line": 357,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "publication_keeps_the_complete_prepared_root_child_vector",
+      "kind": "Theorem",
+      "statement": "forall parent output publication,\n  RootPublicationAt parent output publication ->\n  exists machine observation before prior suffix mapped node,\n    nth_error roots parent = Some machine /\\ nth_error concrete machine = Some observation /\\\n    length prior = machine /\\ classes = prior ++ suffix /\\\n    K.ChildrenRemapped (nth_error prior) (U.observation_children observation) mapped /\\\n    H.ChildrenPrepared compare_key (canonical_class_key before) (snd observation) mapped (K.publication_children node) /\\\n    publication output = Some node /\\ graph_head (K.publication_label node) = Some (fst (fst observation))",
+      "line": 384,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "completed_adoption_joins_the_source_root_to_the_exact_published_input",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output publication tasks values stage input,\n  CompleteAdoptionAt parent source row projection typed output publication tasks values stage input ->\n  tasks = [] /\\ values = [output] /\\ stage = Calls.Value (K.Proven input) /\\\n  source_owner = installed_owner /\\ context = installed_context /\\\n  exists machine observation original children,\n    nth_error roots parent = Some machine /\\ nth_error classes machine = Some output /\\\n    nth_error concrete machine = Some observation /\\\n    graph_head (K.publication_label original) = Some (fst (fst observation)) /\\\n    Member.NodeMember graph output (K.publication_label original) (K.publication_children original) /\\\n    input_graph input (input_root input) =\n      Some {| K.publication_label := K.publication_label original; K.publication_children := children |} /\\\n    length children = length (K.publication_children original)",
+      "line": 404,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "completed_adoption_returns_only_the_bound_input",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output publication tasks values stage input,\n  CompleteAdoptionAt parent source row projection typed output publication tasks values stage input ->\n  finish_adoption tasks values stage = Some input",
+      "line": 431,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "another_private_root_cannot_supply_completed_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output publication tasks values stage input other,\n  Traversal.completed_root tasks values = Some other -> other <> output ->\n  ~ CompleteAdoptionAt parent source row projection typed output publication tasks values stage input",
+      "line": 440,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_full_root_head_cannot_supply_completed_adoption",
+      "kind": "Theorem",
+      "statement": "forall parent source row projection typed output publication tasks values stage input machine observation node,\n  nth_error roots parent = Some machine -> nth_error concrete machine = Some observation ->\n  publication output = Some node -> graph_head (K.publication_label node) <> Some (fst (fst observation)) ->\n  ~ CompleteAdoptionAt parent source row projection typed output publication tasks values stage input",
+      "line": 446,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_existing_repeated_variable_has_a_complete_typed_source",
+      "kind": "Theorem",
+      "statement": "FixtureTypedSource 0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed",
+      "line": 467,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "actual_source_loading_constructs_an_inhabited_typed_adoption",
+      "kind": "Theorem",
+      "statement": "forall owner,\n  exists output, FixtureAdoption owner 0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed output",
+      "line": 493,
+      "property_group": "complete-typed-carrier",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate complete typed nodes from selected layouts and exact codecs. Preserve every coefficient, field position, metadata field, empty mode, and original reference. Require whole-node decode and inverse encode. Reject malformed payloads and changed decoded fields.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_adopted_reference_retains_its_original_second_slot",
+      "kind": "Theorem",
+      "statement": "forall owner,\n  exists output,\n    @ReferenceAdoptionAt nat unit unit nat Nat.compare (fun _ class => class)\n      H.direct_fixture_head H.repeated_variable_observations owner owner Q.example_context Q.example_context\n      H.direct_fixture_sources fixture_codecs O.example_category_sorts O.example_sorts (O.scope_limits 8 8)\n      [O.example_two_binder_frame] [] (fun _ => []) [1;3] H.direct_fixture_chunks H.direct_fixture_emitted\n      (H.direct_fixture_graph 2) [0;1;0;1]\n      0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed output\n      0 0 (C.BoundVariable 0 1) (F.binding 11 0) (fun _ => None)",
+      "line": 501,
+      "property_group": "exact-lexical-fields",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate selected canonical fields and zero, one, or multiple ordered binder slots. Preserve actual body references, category joins, lexical identities, and frame transitions. Reject absent frame slots, unknown ambient identities, and changed roster arity. Keep variable references distinct from rule-activation slots.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_inhabited_adoption_retains_distinct_source_machine_and_class_indices",
+      "kind": "Theorem",
+      "statement": "forall owner output,\n  FixtureAdoption owner 0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed output ->\n  nth_error [1;3] 0 = Some 1 /\\ nth_error [0;1;0;1] 1 = Some output /\\ output = 1",
+      "line": 519,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_fixture_reaches_exactly_its_two_original_classes",
+      "kind": "Lemma",
+      "statement": "forall class,\n  K.ReachableFrom fixture_publication [1] class <-> class = 0 \\/ class = 1",
+      "line": 540,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_fixture_projection_uses_actual_physical_heads_and_explicit_renumbering",
+      "kind": "Theorem",
+      "statement": "InputAdmissionAt (H.direct_fixture_graph 2) fixture_publication 1 fixture_input",
+      "line": 574,
+      "property_group": "source-machine-class-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate repeated source occurrences and distinct source, machine, and class indices. Compose source-root and node-class lookups. Retain full segmented heads, actual node membership, and prepared child order. Reject missing source roots and unsupported graph identifications.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_actual_source_typed_carrier_and_publication_compose",
+      "kind": "Theorem",
+      "statement": "forall owner,\n  @CompleteAdoptionAt nat unit unit nat Nat.compare (fun _ class => class)\n    H.direct_fixture_head H.repeated_variable_observations owner owner Q.example_context Q.example_context\n    H.direct_fixture_sources fixture_codecs O.example_category_sorts O.example_sorts (O.scope_limits 8 8)\n    [O.example_two_binder_frame] [] (fun _ => []) [1;3] H.direct_fixture_chunks H.direct_fixture_emitted\n    (H.direct_fixture_graph 2) [0;1;0;1]\n    0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed 1\n    fixture_publication [] [1] (Calls.Value (K.Proven fixture_input)) fixture_input",
+      "line": 591,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_published_input_with_an_unmapped_root_cannot_replace_the_fixture_input",
+      "kind": "Theorem",
+      "statement": "~ InputAdmissionAt (H.direct_fixture_graph 2) fixture_publication 1 (published_input (fun _ => None) 9)",
+      "line": 612,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "another_child_vector_with_the_same_head_refuses_root_publication",
+      "kind": "Theorem",
+      "statement": "~ @RootPublicationAt nat Nat.compare (fun _ class => class) H.direct_fixture_head\n      H.repeated_variable_observations [1;3] [0;1;0;1] 0 1 wrong_child_publication",
+      "line": 623,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "returned_input_requires_the_complete_single_root_and_proven_admission",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) tasks values stage (input : Input),\n  finish_adoption tasks values stage = Some input ->\n  exists root, tasks = [] /\\ values = [root] /\\ stage = Calls.Value (K.Proven input)",
+      "line": 638,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "late_accounting_failure_cannot_return_a_partial_input",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) tasks values failure,\n  @finish_adoption Input tasks values (Calls.Error failure) = None",
+      "line": 652,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "late_kernel_refusal_cannot_return_a_partial_input",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) tasks values reason,\n  @finish_adoption Input tasks values (Calls.Value (K.Refuted reason)) = None",
+      "line": 657,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "late_kernel_cut_cannot_return_a_partial_input",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) tasks values reason,\n  @finish_adoption Input tasks values (Calls.Value (K.Undetermined reason)) = None",
+      "line": 662,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "pending_work_cannot_export_a_completed_child",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) task tasks values stage,\n  @finish_adoption Input (task :: tasks) values stage = None",
+      "line": 667,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "multiple_private_results_cannot_export_one_of_them",
+      "kind": "Theorem",
+      "statement": "forall (Input : Type) first second values stage,\n  @finish_adoption Input [] (first :: second :: values) stage = None",
+      "line": 672,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "final_admission_retains_every_reachable_head_and_child_position",
+      "kind": "Theorem",
+      "statement": "forall source root (projection : K.ReachabilityProjection source [root]),\n  exists target node children,\n    source root = Some node /\\\n    K.projection_remap _ _ projection root = Some target /\\\n    K.ChildrenRemapped (K.projection_remap _ _ projection) (K.publication_children node) children /\\\n    K.projection_graph _ _ projection target =\n      Some {| K.publication_label := K.publication_label node; K.publication_children := children |}",
+      "line": 677,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "final_admission_does_not_export_unreachable_private_nodes",
+      "kind": "Theorem",
+      "statement": "forall source root (projection : K.ReachabilityProjection source [root]) private,\n  ~ K.ReachableFrom source [root] private -> K.projection_remap _ _ projection private = None",
+      "line": 693,
+      "property_group": "exact-graph-publication",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual physical graph views, source roots, complete prepared child vectors, and reachable graph remaps. Preserve each full head and ordered child occurrence. Require every reachable source node and reverse coverage of every target node. Reject a same-head node with another child vector, an unmapped returned root, or incomplete traversal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "adoption_charge_preserves_prior_work_and_exact_payload_use",
+      "kind": "Theorem",
+      "statement": "forall bounds cancelled before units bytes after,\n  Calls.ChargeObserved bounds cancelled before (units, bytes) after None ->\n  cancelled = false /\\ Calls.work_used after = Calls.work_used before + units /\\\n  Calls.remaining_bytes before = Calls.remaining_bytes after + bytes /\\\n  Calls.work_used after <= Calls.work_limit bounds /\\ Calls.StateFits bounds after",
+      "line": 698,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_late_failed_charge_preserves_the_consumed_prefix",
+      "kind": "Theorem",
+      "statement": "forall bounds cancelled before event after failure,\n  Calls.ChargeObserved bounds cancelled before event after (Some failure) -> after = before",
+      "line": 706,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "completed_private_child_followed_by_cancellation_returns_nothing",
+      "kind": "Example",
+      "statement": "@finish_adoption nat [] [7] (Calls.Error Calls.Cancelled) = None /\\\n  @finish_adoption nat [] [7] (Calls.Value (K.Undetermined K.Cancelled)) = None /\\\n  @finish_adoption nat [] [7] (Calls.Error Calls.AllocationFailed) = None /\\\n  finish_adoption [] [7] (Calls.Value (K.Proven 9)) = Some 9",
+      "line": 711,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "late_payload_cut_keeps_the_already_consumed_work",
+      "kind": "Example",
+      "statement": "Calls.ChargeObserved (Calls.limits 100 100 50) false (Calls.balance 17 2)\n    (3, 4) (Calls.balance 17 2) (Some Calls.PayloadLimit)",
+      "line": 718,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_composed_source_returns_no_input_after_a_late_failure",
+      "kind": "Theorem",
+      "statement": "forall owner,\n  (exists output, FixtureAdoption owner 0 fixture_source Q.example_variable_declaration Q.example_variable_projection fixture_typed output) /\\\n  @finish_adoption PublishedInput [] [1] (Calls.Error Calls.Cancelled) = None /\\\n  @finish_adoption PublishedInput [] [1] (Calls.Error Calls.AllocationFailed) = None /\\\n  @finish_adoption PublishedInput [] [1] (Calls.Value (K.Undetermined K.WorkBudgetExhausted)) = None",
+      "line": 723,
+      "property_group": "resource-and-failure",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate actual charges with finite machine bounds and a consumed prefix. Preserve exact accepted work and payload balances. Inject late cancellation, allocation failure, limit cuts, and kernel refusal. Return no input after failure. Do not require rollback of private graph mutations.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "dovetail-runtime/src/semantic_machine_projection.rs",
+      "sha256": "bcf6a15a81045eeae2e116b94549a3709c2f5e2f36d2d219f80718543d1e8c49",
+      "lines": "118-212",
+      "observation": "The existing loader retains separate machine-node and e-class coordinates, complete framed operator payloads, and actual child remapping."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "1-246,748-1050",
+      "observation": "The existing shared producer census retains complete constructor fields, typed identities, and category coordinates. The formal typed adapter is not a new parser or emitter."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "a7f125909f4d45194c6974e2a340679e8d4179e4b15c92525b00ed30a6e27e12",
+      "lines": "421-566,1175-1201",
+      "observation": "The existing input traversal uses private ordered child results and insertion, requires one completed root, and returns only Proven from final accounted admission. Its existing reflected input routes do not implement the complete new typed adapter."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "622-704,12225-12349",
+      "observation": "Existing input admission separately checks exact ground identity, projects the reachable graph, remaps its root, and returns that exact graph/root. Projection requires a single node per source class. This proof models observed graph/root publication, not all those Rust admission checks."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/GeneratedSemanticAdapter.v",
+      "sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b",
+      "lines": "whole module",
+      "observation": "The existing exact typed-node codec preserves every original field and arbitrary coefficient. The new component composes this proof with selected source rows."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+      "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86",
+      "lines": "whole module",
+      "observation": "The unchanged traversal completion function requires no pending work and exactly one private root. The component uses this existing predicate."
+    }
+  ],
+  "source_refinement_limits": [
+    "StructuralAdoptionAt derives from independent SourceLoadObserved and TypedSourceAt. It preserves the existing typed carrier and physical structural graph without an arbitrary root-to-semantic-value map.",
+    "InputAdmissionAt is an observation contract for a physical graph, exact reachable projection, and returned graph/root. It is not the complete Rust SemanticTransitionInput type or an implementation of exact-ground-key admission.",
+    "PhysicalPublicationView requires actual node membership. A caller must establish the actual selected view. The proof does not select a preferred node from an e-class or infer unique syntax.",
+    "RootPublicationAt retains the complete original observation, prior-class remap, prepared child vector, exact published symbol, and full head. Equal symbols alone do not establish equal children.",
+    "Source-view closure and target reverse coverage supplement ReachabilityProjection. Every target node has a reachable original node. The existing no-private-node theorem concerns remap identifiers.",
+    "The composed fixture publishes a structural graph. P08B2 and P08B3 must separately connect the same decoded source to an actual semantic target graph before applying the publication contract there. No graph or class equality is inferred across conversion.",
+    "Lexical reference and ScopeView proofs preserve zero, one, and multiple slots structurally. General multi-function RegisteredTyped and executable lexical application remain P09/U02/U04 obligations.",
+    "The native and constructor kernel handoffs remain P08B2. Product and collection kernel handoffs remain P08B3. These are required parts of parent12327 before G01.",
+    "Charge observations retain actual call amounts and bounded arithmetic as premises. Refusal prevents returning an input but does not roll back private mutation. Heap allocation success is not assumed globally.",
+    "All implementation properties are planned for their owning implementation leaves. No Rust implementation, implementation test, complete integrated gate, or final campaign audit ran for this component."
+  ],
+  "reused_controls": [
+    "RewriteSourceHeadOrigin.the_complete_direct_fixture_joins_source_labels_owner_and_returned_roots",
+    "RewriteFieldOccurrences.the_checked_two_slot_scope_has_an_inhabited_field_carrier",
+    "RewriteObjectScopeView.an_empty_multibinder_scope_is_constructively_admitted",
+    "RewriteObjectScopeView.a_unary_scope_is_constructively_admitted",
+    "RewriteObjectScopeView.a_multiple_binder_scope_is_constructively_admitted"
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteInstalledValueAdoption",
+    "stage_path": "proof/RewriteInstalledValueAdoption.v",
+    "sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteInstalledValueAdoption.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "kernel_check": "passed",
+  "kernel_check_mode": "separate_process_full_dependency_closure"
+}

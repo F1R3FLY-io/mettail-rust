@@ -724,5 +724,13 @@
     "role": "dependency",
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/CanonicalSemanticArena.v"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltTraversal",
+    "stage_path": "deps/RuntimeGrammar/InstalledFltTraversal.v",
+    "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86",
+    "role": "dependency",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v"
   }
 ]

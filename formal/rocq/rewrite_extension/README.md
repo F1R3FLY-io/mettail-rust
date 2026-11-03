@@ -69,11 +69,12 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The registered package contains 104 source modules and fourteen components.
+The registered package contains 106 source modules and fifteen components.
 The prior [r9 result](evidence/20261103-r9/result.json) records twelve components, 630 declarations, and four changed dependency laws.
 The [P05 result](evidence/20261103-p05-r1/result.json) adds 72 checked declarations.
 The [P07 result](evidence/20261103-p07-r1/result.json) adds 42 checked declarations.
-The combined component count is 744 declarations.
+The [P08B1 result](evidence/20261103-p08b1-r1/result.json) adds 50 checked declarations.
+The combined component count is 794 declarations.
 
 P05 reused 102 unchanged compiled dependencies after checking their source and object hashes against the r9 receipt.
 P05 compilation, every exported-assumption check, and the independent full dependency kernel check passed.
@@ -107,6 +108,7 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 | P05 | Map and PathMap field correspondence | [P05](evidence/20261103-p05-r1/P05-result.json) |
 | P07 | Ordered binder substitution | [P07](evidence/20261103-p07-r1/P07-result.json) |
 | P08A | Source roots and physical machine heads | [P08A](evidence/20261103-r9/P08A-result.json) |
+| P08B1 | Structural and lexical adoption through exact publication | [P08B1](evidence/20261103-p08b1-r1/P08B1-result.json) |
 | P06 | Shared field-layout producer | [P06](evidence/20261103-r9/P06-result.json) |
 | F04G | Generated DDL grammar transport | [F04G](evidence/20261103-r9/F04G-result.json) |
 
@@ -137,3 +139,9 @@ They make no claim that unimplemented properties have passed.
 [P07](docs/P07.md) explains ordered binder substitution, exact frame coordinates, capture premises, and finite refusal.
 P07 reused 103 unchanged dependencies with source and object hash checks.
 Compilation, all exported assumptions, and the independent recursive kernel check passed.
+
+[P08B1](docs/P08B1.md) connects complete typed carriers, lexical fields, physical heads, and exact graph publication.
+It retains the full prepared child vector and checks source closure and reverse target coverage.
+Its scoped check reused 104 unchanged dependencies and compiled the unchanged traversal dependency before the new component.
+All exported assumptions and the independent recursive kernel check passed.
+Constructor/native and aggregate semantic conversion remain required in P08B2 and P08B3 before G01.
