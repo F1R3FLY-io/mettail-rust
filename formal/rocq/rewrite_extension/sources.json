@@ -708,5 +708,21 @@
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/SemanticReceiptTransport.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "Dovetail.ExactKeys.ExactKeyDedup",
+    "stage_path": "deps/Dovetail/ExactKeys/ExactKeyDedup.v",
+    "sha256": "d7f7eded82fcfef192b150bbd27b7cca7fcc41ecec13c8e8ed5d0a0fa493fe5c",
+    "role": "dependency",
+    "storage": "repository",
+    "path": "dovetail/formal/rocq/theories/ExactKeys/ExactKeyDedup.v"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticArena",
+    "stage_path": "deps/RuntimeGrammar/CanonicalSemanticArena.v",
+    "sha256": "c5cd728ef76f49c65a9ff4b91701b32243fd697d83c25ddccb11609e859733e9",
+    "role": "dependency",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/CanonicalSemanticArena.v"
   }
 ]

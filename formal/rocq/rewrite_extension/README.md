@@ -37,12 +37,19 @@ Existing foundation files remain proof dependencies, not additional task-complet
 Use the repository's Rocq compiler and independent kernel checker.
 Put `coqc` and `coqchk` on `PATH`.
 Select a new output directory for each run.
+Use a disk-backed workspace for the output directory and `TMPDIR`.
 
 ```sh
+mkdir -p target/formal/tmp
 systemd-run --user --scope -p MemoryMax=1G -p MemorySwapMax=0 \
+  --setenv=OCAMLRUNPARAM=o=50,v=0x400 \
+  --setenv=TMPDIR="$PWD/target/formal/tmp" \
   python3 formal/rocq/rewrite_extension/verify.py \
   --output target/formal/rewrite-extension-run
 ```
+
+The OCaml runtime setting requests earlier garbage collection and records exit statistics.
+It does not change proof checking or admit dependencies.
 
 The checker stages only the registered sources.
 The installed `coqdep` command orders that exact source roster by dependency.
@@ -62,10 +69,17 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The current checked closure contains 99 source modules and eleven registered components.
+The current checked closure contains 102 source modules and twelve registered components.
 Compilation, exported-assumption checks, and every component kernel check passed.
-The package records 517 component declarations and four changed dependency laws separately.
-The [current result](evidence/20261102-r8/result.json) preserves the exact source closure and check boundaries.
+The package records 630 component declarations and four changed dependency laws separately.
+The [current result](evidence/20261103-r9/result.json) preserves the exact source closure and check boundaries.
+
+Run r9 compiled every source and checked every exported assumption.
+Ten independent kernel targets passed before the P04 kernel process reached the 1 GiB limit.
+A [targeted recovery](evidence/20261103-r9/recovery.json) checked P04 and P06 under the same limit with earlier garbage collection.
+The recovery preserved all source, compiled-object, manifest, contract, and reused-log hashes.
+The result combines those preserved successes with the two completed kernel checks.
+The [original failure](evidence/20261103-r9/failure.json) remains recorded.
 
 The earlier combined kernel process in run r7 exceeded its 1 GiB memory limit.
 Separate kernel processes then checked every component with its complete dependency closure under the same limit.
@@ -75,19 +89,21 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 
 | Component | Subject | Component receipt |
 |---|---|---|
-| P01 | Recursive constructor and unary-scope source typing | [P01](evidence/20261102-r8/P01-result.json) |
-| P02G | Generated native schema and writer dispatch | [P02G](evidence/20261102-r8/P02G-result.json) |
-| P02A | Canonical atom payloads | [P02A](evidence/20261102-r8/P02A-result.json) |
-| P02K | Kernel literal payloads | [P02K](evidence/20261102-r8/P02K-result.json) |
-| P02R1 | Exact native labels and reservations | [P02R1](evidence/20261102-r8/P02R1-result.json) |
-| P02R2 | Bounded native codec calls | [P02R2](evidence/20261102-r8/P02R2-result.json) |
-| P02S | Installed native source joins | [P02S](evidence/20261102-r8/P02S-result.json) |
-| P03 | Product field correspondence | [P03](evidence/20261102-r8/P03-result.json) |
-| P08A | Source roots and physical machine heads | [P08A](evidence/20261102-r8/P08A-result.json) |
-| P06 | Shared field-layout producer | [P06](evidence/20261102-r8/P06-result.json) |
-| F04G | Generated DDL grammar transport | [F04G](evidence/20261102-r8/F04G-result.json) |
+| P01 | Recursive constructor and unary-scope source typing | [P01](evidence/20261103-r9/P01-result.json) |
+| P02G | Generated native schema and writer dispatch | [P02G](evidence/20261103-r9/P02G-result.json) |
+| P02A | Canonical atom payloads | [P02A](evidence/20261103-r9/P02A-result.json) |
+| P02K | Kernel literal payloads | [P02K](evidence/20261103-r9/P02K-result.json) |
+| P02R1 | Exact native labels and reservations | [P02R1](evidence/20261103-r9/P02R1-result.json) |
+| P02R2 | Bounded native codec calls | [P02R2](evidence/20261103-r9/P02R2-result.json) |
+| P02S | Installed native source joins | [P02S](evidence/20261103-r9/P02S-result.json) |
+| P03 | Product field correspondence | [P03](evidence/20261103-r9/P03-result.json) |
+| P04 | Sequence and unkeyed collection fields | [P04](evidence/20261103-r9/P04-result.json) |
+| P08A | Source roots and physical machine heads | [P08A](evidence/20261103-r9/P08A-result.json) |
+| P06 | Shared field-layout producer | [P06](evidence/20261103-r9/P06-result.json) |
+| F04G | Generated DDL grammar transport | [F04G](evidence/20261103-r9/F04G-result.json) |
 
 [P08A](docs/P08A.md) explains source coordinates, full heads, loader controls, and implementation-property ownership.
+[P04](docs/P04.md) explains complete unkeyed fields, actual child observations, and the conditional collection-head theorem.
 [P02S](docs/P02S.md) explains the complete installed native source joins and their formal limits.
 Its [route matrix](docs/P02-native-routes.md) retains every required missing adapter mapping.
 The earlier evidence directories preserve the original completion and checkpoint receipts.

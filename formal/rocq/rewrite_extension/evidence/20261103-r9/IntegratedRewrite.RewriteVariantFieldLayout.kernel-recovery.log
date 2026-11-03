@@ -1,0 +1,9 @@
+allocated_words: 8417767152
+minor_words: 8391511605
+promoted_words: 391157869
+major_words: 417413416
+minor_collections: 32120
+major_collections: 97
+forced_major_collections: 0
+heap_words: 48733976
+top_heap_words: 54071816

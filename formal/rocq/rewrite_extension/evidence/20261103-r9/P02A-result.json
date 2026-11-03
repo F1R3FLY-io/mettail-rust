@@ -1,0 +1,1028 @@
+{
+  "alias": "P02A",
+  "task_id": 12433,
+  "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+  "source": "theories/RewriteCanonicalAtomPayloads.v",
+  "source_sha256": "04a95aa0651dfcc29fb0a0b7632f70d617308c5f88ccf08d10afe37ee600dfe4",
+  "local_compile_revision": 9,
+  "declaration_count": 43,
+  "invariants": [
+    {
+      "name": "natural_byte_transport_recovers_every_binary_value",
+      "kind": "Lemma",
+      "statement": "forall values,\n  map N.of_nat (map N.to_nat values) = values",
+      "line": 20,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Convert binary byte values to natural observations and back without changing any element.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "binary_byte_transport_recovers_every_natural_value",
+      "kind": "Lemma",
+      "statement": "forall values,\n  map N.to_nat (map N.of_nat values) = values",
+      "line": 24,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Convert natural byte observations to binary values and back without changing any element.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "little_endian_bytes_have_the_exact_declared_width",
+      "kind": "Theorem",
+      "statement": "forall width value,\n  length (le_bytes width value) = width",
+      "line": 28,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate fixed widths and values. Require exactly the declared number of output bytes.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bounded_little_endian_bytes_decode_to_the_original_value",
+      "kind": "Theorem",
+      "statement": "forall width value,\n  (value < Wire.width_bound width)%N -> read_le width (le_bytes width value) = Some value",
+      "line": 32,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate representable unsigned values at all primitive widths and recover the exact value from little-endian bytes.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_successful_little_endian_read_recovers_its_complete_input",
+      "kind": "Theorem",
+      "statement": "forall width bytes value,\n  read_le width bytes = Some value ->\n  (value < Wire.width_bound width)%N /\\ le_bytes width value = bytes",
+      "line": 41,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Decode arbitrary complete byte vectors. Re-encode every successful read to exactly the original vector.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bounded_little_endian_payload_identity_is_exact_value_identity",
+      "kind": "Theorem",
+      "statement": "forall width first second,\n  (first < Wire.width_bound width)%N -> (second < Wire.width_bound width)%N ->\n  (le_bytes width first = le_bytes width second <-> first = second)",
+      "line": 54,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare complete little-endian bytes for two bounded values. Byte equality must match value equality.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "encoded_binary_bytes_are_octets",
+      "kind": "Lemma",
+      "statement": "forall width value,\n  Forall (fun byte => (byte < 256)%N) (Wire.encode_be width value)",
+      "line": 63,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Require every generated fixed-width binary digit to lie below 256.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_little_endian_writer_produces_only_octets",
+      "kind": "Theorem",
+      "statement": "forall width value,\n  Bytes.Octets (le_bytes width value)",
+      "line": 70,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Require every natural byte observation from the writer to be a Rust octet.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_signed_half_matches_the_full_next_byte_modulus",
+      "kind": "Lemma",
+      "statement": "forall width,\n  Z.of_N (Wire.width_bound (Datatypes.S width)) = (2 * signed_half width)%Z",
+      "line": 87,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare the signed half-range with the complete unsigned modulus for the same byte width.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "byte_width_moduli_are_positive",
+      "kind": "Lemma",
+      "statement": "forall width, (0 < Wire.width_bound width)%N",
+      "line": 91,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Retain positive representation capacity at every fixed width.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_word_conversion_preserves_exact_bounds_and_value",
+      "kind": "Theorem",
+      "statement": "forall width value,\n  SignedFits width value ->\n  (signed_word width value < Wire.width_bound (Datatypes.S width))%N /\\\n  signed_value width (signed_word width value) = value",
+      "line": 94,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate signed values within the exact bounds. Preserve the complete integer through its unsigned word representation.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_little_endian_payloads_round_trip_without_loss",
+      "kind": "Theorem",
+      "statement": "forall width value,\n  SignedFits width value ->\n  read_le (Datatypes.S width) (le_bytes (Datatypes.S width) (signed_word width value)) = Some (signed_word width value) /\\\n  signed_value width (signed_word width value) = value",
+      "line": 116,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Round-trip signed minimum, maximum, negative, zero, and positive values through exact little-endian bytes.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_payload_identity_preserves_the_complete_integer",
+      "kind": "Theorem",
+      "statement": "forall width first second,\n  SignedFits width first -> SignedFits width second ->\n  (le_bytes (Datatypes.S width) (signed_word width first) =\n   le_bytes (Datatypes.S width) (signed_word width second) <-> first = second)",
+      "line": 125,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare signed payload bytes for two representable integers. Do not collapse unequal integers.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_signed_width_admits_its_endpoints_and_refuses_adjacent_overflows",
+      "kind": "Theorem",
+      "statement": "forall width,\n  SignedFits width (- signed_half width) /\\ SignedFits width (signed_half width - 1) /\\\n  ~ SignedFits width (- signed_half width - 1) /\\ ~ SignedFits width (signed_half width)",
+      "line": 137,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Check each signed width at both endpoints and the two adjacent out-of-range observations.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_unsigned_width_admits_its_maximum_and_refuses_overflow",
+      "kind": "Theorem",
+      "statement": "forall width,\n  (Wire.width_bound width - 1 < Wire.width_bound width)%N /\\\n  ~ (Wire.width_bound width < Wire.width_bound width)%N",
+      "line": 145,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Check each unsigned width at its maximum and the next value before constructing a typed payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_five_primitive_widths_have_the_exact_signed_and_unsigned_moduli",
+      "kind": "Example",
+      "statement": "Forall (fun width => Z.of_N (Wire.width_bound (Datatypes.S width)) =\n    (2 ^ Z.of_nat (8 * Datatypes.S width))%Z /\\\n    signed_half width = (2 ^ Z.of_nat (8 * Datatypes.S width - 1))%Z) [0; 1; 3; 7; 15]",
+      "line": 150,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Instantiate the generalized width laws at 8, 16, 32, 64, and 128 bits.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "source_float_constants_have_their_exact_classification_and_bounds",
+      "kind": "Lemma",
+      "statement": "forall format,\n  is_nan format (canonical_nan format) = true /\\ is_nan format 0 = false /\\\n  is_nan format (negative_zero format) = false /\\ N.eqb 0 (negative_zero format) = false /\\\n  (canonical_nan format < Wire.width_bound (float_width format))%N /\\\n  (negative_zero format < Wire.width_bound (float_width format))%N",
+      "line": 178,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Observe the actual Rust NaN word. Check its NaN masks and finite width. Check both zero masks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalized_float_words_keep_the_source_width_bound",
+      "kind": "Theorem",
+      "statement": "forall format raw,\n  (raw < Wire.width_bound (float_width format))%N ->\n  (normalized_float_word format raw < Wire.width_bound (float_width format))%N",
+      "line": 188,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Normalize arbitrary bounded IEEE words and preserve the original 32-bit or 64-bit width.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalizing_the_canonical_nan_or_zero_preserves_it",
+      "kind": "Lemma",
+      "statement": "forall format,\n  normalized_float_word format (canonical_nan format) = canonical_nan format /\\\n  normalized_float_word format 0 = 0%N",
+      "line": 197,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Require wrapper normalization to preserve the observed canonical NaN and positive zero.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "float_wrapper_normalization_is_idempotent",
+      "kind": "Theorem",
+      "statement": "forall format raw,\n  normalized_float_word format (normalized_float_word format raw) = normalized_float_word format raw",
+      "line": 206,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Normalize arbitrary words twice and require the same normalized value.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalized_float_words_pass_the_existing_atom_nan_condition",
+      "kind": "Theorem",
+      "statement": "forall format raw,\n  accepted_float_word format (normalized_float_word format raw) = true",
+      "line": 217,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare generated wrapper output with the exact atom validator using the same observed Rust NaN word.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalized_float_byte_identity_is_exact_normalized_value_identity",
+      "kind": "Theorem",
+      "statement": "forall format first second,\n  (first < Wire.width_bound (float_width format))%N ->\n  (second < Wire.width_bound (float_width format))%N ->\n  (le_bytes (float_width format) (normalized_float_word format first) =\n   le_bytes (float_width format) (normalized_float_word format second) <->\n   normalized_float_word format first = normalized_float_word format second)",
+      "line": 228,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare wrapper bytes against normalized value identity. Do not assert injectivity for unnormalized IEEE inputs.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "atom_zero_acceptance_and_wrapper_zero_normalization_are_distinct",
+      "kind": "Example",
+      "statement": "forall format,\n  accepted_float_word format 0 = true /\\ accepted_float_word format (negative_zero format) = true /\\\n  normalized_float_word format 0 = normalized_float_word format (negative_zero format) /\\\n  0%N <> negative_zero format",
+      "line": 239,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Require the atom validator to accept both zero signs while the wrapper writes positive zero for either.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "selected_schema_and_exact_payload_observations_supply_atom_admission",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 tag schema bytes,\n  schemas tag = Some schema -> SchemaRepresentable schema -> SchemaValid schema ->\n  Bytes.Octets bytes -> PayloadValid utf8 schema bytes ->\n  AtomAdmission schemas utf8 (C.scalar tag bytes)",
+      "line": 297,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Join exact scalar tag lookup, finite schema width, schema validity, octets, and payload validation. Require every premise independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "admitted_atoms_retain_the_exact_selected_schema_and_complete_bytes",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 scalar,\n  AtomAdmission schemas utf8 scalar -> exists schema,\n  schemas (C.scalar_tag scalar) = Some schema /\\ SchemaRepresentable schema /\\ SchemaValid schema /\\\n  Bytes.Octets (C.scalar_bytes scalar) /\\ PayloadValid utf8 schema (C.scalar_bytes scalar)",
+      "line": 304,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Recover the same schema and complete bytes from admitted scalars. Do not substitute another schema or payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "coefficient_decode_and_reencode_preserve_the_admitted_scalar_exactly",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 codecs expected scalar coefficient,\n  AtomAdmission schemas utf8 scalar ->\n  G.decode_coefficient codecs expected (Some scalar) = Some coefficient ->\n  G.encode_coefficient codecs expected coefficient = Some (Some scalar) /\\\n  AtomAdmission schemas utf8 scalar",
+      "line": 310,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Decode and re-encode admitted scalar bytes through the selected exact codec. Preserve the entire scalar and schema.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "explicit_payload_encoding_supplies_the_exact_coefficient_round_trip",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 codecs expected coefficient scalar,\n  AtomAdmission schemas utf8 scalar ->\n  G.encode_coefficient codecs expected coefficient = Some (Some scalar) ->\n  G.decode_coefficient codecs expected (Some scalar) = Some coefficient",
+      "line": 318,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Require an actual encoded scalar observation before claiming a coefficient round trip.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "generated_fixed_width_payloads_satisfy_the_existing_length_branch",
+      "kind": "Theorem",
+      "statement": "forall utf8 width value,\n  PayloadValid utf8 (SignedSchema (Some (8 * width))) (le_bytes width value) /\\\n  PayloadValid utf8 (UnsignedSchema (Some (8 * width))) (le_bytes width value)",
+      "line": 325,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Compare fixed signed and unsigned writer lengths with the unchanged payload helper.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "normalized_primitive_float_payloads_pass_exact_atom_validation",
+      "kind": "Theorem",
+      "statement": "forall utf8 format raw,\n  (raw < Wire.width_bound (float_width format))%N ->\n  PayloadValid utf8 (FloatSchema (8 * float_width format))\n    (le_bytes (float_width format) (normalized_float_word format raw))",
+      "line": 333,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Generate primitive f32/f64 wrapper bytes and admit them through the matching atom validator.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "float_payload_admission_requires_the_exact_width",
+      "kind": "Theorem",
+      "statement": "forall format bytes,\n  FloatPayload format bytes -> length bytes = float_width format",
+      "line": 348,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject truncated or extended float byte vectors at the exact 32-bit or 64-bit boundary.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "zero_width_payload_success_does_not_admit_an_invalid_schema",
+      "kind": "Example",
+      "statement": "forall utf8,\n  PayloadValid utf8 (SignedSchema (Some 0)) [] /\\\n  PayloadValid utf8 (UnsignedSchema (Some 0)) [] /\\\n  ~ SchemaValid (SignedSchema (Some 0)) /\\ ~ SchemaValid (UnsignedSchema (Some 0))",
+      "line": 355,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the raw helper acceptance of zero-width empty integer bytes. Require signature validation to reject the zero-width schema.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "boolean_unit_and_arbitrary_bytes_keep_their_exact_domains",
+      "kind": "Example",
+      "statement": "forall utf8,\n  PayloadValid utf8 BooleanSchema [0] /\\ PayloadValid utf8 BooleanSchema [1] /\\\n  ~ PayloadValid utf8 BooleanSchema [2] /\\\n  PayloadValid utf8 UnitSchema [] /\\ ~ PayloadValid utf8 UnitSchema [0] /\\\n  PayloadValid utf8 BytesSchema [255; 0; 128]",
+      "line": 361,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Check both Boolean bytes, byte2 refusal, empty Unit, nonempty Unit refusal, and arbitrary Bytes.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "string_admission_preserves_the_observed_utf8_result_for_the_same_bytes",
+      "kind": "Example",
+      "statement": "forall utf8,\n  utf8 [] = true -> utf8 [195; 169] = true -> utf8 [255] = false ->\n  PayloadValid utf8 Utf8Schema [] /\\ PayloadValid utf8 Utf8Schema [195; 169] /\\\n  ~ PayloadValid utf8 Utf8Schema [255] /\\ PayloadValid utf8 BytesSchema [255]",
+      "line": 368,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Preserve actual UTF-8 success or failure on the same bytes, including empty, non-ASCII, and invalid controls.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "signed_and_unsigned_magnitudes_keep_the_source_zero_and_prefix_rules",
+      "kind": "Example",
+      "statement": "SignedMagnitude [0; 0] /\\ SignedMagnitude [0; 1] /\\ SignedMagnitude [1; 1] /\\\n  ~ SignedMagnitude [1; 0] /\\ ~ SignedMagnitude [0; 0; 1] /\\ ~ SignedMagnitude [2; 1] /\\\n  UnsignedMagnitude [0] /\\ UnsignedMagnitude [1; 0] /\\\n  ~ UnsignedMagnitude [] /\\ ~ UnsignedMagnitude [0; 1]",
+      "line": 374,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Check sign-plus-magnitude zero, negative zero refusal, leading zero refusal, sign-byte refusal, and unsigned magnitude rules.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "typed_signed_little_endian_bytes_are_not_sign_magnitude_atom_bytes",
+      "kind": "Example",
+      "statement": "~ SignedMagnitude [0] /\\ ~ SignedMagnitude [1] /\\ ~ SignedMagnitude [255] /\\\n  SignedMagnitude [0; 0] /\\ SignedMagnitude [0; 1] /\\ SignedMagnitude [1; 1]",
+      "line": 381,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Keep typed BigInt signed little-endian bytes distinct from sign-plus-magnitude atom bytes for zero, positive one, and negative one.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_bounded_float_bytes_preserve_the_source_nan_admission_result",
+      "kind": "Theorem",
+      "statement": "forall format raw,\n  (raw < Wire.width_bound (float_width format))%N ->\n  (FloatPayload format (le_bytes (float_width format) raw) <-> accepted_float_word format raw = true)",
+      "line": 386,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Compare complete bounded IEEE byte validation with the exact source NaN condition in both directions.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "selected_unsigned_schema_and_finite_source_value_supply_exact_atom_admission",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 tag width value,\n  schemas tag = Some (UnsignedSchema (Some (8 * width))) ->\n  0 < width -> (N.of_nat (8 * width) < 65536)%N -> (value < Wire.width_bound width)%N ->\n  AtomAdmission schemas utf8 (C.scalar tag (le_bytes width value)) /\\\n  read_le width (le_bytes width value) = Some value",
+      "line": 396,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose a finite unsigned source value, its exact bytes, and the selected valid schema into atom admission and exact readback.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "selected_signed_schema_and_finite_source_value_supply_exact_atom_admission",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 tag width value,\n  schemas tag = Some (SignedSchema (Some (8 * Datatypes.S width))) ->\n  (N.of_nat (8 * Datatypes.S width) < 65536)%N -> SignedFits width value ->\n  AtomAdmission schemas utf8 (C.scalar tag (le_bytes (Datatypes.S width) (signed_word width value))) /\\\n  signed_value width (signed_word width value) = value",
+      "line": 412,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose a finite signed source value, its exact bytes, and the selected valid schema into atom admission and exact value readback.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "selected_primitive_float_schema_supplies_the_exact_normalized_atom",
+      "kind": "Theorem",
+      "statement": "forall schemas utf8 tag format raw,\n  schemas tag = Some (FloatSchema (8 * float_width format)) ->\n  (raw < Wire.width_bound (float_width format))%N ->\n  AtomAdmission schemas utf8\n    (C.scalar tag (le_bytes (float_width format) (normalized_float_word format raw)))",
+      "line": 429,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Compose the observed NaN word, finite primitive input, normalized writer bytes, and selected schema without assuming payload success.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "float_payloads_refuse_truncated_bytes_and_unsupported_widths",
+      "kind": "Example",
+      "statement": "forall utf8 format,\n  ~ FloatPayload format [] /\\ ~ FloatPayload format [0] /\\\n  ~ PayloadValid utf8 (FloatSchema 16) [0; 0]",
+      "line": 444,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Reject empty and one-byte float payloads at both supported widths. Refuse the unsupported 16-bit float schema.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "source_schema_widths_remain_finite_and_independent_from_payload_checks",
+      "kind": "Example",
+      "statement": "SchemaRepresentable (UnsignedSchema (Some (N.to_nat 65535))) /\\\n  ~ SchemaRepresentable (UnsignedSchema (Some (N.to_nat 65536))) /\\\n  ~ SchemaValid (UnsignedSchema (Some 7))",
+      "line": 455,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the u16 schema-width representation boundary independently from width alignment and payload validation.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "enclosing_section_context": [
+        "canonical_nan : FloatFormat -> N",
+        "observed_nan : NaNObservation canonical_nan; each observed word has the exact NaN mask classification and finite source width"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "fixture_nan_words_supply_the_required_source_observation",
+      "kind": "Example",
+      "statement": "NaNObservation fixture_nan",
+      "line": 466,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Use fixed finite NaN words as controls only. Read actual Rust NaN words in implementation correspondence tests.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "both_float_widths_cover_finite_infinite_nan_and_signed_zero_words",
+      "kind": "Example",
+      "statement": "forall format,\n  map (accepted_float_word fixture_nan format) (float_control_words format) = [true; true; true; true; false; true; true] /\\\n  Forall (fun raw => (raw < Wire.width_bound (float_width format))%N) (float_control_words format)",
+      "line": 474,
+      "property_group": "canonical-atom-payloads",
+      "owner_alias": "U02",
+      "behavior_contract": "Check normal values, positive and negative infinity, canonical and noncanonical NaNs, and both zero signs at both widths.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "runtime/src/canonical_float.rs",
+        "runtime/src/canonical_bigint.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/semantic_term.rs",
+      "lines": "39-46,385-400,885-925",
+      "observation": "Exact u16 schema fields, separate signature validity, and the complete builtin payload helper.",
+      "sha256": "cf17b0258271ff7136eafda41170f634d995dc93478fe122d10d5d3b957862e6"
+    },
+    {
+      "path": "runtime/src/canonical_float.rs",
+      "lines": "35-44,72-79,265-274,309-316",
+      "observation": "Primitive wrappers normalize NaNs to the observed Rust NAN word and negative zero to positive zero, then emit little-endian bits.",
+      "sha256": "d05e88eddcc7337b2489547f19644131e371f9d267f16e254f0d4308f4b5f3d5"
+    },
+    {
+      "path": "runtime/src/canonical_bigint.rs",
+      "lines": "48",
+      "observation": "Typed BigInt bytes use signed little endian. They are not the atom sign-plus-magnitude representation.",
+      "sha256": "e4319e67d4cbb4a9f229fa28f610ea5fdd1be47852f4f55e2418123c55463de8"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/op_enum.rs",
+      "lines": "125-185",
+      "observation": "Primitive f32/f64 content writers use canonical wrappers. The explicit CanonicalFloat64 classifier fallback remains separate P02G evidence.",
+      "sha256": "438d1fa36a4805089ae094d7365753b459cdb21fdff11d40fda4d69e7dd4316c"
+    }
+  ],
+  "source_refinement_limits": [
+    "General float definitions take the actual observed Rust NaN word. The proof requires finite width and exact NaN-mask classification. Fixed numeric NaN patterns are controls only.",
+    "UTF-8 is an explicit source observation over the same byte vector. No new UTF-8 recognizer or correctness claim about the Rust standard library is introduced.",
+    "SchemaRepresentable records u16 fields. SchemaValid records signature admission. PayloadValid preserves the raw helper, including zero-width empty integer payload success.",
+    "The signed and unsigned codec laws apply to bounded source values. The raw length helper alone does not establish a source numeric range.",
+    "The primitive float theorem applies to generated f32/f64 wrapper operations. It does not change the explicit CanonicalFloat64 Debug writer case.",
+    "Coefficient transport requires exact encode/decode observations. A codec or coefficient identity alone supplies no numeric payload interpretation.",
+    "Typed BigInt signed little-endian bytes, semantic atom sign-plus-magnitude bytes, and kernel signed big-endian bytes are distinct. This component supplies no missing cross-route conversion.",
+    "The model reuses SemanticWireScalar for finite byte encoding. Rust primitive/library extraction correspondence remains an implementation property obligation."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+    "stage_path": "proof/RewriteCanonicalAtomPayloads.v",
+    "sha256": "04a95aa0651dfcc29fb0a0b7632f70d617308c5f88ccf08d10afe37ee600dfe4",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteCanonicalAtomPayloads.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "kernel_check": "passed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p04-closure-20261103-r9/IntegratedRewrite.RewriteCanonicalAtomPayloads.assumptions.log",
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p04-closure-20261103-r9/IntegratedRewrite.RewriteCanonicalAtomPayloads.kernel.log",
+  "dependency_closure": "checked-sources.json",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "closed_dependency_declarations": 0,
+  "contracts_sha256": "6750e0df46596bac2e5b4587f20be5dacf565f61697a2418b61298ea001d4aec",
+  "evidence_composition": "Original successful operations plus two targeted kernel recovery operations."
+}

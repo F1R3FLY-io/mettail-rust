@@ -1,0 +1,1799 @@
+{
+  "alias": "P04",
+  "task_id": 12322,
+  "module": "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+  "source": "theories/RewriteUnkeyedFieldCorrespondence.v",
+  "source_sha256": "ec7270a9b32e5807718b03e6aeb34e7b41833be9aac87b5207a1a1c7add17d8e",
+  "local_compile_revision": 1,
+  "declaration_count": 113,
+  "invariants": [
+    {
+      "name": "value_collection_references_retain_the_exact_ordered_roster",
+      "kind": "Theorem",
+      "statement": "forall kind references,\n  C.field_refs (C.CollectionRefs kind (map C.CollectionValue references)) = references",
+      "line": 65,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "value_entry_mapping_retains_the_complete_reference_vector",
+      "kind": "Theorem",
+      "statement": "forall left right,\n  map C.CollectionValue left = map C.CollectionValue right -> left = right",
+      "line": 73,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "sequence_normalization_preserves_the_complete_mapped_field",
+      "kind": "Theorem",
+      "statement": "forall category references normalized,\n  UnkeyedNormalForm (Q.SchemaSequence category) (C.SequenceRefs references) normalized ->\n  normalized = C.SequenceRefs references",
+      "line": 81,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "optional_sequence_normalization_preserves_absence_and_present_order",
+      "kind": "Theorem",
+      "statement": "forall category references normalized,\n  UnkeyedNormalForm (Q.SchemaOptionalSequence category) (C.OptionalSequenceRefs references) normalized ->\n  normalized = C.OptionalSequenceRefs references",
+      "line": 86,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "absent_and_present_empty_sequences_are_distinct_fields",
+      "kind": "Theorem",
+      "statement": "C.OptionalSequenceRefs None <> C.OptionalSequenceRefs (Some [])",
+      "line": 91,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "list_normalization_preserves_the_complete_mapped_field",
+      "kind": "Theorem",
+      "statement": "forall category references normalized,\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionList None category)\n    (C.CollectionRefs (Q.collection_code K.AdmissionList) (map C.CollectionValue references)) normalized ->\n  normalized = C.CollectionRefs (Q.collection_code K.AdmissionList) (map C.CollectionValue references)",
+      "line": 95,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_bag_fields_retain_every_occurrence",
+      "kind": "Theorem",
+      "statement": "forall category references normalized,\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionBag None category)\n    (C.CollectionRefs (Q.collection_code K.AdmissionBag) (map C.CollectionValue references)) normalized ->\n  Permutation references (C.field_refs normalized)",
+      "line": 101,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_bag_fields_preserve_duplicate_counts",
+      "kind": "Theorem",
+      "statement": "forall category references normalized reference,\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionBag None category)\n    (C.CollectionRefs (Q.collection_code K.AdmissionBag) (map C.CollectionValue references)) normalized ->\n  count_occ Nat.eq_dec references reference = count_occ Nat.eq_dec (C.field_refs normalized) reference",
+      "line": 113,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_set_normal_form_has_unique_mapped_references",
+      "kind": "Theorem",
+      "statement": "forall category mapped normalized,\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionSet None category) mapped normalized ->\n  NoDup (C.field_refs normalized)",
+      "line": 119,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "all_unkeyed_normal_forms_preserve_mapped_reference_membership",
+      "kind": "Theorem",
+      "statement": "forall schema mapped normalized,\n  UnkeyedNormalForm schema mapped normalized -> forall reference,\n  In reference (C.field_refs normalized) <-> In reference (C.field_refs mapped)",
+      "line": 127,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "field_child_support_has_exact_selected_dependency_membership",
+      "kind": "Theorem",
+      "statement": "forall observe observations names,\n  child_support observe observations = Some names -> forall name,\n  In name names <-> exists observation part,\n    In observation observations /\\ T.dependencies observe (fst observation) = Some part /\\ In name part",
+      "line": 141,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "one_unknown_child_keeps_the_complete_field_support_unknown",
+      "kind": "Theorem",
+      "statement": "forall observe observations observation,\n  In observation observations -> T.dependencies observe (fst observation) = None ->\n  child_support observe observations = None",
+      "line": 155,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_field_child_support_observes_every_selected_value",
+      "kind": "Theorem",
+      "statement": "forall observe observations,\n  (exists names, child_support observe observations = Some names) <->\n  Forall (fun observation => T.FullyObserved observe (fst observation)) observations",
+      "line": 162,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "equal_selected_value_membership_preserves_support_completeness",
+      "kind": "Theorem",
+      "statement": "forall observe left right,\n  (forall observation, In observation left <-> In observation right) ->\n  ((exists names, child_support observe left = Some names) <->\n   (exists names, child_support observe right = Some names))",
+      "line": 174,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "equal_selected_value_membership_preserves_complete_support_membership",
+      "kind": "Theorem",
+      "statement": "forall observe left right left_names right_names,\n  (forall observation, In observation left <-> In observation right) ->\n  child_support observe left = Some left_names -> child_support observe right = Some right_names ->\n  forall name, In name left_names <-> In name right_names",
+      "line": 186,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "list_bag_and_set_keep_their_distinct_mapped_reference_results",
+      "kind": "Example",
+      "statement": "UnkeyedNormalForm (Q.SchemaCollection K.AdmissionList None 8)\n    (C.CollectionRefs 2 (map C.CollectionValue [3;0;3])) (C.CollectionRefs 2 (map C.CollectionValue [3;0;3])) /\\\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionBag None 8)\n    (C.CollectionRefs 0 (map C.CollectionValue [3;0;3])) (C.CollectionRefs 0 (map C.CollectionValue [0;3;3])) /\\\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionSet None 8)\n    (C.CollectionRefs 1 (map C.CollectionValue [3;0;3])) (C.CollectionRefs 1 (map C.CollectionValue [0;3]))",
+      "line": 199,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_empty_child_roster_is_observed_but_an_unknown_child_is_not",
+      "kind": "Example",
+      "statement": "child_support (fun _ => None) [] = Some [] /\\\n  child_support (fun _ => None) [(F.Atom 7, 10)] = None",
+      "line": 208,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "dropping_an_unobserved_selected_value_changes_support_completeness",
+      "kind": "Example",
+      "statement": "child_support (fun atom => if Nat.eqb atom 0 then Some [] else None)\n    [(F.Atom 0, 10); (F.Atom 1, 10)] = None /\\\n  child_support (fun atom => if Nat.eqb atom 0 then Some [] else None)\n    [(F.Atom 0, 10)] = Some []",
+      "line": 213,
+      "property_group": "complete-child-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete and unknown atom dependencies. Compare support membership with every retained child, including duplicates and bound values. An unknown selected observation must prevent complete support.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unkeyed_fields_have_no_scope_carrier",
+      "kind": "Theorem",
+      "statement": "forall schema field,\n  UnkeyedField schema field -> Fields.NonScope field",
+      "line": 222,
+      "property_group": "canonical-field-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate empty, repeated, and reordered references. Check exact Sequence and OptionalSequence retention, List order, Bag counts, and Set membership. Keep absent and present-empty fields distinct.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_complete_observation_function_supplies_selected_agreement",
+      "kind": "Theorem",
+      "statement": "forall keys (observe : Key -> ChildObservation),\n  SelectedAgreement (map (fun key => (key, observe key)) keys)",
+      "line": 235,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_retained_key_has_an_actual_selected_occurrence",
+      "kind": "Theorem",
+      "statement": "forall (original : list (Key * ChildObservation)) keys,\n  incl keys (map fst original) ->\n  exists selected, map fst selected = keys /\\ incl selected original",
+      "line": 243,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_preserves_exact_pair_membership",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  forall pair, In pair selected <-> In pair original",
+      "line": 257,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_preserves_value_membership",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  forall observation, In observation (map snd selected) <-> In observation (map snd original)",
+      "line": 270,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_preserves_all_observation_properties",
+      "kind": "Theorem",
+      "statement": "forall original selected property,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  Forall property (map snd original) -> Forall property (map snd selected)",
+      "line": 280,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_preserves_support_completion",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  ((exists names, child_support observe (map snd original) = Some names) <->\n   (exists names, child_support observe (map snd selected) = Some names))",
+      "line": 289,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_preserves_support_membership",
+      "kind": "Theorem",
+      "statement": "forall observe original selected before after,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  child_support observe (map snd original) = Some before ->\n  child_support observe (map snd selected) = Some after ->\n  forall name, In name before <-> In name after",
+      "line": 299,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_selected_agreement_cannot_discard_unknown_support",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  SelectedAgreement original -> RetainedSelection original selected ->\n  child_support observe (map snd original) = None -> child_support observe (map snd selected) = None",
+      "line": 310,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pair_permutation_preserves_every_selected_observation",
+      "kind": "Theorem",
+      "statement": "forall (original selected : list (Key * ChildObservation)),\n  Permutation original selected -> Permutation (map snd original) (map snd selected)",
+      "line": 321,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pair_permutation_preserves_support_completion",
+      "kind": "Theorem",
+      "statement": "forall observe (original selected : list (Key * ChildObservation)),\n  Permutation original selected ->\n  ((exists names, child_support observe (map snd original) = Some names) <->\n   (exists names, child_support observe (map snd selected) = Some names))",
+      "line": 325,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_bag_order_transports_every_complete_selected_occurrence",
+      "kind": "Theorem",
+      "statement": "forall original,\n  exists selected, CanonicalBagSelection original selected",
+      "line": 343,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_set_order_selects_only_actual_child_occurrences",
+      "kind": "Theorem",
+      "statement": "forall original,\n  exists selected, CanonicalSetSelection original selected",
+      "line": 354,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_set_selection_has_unique_references_and_complete_key_membership",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  CanonicalSetSelection original selected ->\n  NoDup (map fst selected) /\\ RetainedSelection original selected",
+      "line": 364,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_set_selection_preserves_complete_observations_under_agreement",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  CanonicalSetSelection original selected -> SelectedAgreement original ->\n  forall observation, In observation (map snd selected) <-> In observation (map snd original)",
+      "line": 373,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_bag_selection_preserves_full_pair_multiplicity",
+      "kind": "Theorem",
+      "statement": "forall original selected pair decide,\n  CanonicalBagSelection original selected ->\n  count_occ decide original pair = count_occ decide selected pair",
+      "line": 382,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_reference_mapping_retains_each_original_child_value",
+      "kind": "Theorem",
+      "statement": "forall resolve original mapped (observations : list ChildObservation),\n  Roots.FieldReferencesMapped resolve original mapped ->\n  List.length observations = List.length (C.field_refs original) ->\n  Forall2 (fun left right => resolve (fst left) = Some (fst right) /\\ snd left = snd right)\n    (combine (C.field_refs original) observations) (combine (C.field_refs mapped) observations)",
+      "line": 387,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_set_reference_collision_alone_cannot_preserve_unknown_support",
+      "kind": "Example",
+      "statement": "let original := [(0, (F.Atom 0, 10)); (0, (F.Atom 1, 10))] in\n  let selected := [(0, (F.Atom 0, 10))] in\n  CanonicalSetSelection original selected /\\ ~ SelectedAgreement original /\\\n  child_support (fun atom => if Nat.eqb atom 0 then Some [] else None) (map snd original) = None /\\\n  child_support (fun atom => if Nat.eqb atom 0 then Some [] else None) (map snd selected) = Some []",
+      "line": 403,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "exact_key_acquisition_preserves_every_ordered_child_observation",
+      "kind": "Theorem",
+      "statement": "forall find exact_key original selected,\n  ExactKeyRoster find exact_key original selected ->\n  map snd selected = map snd original /\\ List.length selected = List.length original",
+      "line": 445,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_unavailable_ground_key_cannot_create_a_keyed_observation",
+      "kind": "Theorem",
+      "statement": "forall find exact_key input selected,\n  exact_key (find (fst input)) = None -> ~ ExactKeyAt find exact_key input selected",
+      "line": 453,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_bag_normalization_preserves_full_occurrence_multiplicity",
+      "kind": "Theorem",
+      "statement": "forall original selected occurrence decide,\n  KernelBagSelection original selected ->\n  count_occ decide original occurrence = count_occ decide selected occurrence",
+      "line": 457,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_bag_normalization_preserves_complete_support",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  KernelBagSelection original selected ->\n  ((exists names, child_support observe (map snd original) = Some names) <->\n   (exists names, child_support observe (map snd selected) = Some names))",
+      "line": 462,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "strongly_sorted_prefixes_retain_their_sorted_suffixes",
+      "kind": "Lemma",
+      "statement": "forall prefix suffix,\n  StronglySorted KernelOrder (prefix ++ suffix) -> StronglySorted KernelOrder suffix",
+      "line": 471,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_first_sorted_key_occurrence_has_the_least_representative_class",
+      "kind": "Theorem",
+      "statement": "(forall key, ~ key_before key key) -> forall sorted selected candidate,\n  StronglySorted KernelOrder sorted -> FirstKeyOccurrence sorted selected ->\n  In candidate sorted -> kernel_key candidate = kernel_key selected ->\n  kernel_class selected <= kernel_class candidate",
+      "line": 478,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_set_selection_retains_only_actual_complete_occurrences",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  KernelSetSelection original selected -> incl selected original",
+      "line": 494,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_set_selection_keeps_the_least_actual_class_for_each_key",
+      "kind": "Theorem",
+      "statement": "(forall key, ~ key_before key key) -> forall original selected occurrence candidate,\n  KernelSetSelection original selected -> In occurrence selected -> In candidate original ->\n  kernel_key candidate = kernel_key occurrence -> kernel_class occurrence <= kernel_class candidate",
+      "line": 504,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_set_selection_supplies_the_exact_key_observation_selection",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  KernelSetSelection original selected ->\n  RetainedSelection (map kernel_key_view original) (map kernel_key_view selected)",
+      "line": 516,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_set_selection_preserves_support_only_under_complete_selected_agreement",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  KernelSetSelection original selected -> SelectedAgreement (map kernel_key_view original) ->\n  ((exists names, child_support observe (map snd original) = Some names) <->\n   (exists names, child_support observe (map snd selected) = Some names))",
+      "line": 527,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "kernel_set_selection_preserves_complete_dependency_membership",
+      "kind": "Theorem",
+      "statement": "forall observe original selected before after,\n  KernelSetSelection original selected -> SelectedAgreement (map kernel_key_view original) ->\n  child_support observe (map snd original) = Some before ->\n  child_support observe (map snd selected) = Some after ->\n  forall name, In name before <-> In name after",
+      "line": 539,
+      "property_group": "runtime-key-class-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Observe actual find results and exact keys. Check full occurrence permutation, tuple ordering, and least retained class per Set key. Include equal key/class occurrences with different observations and unavailable keys. Check support only under complete observation agreement.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_unkeyed_selection_retains_only_actual_pairs",
+      "kind": "Theorem",
+      "statement": "forall kind original selected,\n  CompleteUnkeyedSelection kind original selected -> incl selected original",
+      "line": 566,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_unkeyed_selection_preserves_exact_observation_membership",
+      "kind": "Theorem",
+      "statement": "forall kind original selected,\n  CompleteUnkeyedSelection kind original selected ->\n  forall observation, In observation (map snd selected) <-> In observation (map snd original)",
+      "line": 576,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_unkeyed_selection_preserves_complete_support",
+      "kind": "Theorem",
+      "statement": "forall observe kind original selected,\n  CompleteUnkeyedSelection kind original selected ->\n  ((exists names, child_support observe (map snd original) = Some names) <->\n   (exists names, child_support observe (map snd selected) = Some names))",
+      "line": 588,
+      "property_group": "complete-pair-selection",
+      "owner_alias": "U03",
+      "behavior_contract": "Carry each complete child observation with its mapped reference. Check identity, permutation, and Set selection separately. Compare all selected observations before using equal references to preserve support.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "actual_recursive_and_native_children_derive_registered_typing",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  ChildAt source frames root value expected -> RegisteredChild source frames (value, expected)",
+      "line": 717,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_selected_child_retains_its_actual_source_root",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  ChildAt source frames root value expected -> exists target, nth_error (nodes source) root = Some target",
+      "line": 728,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "missing_source_roots_refuse_both_child_routes",
+      "kind": "Theorem",
+      "statement": "forall source frames root value expected,\n  nth_error (nodes source) root = None -> ~ ChildAt source frames root value expected",
+      "line": 736,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_field_children_retain_the_exact_carrier_count_and_types",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  G.encode_typed_field (codecs source) (Q.erase_schema schema) typed = Some field /\\\n  List.length observations = List.length (C.field_refs field) /\\\n  Forall (RegisteredChild source extended) observations",
+      "line": 760,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_observed_child_keeps_its_exact_field_occurrence_and_backward_target",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations index observation,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  nth_error observations index = Some observation ->\n  exists reference category target declaration,\n    SourceFieldOccurrence source frames ambient binder_roster parent position canonical_source row_index row projection\n      schema field typed index reference category extended /\\\n    ChildAt source extended reference (fst observation) (snd observation) /\\\n    reference < parent /\\ nth_error (nodes source) reference = Some target /\\\n    nth_error (Q.context_signature (context source)) (fst target) = Some declaration /\\\n    Q.signature_operator_id declaration = fst target /\\ Q.HeaderMatches declaration (C.node_op (snd target)) /\\\n    C.core_category (C.node_op (snd target)) = category",
+      "line": 779,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unkeyed_field_children_keep_the_incoming_frames",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations -> extended = frames",
+      "line": 807,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_field_children_cannot_omit_a_repeated_occurrence",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  List.length observations <> List.length (C.field_refs field) ->\n  ~ FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n      schema field typed extended observations",
+      "line": 819,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "derived_homogeneous_results_type_every_collection_child",
+      "kind": "Theorem",
+      "statement": "forall source frames observations element,\n  Forall (RegisteredChild source frames) observations ->\n  Forall (fun observation => snd observation = element) observations ->\n  Forall2 (T.RegisteredTyped (View.context_sorts (value_context source))\n    (Typing.OperatorNodeContract (value_context source)) (View.literal_sorts (value_context source))\n    (O.lexical_scope frames ambient)) (map fst observations) (repeat element (List.length observations))",
+      "line": 832,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_wrong_derived_result_refuses_homogeneous_collection_typing",
+      "kind": "Theorem",
+      "statement": "forall observations element observation,\n  In observation observations -> snd observation <> element ->\n  ~ Forall (fun selected : ChildObservation => snd selected = element) observations",
+      "line": 844,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_complete_field_roster_retains_every_actual_child",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  Forall (fun pair => ChildAt source extended (fst pair) (fst (snd pair)) (snd (snd pair)))\n    (FieldRoster field observations)",
+      "line": 855,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selecting_complete_field_pairs_preserves_actual_child_typing",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations selected,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  incl selected (FieldRoster field observations) ->\n  Forall (RegisteredChild source extended) (map snd selected)",
+      "line": 868,
+      "property_group": "actual-field-child-join",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted canonical fields and actual native or recursive child roots. Check every ordered occurrence, backward target, frame, category, and derived result sort. Reject missing roots, missing frames, wrong result sorts, and omitted repeated occurrences.",
+      "planned_property_locations": [
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "supplied_collection_heads_derive_the_exact_operator_contract",
+      "kind": "Theorem",
+      "statement": "forall source owner frames supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared,\n  CollectionHeadAt source owner frames supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared ->\n  Typing.OperatorNodeContract (value_context source) operator\n    (repeat element (List.length selected)) result",
+      "line": 913,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_collection_heads_and_actual_field_children_derive_registered_typing",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations selected owner supplied construction_sorts authored_arena authored_root\n    shape operator arguments result element declared,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  incl selected (FieldRoster field observations) ->\n  CollectionHeadAt source owner extended supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  Forall (fun observation => snd observation = element) (map snd selected) ->\n  T.RegisteredTyped (View.context_sorts (value_context source))\n    (Typing.OperatorNodeContract (value_context source)) (View.literal_sorts (value_context source))\n    (O.lexical_scope extended ambient) (F.Node operator (map fst (map snd selected))) result",
+      "line": 932,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "supplied_collection_arguments_retain_every_selected_position",
+      "kind": "Theorem",
+      "statement": "forall source owner frames supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared,\n  CollectionHeadAt source owner frames supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared ->\n  List.length arguments = List.length selected /\\\n  forall index pair, nth_error selected index = Some pair ->\n    exists argument, nth_error arguments index = Some argument /\\\n      argument_child_observed source owner frames (fst pair) argument (fst (snd pair)) (snd (snd pair))",
+      "line": 968,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_missing_supplied_argument_refuses_the_complete_handoff",
+      "kind": "Theorem",
+      "statement": "forall source owner frames arguments selected,\n  List.length arguments <> List.length selected -> ~ ArgumentHandoff source owner frames arguments selected",
+      "line": 986,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_alternate_label_cannot_replace_the_same_supplied_application",
+      "kind": "Theorem",
+      "statement": "forall (supplied : Construct.S.Value) operator alternate arguments other_arguments,\n  supplied = K.LogicApplication operator arguments ->\n  supplied = K.LogicApplication alternate other_arguments -> operator = alternate /\\ arguments = other_arguments",
+      "line": 990,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_collection_node_support_is_exactly_the_complete_child_support",
+      "kind": "Theorem",
+      "statement": "forall observe operator (selected : list (nat * ChildObservation)),\n  T.dependencies observe (F.Node operator (map fst (map snd selected))) = child_support observe (map snd selected)",
+      "line": 996,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_normalized_field_selections_derive_the_supplied_collection_type",
+      "kind": "Corollary",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations selected owner supplied construction_sorts authored_arena authored_root\n    shape operator arguments result element declared category,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  schema = Q.SchemaCollection (Typing.runtime_collection_kind declared) None category ->\n  CompleteUnkeyedSelection declared (FieldRoster field observations) selected ->\n  CollectionHeadAt source owner extended supplied selected construction_sorts authored_arena authored_root\n    shape operator arguments result element declared ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  Forall (fun observation => snd observation = element) (map snd selected) ->\n  T.RegisteredTyped (View.context_sorts (value_context source))\n    (Typing.OperatorNodeContract (value_context source)) (View.literal_sorts (value_context source))\n    (O.lexical_scope extended ambient) (F.Node operator (map fst (map snd selected))) result /\\\n  List.length arguments = List.length selected /\\\n  forall observe,\n    (exists names, child_support observe (map snd (FieldRoster field observations)) = Some names) <->\n    (exists names, T.dependencies observe (F.Node operator (map fst (map snd selected))) = Some names)",
+      "line": 1000,
+      "property_group": "selected-collection-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Retain the supplied application and its exact operator lookup. Pair each argument with the same canonical root and complete child observation. Check the declared kind, absent key and mode, homogeneous derived results, and complete normalized roster. Reject missing arguments and replacement labels. Physical adoption must supply the explicit handoff.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "appending_source_nodes_preserves_each_selected_lookup",
+      "kind": "Theorem",
+      "statement": "forall A (before after : list A) index value,\n  nth_error before index = Some value -> nth_error (before ++ after) index = Some value",
+      "line": 1039,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_extended_projection_retains_each_original_selected_row",
+      "kind": "Theorem",
+      "statement": "forall index row projection,\n  Q.SelectedProjectionRow before index row projection -> Q.SelectedProjectionRow after index row projection",
+      "line": 1057,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_extended_source_preserves_each_actual_typed_reference",
+      "kind": "Theorem",
+      "statement": "forall parent category reference,\n  Admission.TypedReference before sources parent category reference ->\n  Admission.TypedReference after (sources ++ added) parent category reference",
+      "line": 1064,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_extension_retains_the_entire_selected_field",
+      "kind": "Theorem",
+      "statement": "forall codecs parent position source index row projection schema field typed,\n  Fields.SelectedField before sources codecs parent position source index row projection schema field typed ->\n  Fields.SelectedField after (sources ++ added) codecs parent position source index row projection schema field typed",
+      "line": 1074,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_extension_preserves_the_actual_scope_body_lookup",
+      "kind": "Theorem",
+      "statement": "forall category_sorts sorts schema limits frames ambient roster field body extended,\n  O.ScopeView category_sorts sorts (map snd sources) schema limits frames ambient roster field body extended ->\n  O.ScopeView category_sorts sorts (map snd (sources ++ added)) schema limits frames ambient roster field body extended",
+      "line": 1094,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "source_extension_preserves_the_field_frame_transition",
+      "kind": "Theorem",
+      "statement": "forall category_sorts sorts limits frames ambient roster schema field extended,\n  Fields.FieldFrames category_sorts sorts (map snd sources) limits frames ambient roster schema field extended ->\n  Fields.FieldFrames category_sorts sorts (map snd (sources ++ added)) limits frames ambient roster schema field extended",
+      "line": 1104,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_checked_source_extension_preserves_the_complete_field_carrier",
+      "kind": "Theorem",
+      "statement": "forall codecs category_sorts sorts limits frames ambient roster parent position source index row projection schema field typed extended,\n  Fields.FieldCarrierAt before sources codecs category_sorts sorts limits frames ambient roster\n    parent position source index row projection schema field typed extended ->\n  C.well_formed_arena (map snd (sources ++ added)) -> Q.UniqueOperatorPairs (Q.context_signature after) ->\n  Fields.FieldCarrierAt after (sources ++ added) codecs category_sorts sorts limits frames ambient roster\n    parent position source index row projection schema field typed extended",
+      "line": 1115,
+      "property_group": "checked-source-prefix",
+      "owner_alias": "U03",
+      "behavior_contract": "Extend a checked source arena and projection table. Preserve each retained indexed row, exact field codec, backward target, and lexical frame transition. Require the extended arena and operator-pair checks independently.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_original_name_observation_survives_a_checked_source_extension",
+      "kind": "Theorem",
+      "statement": "forall boolean added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  PrefixVariableAt boolean added tt 1 0 7 1 2 102 composed_name_row composed_name_projection 0 (7, composed_name_node)\n    (C.BoundVariable 0 0) (F.binding 20 20) 20 (O.scope_limits 8 8) 8 composed_frames [] (fun _ => None)",
+      "line": 1204,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_retained_name_enters_the_actual_child_relation",
+      "kind": "Theorem",
+      "statement": "forall boolean added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  FixtureChildAt boolean composed_signature composed_context (native_fixture_nodes boolean ++ added)\n    tt composed_frames 0 (F.Bound (F.binding 20 20)) 20",
+      "line": 1221,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "sequence_parents_have_only_actual_backward_references",
+      "kind": "Theorem",
+      "statement": "forall boolean references,\n  Forall (fun reference => reference < 3) references ->\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ sequence_added references))",
+      "line": 1233,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_sequence_parent_retains_its_actual_field_carrier",
+      "kind": "Theorem",
+      "statement": "forall boolean references,\n  Forall (eq 0) references ->\n  Fields.FieldCarrierAt composed_context (native_fixture_nodes boolean ++ sequence_added references)\n    native_fixture_codecs (composed_category_sort tt) composed_sorts (O.scope_limits 8 8)\n    composed_frames [] [] 3 1 (6, sequence_node references) 6 (B.fixture_row 7) (U.fixture_projection 7)\n    (Q.SchemaSequence 8) (C.SequenceRefs references) (G.TypedSequence references) composed_frames",
+      "line": 1244,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_sequence_field_joins_every_repeated_actual_name_child",
+      "kind": "Theorem",
+      "statement": "forall boolean references,\n  Forall (eq 0) references ->\n  FixtureFieldAt boolean composed_signature composed_context (native_fixture_nodes boolean ++ sequence_added references)\n    tt composed_frames [] 3 1 (6, sequence_node references) 6 (B.fixture_row 7) (U.fixture_projection 7)\n    (Q.SchemaSequence 8) (C.SequenceRefs references) (G.TypedSequence references) composed_frames\n    (repeat (F.Bound (F.binding 20 20), 20) (List.length references))",
+      "line": 1272,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "empty_and_repeated_sequences_have_complete_source_children",
+      "kind": "Example",
+      "statement": "forall boolean,\n  FixtureFieldAt boolean composed_signature composed_context (native_fixture_nodes boolean ++ sequence_added [])\n    tt composed_frames [] 3 1 (6, sequence_node []) 6 (B.fixture_row 7) (U.fixture_projection 7)\n    (Q.SchemaSequence 8) (C.SequenceRefs []) (G.TypedSequence []) composed_frames [] /\\\n  FixtureFieldAt boolean composed_signature composed_context (native_fixture_nodes boolean ++ sequence_added [0;0])\n    tt composed_frames [] 3 1 (6, sequence_node [0;0]) 6 (B.fixture_row 7) (U.fixture_projection 7)\n    (Q.SchemaSequence 8) (C.SequenceRefs [0;0]) (G.TypedSequence [0;0]) composed_frames\n    [(F.Bound (F.binding 20 20),20); (F.Bound (F.binding 20 20),20)]",
+      "line": 1297,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_repeated_sequence_has_complete_nonempty_lexical_support",
+      "kind": "Example",
+      "statement": "child_support (fun _ => None) [(F.Bound (F.binding 20 20),20); (F.Bound (F.binding 20 20),20)] = Some [20;20]",
+      "line": 1307,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "checked_row_rosters_compose_at_their_exact_next_index",
+      "kind": "Lemma",
+      "statement": "forall declarations projections start extra extra_projection,\n  Q.RowsCheckedFrom start declarations projections ->\n  Q.RowsCheckedFrom (start + List.length declarations) extra extra_projection ->\n  Q.RowsCheckedFrom start (declarations ++ extra) (projections ++ extra_projection)",
+      "line": 1322,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_added_field_row_retains_the_checked_prefix",
+      "kind": "Theorem",
+      "statement": "forall schema observation,\n  Q.FieldCompatible 0 1 schema observation -> Q.RowsChecked (extended_context schema observation)",
+      "line": 1335,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_added_row_has_a_fresh_grammar_operator_pair",
+      "kind": "Theorem",
+      "statement": "forall schema,\n  Q.UniqueOperatorPairs (extended_signature schema)",
+      "line": 1350,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_original_signature_lookup_survives_the_added_row",
+      "kind": "Theorem",
+      "statement": "forall schema index row,\n  nth_error composed_signature index = Some row -> nth_error (extended_signature schema) index = Some row",
+      "line": 1357,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_original_projection_lookup_survives_the_added_row",
+      "kind": "Theorem",
+      "statement": "forall schema observation index projection,\n  nth_error (Q.context_image composed_context) index = Some projection ->\n  nth_error (Q.context_image (extended_context schema observation)) index = Some projection",
+      "line": 1361,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_added_parent_preserves_backward_source_order",
+      "kind": "Theorem",
+      "statement": "forall boolean field,\n  Forall (fun reference => reference < 3) (C.field_refs field) ->\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added_sources field))",
+      "line": 1366,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_checked_added_field_has_its_exact_source_carrier",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation field typed,\n  Q.FieldCompatible 0 1 schema observation ->\n  Admission.StructuralFieldAdmission schema field ->\n  Admission.FieldReferencesTyped (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added_sources field) 3 schema field ->\n  G.decode_typed_field native_fixture_codecs (Q.erase_schema schema) field = Some typed ->\n  Fields.NonScope field ->\n  Fields.FieldCarrierAt (extended_context schema observation) (native_fixture_nodes boolean ++ added_sources field)\n    native_fixture_codecs (composed_category_sort tt) composed_sorts (O.scope_limits 8 8)\n    composed_frames [] [] 3 0 (8, added_node field) 8 (added_row schema) (added_projection observation)\n    schema field typed composed_frames",
+      "line": 1378,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_unkeyed_collection_projection_checks_the_actual_single_field",
+      "kind": "Theorem",
+      "statement": "forall kind,\n  Q.FieldCompatible 0 1 (Q.SchemaCollection kind None 7) (collection_observation kind)",
+      "line": 1407,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "native_and_constructor_roots_have_the_actual_collection_category",
+      "kind": "Theorem",
+      "statement": "forall boolean kind references,\n  Forall (fun reference => reference = 1 \\/ reference = 2) references ->\n  Admission.FieldReferencesTyped (extended_context (Q.SchemaCollection kind None 7) (collection_observation kind))\n    (native_fixture_nodes boolean ++ added_sources (collection_field kind references)) 3\n    (Q.SchemaCollection kind None 7) (collection_field kind references)",
+      "line": 1411,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_unkeyed_collection_retains_its_actual_source_field",
+      "kind": "Theorem",
+      "statement": "forall boolean kind references,\n  Forall (fun reference => reference = 1 \\/ reference = 2) references ->\n  Fields.FieldCarrierAt (extended_context (Q.SchemaCollection kind None 7) (collection_observation kind))\n    (native_fixture_nodes boolean ++ added_sources (collection_field kind references))\n    native_fixture_codecs (composed_category_sort tt) composed_sorts (O.scope_limits 8 8)\n    composed_frames [] [] 3 0 (8, added_node (collection_field kind references)) 8\n    (added_row (Q.SchemaCollection kind None 7)) (added_projection (collection_observation kind))\n    (Q.SchemaCollection kind None 7) (collection_field kind references)\n    (G.TypedCollection (Q.collection_code kind) (map C.CollectionValue references)) composed_frames",
+      "line": 1436,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_original_name_retains_its_producer_and_field_in_the_extended_signature",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  ExtendedVariableAt boolean schema observation added tt 1 0 7 1 2 102 composed_name_row composed_name_projection\n    0 (7, composed_name_node) (C.BoundVariable 0 0) (F.binding 20 20) 20\n    (O.scope_limits 8 8) 8 composed_frames [] (fun _ => None)",
+      "line": 1462,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_extended_name_enters_the_same_actual_child_relation",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  FixtureChildAt boolean (extended_signature schema) (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added) tt composed_frames 0 (F.Bound (F.binding 20 20)) 20",
+      "line": 1484,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_existing_native_join_enters_the_extended_source_context",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added frames,\n  NoDup (map F.binder_identity (O.lexical_scope frames [])) ->\n  FixtureChildAt boolean (extended_signature schema) (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added) tt frames 1 (F.Atom 61) 10",
+      "line": 1494,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_optional_sequence_row_has_distinct_checked_templates",
+      "kind": "Theorem",
+      "statement": "Q.FieldCompatible 0 1 (Q.SchemaOptionalSequence 8) optional_observation",
+      "line": 1521,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_optional_name_occurrence_has_its_actual_target_category",
+      "kind": "Theorem",
+      "statement": "forall boolean references,\n  Forall (eq 0) (optional_references references) ->\n  Admission.FieldReferencesTyped (extended_context (Q.SchemaOptionalSequence 8) optional_observation)\n    (native_fixture_nodes boolean ++ added_sources (C.OptionalSequenceRefs references)) 3\n    (Q.SchemaOptionalSequence 8) (C.OptionalSequenceRefs references)",
+      "line": 1525,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_optional_sequence_retains_its_complete_actual_source_children",
+      "kind": "Theorem",
+      "statement": "forall boolean references,\n  Forall (eq 0) (optional_references references) ->\n  FixtureFieldAt boolean (extended_signature (Q.SchemaOptionalSequence 8))\n    (extended_context (Q.SchemaOptionalSequence 8) optional_observation)\n    (native_fixture_nodes boolean ++ added_sources (C.OptionalSequenceRefs references))\n    tt composed_frames [] 3 0 (8, added_node (C.OptionalSequenceRefs references)) 8\n    (added_row (Q.SchemaOptionalSequence 8)) (added_projection optional_observation)\n    (Q.SchemaOptionalSequence 8) (C.OptionalSequenceRefs references) (G.TypedOptionalSequence references) composed_frames\n    (repeat (F.Bound (F.binding 20 20), 20) (List.length (optional_references references)))",
+      "line": 1545,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_original_boolean_enters_the_extended_recursive_source_closure",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added frames,\n  NoDup (map F.binder_identity (O.lexical_scope frames [])) ->\n  FixtureRecursiveAt boolean (extended_signature schema) (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added) tt frames 1 (F.Atom 61) 10",
+      "line": 1623,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_original_scope_retains_its_complete_source_occurrence",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  ExtendedUnaryScopeAt boolean schema observation added tt 0 0 0 0 0 0\n    (B.fixture_row 0) (U.fixture_projection 0) (B.fixture_descriptor 0)\n    2 (0, composed_ordinary_node) \"Name\"%string \"Proc\"%string [R.CategoryField 1 R.Required] [Q.SchemaChild 8] 0\n    (O.scope_schema 8 7 1 (Some 1)) [C.ChildRef 0] 8 1 1 [F.binding 10 20] 30 20 10\n    (O.scope_limits 8 8) composed_frames [] composed_extended",
+      "line": 1641,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_original_constructor_retains_its_actual_name_and_scoped_native_body",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation added,\n  C.well_formed_arena (map snd (native_fixture_nodes boolean ++ added)) ->\n  FixtureRecursiveAt boolean (extended_signature schema) (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added) tt composed_frames 2 (F.Node 99 native_fixture_values) 10",
+      "line": 1667,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_repeated_collection_roster_selects_only_actual_child_roots",
+      "kind": "Lemma",
+      "statement": "Forall (fun reference => reference = 1 \\/ reference = 2) [2;1;2]",
+      "line": 1725,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_collection_field_joins_its_actual_native_and_recursive_children",
+      "kind": "Theorem",
+      "statement": "forall boolean kind references,\n  UnkeyedKind kind -> Forall (fun reference => reference = 1 \\/ reference = 2) references ->\n  CompleteCollectionField boolean kind references",
+      "line": 1741,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "empty_and_repeated_collections_retain_complete_source_evidence",
+      "kind": "Example",
+      "statement": "forall boolean kind,\n  UnkeyedKind kind -> CompleteCollectionField boolean kind [] /\\ CompleteCollectionField boolean kind [2;1;2]",
+      "line": 1772,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_complete_repeated_list_keeps_order_and_the_bag_keeps_multiplicity",
+      "kind": "Example",
+      "statement": "forall boolean,\n  CompleteCollectionField boolean K.AdmissionList [2;1;2] /\\\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionList None 7)\n    (collection_field K.AdmissionList [2;1;2]) (collection_field K.AdmissionList [2;1;2]) /\\\n  CompleteCollectionField boolean K.AdmissionBag [2;1;2] /\\\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionBag None 7)\n    (collection_field K.AdmissionBag [2;1;2]) (collection_field K.AdmissionBag [1;2;2])",
+      "line": 1780,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_complete_repeated_set_keeps_exact_distinct_reference_membership",
+      "kind": "Example",
+      "statement": "forall boolean,\n  CompleteCollectionField boolean K.AdmissionSet [2;1;2] /\\\n  UnkeyedNormalForm (Q.SchemaCollection K.AdmissionSet None 7)\n    (collection_field K.AdmissionSet [2;1;2]) (collection_field K.AdmissionSet [1;2])",
+      "line": 1799,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_real_missing_source_root_cannot_supply_a_child",
+      "kind": "Example",
+      "statement": "forall boolean kind frames value result,\n  ~ FixtureChildAt boolean (extended_signature (Q.SchemaCollection kind None 7))\n    (extended_context (Q.SchemaCollection kind None 7) (collection_observation kind))\n    (native_fixture_nodes boolean ++ added_sources (collection_field kind [2;1;2])) tt frames 4 value result",
+      "line": 1812,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_actual_name_child_cannot_discard_its_required_frame",
+      "kind": "Example",
+      "statement": "forall boolean schema observation added,\n  ~ FixtureChildAt boolean (extended_signature schema) (extended_context schema observation)\n    (native_fixture_nodes boolean ++ added) tt [] 0 (F.Bound (F.binding 20 20)) 20",
+      "line": 1822,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_complete_collection_cannot_drop_the_last_repeated_child",
+      "kind": "Example",
+      "statement": "forall boolean kind,\n  ~ ObservedCollectionField boolean kind [2;1;2] (map collection_child [2;1])",
+      "line": 1831,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_actual_function_child_keeps_its_semantic_result_distinct_from_its_canonical_category",
+      "kind": "Example",
+      "statement": "FixtureChildAt false composed_signature composed_context composed_nodes tt composed_frames 3\n    (F.Bind [F.binding 10 20] (F.Bound (F.binding 30 10))) 30 /\\\n  composed_category_sort tt (C.core_category (C.node_op composed_hol_node)) = Some 10 /\\\n  ~ Forall (fun observation : ChildObservation => snd observation = 10)\n      [(F.Bind [F.binding 10 20] (F.Bound (F.binding 30 10)), 30)]",
+      "line": 1839,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_real_repeated_collection_has_complete_support_only_with_complete_child_observations",
+      "kind": "Example",
+      "statement": "forall boolean kind,\n  UnkeyedKind kind -> CompleteCollectionField boolean kind [2;1;2] /\\\n  child_support (fun _ => Some []) (map collection_child [2;1;2]) = Some [20;20] /\\\n  child_support (fun _ => None) (map collection_child [2;1;2]) = None",
+      "line": 1851,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_repeated_source_set_has_complete_selected_agreement",
+      "kind": "Example",
+      "statement": "let original := map (fun reference => (reference, collection_child reference)) [2;1;2] in\n  let selected := map (fun reference => (reference, collection_child reference)) [1;2] in\n  SelectedAgreement original /\\ CanonicalSetSelection original selected /\\\n  child_support (fun _ => Some []) (map snd original) = Some [20;20] /\\\n  child_support (fun _ => Some []) (map snd selected) = Some [20]",
+      "line": 1862,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_native_process_root_cannot_satisfy_a_name_collection_field",
+      "kind": "Example",
+      "statement": "forall boolean kind,\n  ~ Admission.FieldReferencesTyped (extended_context (Q.SchemaCollection kind None 8) (collection_observation kind))\n      (native_fixture_nodes boolean ++ added_sources (collection_field kind [1])) 3\n      (Q.SchemaCollection kind None 8) (collection_field kind [1])",
+      "line": 1875,
+      "property_group": "inhabited-source-controls",
+      "owner_alias": "U03",
+      "behavior_contract": "Generalize the actual Name, native Boolean, recursive constructor, and scoped-body witnesses. Vary empty and repeated Sequence, OptionalSequence, List, Bag, and Set fields. Preserve the exact producer metadata, installed context, and every child occurrence. Reproduce each recorded positive or negative control.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term/canonical.rs",
+        "rholang-runtime/src/installed_flt.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/semantic_term/canonical.rs",
+      "sha256": "ff6f578d672ccc23cb63fabfab16fad598043f64a7e301983293142fa1d2b3fc",
+      "lines": "310-345",
+      "observation": "List retains mapped order. Bag sorts mapped references. Set removes duplicate mapped references."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "9289-9307",
+      "observation": "The unkeyed signature checks exact kind, element, absent key, absent mode, and homogeneous child results."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "11275-11286",
+      "observation": "The collection construction operator comes from the actual declared source sort."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "11715-11765",
+      "observation": "List leaves the child vector unchanged. Bag and Set sort exact key/class tuples. Set retains the first tuple for each key."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "12028-12052",
+      "observation": "Each key observation retains the actual representative class from find and the exact ground key."
+    },
+    {
+      "path": "semantic-key/src/lib.rs",
+      "sha256": "06da741bf0ea196184e53dbd6b52c63538913aec39ea7a2fb69c6c585f0a85dd",
+      "lines": "985-1012",
+      "observation": "Exact key equality and order compare complete byte streams. Numeric model key identities do not establish this order."
+    },
+    {
+      "path": "dovetail/src/egraph.rs",
+      "sha256": "ddf9b7c15460ebd95b4449ddcdbe9ab5e936ef47c360c5e8d3fc545e2018afa4",
+      "lines": "27-28",
+      "observation": "Representative class ordering uses the ordered class identifier."
+    }
+  ],
+  "source_refinement_limits": [
+    "P01 recursive observations and P02S installed native observations retain their explicit source getters and codec refinements. P04 does not prove the Rust adapters.",
+    "Canonical reference sorting and runtime exact-key/class sorting use different coordinates. Their connection requires retained complete occurrence observations.",
+    "CollectionHeadAt compares an actual supplied application with the source-selected operator enum. ArgumentHandoff is an invocation-fixed external relation, not a typing axiom.",
+    "The supplied application is not proved to be the output of SourceInstantiation or BuildApply. P08B and U03 must construct the physical occurrence/adoption handoff, including normalization and scoped values.",
+    "The generic key order must refine the reached ContentKey byte comparator. Numeric ExactKey identity alone does not supply that order.",
+    "Ground-key acquisition can fail under its structural, bounded, cancellation, and allocation contracts. The relation records successful observations only and models no cache-miss rejection.",
+    "Set support preservation requires equal complete observations for equal keys. Equal keys or equal class identifiers alone do not prove equal lexical support.",
+    "The least-class result assumes an irreflexive strict key order. It does not choose a unique attached observation when unstable sorting receives equal key/class tuples.",
+    "Sequence and OptionalSequence remain field carriers. The proof does not invent collection operators for these fields.",
+    "This component adds no parser, evaluator, runtime code, final task audit, or completed G01 gate."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+    "stage_path": "proof/RewriteUnkeyedFieldCorrespondence.v",
+    "sha256": "ec7270a9b32e5807718b03e6aeb34e7b41833be9aac87b5207a1a1c7add17d8e",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteUnkeyedFieldCorrespondence.v"
+  }
+}

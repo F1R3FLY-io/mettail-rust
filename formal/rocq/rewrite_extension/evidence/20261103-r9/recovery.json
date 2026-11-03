@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "ocamlrunparam": "o=50,v=0x400",
+  "source_changes": false,
+  "proof_changes": false,
+  "rechecked_kernel_targets": [
+    "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+    "IntegratedRewrite.RewriteVariantFieldLayout"
+  ],
+  "memory_limit_bytes": 1073741824,
+  "memory_swap_max_bytes": 0,
+  "peak_child_rss_kib": 630260,
+  "preserved_failure": "failure.json",
+  "input_identity": "recovery-inputs.json",
+  "original_operations": "operations.json",
+  "recovery_operations": "recovery-operations.json"
+}

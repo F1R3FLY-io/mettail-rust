@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam defaultFontName SansSerif
+rectangle "Checked canonical field\nExact codec and backward targets" as field #DBEAFE
+rectangle "P01 / P02S child evidence\nValue, result sort, lexical frames" as child #DBEAFE
+rectangle "Complete field roster\nEvery ordered reference and observation" as roster #D1FAE5
+rectangle "Canonical selection\nList identity / Bag permutation\nSet selection plus agreement" as select #D1FAE5
+rectangle "Supplied application\nExact source-selected operator\nAbsent key and mode" as head #DBEAFE
+rectangle "P08B / U03 physical handoff\nSame invocation, owner, and frames\nEvery selected argument occurrence" as adoption #FEF3C7
+rectangle "Conditional collection theorem\nDerived registered typing\nArgument count and support completeness" as result #C4B5FD
+rectangle "Runtime key/class selection\nExact keys and actual representatives\nComplete observations retained" as kernel #D1FAE5
+field --> roster
+child --> roster
+roster --> select
+select --> result
+head --> result
+adoption --> result : explicit premise
+kernel ..> adoption : separate coordinate connection
+legend bottom
+  |= Color |= Meaning |
+  | <back:#DBEAFE>      </back> | Existing checked input |
+  | <back:#D1FAE5>      </back> | P04 relation and laws |
+  | <back:#FEF3C7>      </back> | Required physical observation |
+  | <back:#C4B5FD>      </back> | Conditional proved result |
+endlegend
+@enduml

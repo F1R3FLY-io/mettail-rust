@@ -1,0 +1,12 @@
+{
+  "status": "interrupted",
+  "systemd_result": "oom-kill",
+  "memory_limit_bytes": 1073741824,
+  "memory_swap_max_bytes": 0,
+  "uncompleted_kernel_targets": [
+    "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+    "IntegratedRewrite.RewriteVariantFieldLayout"
+  ],
+  "original_operations": "operations.json",
+  "source_changes_for_recovery": false
+}

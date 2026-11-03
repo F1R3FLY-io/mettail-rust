@@ -1,0 +1,12 @@
+Unit=run-p4017916-i92025347.scope
+MemoryPeak=1073741824
+MemoryMax=1073741824
+MemorySwapMax=0
+ActiveState=failed
+SubState=failed
+Result=oom-kill
+OOMPolicy=stop
+RecoveryUnit=run-p1879669-i94103111.scope
+RecoveryConfiguredMemoryMax=1073741824
+RecoveryConfiguredMemorySwapMax=0
+RecoveryDriverExitCode=0
