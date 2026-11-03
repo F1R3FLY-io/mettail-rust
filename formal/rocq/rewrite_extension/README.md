@@ -62,12 +62,12 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The current checked closure contains 98 source modules and ten registered components.
+The current checked closure contains 99 source modules and eleven registered components.
 Compilation, exported-assumption checks, and every component kernel check passed.
-The package records 419 component declarations and four changed dependency laws separately.
-The [current result](evidence/20261102-r7/result.json) preserves the exact source closure and check boundaries.
+The package records 517 component declarations and four changed dependency laws separately.
+The [current result](evidence/20261102-r8/result.json) preserves the exact source closure and check boundaries.
 
-The combined kernel process exceeded its 1 GiB memory limit.
+The earlier combined kernel process in run r7 exceeded its 1 GiB memory limit.
 Separate kernel processes then checked every component with its complete dependency closure under the same limit.
 The [recovery receipt](evidence/20261102-r7/recovery.json) records the preserved compilation and assumption evidence.
 It also retains exact input checks and the original failed-run record.
@@ -75,17 +75,19 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 
 | Component | Subject | Component receipt |
 |---|---|---|
-| P01 | Recursive constructor and unary-scope source typing | [P01](evidence/20261102-r7/P01-result.json) |
-| P02G | Generated native schema and writer dispatch | [P02G](evidence/20261102-r7/P02G-result.json) |
-| P02A | Canonical atom payloads | [P02A](evidence/20261102-r7/P02A-result.json) |
-| P02K | Kernel literal payloads | [P02K](evidence/20261102-r7/P02K-result.json) |
-| P02R1 | Exact native labels and reservations | [P02R1](evidence/20261102-r7/P02R1-result.json) |
-| P02R2 | Bounded native codec calls | [P02R2](evidence/20261102-r7/P02R2-result.json) |
-| P02S | Installed native source joins | [P02S](evidence/20261102-r7/P02S-result.json) |
-| P03 | Product field correspondence | [P03](evidence/20261102-r7/P03-result.json) |
-| P06 | Shared field-layout producer | [P06](evidence/20261102-r7/P06-result.json) |
-| F04G | Generated DDL grammar transport | [F04G](evidence/20261102-r7/F04G-result.json) |
+| P01 | Recursive constructor and unary-scope source typing | [P01](evidence/20261102-r8/P01-result.json) |
+| P02G | Generated native schema and writer dispatch | [P02G](evidence/20261102-r8/P02G-result.json) |
+| P02A | Canonical atom payloads | [P02A](evidence/20261102-r8/P02A-result.json) |
+| P02K | Kernel literal payloads | [P02K](evidence/20261102-r8/P02K-result.json) |
+| P02R1 | Exact native labels and reservations | [P02R1](evidence/20261102-r8/P02R1-result.json) |
+| P02R2 | Bounded native codec calls | [P02R2](evidence/20261102-r8/P02R2-result.json) |
+| P02S | Installed native source joins | [P02S](evidence/20261102-r8/P02S-result.json) |
+| P03 | Product field correspondence | [P03](evidence/20261102-r8/P03-result.json) |
+| P08A | Source roots and physical machine heads | [P08A](evidence/20261102-r8/P08A-result.json) |
+| P06 | Shared field-layout producer | [P06](evidence/20261102-r8/P06-result.json) |
+| F04G | Generated DDL grammar transport | [F04G](evidence/20261102-r8/F04G-result.json) |
 
+[P08A](docs/P08A.md) explains source coordinates, full heads, loader controls, and implementation-property ownership.
 [P02S](docs/P02S.md) explains the complete installed native source joins and their formal limits.
 Its [route matrix](docs/P02-native-routes.md) retains every required missing adapter mapping.
 The earlier evidence directories preserve the original completion and checkpoint receipts.

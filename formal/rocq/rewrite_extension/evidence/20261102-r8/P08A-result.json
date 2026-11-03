@@ -1,0 +1,2172 @@
+{
+  "alias": "P08A",
+  "task_id": 12326,
+  "aggregate_task_id": 11977,
+  "module": "IntegratedRewrite.RewriteSourceHeadOrigin",
+  "source": "theories/RewriteSourceHeadOrigin.v",
+  "source_sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+  "declaration_count": 98,
+  "invariants": [
+    {
+      "name": "source_class_retains_both_exact_lookup_coordinates",
+      "kind": "Theorem",
+      "statement": "forall roots classes source class,\n  source_class roots classes source = Some class <->\n  exists machine, nth_error roots source = Some machine /\\ nth_error classes machine = Some class",
+      "line": 25,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "remapped_children_retain_each_source_occurrence",
+      "kind": "Theorem",
+      "statement": "forall remap before after,\n  K.ChildrenRemapped remap before after -> forall index source,\n  nth_error before index = Some source ->\n  exists target, nth_error after index = Some target /\\ remap source = Some target",
+      "line": 36,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "source_roots_and_class_lookups_compose_without_losing_occurrences",
+      "kind": "Theorem",
+      "statement": "forall roots classes requested machine_roots returned,\n  K.ChildrenRemapped (nth_error roots) requested machine_roots ->\n  K.ChildrenRemapped (nth_error classes) machine_roots returned ->\n  K.ChildrenRemapped (source_class roots classes) requested returned",
+      "line": 47,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "missing_source_or_machine_roots_cannot_supply_a_class",
+      "kind": "Theorem",
+      "statement": "forall roots classes source machine,\n  (nth_error roots source = None \\/\n    (nth_error roots source = Some machine /\\ nth_error classes machine = None)) ->\n  source_class roots classes source = None",
+      "line": 61,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "ordered_children_retain_the_exact_vector",
+      "kind": "Theorem",
+      "statement": "forall exact_key before after,\n  ChildrenPrepared exact_key false before after -> after = before",
+      "line": 83,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "prepared_children_preserve_the_complete_occurrence_multiset",
+      "kind": "Theorem",
+      "statement": "forall exact_key order before after,\n  ChildrenPrepared exact_key order before after -> Permutation before after",
+      "line": 87,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "prepared_children_keep_every_duplicate_occurrence",
+      "kind": "Theorem",
+      "statement": "forall exact_key order before after class,\n  ChildrenPrepared exact_key order before after ->\n  count_occ Nat.eq_dec before class = count_occ Nat.eq_dec after class",
+      "line": 97,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "prepared_children_preserve_exact_arity",
+      "kind": "Theorem",
+      "statement": "forall exact_key order before after,\n  ChildrenPrepared exact_key order before after -> length before = length after",
+      "line": 104,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "canonical_children_retain_complete_key_and_class_pairs",
+      "kind": "Theorem",
+      "statement": "forall exact_key before after,\n  ChildrenPrepared exact_key true before after -> exists keyed,\n  Permutation (map (fun class => (exact_key class, class)) before) keyed /\\\n  StronglySorted pair_order keyed /\\ after = map snd keyed",
+      "line": 110,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "each_canonical_source_selects_its_materialized_main_node",
+      "kind": "Theorem",
+      "statement": "forall Grammar Bindings (context : Q.ProjectionContext Grammar Bindings)\n    sources emitted roots chunks concrete index source,\n  Arena.ArenaMaterialization context sources emitted roots chunks concrete ->\n  nth_error sources index = Some source ->\n  exists chunk root declaration projection tokens segments main observation,\n    nth_error chunks index = Some chunk /\\ nth_error roots index = Some root /\\\n    nth_error emitted root = Some main /\\ nth_error concrete root = Some observation /\\\n    Q.SelectedProjectionRow context (fst source) declaration projection /\\\n    Q.HeaderMatches declaration (C.node_op (snd source)) /\\\n    E.MainPayloadOrigin (Q.signature_payload_schema declaration)\n      (C.core_payload (C.node_op (snd source))) tokens segments /\\\n    E.NodeMaterializes (Q.machine_main projection) tokens segments main observation",
+      "line": 118,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_insertion_retains_the_actual_head_membership",
+      "kind": "Theorem",
+      "statement": "forall before count limit symbol children memo after count_after output,\n  Insertion before count limit symbol children memo after count_after (Some output) ->\n  Member.NodeMember after output symbol children",
+      "line": 183,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_insertion_preserves_every_prior_membership",
+      "kind": "Theorem",
+      "statement": "forall before count limit symbol children memo after count_after output,\n  Insertion before count limit symbol children memo after count_after (Some output) ->\n  MembershipPreserved before after",
+      "line": 189,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_insertion_changes_physical_count_by_at_most_one",
+      "kind": "Theorem",
+      "statement": "forall before count limit symbol children memo after count_after output,\n  Insertion before count limit symbol children memo after count_after (Some output) ->\n  count_after = count \\/ count_after = S count",
+      "line": 195,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_existing_node_succeeds_at_the_configured_capacity",
+      "kind": "Theorem",
+      "statement": "forall graph count symbol children memo memo_class,\n  memo symbol (Member.representatives graph children) = Some memo_class ->\n  Member.NodeMember graph (EG.find (EG.uf graph) memo_class) symbol children ->\n  Insertion graph count count symbol children memo graph count\n    (Some (EG.find (EG.uf graph) memo_class))",
+      "line": 201,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_fresh_node_is_refused_at_the_same_capacity",
+      "kind": "Theorem",
+      "statement": "forall graph count symbol children memo,\n  memo symbol (Member.representatives graph children) = None ->\n  Insertion graph count count symbol children memo graph count None",
+      "line": 209,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "refused_insertion_has_no_returned_class_or_membership_mutation",
+      "kind": "Theorem",
+      "statement": "forall before count limit symbol children memo after count_after,\n  Insertion before count limit symbol children memo after count_after None ->\n  after = before /\\ count_after = count /\\\n  memo symbol (Member.representatives before children) = None /\\ limit <= count",
+      "line": 215,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "zero_reservations_cannot_report_an_allocation_failure",
+      "kind": "Theorem",
+      "statement": "forall allocate site,\n  AllocatorRefines allocate -> Reserved allocate site 0",
+      "line": 235,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_node_counters_retain_raw_source_totals",
+      "kind": "Theorem",
+      "statement": "forall limits position observation payload_before children_before payload_after children_after,\n  NodeCounters limits position observation payload_before children_before payload_after children_after ->\n  payload_after = payload_before + U.observation_payload_bytes observation /\\\n  children_after = children_before + U.observation_child_count observation",
+      "line": 257,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_stopped_scalar_check_cannot_also_return_successful_counters",
+      "kind": "Theorem",
+      "statement": "forall limits position observation payload children error reached_payload reached_children,\n  CounterStop limits position observation payload children error reached_payload reached_children ->\n  forall final_payload final_children,\n  ~ NodeCounters limits position observation payload children final_payload final_children",
+      "line": 295,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_first_missing_reference_excludes_a_complete_remap",
+      "kind": "Theorem",
+      "statement": "forall remap requested resolved missing,\n  FirstMissing remap requested resolved missing -> forall returned, ~ K.ChildrenRemapped remap requested returned",
+      "line": 312,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_reservation_stop_excludes_success_of_the_complete_request_roster",
+      "kind": "Theorem",
+      "statement": "forall allocate requests attempted site amount,\n  ReservationStop allocate requests attempted site amount -> ~ Reservations allocate requests",
+      "line": 328,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_allocation_stop_never_reports_a_failed_zero_request",
+      "kind": "Theorem",
+      "statement": "forall allocate requests attempted site amount,\n  AllocatorRefines allocate -> ReservationStop allocate requests attempted site amount -> 0 < amount",
+      "line": 338,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_exact_next_lookup_extends_the_same_roster_prefix",
+      "kind": "Theorem",
+      "statement": "forall (X : Type) (values : list X) position value,\n  nth_error values position = Some value ->\n  firstn (S position) values = firstn position values ++ [value]",
+      "line": 347,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_node_totals_preserve_arena_concatenation",
+      "kind": "Theorem",
+      "statement": "forall before after,\n  U.arena_payload_bytes (before ++ after) = U.arena_payload_bytes before + U.arena_payload_bytes after /\\\n  U.arena_child_count (before ++ after) = U.arena_child_count before + U.arena_child_count after",
+      "line": 359,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_existing_annotation_supplies_the_same_actual_machine_label",
+      "kind": "Theorem",
+      "statement": "forall Grammar Bindings (context : Q.ProjectionContext Grammar Bindings)\n    labels sources roots chunks position node observation input,\n  V.AnnotationAt context labels sources roots chunks position node observation input ->\n  exists label, MachineLabelAt context labels sources roots chunks position node observation label /\\\n    V.push_label_length input = length label",
+      "line": 390,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "initialization_retains_the_complete_label_roster_and_class_reservation",
+      "kind": "Theorem",
+      "statement": "forall limits allocate concrete raw table graph,\n  InitializationObserved limits allocate concrete raw table graph ->\n  length raw = length concrete /\\ LabelTable raw table /\\\n  Reserved allocate NodeClasses (length concrete) /\\ FreshGraph graph",
+      "line": 442,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "validated_labels_cannot_change_or_omit_a_source_label",
+      "kind": "Theorem",
+      "statement": "forall allocate raw table pair,\n  ValidatedLabels allocate raw table -> In pair raw -> In pair table",
+      "line": 453,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "conflicting_labels_preclude_a_successful_label_table",
+      "kind": "Theorem",
+      "statement": "forall raw table discriminant left right,\n  In (discriminant, left) raw -> In (discriminant, right) raw -> left <> right -> ~ LabelTable raw table",
+      "line": 458,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_first_conflicting_pair_retains_both_original_labels",
+      "kind": "Theorem",
+      "statement": "forall raw sorted left right,\n  SortedLabelObservation raw sorted -> FirstLabelConflict sorted left right ->\n  In left raw /\\ In right raw /\\ LabelConflict left right",
+      "line": 475,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "initialization_refusal_excludes_success_of_the_same_source_call",
+      "kind": "Theorem",
+      "statement": "forall limits allocate concrete raw table failure attempted,\n  InitialStopped limits allocate concrete raw table failure attempted ->\n  forall graph, ~ InitializationObserved limits allocate concrete raw table graph",
+      "line": 534,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_initial_node_limit_reaches_no_reservation",
+      "kind": "Theorem",
+      "statement": "forall limits allocate concrete raw table attempted,\n  InitialStopped limits allocate concrete raw table InitialNodeLimit attempted -> attempted = []",
+      "line": 560,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_label_conflict_reaches_only_the_initial_roster_reservation",
+      "kind": "Theorem",
+      "statement": "forall limits allocate concrete raw table discriminant attempted,\n  InitialStopped limits allocate concrete raw table (InitialLabelConflict discriminant) attempted ->\n  attempted = [(InitialLabels, length concrete)]",
+      "line": 564,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "successful_allocator_refines_the_existing_reservation_interface",
+      "kind": "Theorem",
+      "statement": "AllocatorRefines successful_allocator",
+      "line": 572,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_exact_request_succeeds_with_the_successful_allocator",
+      "kind": "Theorem",
+      "statement": "forall site amount,\n  Reserved successful_allocator site amount",
+      "line": 575,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_request_roster_succeeds_with_the_successful_allocator",
+      "kind": "Theorem",
+      "statement": "forall requests,\n  Reservations successful_allocator requests",
+      "line": 579,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_empty_graph_is_fresh",
+      "kind": "Theorem",
+      "statement": "FreshGraph empty_graph",
+      "line": 585,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "empty_initialization_preserves_all_three_zero_reservations",
+      "kind": "Example",
+      "statement": "forall limits,\n  InitializationObserved limits successful_allocator [] [] [] empty_graph",
+      "line": 588,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "missing_child_refusal_follows_its_reservation_and_reaches_no_copy_calls",
+      "kind": "Theorem",
+      "statement": "forall position before classes payload children count observation missing reached_payload reached_children attempted,\n  NodeStopped position before classes payload children count observation\n    (MissingChild missing) reached_payload reached_children attempted ->\n  Reserved allocate (Children position) (U.observation_child_count observation) /\\\n  attempted = [(Children position, U.observation_child_count observation)] /\\\n  exists mapped, FirstMissing (nth_error classes) (U.observation_children observation) mapped missing",
+      "line": 689,
+      "property_group": "missing-child-order",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate a resolved child prefix followed by a missing reference. Require refusal after the complete child-vector reservation and before sorting, payload copies, insertion, or publication. Preserve already loaded memberships.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "scalar_refusal_reaches_no_loader_reservations",
+      "kind": "Theorem",
+      "statement": "forall position before classes payload children count observation error reached_payload reached_children attempted,\n  NodeStopped position before classes payload children count observation\n    (CounterFailure error) reached_payload reached_children attempted -> attempted = []",
+      "line": 698,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_loaded_node_supplies_exact_membership_and_lookup_origin",
+      "kind": "Theorem",
+      "statement": "forall position before classes payload_before children_before count after payload_after children_after count_after output,\n  NodeLoaded position before classes payload_before children_before count\n    after payload_after children_after count_after output ->\n  LoadedAt after (classes ++ [output]) position output",
+      "line": 712,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_loaded_node_preserves_all_earlier_source_memberships",
+      "kind": "Theorem",
+      "statement": "forall position before classes payload_before children_before count after payload_after children_after count_after output,\n  NodeLoaded position before classes payload_before children_before count\n    after payload_after children_after count_after output ->\n  forall earlier earlier_class, LoadedAt before classes earlier earlier_class ->\n  LoadedAt after (classes ++ [output]) earlier earlier_class",
+      "line": 726,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "loaded_prefix_has_one_returned_class_per_completed_position",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count,\n  LoadedPrefix position graph classes payload children count -> length classes = position",
+      "line": 752,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "loaded_prefix_retains_every_completed_source_membership",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count,\n  LoadedPrefix position graph classes payload children count ->\n  forall index output, nth_error classes index = Some output -> LoadedAt graph classes index output",
+      "line": 761,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "loaded_prefix_does_not_exceed_the_machine_roster",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count,\n  LoadedPrefix position graph classes payload children count -> position <= length concrete",
+      "line": 782,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_successful_class_append_fits_the_initial_reservation",
+      "kind": "Theorem",
+      "statement": "forall position before classes payload children count after payload_after children_after count_after output,\n  LoadedPrefix position before classes payload children count ->\n  NodeLoaded position before classes payload children count after payload_after children_after count_after output ->\n  length (classes ++ [output]) <= length concrete",
+      "line": 791,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "physical_node_count_can_never_exceed_processed_machine_count",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count,\n  LoadedPrefix position graph classes payload children count -> count <= position",
+      "line": 803,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "loader_counters_equal_the_exact_processed_source_prefix",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count,\n  LoadedPrefix position graph classes payload children count ->\n  payload = U.arena_payload_bytes (firstn position concrete) /\\\n  children = U.arena_child_count (firstn position concrete)",
+      "line": 812,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_final_root_stop_cannot_also_return_a_completed_root_roster",
+      "kind": "Theorem",
+      "statement": "forall classes requested error attempted,\n  RootsStopped classes requested error attempted -> forall returned, ~ RootsReturned classes requested returned",
+      "line": 843,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "final_root_lookup_refusal_follows_the_complete_root_reservation",
+      "kind": "Theorem",
+      "statement": "forall classes requested missing attempted,\n  RootsStopped classes requested (MissingRoot missing) attempted ->\n  Reserved allocate FinalRoots (length requested) /\\ attempted = [(FinalRoots, length requested)]",
+      "line": 853,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_first_node_stop_retains_all_completed_memberships",
+      "kind": "Theorem",
+      "statement": "forall position graph classes payload children count observation error reached_payload reached_children attempted,\n  StoppedAfterPrefix position graph classes payload children count observation error reached_payload reached_children attempted ->\n  length classes = position /\\\n  forall index output, nth_error classes index = Some output -> LoadedAt graph classes index output",
+      "line": 864,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "completed_root_lookup_preserves_every_requested_occurrence",
+      "kind": "Theorem",
+      "statement": "forall classes requested returned,\n  RootsReturned classes requested returned -> forall index machine,\n  nth_error requested index = Some machine ->\n  exists output, nth_error returned index = Some output /\\ nth_error classes machine = Some output",
+      "line": 876,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "completed_loading_supplies_each_machine_nodes_exact_head",
+      "kind": "Theorem",
+      "statement": "forall graph classes payload children count position observation,\n  LoadedPrefix (length concrete) graph classes payload children count ->\n  nth_error concrete position = Some observation ->\n  exists output before mapped prepared symbol,\n    nth_error classes position = Some output /\\\n    K.ChildrenRemapped (nth_error (firstn position classes)) (U.observation_children observation) mapped /\\\n    ChildrenPrepared compare_key (canonical_class_key before) (snd observation) mapped prepared /\\\n    graph_head symbol = Some (fst (fst observation)) /\\ Member.NodeMember graph output symbol prepared",
+      "line": 886,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_complete_loader_links_each_canonical_source_to_its_exact_main_head",
+      "kind": "Theorem",
+      "statement": "forall Grammar Bindings (context : Q.ProjectionContext Grammar Bindings)\n    sources roots chunks emitted graph classes payload children count index source,\n  Arena.ArenaMaterialization context sources emitted roots chunks concrete ->\n  LoadedPrefix (length concrete) graph classes payload children count ->\n  nth_error sources index = Some source ->\n  exists output, SourceHeadAt context sources roots chunks emitted graph classes index source output",
+      "line": 922,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_complete_source_call_retains_owner_context_labels_and_ordered_roots",
+      "kind": "Theorem",
+      "statement": "forall Owner Grammar Bindings (source_owner retained_owner : Owner)\n    (source_context retained_context : Q.ProjectionContext Grammar Bindings)\n    labels sources roots chunks emitted requested machine_requested returned graph classes payload children count,\n  SourceLoadObserved source_owner retained_owner source_context retained_context\n    labels sources roots chunks emitted requested machine_requested returned graph classes payload children count ->\n  source_owner = retained_owner /\\ source_context = retained_context /\\\n  MachineLabelsFromSource source_context labels sources roots chunks emitted concrete machine_labels /\\\n  K.ChildrenRemapped (source_class roots classes) requested returned",
+      "line": 958,
+      "property_group": "retained-owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate equal payloads under distinct installed owners and projection contexts. The source adapter must retain the same owner/context throughout projection and adoption. Changed metadata must not obtain authority from equal head bytes. The native loader has no owner argument and cannot alone discharge this adapter property.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_complete_source_call_derives_every_selected_main_head",
+      "kind": "Theorem",
+      "statement": "forall Owner Grammar Bindings (source_owner retained_owner : Owner)\n    (source_context retained_context : Q.ProjectionContext Grammar Bindings)\n    labels sources roots chunks emitted requested machine_requested returned graph classes payload children count index source,\n  SourceLoadObserved source_owner retained_owner source_context retained_context\n    labels sources roots chunks emitted requested machine_requested returned graph classes payload children count ->\n  nth_error sources index = Some source ->\n  exists output, SourceHeadAt source_context sources roots chunks emitted graph classes index source output",
+      "line": 975,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "retained_invocations_do_not_infer_owner_identity_from_equal_head_bytes",
+      "kind": "Theorem",
+      "statement": "forall Owner Grammar Bindings (source_owner retained_owner : Owner)\n    (source_context retained_context : Q.ProjectionContext Grammar Bindings),\n  source_owner <> retained_owner -> ~ RetainedInvocation source_owner retained_owner source_context retained_context",
+      "line": 992,
+      "property_group": "retained-owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate equal payloads under distinct installed owners and projection contexts. The source adapter must retain the same owner/context throughout projection and adoption. Changed metadata must not obtain authority from equal head bytes. The native loader has no owner argument and cannot alone discharge this adapter property.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "retained_invocations_do_not_exchange_projection_contexts",
+      "kind": "Theorem",
+      "statement": "forall Owner Grammar Bindings (source_owner retained_owner : Owner)\n    (source_context retained_context : Q.ProjectionContext Grammar Bindings),\n  source_context <> retained_context -> ~ RetainedInvocation source_owner retained_owner source_context retained_context",
+      "line": 998,
+      "property_group": "retained-owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate equal payloads under distinct installed owners and projection contexts. The source adapter must retain the same owner/context throughout projection and adoption. Changed metadata must not obtain authority from equal head bytes. The native loader has no owner argument and cannot alone discharge this adapter property.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_changed_full_head_cannot_describe_the_selected_physical_symbol",
+      "kind": "Theorem",
+      "statement": "forall (graph_head : EG.Symbol -> option B.OperatorObservation) symbol emitted other,\n  graph_head symbol = Some emitted -> emitted <> other -> graph_head symbol <> Some other",
+      "line": 1004,
+      "property_group": "complete-framed-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and ordered byte segments. Change a byte, segment order, segmentation, or absent versus present-empty segments. Compare full FramedSemanticOperator equality with an independent pair/list oracle. Do not replace full head equality with a hash, display label, or semantic operator identifier.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "framed_operator_equality_and_display_follow_semantic_identity"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "repeated_source_roots_preserve_all_three_requested_occurrences",
+      "kind": "Example",
+      "statement": "K.ChildrenRemapped (source_class [1;3] [0;1;2;3]) [1;0;1] [3;1;3]",
+      "line": 1009,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "shared_machine_classes_preserve_distinct_source_root_positions",
+      "kind": "Example",
+      "statement": "source_class [1;3] [0;1;0;1] 0 = Some 1 /\\\n  source_class [1;3] [0;1;0;1] 1 = Some 1 /\\\n  K.ChildrenRemapped (source_class [1;3] [0;1;0;1]) [1;0;1] [1;1;1]",
+      "line": 1013,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "exact_key_ties_use_class_order_without_dropping_duplicates",
+      "kind": "Example",
+      "statement": "ChildrenPrepared Nat.compare (fun _ => 0) true [3;0;3] [0;3;3]",
+      "line": 1019,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "ordered_children_keep_the_same_unsorted_duplicate_vector",
+      "kind": "Example",
+      "statement": "ChildrenPrepared Nat.compare (fun _ => 0) false [3;0;3] [3;0;3]",
+      "line": 1031,
+      "property_group": "ordered-and-exact-key-children",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate child vectors with duplicates and equal or distinct full content keys. Ordered mode must preserve the complete vector. CanonicalExactKey must match independent lexicographic key/class sorting and preserve arity and multiplicity. It must not deduplicate.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "unordered_children_use_exact_class_key_order"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_late_segment_refusal_retains_the_first_segments_private_charge",
+      "kind": "Example",
+      "statement": "forall word_max,\n  64 <= word_max ->\n  CounterStop (U.projection_limits word_max 0 4 4 2 2 64) 0 late_segment_observation 7 0\n    U.SegmentByteLimit 8 0",
+      "line": 1038,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "repeated_variable_labels_have_the_exact_unique_table",
+      "kind": "Theorem",
+      "statement": "LabelTable repeated_variable_labels repeated_variable_label_table",
+      "line": 1086,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_direct_fixture_graph_zero_is_fresh",
+      "kind": "Theorem",
+      "statement": "FreshGraph (direct_fixture_graph 0)",
+      "line": 1099,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "extending_the_direct_fixture_retains_every_stored_membership",
+      "kind": "Theorem",
+      "statement": "forall before after,\n  before <= after -> MembershipPreserved (direct_fixture_graph before) (direct_fixture_graph after)",
+      "line": 1102,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_direct_fixture_retains_its_exact_variable_node",
+      "kind": "Theorem",
+      "statement": "forall count,\n  1 <= count -> Member.NodeMember (direct_fixture_graph count) 0 1 []",
+      "line": 1111,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_direct_fixture_retains_its_exact_main_node",
+      "kind": "Theorem",
+      "statement": "forall count,\n  2 <= count -> Member.NodeMember (direct_fixture_graph count) 1 2 [0]",
+      "line": 1118,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_repeated_variable_direct_loader_has_complete_initialization",
+      "kind": "Theorem",
+      "statement": "forall word,\n  InitializationObserved (direct_fixture_limits word) successful_allocator\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table (direct_fixture_graph 0)",
+      "line": 1125,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "bounded_observation_totals_supply_the_direct_fixture_counters",
+      "kind": "Theorem",
+      "statement": "forall word position observation payload children,\n  B.U32Fits position ->\n  Forall (fun segment => length segment <= 9) (U.observation_segments observation) ->\n  64 <= word -> payload + U.observation_payload_bytes observation <= 18 ->\n  children + U.observation_child_count observation <= 2 ->\n  NodeCounters (direct_fixture_limits word) position observation payload children\n    (payload + U.observation_payload_bytes observation) (children + U.observation_child_count observation)",
+      "line": 1138,
+      "property_group": "raw-loader-counters",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate ordered byte segments and child vectors with finite limits. Compare raw cumulative byte and child sums with an independent mathematical sum. Check index conversion, per-segment limits, checked addition, total limits, and exact first-failure order. A later segment failure retains earlier private charges and reaches no loader reservation.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_first_direct_fixture_node_inserts_the_variable",
+      "kind": "Theorem",
+      "statement": "FixtureNodeLoaded 0 (direct_fixture_graph 0) [] 0 0 0 (direct_fixture_graph 1) 9 0 1 0",
+      "line": 1168,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_second_direct_fixture_node_inserts_the_main",
+      "kind": "Theorem",
+      "statement": "FixtureNodeLoaded 1 (direct_fixture_graph 1) [0] 9 0 1 (direct_fixture_graph 2) 9 1 2 1",
+      "line": 1194,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_third_direct_fixture_node_reuses_the_variable_at_capacity",
+      "kind": "Theorem",
+      "statement": "FixtureNodeLoaded 2 (direct_fixture_graph 2) [0;1] 9 1 2 (direct_fixture_graph 2) 18 1 2 0",
+      "line": 1220,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_fourth_direct_fixture_node_reuses_the_main_at_capacity",
+      "kind": "Theorem",
+      "statement": "FixtureNodeLoaded 3 (direct_fixture_graph 2) [0;1;0] 18 1 2 (direct_fixture_graph 2) 18 2 2 1",
+      "line": 1244,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_direct_loader_reuses_two_nodes_without_losing_four_machine_positions",
+      "kind": "Theorem",
+      "statement": "FixturePrefix 4 (direct_fixture_graph 2) [0;1;0;1] 18 2 2",
+      "line": 1268,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_direct_loader_returns_every_requested_root_occurrence",
+      "kind": "Theorem",
+      "statement": "FixturePrefix 4 (direct_fixture_graph 2) [0;1;0;1] 18 2 2 /\\\n  RootsReturned successful_allocator [0;1;0;1] [3;1;3] [1;1;1] /\\\n  K.ChildrenRemapped (source_class [1;3] [0;1;0;1]) [1;0;1] [1;1;1]",
+      "line": 1282,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_second_direct_variable_chunk_has_its_exact_source_materialization",
+      "kind": "Example",
+      "statement": "Material.SelectedNodeMaterialization Q.example_context (0, RewriteProjectionArena.R.example_variable_source) [1] 2\n    Arena.repeated_variable_machine 3 second_variable_observations",
+      "line": 1295,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_direct_fixture_reuses_the_existing_selected_source_arena",
+      "kind": "Theorem",
+      "statement": "Arena.ArenaMaterialization Q.example_context direct_fixture_sources direct_fixture_emitted\n    [1;3] direct_fixture_chunks repeated_variable_observations",
+      "line": 1338,
+      "property_group": "selected-source-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate admitted source arenas and their actual selected rows. Compare the emitted main position, header, complete fixed and dynamic payload segments, and resolved child vector with the installed graph membership. Keep native direct-loader fixtures separate from complete canonical-projector tests.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_selected_variable_row_retains_its_exact_template_label",
+      "kind": "Theorem",
+      "statement": "forall role template tokens segments label,\n  V.LabelledPayloadChoice Q.example_context V.variable_scope_labels\n    (0, RewriteProjectionArena.R.example_variable_source) role template tokens segments label ->\n  (fst template = 100%N /\\ label = [Ascii.ascii_of_nat 118]) \\/\n  (fst template = 0%N /\\ label = [Ascii.ascii_of_nat 86])",
+      "line": 1354,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "every_direct_fixture_source_label_retains_its_exact_discriminant",
+      "kind": "Theorem",
+      "statement": "forall position node observation label,\n  MachineLabelAt Q.example_context V.variable_scope_labels direct_fixture_sources [1;3]\n    direct_fixture_chunks position node observation label ->\n  (fst (fst (fst observation)) = 100%N /\\ label = [Ascii.ascii_of_nat 118]) \\/\n  (fst (fst (fst observation)) = 0%N /\\ label = [Ascii.ascii_of_nat 86])",
+      "line": 1371,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_direct_fixture_machine_labels_come_from_the_same_selected_sources",
+      "kind": "Theorem",
+      "statement": "MachineLabelsFromSource Q.example_context V.variable_scope_labels direct_fixture_sources [1;3]\n    direct_fixture_chunks direct_fixture_emitted repeated_variable_observations repeated_variable_labels",
+      "line": 1388,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_complete_direct_fixture_joins_source_labels_owner_and_returned_roots",
+      "kind": "Theorem",
+      "statement": "forall word owner,\n  64 <= word ->\n  SourceLoadObserved Nat.compare (fun _ class => class) direct_fixture_head direct_fixture_memo\n    (direct_fixture_limits word) 2 successful_allocator repeated_variable_observations\n    repeated_variable_labels repeated_variable_label_table\n    (owner : nat) owner Q.example_context Q.example_context V.variable_scope_labels\n    direct_fixture_sources [1;3] direct_fixture_chunks direct_fixture_emitted\n    [1;0;1] [3;1;3] [1;1;1] (direct_fixture_graph 2) [0;1;0;1] 18 2 2",
+      "line": 1414,
+      "property_group": "retained-owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate equal payloads under distinct installed owners and projection contexts. The source adapter must retain the same owner/context throughout projection and adoption. Changed metadata must not obtain authority from equal head bytes. The native loader has no owner argument and cannot alone discharge this adapter property.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_single_site_refusal_preserves_zero_request_success",
+      "kind": "Theorem",
+      "statement": "forall denied,\n  AllocatorRefines (reject_nonempty_site denied)",
+      "line": 1439,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_different_site_retains_its_exact_reservation",
+      "kind": "Theorem",
+      "statement": "forall denied site requested,\n  site <> denied -> Reserved (reject_nonempty_site denied) site requested",
+      "line": 1449,
+      "property_group": "reservation-observations",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite request rosters and capacities. Compare actual supported helper observations with exact requested sizes and first refusal. Zero-size requests must succeed. Keep conditional failure-oracle controls distinct from executed allocator failures. Do not manufacture recoverable failures for infallible internal allocations.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "the_repeated_variable_discriminant_roster_is_exact",
+      "kind": "Theorem",
+      "statement": "Forall2 (fun observation labelled => fst (fst (fst observation)) = fst labelled)\n    repeated_variable_observations repeated_variable_labels",
+      "line": 1456,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_node_limit_refuses_before_any_initial_allocation",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (U.projection_limits word 0 3 2 2 9 18) successful_allocator\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table InitialNodeLimit []",
+      "line": 1461,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_initial_label_reservation_failure_reaches_no_later_site",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (direct_fixture_limits word) (reject_nonempty_site InitialLabels)\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table\n    (InitialAllocation InitialLabels) [(InitialLabels,4)]",
+      "line": 1466,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "conflicting_labels_refuse_before_unique_label_storage",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (direct_fixture_limits word) successful_allocator\n    [U.push_observation Q.example_variable_template [B.variable_bytes (C.BoundVariable 0 1)] [] false;\n     U.push_observation Q.example_variable_template [B.variable_bytes (C.BoundVariable 0 1)] [] false]\n    [(100%N,[Ascii.ascii_of_nat 118]); (100%N,[Ascii.ascii_of_nat 119])] []\n    (InitialLabelConflict 100%N) [(InitialLabels,2)]",
+      "line": 1472,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_unique_label_reservation_failure_follows_conflict_validation",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (direct_fixture_limits word) (reject_nonempty_site UniqueLabels)\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table\n    (InitialAllocation UniqueLabels) [(InitialLabels,4);(UniqueLabels,4)]",
+      "line": 1489,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_label_copy_failure_follows_both_container_reservations",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (direct_fixture_limits word) (reject_nonempty_site (LabelBytes 1))\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table\n    (InitialAllocation (LabelBytes 1))\n    [(InitialLabels,4);(UniqueLabels,4);(LabelBytes 0,1);(LabelBytes 1,1)]",
+      "line": 1502,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "class_storage_failure_follows_complete_label_validation_and_copying",
+      "kind": "Example",
+      "statement": "forall word,\n  InitialStopped (direct_fixture_limits word) (reject_nonempty_site NodeClasses)\n    repeated_variable_observations repeated_variable_labels repeated_variable_label_table\n    (InitialAllocation NodeClasses)\n    [(InitialLabels,4);(UniqueLabels,4);(LabelBytes 0,1);(LabelBytes 1,1);(NodeClasses,4)]",
+      "line": 1519,
+      "property_group": "source-labels-and-initialization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and exact UTF-8 label strings, including duplicates and conflicting labels. Compare the unique table with an independent grouped-label oracle. Preserve source labels and all discriminants. Check the six initialization failure phases and their exact reached request prefixes, including complete label copies before class storage. Allocation failures require supported source/helper evidence.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "aliased_fixture_find_is_idempotent",
+      "kind": "Lemma",
+      "statement": "forall class,\n  aliased_fixture_find (aliased_fixture_find class) = aliased_fixture_find class",
+      "line": 1539,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "equivalent_returned_classes_retain_both_exact_heads",
+      "kind": "Example",
+      "statement": "EG.equiv (EG.uf aliased_multihead_graph) 2 3 /\\\n  Member.NodeMember aliased_multihead_graph 3 164 [0;1;0] /\\\n  Member.NodeMember aliased_multihead_graph 3 190 []",
+      "line": 1546,
+      "property_group": "bounded-insertion-membership",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite graph insertions and merges. Check exact representative membership after every successful call, preservation of all prior memberships, one returned class per processed position, and the observed physical count. Existing memo entries must succeed at full capacity. Fresh refusal must preserve memberships/count while allowing node_limit_hit to change. Include the four-position/two-node direct fixture and distinct equivalent classes with multiple heads.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "egraph_budget_fails_without_partial_result",
+        "budget_refuses_fresh_node_without_overshoot"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "full_head_comparison_retains_segment_order_splits_and_empty_segments",
+      "kind": "Example",
+      "statement": "((9%N,[[Ascii.ascii_of_nat 1];[Ascii.ascii_of_nat 2]]) : B.OperatorObservation) <>\n    (9%N,[[Ascii.ascii_of_nat 2];[Ascii.ascii_of_nat 1]]) /\\\n  ((9%N,[[Ascii.ascii_of_nat 1];[Ascii.ascii_of_nat 2]]) : B.OperatorObservation) <>\n    (9%N,[[Ascii.ascii_of_nat 1;Ascii.ascii_of_nat 2]]) /\\\n  ((9%N,[]) : B.OperatorObservation) <> (9%N,[[]])",
+      "line": 1555,
+      "property_group": "complete-framed-head",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate discriminants and ordered byte segments. Change a byte, segment order, segmentation, or absent versus present-empty segments. Compare full FramedSemanticOperator equality with an independent pair/list oracle. Do not replace full head equality with a hash, display label, or semantic operator identifier.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "framed_operator_equality_and_display_follow_semantic_identity"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_final_root_preserves_the_successful_lookup_prefix",
+      "kind": "Example",
+      "statement": "RootsStopped successful_allocator [0;1;0;1] [3;4;1] (MissingRoot 4) [(FinalRoots,3)]",
+      "line": 1563,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_final_root_allocation_failure_precedes_every_root_lookup",
+      "kind": "Example",
+      "statement": "RootsStopped (reject_nonempty_site FinalRoots) [0;1;0;1] [3;1;3] RootAllocation [(FinalRoots,3)]",
+      "line": 1571,
+      "property_group": "exact-source-coordinates",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate finite backward-reference arenas, nonidentity source roots, repeated requested roots, and missing references. Compare both coordinate lookups with an independent vector oracle. Preserve every requested occurrence and the first missing lookup. Observe final-root reservation before lookup through a supported helper seam.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "a_missing_child_stops_after_its_reservation_before_payload_copying",
+      "kind": "Example",
+      "statement": "forall word,\n  64 <= word ->\n  NodeStopped Nat.compare (fun _ class => class) direct_fixture_head direct_fixture_memo\n    (direct_fixture_limits word) 2 successful_allocator\n    0 (direct_fixture_graph 0) [] 0 0 0\n    (U.push_observation (Q.machine_main Q.example_variable_projection) [] [0] false)\n    (MissingChild 0) 0 1 [(Children 0,1)]",
+      "line": 1575,
+      "property_group": "missing-child-order",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate a resolved child prefix followed by a missing reference. Require refusal after the complete child-vector reservation and before sorting, payload copies, insertion, or publication. Preserve already loaded memberships.",
+      "implementation_property_status": "planned",
+      "test_functions": [
+        "malformed_backward_reference_fails_closed"
+      ],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    },
+    {
+      "name": "an_owner_change_is_refused_even_with_the_same_projection_context",
+      "kind": "Example",
+      "statement": "~ RetainedInvocation 4 5 Q.example_context Q.example_context",
+      "line": 1593,
+      "property_group": "retained-owner-and-context",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate equal payloads under distinct installed owners and projection contexts. The source adapter must retain the same owner/context throughout projection and adoption. Changed metadata must not obtain authority from equal head bytes. The native loader has no owner argument and cannot alone discharge this adapter property.",
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_machine_projection.rs",
+        "dovetail/src/egraph.rs",
+        "grammar-core/src/semantic_machine.rs",
+        "semantic-key/src/lib.rs"
+      ],
+      "compile": "passed",
+      "exported_assumptions": "closed",
+      "kernel_check": "passed"
+    }
+  ],
+  "reviewed_plans": [
+    25935,
+    26204,
+    26213,
+    26214,
+    26225,
+    26228,
+    26231,
+    26249
+  ],
+  "source_observations": [
+    {
+      "path": "dovetail-runtime/src/semantic_machine_projection.rs",
+      "lines": "41-72,118-208,221-274",
+      "observation": "Same projector context, exact initialization and loader call order, complete heads, canonical child sorting, and final roots.",
+      "sha256": "bcf6a15a81045eeae2e116b94549a3709c2f5e2f36d2d219f80718543d1e8c49"
+    },
+    {
+      "path": "dovetail/src/egraph.rs",
+      "lines": "311-368",
+      "observation": "Exact class keys, canonical memo lookup before capacity, prior membership retention, and the refusal diagnostic flag.",
+      "sha256": "ddf9b7c15460ebd95b4449ddcdbe9ab5e936ef47c360c5e8d3fc545e2018afa4"
+    },
+    {
+      "path": "grammar-core/src/semantic_machine.rs",
+      "lines": "817-892,1199-1217",
+      "observation": "Existing canonical term verification, selected source rows, emitted main roots, and ordered source-root remapping.",
+      "sha256": "31f82534b465f4021d863e3bf879802026d634ecb87dbc8ac2d35b47ebdb030c"
+    },
+    {
+      "path": "semantic-key/src/lib.rs",
+      "lines": "321-354",
+      "observation": "Full FramedSemanticOperator discriminant and ordered segment equality.",
+      "sha256": "06da741bf0ea196184e53dbd6b52c63538913aec39ea7a2fb69c6c585f0a85dd"
+    }
+  ],
+  "source_refinement_limits": [
+    "Insertion observes the actual memo lookup, insertion result, physical count, and membership preservation. It does not re-prove the Rust e-graph algorithm or derive graph cardinality from EG.nodes.",
+    "Fresh-node refusal preserves modeled memberships and count. Rust also sets node_limit_hit. The model does not claim that every Rust graph field remains unchanged.",
+    "The fixed graph_head observes complete physical Framed heads. It is distinct from semantic operator identity and is not assumed injective.",
+    "Canonical child ordering observes the actual full key and comparator. Generic laws preserve occurrences but do not prove unique ordering under an arbitrary comparator.",
+    "Success/refusal exclusion is scoped to scalar, initialization, reservation, and root observations. No universal NodeStopped/NodeLoaded exclusion is claimed.",
+    "AllocatorRefines records actual fallible helper behavior and excludes zero-size refusal. Finite refusal oracles are not operating-system allocation tests. Infallible graph allocation and sorting acquire no invented recoverable failures.",
+    "SortedLabelObservation retains the nondecreasing discriminant projection of actual tuple sorting. It does not reimplement byte-string sorting.",
+    "SourceLoadObserved retains owner and context metadata. Equal bytes grant no authority. The native loader accepts no owner argument. Installed typed-value adoption remains P08B/U03 work.",
+    "The four-position repeated-variable fixture is a direct load_semantic_machine_term control. Its duplicated source arena does not pass canonical term verification.",
+    "The equivalent multihead fixture is an admitted graph observation. It is not a graph produced by the fresh direct-loader fixture.",
+    "Actual machine widths, UTF-8 labels, canonical source admission, signature validation, physical observations, and insertion refinement remain explicit existing adapter premises.",
+    "The model preserves complete ordered payload segments, including fixed empty segments. No hash, numeric discriminant, or label alone substitutes for a full head."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "component_scope_complete": true,
+  "task_completion_claimed": false,
+  "remaining_work": [],
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteSourceHeadOrigin",
+    "stage_path": "proof/RewriteSourceHeadOrigin.v",
+    "sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteSourceHeadOrigin.v"
+  },
+  "compile": "passed",
+  "exported_assumptions": "closed",
+  "assumptions_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r8/IntegratedRewrite.RewriteSourceHeadOrigin.assumptions.log",
+  "contracts_sha256": "9acb22f00bbf2c678ec9c79570f029666903f22713c55e7b1e5ace3b462b8f02",
+  "closed_dependency_declarations": 0,
+  "kernel_check": "passed",
+  "kernel_log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/verification/resume-253006b4/rewrite-components-20261102-r8/IntegratedRewrite.RewriteSourceHeadOrigin.kernel.log",
+  "dependency_closure": "checked-sources.json",
+  "kernel_check_mode": "separate_process_full_dependency_closure"
+}
