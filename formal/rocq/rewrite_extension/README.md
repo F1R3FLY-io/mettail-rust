@@ -41,7 +41,7 @@ Use a disk-backed workspace for the output directory and `TMPDIR`.
 
 ```sh
 mkdir -p target/formal/tmp
-systemd-run --user --scope -p MemoryMax=1G -p MemorySwapMax=0 \
+systemd-run --user --scope -p MemoryMax=1536M -p MemorySwapMax=0 \
   --setenv=OCAMLRUNPARAM=o=50,v=0x400 \
   --setenv=TMPDIR="$PWD/target/formal/tmp" \
   python3 formal/rocq/rewrite_extension/verify.py \
@@ -69,10 +69,15 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The current checked closure contains 102 source modules and twelve registered components.
-Compilation, exported-assumption checks, and every component kernel check passed.
-The package records 630 component declarations and four changed dependency laws separately.
-The [current result](evidence/20261103-r9/result.json) preserves the exact source closure and check boundaries.
+The registered package contains 103 source modules and thirteen components.
+The prior [r9 result](evidence/20261103-r9/result.json) records twelve components, 630 declarations, and four changed dependency laws.
+The [P05 result](evidence/20261103-p05-r1/result.json) adds 72 checked declarations.
+The combined component count is 702 declarations.
+
+P05 reused 102 unchanged compiled dependencies after checking their source and object hashes against the r9 receipt.
+P05 compilation, every exported-assumption check, and the independent full dependency kernel check passed.
+The user authorized a 1.5 GiB process cap with no swap.
+The P05 receipt records the exact scoped commands and results.
 
 Run r9 compiled every source and checked every exported assumption.
 Ten independent kernel targets passed before the P04 kernel process reached the 1 GiB limit.
@@ -98,6 +103,7 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 | P02S | Installed native source joins | [P02S](evidence/20261103-r9/P02S-result.json) |
 | P03 | Product field correspondence | [P03](evidence/20261103-r9/P03-result.json) |
 | P04 | Sequence and unkeyed collection fields | [P04](evidence/20261103-r9/P04-result.json) |
+| P05 | Map and PathMap field correspondence | [P05](evidence/20261103-p05-r1/P05-result.json) |
 | P08A | Source roots and physical machine heads | [P08A](evidence/20261103-r9/P08A-result.json) |
 | P06 | Shared field-layout producer | [P06](evidence/20261103-r9/P06-result.json) |
 | F04G | Generated DDL grammar transport | [F04G](evidence/20261103-r9/F04G-result.json) |
@@ -123,3 +129,5 @@ G01 still precedes extension Rust.
 The machine-readable contracts contain the complete declaration-to-property mapping.
 They preserve negative controls and state the intended source locations.
 They make no claim that unimplemented properties have passed.
+
+[P05](docs/P05.md) explains keyed child roles, explicit modes, complete normalization, and physical handoff premises.

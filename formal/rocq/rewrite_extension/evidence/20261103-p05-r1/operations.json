@@ -1,0 +1,81 @@
+[
+  {
+    "operation": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.compile",
+    "command": [
+      "coqc",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/proof/RewriteKeyedFieldCorrespondence.v"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 5.574,
+    "log": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.compile.log",
+    "peak_child_rss_kib_so_far": 841448
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.assumptions",
+    "command": [
+      "coqc",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/proof/RewriteKeyedFieldCorrespondenceAssumptions.v"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 8.778,
+    "log": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.assumptions.log",
+    "peak_child_rss_kib_so_far": 1063040
+  },
+  {
+    "operation": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.kernel",
+    "command": [
+      "coqchk",
+      "-silent",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p05-closure-20261103-r1/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "IntegratedRewrite.RewriteKeyedFieldCorrespondence"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 47.094,
+    "log": "IntegratedRewrite.RewriteKeyedFieldCorrespondence.kernel.log",
+    "peak_child_rss_kib_so_far": 1063040
+  }
+]

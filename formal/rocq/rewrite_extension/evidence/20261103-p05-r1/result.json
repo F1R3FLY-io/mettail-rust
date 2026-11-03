@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "source_modules": 103,
+  "unchanged_compiled_dependencies_reused": 102,
+  "dependency_receipt_sha256": "102bcd39f087d88e2cb02ad4510a9030ce512f5951af28373bc663b19bbdda4a",
+  "declaration_count": 72,
+  "source_sha256": "c8f2473bdaa99df53d8988c1a333a94ed86d5eb192618ed1f2cd4df85782ebf9",
+  "contracts_sha256": "0542741bc76351e83ea094d72b0b9ab17fee5b53602359ba6a564253a95d843b",
+  "kernel_check_mode": "separate_process_full_dependency_closure",
+  "memory_max_bytes": 1610612736,
+  "memory_swap_max_bytes": 0,
+  "ocamlrunparam": "o=50",
+  "peak_child_rss_kib": 1063040,
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "task_completion_audits_run": false,
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "input_checker_sha256": "5749dbf90e3cc11cb94a9c31b147a87762304d16d8571aeff8c76b2416a5e17b",
+  "checkpoint_script_sha256": "012b05a581a6aba2bf30a9591953a9d5367c1c308ceb4413f5773c72ee769484"
+}

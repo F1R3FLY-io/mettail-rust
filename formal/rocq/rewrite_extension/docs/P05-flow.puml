@@ -1,0 +1,19 @@
+@startuml
+skinparam monochrome true
+rectangle "Checked source field\nExact carrier and complete references" as field
+rectangle "P04 ChildAt\nActual recursive or native observations" as child
+rectangle "Canonical normalization\nComplete permutation and unique keys" as canonical
+rectangle "P08B handoff premises\nCanonical references, classes, and arguments" as adoption
+rectangle "Selected Product\nExact binary descriptor and ordered children" as pair
+rectangle "Runtime normalization\nSingleton Product observation\nFirst-child key and complete tuple permutation" as runtime
+rectangle "PathMap mode evidence\nActual zero-child marker and full head" as mode
+rectangle "Supplied collection application\nDerived registered typing\nRetained complete mode-bearing field" as collection
+field --> child
+child --> canonical
+canonical --> adoption
+adoption --> pair
+pair --> runtime
+runtime --> collection
+mode --> collection
+adoption --> collection : Set keys or Neutral
+@enduml

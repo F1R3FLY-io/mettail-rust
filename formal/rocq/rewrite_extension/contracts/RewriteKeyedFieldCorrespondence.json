@@ -1,0 +1,1206 @@
+{
+  "alias": "P05",
+  "task_id": 12323,
+  "module": "IntegratedRewrite.RewriteKeyedFieldCorrespondence",
+  "source": "theories/RewriteKeyedFieldCorrespondence.v",
+  "source_sha256": "c8f2473bdaa99df53d8988c1a333a94ed86d5eb192618ed1f2cd4df85782ebf9",
+  "declaration_count": 72,
+  "invariants": [
+    {
+      "name": "keyed_fields_retain_their_incoming_frame_kind",
+      "kind": "Theorem",
+      "statement": "forall schema field,\n  KeyedField schema field -> Fields.NonScope field",
+      "line": 60,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "keyed_collection_references_retain_ordered_pair_boundaries",
+      "kind": "Theorem",
+      "statement": "forall kind entries,\n  C.field_refs (collection_field kind entries) = pair_references entries",
+      "line": 64,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pathmap_map_references_retain_ordered_pair_boundaries",
+      "kind": "Theorem",
+      "statement": "forall entries,\n  C.field_refs (map_field entries) = pair_references entries",
+      "line": 68,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pathmap_set_references_retain_every_key_position",
+      "kind": "Theorem",
+      "statement": "forall keys,\n  C.field_refs (set_field keys) = keys",
+      "line": 72,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_pair_retains_its_even_key_and_odd_value_occurrences",
+      "kind": "Theorem",
+      "statement": "forall entries index key value,\n  nth_error entries index = Some (key, value) ->\n  nth_error (pair_references entries) (2 * index) = Some key /\\\n  nth_error (pair_references entries) (2 * index + 1) = Some value",
+      "line": 76,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_pair_category_keeps_its_even_key_and_odd_value_roles",
+      "kind": "Theorem",
+      "statement": "forall count index (key value : nat),\n  index < count ->\n  nth_error (List.concat (repeat [key; value] count)) (2 * index) = Some key /\\\n  nth_error (List.concat (repeat [key; value] count)) (2 * index + 1) = Some value",
+      "line": 91,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "keyed_collection_categories_preserve_every_pair_role",
+      "kind": "Theorem",
+      "statement": "forall kind key value entries,\n  Admission.reference_categories (Q.SchemaCollection kind (Some key) value) (collection_field kind entries) =\n    List.concat (repeat [key; value] (List.length entries))",
+      "line": 105,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "explicit_pathmap_categories_remain_mode_directed",
+      "kind": "Theorem",
+      "statement": "forall key value keys entries,\n  Admission.reference_categories (Q.SchemaPathMap key value) neutral_field = [] /\\\n  Admission.reference_categories (Q.SchemaPathMap key value) (set_field keys) = repeat key (List.length keys) /\\\n  Admission.reference_categories (Q.SchemaPathMap key value) (map_field entries) = List.concat (repeat [key; value] (List.length entries))",
+      "line": 110,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_keyed_entries_retain_all_pairs_and_unique_keys",
+      "kind": "Theorem",
+      "statement": "forall entries,\n  NoDup (map fst entries) ->\n  Permutation entries (Canonical.canonical_map entries) /\\ NoDup (map fst (Canonical.canonical_map entries))",
+      "line": 129,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pathmap_set_sorting_preserves_counts_and_rejects_duplicates",
+      "kind": "Theorem",
+      "statement": "forall keys,\n  NoDup keys -> Permutation keys (Canonical.canonical_bag keys) /\\ NoDup (Canonical.canonical_bag keys)",
+      "line": 134,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "repeated_identical_pairs_fail_key_uniqueness",
+      "kind": "Theorem",
+      "statement": "forall (key value : nat) prefix middle suffix,\n  ~ NoDup (map fst (prefix ++ (key, value) :: middle ++ (key, value) :: suffix))",
+      "line": 141,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_pair_order_can_retain_every_complete_entry",
+      "kind": "Theorem",
+      "statement": "forall original,\n  NoDup (map (fun entry : CanonicalEntry => fst (fst entry)) original) ->\n  exists selected, CanonicalPairSelection original selected",
+      "line": 158,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_key_order_can_retain_every_complete_key",
+      "kind": "Theorem",
+      "statement": "forall original,\n  NoDup (map (@fst nat Unkeyed.ChildObservation) original) ->\n  exists selected, CanonicalKeySelection original selected",
+      "line": 169,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_pair_selection_preserves_every_observation_and_count",
+      "kind": "Theorem",
+      "statement": "forall original selected pair decide,\n  CanonicalPairSelection original selected ->\n  Permutation (map snd original) (map snd selected) /\\ count_occ decide original pair = count_occ decide selected pair",
+      "line": 177,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_key_selection_never_uses_set_deduplication",
+      "kind": "Theorem",
+      "statement": "forall original selected pair decide,\n  CanonicalKeySelection original selected -> count_occ decide original pair = count_occ decide selected pair",
+      "line": 182,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "pair_observation_membership_is_exactly_either_retained_role",
+      "kind": "Lemma",
+      "statement": "forall entries observation,\n  In observation (pair_observations entries) <-> exists entry, In entry entries /\\ (observation = fst entry \\/ observation = snd entry)",
+      "line": 188,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_pair_permutation_preserves_all_child_support",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  Permutation original selected ->\n  ((exists names, Unkeyed.child_support observe (pair_observations original) = Some names) <->\n   (exists names, Unkeyed.child_support observe (pair_observations selected) = Some names))",
+      "line": 197,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_pair_permutation_preserves_exact_dependency_membership",
+      "kind": "Theorem",
+      "statement": "forall observe original selected before after,\n  Permutation original selected ->\n  Unkeyed.child_support observe (pair_observations original) = Some before ->\n  Unkeyed.child_support observe (pair_observations selected) = Some after ->\n  forall name, In name before <-> In name after",
+      "line": 209,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_product_support_retains_both_key_and_value_roles",
+      "kind": "Theorem",
+      "statement": "forall observe operator key value,\n  T.dependencies observe (F.Node operator [fst key;fst value]) = Unkeyed.child_support observe (pair_observations [(key,value)])",
+      "line": 223,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unknown_key_or_value_support_keeps_the_complete_pair_roster_unknown",
+      "kind": "Theorem",
+      "statement": "forall observe entries entry observation,\n  In entry entries -> (observation = fst entry \\/ observation = snd entry) ->\n  T.dependencies observe (fst observation) = None ->\n  Unkeyed.child_support observe (pair_observations entries) = None",
+      "line": 227,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "explicit_empty_pathmap_modes_keep_distinct_complete_codecs",
+      "kind": "Theorem",
+      "statement": "forall codecs,\n  G.encode_typed_field codecs G.LayoutPathMap G.TypedPathMapEmpty <>\n    G.encode_typed_field codecs G.LayoutPathMap (G.TypedPathMapSet []) /\\\n  G.encode_typed_field codecs G.LayoutPathMap G.TypedPathMapEmpty <>\n    G.encode_typed_field codecs G.LayoutPathMap (G.TypedPathMapMap []) /\\\n  G.encode_typed_field codecs G.LayoutPathMap (G.TypedPathMapSet []) <>\n    G.encode_typed_field codecs G.LayoutPathMap (G.TypedPathMapMap [])",
+      "line": 237,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "mode_resolution_keeps_the_selected_explicit_evidence",
+      "kind": "Theorem",
+      "statement": "forall declared observed mode,\n  K.resolve_runtime_pathmap_mode declared observed = K.RuntimeModeResolved mode ->\n  declared = Some mode \\/ observed = Some mode",
+      "line": 246,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "exact_pair_key_acquisition_preserves_all_ordered_pair_observations",
+      "kind": "Theorem",
+      "statement": "forall sorts pair_sort key_sort value_sort original keyed,\n  ExactPairKeyRoster sorts pair_sort key_sort value_sort original keyed ->\n  map snd keyed = map snd original /\\ List.length keyed = List.length original",
+      "line": 277,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "exact_pair_key_acquisition_uses_the_first_child_key",
+      "kind": "Theorem",
+      "statement": "forall sorts pair_sort key_sort value_sort input selected,\n  ExactPairKeyAt sorts pair_sort key_sort value_sort input selected ->\n  exists symbol key_class value_class,\n    EG.nodes graph (EG.find (EG.uf graph) (fst input)) = [(symbol, [key_class; value_class])] /\\\n    exact_key key_class = Some (Unkeyed.kernel_key selected) /\\\n    observed_root_sort key_class = Some key_sort /\\ observed_root_sort value_class = Some value_sort",
+      "line": 286,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "multiple_stored_heads_refuse_exact_pair_key_acquisition",
+      "kind": "Theorem",
+      "statement": "forall sorts pair_sort key_sort value_sort input selected first second rest,\n  EG.nodes graph (EG.find (EG.uf graph) (fst input)) = first :: second :: rest ->\n  ~ ExactPairKeyAt sorts pair_sort key_sort value_sort input selected",
+      "line": 298,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unique_key_normalization_preserves_complete_observations_and_support",
+      "kind": "Theorem",
+      "statement": "forall observe original selected,\n  UniqueKeySelection original selected ->\n  Permutation (map snd original) (map snd selected) /\\\n  ((exists names, Unkeyed.child_support observe (map snd original) = Some names) <->\n   (exists names, Unkeyed.child_support observe (map snd selected) = Some names))",
+      "line": 310,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "repeated_exact_keys_refuse_every_complete_selection",
+      "kind": "Theorem",
+      "statement": "forall original selected,\n  ~ NoDup (map (@Unkeyed.kernel_key Key) original) -> ~ UniqueKeySelection original selected",
+      "line": 321,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_normalized_pair_observation_comes_from_the_complete_input",
+      "kind": "Theorem",
+      "statement": "forall sorts pair_sort key_sort value_sort original keyed selected,\n  ExactPairKeyRoster sorts pair_sort key_sort value_sort original keyed ->\n  UniqueKeySelection keyed selected -> Permutation (map snd original) (map snd selected)",
+      "line": 328,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_mode_transport_preserves_all_three_modes",
+      "kind": "Theorem",
+      "statement": "forall first second,\n  runtime_mode first = runtime_mode second -> first = second",
+      "line": 345,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "physical_mode_heads_retain_the_exact_mode",
+      "kind": "Theorem",
+      "statement": "forall sort first second,\n  mode_head sort first = mode_head sort second -> first = second",
+      "line": 358,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "one_marker_class_cannot_carry_two_modes",
+      "kind": "Theorem",
+      "statement": "forall graph graph_head sort first second root,\n  MarkerAt graph graph_head sort first root -> MarkerAt graph graph_head sort second root -> first = second",
+      "line": 362,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "nonempty_nodes_cannot_act_as_mode_markers",
+      "kind": "Theorem",
+      "statement": "forall graph graph_head sort mode root symbol child children,\n  EG.nodes graph (EG.find (EG.uf graph) root) = [(symbol, child :: children)] ->\n  ~ MarkerAt graph graph_head sort mode root",
+      "line": 370,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "completed_modes_keep_one_actual_marker_before_the_complete_payload",
+      "kind": "Theorem",
+      "statement": "forall graph graph_head sort declared observed original_marker mode marker payload output,\n  CompletedModeAt graph graph_head sort declared observed original_marker mode marker payload output ->\n  (declared = Some mode \\/ observed = Some mode) /\\\n  MarkerAt graph graph_head sort mode marker /\\ output = EG.find (EG.uf graph) marker :: payload /\\\n  Forall (fun entry => forall other, ~ MarkerAt graph graph_head sort other entry) payload",
+      "line": 390,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "absent_mode_evidence_refuses_even_an_empty_completed_payload",
+      "kind": "Theorem",
+      "statement": "forall graph graph_head sort original_marker mode marker output,\n  ~ CompletedModeAt graph graph_head sort None None original_marker mode marker [] output",
+      "line": 402,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_field_children_retain_the_exact_carrier_count_and_types",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  G.encode_typed_field (codecs source) (Q.erase_schema schema) typed = Some field /\\\n  List.length observations = List.length (C.field_refs field) /\\\n  Forall (RegisteredChild source extended) observations",
+      "line": 526,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "each_observed_child_keeps_its_exact_field_occurrence_and_backward_target",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations index observation,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations ->\n  nth_error observations index = Some observation ->\n  exists reference category target declaration,\n    SourceFieldOccurrence source frames ambient binder_roster parent position canonical_source row_index row projection\n      schema field typed index reference category extended /\\\n    ChildAt source extended reference (fst observation) (snd observation) /\\\n    reference < parent /\\ nth_error (nodes source) reference = Some target /\\\n    nth_error (Q.context_signature (context source)) (fst target) = Some declaration /\\\n    Q.signature_operator_id declaration = fst target /\\ Q.HeaderMatches declaration (C.node_op (snd target)) /\\\n    C.core_category (C.node_op (snd target)) = category",
+      "line": 545,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "keyed_field_children_keep_the_incoming_frames",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended observations -> extended = frames",
+      "line": 573,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "actual_entry_children_derive_both_ordered_factor_types",
+      "kind": "Theorem",
+      "statement": "forall source frames entry,\n  EntryChildrenAt source frames entry ->\n  Forall2 (T.RegisteredTyped (View.context_sorts (value_context source))\n    (Typing.OperatorNodeContract (value_context source)) (View.literal_sorts (value_context source))\n    (O.lexical_scope frames ambient)) (EntryValues entry) (EntrySorts entry)",
+      "line": 609,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_binary_products_derive_their_type_from_actual_children",
+      "kind": "Theorem",
+      "statement": "forall source frames owner graph graph_head entry output symbol operator key_class value_class key_argument value_argument pair_sort,\n  PairAt source frames owner graph graph_head entry output symbol operator key_class value_class key_argument value_argument pair_sort ->\n  NoDup (map F.binder_identity (O.lexical_scope frames ambient)) ->\n  T.RegisteredTyped (View.context_sorts (value_context source))\n    (Typing.OperatorNodeContract (value_context source)) (View.literal_sorts (value_context source))\n    (O.lexical_scope frames ambient) (F.Node operator (EntryValues entry)) pair_sort",
+      "line": 624,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_binary_products_retain_the_actual_owner_full_head_and_two_positions",
+      "kind": "Theorem",
+      "statement": "forall source frames owner graph graph_head entry output symbol operator key_class value_class key_argument value_argument pair_sort,\n  PairAt source frames owner graph graph_head entry output symbol operator key_class value_class key_argument value_argument pair_sort ->\n  owner = View.context_owner (value_context source) /\\ graph_head symbol = Some (Product.product_head pair_sort) /\\\n  exists stored, In (symbol, stored) (EG.nodes graph (EG.find (EG.uf graph) output)) /\\\n    List.length stored = 2 /\\ EG.args_equiv (EG.uf graph) stored [key_class; value_class]",
+      "line": 639,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_pair_children_are_exactly_the_flat_field_observations",
+      "kind": "Theorem",
+      "statement": "forall source frames entries,\n  Forall2 (fun reference observation => ChildAt source frames reference (fst observation) (snd observation))\n    (pair_references (map fst entries)) (pair_observations (map snd entries)) ->\n  Forall (EntryChildrenAt source frames) entries",
+      "line": 654,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "canonical_pair_selection_preserves_actual_key_and_value_children",
+      "kind": "Theorem",
+      "statement": "forall source frames original selected,\n  Forall2 (fun reference observation => ChildAt source frames reference (fst observation) (snd observation))\n    (pair_references (map fst original)) (pair_observations (map snd original)) ->\n  CanonicalPairSelection original selected -> Forall (EntryChildrenAt source frames) selected",
+      "line": 668,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "keyed_field_observations_supply_the_complete_selected_pair_children",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection schema field typed extended\n    original selected,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    schema field typed extended (pair_observations (map snd original)) ->\n  C.field_refs field = pair_references (map fst original) ->\n  CanonicalPairSelection original selected -> Forall (EntryChildrenAt source extended) selected",
+      "line": 678,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_missing_key_or_value_observation_refuses_the_complete_field",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection schema field typed extended observations,\n  List.length observations <> List.length (C.field_refs field) ->\n  ~ FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection schema field typed extended observations",
+      "line": 692,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "every_selected_pair_uses_both_actual_child_types",
+      "kind": "Theorem",
+      "statement": "forall source frames owner graph graph_head pair_sort entries physical,\n  Forall2 (SelectedPairAt source frames owner graph graph_head pair_sort) entries physical ->\n  NoDup (map F.binder_identity (O.lexical_scope frames ambient)) ->\n  Forall (RegisteredChild source frames) (map snd physical) /\\\n  Forall (fun observation => snd observation = pair_sort) (map snd physical)",
+      "line": 708,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_canonical_and_runtime_pair_selection_retains_all_source_children_and_types",
+      "kind": "Theorem",
+      "statement": "forall (Key : Type) (key_before : Key -> Key -> Prop) graph graph_head observed_root_sort exact_key\n    source frames binder_roster parent position canonical_source row_index row projection schema field typed extended\n    original selected owner pair_sort key_sort value_sort physical keyed normalized,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection schema field typed extended\n    (pair_observations (map snd original)) ->\n  C.field_refs field = pair_references (map fst original) ->\n  CanonicalPairSelection original selected ->\n  Forall2 (SelectedPairAt source extended owner graph graph_head pair_sort) selected physical ->\n  ExactPairKeyRoster graph graph_head observed_root_sort exact_key (View.context_sorts (value_context source))\n    pair_sort key_sort value_sort physical keyed ->\n  UniqueKeySelection key_before keyed normalized ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  G.encode_typed_field (codecs source) (Q.erase_schema schema) typed = Some field /\\ extended = frames /\\\n  Forall (EntryChildrenAt source extended) selected /\\\n  Forall (RegisteredChild source extended) (map snd normalized) /\\\n  Forall (fun observation => snd observation = pair_sort) (map snd normalized) /\\\n  List.length normalized = List.length original",
+      "line": 721,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "supplied_keyed_collection_heads_derive_the_exact_mode_directed_operator_contract",
+      "kind": "Theorem",
+      "statement": "forall source graph graph_head owner frames supplied selected construction_sorts authored_arena authored_root shape operator arguments\n    result key value pair declared declared_mode resolved_mode,\n  KeyedCollectionHeadAt source graph graph_head owner frames supplied selected construction_sorts authored_arena authored_root shape operator arguments\n    result key value pair declared declared_mode resolved_mode ->\n  Typing.OperatorNodeContract (value_context source) operator (map (fun entry => snd (snd entry)) selected) result",
+      "line": 792,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "actual_payload_types_and_supplied_keyed_heads_derive_registered_collection_typing",
+      "kind": "Theorem",
+      "statement": "forall source graph graph_head owner frames supplied selected construction_sorts authored_arena authored_root shape operator arguments\n    result key value pair declared declared_mode resolved_mode,\n  KeyedCollectionHeadAt source graph graph_head owner frames supplied selected construction_sorts authored_arena authored_root shape operator arguments\n    result key value pair declared declared_mode resolved_mode ->\n  Forall (RegisteredChild source frames) (map snd selected) ->\n  NoDup (map F.binder_identity (O.lexical_scope frames ambient)) ->\n  T.RegisteredTyped (View.context_sorts (value_context source)) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient)\n    (F.Node operator (map (fun entry => fst (snd entry)) selected)) result",
+      "line": 809,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "map_field_selection_retains_the_complete_ordered_pair_references",
+      "kind": "Theorem",
+      "statement": "forall schema field declared mode entries,\n  MapFieldSelection schema field declared mode entries -> C.field_refs field = pair_references entries",
+      "line": 846,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_map_fields_derive_supplied_collection_types_after_both_normalizations",
+      "kind": "Theorem",
+      "statement": "forall (Key : Type) (key_before : Key -> Key -> Prop) graph graph_head observed_root_sort exact_key\n    source frames binder_roster parent position canonical_source row_index row projection schema field typed extended\n    original selected owner pair_sort key_sort value_sort physical keyed normalized supplied construction_sorts authored_arena\n    authored_root shape operator arguments result declared declared_mode resolved_mode,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection schema field typed extended\n    (pair_observations (map snd original)) ->\n  MapFieldSelection schema field declared resolved_mode (map fst original) ->\n  CanonicalPairSelection original selected ->\n  Forall2 (SelectedPairAt source extended owner graph graph_head pair_sort) selected physical ->\n  ExactPairKeyRoster graph graph_head observed_root_sort exact_key (View.context_sorts (value_context source))\n    pair_sort key_sort value_sort physical keyed ->\n  UniqueKeySelection key_before keyed normalized ->\n  KeyedCollectionHeadAt source graph graph_head owner extended supplied (RuntimePayload normalized) construction_sorts authored_arena\n    authored_root shape operator arguments result key_sort value_sort pair_sort declared declared_mode resolved_mode ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  G.encode_typed_field (codecs source) (Q.erase_schema schema) typed = Some field /\\\n  MapFieldSelection schema field declared resolved_mode (map fst original) /\\\n  List.length normalized = List.length original /\\\n  T.RegisteredTyped (View.context_sorts (value_context source)) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope extended ambient)\n    (F.Node operator (map (fun entry => fst (snd entry)) (RuntimePayload normalized))) result",
+      "line": 855,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "selected_key_adoption_preserves_every_ordered_child_observation",
+      "kind": "Theorem",
+      "statement": "forall source frames owner graph observed_root_sort key_sort entries physical,\n  Forall2 (SelectedKeyAt source frames owner graph observed_root_sort key_sort) entries physical ->\n  map snd physical = map snd entries",
+      "line": 900,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "complete_pathmap_set_fields_derive_supplied_collection_types_without_dropping_keys",
+      "kind": "Theorem",
+      "statement": "forall (Key : Type) (key_before : Key -> Key -> Prop) graph graph_head observed_root_sort exact_key\n    source frames binder_roster parent position canonical_source row_index row projection key_category value_category typed extended\n    original selected owner pair_sort key_sort value_sort physical keyed normalized supplied construction_sorts authored_arena\n    authored_root shape operator arguments result declared_mode,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    (Q.SchemaPathMap key_category value_category) (set_field (map fst original)) typed extended (map snd original) ->\n  CanonicalKeySelection original selected ->\n  Forall2 (SelectedKeyAt source extended owner graph observed_root_sort key_sort) selected physical ->\n  Unkeyed.ExactKeyRoster (EG.find (EG.uf graph)) exact_key physical keyed ->\n  UniqueKeySelection key_before keyed normalized ->\n  KeyedCollectionHeadAt source graph graph_head owner extended supplied (RuntimePayload normalized) construction_sorts authored_arena\n    authored_root shape operator arguments result key_sort value_sort pair_sort D.PathMapKind declared_mode (Some K.RuntimePathMapSet) ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  G.encode_typed_field (codecs source) G.LayoutPathMap typed = Some (set_field (map fst original)) /\\\n  List.length normalized = List.length original /\\\n  T.RegisteredTyped (View.context_sorts (value_context source)) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope extended ambient)\n    (F.Node operator (map (fun entry => fst (snd entry)) (RuntimePayload normalized))) result",
+      "line": 909,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "neutral_pathmap_fields_derive_supplied_collection_types_with_explicit_empty_mode",
+      "kind": "Theorem",
+      "statement": "forall source frames binder_roster parent position canonical_source row_index row projection key_category value_category typed extended\n    graph graph_head owner supplied construction_sorts authored_arena authored_root shape operator arguments result key_sort value_sort pair_sort declared_mode,\n  FieldChildrenAt source frames binder_roster parent position canonical_source row_index row projection\n    (Q.SchemaPathMap key_category value_category) neutral_field typed extended [] ->\n  KeyedCollectionHeadAt source graph graph_head owner extended supplied [] construction_sorts authored_arena authored_root shape operator arguments\n    result key_sort value_sort pair_sort D.PathMapKind declared_mode (Some K.RuntimePathMapNeutral) ->\n  NoDup (map F.binder_identity (O.lexical_scope extended ambient)) ->\n  G.encode_typed_field (codecs source) G.LayoutPathMap typed = Some neutral_field /\\\n  T.RegisteredTyped (View.context_sorts (value_context source)) (Typing.OperatorNodeContract (value_context source))\n    (View.literal_sorts (value_context source)) (O.lexical_scope extended ambient) (F.Node operator []) result",
+      "line": 948,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "keyed_fixture_rows_use_the_existing_checked_projections",
+      "kind": "Theorem",
+      "statement": "forall key value,\n  Q.FieldCompatible 0 1 (Q.SchemaCollection K.AdmissionMap (Some key) value) (pair_projection K.AdmissionMap) /\\\n  Q.FieldCompatible 0 1 (Q.SchemaCollection K.AdmissionPathMap (Some key) value) (pair_projection K.AdmissionPathMap) /\\\n  Q.FieldCompatible 0 1 (Q.SchemaPathMap key value) pathmap_projection",
+      "line": 1017,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_heterogeneous_map_joins_the_actual_name_and_native_source_children",
+      "kind": "Theorem",
+      "statement": "forall boolean,\n  FixtureFieldClaim boolean (Q.SchemaCollection K.AdmissionMap (Some 8) 7) (pair_projection K.AdmissionMap)\n    (collection_field K.AdmissionMap [(0,1)]) (G.TypedCollection (Q.collection_code K.AdmissionMap) [C.CollectionKeyValue 0 1])\n    [(F.Bound (F.binding 20 20),20); (F.Atom 61,10)]",
+      "line": 1038,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "repeated_identical_pairs_cannot_pass_canonical_key_uniqueness",
+      "kind": "Example",
+      "statement": "~ NoDup (map fst [(0,1);(0,1)])",
+      "line": 1070,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "repeated_keys_with_distinct_values_cannot_pass_canonical_key_uniqueness",
+      "kind": "Example",
+      "statement": "~ NoDup (map fst [(0,1);(0,2)])",
+      "line": 1074,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "distinct_keys_preserve_a_repeated_value_under_sorting",
+      "kind": "Example",
+      "statement": "Canonical.canonical_map [(2,1);(0,1)] = [(0,1);(2,1)] /\\ NoDup (map fst [(2,1);(0,1)])",
+      "line": 1078,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "a_pathmap_set_rejects_a_repeated_key_instead_of_deduplicating",
+      "kind": "Example",
+      "statement": "~ NoDup [0;0] /\\ Canonical.canonical_bag [0;0] = [0;0]",
+      "line": 1082,
+      "property_group": "complete-keyed-normalization",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate complete entry rosters with distinct, repeated, and colliding keys. Preserve all pair observations and counts under sorting. Refuse duplicate keys without dropping entries.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unknown_key_support_survives_the_complete_pair_roster",
+      "kind": "Example",
+      "statement": "Unkeyed.child_support (fun _ => None) (pair_observations [((F.Atom 61,10), (F.Bound (F.binding 20 20),20))]) = None",
+      "line": 1086,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "an_empty_keyed_carrier_reuses_the_complete_source_field_join",
+      "kind": "Theorem",
+      "statement": "forall boolean schema observation field typed,\n  KeyedField schema field -> C.field_refs field = [] ->\n  Q.FieldCompatible 0 1 schema observation -> Admission.StructuralFieldAdmission schema field ->\n  G.decode_typed_field native_fixture_codecs (Q.erase_schema schema) field = Some typed ->\n  FixtureFieldClaim boolean schema observation field typed []",
+      "line": 1090,
+      "property_group": "source-field-and-collection-typing",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate exact source fields, canonical categories, semantic result sorts, lexical frames, and argument rosters. Preserve every key/value occurrence and derive collection typing from the complete selected payload.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "empty_map_and_all_three_empty_pathmap_modes_have_actual_source_carriers",
+      "kind": "Example",
+      "statement": "forall boolean,\n  FixtureFieldClaim boolean (Q.SchemaCollection K.AdmissionMap (Some 8) 7) (pair_projection K.AdmissionMap)\n    (collection_field K.AdmissionMap []) (G.TypedCollection (Q.collection_code K.AdmissionMap) []) [] /\\\n  FixtureFieldClaim boolean (Q.SchemaPathMap 8 7) pathmap_projection neutral_field G.TypedPathMapEmpty [] /\\\n  FixtureFieldClaim boolean (Q.SchemaPathMap 8 7) pathmap_projection (set_field []) (G.TypedPathMapSet []) [] /\\\n  FixtureFieldClaim boolean (Q.SchemaPathMap 8 7) pathmap_projection (map_field []) (G.TypedPathMapMap []) []",
+      "line": 1112,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "nonempty_neutral_and_mixed_pathmap_entries_fail_source_admission",
+      "kind": "Example",
+      "statement": "~ Admission.StructuralFieldAdmission (Q.SchemaPathMap 8 7) (C.PathMapRefs C.PathMapNeutralEmpty [C.PathMapKey 0]) /\\\n  ~ Admission.StructuralFieldAdmission (Q.SchemaPathMap 8 7) (C.PathMapRefs C.PathMapSetMode [C.PathMapKeyValue 0 1]) /\\\n  ~ Admission.StructuralFieldAdmission (Q.SchemaPathMap 8 7) (C.PathMapRefs C.PathMapMapMode [C.PathMapKey 0])",
+      "line": 1133,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "binary_descriptors_keep_key_and_value_sorts_in_order",
+      "kind": "Example",
+      "statement": "D.product_view [(33,D.Product [20;10])] 33 2 = Some [20;10] /\\\n  D.product_view [(33,D.Product [20;10])] 33 2 <> Some [10;20] /\\\n  D.product_view [(33,D.Product [10])] 33 2 = None /\\\n  D.product_view [(33,D.Product [10;10;10])] 33 2 = None",
+      "line": 1141,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "unknown_value_support_survives_the_complete_pair_roster",
+      "kind": "Example",
+      "statement": "Unkeyed.child_support (fun _ => None) (pair_observations [((F.Bound (F.binding 20 20),20), (F.Atom 61,10))]) = None",
+      "line": 1148,
+      "property_group": "complete-key-value-support",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate known and unknown key/value support. Preserve every retained dependency through complete pair permutations. Unknown support in either role must remain unknown.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "explicit_conflicting_modes_cannot_be_overwritten",
+      "kind": "Example",
+      "statement": "K.resolve_runtime_pathmap_mode (Some K.RuntimePathMapSet) (Some K.RuntimePathMapMap) = K.RuntimeModeRejected /\\\n  K.resolve_runtime_pathmap_mode (Some K.RuntimePathMapNeutral) (Some K.RuntimePathMapSet) = K.RuntimeModeRejected",
+      "line": 1152,
+      "property_group": "explicit-pathmap-modes",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate all three modes, empty payloads, conflicting declarations, missing evidence, and malformed markers. Retain the full field mode and exact marker framing.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "binary_registry_is_checked",
+      "kind": "Lemma",
+      "statement": "View.CheckedRegistry binary_context",
+      "line": 1167,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_binary_fixture_retains_both_actual_native_source_views",
+      "kind": "Theorem",
+      "statement": "forall (value : bool) environment,\n  View.SourceValueView binary_context NativeBase.native_fixture_owner environment\n    (K.LogicApplication (if value then 61 else 62) []) (F.Atom (if value then 61 else 62)) 10",
+      "line": 1170,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "binary_boolean_symbols_are_actual",
+      "kind": "Lemma",
+      "statement": "forall (value : bool),\n  Product.SymbolView binary_context NativeBase.native_fixture_owner binary_heads (if value then 161 else 162) (if value then 61 else 62)",
+      "line": 1183,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "binary_boolean_occurrences_are_actual",
+      "kind": "Lemma",
+      "statement": "forall (value : bool),\n  Product.Occurrence binary_graph (Product.SymbolView binary_context NativeBase.native_fixture_owner binary_heads)\n    (if value then 0 else 1) (K.LogicApplication (if value then 61 else 62) [])",
+      "line": 1193,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_binary_product_has_two_actual_native_factors_in_order",
+      "kind": "Theorem",
+      "statement": "forall environment,\n  Product.ProductAt binary_context NativeBase.native_fixture_owner binary_graph binary_heads environment\n    5 165 65 [0;1] [K.LogicApplication 61 []; K.LogicApplication 62 []] [F.Atom 61;F.Atom 62] 33 [10;10]",
+      "line": 1203,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "name": "the_binary_pair_key_comes_from_its_first_actual_child",
+      "kind": "Example",
+      "statement": "ExactPairKeyAt binary_graph binary_heads (fun _ => Some 10) (fun class => Some class) binary_sorts\n    33 10 10 (5,(F.Node 65 [F.Atom 61;F.Atom 62],33)) ((0,5),(F.Node 65 [F.Atom 61;F.Atom 62],33))",
+      "line": 1222,
+      "property_group": "binary-product-and-exact-key",
+      "owner_alias": "U03",
+      "behavior_contract": "Generate binary descriptors, ordered child classes, semantic sorts, and zero, one, or multiple stored heads. Derive pair typing from both actual children. Obtain the exact key from the first child.",
+      "planned_property_locations": [
+        "grammar-core/src/semantic_term.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "rholang-runtime/src/installed_flt.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/semantic_term/canonical.rs",
+      "sha256": "ff6f578d672ccc23cb63fabfab16fad598043f64a7e301983293142fa1d2b3fc",
+      "lines": "240-303,347-370",
+      "observation": "Canonical Map and PathMap sort complete mapped entries and refuse duplicate keys. PathMap Set does not deduplicate."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "9139-9156,9201-9224,12055-12215",
+      "observation": "Exact pair normalization checks a singleton binary Product and obtains its first child key. PathMap normalization checks the full mode marker and preserves explicit modes."
+    },
+    {
+      "path": "semantic-key/src/lib.rs",
+      "sha256": "06da741bf0ea196184e53dbd6b52c63538913aec39ea7a2fb69c6c585f0a85dd",
+      "lines": "ContentKey",
+      "observation": "The physical ordering premise must refine the existing exact byte comparator."
+    }
+  ],
+  "source_refinement_limits": [
+    "ChildAt reuses the complete P04 recursive/native observation bundle. Source getters and codecs remain explicit observations.",
+    "child_adopted and collection_argument_observed are invocation-specific source/class/argument handoffs owned by P08B. They are not typing axioms.",
+    "observed_root_sort and exact_key retain successful source-call observations. This component does not implement or prove their physical adapters.",
+    "Key ordering must refine the actual ContentKey byte comparator. Canonical references, representative classes, and exact keys remain distinct.",
+    "SourceApply fixes the selected enum and supplied label. It does not establish SourceInstantiation output equality or graph mutation.",
+    "The heterogeneous canonical source fixture and binary native Product fixture establish their own interfaces. Their physical adoption join remains P08B."
+  ],
+  "reused_controls": [
+    "RewriteUnkeyedFieldCorrespondence.the_original_constructor_retains_its_actual_name_and_scoped_native_body",
+    "RewriteUnkeyedFieldCorrespondence.a_wrong_derived_result_refuses_homogeneous_collection_typing",
+    "RewriteProductFieldCorrespondence.keyed_product_sources_keep_their_binary_contract"
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteKeyedFieldCorrespondence",
+    "stage_path": "proof/RewriteKeyedFieldCorrespondence.v",
+    "sha256": "c8f2473bdaa99df53d8988c1a333a94ed86d5eb192618ed1f2cd4df85782ebf9",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteKeyedFieldCorrespondence.v"
+  }
+}
