@@ -117,7 +117,7 @@ No proof statement, dependency coverage, or acceptance requirement changed for t
 [P08A](docs/P08A.md) explains source coordinates, full heads, loader controls, and implementation-property ownership.
 [P04](docs/P04.md) explains complete unkeyed fields, actual child observations, and the conditional collection-head theorem.
 [P02S](docs/P02S.md) explains the complete installed native source joins and their formal limits.
-Its [route matrix](docs/P02-native-routes.md) retains every required missing adapter mapping.
+Its [route matrix](docs/P02-native-routes.md) records the actual native interfaces and their limits.
 The earlier evidence directories preserve the original completion and checkpoint receipts.
 The `--check-inputs-only` option checks registration and source identity without claiming a proof run.
 G01 still precedes extension Rust.
@@ -146,7 +146,10 @@ Compilation, all exported assumptions, and the independent recursive kernel chec
 It retains the full prepared child vector and checks source closure and reverse target coverage.
 Its scoped check reused 104 unchanged dependencies and compiled the unchanged traversal dependency before the new component.
 All exported assumptions and the independent recursive kernel check passed.
-Constructor and native conversion remain required in P08B2 before G01.
+G01 reuses the existing constructor and literal interfaces.
+It does not require a universal native converter.
+The authored `scalar_literal` path already preserves all nine canonical literal payloads.
+A new interface connection requires evidence that an M1 feature uses it.
 
 [P08B3](docs/P08B3.md) connects actual aggregate child conversions, selected operators, source-index retention, and exact publication.
 It preserves all PathMap modes and the physical mode marker.
