@@ -179,3 +179,11 @@ It reuses existing source typing, adoption, witness readback, and dependency col
 Finite no-guard and one-guard controls derive complete support from one admitted object observation.
 Actual Rust source extraction remains an explicit implementation obligation.
 Declared evidence equations remain component P11E3.
+
+## Declared evidence equation use
+
+[P11E3](docs/P11E3.md) connects an actual declared equation call to both selected evidence operands.
+It reuses completed source execution and exact endpoint admission.
+Both endpoint comparisons retain the actual theory, sort, values, and accepted result.
+Each operand retains its existing complete support admission.
+Runtime call extraction and implementation properties remain assigned to task 12353.

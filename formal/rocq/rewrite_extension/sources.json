@@ -772,5 +772,37 @@
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/SourceEquationCarrierDomain.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticPublicationProvenance",
+    "stage_path": "deps/RuntimeGrammar/SemanticPublicationProvenance.v",
+    "sha256": "63df0629e6bbbe788ec127fb86e626054a5419e6781a76d5534e97cab6fc42d8",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SemanticPublicationProvenance.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.CheckedCostImage",
+    "stage_path": "deps/RuntimeGrammar/CheckedCostImage.v",
+    "sha256": "efbfb6f5e7e2a7d7e85ca9ab692d687402c289f4204f87efcbef258fdd4c0977",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/CheckedCostImage.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.CostSourceAdmission",
+    "stage_path": "deps/RuntimeGrammar/CostSourceAdmission.v",
+    "sha256": "c95f1bed49db48dbff4e5c72cad57e5a9c4c25f02e8d019d62ef45f8da7e1aae",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/CostSourceAdmission.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourcePublication",
+    "stage_path": "deps/RuntimeGrammar/AuthoredSourcePublication.v",
+    "sha256": "d0088ffb6052f3b016b29da84d253bc7762ff01b24cab990fff04a5522bc324f",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/AuthoredSourcePublication.v",
+    "role": "existing_exact_source"
   }
 ]

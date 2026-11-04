@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceEquationUse",
+    "exit_code": 0,
+    "seconds": 4.424,
+    "peak_child_rss_kib": 714508
+  }
+]

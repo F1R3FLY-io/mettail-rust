@@ -1,0 +1,679 @@
+{
+  "alias": "P11E3",
+  "task_id": 13681,
+  "module": "IntegratedRewrite.RewriteEvidenceEquationUse",
+  "source": "theories/RewriteEvidenceEquationUse.v",
+  "source_sha256": "e5839139b1810323289eac514fe7da5abd4976df120b3397010fed4e37584acb",
+  "declaration_count": 26,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "one_selected_handle_retains_the_exact_evidence_occurrence",
+      "statement": "forall left right,\n  OperandAt left -> OperandAt right -> operand_handle left = operand_handle right ->\n  operand_symbolic left = operand_symbolic right /\\\n  operand_arena left = operand_arena right /\\ operand_root left = operand_root right /\\\n  operand_graph left = operand_graph right /\\ operand_constructor left = operand_constructor right /\\\n  operand_witness left = operand_witness right",
+      "line": 107,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equation_use_retains_the_exact_frame_and_both_operands",
+      "statement": "forall call frame index direction left right,\n  EquationUseAt call frame index direction left right ->\n  selected_call call = Some (frame, operand_handle left, operand_handle right) /\\\n  OperandAt left /\\ OperandAt right /\\\n  P.completed_input _ _ _ frame = operand_symbolic left /\\\n  P.frame_output _ _ _ frame = operand_symbolic right",
+      "line": 120,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "declared_equation_use_derives_the_existing_source_step_and_endpoint_comparisons",
+      "statement": "forall call frame index direction left right,\n  EquationUseAt call frame index direction left right ->\n  S.RuleDerivation meaning theory (S.EquationRef index direction)\n    (P.completed_activation _ _ _ frame) (operand_symbolic left) (P.completed_initial _ _ _ frame)\n    (S.frame_environment (P.completed_final _ _ _ frame)) (operand_symbolic right) (P.frame_grade _ _ _ frame) /\\\n  P.frame_grade _ _ _ frame = None /\\\n  R.RuleAt codecs layouts (operand_arena left) (operand_root left) (operand_witness left) /\\\n  R.RuleAt codecs layouts (operand_arena right) (operand_root right) (operand_witness right) /\\\n  E.witness_owner (operand_witness left) = S.source_owner theory /\\\n  E.witness_owner (operand_witness right) = S.source_owner theory /\\\n  exists declaration,\n    G.lookup (operand_graph left) graphs = Some declaration /\\\n    G.lookup (operand_graph right) graphs = Some declaration /\\\n    D.ShapeTyped shapes variable_sorts (D.ValueType (G.endpoint_name declaration))\n      (fst (E.witness_endpoints (operand_witness left))) /\\\n    D.ShapeTyped shapes variable_sorts (D.ValueType (G.endpoint_name declaration))\n      (snd (E.witness_endpoints (operand_witness left))) /\\\n    D.ShapeTyped shapes variable_sorts (D.ValueType (G.endpoint_name declaration))\n      (fst (E.witness_endpoints (operand_witness right))) /\\\n    D.ShapeTyped shapes variable_sorts (D.ValueType (G.endpoint_name declaration))\n      (snd (E.witness_endpoints (operand_witness right))) /\\\n    process_equal theory (G.endpoint_name declaration)\n      (fst (E.witness_endpoints (operand_witness left))) (fst (E.witness_endpoints (operand_witness right))) /\\\n    process_equal theory (G.endpoint_name declaration)\n      (snd (E.witness_endpoints (operand_witness left))) (snd (E.witness_endpoints (operand_witness right)))",
+      "line": 129,
+      "property_group": "comparison",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate actual accepted and refused process-equality requests under the fixed theory and endpoint sort. Bind source and target requests separately to the exact endpoints of the selected witnesses. Reject replaced inputs or refused results. Exercise the actual language equality interface. Identity is a finite control, not the general equality implementation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_invalid_operand_cannot_enter_an_equation_use",
+      "statement": "forall call frame index direction left right,\n  (~ OperandAt left \\/ ~ OperandAt right) -> ~ EquationUseAt call frame index direction left right",
+      "line": 179,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_missing_selected_call_cannot_supply_an_equation_use",
+      "statement": "forall call frame index direction left right,\n  selected_call call = None -> ~ EquationUseAt call frame index direction left right",
+      "line": 183,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_rewrite_frame_cannot_supply_a_declared_equation_use",
+      "statement": "forall call frame index direction rewrite left right,\n  P.completed_reference _ _ _ frame = S.RewriteRef rewrite ->\n  ~ EquationUseAt call frame index direction left right",
+      "line": 187,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_undeclared_equation_cannot_supply_an_equation_use",
+      "statement": "forall call frame index direction left right,\n  nth_error (S.source_equations theory) index = None ->\n  ~ EquationUseAt call frame index direction left right",
+      "line": 193,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_unaccepted_endpoint_comparison_cannot_supply_an_equation_use",
+      "statement": "forall call frame index direction left right endpoint,\n  (comparison_call call endpoint = None \\/\n    exists request, comparison_call call endpoint = Some (request, false)) ->\n  ~ EquationUseAt call frame index direction left right",
+      "line": 202,
+      "property_group": "comparison",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate actual accepted and refused process-equality requests under the fixed theory and endpoint sort. Bind source and target requests separately to the exact endpoints of the selected witnesses. Reject replaced inputs or refused results. Exercise the actual language equality interface. Identity is a finite control, not the general equality implementation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_observations_refine_their_exact_meaning",
+      "statement": "S.LocalRefinement control_meaning control_observations",
+      "line": 244,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_evidence_operator_and_constructor_use_distinct_coordinates",
+      "statement": "View.context_operators control_context 90 = Some (Op.ConstructorOperator 70) /\\\n  90 <> 70 /\\\n  D.ShapeTyped control_shapes ET.control_variables (D.ValueType 20) control_value /\\\n  D.ShapeTyped control_shapes ET.control_variables (D.ValueType 10) ET.control_value",
+      "line": 257,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_base_evidence_remains_registered",
+      "statement": "E.RegisteredEvidence control_meaning control_theory ET.control_headers [10]\n    ET.control_graphs [37] ET.control_rows 20 70 (ET.control_witness false)",
+      "line": 268,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_base_evidence_has_typed_endpoints",
+      "statement": "ET.EndpointTypingAt control_shapes ET.control_variables control_theory (ET.control_witness false)",
+      "line": 286,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_comparisons_refine_identity",
+      "statement": "forall call endpoint request,\n  control_comparisons call endpoint = Some (request, true) ->\n  control_equality (comparison_theory request) (comparison_sort request)\n    (comparison_left request) (comparison_right request)",
+      "line": 318,
+      "property_group": "comparison",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate actual accepted and refused process-equality requests under the fixed theory and endpoint sort. Bind source and target requests separately to the exact endpoints of the selected witnesses. Reject replaced inputs or refused results. Exercise the actual language equality interface. Identity is a finite control, not the general equality implementation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "materialized_control_operands_are_independently_admitted",
+      "statement": "forall handle,\n  control_operand_at (control_operand handle)",
+      "line": 346,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_orientations_retain_the_actual_declared_operation",
+      "statement": "forall direction,\n  control_equation_use direction tt (control_frame direction) 0 direction\n    (control_operand false) (control_operand true)",
+      "line": 357,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_actual_equation_frame_yields_the_required_source_step",
+      "statement": "forall direction,\n  S.RuleDerivation control_meaning control_theory (S.EquationRef 0 direction) 0\n    control_value [] [] control_value None",
+      "line": 368,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_swapped_selected_handle_cannot_replace_the_actual_operand",
+      "statement": "~ control_equation_use S.Forward tt (control_frame S.Forward) 0 S.Forward\n    (control_operand true) (control_operand false)",
+      "line": 377,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_unrelated_equation_index_cannot_replace_the_actual_frame",
+      "statement": "~ control_equation_use S.Forward tt (control_frame S.Forward) 1 S.Forward\n    (control_operand false) (control_operand true)",
+      "line": 382,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_opposite_orientation_cannot_replace_the_actual_frame",
+      "statement": "~ control_equation_use S.Forward tt (control_frame S.Forward) 0 S.Reverse\n    (control_operand false) (control_operand true)",
+      "line": 387,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_unrelated_root_cannot_replace_the_retained_evidence",
+      "statement": "~ control_operand_at (operand false control_value arena (S root) 20 70 (ET.control_witness false))",
+      "line": 392,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_wrong_registered_constructor_cannot_match_the_resolved_head",
+      "statement": "~ OperandAt control_meaning control_theory ET.control_headers [10] ET.control_graphs [37]\n    ET.control_rows ET.control_codecs ET.control_layouts [50] control_shapes ET.control_variables\n    control_context (fun _ : bool => Some control_value)\n    (fun _ => Some (arena, root, 20, 71, ET.control_witness true))\n    (operand false control_value arena root 20 71 (ET.control_witness true))",
+      "line": 398,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_refused_comparison_cannot_admit_the_declared_equation",
+      "statement": "~ control_use_with_comparisons S.Forward\n    (fun _ _ => Some (comparison_request control_theory 10 ET.control_value ET.control_value, false))\n    tt (control_frame S.Forward) 0 S.Forward (control_operand false) (control_operand true)",
+      "line": 409,
+      "property_group": "comparison",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate actual accepted and refused process-equality requests under the fixed theory and endpoint sort. Bind source and target requests separately to the exact endpoints of the selected witnesses. Reject replaced inputs or refused results. Exercise the actual language equality interface. Identity is a finite control, not the general equality implementation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_replaced_endpoint_request_cannot_admit_the_declared_equation",
+      "statement": "forall endpoint,\n  ~ control_use_with_comparisons S.Forward\n    (fun _ selected => match endpoint, selected with\n      | SourceEndpoint, SourceEndpoint | TargetEndpoint, TargetEndpoint =>\n          Some (comparison_request control_theory 10 control_value ET.control_value, true)\n      | _, _ => control_comparisons tt selected end)\n    tt (control_frame S.Forward) 0 S.Forward (control_operand false) (control_operand true)",
+      "line": 418,
+      "property_group": "comparison",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate actual accepted and refused process-equality requests under the fixed theory and endpoint sort. Bind source and target requests separately to the exact endpoints of the selected witnesses. Reject replaced inputs or refused results. Exercise the actual language equality interface. Identity is a finite control, not the general equality implementation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_actual_encoded_witness_inhabits_the_equation_use_boundary",
+      "statement": "exists items arena root,\n    A.materialize_adapter_items ET.control_codecs items = Some arena /\\\n    forall direction, control_equation_use arena root direction tt (control_frame direction) 0 direction\n      (control_operand arena root false) (control_operand arena root true)",
+      "line": 431,
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_process_value_does_not_inhabit_the_evidence_graph_sort",
+      "statement": "~ D.ShapeTyped control_shapes ET.control_variables (D.ValueType 20) ET.control_value",
+      "line": 443,
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "equal_endpoints_without_a_declared_equation_do_not_supply_equation_use",
+      "statement": "E.witness_endpoints (ET.control_witness false) = E.witness_endpoints (ET.control_witness true) /\\\n  ET.control_witness false <> ET.control_witness true /\\\n  forall index direction, S.lookup_rule ET.control_theory (S.EquationRef index direction) = None",
+      "line": 451,
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "RuntimeGrammar.AuthoredSourcePublication",
+      "name": "completed_frame_establishes_source_derivation",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/AuthoredSourcePublication.v",
+      "source_sha256": "d0088ffb6052f3b016b29da84d253bc7762ff01b24cab990fff04a5522bc324f",
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.AuthoredSourceExecution",
+      "name": "equation_derivation_is_cost_free",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/AuthoredSourceExecution.v",
+      "source_sha256": "a7796aef0ab2967f317e17d109816e2de315771435187533f0077b806a636da4",
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "one_checked_root_preserves_registration_readback_and_typed_endpoints",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "an_ordinary_constructor_cannot_pass_the_evidence_boundary",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "omitting_a_repeated_premise_does_not_supply_valid_evidence",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "equal_endpoints_do_not_identify_the_two_valid_rule_witnesses",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "equation",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate declared equations, both orientations, and exact completed source frames. Derive the existing source step with no directed rewrite grade. Reject absent equations, rewrite references, changed indices, or changed orientations. Equal endpoint pairs must not identify distinct witnesses or authorize an undeclared equation.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "both_registered_witnesses_inhabit_the_complete_endpoint_boundary",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "operand",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate independently admitted complete witnesses, graph sorts, owner-bound operator tables, and registered constructors. Vary operator and constructor IDs independently. Preserve all symbolic arguments, registration, canonical readback, and endpoint types. Reject wrong constructors, process values in the evidence graph sort, ordinary constructors, or omitted repeated premises.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "complete_support_covers_every_value_and_guard_observation",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "a_value_row_cannot_replace_another_occurrence_of_the_same_value",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "selection",
+      "owner_alias": "D04",
+      "owner_task_id": 12353,
+      "origin_task_id": 13681,
+      "behavior_contract": "Generate complete retained witnesses and actual equation invocations. Bind the completed frame and both handles to the same invocation. Read symbolic values and evidence roots from the same handles. Reject a swapped handle, replaced root, unrelated frame, or missing call. Retain each operand support proof on its exact original root and witness.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "10750-10782; see docs/P11E3.md and pgmcp plans26603/26606.",
+      "observation": "ExactTermEq compares exact intrinsic keys. General admitted process equality requires the actual language equality observation. The new equation-call and retained-operand joins remain explicit extraction obligations on12353."
+    }
+  ],
+  "source_refinement_limits": [
+    "The exact selected invocation must provide its completed frame and both retained operand handles. Two equal symbolic values cannot authorize an unrelated frame or witness root.",
+    "The fixed symbolic and evidence projections must inspect the same retained value. The model does not prove Rust extraction by declaring these projections.",
+    "Resolved evidence introduction uses the fixed owner-bound operator table. Operator IDs, registered constructor IDs, and witness layout discriminants are distinct coordinates.",
+    "The resolved head condition is not a filter on raw Slot or Apply expressions or open hypotheses. Existing resolution observations must preserve the actual frame input and output.",
+    "Each operand retains its own P11E1 and complete P11E2 admission. This operation theorem alone is not complete evidence admission and does not imply equal support lists.",
+    "Accepted endpoint requests refine the fixed admitted process equality. The finite identity control is not an implementation of general language equality.",
+    "G01 and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteEvidenceEquationUse",
+    "stage_path": "proof/RewriteEvidenceEquationUse.v",
+    "sha256": "e5839139b1810323289eac514fe7da5abd4976df120b3397010fed4e37584acb",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteEvidenceEquationUse.v"
+  }
+}
