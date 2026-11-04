@@ -1,0 +1,634 @@
+[
+  {
+    "module": "RuntimeGrammar.ExecutableTheoryCore",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/ExecutableTheoryCore.v",
+    "sha256": "3335e94873e6a6a3372e16836bc5f16861b51a608114d5fcef5560a20d5aa1aa",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/ExecutableTheoryCore.v",
+    "vo_sha256": "4b84affbc6be8e1f10198d4c49ff847e224b4b13bc1771e887242e8bea69aaa4",
+    "reused": true
+  },
+  {
+    "module": "Dovetail.Requirements.MeTTaILRewriteCoverage",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/MeTTaILRewriteCoverage.v",
+    "sha256": "e0f9186b58595d29c2ad71dc68277c64738f0ae9665cb504ef4910d31b1d04f3",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail/Requirements/MeTTaILRewriteCoverage.v",
+    "vo_sha256": "541cb02685ff2ed1e1b575915467e2e5538100e16a8422c39bc50f750f6229c6",
+    "reused": true
+  },
+  {
+    "module": "Dovetail.Lowering.CollectionAcLowering",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/CollectionAcLowering.v",
+    "sha256": "d40008abfcc1a1148b9ebd43672b3239e84f804e8172256f75099c4e0a92eaed",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail/Lowering/CollectionAcLowering.v",
+    "vo_sha256": "418f5743c705026a1dc48e6dcf2556725d122f881cd7163cf0c61adda4e8748c",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CollectionComprehension",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CollectionComprehension.v",
+    "sha256": "75b60155e2fe0d863122662596e31dd6736daf50df1f0ffab4fbb52da053e9af",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CollectionComprehension.v",
+    "vo_sha256": "fa37069540438e17ce7bbe4c6b9bbf960c3c290ece504c3d99bd56a019396683",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SemanticTransitionKernel",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/refinements/RuntimeGrammar/SemanticTransitionKernel.v",
+    "sha256": "83e32c07ce9939bea3794970e8deae39026d2c6ce5af53054ee373691de0e92c",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SemanticTransitionKernel.v",
+    "vo_sha256": "f8b765df12a3d29fffaed3a5eb869d243bb50a39f279f569f4820f0f16d87a1e",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SemanticIntrinsics",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SemanticIntrinsics.v",
+    "sha256": "0c99f12bb942767a1e0e4aa7bd3fda03900024ce66a7a658f50999c4f2649a03",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SemanticIntrinsics.v",
+    "vo_sha256": "5b9403750cf9f124bd4121e8e35db3f624721f111716508faab58a89cbea11c3",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticTermImage",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CanonicalSemanticTermImage.v",
+    "sha256": "3b4e97d3bee12c88d3493b2f30771481bca4cbc249614e467eaf13a6c6d082d5",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CanonicalSemanticTermImage.v",
+    "vo_sha256": "7b9f78fc5a18efee0ef31d200f5830c3e849fdaca82ab1b1456d7f8149de187a",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceExecution",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/AuthoredSourceExecution.v",
+    "sha256": "a7796aef0ab2967f317e17d109816e2de315771435187533f0077b806a636da4",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/AuthoredSourceExecution.v",
+    "vo_sha256": "866cf7bffb8b880c836f7c0898927ee2fe644f5e3ba2381017c53e13dda4e242",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SemanticPublicationProvenance",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SemanticPublicationProvenance.v",
+    "sha256": "63df0629e6bbbe788ec127fb86e626054a5419e6781a76d5534e97cab6fc42d8",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SemanticPublicationProvenance.v",
+    "vo_sha256": "764d355a038eb4de603980d4d16a1c64a50734c61fd6589ebf27a82477e09c30",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CheckedCostImage",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CheckedCostImage.v",
+    "sha256": "efbfb6f5e7e2a7d7e85ca9ab692d687402c289f4204f87efcbef258fdd4c0977",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CheckedCostImage.v",
+    "vo_sha256": "5ba637544737b58f36c3b741ece11509d99b196b2bf9bc347f35dd7224298d4b",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CostSourceAdmission",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CostSourceAdmission.v",
+    "sha256": "c95f1bed49db48dbff4e5c72cad57e5a9c4c25f02e8d019d62ef45f8da7e1aae",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CostSourceAdmission.v",
+    "vo_sha256": "7476dda723363c35186b01bf815dfc3124a7c66440751848361adc7e9b132bbe",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourcePublication",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/AuthoredSourcePublication.v",
+    "sha256": "d0088ffb6052f3b016b29da84d253bc7762ff01b24cab990fff04a5522bc324f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/AuthoredSourcePublication.v",
+    "vo_sha256": "d635afda30915e3a2faee8e213783dfc1a2b79b643029d40962f9d4874b780ac",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.NamedRewriteGraphs",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+    "sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/NamedRewriteGraphs.v",
+    "vo_sha256": "a1c9303a914fc63f2ee5f9485f7cea9861be6189911b7e7553eef43c77ea034e",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidence",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+    "sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteEvidence.v",
+    "vo_sha256": "fcbe65d9f6cf78c41650fbaad2fee62110bba91c2e95f3b134511dda523b80d7",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.StructuralProjectionImage",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/refinements/RuntimeGrammar/StructuralProjectionImage.v",
+    "sha256": "9e22ad340ca578ffaebb32f98d6257bf6103171dc4e4cb4106f8aa12944d2d6e",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/StructuralProjectionImage.v",
+    "vo_sha256": "0b0ceb8b6973a6be2a1450ffe912be384f4943bf33f8e2f01435f29ccaebbd5f",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionDispatch",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/TaggedReconstructionDispatch.v",
+    "sha256": "78ee1f8e2c52b5df042332b54deaea02b25fe5477043f474a97df36d6ae0c390",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/TaggedReconstructionDispatch.v",
+    "vo_sha256": "63e94a0f882791f851e7d8b65d8b82742def6828f30f8d7659cc8d9e99e4f5ca",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionMachine",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/TaggedReconstructionMachine.v",
+    "sha256": "94688414a0b323dd1cb64b4016052f4aa30d6d89f0cde3d2f36d92e71ac7566a",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/TaggedReconstructionMachine.v",
+    "vo_sha256": "7d5791eb8a435b59a193bdade98eebb11da1efd6553572ce6ef8b28aa396b5d9",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.GeneratedSemanticAdapter",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/GeneratedSemanticAdapter.v",
+    "sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/GeneratedSemanticAdapter.v",
+    "vo_sha256": "dff28ebb8c4bb22311d99122e15b7e4c017ad711b0a558f5bc7b87935e004978",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteEvidenceRepresentation.v",
+    "sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteEvidenceRepresentation.v",
+    "vo_sha256": "b00e5bf9b66439328aaa81b9934a6bbfd2b484e36333392cfc03fdc55a214ca8",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CapabilitySeparation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CapabilitySeparation.v",
+    "sha256": "a6b4d4926b1b662597e43d3174ebdd658855e669911b709623caf4b0964fe814",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CapabilitySeparation.v",
+    "vo_sha256": "f0e75471b2c3997456bb539091a119b51ceacc23f5016c2a9eaa44c59b0b72eb",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.InstalledLanguageAuthority",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+    "sha256": "a23e3041e96482d3c4fd0566555b4dc9b8e07a789d499e7eb2803ae96b2e1439",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledLanguageAuthority.v",
+    "vo_sha256": "25472f40e5ff4550b5336a0d43aa850067cce118958759367e0464d531e170a3",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltJudgments",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltJudgments.v",
+    "sha256": "cdb7e0e04fc35c1fc99fc410f78ed759e80d0cce03b89d52e318d348690f5764",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledFltJudgments.v",
+    "vo_sha256": "d39c7c3cc8cc2072606b201a0d83de87cd6c3111007d9a1f4ada12e7ef03f14b",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.ReflectedHeadEnrollment",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/ReflectedHeadEnrollment.v",
+    "sha256": "d2c90d07e0498e8752a2f810610adbeb596f3625e9b2052bd1b69bdf79def77c",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/ReflectedHeadEnrollment.v",
+    "vo_sha256": "03cc98fe82ded36cc484db9f1b1b3adb38d8de560a70e7971fa54edbcc047978",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.KernelOperatorMaterialization",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/KernelOperatorMaterialization.v",
+    "sha256": "5c3a7c97bffbc78b6aa59d39043a5ddd0796daf8ca1120b8c6082b03c9b6d65f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/KernelOperatorMaterialization.v",
+    "vo_sha256": "03f4eb3b80f1e54da8dafcf3acaa44d340d13c8d328afc21fa7f3c3c1fedbfa6",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyNormalization",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+    "sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFamilyNormalization.v",
+    "vo_sha256": "a13cb05b59b8249713de72f6480c04e5937403faed86cfa001b55b9370de937c",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyAllocator",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_family/theories/RewriteFamilyAllocator.v",
+    "sha256": "40a9e6a4adfbad244b0e3561352ff01fea1ba7a8d6687bf5b784842db44aa025",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFamilyAllocator.v",
+    "vo_sha256": "63a481a23d86d7ba7d60e3455a23ceee5a9daf2bcf825bbb85bc47613745595d",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.MonikerLeafOperations",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/MonikerLeafOperations.v",
+    "vo_sha256": "afedb586a22d75c4f42cc736606c3dd0256e75914b700c08e8d403eaba6c2415",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyDescriptors",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+    "sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFamilyDescriptors.v",
+    "vo_sha256": "230fa1d4921cc7253da243aea8cc4731dfedc13ef7293fc16fa80e535d2478cc",
+    "reused": true
+  },
+  {
+    "module": "RhoBridge.DeBruijnSubstTRS",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/DeBruijnSubstTRS.v",
+    "sha256": "993fcae10c9d9231923295936042f54d6b06cabe8c3fa85a9845289732ff61fa",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge/DeBruijnSubstTRS.v",
+    "vo_sha256": "73d05e19c46cfb66906eae9aeb99fe2f9eb623eea98b9c4aa6259c83f51f844e",
+    "reused": true
+  },
+  {
+    "module": "RhoBridge.MonikerScopeInstantiation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/MonikerScopeInstantiation.v",
+    "sha256": "3f5581aac0277b96b2766aa8558297fb425c60f892961a55f11c731025840177",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge/MonikerScopeInstantiation.v",
+    "vo_sha256": "30fe54adbffa92bbfd63d3d4a4838fe1bfd52fb736e3a30a1495b876c907bcdd",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.TypedRewriteContext",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/TypedRewriteContext.v",
+    "sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/TypedRewriteContext.v",
+    "vo_sha256": "81523108153e5683378bd8fefd5ed75519b71dfcfb7ea0c6f9b1cda54f97fc6d",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredTermConstruction",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/AuthoredTermConstruction.v",
+    "sha256": "44ef6399f267955bb2f927b13ab41450c915c3645f36830291f2365ad049623e",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/AuthoredTermConstruction.v",
+    "vo_sha256": "03746131233940f39fb19220c7a4518e12738242d2fdc69090e44f0ecf4562b3",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceValueView",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteSourceValueView.v",
+    "sha256": "ef2fb80aecbe44bf1dd8636c674e123bb29632346f9131342f58d52be5cf5123",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteSourceValueView.v",
+    "vo_sha256": "5a96673d87cfe5e454ef21c59d4479e9f6eb524daccdb3b87c92d04fb15183b2",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteObjectScopeView",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteObjectScopeView.v",
+    "sha256": "bd336f8d0d9d7009370b274c2780a3f5c032e4b490462de08ef36097e8b7b341",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteObjectScopeView.v",
+    "vo_sha256": "102cbfd492f7d953188cc4e41e7ecff8f41faad8b8d1043b2106fb8e15564157",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteStructuralScopeReadback",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteStructuralScopeReadback.v",
+    "sha256": "ac68b5c14ee4f3fb8e9841c1f6bbef46126daa91ce90f5851df94847ae3254ef",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteStructuralScopeReadback.v",
+    "vo_sha256": "f95b73b5a302ca9b7439caec1f0f6d3ffbaa219a91a414f9eb5981950fd8de16",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRoots",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionRoots.v",
+    "sha256": "a7ff88911c4ad704956c80be68f3b7b28bccc53d5fd9d85a0eee0967ece7331f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionRoots.v",
+    "vo_sha256": "0f7fc48fd639f7230459cb4e37e2c26dd4ec096d8c317bcc8cab4cc087cf5ebf",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionBytes",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionBytes.v",
+    "sha256": "544905ca6252bf4017800bff96066572e5d1136b6e7ccb9bbb94ea9fd88f4cf8",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionBytes.v",
+    "vo_sha256": "d3555351ea3535ac7439c5c73b2cc8587b7a69ff805a5051bdf9bb0423fcd303",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRows",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionRows.v",
+    "sha256": "60494a55e7b9de49c6812ce2bc210f08221aa7d4f26816e682916f381b87dc8f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionRows.v",
+    "vo_sha256": "b653642440d57cfd707b2bd0f49469717a236c81f95af22b94007842c386f865",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.KbestCompositionalSemanticKey",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/KbestCompositionalSemanticKey.v",
+    "sha256": "c42f9ab950a82bdfafdf90e1a06862e6432b8b6e7382440590182f3568e24685",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/KbestCompositionalSemanticKey.v",
+    "vo_sha256": "02580bca7d3da6f4b3ad511c04c6b12d2e01f05585736884d96311f08eda6fc9",
+    "reused": true
+  },
+  {
+    "module": "PrattailWpdaRuntime.FacadeDriverFallThrough",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/FacadeDriverFallThrough.v",
+    "sha256": "d7a741c7fa6663109a9d42d34a14f9336160a0e2aa92d561ba8dd9b09816c849",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime/FacadeDriverFallThrough.v",
+    "vo_sha256": "c854d7d29ef9d97a11e7186aa226a3becf3ebbf153730dd504de20abf151d6e0",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.OwnedSemanticVisitor",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+    "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/OwnedSemanticVisitor.v",
+    "vo_sha256": "3ea4f45b4d8002d0f2cf2e8ad4f7d20860becd6ea55b123a15d808fc4a4883c0",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltHeadCodec",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltHeadCodec.v",
+    "sha256": "67aee875affca7c98d43a612b838d6c0b7df4a61a2bdcfa24a31421119f37703",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledFltHeadCodec.v",
+    "vo_sha256": "42f3489e12db5272e5b01ac02185852f5c3f5965b0eae74904f2a5ff1355702d",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltBindingEnrollment",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+    "sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledFltBindingEnrollment.v",
+    "vo_sha256": "df2d1f8d9cf3e030c483b831fa9baafa4a9fcc9428e735c1b8db1cca0bc301a6",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProducerBinding",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProducerBinding.v",
+    "sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProducerBinding.v",
+    "vo_sha256": "878c5c9f11629b279361f018e69ad2147b3686bd8cffff4b0c186d852f7fca42",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionEmission",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionEmission.v",
+    "sha256": "c507c9aedb7ac014bd70dcdb38c3a44b55274a3cc176a2988874c54fc591dbcf",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionEmission.v",
+    "vo_sha256": "a9f3a039cf2734bcea13dfb2eb6d4bfa9ad2d973e6ce08debb43cf520b11e44c",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionComposition",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionComposition.v",
+    "sha256": "c2a81f56435b6dc660f8aafae3a1a64c9654dd47aa1f648a2d4ecbecd2fb5338",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionComposition.v",
+    "vo_sha256": "772f54565f7cab5cb6780b6bb0d71832309d32d3cd8b872a50465bf2ef1510b6",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionArena",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionArena.v",
+    "sha256": "31b368dfaf77a7a2fc1b2c21ae003fc58f94e21d36d3131440091397194f8b56",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionArena.v",
+    "vo_sha256": "e3d15b0c6688d297ac85097e1ed6b2c2ac3d584d3eaf3eda8bafe776b2ec088a",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionResources",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionResources.v",
+    "sha256": "07cc8fd536d7ade7384653173c35f96b3816318263252aa39fc7b24aaca1c060",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionResources.v",
+    "vo_sha256": "f21cd16bcc17070b4b1a96511548ecb1e84a89fe1dfd1d4a59696edf23a8d207",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPublication",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionPublication.v",
+    "sha256": "8e702c9249f42152462fc3bff02561a1a764fd3de82c5ef336cc1776ceccf568",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionPublication.v",
+    "vo_sha256": "081e8c6ad8c66d0f424c3b575aecb58867e39eb77e42d8093243f2cc3a5da923",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPreparation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionPreparation.v",
+    "sha256": "b1a8b82bb4720969e78cbb287fbff7e20ae4c9011763d855e65d1a6a62d94bc4",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionPreparation.v",
+    "vo_sha256": "4b372424a869bd9f76e54cab4f84172c61a10b46ec26a23b73979bf7a0610fd8",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldPreparation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionFieldPreparation.v",
+    "sha256": "aee411bca8e6e90f91c285d2f876bfc207035674cd72258106bdbdf6478b12d1",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionFieldPreparation.v",
+    "vo_sha256": "4339bd49d231e8313ba081f511bff4ec7cffc4367c403fb77672b0c9c51e2f09",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCases",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionFieldCases.v",
+    "sha256": "baef8a10809976d9dbd57015018a31970de364d898f481e676db1c50c89cf704",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionFieldCases.v",
+    "vo_sha256": "25e3a3e9e745ea0551539ad76eb05b3a160e2a47127f92815ae765a551e09904",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPairPreparation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionPairPreparation.v",
+    "sha256": "83afa2b1674e974ff347d65feaded04de400a5dab4c82032c34bb27d13fc6fdd",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionPairPreparation.v",
+    "vo_sha256": "ddf52e8c105b7a50f90c5e9d543172a75e6f9dcf69b82d32130c5629290a0610",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionCollectionFields",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionCollectionFields.v",
+    "sha256": "4d884269b9daed9c6183e324ace21c98e411e69e897e9c645181366e1dca77ba",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionCollectionFields.v",
+    "vo_sha256": "18154e4fb36dcaf9a083064de7406b0bcce63b6144cde8b3dc92dbe52cab41fe",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPathMapFields",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionPathMapFields.v",
+    "sha256": "52fe92e2f9bb8f36a85229b2a4f2ca7708f105c60fc3c4d3e22698ff8b8989c2",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionPathMapFields.v",
+    "vo_sha256": "f4b5957791197660b97cde4fc987cc62b6969618f2f208d550af6353df945089",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionParentComposition",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionParentComposition.v",
+    "sha256": "2a6661755d1befcc88e94283d586978be14afa3ec9fa585ef574fb8674878978",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionParentComposition.v",
+    "vo_sha256": "117feb700e6c99bb2cf2b262d70df86d2d074263c62462558b8727925dcfd50b",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldDispatch",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionFieldDispatch.v",
+    "sha256": "e08bb22281bf972036c3188005a9e477dbbff9810d3ff515ca7de3a22d6ac508",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionFieldDispatch.v",
+    "vo_sha256": "110423fcb80e0c968047563cb34bb78336c3ca1c8fab2eef75753b779a5bb7ca",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCompletion",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionFieldCompletion.v",
+    "sha256": "991f8c4df61dd341dea6725da4d7c814575b82fcb39eee77fa291600ea841956",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionFieldCompletion.v",
+    "vo_sha256": "620909c8fcb855e8173a0ad4242441c08548015ed156d85a413308081058df05",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldLoop",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionFieldLoop.v",
+    "sha256": "f6b5c1661844e10131de1e76fdccbd3438eddd6b275cfb2689e2acd098fb6709",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionFieldLoop.v",
+    "vo_sha256": "02eed2c4617360720f9a52355ad4a668054c50f176a3a1a76d1a8caeb9cf56b8",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceCaller",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionSourceCaller.v",
+    "sha256": "f711bb4ad6597147dd0e9bc57a8b222072c62d50d914da4ec7c61e16c1b1cae6",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionSourceCaller.v",
+    "vo_sha256": "5954e3e59c84f01967195169eb63bd2646115bc09db13abb0ffb7912318b60cd",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceTraversal",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionSourceTraversal.v",
+    "sha256": "d90a652c33e3cb3fe6a170800255aff1226b11d6c19a89a27b8e6e0aabb65af8",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionSourceTraversal.v",
+    "vo_sha256": "fbebdca2e3b7f0f2a86bd4917cbaea02278221aef0ae355d469e7e4ad51a3a05",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionAdmission",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionAdmission.v",
+    "sha256": "8b02e08cef2b6b7734e63b173a289668f3c6d5d07f3b5661f2c10b22101fa11a",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionAdmission.v",
+    "vo_sha256": "1f3f88ee48cea7020f4f8e34ef370ae6e9d6c9b432699ee6a5f758d0d9b5ddaf",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceEntry",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionSourceEntry.v",
+    "sha256": "21535051b8c5b5b61896d360b867665662b342774301b2502b67ce535c344983",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionSourceEntry.v",
+    "vo_sha256": "3c5707898a298a707fd7925341899a039b00498ec6a1afdb25f838a29ffc4585",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionReferenceChecks",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionReferenceChecks.v",
+    "sha256": "8f7192422889401f1c9ca9cbbc51a88083114678773476ae3ff543110baa2cf7",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionReferenceChecks.v",
+    "vo_sha256": "9d57fef8da1e1feafa9c50b844887a8bc67e73501be6f52a5d474b701be62450",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRowChecks",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteProjectionRowChecks.v",
+    "sha256": "462ded697eedba5689333cb60f83e925ab2daf439071c36e3fd50205a41de9e0",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteProjectionRowChecks.v",
+    "vo_sha256": "5cb74974eaee045b6a8a0cbedca3519578255416f0efec8a34eac7fe45589f25",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalFieldReadback",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteCanonicalFieldReadback.v",
+    "sha256": "1c698f502e916eeede6062851317409218612ea8e824057ed9a6450ee69f8c80",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteCanonicalFieldReadback.v",
+    "vo_sha256": "1f572e809730aa7fa6f8f773b78f7cf8aa369b622803836fe18946f79016fe52",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteBinderFieldBridge",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteBinderFieldBridge.v",
+    "sha256": "a4e5f3474fd2c7de9d3dd368c9756a126a1c239500068faa733a4ea264b99a90",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteBinderFieldBridge.v",
+    "vo_sha256": "cb5fa11b07d3cfd04387a0786dd61afa03abc6bb0eaed26b96dd3ec7265161aa",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFieldOccurrences",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldOccurrences.v",
+    "sha256": "38d7395e62caf91315f04cd50579a7683a7a4b696ef66cfd4521065824a36124",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFieldOccurrences.v",
+    "vo_sha256": "7d42c35f6206834c27bd6cec63c03a2dc92beda14a5d67e26fa08018801317d9",
+    "reused": true
+  },
+  {
+    "module": "Dovetail.Saturation.DovetailSaturation",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail/formal/rocq/theories/Saturation/DovetailSaturation.v",
+    "sha256": "0098e1661b9353a17be365d9e2bd20377924e671f98380131920962b115d721f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail/Saturation/DovetailSaturation.v",
+    "vo_sha256": "aa519482ff20d2e203f2e08a6590949a477a7c8dac3bb3cf234fc58fe163073c",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationSection",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SourceEquationSection.v",
+    "sha256": "1540a8e1ed0ca2ea275e1f026a9b1774e00649e89adf429c561663d1a5e9d6f7",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SourceEquationSection.v",
+    "vo_sha256": "1d76fa56b108e9877d9952dd0a93bc477820c56972ebf7247d379cbb12ef2882",
+    "reused": true
+  },
+  {
+    "module": "Dovetail.ExactKeys.ExactKeyDedup",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail/formal/rocq/theories/ExactKeys/ExactKeyDedup.v",
+    "sha256": "d7f7eded82fcfef192b150bbd27b7cca7fcc41ecec13c8e8ed5d0a0fa493fe5c",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail/ExactKeys/ExactKeyDedup.v",
+    "vo_sha256": "cc4ed88267afc90a2d194fa6d3cfc6fe87fda3ea3a1c289d864c8f6ead3d4457",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticArena",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/CanonicalSemanticArena.v",
+    "sha256": "c5cd728ef76f49c65a9ff4b91701b32243fd697d83c25ddccb11609e859733e9",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/CanonicalSemanticArena.v",
+    "vo_sha256": "57eb8d84a88e4c4ecea8629f6648f5de5066249d6f5e77419eddd10ce14c65cb",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollections",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SourceEquationCollections.v",
+    "sha256": "654f5effe249ad18d7e4a0b2499772ddad9d1d9938f526726e856a69b03fb893",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SourceEquationCollections.v",
+    "vo_sha256": "196e9f651837e6d21e0f489ee0a35fe10acfc21aaa73e1faa904853fa9d42025",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollectionUniqueness",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SourceEquationCollectionUniqueness.v",
+    "sha256": "749aa25404e8e84e13912e0350d16f0a470f547e4ab0affe53395f757993634e",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SourceEquationCollectionUniqueness.v",
+    "vo_sha256": "4ccb27831c13d0f478d6f936e0634679449c99c29e3bd75f107ce64a6fc17dbd",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceImage",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/AuthoredSourceImage.v",
+    "sha256": "ebb5a043dc4834865a1574135adfbdc59f10404f4aca3401718bf7e514883a0e",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/AuthoredSourceImage.v",
+    "vo_sha256": "40b0b9b2b6a126f853fe53f589c0fc3c581306ada8a39d68787b152e67dec317",
+    "reused": true
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCarrierDomain",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/SourceEquationCarrierDomain.v",
+    "sha256": "aadf0bdfdab5fcee295b62f9f80fac1a9fcaaa4b1b707db0abdd0a3a295a7a1f",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/SourceEquationCarrierDomain.v",
+    "vo_sha256": "17a82f96ff3574bc04c603432ca1148f41eb2d01d458cc3da7e66bccf048b1dd",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceTyping",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteEvidenceTyping.v",
+    "sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteEvidenceTyping.v",
+    "vo_sha256": "81e5ba64b44bfb34daaf332cf305d66f73cff08201055ab9f410e1d020aca298",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceEquationUse",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteEvidenceEquationUse.v",
+    "sha256": "e5839139b1810323289eac514fe7da5abd4976df120b3397010fed4e37584acb",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteEvidenceEquationUse.v",
+    "vo_sha256": "89a46cff2d1a73a4eb882080915a859cfb43aced6a883038a499693161763757",
+    "reused": true
+  },
+  {
+    "module": "IntegratedRewrite.RewriteGraphLevelClosure",
+    "source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/RewriteGraphLevelClosure.v",
+    "sha256": "2b6dc46120fb5558b23b17dce743b58c5a88f6d5ca45d365cde6ce27a1ff97b3",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteGraphLevelClosure.v",
+    "vo_sha256": "bca6e17e39c6ae670a954cd44eb351182f8ca49bc36acb8fdc7e264cb9e5f579",
+    "reused": false
+  }
+]

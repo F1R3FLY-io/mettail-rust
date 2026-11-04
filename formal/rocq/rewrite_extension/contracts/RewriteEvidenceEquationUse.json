@@ -654,6 +654,12 @@
       "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
       "lines": "10750-10782; see docs/P11E3.md and pgmcp plans26603/26606.",
       "observation": "ExactTermEq compares exact intrinsic keys. General admitted process equality requires the actual language equality observation. The new equation-call and retained-operand joins remain explicit extraction obligations on12353."
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "sha256": "8d28fe4d612467d72cc8f76783ad0d28f4cdb87fe0e25d2866cd5c6be4856542",
+      "lines": "1978-1993",
+      "observation": "validate_rules rejects structurally identical source sides for equations and rewrites. The E3 identity-rule control does not establish this image admission condition."
     }
   ],
   "source_refinement_limits": [
@@ -663,6 +669,7 @@
     "The resolved head condition is not a filter on raw Slot or Apply expressions or open hypotheses. Existing resolution observations must preserve the actual frame input and output.",
     "Each operand retains its own P11E1 and complete P11E2 admission. This operation theorem alone is not complete evidence admission and does not imply equal support lists.",
     "Accepted endpoint requests refine the fixed admitted process equality. The finite identity control is not an implementation of general language equality.",
+    "The finite identity-rule fixture is a source-model composition only. Current theory image validation rejects structurally identical sides. P13 constructs a distinct-sided equation control in both orientations. Neither fixture establishes complete Rust image admission.",
     "G01 and all four frontend correspondences remain required before extension Rust."
   ],
   "implementation_property_status": "planned",

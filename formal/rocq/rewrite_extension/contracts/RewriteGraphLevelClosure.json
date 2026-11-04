@@ -1,0 +1,724 @@
+{
+  "alias": "P13",
+  "task_id": 12332,
+  "module": "IntegratedRewrite.RewriteGraphLevelClosure",
+  "source": "theories/RewriteGraphLevelClosure.v",
+  "source_sha256": "2b6dc46120fb5558b23b17dce743b58c5a88f6d5ca45d365cde6ce27a1ff97b3",
+  "declaration_count": 29,
+  "invariants": [
+    {
+      "kind": "Lemma",
+      "name": "a_level_certificate_retains_the_existing_operand_admission",
+      "statement": "forall level value,\n  LevelEvidenceAt level value -> OperandAt value",
+      "line": 58,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "an_admitted_operand_retains_the_checked_registry",
+      "statement": "forall value,\n  OperandAt value -> exists selected, G.admit_registry ordinary graphs = Some selected",
+      "line": 62,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "finite_evidence_levels_have_the_existing_declared_root_rank",
+      "statement": "forall level value,\n  LevelEvidenceAt level value ->\n  exists root, 0 < level /\\ G.Rooted ordinary graphs (Q.operand_graph value) root level",
+      "line": 70,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_level_certificate_uses_the_existing_finite_resolver",
+      "statement": "forall level value,\n  LevelEvidenceAt level value ->\n  exists root, G.resolve_root ordinary graphs (Q.operand_graph value) = Some (root, level) /\\\n    In root ordinary /\\ level <= length graphs",
+      "line": 91,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_admitted_graph_cannot_change_its_evidence_level",
+      "statement": "forall first second left right,\n  LevelEvidenceAt first left -> LevelEvidenceAt second right ->\n  Q.operand_graph left = Q.operand_graph right -> first = second",
+      "line": 107,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_higher_node_retains_both_exact_lower_evidence_operands",
+      "statement": "forall level parent,\n  LevelEvidenceAt (S (S level)) parent ->\n  exists declaration left right,\n    OperandAt parent /\\\n    G.lookup (Q.operand_graph parent) graphs = Some declaration /\\\n    EndpointOperandsAt parent left right /\\\n    Q.operand_graph left = G.endpoint_name declaration /\\\n    Q.operand_graph right = G.endpoint_name declaration /\\\n    LevelEvidenceAt (S level) left /\\ LevelEvidenceAt (S level) right /\\\n    OperandAt left /\\ OperandAt right",
+      "line": 117,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_level_retains_its_exact_registered_source_execution",
+      "statement": "forall level value,\n  LevelEvidenceAt level value ->\n  exists row activation input initial final output grade,\n    In row rows /\\ E.registration_graph row = Q.operand_graph value /\\\n    E.registration_constructor row = Q.operand_constructor value /\\\n    S.lookup_rule theory (S.RewriteRef (E.registration_rule row)) = Some (E.registration_program row) /\\\n    S.RuleDerivation meaning theory (S.RewriteRef (E.registration_rule row)) activation\n      input initial final output grade /\\\n    E.witness_owner (Q.operand_witness value) = S.source_owner theory /\\\n    E.witness_endpoints (Q.operand_witness value) = (input, output) /\\\n    E.witness_grade (Q.operand_witness value) = grade",
+      "line": 136,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equal_endpoint_sorts_cannot_transfer_a_rule_between_graphs",
+      "statement": "forall level value rule expected,\n  LevelEvidenceAt level value ->\n  E.witness_reference (Q.operand_witness value) = S.RewriteRef rule ->\n  In (rule, expected) (E.header_rule_graphs headers) -> Q.operand_graph value = expected",
+      "line": 158,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_witnesses_are_actual_source_derivations",
+      "statement": "forall parallel tag,\n  E.ValidRule control_meaning (control_theory parallel) (S.RewriteRef (control_index tag)) 0\n    (control_value (control_left parallel tag)) [] []\n    (control_value (control_right parallel tag)) None (control_witness parallel tag)",
+      "line": 241,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_registration_matches_the_complete_source",
+      "statement": "forall parallel,\n  E.RegistrationTableMatchesSource (control_theory parallel) control_headers [10]\n    control_graphs [37; 38; 39] (control_rows parallel)",
+      "line": 255,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_witnesses_are_registered_at_their_exact_graphs",
+      "statement": "forall parallel tag,\n  E.RegisteredEvidence control_meaning (control_theory parallel) control_headers [10]\n    control_graphs [37; 38; 39] (control_rows parallel) (control_graph tag)\n    (control_constructor tag) (control_witness parallel tag)",
+      "line": 277,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_endpoints_have_their_actual_source_sorts",
+      "statement": "forall parallel tag,\n  ET.EndpointTypingAt control_shapes ET.control_variables (control_theory parallel)\n    (control_witness parallel tag)",
+      "line": 292,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "every_control_witness_uses_the_existing_codec",
+      "statement": "forall parallel tag,\n  exists encoded, EncodedControlAt parallel tag encoded",
+      "line": 311,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "the_finite_control_roster_has_actual_encoded_witnesses",
+      "statement": "forall parallel,\n  exists encoded, forall tag, EncodedControlAt parallel tag (encoded tag)",
+      "line": 327,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_observations_preserve_the_existing_source_meaning",
+      "statement": "S.LocalRefinement control_meaning control_observations",
+      "line": 348,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "control_comparisons_retain_exact_identity_inputs",
+      "statement": "forall parallel call endpoint request,\n  control_comparison parallel call endpoint = Some (request, true) ->\n  Q.comparison_left request = Q.comparison_right request",
+      "line": 387,
+      "property_group": "equation",
+      "owner_task_id": 12353,
+      "origin_task_id": 12332,
+      "behavior_contract": "Exercise an actual declared equation between distinct lower evidence constructors with parallel process endpoints. Retain both orientations, exact completed source frame, selected handles, endpoint comparison requests and accepted results. Do not identify distinct witnesses solely from equal endpoints. Distinct source sides satisfy one existing validator requirement, not complete image admission.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "every_encoded_control_operand_has_complete_endpoint_admission",
+      "statement": "forall tag,\n  control_operand_at (control_operand tag)",
+      "line": 413,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_two_base_witnesses_have_level_one",
+      "statement": "control_level 1 (control_operand First) /\\ control_level 1 (control_operand Second)",
+      "line": 428,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_nonparallel_directions_have_level_two",
+      "statement": "control_level 2 (control_operand Prefer) /\\ control_level 2 (control_operand Back)",
+      "line": 436,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_edge_between_two_distinct_higher_witnesses_has_level_three",
+      "statement": "control_level 3 (control_operand Higher)",
+      "line": 460,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_level_three_witness_cannot_be_reclassified_at_level_two",
+      "statement": "~ control_level 2 (control_operand Higher)",
+      "line": 475,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_unrelated_lower_handle_cannot_replace_a_higher_endpoint",
+      "statement": "~ EndpointOperandsAt control_endpoint_handles (control_operand Prefer)\n    (control_operand Second) (control_operand First)",
+      "line": 485,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "distinct_source_sides_support_the_evidence_equation_in_both_directions",
+      "statement": "parallel = true -> forall direction,\n  control_equation_use direction tt (control_equation_frame parallel direction) 0 direction\n    (control_operand (control_equation_left direction)) (control_operand (control_equation_right direction))",
+      "line": 497,
+      "property_group": "equation",
+      "owner_task_id": 12353,
+      "origin_task_id": 12332,
+      "behavior_contract": "Exercise an actual declared equation between distinct lower evidence constructors with parallel process endpoints. Retain both orientations, exact completed source frame, selected handles, endpoint comparison requests and accepted results. Do not identify distinct witnesses solely from equal endpoints. Distinct source sides satisfy one existing validator requirement, not complete image admission.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "actual_encoded_witnesses_inhabit_all_three_declared_levels",
+      "statement": "forall parallel,\n  exists encoded,\n    (forall tag, EncodedControlAt parallel tag (encoded tag)) /\\\n    control_level parallel encoded 1 (control_operand parallel encoded First) /\\\n    control_level parallel encoded 2 (control_operand parallel encoded Prefer) /\\\n    control_level parallel encoded 3 (control_operand parallel encoded Higher)",
+      "line": 512,
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_nonparallel_control_does_not_impose_endpoint_equality",
+      "statement": "E.witness_endpoints (control_witness false First) <> E.witness_endpoints (control_witness false Second)",
+      "line": 526,
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "actual_distinct_lower_witnesses_inhabit_the_declared_equation_use",
+      "statement": "exists encoded,\n    (forall tag, EncodedControlAt true tag (encoded tag)) /\\\n    forall direction, control_equation_use true encoded direction tt (control_equation_frame true direction) 0 direction\n      (control_operand true encoded (control_equation_left direction))\n      (control_operand true encoded (control_equation_right direction))",
+      "line": 530,
+      "property_group": "equation",
+      "owner_task_id": 12353,
+      "origin_task_id": 12332,
+      "behavior_contract": "Exercise an actual declared equation between distinct lower evidence constructors with parallel process endpoints. Retain both orientations, exact completed source frame, selected handles, endpoint comparison requests and accepted results. Do not identify distinct witnesses solely from equal endpoints. Distinct source sides satisfy one existing validator requirement, not complete image admission.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_fixture_source_rules_have_distinct_constructor_sides",
+      "statement": "forall parallel tag,\n  control_node (control_sort tag) (control_left parallel tag) <>\n    control_node (control_sort tag) (control_right parallel tag)",
+      "line": 542,
+      "property_group": "equation",
+      "owner_task_id": 12353,
+      "origin_task_id": 12332,
+      "behavior_contract": "Exercise an actual declared equation between distinct lower evidence constructors with parallel process endpoints. Retain both orientations, exact completed source frame, selected handles, endpoint comparison requests and accepted results. Do not identify distinct witnesses solely from equal endpoints. Distinct source sides satisfy one existing validator requirement, not complete image admission.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "equal_endpoint_sorts_do_not_create_an_implicit_graph_alias",
+      "statement": "G.resolve_alias 10 control_graphs = None /\\ G.resolve_alias 20 control_graphs = Some 21",
+      "line": 547,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_parent_cycle_does_not_acquire_level_evidence_admission",
+      "statement": "G.admit_registry [10] [G.declaration 20 21; G.declaration 21 20] = None",
+      "line": 551,
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "registry_admission_is_exact",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "rooted_result_is_unique",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "bounded_resolution_is_exact",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "closed_cycle_refuses_registry_admission",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "alias_requires_exactly_one_occurrence",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "registered_evidence_requires_the_exact_registered_source_rule",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "execution",
+      "owner_task_id": 12368,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate valid evidence at each finite declared graph level. Execute directed edges between exact lower derivations, including parallel and nonparallel process endpoints. Preserve both lower operands and their exact registered source execution. Select the actual named graph roster rather than all rules with the same source sort.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "registered_evidence_retains_its_exact_authored_graph_assignment",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "a_rule_cannot_move_to_another_graph_with_the_same_endpoint",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "graph",
+      "owner_task_id": 12367,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate finite named graph registries with ordinary roots and shared endpoint sorts. Preserve exact graph membership, unique existing rank, finite resolver bounds, source-rule origins, and constructor registration. Reject cycles, ambiguous aliases, wrong levels, and transfer between graphs with equal endpoint sorts. Keep dense image program IDs distinct from authored source-rule indices.",
+      "planned_property_locations": [
+        "grammar-core/src/theory_rule.rs",
+        "grammar-core/src/theory_image.rs",
+        "mettail-elab/src/theory_compile.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceTyping",
+      "name": "one_checked_root_preserves_registration_readback_and_typed_endpoints",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceTyping.v",
+      "source_sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d",
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+      "name": "complete_rule_witness_round_trip_uses_the_existing_adapter",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceRepresentation.v",
+      "source_sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5",
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "complete_support_covers_every_value_and_guard_observation",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "endpoint",
+      "owner_task_id": 12351,
+      "origin_task_id": 12332,
+      "behavior_contract": "Generate complete admitted evidence operands and actual source/target operations. Retain the exact selected endpoint handles, symbolic values, witness arenas and roots, typed endpoints, and complete support. Reject replaced handles and missing lower evidence. Reuse the canonical codec and same-retained-value projections.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/theory_rule.rs",
+      "sha256": "7a79b805022f19aa9ef385d2300fe09548e4e5bdab7a9243337db598f074fbaa",
+      "observation": "The existing image program retains an authored rule origin. Task12367 must additionally preserve exact named graph membership without identifying dense IDs with source indices."
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "sha256": "8d28fe4d612467d72cc8f76783ad0d28f4cdb87fe0e25d2866cd5c6be4856542",
+      "observation": "Existing source-rule and rule-side validation remains applicable. Structurally identical sides are rejected. The distinct-side fixture establishes only this local compatibility condition."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "observation": "The current rewrite-relation selection uses the source sort. Task12368 must select the actual graph roster and exact retained endpoint operations."
+    },
+    {
+      "path": "mettail-elab/src/theory_compile.rs",
+      "sha256": "050f34dbd5cde0c19be26cdaaa401c335415fae0370eacb3934f02c65a5a5c37",
+      "observation": "Task12367 must preserve the authored graph assignment through existing compilation. No new compiler or graph evaluator is introduced."
+    }
+  ],
+  "source_refinement_limits": [
+    "LevelEvidenceAt is a finite admission certificate over existing E3 operands. It is not a new execution or validation algorithm.",
+    "The endpoint handle observation must select the actual source and target operations of the same retained parent. Symbolic equality does not select an occurrence.",
+    "Every operand retains its own complete E2 support at the caller. This component does not copy or equate support lists.",
+    "The finite source theory constructs actual ValidRule witnesses and canonical readback. It does not prove complete Rust image admission or source extraction.",
+    "Directed higher edges can connect lower witnesses with different process endpoints. E3 endpoint equality is required only for the separate declared evidence equation.",
+    "The graph-level relation applies to resolved complete evidence. It does not redefine open hypotheses, family arguments, or ordinary values.",
+    "Implementation properties remain assigned to12351,12352,12353,12367,12368. G01 and four frontend correspondences precede extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteGraphLevelClosure",
+    "stage_path": "proof/RewriteGraphLevelClosure.v",
+    "sha256": "2b6dc46120fb5558b23b17dce743b58c5a88f6d5ca45d365cde6ce27a1ff97b3",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteGraphLevelClosure.v"
+  }
+}

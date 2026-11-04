@@ -187,3 +187,11 @@ It reuses completed source execution and exact endpoint admission.
 Both endpoint comparisons retain the actual theory, sort, values, and accepted result.
 Each operand retains its existing complete support admission.
 Runtime call extraction and implementation properties remain assigned to task 12353.
+
+## Finite graph-level evidence closure
+
+[P13](docs/P13.md) connects each higher evidence operand to its exact valid lower endpoints.
+It reuses the existing registry, source execution, codec, and operand admission.
+Finite controls cover three levels and parallel or nonparallel lower endpoints.
+The declared equation control uses distinct source sides.
+Implementation properties remain assigned to tasks 12351, 12352, 12353, 12367, and 12368.

@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteGraphLevelClosure",
+    "exit_code": 0,
+    "seconds": 4.623,
+    "peak_child_rss_kib": 740728
+  }
+]
