@@ -165,3 +165,9 @@ Its [receipt](evidence/20261103-p09-r1/result.json) covers the changed source co
 
 [P10](docs/P10.md) connects source declarations, image rows, exact assignment readback, and fresh-binder reconstruction.
 The component reuses existing dependency, allocation, evidence, and substitution laws.
+
+## Evidence endpoint typing
+
+[P11E1](docs/P11E1.md) joins exact registered witnesses, canonical readback, and general endpoint typing.
+It retains the existing carrier rules and certified equation APIs.
+Complete occurrence support and declared evidence equality remain separate required components.

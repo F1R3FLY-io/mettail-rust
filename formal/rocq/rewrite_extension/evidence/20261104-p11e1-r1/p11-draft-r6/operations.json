@@ -1,0 +1,14 @@
+[
+  {
+    "module": "RuntimeGrammar.SourceEquationCarrierDomain",
+    "exit_code": 0,
+    "seconds": 3.973,
+    "peak_child_rss_kib": 401876
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceTyping",
+    "exit_code": 1,
+    "seconds": 2.32,
+    "peak_child_rss_kib": 401876
+  }
+]

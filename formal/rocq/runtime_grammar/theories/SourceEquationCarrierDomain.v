@@ -201,58 +201,68 @@ Record Signature := {
     operator_shape set = Some MarkerShape /\ operator_shape map = Some MarkerShape
 }.
 
-Inductive HasSignature (signature : Signature) : nat -> list ChildType -> ChildType -> Prop :=
+Inductive HasShapeSignature (shapes : nat -> option Shape) : nat -> list ChildType -> ChildType -> Prop :=
 | signature_fixed : forall operator result arguments,
-    operator_shape signature operator = Some (FixedShape result arguments) ->
-    HasSignature signature operator (List.map ValueType arguments) (ValueType result)
+    shapes operator = Some (FixedShape result arguments) ->
+    HasShapeSignature shapes operator (List.map ValueType arguments) (ValueType result)
 | signature_product : forall operator result factors,
-    operator_shape signature operator = Some (ProductShape result factors) ->
-    HasSignature signature operator (List.map ValueType factors) (ValueType result)
+    shapes operator = Some (ProductShape result factors) ->
+    HasShapeSignature shapes operator (List.map ValueType factors) (ValueType result)
 | signature_entry : forall operator result key value,
-    operator_shape signature operator = Some (ProductShape result [key; value]) ->
-    HasSignature signature operator [ValueType key; ValueType value] (EntryType operator key value)
+    shapes operator = Some (ProductShape result [key; value]) ->
+    HasShapeSignature shapes operator [ValueType key; ValueType value] (EntryType operator key value)
 | signature_list : forall operator result element count,
-    operator_shape signature operator = Some (ListShape result element) ->
-    HasSignature signature operator (repeat (ValueType element) count) (ValueType result)
+    shapes operator = Some (ListShape result element) ->
+    HasShapeSignature shapes operator (repeat (ValueType element) count) (ValueType result)
 | signature_bag : forall operator result element count,
-    operator_shape signature operator = Some (BagShape result element) ->
-    HasSignature signature operator (repeat (ValueType element) count) (ValueType result)
+    shapes operator = Some (BagShape result element) ->
+    HasShapeSignature shapes operator (repeat (ValueType element) count) (ValueType result)
 | signature_set : forall operator result element count,
-    operator_shape signature operator = Some (SetShape result element) ->
-    HasSignature signature operator (repeat (ValueType element) count) (ValueType result)
+    shapes operator = Some (SetShape result element) ->
+    HasShapeSignature shapes operator (repeat (ValueType element) count) (ValueType result)
 | signature_map : forall operator result pair key value count,
-    operator_shape signature operator = Some (MapShape result pair key value) ->
-    HasSignature signature operator (repeat (EntryType pair key value) count) (ValueType result)
+    shapes operator = Some (MapShape result pair key value) ->
+    HasShapeSignature shapes operator (repeat (EntryType pair key value) count) (ValueType result)
 | signature_path_neutral : forall operator result pair key value neutral set map,
-    operator_shape signature operator = Some (PathMapShape result pair key value neutral set map) ->
-    HasSignature signature operator [ModeType neutral] (ValueType result)
+    shapes operator = Some (PathMapShape result pair key value neutral set map) ->
+    HasShapeSignature shapes operator [ModeType neutral] (ValueType result)
 | signature_path_set : forall operator result pair key value neutral set map count,
-    operator_shape signature operator = Some (PathMapShape result pair key value neutral set map) ->
-    HasSignature signature operator (ModeType set :: repeat (ValueType key) count) (ValueType result)
+    shapes operator = Some (PathMapShape result pair key value neutral set map) ->
+    HasShapeSignature shapes operator (ModeType set :: repeat (ValueType key) count) (ValueType result)
 | signature_path_map : forall operator result pair key value neutral set map count,
-    operator_shape signature operator = Some (PathMapShape result pair key value neutral set map) ->
-    HasSignature signature operator (ModeType map :: repeat (EntryType pair key value) count) (ValueType result)
+    shapes operator = Some (PathMapShape result pair key value neutral set map) ->
+    HasShapeSignature shapes operator (ModeType map :: repeat (EntryType pair key value) count) (ValueType result)
 | signature_marker : forall operator,
-    operator_shape signature operator = Some MarkerShape ->
-    HasSignature signature operator [] (ModeType operator).
+    shapes operator = Some MarkerShape ->
+    HasShapeSignature shapes operator [] (ModeType operator).
+
+Definition HasSignature signature := HasShapeSignature (operator_shape signature).
+
+Section ShapeTyping.
+  Variable shapes : nat -> option Shape.
+  Variable variables : K.ScopedVariable -> Core.SortId.
+
+  Inductive ShapeTyped : ChildType -> Term -> Prop :=
+  | typed_variable : forall variable,
+      ShapeTyped (ValueType (variables variable)) (LogicVariable variable)
+  | typed_application : forall operator children sorts result,
+      HasShapeSignature shapes operator sorts result ->
+      Forall2 ShapeTyped sorts children -> ShapeTyped result (LogicApplication operator children).
+End ShapeTyping.
+
+Definition Typed signature variables := ShapeTyped (operator_shape signature) variables.
 
 Section TypedDomain.
   Variable signature : Signature.
   Variable variables : K.ScopedVariable -> Core.SortId.
-
-  Inductive Typed : ChildType -> Term -> Prop :=
-  | typed_variable : forall variable,
-      Typed (ValueType (variables variable)) (LogicVariable variable)
-  | typed_application : forall operator children sorts result,
-      HasSignature signature operator sorts result ->
-      Forall2 Typed sorts children -> Typed result (LogicApplication operator children).
+  Local Notation Typed := (ShapeTyped (operator_shape signature) variables).
 
   Lemma typed_entry_shape : forall pair key value term,
     Typed (EntryType pair key value) term -> exists k v,
     term = X.pair_term pair (k, v) /\ Typed (ValueType key) k /\ Typed (ValueType value) v.
   Proof.
     intros pair key value term Typing. inversion Typing; subst.
-    match goal with S : HasSignature _ _ _ (EntryType _ _ _) |- _ => inversion S; subst end.
+    match goal with S : HasShapeSignature _ _ _ (EntryType _ _ _) |- _ => inversion S; subst end.
     match goal with F : Forall2 _ (_ :: _) _ |- _ => inversion F; subst end.
     match goal with F : Forall2 _ [_] _ |- _ => inversion F; subst end.
     match goal with F : Forall2 _ [] _ |- _ => inversion F; subst end.
@@ -263,7 +273,7 @@ Section TypedDomain.
     Typed (ModeType mode) term -> term = X.marker mode.
   Proof.
     intros mode term Typing. inversion Typing; subst.
-    match goal with S : HasSignature _ _ _ (ModeType _) |- _ => inversion S; subst end.
+    match goal with S : HasShapeSignature _ _ _ (ModeType _) |- _ => inversion S; subst end.
     match goal with F : Forall2 _ [] _ |- _ => inversion F; subst end. reflexivity.
   Qed.
 
@@ -273,7 +283,7 @@ Section TypedDomain.
     type = ValueType result /\ Forall2 Typed (map ValueType arguments) children.
   Proof.
     intros operator result arguments children type Shape Typing. inversion Typing; subst.
-    match goal with S : HasSignature _ _ _ _ |- _ => inversion S; subst end;
+    match goal with S : HasShapeSignature _ _ _ _ |- _ => inversion S; subst end;
       try congruence.
     split; congruence.
   Qed.
@@ -904,7 +914,7 @@ Section KeyDomain.
         * econstructor. eapply signature_map; exact H. apply repeat_forall2.
           eapply forall_permutation; eauto.
     - inversion Children; subst. match goal with F : Forall2 _ [] _ |- _ => inversion F; subst end.
-      match goal with M : Typed _ _ (ModeType _) _ |- _ =>
+      match goal with M : ShapeTyped _ _ (ModeType _) _ |- _ =>
         apply typed_mode_shape in M; subst end.
       exists (LogicApplication operator [X.marker neutral]). split; [constructor|]. split; [|exact Typing].
       constructor; [|exact Canonical]. unfold X.LocallyCanonical, profile.
@@ -1145,7 +1155,7 @@ Section KeyDomain.
       + apply (proj1 Stable operator result pair key value H). constructor.
       + eapply forall2_repeat; exact Types.
     - inversion Types; subst. match goal with F : Forall2 _ [] _ |- _ => inversion F; subst end.
-      match goal with M : Typed _ _ (ModeType _) _ |- _ => apply typed_mode_shape in M; subst end.
+      match goal with M : ShapeTyped _ _ (ModeType _) _ |- _ => apply typed_mode_shape in M; subst end.
       pose proof (path_marker_signatures signature _ _ _ _ _ _ _ _ H) as [N [S M]].
       unfold KeyGuard, profile. rewrite profile_is_shape, H. cbn [List.map].
       rewrite (observe_mode _ N). destruct (E.term_eq_dec (X.marker neutral) (X.marker neutral));

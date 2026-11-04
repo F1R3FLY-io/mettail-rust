@@ -732,5 +732,45 @@
     "role": "dependency",
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v"
+  },
+  {
+    "module": "Dovetail.Saturation.DovetailSaturation",
+    "stage_path": "deps/Dovetail/Saturation/DovetailSaturation.v",
+    "sha256": "0098e1661b9353a17be365d9e2bd20377924e671f98380131920962b115d721f",
+    "storage": "repository",
+    "path": "dovetail/formal/rocq/theories/Saturation/DovetailSaturation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationSection",
+    "stage_path": "deps/RuntimeGrammar/SourceEquationSection.v",
+    "sha256": "1540a8e1ed0ca2ea275e1f026a9b1774e00649e89adf429c561663d1a5e9d6f7",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SourceEquationSection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollections",
+    "stage_path": "deps/RuntimeGrammar/SourceEquationCollections.v",
+    "sha256": "654f5effe249ad18d7e4a0b2499772ddad9d1d9938f526726e856a69b03fb893",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SourceEquationCollections.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollectionUniqueness",
+    "stage_path": "deps/RuntimeGrammar/SourceEquationCollectionUniqueness.v",
+    "sha256": "749aa25404e8e84e13912e0350d16f0a470f547e4ab0affe53395f757993634e",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SourceEquationCollectionUniqueness.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCarrierDomain",
+    "stage_path": "deps/RuntimeGrammar/SourceEquationCarrierDomain.v",
+    "sha256": "aadf0bdfdab5fcee295b62f9f80fac1a9fcaaa4b1b707db0abdd0a3a295a7a1f",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/SourceEquationCarrierDomain.v",
+    "role": "existing_exact_source"
   }
 ]
