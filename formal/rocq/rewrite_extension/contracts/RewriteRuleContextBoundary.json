@@ -1,0 +1,772 @@
+{
+  "alias": "P10",
+  "task_id": 12329,
+  "module": "IntegratedRewrite.RewriteRuleContextBoundary",
+  "source": "theories/RewriteRuleContextBoundary.v",
+  "source_sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df",
+  "declaration_count": 32,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "source_carriers_project_to_the_same_actual_lexical_bindings",
+      "statement": "forall source,\n  X.ambient_bindings (source_carriers source) = source_ambient_bindings source",
+      "line": 68,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_rows_retain_the_declaration_and_the_exact_compiled_slot",
+      "statement": "forall source arena rows position declaration,\n  ProgramContextAt source arena rows ->\n  nth_error (declarations source) position = Some declaration ->\n  exists row,\n    nth_error rows position = Some row /\\ row_slot row = position /\\\n    nth_error (S.variables arena) position = Some (declaration_variable source declaration) /\\\n    T.entry_spelling (row_context row) = declaration_name declaration /\\\n    T.entry_sort (row_context row) = declaration_sort source declaration /\\\n    T.entry_role (row_context row) = declaration_role source declaration /\\\n    T.permitted_dependencies (row_context row) =\n      map F.binder_identity (O.lexical_scope (declaration_frames source declaration)\n        (X.ambient_bindings (source_carriers source)))",
+      "line": 72,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "later_lexical_extensions_do_not_enlarge_an_earlier_row",
+      "statement": "forall source arena position declaration row reference extension,\n  CompiledDeclarationAt source arena position declaration row ->\n  ~ In (F.binder_identity reference) (map F.binder_identity (source_bindings source declaration)) ->\n  In reference extension ->\n  ~ In (F.binder_identity reference) (T.permitted_dependencies (row_context row))",
+      "line": 94,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_source_assignments_derive_the_existing_dependency_contract",
+      "statement": "forall source arena position declaration row observe value,\n  CompiledDeclarationAt source arena position declaration row ->\n  T.check_dependency_bound observe (row_context row) value = true ->\n  T.DependenciesAllowed observe (declaration_context source declaration) value",
+      "line": 105,
+      "property_group": "assignment",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate exact slot lookups and readback invocations. Preserve owner, rule, graph, selected canonical occurrence, source type, and image allowance. Include two distinct syntax occurrences in one class. Check the actual selected occurrence, and reject changed owners, rows, sorts, or selections.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "allocated_reconstruction_cannot_capture_a_checked_source_assignment",
+      "statement": "forall source arena position declaration row observe value capacity reserved next sort reference after,\n  CompiledDeclarationAt source arena position declaration row ->\n  T.check_dependency_bound observe (row_context row) value = true ->\n  incl (map F.binder_identity (source_bindings source declaration)) reserved ->\n  T.allocate_rhs_binding capacity reserved next sort = Some (reference, after) ->\n  F.binder_category reference = sort /\\\n  T.check_fresh observe (F.binder_identity reference) value = true /\\\n  F.binder_identity reference < capacity /\\ next < after /\\ after <= capacity",
+      "line": 116,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_reverse_candidate_with_a_new_dependency_fails_the_original_row",
+      "statement": "forall source arena position declaration row observe value reference,\n  CompiledDeclarationAt source arena position declaration row ->\n  ~ In (F.binder_identity reference) (map F.binder_identity (source_bindings source declaration)) ->\n  T.FreeDependency observe (F.binder_identity reference) value ->\n  T.check_dependency_bound observe (row_context row) value = false",
+      "line": 138,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equation_orientation_preserves_the_source_context_contract",
+      "statement": "forall source rule direction rows,\n  ProgramContextAt source (S.rule_arena rule) rows ->\n  ProgramContextAt source (S.rule_arena (S.orient_equation rule direction)) rows",
+      "line": 150,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "both_equation_directions_keep_the_same_checked_allowance",
+      "statement": "forall source theory index rule direction rows,\n  nth_error (S.source_equations theory) index = Some rule ->\n  ProgramContextAt source (S.rule_arena rule) rows ->\n  exists selected,\n    S.lookup_rule theory (S.EquationRef index direction) = Some selected /\\\n    ProgramContextAt source (S.rule_arena selected) rows",
+      "line": 156,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "directed_rules_use_the_same_source_context_contract",
+      "statement": "forall source theory index rule rows,\n  nth_error (S.source_rewrites theory) index = Some rule ->\n  ProgramContextAt source (S.rule_arena rule) rows ->\n  exists selected, S.lookup_rule theory (S.RewriteRef index) = Some selected /\\\n    ProgramContextAt source (S.rule_arena selected) rows",
+      "line": 170,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_image_projection_retains_the_exact_slot_and_context",
+      "statement": "forall arena rows image_rows image_variables position row,\n  ImageContextAt arena rows image_rows image_variables -> nth_error rows position = Some row ->\n  nth_error image_rows position = Some row /\\\n  nth_error image_variables (row_slot row) = Some (row_variable row)",
+      "line": 187,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_changed_allowance_cannot_pass_checked_image_projection",
+      "statement": "forall arena rows image_rows image_variables position before after,\n  ImageContextAt arena rows image_rows image_variables ->\n  nth_error rows position = Some before -> nth_error image_rows position = Some after ->\n  T.permitted_dependencies (row_context before) = T.permitted_dependencies (row_context after)",
+      "line": 198,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_exact_assignment_cannot_change_its_class",
+      "statement": "forall expected_owner observed_owner theory reference rule row lookup first second,\n  RuleAssignmentAt expected_owner observed_owner theory reference rule row lookup first ->\n  RuleAssignmentAt expected_owner observed_owner theory reference rule row lookup second ->\n  first = second",
+      "line": 223,
+      "property_group": "assignment",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate exact slot lookups and readback invocations. Preserve owner, rule, graph, selected canonical occurrence, source type, and image allowance. Include two distinct syntax occurrences in one class. Check the actual selected occurrence, and reject changed owners, rows, sorts, or selections.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_foreign_rule_owner_cannot_supply_an_assignment",
+      "statement": "forall expected_owner observed_owner theory reference rule row lookup assigned,\n  observed_owner <> expected_owner ->\n  ~ RuleAssignmentAt expected_owner observed_owner theory reference rule row lookup assigned",
+      "line": 230,
+      "property_group": "assignment",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate exact slot lookups and readback invocations. Preserve owner, rule, graph, selected canonical occurrence, source type, and image allowance. Include two distinct syntax occurrences in one class. Check the actual selected occurrence, and reject changed owners, rows, sorts, or selections.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_reconstruction_preserves_every_actual_matched_value",
+      "statement": "forall observe assignments active capacity reserved next sort reference after body_scope,\n  BodyReconstructionAt observe assignments active capacity reserved next sort reference after body_scope ->\n  F.binder_category reference = sort /\\\n  ~ In (F.binder_identity reference) (map F.binder_identity active) /\\\n  body_scope = active ++ [reference] /\\\n  Forall (fun assignment =>\n    T.DependenciesAllowed observe (row_context (fst assignment)) (snd assignment) /\\\n    T.check_fresh observe (F.binder_identity reference) (snd assignment) = true) assignments",
+      "line": 249,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_unknown_assignment_cannot_reconstruct_a_binder",
+      "statement": "forall observe assignments active capacity reserved next sort reference after body_scope row value,\n  In (row, value) assignments -> ~ T.FullyObserved observe value ->\n  ~ BodyReconstructionAt observe assignments active capacity reserved next sort reference after body_scope",
+      "line": 273,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_captured_new_dependency_cannot_reconstruct_a_binder",
+      "statement": "forall observe assignments active capacity reserved next sort reference after body_scope row value identity,\n  In (row, value) assignments ->\n  ~ In identity (T.permitted_dependencies (row_context row)) -> T.FreeDependency observe identity value ->\n  ~ BodyReconstructionAt observe assignments active capacity reserved next sort reference after body_scope",
+      "line": 284,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "exhausted_allocation_cannot_reconstruct_a_binder",
+      "statement": "forall observe assignments active capacity reserved next sort reference after body_scope,\n  capacity <= next ->\n  ~ BodyReconstructionAt observe assignments active capacity reserved next sort reference after body_scope",
+      "line": 297,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_scope_equation_has_an_inhabited_exact_source_context",
+      "statement": "ControlContextAt tt control_arena control_rows",
+      "line": 343,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_source_and_image_context_controls_are_inhabited",
+      "statement": "ImageContextAt control_arena control_rows control_rows (S.variables control_arena)",
+      "line": 352,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "rule_slots_are_distinct_from_the_observed_object_identity",
+      "statement": "row_slot (control_row 0) = 0 /\\ T.entry_identity (row_context (control_row 0)) = 100 /\\\n  T.permitted_dependencies (row_context (control_row 0)) = [30]",
+      "line": 356,
+      "property_group": "assignment",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate exact slot lookups and readback invocations. Preserve owner, rule, graph, selected canonical occurrence, source type, and image allowance. Include two distinct syntax occurrences in one class. Check the actual selected occurrence, and reject changed owners, rows, sorts, or selections.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_ambient_value_and_captured_function_pass_the_original_allowance",
+      "statement": "T.check_dependency_bound control_observe (row_context (control_row 0)) control_p = true /\\\n  T.check_dependency_bound control_observe (row_context (control_row 1)) control_q = true",
+      "line": 365,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_later_binder_is_not_added_to_the_original_allowance",
+      "statement": "T.check_dependency_bound control_observe (row_context (control_row 0))\n    (F.Node 5 [F.Bound control_x]) = false",
+      "line": 370,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_captured_function_dependency_is_not_hidden_by_its_binder",
+      "statement": "T.check_dependency_bound control_observe (row_context (control_row 1))\n    (F.Bind [control_local] (F.Node 6 [F.Bound control_x; F.Bound control_local])) = false",
+      "line": 375,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "unknown_support_inside_a_retained_child_refuses_admission",
+      "statement": "T.check_dependency_bound (fun _ => None) (row_context (control_row 0))\n    (F.Node 5 [F.Bound control_y; F.Atom 9]) = false",
+      "line": 380,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "fresh_body_reconstruction_preserves_both_checked_values",
+      "statement": "BodyReconstructionAt control_observe [(control_row 0, control_p); (control_row 1, control_q)]\n    [control_y] 32 [30] 31 11 control_x 32 [control_y; control_x]",
+      "line": 385,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "fresh_allocation_exhaustion_has_no_body_reconstruction",
+      "statement": "forall reference after body_scope,\n  ~ BodyReconstructionAt control_observe [(control_row 0, control_p)]\n    [control_y] 31 [30] 31 11 reference after body_scope",
+      "line": 401,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_source_equation_directions_retain_the_same_context",
+      "statement": "forall direction,\n  exists selected,\n    S.lookup_rule control_theory (S.EquationRef 0 direction) = Some selected /\\\n    ControlContextAt tt (S.rule_arena selected) control_rows",
+      "line": 417,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_directed_rule_retains_the_same_context",
+      "statement": "S.lookup_rule control_theory (S.RewriteRef 0) = Some control_rule /\\\n  ControlContextAt tt (S.rule_arena control_rule) control_rows",
+      "line": 426,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_equation_directions_select_the_exact_runtime_assignment",
+      "statement": "forall direction,\n  RuleAssignmentAt control_owner control_owner control_theory (S.EquationRef 0 direction)\n    (S.orient_equation control_rule direction) (control_row 0) control_lookup 1000",
+      "line": 431,
+      "property_group": "assignment",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate exact slot lookups and readback invocations. Preserve owner, rule, graph, selected canonical occurrence, source type, and image allowance. Include two distinct syntax occurrences in one class. Check the actual selected occurrence, and reject changed owners, rows, sorts, or selections.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_shadowed_spelling_selects_the_nearest_complete_context_entry",
+      "statement": "T.resolve_context_entry 5\n    [T.context_entry 5 701 11 T.OrdinaryValue [31];\n     T.context_entry 5 700 11 T.OrdinaryValue [30]] =\n    Some (T.context_entry 5 701 11 T.OrdinaryValue [31])",
+      "line": 436,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "endpoint_only_support_cannot_replace_a_retained_private_value",
+      "statement": "T.check_dependency_bound control_observe (row_context (control_row 0))\n    (F.Node 7 [F.Atom 0; F.Atom 0; F.Node 8 [F.Bound control_x]]) = false",
+      "line": 445,
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "declaration_specific_frames_do_not_modify_an_earlier_allowance",
+      "statement": "let earlier := @declaration_context unit nat F.Binding (fun name => name) control_identity\n    control_sort control_role control_lexical control_binding control_nested_frames tt 0 in\n  let later := @declaration_context unit nat F.Binding (fun name => name) control_identity\n    control_sort control_role control_lexical control_binding control_nested_frames tt 1 in\n  T.permitted_dependencies earlier = [30] /\\\n  T.permitted_dependencies later = [30; 31]",
+      "line": 453,
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "mettail-elab/src/theory_compile.rs",
+      "sha256": "050f34dbd5cde0c19be26cdaaa401c335415fae0370eacb3934f02c65a5a5c37",
+      "lines": "See docs/P10.md.",
+      "observation": "Shared typed context decoding and RHS abstraction compilation require the retained dependency metadata and introduced-binder case."
+    },
+    {
+      "path": "grammar-core/src/theory_rule.rs",
+      "sha256": "7a79b805022f19aa9ef385d2300fe09548e4e5bdab7a9243337db598f074fbaa",
+      "lines": "See docs/P10.md.",
+      "observation": "Existing variable records retain IDs, names, sorts, and roles. Dependency metadata is the required extension."
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "sha256": "8d28fe4d612467d72cc8f76783ad0d28f4cdb87fe0e25d2866cd5c6be4856542",
+      "lines": "See docs/P10.md.",
+      "observation": "Source rule orientation retains its arena. Image validation must retain the same dependency rows."
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "b76d58313c6c32d81b7fcaf2b7ac0e7225246267a873a433c065b87a0efab458",
+      "lines": "See docs/P10.md.",
+      "observation": "Existing compile_variables projects the exact slot, sort, and role. The dependency rows must follow that path."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "See docs/P10.md.",
+      "observation": "SemanticRuleMatch, action_lookup, construction_lookup, and instantiate_rule_term are the existing assignment and reconstruction boundaries."
+    },
+    {
+      "path": "ast/src/analysis/binder_float.rs",
+      "sha256": "660a2f755327aedf657027495c6dab6cc10ad401e7e666ad085a2d7013cebac7",
+      "lines": "See docs/P10.md.",
+      "observation": "Existing explicit freshness conditions remain until the checked context connection supplies them."
+    }
+  ],
+  "source_refinement_limits": [
+    "These are required local source observations before implementation, not a claim that current Rust retains dependency rows.",
+    "Source getters must expose actual declarations, exact declaration frames, and resolved ambient physical carriers.",
+    "MatchReadbackInvocation records one actual call. Its graph and selected canonical occurrence cannot be replaced by class equality.",
+    "SourceValueAt remains a proof observation fragment and must not filter the runtime domain.",
+    "Each retained derivation occurrence requires its own exact readback and lexical environment. Unknown opaque or guard support refuses admission.",
+    "The private-child control checks retained support. It does not construct a complete registered derivation witness.",
+    "G01 and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteRuleContextBoundary",
+    "stage_path": "proof/RewriteRuleContextBoundary.v",
+    "sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteRuleContextBoundary.v"
+  },
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "dependency_allowance_check_is_exact",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "context_lookup_refines_existing_lexical_resolution",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "source",
+      "owner_alias": "C01",
+      "owner_task_id": 12358,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate ordered declarations with different lexical frame snapshots, semantic sorts, physical categories, and value/family roles. Independently derive permitted object identities from the declaration scope. Preserve exact source/image slot metadata and both equation directions. Later binders cannot enlarge an earlier allowance.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "registered_typing_preserves_weakening_with_fresh_local_binders",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "allocated_rhs_binding_has_requested_sort_freshness_and_bound",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "checked_substitution_preserves_type_and_dependency_allowance",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate multiple matched values with nested captures and private children. Compare complete free dependencies against an independent source-scope oracle. Reserve active identities and retained dependencies before allocation. Reject unknown support, forbidden dependencies, and exhausted allocation. Extend only the body scope in the existing lexical order.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "complete_value_projection_is_exact",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate complete evidence with nonempty private branch environments, grades, ordered premises, captures, and opaque guards. Check every retained occurrence in its actual local environment. An endpoint-only observation must fail when a private value contains a forbidden dependency. Unknown guard support must not become empty support.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "a_private_branch_value_cannot_disappear_from_dependency_observation",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "reconstruction",
+      "owner_alias": "C02",
+      "owner_task_id": 12359,
+      "origin_task_id": 12329,
+      "behavior_contract": "Generate complete evidence with nonempty private branch environments, grades, ordered premises, captures, and opaque guards. Check every retained occurrence in its actual local environment. An endpoint-only observation must fail when a private value contains a forbidden dependency. Unknown guard support must not become empty support.",
+      "planned_property_locations": [
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ]
+}

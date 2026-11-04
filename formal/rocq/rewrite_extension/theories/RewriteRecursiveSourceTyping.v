@@ -1,5 +1,6 @@
 From Stdlib Require Import List Bool PeanoNat Lia Strings.String Wf_nat.
-From IntegratedRewrite Require Import RewriteFieldLeafTyping RewriteExpectedSourceTyping.
+From IntegratedRewrite Require Import RewriteFieldLeafTyping RewriteExpectedSourceTyping
+  RewriteRuleContextBoundary RewriteInstalledValueAdoption.
 Import ListNotations.
 Module Typing := RewriteOperatorValueTyping.RewriteOperatorValueTyping.
 Module Native := RewriteNativeLiteralTyping.RewriteNativeLiteralTyping.
@@ -27,6 +28,10 @@ Module Params := RewriteConstructorArguments.Params.
 Module Types := RewriteConstructorArguments.Types.
 Module Bytes := RewriteProducerBinding.B.
 Module P := RewriteOperatorValueTyping.P.
+
+Module Boundary := RewriteRuleContextBoundary.RewriteRuleContextBoundary.
+Module Adoption := RewriteInstalledValueAdoption.RewriteInstalledValueAdoption.
+Module EG := RewriteInstalledValueAdoption.EG.
 
 Module RewriteRecursiveSourceTyping.
 Import Args.
@@ -368,6 +373,66 @@ Proof.
   - destruct H as [_ _ _ _ _ _ _ [[Hroot]]]. eauto.
   - apply X.selected_scope_uses_its_actual_earlier_body in H1.
     destruct H1 as [Hroot _]. eauto.
+Qed.
+
+Theorem an_exact_matched_occurrence_derives_its_source_type_and_dependency_contract :
+  forall (Key Declaration ObjectDeclaration : Type)
+    declarations declaration_name declaration_identity declaration_sort declaration_role declaration_variable_role
+    lexical_declarations object_binding physical_category declaration_frames position declaration
+    compare_key canonical_class_key graph_head concrete source frames root canonical_source
+    signature_row projection typed assigned (invocation : Boundary.MatchReadbackInvocation EG.EGraph)
+    theory rule row image_row rows image_rows image_variables roots chunks emitted classes binder_roster observe value,
+  @Boundary.CompiledDeclarationAt Source Declaration ObjectDeclaration
+    declarations declaration_name declaration_identity declaration_sort declaration_role declaration_variable_role
+    lexical_declarations object_binding declaration_frames
+    source (S.rule_arena rule) position declaration row ->
+  nth_error rows position = Some row ->
+  Boundary.ImageContextAt (S.rule_arena rule) rows image_rows image_variables ->
+  nth_error image_rows position = Some image_row ->
+  ambient = @Boundary.source_ambient_bindings Source ObjectDeclaration lexical_declarations object_binding source ->
+  ambient_carriers source = @Boundary.source_carriers Source ObjectDeclaration
+    lexical_declarations object_binding physical_category source ->
+  Boundary.RuleAssignmentAt (View.context_owner (value_context source))
+    (Boundary.invocation_owner _ invocation) theory (Boundary.invocation_reference _ invocation)
+    rule row (Boundary.invocation_lookup _ invocation) assigned ->
+  Boundary.invocation_selected_occurrence _ invocation (Boundary.row_slot row) = Some root ->
+  @Adoption.StructuralAdoptionAt S.SourceOwner Grammar Bindings Key
+    compare_key canonical_class_key graph_head concrete
+    (Boundary.invocation_owner _ invocation) (View.context_owner (value_context source))
+    (context source) (context source) (nodes source) (codecs source) (category_sort source) (sorts source)
+    limits frames ambient binder_roster roots chunks emitted (Boundary.invocation_graph _ invocation) classes
+    root canonical_source signature_row projection typed assigned ->
+  SourceValueAt source frames root value (T.entry_sort (Boundary.row_context image_row)) ->
+  T.check_dependency_bound observe (Boundary.row_context image_row) value = true ->
+  exists machine,
+    Boundary.invocation_selected_occurrence _ invocation (Boundary.row_slot row) = Some root /\
+    Boundary.invocation_lookup _ invocation (Boundary.row_slot row) = Some assigned /\
+    nth_error roots root = Some machine /\ nth_error classes machine = Some assigned /\
+    T.RegisteredTyped (sorts source) (Typing.OperatorNodeContract (value_context source))
+      (View.literal_sorts (value_context source)) (O.lexical_scope frames ambient)
+      value (declaration_sort source declaration) /\
+    T.DependenciesAllowed observe
+      (@Boundary.declaration_context Source Declaration ObjectDeclaration
+        declaration_name declaration_identity declaration_sort declaration_role
+        lexical_declarations object_binding declaration_frames source declaration) value.
+Proof.
+  intros Key Declaration ObjectDeclaration declarations declaration_name declaration_identity
+    declaration_sort declaration_role declaration_variable_role lexical_declarations object_binding
+    physical_category declaration_frames position declaration compare_key canonical_class_key graph_head
+    concrete source frames root canonical_source signature_row projection typed assigned invocation theory rule
+    row image_row rows image_rows image_variables roots chunks emitted classes binder_roster observe value
+    Hcompiled Hrow Himage Himage_row Hambient Hcarriers Hassignment Hselected Hadoption Hsource Hcheck.
+  destruct Himage as [Hrows Himage_variables].
+  assert (image_row = row) by congruence. subst image_row.
+  destruct Hassignment as [Howner Htheory Hrule Hvariable Hsort Hlookup].
+  destruct Hcompiled as [Hdeclaration Hposition Hslot Hcompiled_variable Hcontext Hcompiled_slot].
+  apply Adoption.adoption_composes_source_machine_and_class_coordinates in Hadoption.
+  destruct Hadoption as [machine [Hroot Hclass]].
+  exists machine. split; [exact Hselected|]. split; [exact Hlookup|].
+  split; [exact Hroot|]. split; [exact Hclass|]. split.
+  - rewrite Hcontext in Hsource. cbn in Hsource.
+    eapply recursive_source_observations_derive_registered_typing. exact Hsource.
+  - rewrite Hcontext in Hcheck. now apply T.dependency_allowance_check_is_exact.
 Qed.
 
 Theorem missing_roots_cannot_supply_recursive_source_values : forall source frames root value expected,

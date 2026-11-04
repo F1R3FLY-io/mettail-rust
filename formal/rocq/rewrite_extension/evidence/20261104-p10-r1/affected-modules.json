@@ -1,0 +1,8 @@
+[
+  "IntegratedRewrite.RewriteRuleContextBoundary",
+  "IntegratedRewrite.RewriteRecursiveSourceTyping",
+  "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+  "IntegratedRewrite.RewriteKeyedFieldCorrespondence",
+  "IntegratedRewrite.RewriteAggregateAdoption",
+  "IntegratedRewrite.RewriteFunctionFieldControls"
+]

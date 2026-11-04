@@ -160,3 +160,8 @@ G01 must instantiate concrete child producers and source-index observations befo
 
 [P09](docs/P09.md) connects stored function fields to exact semantic sorts and existing scope application.
 Its [receipt](evidence/20261103-p09-r1/result.json) covers the changed source connections and retained application controls.
+
+## Rule dependency boundaries
+
+[P10](docs/P10.md) connects source declarations, image rows, exact assignment readback, and fresh-binder reconstruction.
+The component reuses existing dependency, allocation, evidence, and substitution laws.

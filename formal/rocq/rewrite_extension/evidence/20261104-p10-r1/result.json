@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "source_modules": 111,
+  "affected_modules": [
+    "IntegratedRewrite.RewriteRuleContextBoundary",
+    "IntegratedRewrite.RewriteRecursiveSourceTyping",
+    "IntegratedRewrite.RewriteUnkeyedFieldCorrespondence",
+    "IntegratedRewrite.RewriteKeyedFieldCorrespondence",
+    "IntegratedRewrite.RewriteAggregateAdoption",
+    "IntegratedRewrite.RewriteFunctionFieldControls"
+  ],
+  "new_declarations": 33,
+  "closed_declarations": 52,
+  "unchanged_objects_reused": 105,
+  "kernel_check_mode": "independent_full_dependency_closure",
+  "address_space_limit_bytes": 1610612736,
+  "ocamlrunparam": "o=50",
+  "peak_child_rss_kib": 937236,
+  "prior_receipt_sha256": "6f8db9b5864e9987388414d2d007bcc00c5c9d10b7ad223c15c31120699a642b",
+  "script_sha256": "6cf0e75de82fdae4ee68de5d863195936a228083cd477f1fd99dc82489303b76",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false
+}
