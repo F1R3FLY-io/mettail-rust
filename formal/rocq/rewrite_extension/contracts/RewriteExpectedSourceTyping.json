@@ -1,0 +1,120 @@
+{
+  "alias": "P09R",
+  "task_id": 12328,
+  "module": "IntegratedRewrite.RewriteExpectedSourceTyping",
+  "source": "theories/RewriteExpectedSourceTyping.v",
+  "source_sha256": "47b9ac73b7c6453e90b81d92de6282d08cd2dd52752806d68ed86c2c7ae0cafd",
+  "declaration_count": 3,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "selected_source_variable_retains_its_root_binding_and_expected_sort",
+      "statement": "forall source ci ordinal ri category variant entry row projection parent canonical_source variable reference expected\n    limits maximum_depth frames ambient ambient_lookup contract literals,\n  VariableAt source ci ordinal ri category variant entry row projection parent canonical_source variable reference expected\n    limits maximum_depth frames ambient ambient_lookup ->\n  nth_error (nodes source) parent = Some canonical_source /\\\n  F.binder_category reference = expected /\\\n  T.RegisteredTyped (sorts source) contract literals (O.lexical_scope frames ambient) (F.Bound reference) expected",
+      "line": 73,
+      "property_group": "source",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate selected producer rows and complete typed-node decodes. Retain original source handles, physical fields, backward child roots, and source lexical metadata. Reject mismatched rows, fields, types, and scope domains.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_scope_uses_its_actual_earlier_body",
+      "statement": "forall source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    domain_name body_name actions schemas body_tag schema prefix_fields domain arity body reference\n    function_sort domain_sort body_sort limits frames ambient extended,\n  UnaryScopeAt source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    domain_name body_name actions schemas body_tag schema prefix_fields domain arity body reference\n    function_sort domain_sort body_sort limits frames ambient extended ->\n  nth_error (nodes source) parent = Some canonical_source /\\ body < parent",
+      "line": 126,
+      "property_group": "source",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate selected producer rows and complete typed-node decodes. Retain original source handles, physical fields, backward child roots, and source lexical metadata. Reject mismatched rows, fields, types, and scope domains.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_source_scope_derives_typing_from_its_earlier_body",
+      "statement": "forall source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    domain_name body_name actions schemas body_tag schema prefix_fields domain arity body reference\n    function_sort domain_sort body_sort limits frames ambient extended body_value contract literals\n    (interpret : list O.Frame -> nat -> F.Value -> nat -> Prop),\n  UnaryScopeAt source ci ordinal ri category variant entry row projection descriptor parent canonical_source\n    domain_name body_name actions schemas body_tag schema prefix_fields domain arity body reference\n    function_sort domain_sort body_sort limits frames ambient extended ->\n  (forall child_frames child value expected, child < parent -> interpret child_frames child value expected ->\n    T.RegisteredTyped (sorts source) contract literals (O.lexical_scope child_frames ambient) value expected) ->\n  interpret extended body body_value body_sort ->\n  T.RegisteredTyped (sorts source) contract literals (O.lexical_scope frames ambient)\n    (F.Bind [reference] body_value) function_sort",
+      "line": 145,
+      "property_group": "source",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate selected producer rows and complete typed-node decodes. Retain original source handles, physical fields, backward child roots, and source lexical metadata. Reject mismatched rows, fields, types, and scope domains.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/types/enums.rs",
+      "sha256": "af7d5599d56c3e6e08093612a82fcd871bf7e12036f70478fb8fc6d8b9674f1b",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing Lam/MLam and Apply/MApply carriers are reused. The ordinary Arrow fallback still needs the U02 repair."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing field classification and scope instantiation are reused. Ordinary Arrow metadata remains an implementation obligation."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_report.rs",
+      "sha256": "13ea9fed410da81ff2386d0191fd26c41ef1bdb26595bc7265b1060126878345",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "The caller selects an actual scope, checks multi arity, and returns None when instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "8a66e0bec0d760dd809728ccbd58b8f73cb41051ff2ba0b06b018b5a6fc3e65e",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Normalization retains Apply/MApply when scope selection or instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing ordinary fields produce Child/Sequence schemas. Complete typed-node decoding preserves those carriers."
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "74c301609eb0e2c001818273292be789f8f44b97a6b15801f39698c074a01873",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Recursive Function registration preserves domain and codomain. Ordinary Arrow descriptor storage still needs U02."
+    }
+  ],
+  "source_refinement_limits": [
+    "The source contracts prove the required typed field connection before implementation. They do not claim that current ordinary Arrow emitters already implement it.",
+    "SourceValueAt is the proved recursive observation fragment. Complete typed codecs retain application syntax independently of that fragment.",
+    "Ambient carrier annotations must originate from the same source lexical declarations. The projection equals the ambient roster. P10 and U02 retain producer enforcement.",
+    "MApply storage retains its full vector. Successful application additionally requires the existing caller arity and selected-scope contracts.",
+    "The integrated G01 model and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteExpectedSourceTyping",
+    "stage_path": "proof/RewriteExpectedSourceTyping.v",
+    "sha256": "47b9ac73b7c6453e90b81d92de6282d08cd2dd52752806d68ed86c2c7ae0cafd",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteExpectedSourceTyping.v"
+  }
+}

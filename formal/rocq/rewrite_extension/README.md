@@ -69,13 +69,14 @@ It does not run implementation properties or final task-completion audits.
 
 ## Checked component evidence
 
-The registered package contains 107 source modules and sixteen components.
+The registered package contains 110 source modules and nineteen components.
 The prior [r9 result](evidence/20261103-r9/result.json) records twelve components, 630 declarations, and four changed dependency laws.
 The [P05 result](evidence/20261103-p05-r1/result.json) adds 72 checked declarations.
 The [P07 result](evidence/20261103-p07-r1/result.json) adds 42 checked declarations.
 The [P08B1 result](evidence/20261103-p08b1-r1/result.json) adds 50 checked declarations.
 The [P08B3 result](evidence/20261103-p08b3-r1/result.json) adds 64 checked declarations.
-The combined component count is 858 declarations.
+The combined component count is 893 declarations.
+P09 also adds two argument-sort laws in the existing constructor module.
 
 P05 reused 102 unchanged compiled dependencies after checking their source and object hashes against the r9 receipt.
 P05 compilation, every exported-assumption check, and the independent full dependency kernel check passed.
@@ -156,3 +157,6 @@ It preserves all PathMap modes and the physical mode marker.
 Its scoped check reused 106 dependencies after checking source and compiled-object hashes.
 All 64 exported assumptions and the independent full dependency kernel check passed.
 G01 must instantiate concrete child producers and source-index observations before extension Rust.
+
+[P09](docs/P09.md) connects stored function fields to exact semantic sorts and existing scope application.
+Its [receipt](evidence/20261103-p09-r1/result.json) covers the changed source connections and retained application controls.

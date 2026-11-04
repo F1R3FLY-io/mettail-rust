@@ -679,6 +679,7 @@ Variable limits : O.ScopeLimits.
 Variable maximum_depth : nat.
 Variable ambient : list F.Binding.
 Variable ambient_lookup : O.AmbientLookup.
+Variable ambient_carriers : Source -> RewriteExpectedScopeTyping.RewriteExpectedScopeTyping.AmbientCarriers.
 Context {NativeHandle : Type}.
 Variable native_type_handle : Source -> Category -> option NativeHandle.
 Variable collection_kind : Source -> Category -> option nat.
@@ -701,7 +702,7 @@ Definition ObservedUnkeyedField := @Unkeyed.FieldChildrenAt Source Category Vari
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit.
 Definition ObservedKeyedField := @Keyed.FieldChildrenAt Source Category Variant Entry Grammar Bindings Field
   categories category_name category_tag roster layout source_kind variant_label entry_variant constructor_tag
@@ -713,7 +714,7 @@ Definition ObservedKeyedField := @Keyed.FieldChildrenAt Source Category Variant 
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit.
 Definition ObservedChild := @Unkeyed.ChildAt Source Category Variant Entry Grammar Bindings Field
   categories category_name category_tag roster layout source_kind variant_label entry_variant constructor_tag
@@ -725,7 +726,7 @@ Definition ObservedChild := @Unkeyed.ChildAt Source Category Variant Entry Gramm
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit.
 
 Definition SelectedConstructor := @B.BoundConstructor Source Category Variant Entry
@@ -802,7 +803,7 @@ Definition ObservedPair := @Keyed.SelectedPairAt Source Category Variant Entry G
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit child_adopted.
 
 Record CanonicalCollectionAt source ci ordinal ri category variant entry row projection binding
@@ -950,7 +951,7 @@ Proof.
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit source extended) selected /\
     Forall (Unkeyed.RegisteredChild value_context ambient source extended) (map snd normalized) /\
     Forall (fun observation => snd observation = pair_sort) (map snd normalized) /\
@@ -1071,7 +1072,7 @@ Definition ActualPair := @Keyed.PairAt Source Category Variant Entry Grammar Bin
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas source_string source_integer utf8 payload_limit child_adopted.
 
 Definition PairSyntaxAt source frames owner graph graph_head symbols pair_sort pair_entry

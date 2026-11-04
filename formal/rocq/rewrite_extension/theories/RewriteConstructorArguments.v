@@ -475,6 +475,22 @@ Inductive SourceArgumentAt source ci ordinal ri category variant entry row proje
     interpret child_frames child value expected ->
     SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source
       leaves slots domain limits frames ambient interpret argument position value expected
+| stored_function_argument : forall argument position original name ty domain_type body_type
+    child_category child child_frames value function_sort domain_sort body_sort,
+    nth_error leaves argument = Some (Params.Build_Leaf (Params.LSimple original name ty) false) ->
+    source_type source ty = Types.Arrow domain_type body_type ->
+    resolve_sort source (source_type_name source ty) = Some function_sort ->
+    resolve_sort source (source_type_name source domain_type) = Some domain_sort ->
+    resolve_sort source (source_type_name source body_type) = Some body_sort ->
+    D.unary_view (sorts source) function_sort 1 = Some (domain_sort, body_sort) ->
+    nth_error domain argument = Some function_sort ->
+    ArgumentAssociation leaves slots argument position ->
+    Fields.FieldOccurrenceAt (context source) (nodes source) (codecs source) (category_sort source) (sorts source)
+      limits frames ambient [] parent position canonical_source ri row projection
+      (Q.SchemaChild child_category) (C.ChildRef child) (G.TypedChild child) 0 child child_category child_frames ->
+    interpret child_frames child value function_sort ->
+    SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source
+      leaves slots domain limits frames ambient interpret argument position value function_sort
 | unary_binder_argument : forall argument position original binder body_name ty metadata domain_type body_type
     domain_name result_name descriptor actions schemas body_tag schema prefix_fields raw_domain arity body binders
     function_sort domain_sort body_sort extended body_value,
@@ -488,6 +504,30 @@ Inductive SourceArgumentAt source ci ordinal ri category variant entry row proje
     interpret extended body body_value body_sort ->
     SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source
       leaves slots domain limits frames ambient interpret argument position (F.Bind binders body_value) function_sort.
+
+Theorem source_arguments_retain_their_declared_semantic_sort :
+  forall source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value expected,
+  SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value expected ->
+  nth_error domain argument = Some expected.
+Proof.
+  intros source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value expected Hargument.
+  destruct Hargument; try assumption. destruct H. assumption.
+Qed.
+
+Theorem a_stored_argument_cannot_change_its_declared_semantic_sort :
+  forall source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value expected other,
+  nth_error domain argument = Some expected -> other <> expected ->
+  ~ SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value other.
+Proof.
+  intros source ci ordinal ri category variant entry row projection parent canonical_source
+    leaves slots domain limits frames ambient interpret argument position value expected other Hexpected Hwrong Hargument.
+  apply source_arguments_retain_their_declared_semantic_sort in Hargument. congruence.
+Qed.
 
 Theorem each_source_argument_derives_typing_from_its_actual_child_or_scope :
   forall source ci ordinal ri category variant entry row projection parent canonical_source
@@ -503,9 +543,19 @@ Proof.
   destruct Hargument as
     [argument position original name ty type_name child_category child child_frames value expected
       Hleaf Htype Hname Hcategory Hsort Hcategory_sort Hdomain Hassociation Hoccurrence Hchild
+    |argument position original name ty domain_type body_type child_category child child_frames value function_sort domain_sort body_sort
+      Hleaf Htype Hfunction_sort Hdomain_sort Hbody_sort Hfunction Hdomain Hassociation Hoccurrence Hchild
     |argument position original binder body_name ty metadata domain_type body_type domain_name result_name
       descriptor actions schemas body_tag schema prefix_fields raw_domain arity body binders function_sort domain_sort body_sort
       extended body_value Hmetadata Hassociation Hposition Hscope Hbody].
+  - pose proof Hoccurrence as [[_ _ _ Hframes] _].
+    assert (Hsame : child_frames = frames).
+    { eapply Fields.ordinary_fields_keep_the_incoming_lexical_frames; [|exact Hframes].
+      unfold Fields.NonScope. intros raw_domain raw_arity raw_body Hequal. discriminate Hequal. }
+    pose proof Hoccurrence as Htarget.
+    apply Fields.each_field_occurrence_retains_its_actual_backward_source_target in Htarget.
+    destruct Htarget as [target [declaration [Hbefore Hrest]]].
+    subst child_frames. eapply Hrecursive; eauto.
   - pose proof Hoccurrence as [[_ _ _ Hframes] _].
     assert (Hsame : child_frames = frames).
     { eapply Fields.ordinary_fields_keep_the_incoming_lexical_frames; [|exact Hframes].

@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "source_modules": 110,
+  "new_declarations": 35,
+  "new_argument_sort_laws": 2,
+  "changed_modules": [
+    "RewriteExpectedScopeTyping",
+    "RewriteExpectedSourceTyping",
+    "RewriteFunctionFieldControls",
+    "RewriteConstructorArguments",
+    "RewriteRecursiveSourceTyping",
+    "RewriteUnkeyedFieldCorrespondence",
+    "RewriteKeyedFieldCorrespondence",
+    "RewriteAggregateAdoption"
+  ],
+  "closed_declarations": 354,
+  "unchanged_objects_reused": 89,
+  "kernel_check_mode": "two_processes_with_full_dependency_closures",
+  "address_space_limit_bytes": 1610612736,
+  "ocamlrunparam": "o=50",
+  "peak_child_rss_kib": 1114268,
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "prior_receipt_sha256": "3f8d035958a31eb06d4f404d04544b7413d1ec4728bac22f0850ad14b7f36726",
+  "script_sha256": "7a7191a2876683f733f9db2e0623528e5ae873068dfaf778ed0902697e2525d9",
+  "contracts": {
+    "P09S": "24c06644f8b493d5e4d802bfc2ed4e37e3fbef5175ff80052931c0429ae65fbe",
+    "P09R": "8ff31896c9e1acb68a9992ee69e79a004214d6592975fd2a238e405f4d90e188",
+    "P09C": "8da4fc8cffc898fc56618b89e4ce27ce6a025ec49b86276f8cb22ce38c441115"
+  },
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "task_completion_audits_run": false
+}

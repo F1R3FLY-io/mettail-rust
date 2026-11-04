@@ -1,0 +1,467 @@
+{
+  "alias": "P09C",
+  "task_id": 12328,
+  "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+  "source": "theories/RewriteFunctionFieldControls.v",
+  "source_sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+  "declaration_count": 20,
+  "invariants": [
+    {
+      "kind": "Lemma",
+      "name": "fixture_rows_are_checked",
+      "statement": "Q.RowsChecked fixture_context",
+      "line": 158,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_operator_pairs_are_unique",
+      "statement": "Q.UniqueOperatorPairs (Q.context_signature fixture_context)",
+      "line": 161,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_references_are_backward",
+      "statement": "forall variable,\n  C.well_formed_arena (map snd (fixture_nodes variable))",
+      "line": 164,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_hol_blocks",
+      "statement": "HolBlocks fixture_kind fixture_raw_fields fixture_pair fixture_plain fixture_sequence 7 [7] fixture_hol",
+      "line": 174,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_hol_bound",
+      "statement": "FixtureHolBound tt 0 4 3 0 4 4 (fixture_row 4) fixture_prefix fixture_hol 4 0 7",
+      "line": 178,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_source_binder",
+      "statement": "FixtureSourceBinder tt 0 4 3 0 4 4 (fixture_row 4) (fixture_descriptor 4)\n    \"Proc\"%string \"Proc\"%string [] [] 0 (O.scope_schema 7 7 1 (Some 1)) R.SingleBinder",
+      "line": 193,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "source_variable_at_exact_function_domain",
+      "statement": "forall codecs sort,\n  In sort [10; 20] ->\n  FixtureVariableAt (C.BoundVariable 0 0) codecs tt 0 2 1 0 2 2 (fixture_row 2) (fixture_projection 2)\n    0 (1, fixture_variable_node (C.BoundVariable 0 0)) (C.BoundVariable 0 0) (Scope.fixture_reference sort) sort\n    Scope.fixture_limits 8 [Scope.fixture_frame sort] [] (fun _ => None)",
+      "line": 205,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "source_scope_at_exact_function_descriptor",
+      "statement": "forall codecs function_sort domain_sort,\n  D.unary_view fixture_sorts function_sort 1 = Some (domain_sort, domain_sort) ->\n  In domain_sort [10; 20] ->\n  FixtureUnaryScopeAt (C.BoundVariable 0 0) codecs tt 0 4 3 0 4 4 (fixture_row 4) (fixture_projection 4)\n    (fixture_descriptor 4) 1 (3, fixture_binder_node) \"Proc\"%string \"Proc\"%string [] [] 0\n    (O.scope_schema 7 7 1 (Some 1)) [] 7 1 0 (Scope.fixture_reference domain_sort)\n    function_sort domain_sort domain_sort Scope.fixture_limits [] [] [Scope.fixture_frame domain_sort]",
+      "line": 226,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_identity_uses_its_declared_semantic_domain",
+      "statement": "forall codecs function_sort domain_sort,\n  D.unary_view fixture_sorts function_sort 1 = Some (domain_sort, domain_sort) ->\n  In domain_sort [10; 20] ->\n  FixtureValueAt codecs tt [] 1\n    (F.Bind [Scope.fixture_reference domain_sort] (F.Bound (Scope.fixture_reference domain_sort))) function_sort",
+      "line": 301,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "ordinary_and_nested_identities_have_complete_source_witnesses",
+      "statement": "forall codecs,\n  FixtureValueAt codecs tt [] 1\n    (F.Bind [Scope.fixture_reference 10] (F.Bound (Scope.fixture_reference 10))) 20 /\\\n  FixtureValueAt codecs tt [] 1\n    (F.Bind [Scope.fixture_reference 20] (F.Bound (Scope.fixture_reference 20))) 30",
+      "line": 316,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_arguments_retain_both_parameter_occurrences",
+      "statement": "Args.ConsistentArgumentValues fixture_leaves fixture_slots fixture_values (map (@Some F.Value) fixture_values)",
+      "line": 350,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_stored_fields_retain_the_actual_shared_child",
+      "statement": "forall codecs position,\n  In position [0; 1] ->\n  Fields.FieldOccurrenceAt fixture_context (fixture_nodes (C.BoundVariable 0 0)) codecs\n    (fixture_category_sort tt) fixture_sorts Scope.fixture_limits [] [] []\n    2 position (0, fixture_parent_node) 0 (fixture_row 0) (fixture_projection 0)\n    (Q.SchemaChild 7) (C.ChildRef 1) (G.TypedChild 1) 0 1 7 []",
+      "line": 371,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "source_constructor_retains_ordinary_and_nested_function_fields",
+      "statement": "forall codecs,\n  FixtureConstructorAt codecs tt 0 0 0 0 0 0 (fixture_row 0) (fixture_projection 0) fixture_installed_binding\n    2 (0, fixture_parent_node) fixture_leaves fixture_slots fixture_values (map (@Some F.Value) fixture_values)\n    (G.typed_op 7 41 0 None) [G.TypedChild 1; G.TypedChild 1] Scope.fixture_limits [] []\n    (FixtureValueAt codecs tt)",
+      "line": 392,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_stored_function_wrapper_has_a_complete_recursive_source_witness",
+      "statement": "forall codecs,\n  FixtureValueAt codecs tt [] 2 (F.Node 99 fixture_values) 10",
+      "line": 439,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_stored_function_wrapper_derives_registered_typing",
+      "statement": "forall (codecs : G.CodecEnvironment),\n  T.RegisteredTyped fixture_sorts\n    (RewriteOperatorValueTyping.RewriteOperatorValueTyping.OperatorNodeContract fixture_value_context)\n    (View.literal_sorts fixture_value_context) [] (F.Node 99 fixture_values) 10",
+      "line": 447,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "source_field_associations_refuse_swapped_semantic_ordinals",
+      "statement": "~ Args.ArgumentAssociation fixture_leaves fixture_slots 0 1 /\\\n  ~ Args.ArgumentAssociation fixture_leaves fixture_slots 1 0",
+      "line": 457,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "source_application_rows_retain_the_generated_branch_positions",
+      "statement": "FixtureBound tt 0 6 5 0 6 6 (fixture_row 6) /\\\n  FixtureBound tt 0 7 6 0 7 7 (fixture_row 7) /\\\n  nth_error fixture_hol 2 = Some 6 /\\ nth_error fixture_hol 3 = Some 7",
+      "line": 469,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "stored_unary_application_retains_both_complete_fields",
+      "statement": "forall codecs,\n  Q.SelectedProjectionRow fixture_context 5 (fixture_row 6) (fixture_projection 6) /\\\n  G.decode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 6)) fixture_apply_node =\n    Some (G.typed_node (G.typed_op 7 47 5 None) [G.TypedChild 1; G.TypedChild 1]) /\\\n  G.encode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 6))\n    (G.typed_node (G.typed_op 7 47 5 None) [G.TypedChild 1; G.TypedChild 1]) = Some fixture_apply_node",
+      "line": 482,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "stored_multiple_application_retains_the_complete_argument_vector",
+      "statement": "forall codecs arguments,\n  Q.SelectedProjectionRow fixture_context 6 (fixture_row 7) (fixture_projection 7) /\\\n  G.decode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 7)) (fixture_mapply_node arguments) =\n    Some (G.typed_node (G.typed_op 7 48 6 None) [G.TypedChild 1; G.TypedSequence arguments]) /\\\n  G.encode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 7))\n    (G.typed_node (G.typed_op 7 48 6 None) [G.TypedChild 1; G.TypedSequence arguments]) = Some (fixture_mapply_node arguments)",
+      "line": 495,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "empty_and_repeated_application_vectors_remain_distinct",
+      "statement": "forall codecs,\n  G.decode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 7)) (fixture_mapply_node []) <>\n  G.decode_typed_node codecs (RewriteFieldOccurrences.Readback.selected_layout (fixture_row 7)) (fixture_mapply_node [1; 1])",
+      "line": 508,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/types/enums.rs",
+      "sha256": "af7d5599d56c3e6e08093612a82fcd871bf7e12036f70478fb8fc6d8b9674f1b",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing Lam/MLam and Apply/MApply carriers are reused. The ordinary Arrow fallback still needs the U02 repair."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing field classification and scope instantiation are reused. Ordinary Arrow metadata remains an implementation obligation."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_report.rs",
+      "sha256": "13ea9fed410da81ff2386d0191fd26c41ef1bdb26595bc7265b1060126878345",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "The caller selects an actual scope, checks multi arity, and returns None when instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "8a66e0bec0d760dd809728ccbd58b8f73cb41051ff2ba0b06b018b5a6fc3e65e",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Normalization retains Apply/MApply when scope selection or instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing ordinary fields produce Child/Sequence schemas. Complete typed-node decoding preserves those carriers."
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "74c301609eb0e2c001818273292be789f8f44b97a6b15801f39698c074a01873",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Recursive Function registration preserves domain and codomain. Ordinary Arrow descriptor storage still needs U02."
+    }
+  ],
+  "source_refinement_limits": [
+    "The source contracts prove the required typed field connection before implementation. They do not claim that current ordinary Arrow emitters already implement it.",
+    "SourceValueAt is the proved recursive observation fragment. Complete typed codecs retain application syntax independently of that fragment.",
+    "Ambient carrier annotations must originate from the same source lexical declarations. The projection equals the ambient roster. P10 and U02 retain producer enforcement.",
+    "MApply storage retains its full vector. Successful application additionally requires the existing caller arity and selected-scope contracts.",
+    "The integrated G01 model and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+    "stage_path": "proof/RewriteFunctionFieldControls.v",
+    "sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteFunctionFieldControls.v"
+  },
+  "changed_dependency_source_sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+  "changed_dependency_invariants": [
+    {
+      "kind": "Theorem",
+      "name": "source_arguments_retain_their_declared_semantic_sort",
+      "statement": "forall source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient interpret argument position value expected,\n  SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient interpret argument position value expected ->\n  nth_error domain argument = Some expected",
+      "line": 508,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "source": "theories/RewriteConstructorArguments.v"
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_stored_argument_cannot_change_its_declared_semantic_sort",
+      "statement": "forall source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient interpret argument position value expected other,\n  nth_error domain argument = Some expected -> other <> expected ->\n  ~ SourceArgumentAt source ci ordinal ri category variant entry row projection parent canonical_source\n    leaves slots domain limits frames ambient interpret argument position value other",
+      "line": 520,
+      "property_group": "storage",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate ordinary and nested function fields, including fields that share a child root. Preserve every semantic ordinal and storage occurrence. Round-trip retained Apply/MApply with empty, repeated, and ordered vectors. Do not use the observational SourceValueAt fragment as the runtime acceptance filter.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": [],
+      "source": "theories/RewriteConstructorArguments.v"
+    }
+  ]
+}

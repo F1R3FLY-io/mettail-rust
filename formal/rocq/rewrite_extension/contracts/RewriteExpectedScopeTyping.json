@@ -1,0 +1,282 @@
+{
+  "alias": "P09S",
+  "task_id": 12328,
+  "module": "IntegratedRewrite.RewriteExpectedScopeTyping",
+  "source": "theories/RewriteExpectedScopeTyping.v",
+  "source_sha256": "57d113a3bec851cb196afce885533a6c4cc7c862aca9206a7fcd4b5825c6fbd3",
+  "declaration_count": 12,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "reference_carrier_uses_the_exact_lexical_binding",
+      "statement": "forall maximum_depth frames ambient lookup category variable left right,\n  ReferenceCarrier maximum_depth frames ambient lookup category variable left ->\n  ReferenceCarrier maximum_depth frames ambient lookup category variable right -> left = right",
+      "line": 38,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "expected_reference_derives_typing_from_its_binding",
+      "statement": "forall sorts maximum_depth frames ambient lookup category variable reference expected contract literals,\n  ExpectedReference sorts maximum_depth frames ambient lookup category variable reference expected ->\n  T.RegisteredTyped sorts contract literals (O.lexical_scope frames (ambient_bindings ambient))\n    (F.Bound reference) expected",
+      "line": 47,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "one_reference_cannot_change_its_expected_nominal_sort",
+      "statement": "forall sorts maximum_depth frames ambient lookup category variable left left_sort right right_sort,\n  ExpectedReference sorts maximum_depth frames ambient lookup category variable left left_sort ->\n  ExpectedReference sorts maximum_depth frames ambient lookup category variable right right_sort ->\n  left = right /\\ left_sort = right_sort",
+      "line": 62,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "legacy_reference_has_the_same_physical_observation",
+      "statement": "forall category_sorts sorts maximum_depth frames ambient carriers lookup category variable reference,\n  O.ReferenceView category_sorts sorts maximum_depth frames ambient lookup category variable reference ->\n  (forall physical binding, In binding ambient ->\n    category_sorts physical = Some (F.binder_category binding) -> In (physical, binding) carriers) ->\n  ReferenceCarrier maximum_depth frames carriers lookup category variable reference",
+      "line": 74,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "legacy_scope_has_the_same_physical_observation",
+      "statement": "forall category_sorts sorts arena schema limits frames ambient roster field body extended,\n  O.ScopeView category_sorts sorts arena schema limits frames ambient roster field body extended ->\n  ScopeCarrier arena schema limits frames ambient roster field body extended",
+      "line": 107,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "expected_scope_types_only_its_declared_body",
+      "statement": "forall sorts arena schema limits frames ambient reference field body extended\n    function_sort domain_sort body_sort value contract literals,\n  ExpectedUnaryScope sorts arena schema limits frames ambient reference field body extended\n    function_sort domain_sort body_sort ->\n  T.RegisteredTyped sorts contract literals (O.lexical_scope extended ambient) value body_sort ->\n  T.RegisteredTyped sorts contract literals (O.lexical_scope frames ambient)\n    (F.Bind [reference] value) function_sort",
+      "line": 116,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_scope_cannot_replace_its_exact_domain_with_the_carrier_sort",
+      "statement": "forall sorts arena schema limits frames ambient reference field body extended\n    function_sort domain_sort body_sort,\n  F.binder_category reference <> domain_sort ->\n  ~ ExpectedUnaryScope sorts arena schema limits frames ambient reference field body extended\n    function_sort domain_sort body_sort",
+      "line": 143,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_registered_sorts",
+      "statement": "forall sort,\n  In sort [10; 20; 30] -> T.RegisteredSort fixture_sorts sort",
+      "line": 160,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_reference_observation",
+      "statement": "forall sort,\n  In sort [10; 20] ->\n  ExpectedReference fixture_sorts 8 [fixture_frame sort] [] (fun _ => None)\n    7 (C.BoundVariable 0 0) (fixture_reference sort) sort",
+      "line": 166,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "fixture_scope_observation",
+      "statement": "forall function_sort domain_sort,\n  D.unary_view fixture_sorts function_sort 1 = Some (domain_sort, domain_sort) ->\n  In domain_sort [10; 20] ->\n  ExpectedUnaryScope fixture_sorts fixture_arena fixture_schema fixture_limits [] []\n    (fixture_reference domain_sort) (C.ScopeRef 7 1 0) 0 [fixture_frame domain_sort]\n    function_sort domain_sort domain_sort",
+      "line": 180,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "ordinary_and_function_domain_identities_share_one_physical_carrier",
+      "statement": "forall contract literals,\n  T.RegisteredTyped fixture_sorts contract literals []\n    (F.Bind [fixture_reference 10] (F.Bound (fixture_reference 10))) 20 /\\\n  T.RegisteredTyped fixture_sorts contract literals []\n    (F.Bind [fixture_reference 20] (F.Bound (fixture_reference 20))) 30",
+      "line": 198,
+      "property_group": "scope",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate recursive Function types with shared physical carriers. Keep exact domain/codomain, scope roster, body root, resource bounds, and fresh identities. Derive body typing from the actual earlier source node.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_same_physical_variable_cannot_erase_its_function_domain",
+      "statement": "~ ExpectedReference fixture_sorts 8 [fixture_frame 20] [] (fun _ => None)\n    7 (C.BoundVariable 0 0) (fixture_reference 20) 10",
+      "line": 226,
+      "property_group": "reference",
+      "owner_alias": "U02",
+      "owner_task_id": 12363,
+      "behavior_contract": "Generate typed lexical frames and ambient declarations with shared physical categories. Preserve the selected identity, exact semantic sort, category, and source slot. Reject changed sorts and missing bindings.",
+      "planned_property_locations": [
+        "macros/src/gen/types/enums.rs",
+        "macros/src/gen/term_ops/subst.rs",
+        "mettail-elab/src/schema.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "macros/src/gen/types/enums.rs",
+      "sha256": "af7d5599d56c3e6e08093612a82fcd871bf7e12036f70478fb8fc6d8b9674f1b",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing Lam/MLam and Apply/MApply carriers are reused. The ordinary Arrow fallback still needs the U02 repair."
+    },
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "sha256": "3d0c19aa97485c249128b529c88f55bb2a083991b5791dd4b9fd8e35b64ca6d3",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing field classification and scope instantiation are reused. Ordinary Arrow metadata remains an implementation obligation."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/typed_report.rs",
+      "sha256": "13ea9fed410da81ff2386d0191fd26c41ef1bdb26595bc7265b1060126878345",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "The caller selects an actual scope, checks multi arity, and returns None when instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "sha256": "8a66e0bec0d760dd809728ccbd58b8f73cb41051ff2ba0b06b018b5a6fc3e65e",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Normalization retains Apply/MApply when scope selection or instantiation fails."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Existing ordinary fields produce Child/Sequence schemas. Complete typed-node decoding preserves those carriers."
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "74c301609eb0e2c001818273292be789f8f44b97a6b15801f39698c074a01873",
+      "lines": "See docs/P09.md for the exact source boundary.",
+      "observation": "Recursive Function registration preserves domain and codomain. Ordinary Arrow descriptor storage still needs U02."
+    }
+  ],
+  "source_refinement_limits": [
+    "The source contracts prove the required typed field connection before implementation. They do not claim that current ordinary Arrow emitters already implement it.",
+    "SourceValueAt is the proved recursive observation fragment. Complete typed codecs retain application syntax independently of that fragment.",
+    "Ambient carrier annotations must originate from the same source lexical declarations. The projection equals the ambient roster. P10 and U02 retain producer enforcement.",
+    "MApply storage retains its full vector. Successful application additionally requires the existing caller arity and selected-scope contracts.",
+    "The integrated G01 model and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteExpectedScopeTyping",
+    "stage_path": "proof/RewriteExpectedScopeTyping.v",
+    "sha256": "57d113a3bec851cb196afce885533a6c4cc7c862aca9206a7fcd4b5825c6fbd3",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteExpectedScopeTyping.v"
+  }
+}

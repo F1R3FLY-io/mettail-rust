@@ -477,6 +477,7 @@ Variable limits : O.ScopeLimits.
 Variable maximum_depth : nat.
 Variable ambient : list F.Binding.
 Variable ambient_lookup : O.AmbientLookup.
+Variable ambient_carriers : Source -> RewriteExpectedScopeTyping.RewriteExpectedScopeTyping.AmbientCarriers.
 Context {NativeHandle : Type}.
 Variable native_type_handle : Source -> Category -> option NativeHandle.
 Variable collection_kind : Source -> Category -> option nat.
@@ -498,7 +499,7 @@ Definition ChildAt := @Unkeyed.ChildAt Source Category Variant Entry Grammar Bin
   reflected_boolean_text reflected_children reflected_owner reflected_category reflected_constructor installed_fingerprint
   reflected_fingerprint value_context carrier_view State authored initial implicit_callback variable_callback native_callback
   hol_callback raw_pair plain_field sequence_field raw_result declared_domains admitted_domain
-  limits maximum_depth ambient ambient_lookup
+  limits maximum_depth ambient ambient_lookup ambient_carriers
   NativeHandle native_type_handle collection_kind native_ast compact_terminal atom_schemas
   source_string source_integer utf8 payload_limit.
 
@@ -997,7 +998,7 @@ Definition FixtureKeyedAt boolean source_signature source_context source_nodes :
   (fun _ _ _ state => (Some 3, S state)) (fun _ _ state => (B.fixture_hol, S state))
   B.fixture_pair B.fixture_plain B.fixture_sequence
   (fun _ _ => 7) (fun _ => [8]) (fun _ _ domain => Nat.eqb domain 8)
-  (O.scope_limits 8 8) 8 [] (fun _ => None)
+  (O.scope_limits 8 8) 8 [] (fun _ => None) (fun _ => [])
   unit Native.fixture_handle (fun _ _ => None) (Native.fixture_ast "bool"%string) (fun _ => "bool"%string)
   (fun _ tag => if Nat.eqb tag 0 then Some Atom.BooleanSchema else None)
   (fun _ _ => None) (fun _ _ => None) (fun _ => true) 1.

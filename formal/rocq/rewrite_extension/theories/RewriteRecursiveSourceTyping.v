@@ -1,8 +1,10 @@
 From Stdlib Require Import List Bool PeanoNat Lia Strings.String Wf_nat.
-From IntegratedRewrite Require Import RewriteFieldLeafTyping.
+From IntegratedRewrite Require Import RewriteFieldLeafTyping RewriteExpectedSourceTyping.
 Import ListNotations.
 Module Typing := RewriteOperatorValueTyping.RewriteOperatorValueTyping.
 Module Native := RewriteNativeLiteralTyping.RewriteNativeLiteralTyping.
+Module X := RewriteExpectedSourceTyping.RewriteExpectedSourceTyping.
+Module Scope := RewriteExpectedScopeTyping.RewriteExpectedScopeTyping.
 Module U := RewriteSourceBoundTyping.RewriteSourceBoundTyping.
 Module Fields := RewriteFieldOccurrences.RewriteFieldOccurrences.
 Module Q := RewriteNativeLiteralTyping.Q.
@@ -133,6 +135,18 @@ Variable limits : O.ScopeLimits.
 Variable maximum_depth : nat.
 Variable ambient : list F.Binding.
 Variable ambient_lookup : O.AmbientLookup.
+Variable ambient_carriers : Source -> Scope.AmbientCarriers.
+
+Definition ExpectedVariable := @X.VariableAt Source Category Variant Entry Grammar Bindings
+  categories category_name category_tag roster layout source_kind variant_label entry_variant constructor_tag
+  accepted_discriminant grammar_category production_lookup generated_constructor qualified_label artifact_fields artifact_payload
+  signature context nodes codecs category_sort sorts ambient_carriers.
+
+Definition ExpectedScope := @X.UnaryScopeAt Source Category Variant Entry Grammar Bindings
+  categories category_name category_tag roster layout source_kind variant_label entry_variant constructor_tag
+  accepted_discriminant grammar_category production_lookup generated_constructor qualified_label artifact_fields artifact_payload
+  signature context nodes codecs sorts Field reconstruction_plan descriptors raw_scope_names raw_prefix_fields
+  entry_prefix_fields source_field_action source_field_schema all_fields_invertible.
 
 Definition SourceLeaf := @Leaf.LeafAt Source Category Variant Entry Grammar Bindings
   categories category_name category_tag roster layout source_kind variant_label entry_variant constructor_tag
@@ -163,6 +177,8 @@ Proof.
   destruct Hargument as
     [argument position original name ty type_name child_category child child_frames value expected
       Hleaf Htype Hname Hcategory Hsort Hcategory_sort Hdomain Hassociation Hoccurrence Hchild
+    |argument position original name ty domain_type body_type child_category child child_frames value function_sort domain_sort body_sort
+      Hleaf Htype Hfunction_sort Hdomain_sort Hbody_sort Hfunction Hdomain Hassociation Hoccurrence Hchild
     |argument position original binder body_name ty metadata domain_type body_type domain_name result_name
       descriptor actions schemas body_tag schema prefix_fields raw_domain arity body binders function_sort domain_sort body_sort
       extended body_value Hmetadata Hassociation Hposition Hscope Hbody].
@@ -170,6 +186,10 @@ Proof.
     apply Fields.each_field_occurrence_retains_its_actual_backward_source_target in Htarget.
     destruct Htarget as [target [declaration [Hbefore Hrest]]].
     eapply required_child_argument; eauto.
+  - pose proof Hoccurrence as Htarget.
+    apply Fields.each_field_occurrence_retains_its_actual_backward_source_target in Htarget.
+    destruct Htarget as [target [declaration [Hbefore Hrest]]].
+    eapply stored_function_argument; eauto.
   - assert (Hbefore : body < parent).
     { destruct Hscope as [_ _ _ _ _ Hoccurrence].
       apply Fields.each_field_occurrence_retains_its_actual_backward_source_target in Hoccurrence.
@@ -275,7 +295,22 @@ Inductive SourceValueAt source : list O.Frame -> nat -> F.Value -> nat -> Prop :
       domain_name body_name actions schemas body_tag schema prefix_fields domain arity body binders
       function_sort domain_sort body_sort limits frames ambient extended ->
     SourceValueAt source extended body body_value body_sort ->
-    SourceValueAt source frames parent (F.Bind binders body_value) function_sort.
+    SourceValueAt source frames parent (F.Bind binders body_value) function_sort
+| source_expected_variable : forall ci ordinal ri category variant entry row projection root canonical_source
+    variable reference expected frames,
+    ExpectedVariable source ci ordinal ri category variant entry row projection root canonical_source
+      variable reference expected limits maximum_depth frames ambient ambient_lookup ->
+    SourceValueAt source frames root (F.Bound reference) expected
+| source_expected_hol : forall ci ordinal ri category variant entry row projection descriptor parent canonical_source
+    prefix hol final pair_index selected_domain domain_name body_name actions schemas body_tag schema prefix_fields
+    domain arity body reference function_sort domain_sort body_sort frames extended body_value,
+    SelectedHol source ci ordinal ri category variant entry row prefix hol final pair_index selected_domain ->
+    CanonicalHolPair source category variant ->
+    ExpectedScope source ci ordinal ri category variant entry row projection descriptor parent canonical_source
+      domain_name body_name actions schemas body_tag schema prefix_fields domain arity body reference
+      function_sort domain_sort body_sort limits frames ambient extended ->
+    SourceValueAt source extended body body_value body_sort ->
+    SourceValueAt source frames parent (F.Bind [reference] body_value) function_sort.
 
 Theorem recursive_source_observations_derive_registered_typing : forall source frames root value expected,
   SourceValueAt source frames root value expected ->
@@ -290,7 +325,11 @@ Proof.
       leaves slots arguments stored typed_operator typed_fields frames operator Hconstructor Hoperator
     |ci ordinal ri category variant entry row projection descriptor root canonical_source
       prefix hol final pair_index selected_domain domain_name body_name actions schemas body_tag schema prefix_fields
-      domain arity body binders function_sort domain_sort body_sort frames extended body_value Hhol Hpair Hscope Hbody].
+      domain arity body binders function_sort domain_sort body_sort frames extended body_value Hhol Hpair Hscope Hbody
+    |ci ordinal ri category variant entry row projection root canonical_source variable reference expected frames Hvariable
+    |ci ordinal ri category variant entry row projection descriptor root canonical_source
+      prefix hol final pair_index selected_domain domain_name body_name actions schemas body_tag schema prefix_fields
+      domain arity body reference function_sort domain_sort body_sort frames extended body_value Hhol Hpair Hscope Hbody].
   - eapply Leaf.source_leaf_typing_follows_from_the_actual_producer. exact Hleaf.
   - eapply the_exact_constructor_operator_types_the_complete_decoded_source_node
       with (operator := operator) in Hconstructor; [exact (proj1 Hconstructor)|exact Hoperator|].
@@ -303,6 +342,17 @@ Proof.
     + destruct Hscope as (reference & Hbinders & Ha & Hp & Hf & Hd & Hb & Htyped).
       now rewrite Hbinders.
     + intros child_frames child child_value child_sort Hbefore Hchild. eapply H; eauto.
+  - apply X.selected_source_variable_retains_its_root_binding_and_expected_sort with
+      (contract := Typing.OperatorNodeContract (value_context source))
+      (literals := View.literal_sorts (value_context source)) in Hvariable.
+    exact (proj2 (proj2 Hvariable)).
+  - eapply X.selected_source_scope_derives_typing_from_its_earlier_body with
+      (interpret := SourceValueAt source) (body_value := body_value)
+      (contract := Typing.OperatorNodeContract (value_context source))
+      (literals := View.literal_sorts (value_context source)) in Hscope.
+    + exact Hscope.
+    + intros child_frames child child_value child_sort Hbefore Hchild. eapply H; eauto.
+    + exact Hbody.
 Qed.
 
 Theorem recursive_source_observations_retain_an_actual_canonical_root : forall source frames root value expected,
@@ -315,6 +365,9 @@ Proof.
   - destruct H. eauto.
   - destruct H1 as [_ _ _ _ _ [[Hselected _ _ _] _]].
     destruct Hselected. eauto.
+  - destruct H as [_ _ _ _ _ _ _ [[Hroot]]]. eauto.
+  - apply X.selected_scope_uses_its_actual_earlier_body in H1.
+    destruct H1 as [Hroot _]. eauto.
 Qed.
 
 Theorem missing_roots_cannot_supply_recursive_source_values : forall source frames root value expected,
@@ -427,7 +480,7 @@ Definition FixtureValueAt boolean source_nodes := @SourceValueAt unit nat nat na
   (fun _ _ _ state => (Some 3, S state)) (fun _ _ state => (B.fixture_hol, S state))
   B.fixture_pair B.fixture_plain B.fixture_sequence
   (fun _ _ => 7) (fun _ => [8]) (fun _ _ domain => Nat.eqb domain 8)
-  (O.scope_limits 8 8) 8 [] (fun _ => None).
+  (O.scope_limits 8 8) 8 [] (fun _ => None) (fun _ => []).
 
 Lemma the_extended_fixture_retains_its_original_native_admission : forall boolean,
   Product.TargetBooleanAt boolean (recursive_fixture_context boolean) tt 0 3 2 0 3 3
