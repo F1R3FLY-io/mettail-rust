@@ -1,0 +1,1173 @@
+{
+  "alias": "P11E2",
+  "task_id": 13680,
+  "module": "IntegratedRewrite.RewriteEvidenceSupport",
+  "source": "theories/RewriteEvidenceSupport.v",
+  "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+  "declaration_count": 48,
+  "invariants": [
+    {
+      "kind": "Lemma",
+      "name": "valid_rule_exposes_its_existing_context",
+      "statement": "forall meaning theory reference activation input initial final output grade witness,\n  E.ValidRule meaning theory reference activation input initial final output grade witness ->\n  ValidLocated meaning theory (rule_context witness) (E.RuleView witness)",
+      "line": 109,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_projected_child_retains_its_existing_validity",
+      "statement": "forall meaning theory context parent position child_context child,\n  ValidLocated meaning theory context parent ->\n  project_child theory context parent position = Some (child_context, child) ->\n  ValidLocated meaning theory child_context child",
+      "line": 115,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_located_path_derives_validity_from_the_same_root",
+      "statement": "forall meaning theory context view path final_context final_view,\n  LocatedPath theory context view path final_context final_view ->\n  ValidLocated meaning theory context view ->\n  ValidLocated meaning theory final_context final_view",
+      "line": 144,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "one_witness_path_determines_one_context_and_view",
+      "statement": "forall theory context view path left_context left_view right_context right_view,\n  LocatedPath theory context view path left_context left_view ->\n  LocatedPath theory context view path right_context right_view ->\n  left_context = right_context /\\ left_view = right_view",
+      "line": 155,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "a_local_slice_selects_the_exact_retained_entry",
+      "statement": "forall view field offset values entry value,\n  local_value_slice view field = Some (offset, values) ->\n  nth_error values entry = Some value ->\n  nth_error (E.retained_values view) (offset + entry) = Some value",
+      "line": 246,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "a_child_slice_selects_the_exact_retained_entry",
+      "statement": "forall view field offset child index value,\n  child_value_slice view field = Some (offset, child) ->\n  nth_error (E.retained_values child) index = Some value ->\n  nth_error (E.retained_values view) (offset + index) = Some value",
+      "line": 272,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "each_value_coordinate_selects_its_exact_retained_index",
+      "statement": "forall view index path field entry value,\n  ValueCoordinateAt view index path field entry value ->\n  nth_error (E.retained_values view) index = Some value",
+      "line": 303,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "one_value_coordinate_determines_its_index_and_source_value",
+      "statement": "forall view left_index path field entry left_value right_index right_value,\n  ValueCoordinateAt view left_index path field entry left_value ->\n  ValueCoordinateAt view right_index path field entry right_value ->\n  left_index = right_index /\\ left_value = right_value",
+      "line": 313,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "a_local_slice_has_complete_coordinates",
+      "statement": "forall view field offset values,\n  local_value_slice view field = Some (offset, values) -> CoordinatesCover view offset values",
+      "line": 336,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "a_child_slice_preserves_coordinate_coverage",
+      "statement": "forall view field offset child,\n  child_value_slice view field = Some (offset, child) ->\n  CoordinatesCover child 0 (E.retained_values child) ->\n  CoordinatesCover view offset (E.retained_values child)",
+      "line": 344,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "appended_slices_preserve_coordinate_coverage",
+      "statement": "forall view offset left right,\n  CoordinatesCover view offset left ->\n  CoordinatesCover view (offset + length left) right ->\n  CoordinatesCover view offset (left ++ right)",
+      "line": 355,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_retained_value_index_has_a_coordinate",
+      "statement": "forall view, CoordinatesCover view 0 (E.retained_values view)",
+      "line": 393,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "a_sequence_entry_has_its_exact_physical_field",
+      "statement": "forall codecs layouts arena root field tag fields roots values entry value,\n  R.QuoteNodeAt codecs layouts arena root tag None fields ->\n  nth_error fields field = Some (A.TypedSequence roots) ->\n  Forall2 (R.LogicAt codecs layouts arena) roots values ->\n  nth_error values entry = Some value ->\n  exists value_root, FieldValueAt codecs layouts arena root field entry value_root value",
+      "line": 466,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "an_environment_entry_has_its_exact_physical_field",
+      "statement": "forall codecs layouts arena root field tag fields environment_root environment entry value,\n  R.QuoteNodeAt codecs layouts arena root tag None fields ->\n  nth_error fields field = Some (A.TypedChild environment_root) ->\n  R.EnvironmentAt codecs layouts arena environment_root environment ->\n  nth_error (E.environment_values environment) entry = Some value ->\n  exists value_root, FieldValueAt codecs layouts arena root field entry value_root value",
+      "line": 483,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_local_coordinate_has_its_exact_physical_field",
+      "statement": "forall codecs layouts arena root view field offset values entry value,\n  ReadbackAt codecs layouts arena root view ->\n  local_value_slice view field = Some (offset, values) ->\n  nth_error values entry = Some value ->\n  exists value_root, FieldValueAt codecs layouts arena root field entry value_root value",
+      "line": 506,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_physical_field_retains_its_exact_logic_readback",
+      "statement": "forall codecs layouts arena root field entry value_root value,\n  FieldValueAt codecs layouts arena root field entry value_root value ->\n  R.LogicAt codecs layouts arena value_root value",
+      "line": 531,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_witness_path_retains_the_exact_final_readback",
+      "statement": "forall codecs layouts arena root view path target found,\n  ReadbackPath codecs layouts arena root view path target found ->\n  ReadbackAt codecs layouts arena target found",
+      "line": 550,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_argument_call_retains_the_actual_source_instantiation",
+      "statement": "forall observations theory row source_arena activation environment arguments roots,\n  ArgumentCallAt observations theory row source_arena activation environment arguments roots ->\n  exists term, nth_error roots (value_entry row) = Some term /\\\n    TermCallAt row source_arena activation environment term /\\\n    S.instantiation_observed observations theory source_arena activation term environment (value_source row)",
+      "line": 620,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "composition_witnesses_use_existing_validity",
+      "statement": "forall guarded,\n  ValidLocated ET.control_meaning (composition_theory guarded)\n    (rule_context (composition_witness guarded)) (E.RuleView (composition_witness guarded))",
+      "line": 754,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "composition_witnesses_use_the_existing_codec",
+      "statement": "forall guarded,\n  exists items arena root,\n    A.materialize_adapter_items ET.control_codecs items = Some arena /\\\n    A.adapter_run (length items) ET.control_codecs items [] = A.AdapterDone arena /\\\n    C.well_formed_arena arena /\\\n    R.RuleAt ET.control_codecs ET.control_layouts arena root (composition_witness guarded)",
+      "line": 769,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "an_empty_control_tail_has_no_guard",
+      "statement": "forall codecs layouts arena root path target payload commitment,\n  ~ ReadbackPath codecs layouts arena root (E.OrderedView (E.ordered_nil [])) path target\n    (E.PremiseView (E.guard_witness payload commitment))",
+      "line": 789,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_no_guard_control_has_no_guard_occurrence",
+      "statement": "forall arena root path target payload commitment,\n  ~ GuardOccurrenceAt ET.control_codecs ET.control_layouts arena root (composition_witness false)\n    path target payload commitment",
+      "line": 798,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_one_guard_control_has_one_exact_occurrence",
+      "statement": "forall arena root,\n  R.RuleAt ET.control_codecs ET.control_layouts arena root (composition_witness true) ->\n  exists guard_root,\n    GuardOccurrenceAt ET.control_codecs ET.control_layouts arena root (composition_witness true)\n      [8; 3] guard_root [7] [8] /\\\n    forall path target payload commitment,\n      GuardOccurrenceAt ET.control_codecs ET.control_layouts arena root (composition_witness true)\n        path target payload commitment ->\n      path = [8; 3] /\\ target = guard_root /\\ payload = [7] /\\ commitment = [8]",
+      "line": 807,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_readback_uses_existing_registered_typing",
+      "statement": "forall row, SourceReadbackAt row ->\n  T.RegisteredTyped (RS.View.context_sorts (value_context source))\n    (RS.Typing.OperatorNodeContract (value_context source))\n    (RS.View.literal_sorts (value_context source))\n    (RS.O.lexical_scope (value_object_frames row) ambient)\n    (value_observed row) (value_expected_sort row)",
+      "line": 996,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_readback_preserves_the_actual_source_and_class_coordinates",
+      "statement": "forall row, SourceReadbackAt row ->\n  exists machine, nth_error (value_source_roots row) (value_object_root row) = Some machine /\\\n    nth_error (value_classes row) machine = Some (value_object_class row)",
+      "line": 1008,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_joint_readback_cannot_replace_the_selected_object_or_symbolic_value",
+      "statement": "forall left right, JointReadbackAt left -> JointReadbackAt right ->\n  value_retained left = value_retained right ->\n  value_source left = value_source right /\\\n  value_object_root left = value_object_root right /\\\n  value_object_frames left = value_object_frames right /\\\n  value_expected_sort left = value_expected_sort right /\\\n  value_object_graph left = value_object_graph right /\\\n  value_object_class left = value_object_class right",
+      "line": 1031,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_value_row_cannot_replace_another_occurrence_of_the_same_value",
+      "statement": "forall witness values left right row,\n  ValueRosterAt witness values ->\n  nth_error values left = Some row -> nth_error values right = Some row -> left = right",
+      "line": 1051,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "each_value_row_retains_its_actual_physical_readback",
+      "statement": "forall witness position row,\n  ValueReadbackAt witness position row ->\n  ReadbackAt codecs layouts arena (value_root row) (value_view row) /\\\n  R.LogicAt codecs layouts arena (value_quote_root row) (value_source row)",
+      "line": 1063,
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_unobserved_retained_value_prevents_complete_support",
+      "statement": "forall witness position value values guards names,\n  nth_error (E.rule_values witness) position = Some value ->\n  value_call source witness position = None -> ~ EvidenceSupportAt witness values guards names",
+      "line": 1094,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "complete_support_covers_every_value_and_guard_observation",
+      "statement": "forall witness values guards names,\n  EvidenceSupportAt witness values guards names ->\n  Forall (fun row => exists dependencies, value_support row = Some dependencies) values /\\\n  Forall (fun row => exists dependencies, guard_support row = Some dependencies) guards /\\\n  forall name, In name names <->\n    (exists row dependencies, In row values /\\ value_support row = Some dependencies /\\ In name dependencies) \\/\n    (exists row dependencies, In row guards /\\ guard_support row = Some dependencies /\\ In name dependencies)",
+      "line": 1105,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "complete_support_cannot_hide_an_unknown_guard",
+      "statement": "forall witness values guards names row,\n  EvidenceSupportAt witness values guards names -> In row guards -> guard_support row <> None",
+      "line": 1132,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_reached_guard_cannot_be_omitted_from_complete_support",
+      "statement": "forall witness values guards names path target payload commitment,\n  EvidenceSupportAt witness values guards names ->\n  GuardOccurrenceAt codecs layouts arena root witness path target payload commitment ->\n  exists row dependencies,\n    In row guards /\\ guard_path row = path /\\ guard_root row = target /\\\n    guard_call witness path = Some row /\\ guard_support row = Some dependencies",
+      "line": 1143,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_guard_row_retains_its_actual_local_request_and_source_premise",
+      "statement": "forall witness row,\n  SupportRoot witness ->\n  GuardReadbackAt witness row ->\n  guard_call witness (guard_path row) = Some row /\\\n  nth_error (S.premises (S.rule_arena (guard_rule row))) (guard_premise row) =\n    Some (S.Guard (guard_payload row) (guard_commitment row)) /\\\n  S.guard_true meaning theory (S.rule_arena (guard_rule row)) (guard_activation row)\n    (guard_payload row) (guard_commitment row) (guard_environment row)",
+      "line": 1162,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equal_guard_bytes_cannot_replace_the_reached_context",
+      "statement": "forall witness left right,\n  GuardReadbackAt witness left -> GuardReadbackAt witness right ->\n  guard_path left = guard_path right ->\n  guard_reference left = guard_reference right /\\\n  guard_rule left = guard_rule right /\\\n  guard_activation left = guard_activation right /\\\n  guard_premise left = guard_premise right /\\\n  guard_environment left = guard_environment right",
+      "line": 1179,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "the_control_endpoint_uses_the_same_joint_observation",
+      "statement": "forall guarded root output quote,\n  JointReadbackAt symbolic object (endpoint_row guarded root output quote) /\\\n  SourceReadbackAt (composition_theory guarded) (endpoint_row guarded root output quote)",
+      "line": 1231,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "the_control_endpoint_retains_its_actual_local_operation",
+      "statement": "forall guarded root output quote,\n  LocalCallAt composition_observations (composition_theory guarded)\n    (endpoint_row guarded root output quote)",
+      "line": 1242,
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "both_control_endpoints_have_complete_readbacks",
+      "statement": "forall guarded arena root input_quote output_quote,\n  R.RuleAt ET.control_codecs ET.control_layouts arena root (composition_witness guarded) ->\n  FieldValueAt ET.control_codecs ET.control_layouts arena root 3 0 input_quote ET.control_value ->\n  FieldValueAt ET.control_codecs ET.control_layouts arena root 6 0 output_quote ET.control_value ->\n  ValueRosterAt composition_observations (composition_theory guarded)\n    ET.control_codecs ET.control_layouts arena root (endpoint_calls guarded root input_quote output_quote)\n    symbolic object (composition_witness guarded)\n    [endpoint_row guarded root false input_quote; endpoint_row guarded root true output_quote]",
+      "line": 1255,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_no_guard_control_composes_complete_support",
+      "statement": "exists items arena root input_quote output_quote,\n    A.materialize_adapter_items ET.control_codecs items = Some arena /\\\n    A.adapter_run (length items) ET.control_codecs items [] = A.AdapterDone arena /\\\n    EvidenceSupportAt ET.control_meaning composition_observations (composition_theory false)\n      ET.control_codecs ET.control_layouts [50] arena root (endpoint_calls false root input_quote output_quote)\n      symbolic object (fun _ _ => None) (composition_witness false)\n      [endpoint_row false root false input_quote; endpoint_row false root true output_quote]\n      [] (dependencies ++ dependencies)",
+      "line": 1293,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_one_guard_control_composes_complete_support",
+      "statement": "forall guard_dependencies,\n  exists items arena root input_quote output_quote target,\n    A.materialize_adapter_items ET.control_codecs items = Some arena /\\\n    A.adapter_run (length items) ET.control_codecs items [] = A.AdapterDone arena /\\\n    EvidenceSupportAt ET.control_meaning composition_observations (composition_theory true)\n      ET.control_codecs ET.control_layouts [50] arena root (endpoint_calls true root input_quote output_quote)\n      symbolic object (one_guard_call target (Some guard_dependencies)) (composition_witness true)\n      [endpoint_row true root false input_quote; endpoint_row true root true output_quote]\n      [one_guard_row target (Some guard_dependencies)] (dependencies ++ dependencies ++ guard_dependencies)",
+      "line": 1329,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_one_guard_control_retains_a_nonempty_guard_contribution",
+      "statement": "exists items arena root input_quote output_quote target,\n    A.materialize_adapter_items ET.control_codecs items = Some arena /\\\n    A.adapter_run (length items) ET.control_codecs items [] = A.AdapterDone arena /\\\n    EvidenceSupportAt ET.control_meaning composition_observations (composition_theory true)\n      ET.control_codecs ET.control_layouts [50] arena root (endpoint_calls true root input_quote output_quote)\n      symbolic object (one_guard_call target (Some [99])) (composition_witness true)\n      [endpoint_row true root false input_quote; endpoint_row true root true output_quote]\n      [one_guard_row target (Some [99])] (dependencies ++ dependencies ++ [99])",
+      "line": 1366,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_one_guard_control_rejects_unknown_support",
+      "statement": "forall arena root input_quote output_quote target names,\n  ~ EvidenceSupportAt ET.control_meaning composition_observations (composition_theory true)\n      ET.control_codecs ET.control_layouts [50] arena root (endpoint_calls true root input_quote output_quote)\n      symbolic object (one_guard_call target None) (composition_witness true)\n      [endpoint_row true root false input_quote; endpoint_row true root true output_quote]\n      [one_guard_row target None] names",
+      "line": 1377,
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_private_guards_belong_to_one_valid_root",
+      "statement": "ValidLocated scope_meaning scope_theory (rule_context scope_witness) (E.RuleView scope_witness)",
+      "line": 1426,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_first_guard_path_keeps_its_private_environment",
+      "statement": "LocatedPath scope_theory (rule_context scope_witness) (E.RuleView scope_witness)\n    [8; 3; 1; 2] (scope_guard_context 61) (E.PremiseView scope_guard)",
+      "line": 1444,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_second_guard_path_restores_the_saved_outer_environment",
+      "statement": "LocatedPath scope_theory (rule_context scope_witness) (E.RuleView scope_witness)\n    [8; 3; 1; 3; 2] (scope_guard_context 62) (E.PremiseView scope_guard)",
+      "line": 1449,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "equal_guard_bytes_do_not_allow_the_first_private_context_at_the_second_path",
+      "statement": "~ LocatedPath scope_theory (rule_context scope_witness) (E.RuleView scope_witness)\n    [8; 3; 1; 3; 2] (scope_guard_context 61) (E.PremiseView scope_guard)",
+      "line": 1454,
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "equal_environment_entries_keep_both_coordinates",
+      "statement": "ValueCoordinateAt repeated_entry_view 0 [] 0 0 scope_collection /\\\n  ValueCoordinateAt repeated_entry_view 1 [] 0 1 scope_collection",
+      "line": 1467,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_repeated_value_cannot_reuse_the_first_environment_entry",
+      "statement": "~ ValueCoordinateAt repeated_entry_view 1 [] 0 0 scope_collection",
+      "line": 1478,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "horn_and_goal_values_keep_their_nested_coordinates",
+      "statement": "ValueCoordinateAt (E.HornView argument_horn) 2 [] 3 0 scope_collection /\\\n  ValueCoordinateAt (E.HornView argument_horn) 3 [5] 1 0 scope_collection /\\\n  ValueCoordinateAt (E.HornView argument_horn) 4 [5; 2] 4 0 scope_collection",
+      "line": 1492,
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "forall_witness_retains_element_order_and_multiplicity",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "a_guard_receipt_requires_truth_in_its_exact_environment",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "context",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Generate all six witness forms and their actual source programs. Project child contexts from the same root. Preserve saved outer environments, private element environments, Horn clause identities, and actual activations. Reject a replacement path or context.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+      "name": "complete_witness_readback_is_unique",
+      "source": "theories/RewriteEvidenceRepresentation.v",
+      "source_sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5",
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+      "name": "complete_rule_witness_round_trip_uses_the_existing_adapter",
+      "source": "theories/RewriteEvidenceRepresentation.v",
+      "source_sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5",
+      "property_group": "physical",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Read each value through the existing canonical witness decoder. Check direct, sequence, optional, and environment-entry fields. Preserve the encoded binding index and exact LogicAt root. Keep quoted roots separate from canonical object roots.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionEmission",
+      "name": "ordered_related_rosters_have_equal_lengths",
+      "source": "theories/RewriteProjectionEmission.v",
+      "source_sha256": "c507c9aedb7ac014bd70dcdb38c3a44b55274a3cc176a2988874c54fc591dbcf",
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionEmission",
+      "name": "bounded_positions_select_existing_nodes",
+      "source": "theories/RewriteProjectionEmission.v",
+      "source_sha256": "c507c9aedb7ac014bd70dcdb38c3a44b55274a3cc176a2988874c54fc591dbcf",
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionArena",
+      "name": "ordered_related_rosters_retain_both_lookups",
+      "source": "theories/RewriteProjectionArena.v",
+      "source_sha256": "31b368dfaf77a7a2fc1b2c21ae003fc58f94e21d36d3131440091397194f8b56",
+      "property_group": "coordinate",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Compare every retained index with its exact witness path, field, and entry. Preserve complete ordering and multiplicity. Include duplicate slots, repeated equal values, nested Horn arguments, and shared physical nodes. Reject reuse of one logical occurrence at another index.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+      "name": "recursive_source_observations_derive_registered_typing",
+      "source": "theories/RewriteRecursiveSourceTyping.v",
+      "source_sha256": "045d7150f614b9f3d4b54f10938dc4f6d488bfdbecc9181b1de0ce8517d9c20a",
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+      "name": "an_exact_matched_occurrence_derives_its_source_type_and_dependency_contract",
+      "source": "theories/RewriteRecursiveSourceTyping.v",
+      "source_sha256": "045d7150f614b9f3d4b54f10938dc4f6d488bfdbecc9181b1de0ce8517d9c20a",
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteInstalledValueAdoption",
+      "name": "adoption_composes_source_machine_and_class_coordinates",
+      "source": "theories/RewriteInstalledValueAdoption.v",
+      "source_sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+      "property_group": "source",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Capture one actual retained runtime value at the selected source call. Project its complete symbolic value and raw object coordinates from that same handle. Reuse the checked source readback and adoption paths. Preserve owner, sort, object frames, graph, class, and binder roster. Reject an unrelated readback, changed term sort, or substituted source tables. Preserve foreign RHS origins and formal-to-runtime environment index correspondence.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
+      "name": "admitted_primitive_literals_have_closed_lexical_support",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "source_sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545",
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
+      "name": "missing_operators_do_not_acquire_closed_support",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "source_sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545",
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
+      "name": "nonliteral_operators_do_not_acquire_primitive_literal_support",
+      "source": "theories/RewriteNativeLiteralTyping.v",
+      "source_sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545",
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "collection_observation_is_complete",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "collected_dependencies_have_exact_membership",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "support",
+      "owner_alias": "D02",
+      "owner_task_id": 12351,
+      "origin_task_id": 13680,
+      "behavior_contract": "Collect dependencies from every observed value and reached guard. Compare membership with an independent complete traversal. Reject an omitted occurrence, missing call, or unknown value or guard support. Preserve guards with equal bytes under different private environments. Include no-guard and one-guard compositions.",
+      "planned_property_locations": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "lines": "See docs/P11E2.md and pgmcp plans26568,26582,26585.",
+      "observation": "Actual source operations and retained RHS origins supply the joint extraction. HornTermRef retains its own sort and source context. Environment entry indices require the actual formal-to-runtime order correspondence."
+    }
+  ],
+  "source_refinement_limits": [
+    "The fixed source projections must inspect the same retained runtime value and call snapshot. The model does not prove concrete Rust extraction merely by declaring those observations.",
+    "Object lexical frames are not Horn renaming scopes. Foreign RHS values and residual variables do not necessarily have declarations in the current source arena.",
+    "Raw object coordinates contain no lexical value, typing conclusion, or support conclusion. Existing SourceValueAt and StructuralAdoptionAt supply those checked connections.",
+    "SourceValueAt is an observation predicate. Its current source fragment is not a runtime acceptance filter for arbitrary admitted language values.",
+    "Unknown value readback and opaque guard support cannot establish complete support. They must not be converted into empty dependencies.",
+    "G01 and all four frontend correspondences remain required before extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteEvidenceSupport",
+    "stage_path": "proof/RewriteEvidenceSupport.v",
+    "sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteEvidenceSupport.v"
+  }
+}

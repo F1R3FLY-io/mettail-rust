@@ -1,0 +1,55 @@
+[
+  {
+    "operation": "RewriteEvidenceSupport.assumptions",
+    "command": [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p11e2-closure-20261104-r2/RewriteEvidenceSupportAssumptions.v"
+    ],
+    "exit_code": 0,
+    "log": "RewriteEvidenceSupport.assumptions.log",
+    "seconds": 8.481,
+    "peak_child_rss_kib": 1082800
+  },
+  {
+    "operation": "RewriteEvidenceSupport.kernel",
+    "command": [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "IntegratedRewrite.RewriteEvidenceSupport"
+    ],
+    "exit_code": 0,
+    "log": "RewriteEvidenceSupport.kernel.log",
+    "seconds": 48.498,
+    "peak_child_rss_kib": 1082800
+  }
+]

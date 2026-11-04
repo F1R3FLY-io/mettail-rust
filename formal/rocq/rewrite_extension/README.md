@@ -171,3 +171,11 @@ The component reuses existing dependency, allocation, evidence, and substitution
 [P11E1](docs/P11E1.md) joins exact registered witnesses, canonical readback, and general endpoint typing.
 It retains the existing carrier rules and certified equation APIs.
 Complete occurrence support and declared evidence equality remain separate required components.
+
+## Evidence occurrence support
+
+[P11E2](docs/P11E2.md) connects every retained value and guard to its exact source occurrence.
+It reuses existing source typing, adoption, witness readback, and dependency collection.
+Finite no-guard and one-guard controls derive complete support from one admitted object observation.
+Actual Rust source extraction remains an explicit implementation obligation.
+Declared evidence equations remain component P11E3.
