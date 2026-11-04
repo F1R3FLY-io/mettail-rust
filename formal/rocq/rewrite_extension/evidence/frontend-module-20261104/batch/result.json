@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "source_modules": 162,
+  "component_dependency_modules": 142,
+  "affected_modules": [],
+  "closed_declarations": 60,
+  "mapped_reused_invariants": 37,
+  "components": [
+    {
+      "name": "RewriteMacroExtensionTransport",
+      "closed_declarations": 31,
+      "mapped_reused_invariants": 21,
+      "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a"
+    },
+    {
+      "name": "RewriteModuleExtensionTransport",
+      "closed_declarations": 29,
+      "mapped_reused_invariants": 16,
+      "source_sha256": "9518ce09502bf4dd7d5f3e7cf82bc3a7c4a3074957978a7bad6906231728dff3"
+    }
+  ],
+  "unchanged_objects_reused": 162,
+  "kernel_check_mode": "independent_full_dependency_closure",
+  "address_space_limit_bytes": 1610612736,
+  "ocamlrunparam": "o=50",
+  "peak_child_rss_kib": 913520,
+  "prior_receipt_sha256": "372795a87b993b23908f75c141cf1de38c2cbf4b8297fe3bc5219c988ad524f3",
+  "draft_receipt_sha256": "2d3bc50d6e3c515d1fd78835499b09e46ce7b8ebd186e182e35c97c926effa23",
+  "source_sha256": {
+    "RewriteMacroExtensionTransport": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+    "RewriteModuleExtensionTransport": "9518ce09502bf4dd7d5f3e7cf82bc3a7c4a3074957978a7bad6906231728dff3"
+  },
+  "script_sha256": "effcc3e10d25a44a8465bb0986cc3e2e6aeadd776de0ae16a7bff12de15afbcf",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false
+}

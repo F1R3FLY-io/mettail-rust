@@ -228,3 +228,8 @@ Task #12347 retains the implementation properties and source correspondence chec
 [Macro elaboration](docs/MacroElaboration.md) connects complete source types, original parameter rosters, function demand, and existing generated storage.
 The component reuses the canonical candidate contract and retains explicit source extraction requirements.
 Its contract assigns the implementation properties to the existing component tasks.
+
+## Module composition correspondence
+
+[Module composition](docs/ModuleComposition.md) connects exact import owners, selected entries, complete payloads, and both canonical encoding paths.
+The component reuses common admission and assigns implementation properties to the existing module task.

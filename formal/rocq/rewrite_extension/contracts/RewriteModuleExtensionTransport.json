@@ -1,0 +1,1125 @@
+{
+  "alias": "Module",
+  "task_id": 12337,
+  "module": "IntegratedRewrite.RewriteModuleExtensionTransport",
+  "source": "theories/RewriteModuleExtensionTransport.v",
+  "source_sha256": "9518ce09502bf4dd7d5f3e7cf82bc3a7c4a3074957978a7bad6906231728dff3",
+  "declaration_count": 29,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "successful_resolution_retains_the_exact_returned_owner_and_declaration",
+      "statement": "forall here position path declaration owner,\n  ResolutionAt here position path declaration owner ->\n  lookup_call here path = Some (declaration, owner) /\\ reference_order here position path = true",
+      "line": 47,
+      "property_group": "resolution",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate local, qualified-import, and unqualified-import references in multiple modules. Retain the selected declaration, exact owner, import form, path, source position, and actual lookup result. Reject forward local references with the existing lexical-prefix check. Do not substitute another declaration or owner. Keep module positions separate from declaration indices and program ordinals.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "one_lookup_call_cannot_substitute_another_owner",
+      "statement": "forall here position path declaration owner other_declaration other_owner,\n  ResolutionAt here position path declaration owner ->\n  lookup_call here path = Some (other_declaration, other_owner) ->\n  declaration = other_declaration /\\ owner = other_owner",
+      "line": 53,
+      "property_group": "resolution",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate local, qualified-import, and unqualified-import references in multiple modules. Retain the selected declaration, exact owner, import form, path, source position, and actual lookup result. Reject forward local references with the existing lexical-prefix check. Do not substitute another declaration or owner. Keep module positions separate from declaration indices and program ordinals.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "rejected_reference_order_has_no_resolution",
+      "statement": "forall here position path declaration owner,\n  reference_order here position path = false -> ~ ResolutionAt here position path declaration owner",
+      "line": 64,
+      "property_group": "resolution",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate local, qualified-import, and unqualified-import references in multiple modules. Retain the selected declaration, exact owner, import form, path, source position, and actual lookup result. Reject forward local references with the existing lexical-prefix check. Do not substitute another declaration or owner. Keep module positions separate from declaration indices and program ordinals.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "join_retains_the_complete_left_prefix",
+      "statement": "forall left right result,\n  JoinSelection left right result -> exists suffix, result = left ++ suffix",
+      "line": 94,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_entries_retain_their_complete_payload_property",
+      "statement": "forall (property : CV.Value -> Prop) left right result,\n  JoinSelection left right result ->\n  Forall (fun entry => property (complete_payload entry)) left ->\n  Forall (fun entry => property (complete_payload entry)) right ->\n  Forall (fun entry => property (complete_payload entry)) result",
+      "line": 103,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "meet_and_difference_keep_exact_left_entries",
+      "statement": "forall left right entry,\n  (In entry (meet_selection left right) <->\n    In entry left /\\ id_present (elem_id entry) right = true) /\\\n  (In entry (difference_selection left right) <->\n    In entry left /\\ id_present (elem_id entry) right = false)",
+      "line": 117,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "meet_does_not_replace_left_payload_with_same_id_right_payload",
+      "statement": "forall left right,\n  elem_id left = elem_id right -> meet_selection [left] [right] = [left]",
+      "line": 127,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_refused_conflict_check_cannot_supply_a_join_result",
+      "statement": "forall left entry rest result,\n  conflict_check left entry = false -> ~ JoinSelection left (entry :: rest) result",
+      "line": 132,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "actual_join_transports_only_the_observed_result",
+      "statement": "forall left right result other,\n  ActualJoinAt left right result -> join_call left right = Some other -> other = result",
+      "line": 141,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "original_builder_coordinates_determine_the_complete_entry",
+      "statement": "forall source builder_position entry_position first second,\n  EntryAt source builder_position entry_position first ->\n  EntryAt source builder_position entry_position second -> first = second",
+      "line": 165,
+      "property_group": "entries",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate source builders with multiple entries. Retain original builder and entry positions, allocated ElemId, and the complete cloned payload. Replacement must retain ElemId while using the actual new payload and relabel result. Do not infer payload equality from identifier equality.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "replacement_keeps_identity_and_the_actual_new_payload",
+      "statement": "forall source original payload replaced result,\n  ReplacementAt source original payload replaced result ->\n  elem_id replaced = elem_id original /\\ entry_payload replaced = payload /\\\n  relabel_call source original replaced = Some result",
+      "line": 179,
+      "property_group": "entries",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate source builders with multiple entries. Retain original builder and entry positions, allocated ElemId, and the complete cloned payload. Replacement must retain ElemId while using the actual new payload and relabel result. Do not infer payload equality from identifier equality.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_emitted_fragment_keeps_its_exact_selected_entry",
+      "statement": "forall source position entry event,\n  EventsAt source -> nth_error (emitted_entries source) position = Some entry ->\n  nth_error (unsorted_events source) position = Some event ->\n  fst event = elem_id entry /\\ emitted_fragment source entry = Some (snd event)",
+      "line": 230,
+      "property_group": "events",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate all applicable canonical source event groups and data-derived exclusions. Match every emitted fragment to its exact selected entry and identifier. Retain occurrence counts, stable equal-identifier order, and the actual sorted result. Merge actual fragments from an empty map. Refuse a late failed merge without publishing a completed encoding.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "sorting_retains_every_emitted_occurrence",
+      "statement": "forall source event,\n  EventsAt source ->\n  count_occ event_eq_dec (unsorted_events source) event =\n  count_occ event_eq_dec (sorted_events source) event",
+      "line": 242,
+      "property_group": "events",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate all applicable canonical source event groups and data-derived exclusions. Match every emitted fragment to its exact selected entry and identifier. Retain occurrence counts, stable equal-identifier order, and the actual sorted result. Merge actual fragments from an empty map. Refuse a late failed merge without publishing a completed encoding.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equal_id_events_retain_their_original_order",
+      "statement": "forall source id,\n  EventsAt source ->\n  filter (fun event => Nat.eqb id (fst event)) (sorted_events source) =\n  filter (fun event => Nat.eqb id (fst event)) (unsorted_events source)",
+      "line": 250,
+      "property_group": "events",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate all applicable canonical source event groups and data-derived exclusions. Match every emitted fragment to its exact selected entry and identifier. Retain occurrence counts, stable equal-identifier order, and the actual sorted result. Merge actual fragments from an empty map. Refuse a late failed merge without publishing a completed encoding.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_late_merge_refusal_cannot_supply_a_completed_encoding",
+      "statement": "forall prefix id fragment rest value,\n  merge_call prefix fragment = None -> ~ MergeEvents prefix ((id, fragment) :: rest) value",
+      "line": 256,
+      "property_group": "events",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate all applicable canonical source event groups and data-derived exclusions. Match every emitted fragment to its exact selected entry and identifier. Retain occurrence counts, stable equal-identifier order, and the actual sorted result. Merge actual fragments from an empty map. Refuse a late failed merge without publishing a completed encoding.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_encoding_refusal_publishes_no_completed_module",
+      "statement": "forall source,\n  encoded_result source = None -> completed_module source = None",
+      "line": 265,
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_common_decoder_receives_the_exact_encoded_result",
+      "statement": "forall source merged value,\n  EncodedAt source merged value -> completed_module source = common_decode value",
+      "line": 269,
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "completed_cores_keep_their_direct_encoding_path",
+      "statement": "forall source core value,\n  CoreEncodedAt source core value ->\n  completed_module source = common_decode value /\\\n  forall merged other, ~ EncodedAt source merged other",
+      "line": 273,
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "shared_ancestor_identity_does_not_duplicate_the_complete_entry",
+      "statement": "JoinSelection fst (fun _ _ => true) [fixture_left] [fixture_left; fixture_right]\n    [fixture_left; fixture_right]",
+      "line": 301,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "meet_retains_the_left_payload_even_after_same_id_replacement",
+      "statement": "meet_selection fst [fixture_left; fixture_right] [fixture_changed] = [fixture_left] /\\\n  difference_selection fst [fixture_left; fixture_right] [fixture_changed] = [fixture_right]",
+      "line": 309,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "source_payload_retains_equation_context_premises_and_orientation",
+      "statement": "snd fixture_left = P.raw_map\n    [(P.key_context, fixture_context);\n     (P.key_premises, fixture_freshness);\n     (P.key_left, CV.VString [30]); (P.key_right, CV.VString [40])]",
+      "line": 314,
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_module_field_uses_the_existing_complete_type_readback",
+      "statement": "Raw.SelectedTypeAt P.control_intern\n    (D.Arrow (D.RewriteType (D.Category 10))\n      (D.PathMapType (D.Category 11) (D.RewriteType (D.Category 10)))) fixture_field_type",
+      "line": 321,
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "qualified_and_unqualified_imports_keep_the_same_returned_owner",
+      "statement": "FixtureResolution 0 3 [55; 10] 10 1 /\\ FixtureResolution 0 3 [10] 10 1",
+      "line": 345,
+      "property_group": "resolution",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate local, qualified-import, and unqualified-import references in multiple modules. Retain the selected declaration, exact owner, import form, path, source position, and actual lookup result. Reject forward local references with the existing lexical-prefix check. Do not substitute another declaration or owner. Keep module positions separate from declaration indices and program ordinals.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_forward_reference_has_no_accepted_local_resolution",
+      "statement": "~ FixtureResolution 0 0 [20] 20 0",
+      "line": 357,
+      "property_group": "resolution",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate local, qualified-import, and unqualified-import references in multiple modules. Retain the selected declaration, exact owner, import form, path, source position, and actual lookup result. Reject forward local references with the existing lexical-prefix check. Do not substitute another declaration or owner. Keep module positions separate from declaration indices and program ordinals.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_late_conflicting_entry_cannot_publish_the_successful_prefix",
+      "statement": "~ JoinSelection fst (fun _ entry => negb (Nat.eqb (fst entry) 7))\n    [] [fixture_left; fixture_right] [fixture_left]",
+      "line": 361,
+      "property_group": "selection",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate presentation joins, meets, and differences with shared ancestors, repeated identifiers, replacements, and late conflicts. Join must retain the complete left prefix and use the existing per-entry conflict result. Meet and difference must retain exact selected left entries in order. An equal identifier must not substitute the right payload. Refusal must not publish a successful prefix.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_module_type_readback_derives_the_complete_canonical_type_roster",
+      "statement": "forall source candidate,\n  ModuleTypesAt source candidate ->\n  P.TypeFieldsAt ordinary_sorts graph_declarations type_fields field_wire field_type candidate_types source candidate",
+      "line": 567,
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "each_module_type_row_uses_the_same_returned_payload",
+      "statement": "forall source candidate value position entry row,\n  ModuleInputAt source value -> ModuleTypesAt source candidate ->\n  nth_error (read_type_fields value) position = Some entry ->\n  nth_error (candidate_types candidate) position = Some row ->\n  read_field value (fst entry) = Some (snd entry) /\\\n  type_observation source (snd entry) = Some (field_wire source (fst entry)) /\\ fst row = fst entry",
+      "line": 578,
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "local_module_decode_connections_derive_complete_common_admission",
+      "statement": "forall source value candidate rows,\n  ModuleInputAt source value -> decode_input value = Some candidate ->\n  (extension_present source = true <-> P.UsesExtension intern_name graph_member original_rules source) ->\n  (extension_present source = true -> source_version source = 3 \\/ source_version source = 4) ->\n  candidate_theory candidate = source_theory source ->\n  P.GraphMetadataAt (intern_name source) (graph_member source) (graph_declarations source) ->\n  P.CompiledRulesAt source (source_theory source) intern_name original_rules compiled_rule evidence_constructor rows ->\n  P.MetadataChecks (ordinary_sorts source) (graph_declarations source) (ordinary_constructors source) rows ->\n  candidate_graphs candidate = graph_declarations source ->\n  candidate_headers candidate = P.derived_headers (source_theory source) rows ->\n  candidate_registrations candidate = P.derived_registrations rows ->\n  ModuleTypesAt source candidate -> ModuleContextsAt source candidate ->\n  CanonicalCandidateAt source candidate rows",
+      "line": 593,
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Corollary",
+      "name": "either_encoding_path_supplies_the_same_complete_common_candidate",
+      "statement": "forall source value candidate rows,\n  ((exists merged, EncodedAt source_event_groups excluded_data_entry emitted_entries elem_id\n      emitted_fragment unsorted_events sorted_events actual_sort merge_call finish_envelope\n      encoded_result completed_core source merged value) \\/\n   (exists core, CoreEncodedAt encoded_result completed_core core_encoding source core value)) ->\n  ModuleInputAt source value -> decode_input value = Some candidate ->\n  (extension_present source = true <-> P.UsesExtension intern_name graph_member original_rules source) ->\n  (extension_present source = true -> source_version source = 3 \\/ source_version source = 4) ->\n  candidate_theory candidate = source_theory source ->\n  P.GraphMetadataAt (intern_name source) (graph_member source) (graph_declarations source) ->\n  P.CompiledRulesAt source (source_theory source) intern_name original_rules compiled_rule evidence_constructor rows ->\n  P.MetadataChecks (ordinary_sorts source) (graph_declarations source) (ordinary_constructors source) rows ->\n  candidate_graphs candidate = graph_declarations source ->\n  candidate_headers candidate = P.derived_headers (source_theory source) rows ->\n  candidate_registrations candidate = P.derived_registrations rows ->\n  ModuleTypesAt source candidate -> ModuleContextsAt source candidate ->\n  (match encoded_result source with\n   | Some returned => decode_input returned\n   | None => None\n   end) = Some candidate /\\ CanonicalCandidateAt source candidate rows",
+      "line": 631,
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+      "name": "an_actual_type_value_has_one_structural_readback",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlLoweringTransport.v",
+      "source_sha256": "66dba999554ed086b36150827c5dd44709aebb5c93921502310dda15d0bf2143",
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+      "name": "emitted_type_uses_the_same_common_admission",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlLoweringTransport.v",
+      "source_sha256": "66dba999554ed086b36150827c5dd44709aebb5c93921502310dda15d0bf2143",
+      "property_group": "types",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Generate complete recursive field types, typed equation contexts, freshness premises, and both oriented endpoints through the module path. Preserve exact raw field identity and ordered context snapshots from the same returned encoding. Reuse the existing raw-to-wire relation and common type normalization. Include nested function types and binary PathMap child order.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "completed_canonical_transport_retains_the_source_derived_registration_table_and_complete_rosters",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "source_derived_rows_satisfy_the_existing_registration_table",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "canonical_context_transport_retains_the_same_role_call_and_declaration_snapshot",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "a_refused_shared_role_call_cannot_publish_a_context_row",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "a_refused_shared_role_call_cannot_publish_a_family_row",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "equation_contexts_cannot_use_the_family_transport_path",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "complete_canonical_type_transport_uses_the_same_common_expansion",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.ModuleProgramStaging",
+      "name": "iterative_staging_preserves_theory_order",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+      "source_sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.ModuleProgramStaging",
+      "name": "iterative_staging_preserves_program_order_and_ordinals",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+      "source_sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.ModuleProgramStaging",
+      "name": "failed_install_releases_no_program",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+      "source_sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.ModuleProgramStaging",
+      "name": "committed_install_releases_exact_staging_projection",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+      "source_sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.RegistryModuleClosure",
+      "name": "admitted_dependency_is_registry_exact_and_rank_decreasing",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v",
+      "source_sha256": "f65e3efbed3297ee8fd1372d412b8a68d989f1635cfc637a1d0b8d8a3f1a3939",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.RegistryModuleClosure",
+      "name": "registry_wire_decode_requires_exact_projections",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v",
+      "source_sha256": "f65e3efbed3297ee8fd1372d412b8a68d989f1635cfc637a1d0b8d8a3f1a3939",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.RegistryModuleClosure",
+      "name": "rejected_batch_publishes_no_prefix",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v",
+      "source_sha256": "f65e3efbed3297ee8fd1372d412b8a68d989f1635cfc637a1d0b8d8a3f1a3939",
+      "property_group": "candidate",
+      "owner_task_id": 12345,
+      "related_owner_task_ids": [
+        12341,
+        12344,
+        12349
+      ],
+      "origin_task_id": 12337,
+      "behavior_contract": "Exercise both event encoding and direct completed-core encoding. Keep the actual final envelope result separate from intermediate merged fields. Feed that exact returned value to the decoder. Connect the complete graph, rule, type, and context rosters and actual compilation calls to the same P16 candidate. Preserve source-derived registrations and refusal without publication. Apply existing registry and staging laws only to their original input paths.",
+      "planned_property_locations": [
+        "mettail-elab/tests/rewrite_context.rs",
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/predicate_roles.rs",
+        "mettail-elab/tests/corpus.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "mettail-elab/src/ast.rs",
+      "sha256": "18d3e398d28ba9c2a5c515a6fa2c0109d29a8c72e6324e83ae5a13a08597fd1f",
+      "observation": "Retain existing module, import, builder, and complete type forms."
+    },
+    {
+      "path": "mettail-elab/src/parse.rs",
+      "sha256": "c21506a31addc25e6d8bca55787fa543ac90012134ad4a4598169a22faf2859b",
+      "observation": "Extend existing parsing with complete type and context forms. Do not add another parser."
+    },
+    {
+      "path": "mettail-elab/src/resolve.rs",
+      "sha256": "cf3acc0122e4e888ab62432e3b0869eb12703e8a6396ae8436aefbaa806b18ca",
+      "observation": "Lookup returns the declaration and owning module. Retain local lexical-order checks and distinct qualified and unqualified import observations."
+    },
+    {
+      "path": "mettail-elab/src/interp.rs",
+      "sha256": "6f1019ce472e94bec54461f4ee1686bb098d86a8c56111e815a1c3d158464295",
+      "observation": "Observe actual builder positions, allocated identifiers, cloned complete entries, replacement results, and relabel calls."
+    },
+    {
+      "path": "mettail-elab/src/pres.rs",
+      "sha256": "6813ebd49c25e01dbbacffd5885aa30043300ce336f7f06020a0ccb5b09732aa",
+      "observation": "Join selects by ElemId with conflict checks. Meet and difference retain exact left entries. These are not name-overlay operations."
+    },
+    {
+      "path": "mettail-elab/src/canonical.rs",
+      "sha256": "50640f12ccde11d75d5de0ac2bd0a67af2c294148b55eaebadc1343d5a0176ae",
+      "observation": "Retain all emitted event groups, data-derived filtering, stable identifier sorting, empty initial map, and the separate final envelope. Preserve direct completed-core encoding."
+    },
+    {
+      "path": "mettail-elab/src/core_value.rs",
+      "sha256": "617b560cfef9a4c4138d6a2219e37d6bc2aee01ae2d793af6fa3c5f1e2d1e3f9",
+      "observation": "Retain actual merge outcomes and complete canonical payloads."
+    },
+    {
+      "path": "mettail-elab/src/module.rs",
+      "sha256": "2f4188d587e779470c33c8d81b54b02f5d5346154e82ae13f4b7fa649c21cd7f",
+      "observation": "Retain the same returned encoding and decoder input through common theory admission."
+    }
+  ],
+  "source_refinement_limits": [
+    "Each getter must observe the stated source object, call, and returned result.",
+    "The event groups and decoder rosters must include every applicable source occurrence.",
+    "The proof does not establish arbitrary getter implementations or all-input parser completeness.",
+    "Existing conflict, sort, merge, and final-envelope outcomes remain explicit source observations.",
+    "Registry proofs apply only to the registry input path.",
+    "They do not add registry-only requirements to file-module inputs.",
+    "No implementation behavior is claimed from these formal controls alone."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteModuleExtensionTransport",
+    "stage_path": "proof/RewriteModuleExtensionTransport.v",
+    "sha256": "9518ce09502bf4dd7d5f3e7cf82bc3a7c4a3074957978a7bad6906231728dff3",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteModuleExtensionTransport.v"
+  }
+}
