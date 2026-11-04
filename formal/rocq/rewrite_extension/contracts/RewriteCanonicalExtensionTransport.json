@@ -1,0 +1,1374 @@
+{
+  "alias": "P16",
+  "task_id": 12335,
+  "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+  "source": "theories/RewriteCanonicalExtensionTransport.v",
+  "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+  "declaration_count": 33,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "complete_canonical_type_transport_uses_the_same_common_expansion",
+      "statement": "forall ordinary graphs ast normalized,\n  TypeTransportAt ordinary graphs (Wire.select_wire (Ddl.type_observation ast)) ast normalized <->\n  (exists root, G.RegistryMeaning ordinary graphs root) /\\\n  G.TypeExpansion ordinary graphs (common_type ast) normalized",
+      "line": 44,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "one_canonical_type_observation_determines_one_complete_common_type",
+      "statement": "forall wire first second,\n  Wire.decode_wire wire = Ddl.type_observation first ->\n  Wire.decode_wire wire = Ddl.type_observation second ->\n  common_type first = common_type second",
+      "line": 54,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "invalid_graph_admission_cannot_publish_a_transported_type",
+      "statement": "forall ordinary graphs wire ast normalized,\n  G.admit_registry ordinary graphs = None ->\n  ~ TypeTransportAt ordinary graphs wire ast normalized",
+      "line": 65,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "nested_arrow_map_aliases_keep_their_ordered_children",
+      "statement": "TypeTransportAt [10; 11] control_graphs\n    (Wire.select_wire (Ddl.type_observation nested_control_type)) nested_control_type\n    (two_fields 0 (G.NamedType 20) (two_fields 5 (G.NamedType 11) (G.NamedType 30)))",
+      "line": 79,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "same_endpoint_graphs_do_not_make_an_alias_unambiguous",
+      "statement": "G.admit_registry [10; 11] [G.declaration 20 10; G.declaration 40 10] = Some (Some 10) /\\\n  ~ TypeTransportAt [10; 11] [G.declaration 20 10; G.declaration 40 10]\n    (Wire.select_wire (Ddl.type_observation nested_control_type)) nested_control_type\n    (two_fields 0 (G.NamedType 20) (two_fields 5 (G.NamedType 11) (G.NamedType 30)))",
+      "line": 85,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "unknown_canonical_unary_tags_cannot_supply_a_type_observation",
+      "statement": "forall ast,\n  Wire.decode_wire (Wire.WireUnary (Wire.CanonicalUnary 9) (Wire.WireText 10)) <>\n    Ddl.type_observation ast",
+      "line": 92,
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_graph_record_retains_one_exact_name_and_endpoint",
+      "statement": "forall raw first second,\n  GraphRecordAt raw first -> GraphRecordAt raw second -> first = second",
+      "line": 133,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "graph_roster_positions_keep_their_actual_source_record",
+      "statement": "forall records declarations position raw declaration,\n  Forall2 GraphRecordAt records declarations ->\n  nth_error records position = Some raw -> nth_error declarations position = Some declaration ->\n  GraphRecordAt raw declaration",
+      "line": 142,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_absent_graph_member_does_not_assign_a_rule_to_a_declared_graph",
+      "statement": "forall fields selected,\n  field_value key_graph fields = None ->\n  ~ RuleGraphAt (raw_map fields) (Some selected)",
+      "line": 164,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_raw_rule_has_one_graph_selection",
+      "statement": "forall raw first second,\n  RuleGraphAt raw first -> RuleGraphAt raw second -> first = second",
+      "line": 174,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "derived_metadata_retains_the_actual_rule_program_owner_and_complete_telescope",
+      "statement": "forall position raws rows source_position row,\n  CompiledRulesFrom position raws rows -> In (source_position, row) rows ->\n  (exists raw, compiled_rule source source_position raw =\n    Some (E.registration_rule row, E.registration_program row)) /\\\n  nth_error (S.source_rewrites theory) (E.registration_rule row) = Some (E.registration_program row) /\\\n  evidence_constructor source source_position = Some (E.registration_constructor row) /\\\n  E.registration_owner row = S.source_owner theory /\\\n  E.registration_parameters row = S.variables (S.rule_arena (E.registration_program row))",
+      "line": 219,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "named_metadata_occurs_at_its_actual_canonical_rule_position",
+      "statement": "forall position raws rows source_position row,\n  CompiledRulesFrom position raws rows -> In (source_position, row) rows ->\n  exists relative raw,\n    source_position = position + relative /\\ nth_error raws relative = Some raw /\\\n    RuleGraphAt (intern_name source) raw (Some (E.registration_graph row)) /\\\n    compiled_rule source source_position raw = Some (E.registration_rule row, E.registration_program row)",
+      "line": 235,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_named_raw_rule_contributes_its_registration",
+      "statement": "forall position raws rows relative raw graph,\n  CompiledRulesFrom position raws rows ->\n  nth_error raws relative = Some raw -> RuleGraphAt (intern_name source) raw (Some graph) ->\n  exists row, In (position + relative, row) rows /\\ E.registration_graph row = graph",
+      "line": 253,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_derived_rows_satisfy_the_existing_registration_table",
+      "statement": "forall ordinary graphs ordinary_constructors rows,\n  CompiledRulesAt rows -> MetadataChecks ordinary graphs ordinary_constructors rows ->\n  E.RegistrationTableMatchesSource theory (derived_headers theory rows)\n    ordinary graphs ordinary_constructors (derived_registrations rows)",
+      "line": 285,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_changed_owner_or_parameter_roster_cannot_be_derived_from_the_named_rule",
+      "statement": "forall rows position row,\n  CompiledRulesAt rows -> In (position, row) rows ->\n  E.registration_owner row <> S.source_owner theory \\/\n  E.registration_parameters row <> S.variables (S.rule_arena (E.registration_program row)) -> False",
+      "line": 313,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "canonical_context_transport_retains_the_same_role_call_and_declaration_snapshot",
+      "statement": "forall source arena source_position compiled_position declaration row call wire ast normalized,\n  ContextTransportAt source arena source_position compiled_position declaration row call wire ast normalized ->\n  nth_error (original_declarations source) source_position = Some declaration /\\\n  nth_error (declarations source) compiled_position = Some declaration /\\\n  P10.row_slot row = compiled_position /\\\n  T.entry_sort (P10.row_context row) = declaration_sort source declaration /\\\n  call_position call = source_position /\\ call_type call = raw_type declaration /\\\n  call_origin call = source_origin source declaration /\\ call_uses call = source_uses source declaration /\\\n  call_result call = Some (T.entry_role (P10.row_context row), None) /\\\n  T.permitted_dependencies (P10.row_context row) =\n    map F.binder_identity (O.lexical_scope (declaration_frames source declaration)\n      (map (object_binding source) (lexical_declarations source)))",
+      "line": 381,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_refused_shared_role_call_cannot_publish_a_context_row",
+      "statement": "forall source arena source_position compiled_position declaration row call wire ast normalized,\n  call_result call = None ->\n  ~ ContextTransportAt source arena source_position compiled_position declaration row call wire ast normalized",
+      "line": 402,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "canonical_context_transport_preserves_both_equation_directions",
+      "statement": "forall source rule direction source_position compiled_position declaration row call wire ast normalized,\n  ContextTransportAt source (S.rule_arena rule) source_position compiled_position declaration row call wire ast normalized ->\n  ContextTransportAt source (S.rule_arena (S.orient_equation rule direction))\n    source_position compiled_position declaration row call wire ast normalized",
+      "line": 411,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_refused_shared_role_call_cannot_publish_a_family_row",
+      "statement": "forall source position declaration call ordinal descriptor graph,\n  call_result call = None ->\n  ~ FamilyTransportAt source position declaration call ordinal descriptor graph",
+      "line": 460,
+      "property_group": "families",
+      "owner_task_id": 12356,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Reuse the existing family normalization and request projection for the same original context entry. Preserve the decoded family descriptor from the same actual shared call and raw type. Preserve its selected graph, original ordinal, generated names, compiled source/target slots, premise ordinal, and complete lexical arguments. Retain the unchanged legacy family decoder and normalization path. Do not pass family descriptors through ordinary registered-value normalization or retry a refused family as an ordinary value.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "complete_context_transport_keeps_every_original_entry_and_compiled_row",
+      "statement": "forall source rows,\n  ContextRosterAt source rows ->\n  length (raw_context source) = length (original_declarations source) /\\\n  length rows = length (declarations source) /\\\n  forall position declaration,\n    nth_error (declarations source) position = Some declaration ->\n    exists row, nth_error rows position = Some row /\\\n      RowAt source (S.rule_arena (context_program source)) position declaration row",
+      "line": 481,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equation_contexts_cannot_use_the_family_transport_path",
+      "statement": "forall source index direction position declaration call ordinal descriptor graph,\n  context_reference source = S.EquationRef index direction ->\n  ~ FamilyTransportAt source position declaration call ordinal descriptor graph",
+      "line": 492,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "completed_canonical_transport_retains_the_source_derived_registration_table_and_complete_rosters",
+      "statement": "forall source candidate rows,\n  SourceCandidateAt source candidate rows -> validation_result candidate = true ->\n  completed_source source = Some candidate /\\\n  E.RegistrationTableMatchesSource (candidate_theory candidate) (candidate_headers candidate)\n    (ordinary_sorts source) (candidate_graphs candidate) (ordinary_constructors source)\n    (candidate_registrations candidate) /\\\n  map fst (candidate_types candidate) = type_fields source /\\\n  map fst (candidate_contexts candidate) = source_contexts source",
+      "line": 566,
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "shape_or_late_validation_failure_exposes_no_completed_candidate",
+      "statement": "forall source,\n  source_candidate source = None \\/\n  (exists candidate, source_candidate source = Some candidate /\\ validation_result candidate = false) ->\n  completed_source source = None",
+      "line": 588,
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_extension_cannot_be_admitted_as_language_two",
+      "statement": "forall source candidate rows,\n  extension_present source = true -> source_version source = 2 ->\n  ~ SourceCandidateAt source candidate rows",
+      "line": 595,
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "absent_extension_retains_the_actual_old_payload_and_context_decoder",
+      "statement": "forall source allow_family value,\n  extension_present source = false ->\n  emitted_payload source =\n    (if extension_present source then extended_payload source else legacy_payload source) ->\n  emitted_payload source = legacy_payload source /\\\n  Syntax.decode_context allow_family (Wire.decode_wire (Wire.select_wire value)) =\n    Syntax.decode_context allow_family value",
+      "line": 606,
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "canonical_graph_records_have_an_inhabited_exact_observation",
+      "statement": "GraphMetadataAt control_intern (Some (raw_list [control_graph_record])) [G.declaration 20 10]",
+      "line": 627,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "absent_and_empty_graph_members_have_the_same_empty_roster",
+      "statement": "GraphMetadataAt control_intern None [] /\\\n  GraphMetadataAt control_intern (Some CV.VListNil) []",
+      "line": 634,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "malformed_graph_records_cannot_supply_a_declaration",
+      "statement": "forall declaration,\n  ~ GraphRecordAt control_intern\n    (raw_map [(key_endpoint, CV.VNil); (key_name, CV.VString [20])]) declaration /\\\n  ~ GraphRecordAt control_intern\n    (raw_map [(key_endpoint, CV.VString [10]); (key_name, CV.VString [20]); ([0], CV.VNil)]) declaration /\\\n  ~ GraphRecordAt control_intern\n    (raw_map [(key_name, CV.VString [20])]) declaration",
+      "line": 639,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "unnamed_and_named_rule_observations_are_distinct",
+      "statement": "RuleGraphAt control_intern control_unnamed None /\\\n  RuleGraphAt control_intern control_named (Some 20)",
+      "line": 651,
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_unnamed_rule_does_not_shift_the_named_source_position_to_its_program_index",
+      "statement": "CompiledRulesAt tt control_theory (fun _ => control_intern)\n    (fun _ => [control_unnamed; control_named]) control_compile control_allocate control_rows",
+      "line": 679,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "actual_program_parameters_keep_their_order_and_duplicate_occurrences",
+      "statement": "E.registration_parameters control_registration =\n    [P10.control_variable tt 0; P10.control_variable tt 1; P10.control_variable tt 0] /\\\n  E.registration_parameters control_registration <>\n    [P10.control_variable tt 0; P10.control_variable tt 0; P10.control_variable tt 1] /\\\n  derived_headers control_theory control_rows = E.header_assignments P10.control_owner [(0, 20)]",
+      "line": 690,
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "retained_ordinary_contexts_can_have_different_original_and_compiled_positions",
+      "statement": "ordinary_control 1 0",
+      "line": 714,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "substituting_the_compiled_position_for_the_original_position_is_refused",
+      "statement": "~ ordinary_control 0 0",
+      "line": 722,
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "canonical_type_wire_preserves_complete_values",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "legacy_context_wire_encodings_are_unchanged",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "selected_context_wire_decodes_to_the_original_type",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "extended_context_children_are_canonical_and_ordered",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "legacy_tags_cannot_be_nested_as_canonical_types",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "context_wire_preserves_admission_and_refusal",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "publication",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12349,
+        12350,
+        12356,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete canonical inputs and compare the resulting candidate against independently observed source rosters. Preserve exact type-field and context identities, order, and multiplicity. Publish the entire same candidate only after existing admission and validation succeed. Reject extension metadata in language/2. Retain language/3 or existing language/4 selection. With the extension absent, preserve the exact legacy payload, version choice, and empty context/premise omission rules. Failures publish no partial candidate.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "complete_type_observations_are_injective",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "registry_admission_is_exact",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "alias_requires_exactly_one_occurrence",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "recursive_type_normalization_is_exact",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "registered_value_normalization_requires_the_complete_registry",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "invalid_composed_registry_publishes_no_normalized_type",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "structural_metadata_is_preserved_exactly",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "types",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete recursive ordinary types and declared graph aliases. Preserve each actual field occurrence, arrow domain/codomain, collection kind, map key/value order, nested payload, and explicit alias operand. Reuse common normalization with the same complete registry. Refuse invalid registries, ambiguous aliases, unsupported tags, and malformed arities. Preserve exact old wire encodings. Do not infer runtime tags from local proof observation tags.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "admitted_graph_has_the_common_positive_rank",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "closed_cycle_refuses_registry_admission",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "name": "graph_order_does_not_change_registry_admission",
+      "source_storage": "package",
+      "source": "theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "property_group": "graphs",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate closed graph records with required identifier strings, exact field names, source order, and multiplicity. Reject missing fields, unknown members, empty identifiers, wrong value kinds, invalid parent names, duplicate names, and cycles. Absent and empty graph lists decode to the same empty roster. An absent rule graph remains unnamed. A graph label alone does not admit evidence.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteRuleContextBoundary",
+      "name": "source_rows_retain_the_declaration_and_the_exact_compiled_slot",
+      "source_storage": "package",
+      "source": "theories/RewriteRuleContextBoundary.v",
+      "source_sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df",
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteRuleContextBoundary",
+      "name": "equation_orientation_preserves_the_source_context_contract",
+      "source_storage": "package",
+      "source": "theories/RewriteRuleContextBoundary.v",
+      "source_sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df",
+      "property_group": "contexts",
+      "owner_task_id": 12358,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12356
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Generate complete original context rosters and actual compiled rows. Preserve the same declaration across distinct original and compiled positions. Retain actual raw type, binding origin, complete uses, shared role call, and lexical snapshot. Refusal publishes no row. Keep the typed equation/rewrite reference, source owner, namespace, exact context order, and full compiled telescope. Ordinary registered graph values remain valid in equation contexts. Family roles remain restricted to directed rules.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+      "name": "source_coordinates_retain_their_exact_lookup_joins",
+      "source_storage": "package",
+      "source": "theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "property_group": "families",
+      "owner_task_id": 12356,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Reuse the existing family normalization and request projection for the same original context entry. Preserve the decoded family descriptor from the same actual shared call and raw type. Preserve its selected graph, original ordinal, generated names, compiled source/target slots, premise ordinal, and complete lexical arguments. Retain the unchanged legacy family decoder and normalization path. Do not pass family descriptors through ordinary registered-value normalization or retry a refused family as an ordinary value.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+      "name": "checked_source_request_cannot_escape_its_lexical_arguments",
+      "source_storage": "package",
+      "source": "theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "property_group": "families",
+      "owner_task_id": 12356,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Reuse the existing family normalization and request projection for the same original context entry. Preserve the decoded family descriptor from the same actual shared call and raw type. Preserve its selected graph, original ordinal, generated names, compiled source/target slots, premise ordinal, and complete lexical arguments. Retain the unchanged legacy family decoder and normalization path. Do not pass family descriptors through ordinary registered-value normalization or retry a refused family as an ordinary value.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyBoundary",
+      "name": "normalization_preserves_existing_rule_data",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "property_group": "families",
+      "owner_task_id": 12356,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Reuse the existing family normalization and request projection for the same original context entry. Preserve the decoded family descriptor from the same actual shared call and raw type. Preserve its selected graph, original ordinal, generated names, compiled source/target slots, premise ordinal, and complete lexical arguments. Retain the unchanged legacy family decoder and normalization path. Do not pass family descriptors through ordinary registered-value normalization or retry a refused family as an ordinary value.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyContext",
+      "name": "family_context_admission_is_exact",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyContext.v",
+      "source_sha256": "72153c8ae6a3d1aa5366494b1ebc3e0f214fe4c52105f52072d4ddb44dda68c6",
+      "property_group": "families",
+      "owner_task_id": 12356,
+      "related_owner_task_ids": [
+        12344,
+        12349,
+        12358
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Reuse the existing family normalization and request projection for the same original context entry. Preserve the decoded family descriptor from the same actual shared call and raw type. Preserve its selected graph, original ordinal, generated names, compiled source/target slots, premise ordinal, and complete lexical arguments. Retain the unchanged legacy family decoder and normalization path. Do not pass family descriptors through ordinary registered-value normalization or retry a refused family as an ordinary value.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "registered_rule_retains_the_exact_source_program",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "registered_rule_retains_the_complete_parameter_telescope",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "name": "registered_graph_preserves_both_declared_endpoint_sorts",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "property_group": "metadata",
+      "owner_task_id": 12344,
+      "related_owner_task_ids": [
+        12341,
+        12350
+      ],
+      "origin_task_id": 12335,
+      "behavior_contract": "Enumerate the actual raw rule list. Compile each selected raw rule through the existing compiler. Retain its original position, actual program index, actual allocated constructor, source owner, graph identity, and complete ordered variable telescope. Preserve repeated parameter occurrences. Derive headers and registrations from these same rows. Check endpoint sorts, constructor separation, and unique program/constructor indices. Reject changed program, owner, graph, or parameters.",
+      "planned_property_locations": [
+        "mettail-elab/tests/canonical_admission_original.rs",
+        "mettail-elab/tests/rewrite_context.rs",
+        "grammar-core/tests/context_items_admission.rs",
+        "grammar-core/tests/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "74c301609eb0e2c001818273292be789f8f44b97a6b15801f39698c074a01873",
+      "observation": "The current closed schema lacks rewrite_graphs and rule.graph. Existing complete ordinary type and semantic-rule validation remain authoritative. Task12344 adds only the planned extension fields and joins them to shared metadata."
+    },
+    {
+      "path": "mettail-elab/src/schema/rule_context.rs",
+      "sha256": "83d82f719f183699a0c4aca3ad47536eed267429532190ff5f11e464391caf9c",
+      "observation": "The current decoder preserves ordinary-first legacy behavior and scans explicit family arrows. Task12349 supplies the shared source role decision before extension lowering. P16 preserves that actual call and does not prove classifier policy."
+    },
+    {
+      "path": "mettail-elab/src/canonical.rs",
+      "sha256": "50640f12ccde11d75d5de0ac2bd0a67af2c294148b55eaebadc1343d5a0176ae",
+      "observation": "Existing flat rule emission and ordered composition remain. Empty contexts and premises retain their omission rules. Existing version selection remains exact when the extension is absent."
+    },
+    {
+      "path": "mettail-elab/src/theory_compile/rewrite_family.rs",
+      "sha256": "00e3b75c2e6612a25b96c2e0e4c49599df2d16bf350f83b94f04482a190b91f3",
+      "observation": "Normalization removes original family entries, retains ordinary entries, and appends generated source variables. Original context positions and compiled slots can differ. Task12356 retains the same family graph and generated coordinates."
+    },
+    {
+      "path": "grammar-core/src/language_core.rs",
+      "sha256": "2296d5321db37b868508c30ffa43332ec12fc83b397ec92f260378b08ca9c2b9",
+      "observation": "The current shared theory lacks named graph registrations. The complete candidate must carry shared graph/header/registration metadata and all existing type and context data. Task12341 owns common resolution and task12350 owns registration."
+    },
+    {
+      "path": "mettail-elab/src/core_value.rs",
+      "sha256": "617b560cfef9a4c4138d6a2219e37d6bc2aee01ae2d793af6fa3c5f1e2d1e3f9",
+      "observation": "Existing core envelope validation and exact re-encoding remain. The outer envelope proof does not establish new inner metadata or serialization behavior."
+    }
+  ],
+  "source_refinement_limits": [
+    "These are source-call refinement contracts for the planned canonical extension. Current Rust does not yet implement the new graph metadata. The proof does not execute Rust.",
+    "GraphRecordAt observes closed BTreeMap records in key order. intern_name observes existing identifier validation and resolution. RuleGraphAt checks graph metadata and closed keys only. Existing semantic-rule validation and actual compilation remain required.",
+    "The raw rule controls isolate metadata selection. Their empty or graph-only records do not claim to be complete accepted semantic rules.",
+    "The source1/program0 control is an abstract coordinate observation. Current compilation retains unnamed rules too. The duplicate variable control proves exact list retention, not full image admission.",
+    "TypeField and source_contexts getters must observe the complete actual source rosters. Forall2 preserves their exact identities, order, and multiplicity. It does not prove an arbitrary extractor complete.",
+    "common_type tags0..6 distinguish local structural observations. They are not wire tags, runtime operator IDs, or serialization discriminants.",
+    "Role calls retain original input types, origins, and complete use rosters. Their policy correctness remains with task12349. A callback result is not an independent proof of that policy.",
+    "Contexts retain original and compiled positions separately. Named families reuse P12.SourceRequestAt. The legacy family decoder and normalization observations remain explicit premises.",
+    "SourceCandidateAt requires the actual source-candidate result, parent source, typed rule reference, common namespace, original program, and complete context rows. The final registration table follows from source-derived rows and existing admission/allocation checks.",
+    "The version selector and exact legacy emitter branch are source observations. The old opaque outer-core proof does not establish new inner metadata. The implementation must retain existing language/4 selection and exact old omission behavior.",
+    "The publication theorem is conditional on complete source extraction and existing final validation. It does not infer successful metadata validation from an arbitrary boolean.",
+    "The integrated extension check and four frontend correspondences still precede extension Rust. All implementation properties remain planned until their owner tasks execute them."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+    "stage_path": "proof/RewriteCanonicalExtensionTransport.v",
+    "sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteCanonicalExtensionTransport.v"
+  }
+}

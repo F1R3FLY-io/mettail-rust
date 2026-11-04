@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+    "exit_code": 0,
+    "seconds": 5.425,
+    "peak_child_rss_kib": 883676
+  }
+]

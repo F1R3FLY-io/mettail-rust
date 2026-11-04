@@ -812,5 +812,21 @@
     "storage": "repository",
     "path": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteContextWireProjection",
+    "stage_path": "proof/RewriteContextWireProjection.v",
+    "sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+    "storage": "repository",
+    "path": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalValueLiteral",
+    "stage_path": "deps/RuntimeGrammar/CanonicalValueLiteral.v",
+    "sha256": "761ee2cd03a7a6e7d8fe9b69e607f620bebc5a0c12b2c370038dd4da61db308c",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/CanonicalValueLiteral.v",
+    "role": "existing_exact_source"
   }
 ]

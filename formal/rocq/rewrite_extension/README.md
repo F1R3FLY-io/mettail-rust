@@ -210,3 +210,9 @@ Implementation properties remain assigned to tasks 12349, 12354, 12355, 12356, 1
 It preserves complete arguments, captured scope, exact modes, and existing refusal behavior.
 Identity, Fst, Scope, and guard controls retain the same source observations and complete evidence.
 Implementation properties remain assigned to tasks 12363, 12365, and 12366.
+
+## Canonical extension transport
+
+[P16](docs/P16.md) connects canonical graph data, complete types, contexts, and derived evidence metadata to the common model.
+It preserves exact source occurrences, original context positions, compiled slots, legacy encoding, and atomic publication.
+Implementation properties remain assigned to their canonical and shared component owners.
