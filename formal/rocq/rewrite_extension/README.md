@@ -216,3 +216,9 @@ Implementation properties remain assigned to tasks 12363, 12365, and 12366.
 [P16](docs/P16.md) connects canonical graph data, complete types, contexts, and derived evidence metadata to the common model.
 It preserves exact source occurrences, original context positions, compiled slots, legacy encoding, and atomic publication.
 Implementation properties remain assigned to their canonical and shared component owners.
+
+## Structural DDL lowering
+
+[DDL lowering](docs/DdlLowering.md) connects complete fields, named graphs, and typed equations to the existing structural plan and decoder.
+The component reuses existing carrier, slot, reservation, depth, and canonical admission proofs.
+Task #12347 retains the implementation properties and source correspondence checks.

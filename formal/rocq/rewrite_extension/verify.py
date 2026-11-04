@@ -51,7 +51,7 @@ def main():
         shutil.copyfile(source, destination)
         checked_sources.append({**row, 'input_path': str(source), 'compiled_source': str(destination)})
     flags = ['-R', str(output / 'proof'), 'IntegratedRewrite']
-    for namespace in ['Dovetail', 'RuntimeGrammar', 'RhoBridge', 'PrattailWpdaRuntime']:
+    for namespace in ['Dovetail', 'RuntimeGrammar', 'RhoBridge', 'PrattailWpdaRuntime', 'Trampoline']:
         flags += ['-Q', str(output / 'deps' / namespace), namespace]
     for component in components:
         contract = json.loads((package / component['contracts']).read_text())

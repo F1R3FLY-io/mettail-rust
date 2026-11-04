@@ -1,0 +1,2002 @@
+{
+  "alias": "DDL-Lowering",
+  "task_id": 12339,
+  "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+  "source": "theories/RewriteDdlLoweringTransport.v",
+  "source_sha256": "66dba999554ed086b36150827c5dd44709aebb5c93921502310dda15d0bf2143",
+  "declaration_count": 42,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "an_actual_type_value_has_one_structural_readback",
+      "statement": "forall raw first second,\n  TypeValueAt raw first -> TypeValueAt raw second -> first = second",
+      "line": 66,
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "emitted_type_uses_the_same_common_admission",
+      "statement": "forall ordinary graphs ast raw actual normalized,\n  SelectedTypeAt ast raw -> TypeValueAt raw actual ->\n  (P.TypeTransportAt ordinary graphs actual ast normalized <->\n   (exists root, G.RegistryMeaning ordinary graphs root) /\\\n   G.TypeExpansion ordinary graphs (P.common_type ast) normalized)",
+      "line": 77,
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "matching_binding_branches_retain_the_complete_source_type",
+      "statement": "forall ast tag children,\n  BindingFieldsAt ast tag children ->\n  DecodedBindingAt tag children (fst (binding_names ast)) (snd (binding_names ast))\n    (D.type_observation (D.binding_type ast))",
+      "line": 121,
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "graph_branches_retain_base_header_and_complete_rule_roster",
+      "statement": "forall ast base tag children,\n  GraphFieldsAt ast base tag children ->\n  BaseAt (D.graph_base ast) base /\\ exists values,\n    ChildRosterAt (D.graph_rules ast) values /\\\n    match D.graph_header ast with\n    | None => tag = \"rewrites\" /\\ children = [node \"sequence\" values]\n    | Some (name, endpoint) => tag = \"rewrites-named\" /\\ exists a b,\n        name_at a = Some name /\\ name_at b = Some endpoint /\\\n        children = [V.VString a; V.VString b; node \"sequence\" values]\n    end",
+      "line": 152,
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_child_positions_are_not_deduplicated",
+      "statement": "forall handles values index handle value,\n  ChildRosterAt handles values -> nth_error handles index = Some handle ->\n  nth_error values index = Some value -> child_result handle = Some value",
+      "line": 164,
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equation_branches_retain_context_freshness_and_endpoints",
+      "statement": "forall ast tag children,\n  EquationFieldsAt ast tag children -> exists fresh left right,\n  EquationChildrenAt ast fresh left right /\\\n  match D.equation_context ast with\n  | None => tag = \"equation\" /\\ children = [node \"sequence\" fresh; left; right]\n  | Some (name, context) => tag = \"equation-typed\" /\\ exists a entries,\n      name_at a = Some name /\\ Forall2 ContextEntryAt context entries /\\\n      children = [V.VString a; node \"sequence\" entries; node \"sequence\" fresh; left; right]\n  end",
+      "line": 199,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "named_empty_context_cannot_use_the_legacy_equation_branch",
+      "statement": "forall name fresh left right children,\n  ~ EquationFieldsAt (D.equation_ast (Some (name, [])) fresh left right) \"equation\" children",
+      "line": 210,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "context_occurrences_keep_the_complete_selected_type",
+      "statement": "forall context entries index name ty entry,\n  Forall2 ContextEntryAt context entries -> nth_error context index = Some (name, ty) ->\n  nth_error entries index = Some entry -> exists a raw,\n    name_at a = Some name /\\ SelectedTypeAt ty raw /\\\n    entry = node \"rewrite-binding\" [V.VString a; raw]",
+      "line": 214,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "matching_graph_decoder_retains_the_actual_header_and_rule_roster",
+      "statement": "forall ast base tag children,\n  GraphFieldsAt ast base tag children -> exists values,\n    ChildRosterAt (D.graph_rules ast) values /\\\n    DecodedGraphAt tag children (D.graph_header ast) values",
+      "line": 234,
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "matching_context_decoder_retains_every_complete_type",
+      "statement": "forall context entries,\n  Forall2 ContextEntryAt context entries ->\n  Forall2 DecodedContextEntryAt entries (D.context_observation context)",
+      "line": 245,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "matching_equation_decoder_retains_the_same_context_and_endpoints",
+      "statement": "forall ast tag children,\n  EquationFieldsAt ast tag children -> exists fresh left right,\n    EquationChildrenAt ast fresh left right /\\\n    DecodedEquationAt tag children (observed_context ast) fresh left right",
+      "line": 268,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "existing_native_node_erases_to_the_plain_ddl_constructor",
+      "statement": "forall tag children,\n  N.erase_native_value (native_node tag children) = T.ddl_node tag (map N.erase_native_value children)",
+      "line": 286,
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "both_carriers_finish_the_same_ordered_suffix",
+      "statement": "forall tag count values,\n  option_map (map N.erase_native_value) (assemble_suffix (native_node tag) count values) =\n  assemble_suffix (T.ddl_node tag) count (map N.erase_native_value values)",
+      "line": 290,
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "finish_node_consumes_its_actual_ordered_children",
+      "statement": "forall operations position tag children before after,\n  FinishNodeAt operations position tag children before after ->\n  exists prefix, before = prefix ++ children /\\ after = prefix ++ [node tag children]",
+      "line": 303,
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "process_slot_uses_the_same_index_in_both_carriers",
+      "statement": "forall jobs operations position index handle slots value rest,\n  ProcessSlotAt jobs operations position index handle slots value rest ->\n  ProcessSlotAt jobs operations position index handle\n    (map (option_map N.erase_native_value) slots) (N.erase_native_value value)\n    (map (option_map N.erase_native_value) rest)",
+      "line": 325,
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "publication_requires_all_slots_and_exactly_one_root",
+      "statement": "forall A slots values (value : A),\n  publish_finished slots values = Some value ->\n  Forall (fun slot => slot = None) slots /\\ values = [value]",
+      "line": 340,
+      "property_group": "publication",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Connect the final call to the last operation of the same plan, its exact after-stack, and remaining slots. Publish exactly the node produced by that operation only with complete slot consumption and one root value. Generate malformed root counts and unused slots. Retain exact mettail-ddl-ast/2, module/theory, build, sequence, old equation, and old rewrite framing.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "later_cancel_cannot_publish_an_earlier_prefix",
+      "statement": "forall A B ceiling available work slots\n  (build : unit -> option A) (finish : A -> option B),\n  completed_after_call (preparation_action true ceiling available work slots build) finish = None",
+      "line": 355,
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "paid_operation_failure_cannot_publish_a_root",
+      "statement": "forall A B ceiling available work slots rw rs paid\n  (build : unit -> option A) (finish : A -> option B),\n  debit_all ceiling work = Some rw -> debit_all ceiling slots = Some rs ->\n  reserve available (total_charge work) (total_charge slots) = Some paid -> build tt = None ->\n  completed_after_call (preparation_action false ceiling available work slots build) finish = None",
+      "line": 360,
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "observed_type_depth_uses_the_wire_decoder_budget",
+      "statement": "forall budget work depth,\n  In {| observed_section := DdlStructure; observed_depth := depth |} work ->\n  admit_depth_worklist budget work = true -> depth <= ddl_depth_limit budget",
+      "line": 369,
+      "property_group": "depth",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Observe the existing wire decoder traversal for the same finished raw type. Generate nested valid types at the limit and one beyond it. Keep separate DDL and canonical-data budgets. Retain exact limit256 acceptance and257 refusal where those limits are configured. Framing charges must not reduce semantic depth. Do not add a depth restriction to DdlLowerPlan.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "missing_repeated_and_unused_slots_are_refused",
+      "statement": "take_slot 1 [Some (text \"first\")] = None /\\\n  take_slot 0 [None; Some (text \"second\")] = None /\\\n  publish_finished [None; Some (text \"second\")] [node \"root\" []] = None",
+      "line": 377,
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "duplicate_process_values_keep_distinct_slots",
+      "statement": "take_slot 0 [Some (text \"same\"); Some (text \"same\")] =\n    Some (text \"same\", [None; Some (text \"same\")]) /\\\n  take_slot 1 [None; Some (text \"same\")] = Some (text \"same\", [None; None])",
+      "line": 383,
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "exact_depth_boundary_remains_in_the_wire_decoder",
+      "statement": "admit_depth_worklist {| ddl_depth_limit := 256; data_depth_limit := 256 |}\n    [{| observed_section := DdlStructure; observed_depth := 256 |}] = true /\\\n  admit_depth_worklist {| ddl_depth_limit := 256; data_depth_limit := 256 |}\n    [{| observed_section := DdlStructure; observed_depth := 257 |}] = false",
+      "line": 389,
+      "property_group": "depth",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Observe the existing wire decoder traversal for the same finished raw type. Generate nested valid types at the limit and one beyond it. Keep separate DDL and canonical-data budgets. Retain exact limit256 acceptance and257 refusal where those limits are configured. Framing charges must not reduce semantic depth. Do not add a depth restriction to DdlLowerPlan.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "both_carriers_keep_closed_metadata_and_ordered_children",
+      "statement": "N.erase_native_value (native_node \"sequence\" [native_text \"first\"; native_text \"second\"]) =\n    T.singleton T.ListHead [T.text \"sequence\"; T.text \"first\"; T.text \"second\"] closed_summary",
+      "line": 396,
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "binding_call_joins_the_original_ast_to_its_actual_finish_position",
+      "statement": "forall plan original position ast tag children before after,\n  plan_binding_source plan original = Some ast ->\n  BindingFieldsAt (plan_names plan) ast tag children ->\n  NodeCallAt plan original position tag children before after ->\n  DecodedBindingAt (plan_names plan) tag children (fst (binding_names ast)) (snd (binding_names ast))\n    (D.type_observation (D.binding_type ast)) /\\\n  exists prefix, before = prefix ++ children /\\ after = prefix ++ [node tag children]",
+      "line": 424,
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "graph_call_joins_the_original_ast_to_its_actual_finish_position",
+      "statement": "forall plan original position ast base tag children before after,\n  plan_graph_source plan original = Some ast ->\n  GraphFieldsAt (plan_names plan) (plan_child_result plan) ast base tag children ->\n  NodeCallAt plan original position tag children before after ->\n  exists values prefix,\n    ChildRosterAt (plan_child_result plan) (D.graph_rules ast) values /\\\n    DecodedGraphAt (plan_names plan) tag children (D.graph_header ast) values /\\\n    before = prefix ++ children /\\ after = prefix ++ [node tag children]",
+      "line": 438,
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "equation_call_joins_the_original_ast_to_its_actual_finish_position",
+      "statement": "forall plan original position ast tag children before after,\n  plan_equation_source plan original = Some ast ->\n  EquationFieldsAt (plan_names plan) (plan_child_result plan) ast tag children ->\n  NodeCallAt plan original position tag children before after ->\n  exists fresh left right prefix,\n    EquationChildrenAt (plan_names plan) (plan_child_result plan) ast fresh left right /\\\n    DecodedEquationAt (plan_names plan) tag children (observed_context ast) fresh left right /\\\n    before = prefix ++ children /\\ after = prefix ++ [node tag children]",
+      "line": 455,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "process_call_cannot_substitute_another_source_occurrence",
+      "statement": "forall plan original position index handle value,\n  ProcessCallAt plan original position index handle value ->\n  plan_origin plan position = Some original /\\\n  plan_process_source plan original = Some handle /\\\n  nth_error (plan_process_jobs plan) index = Some handle /\\\n  nth_error (plan_operations plan) position = Some (Some (inr index))",
+      "line": 479,
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "finished_type_readback_composes_with_common_admission_and_depth",
+      "statement": "forall plan original position ast raw actual work ordinary graphs normalized,\n  TypeReadbackAt plan original position ast raw actual work ->\n  (P.TypeTransportAt ordinary graphs actual ast normalized <->\n    (exists root, G.RegistryMeaning ordinary graphs root) /\\\n    G.TypeExpansion ordinary graphs (P.common_type ast) normalized) /\\\n  Forall (observation_within (plan_depth_budget plan)) work",
+      "line": 497,
+      "property_group": "depth",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Observe the existing wire decoder traversal for the same finished raw type. Generate nested valid types at the limit and one beyond it. Keep separate DDL and canonical-data budgets. Retain exact limit256 acceptance and257 refusal where those limits are configured. Framing charges must not reduce semantic depth. Do not add a depth restriction to DdlLowerPlan.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "same_plan_publication_requires_success_and_complete_consumption",
+      "statement": "forall plan value,\n  publish_plan plan = Some value -> exists paid slots,\n    plan_result plan = Accepted paid (slots, [value]) /\\ Forall (fun slot => slot = None) slots",
+      "line": 514,
+      "property_group": "publication",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Connect the final call to the last operation of the same plan, its exact after-stack, and remaining slots. Publish exactly the node produced by that operation only with complete slot consumption and one root value. Generate malformed root counts and unused slots. Retain exact mettail-ddl-ast/2, module/theory, build, sequence, old equation, and old rewrite framing.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "same_plan_later_failure_publishes_no_prefix",
+      "statement": "forall plan paid,\n  plan_result plan = Refused paid -> publish_plan plan = None",
+      "line": 524,
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "terminal_publication_returns_the_same_finished_node",
+      "statement": "forall plan original position tag children before after value,\n  NodeCallAt plan original position tag children before after ->\n  TerminalCallAt plan position -> publish_plan plan = Some value ->\n  value = node tag children",
+      "line": 535,
+      "property_group": "publication",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Connect the final call to the last operation of the same plan, its exact after-stack, and remaining slots. Publish exactly the node produced by that operation only with complete slot consumption and one root value. Generate malformed root counts and unused slots. Retain exact mettail-ddl-ast/2, module/theory, build, sequence, old equation, and old rewrite framing.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "all_nine_type_forms_have_an_inhabited_structural_observation",
+      "statement": "SelectedTypeAt control_name complete_type complete_type_value",
+      "line": 563,
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "swapped_binary_children_cannot_supply_the_original_type",
+      "statement": "~ TypeValueAt control_name (node \"map\" [text \"N\"; text \"P\"])\n    (W.WireBinary (W.CanonicalBinary 0) (W.WireText 80) (W.WireText 78))",
+      "line": 567,
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "old_category_arrow_binder_keeps_its_four_field_encoding",
+      "statement": "BindingFieldsAt control_name (D.BinderBinding 120 121 (D.Arrow (D.Category 78) (D.Category 80)))\n    \"binder\" [text \"x\"; text \"y\"; text \"N\"; text \"P\"]",
+      "line": 576,
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "recursive_binder_keeps_its_complete_type",
+      "statement": "BindingFieldsAt control_name (D.BinderBinding 120 121 complete_type)\n    \"binder-typed\" [text \"x\"; text \"y\"; complete_type_value]",
+      "line": 581,
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "named_graph_keeps_the_base_and_duplicate_rule_occurrences",
+      "statement": "GraphFieldsAt control_name control_child (D.graph_ast (Some 66) (Some (82, 80)) [112; 112; 113])\n    (node \"ast-var\" [text \"B\"]) \"rewrites-named\"\n    [text \"R\"; text \"P\"; node \"sequence\"\n      [node \"ast-var\" [text \"p\"]; node \"ast-var\" [text \"p\"]; node \"ast-var\" [text \"q\"]]]",
+      "line": 590,
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "typed_empty_equation_context_retains_its_name_and_freshness",
+      "statement": "EquationFieldsAt control_name control_child\n    (D.equation_ast (Some (69, [])) (Some [(120, 121)]) 112 113) \"equation-typed\"\n    [text \"E\"; node \"sequence\" []; node \"sequence\" [node \"freshness\" [text \"x\"; text \"y\"]];\n     node \"ast-var\" [text \"p\"]; node \"ast-var\" [text \"q\"]]",
+      "line": 597,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "typed_equation_context_retains_recursive_entry_types",
+      "statement": "EquationFieldsAt control_name control_child\n    (D.equation_ast (Some (69, [(120, complete_type)])) None 112 113) \"equation-typed\"\n    [text \"E\"; node \"sequence\" [node \"rewrite-binding\" [text \"x\"; complete_type_value]];\n     node \"sequence\" []; node \"ast-var\" [text \"p\"]; node \"ast-var\" [text \"q\"]]",
+      "line": 604,
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_later_child_failure_retains_the_paid_prefix_and_no_root",
+      "statement": "preparation_action false 8 {| work_left := 8; units_left := 8 |} [1] [1]\n    (fun _ => Some (text \"first\")) = Accepted {| work_left := 7; units_left := 7 |} (text \"first\") /\\\n  preparation_action false 8 {| work_left := 7; units_left := 7 |} [2] [1]\n    (fun _ => @None V.Value) = Refused {| work_left := 5; units_left := 6 |} /\\\n  completed_after_call\n    (preparation_action false 8 {| work_left := 7; units_left := 7 |} [2] [1]\n      (fun _ => @None V.Value)) (fun later => Some (node \"sequence\" [text \"first\"; later])) = None",
+      "line": 616,
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "original_binding_occurrence_finishes_at_its_observed_position",
+      "statement": "plan_binding_source control_plan 9 = Some (D.PlainBinding 120 (D.Category 80)) /\\\n  BindingFieldsAt (plan_names control_plan) (D.PlainBinding 120 (D.Category 80))\n    \"binding\" control_binding_children /\\\n  NodeCallAt control_plan 9 3 \"binding\" control_binding_children\n    control_binding_children [control_binding_value] /\\\n  publish_plan control_plan = Some control_binding_value",
+      "line": 654,
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "emitted_type_is_read_from_the_same_plan_and_raw_value",
+      "statement": "TypeReadbackAt control_plan 17 2 (D.Category 80) (node \"sort-category\" [text \"P\"])\n    (W.WireUnary W.LegacyCategory (W.WireText 80))\n    [{| observed_section := DdlStructure; observed_depth := 1 |}]",
+      "line": 667,
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_terminal_call_uses_the_same_final_stack_and_slots",
+      "statement": "TerminalCallAt control_plan 3",
+      "line": 678,
+      "property_group": "publication",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Connect the final call to the last operation of the same plan, its exact after-stack, and remaining slots. Publish exactly the node produced by that operation only with complete slot consumption and one root value. Generate malformed root counts and unused slots. Retain exact mettail-ddl-ast/2, module/theory, build, sequence, old equation, and old rewrite framing.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "canonical_type_wire_preserves_complete_values",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "legacy_context_wire_encodings_are_unchanged",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "selected_context_wire_decodes_to_the_original_type",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "extended_context_children_are_canonical_and_ordered",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "legacy_tags_cannot_be_nested_as_canonical_types",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "context_wire_preserves_admission_and_refusal",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "type_readings_preserve_exact_keyword_and_ordered_children",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "full_recursive_types_remain_available_in_both_binding_forms",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "bindings",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate ordinary fields and binder fields with complete recursive types. Preserve original AST occurrence and actual operation position. Keep the exact four-field legacy category-arrow binder. Use the planned binder-typed branch for other complete types. Check both emitter and decoder, then retain existing semantic binder admission. Do not infer valid binder semantics from grammar transport.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "graph_reading_retains_every_mandatory_field",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "graph_rule_occurrences_retain_order_and_duplicates",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "graphs",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate named and unnamed graph builders at their original source positions. Preserve the exact base, name, endpoint, full rule roster, order, and repeated occurrences. Check the matching existing builder decoder. Preserve the old unnamed branch and outer build wrapper. Do not resolve aliases, select Proc, create registrations, or assign implicit graph membership during structural lowering.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "equation_readings_preserve_context_freshness_and_both_endpoints",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+      "name": "empty_explicit_freshness_cannot_replace_the_direct_branch",
+      "source_storage": "package",
+      "source": "theories/RewriteDdlGrammarExtension.v",
+      "source_sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa",
+      "property_group": "equations",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate typed and untyped equations, named empty contexts, full recursive context entries, freshness clauses, and both endpoints. Retain the original AST occurrence and actual finishing position. Preserve the complete source-ordered rosters through the matching decoder. Distinguish absent context from a named empty context. Reuse F04G valid source readings and existing semantic admission.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "complete_canonical_type_transport_uses_the_same_common_expansion",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "types",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate all nine recursive type forms through the existing generated grammar and structural emitter. Read each finished raw value through the matching wire branch with one fixed identifier observer. Preserve exact tags, arities, proper list termination, complete nested children, and binary child order. Compare the actual readback with shared common admission. Reject malformed arities, substituted tags, swapped children, and nested legacy tags. Preserve the four old shallow encodings.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "completed_canonical_transport_retains_the_source_derived_registration_table_and_complete_rosters",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "publication",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Connect the final call to the last operation of the same plan, its exact after-stack, and remaining slots. Publish exactly the node produced by that operation only with complete slot consumption and one root value. Generate malformed root counts and unused slots. Retain exact mettail-ddl-ast/2, module/theory, build, sequence, old equation, and old rewrite framing.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.DdlFinishErasure",
+      "name": "push_erases_exactly",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+      "source_sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.DdlFinishErasure",
+      "name": "assemble_suffix_erases_exactly",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+      "source_sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.DdlFinishErasure",
+      "name": "text_constructor_erases_exactly",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+      "source_sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.DdlFinishErasure",
+      "name": "take_slot_erases_exactly",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+      "source_sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "result_push_preserves_ordered_inventory",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "completed_result_prefix_is_exact",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "result_inventory_preserves_occurrence_counts",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "prepared_slots_return_exact_supplied_sequence",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "reverse_push_then_lifo_preserves_sequence",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "slots",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Generate exact process_jobs rosters and process operations from one observed plan. Retain each original source occurrence, operation position, and single-use process index. Preserve order and multiplicity, including equal-valued occurrences. Refuse missing, repeated, and unused process slots. Reuse existing bounded inventory and cleanup accounting.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "ordered_prefix_bounds_partial_cleanup",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RequiredVecBindingReservation",
+      "name": "partial_vec_flat_cleanup_is_covered",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+      "source_sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangDeepConstructionSize",
+      "name": "native_constructor_erasure_keeps_ordered_children",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangDeepConstructionSize.v",
+      "source_sha256": "2c148b35c2f8a21fc3e0212aa0e03b0cd6675a6d9e1d8593fb1b547813c14f31",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangDeepConstructionSize",
+      "name": "native_constructor_receipt_is_exact",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangDeepConstructionSize.v",
+      "source_sha256": "2c148b35c2f8a21fc3e0212aa0e03b0cd6675a6d9e1d8593fb1b547813c14f31",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangTargetConstruction",
+      "name": "ddl_policy_retains_children_not_union",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangTargetConstruction.v",
+      "source_sha256": "99ef244009df4c4e4d26d290cd105549ed57dc4f6f78b31348fa605bd3b14a83",
+      "property_group": "carriers",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Run identical valid structural plans through Par and ConstructedValue. Compare erased successful values, exact text payloads, ordered children, proper closed lists, and closed metadata. Retain actual constructor receipts using existing laws. Exercise prefix-preserving suffix assembly and insufficient suffix refusal. Resource traces and annotations need not be equal.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "preparation_success_is_the_same_paid_operation",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "preparation_cancel_has_no_result",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "preparation_word_overflow_has_no_result",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "preparation_overdraw_has_no_result",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "preparation_callback_failure_keeps_the_charge",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "later_overdraw_retains_prior_charges",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RhoBridge.RholangPreparationReservation",
+      "name": "paid_suffix_preserves_existing_suffix_law",
+      "source_storage": "repository",
+      "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+      "source_sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+      "property_group": "resources",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Inject refusal and cancellation at actual reservation cuts in the existing lowering, child preparation, and finishing calls. Include successful earlier children followed by later failure. Publish no partial result, preserve paid charges, and retain existing cleanup coverage. Exercise checked size overflow and overdraw. Do not require rollback, refunded charges, or equal carrier resource traces.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.WireAdmission",
+      "name": "iterative_depth_admission_is_sound",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/WireAdmission.v",
+      "source_sha256": "833cecc1d56d68eef5c9f9e68d9fcca1b71c9842b5b43b16529d04bb73c9f2ec",
+      "property_group": "depth",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Observe the existing wire decoder traversal for the same finished raw type. Generate nested valid types at the limit and one beyond it. Keep separate DDL and canonical-data budgets. Retain exact limit256 acceptance and257 refusal where those limits are configured. Framing charges must not reduce semantic depth. Do not add a depth restriction to DdlLowerPlan.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "RuntimeGrammar.WireAdmission",
+      "name": "exact_section_depth_limits_are_not_reduced_by_framing",
+      "source_storage": "repository",
+      "source": "formal/rocq/runtime_grammar/theories/WireAdmission.v",
+      "source_sha256": "833cecc1d56d68eef5c9f9e68d9fcca1b71c9842b5b43b16529d04bb73c9f2ec",
+      "property_group": "depth",
+      "owner_task_id": 12347,
+      "related_owner_task_ids": [
+        12344,
+        12346,
+        12356
+      ],
+      "origin_task_id": 12339,
+      "behavior_contract": "Observe the existing wire decoder traversal for the same finished raw type. Generate nested valid types at the limit and one beyond it. Keep separate DDL and canonical-data budgets. Retain exact limit256 acceptance and257 refusal where those limits are configured. Framing charges must not reduce semantic depth. Do not add a depth restriction to DdlLowerPlan.",
+      "planned_property_locations": [
+        "rholang-runtime/src/ddl_ast/context_tests.rs",
+        "rholang-runtime/src/ddl_ast/admission_tests.rs",
+        "rholang-runtime/src/ddl_ast/carrier_tests.rs",
+        "rholang-runtime/src/ddl_ast/receipt_tests.rs",
+        "mettail-elab/src/wire.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "rholang-runtime/src/ddl_ast.rs",
+      "sha256": "ad7a25dc294994a5e019ad37fe68c980661d64873182755f540b850fdf231742",
+      "observation": "try_build retains the iterative Task/FinishNode plan, reverse child scheduling, exact process_jobs roster, and existing outer framing. try_finish_with retains text, single-use slots, suffix assembly, closed lists, and final consumption. The three extension branch families and matching wire arms remain to implement."
+    },
+    {
+      "path": "rholang-runtime/src/ddl_ast/admission.rs",
+      "sha256": "13a2da51b999858ef54d4ba5dd2326a496b1a62363a9fabc9f705518f1651f06",
+      "observation": "Existing reservation calls precharge branch expansion, borrowed rosters, task/operation storage, constructors, and normal cleanup. Changed branches must update the existing local shape census. No second resource controller is introduced."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast.rs",
+      "sha256": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+      "observation": "enter_ddl passes the same process_jobs roster into the existing worker. Kont::Ddl consumes its completed children. Error propagation must not publish a partial DDL root."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast/constructed_value.rs",
+      "sha256": "fc0055f143a2870942f8541903414569f5487cd123496e8123fbb1696b90aa1d",
+      "observation": "The decorated text/list constructors use the same native text/list helpers. List child.par values retain order. Existing receipt and resource behavior remains distinct from the erased value equation."
+    },
+    {
+      "path": "rholang-runtime/src/rholang_ast/target.rs",
+      "sha256": "790e75ce6dbba51f7ce082c5b84f400ce64d22409956859ef2d237e397ad8cd3",
+      "observation": "The plain target uses the existing text and closed DDL list constructors. Ordinary child-union list metadata is not the DDL policy."
+    },
+    {
+      "path": "mettail-elab/src/wire.rs",
+      "sha256": "bd441983b8b874f939b26bfecd2e46bbe15da3ae84f84c1d61a951d78465d2d3",
+      "observation": "decode_builder, decode_binding, and decode_equation require matching extension branches. Existing recursive context decoding supplies complete types. The actual decoder worklist supplies depth observations. Legacy envelope and framing, independent depth sections, and semantic admission remain."
+    }
+  ],
+  "source_refinement_limits": [
+    "This component verifies a source-observation contract before extension Rust. It does not execute Rust or prove extraction from Rust.",
+    "TypeValueAt is a finite structural relation over existing canonical and wire values, not a new parser or executable codec. One fixed name observer is used throughout an observed plan.",
+    "PlanObservation getters must observe one actual source plan, original AST occurrences, exact operation positions, state snapshots, process roster, decoder call, and final call. Arbitrary getters do not establish source correspondence.",
+    "The terminal-call join binds final publication to the same last operation, after-stack, and remaining slots. Its invariant is required of the observed source execution.",
+    "Child results remain conditional on the exact original handles and existing child lowering. Equal-valued occurrences are not collapsed. No new interpreter or traversal model is introduced.",
+    "F04G supplies valid source readings. Branch observations retain the complete AST fields but do not admit malformed grammar readings or establish semantic binder validity.",
+    "NativeValueImage erasure instantiates existing source constructor equations. It does not mechanize Par protobuf extraction or prove arbitrary DdlWireValue implementations correct.",
+    "Resource observations retain actual reservation results and charges. They do not establish physical allocator recovery, private stack rollback, foreign callback termination, or identical carrier resource traces.",
+    "Depth work observations must come from the same actual wire decoder traversal. The proof does not infer their completeness from an arbitrary list. DdlLowerPlan itself has no new depth gate.",
+    "Graph and equation controls isolate structural transport. Their child handles do not claim a fully admitted language or theory.",
+    "Shared canonical admission, graph resolution, registration, and family compilation retain their existing owners. The P16 source candidate contract still applies after this structural boundary.",
+    "All invariant-derived implementation properties remain planned until task12347 runs them. The integrated gate and other frontend correspondences still precede extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+    "stage_path": "proof/RewriteDdlLoweringTransport.v",
+    "sha256": "66dba999554ed086b36150827c5dd44709aebb5c93921502310dda15d0bf2143",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteDdlLoweringTransport.v"
+  }
+}

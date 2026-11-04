@@ -828,5 +828,213 @@
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/CanonicalValueLiteral.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.WireAdmission",
+    "stage_path": "deps/RuntimeGrammar/WireAdmission.v",
+    "sha256": "833cecc1d56d68eef5c9f9e68d9fcca1b71c9842b5b43b16529d04bb73c9f2ec",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/WireAdmission.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "PrattailWpdaRuntime.ReconstructionWorkBudget",
+    "stage_path": "deps/PrattailWpdaRuntime/ReconstructionWorkBudget.v",
+    "sha256": "2c777150012b8cf72aba60dba1819a4d5a59739485f837322d1cefceb5e0edef",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/ReconstructionWorkBudget.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.DdlFinishErasure",
+    "stage_path": "deps/RhoBridge/DdlFinishErasure.v",
+    "sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "Trampoline.WorklistFoldEquivalence",
+    "stage_path": "deps/Trampoline/WorklistFoldEquivalence.v",
+    "sha256": "22fc16d80f67732b4b614efe81fc27d72c826b31f9a7b0a5187b729bf50e5a74",
+    "storage": "repository",
+    "path": "formal/rocq/trampoline/theories/WorklistFoldEquivalence.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangTargetConstruction",
+    "stage_path": "deps/RhoBridge/RholangTargetConstruction.v",
+    "sha256": "99ef244009df4c4e4d26d290cd105549ed57dc4f6f78b31348fa605bd3b14a83",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangTargetConstruction.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangConstructionProtocol",
+    "stage_path": "deps/RhoBridge/RholangConstructionProtocol.v",
+    "sha256": "93e0692eac647d200aef998d9a9c0d42794efeaa5d266208944d71ff1ed83f7b",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangConstructionProtocol.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangFreshDescriptor",
+    "stage_path": "deps/RhoBridge/RholangFreshDescriptor.v",
+    "sha256": "b6deab9f4332852116305c1ef34dafab0b446fe7f230f1bf8713268085b704b8",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangFreshDescriptor.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphInterpretation",
+    "stage_path": "deps/RhoBridge/RholangInitialGraphInterpretation.v",
+    "sha256": "914a2306efdb3ca9680d2a5f81307fb35797d042eb6a52ea3b4ea09727a84c97",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangInitialGraphInterpretation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangWorklistStorage",
+    "stage_path": "deps/RhoBridge/RholangWorklistStorage.v",
+    "sha256": "402ad20260f3290e3c34fd6404e80a50035feaa203891d5366adc2bba5001a18",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangWorklistStorage.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangConstructionFacts",
+    "stage_path": "deps/RhoBridge/RholangConstructionFacts.v",
+    "sha256": "9c30a802c1e583c401c8e6e1c0bd28917ed32c2d2bc2ef30ec7ccb7a868fc416",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangConstructionFacts.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangCanonicalMetadata",
+    "stage_path": "deps/RhoBridge/RholangCanonicalMetadata.v",
+    "sha256": "8a20cf40dd1df631436c52c50906fa3c01f4b42abede4b3c86b4eac08b630bdd",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangCanonicalMetadata.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangWorklistConstruction",
+    "stage_path": "deps/RhoBridge/RholangWorklistConstruction.v",
+    "sha256": "7d864d657650aad289017135a60b27dde8b576b7f5f1c4d32e975010780f8d05",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangWorklistConstruction.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangGraphCapacity",
+    "stage_path": "deps/RhoBridge/RholangGraphCapacity.v",
+    "sha256": "b7d8547d13d7de48a6e2bcfb1a16b6e16c685cece473f2871bc986dc122a36f1",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangGraphCapacity.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphMachine",
+    "stage_path": "deps/RhoBridge/RholangInitialGraphMachine.v",
+    "sha256": "3d624bc669a4f5aa324f8979c5de00032f8c5cc1290b7291f54fcf1076ed5bf6",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangInitialGraphMachine.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphResources",
+    "stage_path": "deps/RhoBridge/RholangInitialGraphResources.v",
+    "sha256": "5ad191bac0defcc18913204acee530fe2af6b3c2d16547dec0476fb0ec3878bb",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangInitialGraphResources.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangPreparationReservation",
+    "stage_path": "deps/RhoBridge/RholangPreparationReservation.v",
+    "sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.GeneratedDummyCleanupReservation",
+    "stage_path": "deps/RhoBridge/GeneratedDummyCleanupReservation.v",
+    "sha256": "904e5f36835db2dd90eb9bc0dc1c21ce989eda8c6f384933adf46f895ed70c38",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/GeneratedDummyCleanupReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.GeneratedBindingOutputReservation",
+    "stage_path": "deps/RhoBridge/GeneratedBindingOutputReservation.v",
+    "sha256": "4dfa5bcb64f2e7846cfa5a80f6ed03f54f66cf14bae6eaeda21db3e903976d26",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/GeneratedBindingOutputReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.IndexedCopySlots",
+    "stage_path": "deps/RhoBridge/IndexedCopySlots.v",
+    "sha256": "4e923f319b3743445931e51c3f649c2f1924dd4386fe923e4f43ba815d9b2208",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/IndexedCopySlots.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.MonikerLeafOperations",
+    "stage_path": "deps/RhoBridge/MonikerLeafOperations.v",
+    "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.FltSelectorBinding",
+    "stage_path": "deps/RhoBridge/FltSelectorBinding.v",
+    "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.FlatBindingLeafReservation",
+    "stage_path": "deps/RhoBridge/FlatBindingLeafReservation.v",
+    "sha256": "3b91079e09900726c44cee38f15ca28e723c67f33d7d82ceda4627eac878740f",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/FlatBindingLeafReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.ScalarArcBindingReservation",
+    "stage_path": "deps/RhoBridge/ScalarArcBindingReservation.v",
+    "sha256": "3a3b76943d4b0f39f03d294a3acba8142178563b107703737fe709e2906b8437",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/ScalarArcBindingReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RequiredVecBindingReservation",
+    "stage_path": "deps/RhoBridge/RequiredVecBindingReservation.v",
+    "sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangBoundMetadata",
+    "stage_path": "deps/RhoBridge/RholangBoundMetadata.v",
+    "sha256": "88ec0524a721df80423047b9d4fdf9e97ec8eab35b1119e6227d960f3c675e7f",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangBoundMetadata.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RhoBridge.RholangDeepConstructionSize",
+    "stage_path": "deps/RhoBridge/RholangDeepConstructionSize.v",
+    "sha256": "2c148b35c2f8a21fc3e0212aa0e03b0cd6675a6d9e1d8593fb1b547813c14f31",
+    "storage": "repository",
+    "path": "formal/rocq/rho_bridge/theories/RholangDeepConstructionSize.v",
+    "role": "existing_exact_source"
   }
 ]

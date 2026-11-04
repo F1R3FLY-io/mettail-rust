@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+    "exit_code": 0,
+    "seconds": 5.526,
+    "peak_child_rss_kib": 917672
+  }
+]
