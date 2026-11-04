@@ -804,5 +804,13 @@
     "storage": "repository",
     "path": "formal/rocq/runtime_grammar/theories/AuthoredSourcePublication.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyNames",
+    "stage_path": "proof/RewriteFamilyNames.v",
+    "sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+    "storage": "repository",
+    "path": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+    "role": "existing_exact_source"
   }
 ]

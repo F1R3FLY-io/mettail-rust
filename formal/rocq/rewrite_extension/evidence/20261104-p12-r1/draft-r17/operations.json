@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+    "exit_code": 0,
+    "seconds": 4.773,
+    "peak_child_rss_kib": 846336
+  }
+]

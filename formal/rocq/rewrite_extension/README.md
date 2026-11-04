@@ -195,3 +195,11 @@ It reuses the existing registry, source execution, codec, and operand admission.
 Finite controls cover three levels and parallel or nonparallel lower endpoints.
 The declared equation control uses distinct source sides.
 Implementation properties remain assigned to tasks 12351, 12352, 12353, 12367, and 12368.
+
+## Scoped family evidence preservation
+
+[P12](docs/P12.md) connects a named context family to its exact selected child evidence.
+It reuses existing normalization, focus, lexical checks, and complete-support admission.
+Finite application and binder controls preserve actual endpoint types and sibling terms.
+The caller retains the original source readback and complete child-support proofs.
+Implementation properties remain assigned to tasks 12349, 12354, 12355, 12356, 12357, and 12359.

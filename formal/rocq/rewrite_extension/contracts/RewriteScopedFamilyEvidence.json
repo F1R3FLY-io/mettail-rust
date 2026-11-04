@@ -1,0 +1,1084 @@
+{
+  "alias": "P12",
+  "task_id": 12331,
+  "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+  "source": "theories/RewriteScopedFamilyEvidence.v",
+  "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+  "declaration_count": 26,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "selected_endpoint_rows_keep_one_child_occurrence",
+      "statement": "forall root path child ambient request source target,\n  EndpointRowsAt root path child ambient request source target ->\n  ES.value_path source = ES.value_path target /\\\n  ES.value_view source = E.RuleView child /\\ ES.value_view target = E.RuleView child /\\\n  ES.value_source source = fst (E.witness_endpoints child) /\\\n  ES.value_source target = snd (E.witness_endpoints child)",
+      "line": 43,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_different_occurrence_cannot_replace_a_selected_endpoint",
+      "statement": "forall root path child ambient request source target other_path,\n  EndpointRowsAt root path child ambient request source target ->\n  other_path <> path ++ [0] -> ES.value_path source <> other_path",
+      "line": 52,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_endpoint_rows_retain_the_exact_request_scope_and_sort",
+      "statement": "forall root path child ambient request source target,\n  EndpointRowsAt root path child ambient request source target ->\n  O.lexical_scope (ES.value_object_frames source) ambient = Prem.request_scope request /\\\n  O.lexical_scope (ES.value_object_frames target) ambient = Prem.request_scope request /\\\n  ES.value_expected_sort source = Prem.request_category request /\\\n  ES.value_expected_sort target = Prem.request_category request",
+      "line": 58,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_actual_selected_transition_retains_the_valid_child",
+      "statement": "forall root path reference rule activation premise initial final child,\n  SelectedTransitionAt root path reference rule activation premise initial final child ->\n  ES.ValidLocated meaning theory (ES.rule_context child) (E.RuleView child)",
+      "line": 80,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_actual_selected_transition_retains_the_exact_child_path",
+      "statement": "forall root path reference rule activation premise initial final child,\n  SelectedTransitionAt root path reference rule activation premise initial final child ->\n  ES.LocatedPath theory (ES.rule_context root) (E.RuleView root) (path ++ [0])\n    (ES.rule_context child) (E.RuleView child)",
+      "line": 93,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_child_observations_use_the_existing_family_normalization",
+      "statement": "forall Retained admitted ambient descriptor context source_name target_name prior\n    (source_row target_row : @ES.ValueReadback Retained),\n  source_name <> target_name -> prior source_name = None -> prior target_name = None ->\n  admitted (ambient ++ F.introduced_scope context) (F.family_result descriptor) source_row target_row ->\n  F.CoreStep (ObservedChildStep admitted) ambient descriptor context source_name target_name prior\n    (F.plug context (ES.value_observed source_row))\n    (F.plug context (ES.value_observed target_row))",
+      "line": 121,
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_child_observations_preserve_the_existing_parent_types",
+      "statement": "forall Retained (admitted : list F.Binding -> nat -> @ES.ValueReadback Retained ->\n    @ES.ValueReadback Retained -> Prop) categories signature literal_types ambient descriptor arguments context result\n    (source_row target_row : @ES.ValueReadback Retained),\n  F.AdmittedFamily categories signature literal_types ambient descriptor arguments context result ->\n  admitted (ambient ++ F.introduced_scope context) (F.family_result descriptor) source_row target_row ->\n  F.TypedValue signature literal_types (ambient ++ F.introduced_scope context)\n    (ES.value_observed source_row) (F.Category (F.family_result descriptor)) ->\n  F.TypedValue signature literal_types (ambient ++ F.introduced_scope context)\n    (ES.value_observed target_row) (F.Category (F.family_result descriptor)) ->\n  F.TypedValue signature literal_types ambient (F.plug context (ES.value_observed source_row)) result /\\\n  F.TypedValue signature literal_types ambient (F.plug context (ES.value_observed target_row)) result",
+      "line": 138,
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "joined_endpoint_dependencies_obey_the_same_complete_child_allowance",
+      "statement": "forall child values guards names allowed source target parent_source parent_target,\n  ChildSupportFacts child values guards names ->\n  ChildEndpointRowsAt child values source target ->\n  EndpointSupportRowsAgree parent_source source ->\n  EndpointSupportRowsAgree parent_target target ->\n  incl names allowed ->\n  (forall name, RewriteEvidenceSupport.T.FreeDependency atom_observer name\n    (ES.value_observed parent_source) -> In name allowed) /\\\n  (forall name, RewriteEvidenceSupport.T.FreeDependency atom_observer name\n    (ES.value_observed parent_target) -> In name allowed)",
+      "line": 193,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_unknown_child_value_cannot_supply_the_support_projection",
+      "statement": "forall child values guards names row,\n  ChildSupportFacts child values guards names -> In row values ->\n  RewriteEvidenceSupport.T.dependencies atom_observer (ES.value_observed row) <> None",
+      "line": 221,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_unknown_child_guard_cannot_supply_the_support_projection",
+      "statement": "forall child values guards names row,\n  ChildSupportFacts child values guards names -> In row guards -> ES.guard_support row <> None",
+      "line": 231,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "controls_select_the_actual_authored_occurrence",
+      "statement": "forall kind endpoints,\n  Extract.occurrences (shape kind) [] [] = [occurrence kind] /\\\n  Extract.shape_check [0; 1] [(7, descriptor kind)] [] (shape kind) = true /\\\n  Focus.focus ordinary endpoints (shape kind) (path kind) = Some (context kind) /\\\n  F.introduced_scope (context kind) = arguments kind",
+      "line": 299,
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "controls_have_the_declared_parent_type",
+      "statement": "forall kind,\n  F.AdmittedFamily [0; 1] signature literals [] (descriptor kind) (arguments kind)\n    (context kind) (F.Category 0)",
+      "line": 306,
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "control_endpoints_have_their_actual_lexical_types",
+      "statement": "forall kind,\n  F.TypedValue signature literals (arguments kind) (endpoint kind) (F.Category 0) /\\\n  F.TypedValue signature literals (arguments kind) (target_endpoint kind) (F.Category 0)",
+      "line": 330,
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_missing_introduced_argument_is_refused",
+      "statement": "F.family_check [0; 1] (descriptor Nested) [] (arguments Nested) [proc_binder] = false",
+      "line": 353,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "an_escaped_argument_is_refused",
+      "statement": "F.family_check [0; 1] (descriptor Body) [] (arguments Body) [F.binding 12 0] = false",
+      "line": 357,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "open_control_support_uses_the_actual_binder_identities",
+      "statement": "forall observe kind,\n  observe 40 = Some [] ->\n  RewriteEvidenceSupport.T.dependencies observe (endpoint kind) =\n    Some (map F.binder_identity (arguments kind)) /\\\n  RewriteEvidenceSupport.T.dependencies observe (target_endpoint kind) =\n    Some (map F.binder_identity (arguments kind))",
+      "line": 361,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_coordinates_retain_their_exact_lookup_joins",
+      "statement": "forall source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot,\n  SourceRequestAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot ->\n  nth_error (compiler_names source) source_slot = Some (Prem.request_source request) /\\\n  nth_error (compiler_names source) target_slot = Some (Prem.request_target request) /\\\n  nth_error (S.premise_roots (S.rule_arena (compiled_rule source))) premise_ordinal = Some premise_id /\\\n  nth_error (S.premises (S.rule_arena (compiled_rule source))) premise_id =\n    Some (S.Transition source_slot target_slot)",
+      "line": 426,
+      "property_group": "coordinates",
+      "owner_task_id": 12354,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate named family requests with distinct declaration ordinals, original context indices, normalized names, compiler slots, top-level premise positions, and flat Transition IDs. Preserve every exact lookup and named graph independently of its endpoint sort. Vary pre-existing premise counts and reject mismatched source observations.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_source_request_cannot_escape_its_lexical_arguments",
+      "statement": "forall source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot item,\n  SourceRequestAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot ->\n  In item (Extract.occurrence_arguments occurrence) -> In item (Prem.request_scope request)",
+      "line": 443,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "compiled_family_rows_keep_the_exact_named_child",
+      "statement": "forall source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row,\n  CompiledFamilyRowsAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row ->\n  ES.ValidLocated meaning theory (ES.rule_context child) (E.RuleView child) /\\\n  ES.LocatedPath theory (ES.rule_context root) (E.RuleView root) (path ++ [0])\n    (ES.rule_context child) (E.RuleView child) /\\\n  E.RegisteredEvidence meaning theory headers ordinary graphs ordinary_constructors registrations\n    graph constructor child /\\\n  ES.value_source source_row = fst (E.witness_endpoints child) /\\\n  ES.value_source target_row = snd (E.witness_endpoints child)",
+      "line": 476,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "another_child_cannot_replace_the_selected_family_occurrence",
+      "statement": "forall source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row other_context other_child,\n  CompiledFamilyRowsAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row ->\n  ES.LocatedPath theory (ES.rule_context root) (E.RuleView root) (path ++ [0])\n    other_context (E.RuleView other_child) ->\n  other_child = child",
+      "line": 502,
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_family_support_preserves_the_actual_argument_allowance",
+      "statement": "forall source_row target_row,\n  SelectedFamilySupport source_row target_row ->\n  (forall name, RewriteEvidenceSupport.T.FreeDependency atom_observer name\n    (ES.value_observed source_row) ->\n    In name (map F.binder_identity (ambient ++ Extract.occurrence_arguments occurrence))) /\\\n  (forall name, RewriteEvidenceSupport.T.FreeDependency atom_observer name\n    (ES.value_observed target_row) ->\n    In name (map F.binder_identity (ambient ++ Extract.occurrence_arguments occurrence)))",
+      "line": 558,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_escaped_child_dependency_refuses_selected_family_support",
+      "statement": "forall source_row target_row name,\n  RewriteEvidenceSupport.T.FreeDependency atom_observer name (ES.value_observed target_row) ->\n  ~ In name (map F.binder_identity (ambient ++ Extract.occurrence_arguments occurrence)) ->\n  ~ SelectedFamilySupport source_row target_row",
+      "line": 573,
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_compiled_family_executes_in_the_exact_authored_focus",
+      "statement": "forall shape ordinary_values endpoints context prior source_row target_row,\n  CompiledFamilyRowsAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row ->\n  SelectedFamilySupport source_row target_row ->\n  Extract.extract_pair (Boundary.rule_left (original_rule source))\n    (Boundary.rule_right (original_rule source)) = Some shape ->\n  Focus.focus ordinary_values endpoints shape (Extract.occurrence_path occurrence) = Some context ->\n  endpoints (Extract.occurrence_family occurrence) = Some (ES.value_observed source_row) ->\n  Prem.request_source request <> Prem.request_target request ->\n  prior (Prem.request_source request) = None -> prior (Prem.request_target request) = None ->\n  F.CoreStep SelectedFamilyStep ambient descriptor context\n    (Prem.request_source request) (Prem.request_target request) prior\n    (F.plug context (ES.value_observed source_row)) (F.plug context (ES.value_observed target_row)) /\\\n  Extract.instantiate ordinary_values endpoints shape = Some (F.plug context (ES.value_observed source_row)) /\\\n  Extract.instantiate ordinary_values\n    (F.write_binding endpoints (Extract.occurrence_family occurrence) (ES.value_observed target_row)) shape =\n    Some (F.plug context (ES.value_observed target_row))",
+      "line": 584,
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "selected_family_controls_execute_with_unchanged_siblings",
+      "statement": "forall kind endpoints prior source_row target_row,\n  occurrence = Controls.occurrence kind ->\n  CompiledFamilyRowsAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row ->\n  SelectedFamilySupport source_row target_row ->\n  Extract.extract_pair (Boundary.rule_left (original_rule source))\n    (Boundary.rule_right (original_rule source)) = Some (Controls.shape kind) ->\n  endpoints 7 = Some (ES.value_observed source_row) ->\n  Prem.request_source request <> Prem.request_target request ->\n  prior (Prem.request_source request) = None -> prior (Prem.request_target request) = None ->\n  F.CoreStep SelectedFamilyStep ambient descriptor (Controls.context kind)\n    (Prem.request_source request) (Prem.request_target request) prior\n    (F.plug (Controls.context kind) (ES.value_observed source_row))\n    (F.plug (Controls.context kind) (ES.value_observed target_row)) /\\\n  Extract.instantiate Controls.ordinary endpoints (Controls.shape kind) =\n    Some (F.plug (Controls.context kind) (ES.value_observed source_row)) /\\\n  Extract.instantiate Controls.ordinary\n    (F.write_binding endpoints 7 (ES.value_observed target_row)) (Controls.shape kind) =\n    Some (F.plug (Controls.context kind) (ES.value_observed target_row))",
+      "line": 632,
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "actual_open_control_rows_execute_and_preserve_parent_types",
+      "statement": "forall kind source_row target_row,\n  ambient = [] -> descriptor = Controls.descriptor kind ->\n  occurrence = Controls.occurrence kind ->\n  CompiledFamilyRowsAt source categories ambient ordinal context_index graph request occurrence descriptor\n    premise_ordinal premise_id source_slot target_slot root path reference activation initial final\n    child constructor source_row target_row ->\n  SelectedFamilySupport source_row target_row ->\n  Extract.extract_pair (Boundary.rule_left (original_rule source))\n    (Boundary.rule_right (original_rule source)) = Some (Controls.shape kind) ->\n  ES.value_observed source_row = Controls.endpoint kind ->\n  ES.value_observed target_row = Controls.target_endpoint kind ->\n  Prem.request_source request <> Prem.request_target request ->\n  F.CoreStep SelectedFamilyStep ambient descriptor (Controls.context kind)\n    (Prem.request_source request) (Prem.request_target request) (fun _ => None)\n    (F.plug (Controls.context kind) (Controls.endpoint kind))\n    (F.plug (Controls.context kind) (Controls.target_endpoint kind)) /\\\n  F.TypedValue Controls.signature Controls.literals []\n    (F.plug (Controls.context kind) (Controls.endpoint kind)) (F.Category 0) /\\\n  F.TypedValue Controls.signature Controls.literals []\n    (F.plug (Controls.context kind) (Controls.target_endpoint kind)) (F.Category 0)",
+      "line": 666,
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "failed_family_normalization_cannot_supply_an_admitted_result",
+      "statement": "forall categories ambient original,\n  Boundary.normalize_rule categories ambient original = None ->\n  ~ exists normalized, Boundary.normalize_rule categories ambient original = Some normalized",
+      "line": 708,
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNormalization",
+      "name": "explicit_family_step_iff_existing_premise",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNormalization",
+      "name": "checked_family_execution_preserves_parent_types",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNormalization",
+      "name": "checked_family_matching_and_reconstruction_are_equivalent",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNormalization",
+      "name": "accepted_family_has_no_escaped_argument",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyBoundary",
+      "name": "normalization_preserves_existing_rule_data",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "property_group": "coordinates",
+      "owner_task_id": 12354,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate named family requests with distinct declaration ordinals, original context indices, normalized names, compiler slots, top-level premise positions, and flat Transition IDs. Preserve every exact lookup and named graph independently of its endpoint sort. Vary pre-existing premise counts and reject mismatched source observations.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyBoundary",
+      "name": "failed_normalization_keeps_the_entire_rule_store",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNames",
+      "name": "resolved_slot_contains_the_requested_name",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+      "source_sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+      "property_group": "coordinates",
+      "owner_task_id": 12354,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate named family requests with distinct declaration ordinals, original context indices, normalized names, compiler slots, top-level premise positions, and flat Transition IDs. Preserve every exact lookup and named graph independently of its endpoint sort. Vary pre-existing premise counts and reject mismatched source observations.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyFocus",
+      "name": "each_collected_occurrence_has_its_recorded_path_and_scope",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyFocus",
+      "name": "focused_family_uses_the_existing_single_hole_context",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyFocus",
+      "name": "updating_a_unique_family_is_single_hole_plugging",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "property_group": "normalization",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "For the same admitted child rows, execute the existing family normalization at the actual extracted occurrence. Generate application, lambda, name-scope, and nested-binder shapes. Preserve sibling terms, fresh endpoint names, and existing parent types. Keep failed normalization outside admitted execution. The source caller must supply original complete E2 row and child admission.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyContext",
+      "name": "family_shapes_are_disjoint_from_ordinary_types",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyContext.v",
+      "source_sha256": "72153c8ae6a3d1aa5366494b1ebc3e0f214fe4c52105f52072d4ddb44dda68c6",
+      "property_group": "roles",
+      "owner_task_id": 12349,
+      "related_owner_task_ids": [
+        12354
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Preserve the existing separation between ordinary values and context families. Classify the actual binding role before family checking. Do not admit a family through an ordinary value path or execute a failed family normalization as a fallback.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "one_witness_path_determines_one_context_and_view",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "occurrence",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Select the actual child transition witness and its two endpoint rows at the same parent-relative path, fields 3 and 6, entry zero. Retain exact graph registration, source execution, scope, sort, and observed values. Reject unrelated child witnesses and equal values from different occurrences.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "complete_support_covers_every_value_and_guard_observation",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceSupport",
+      "name": "a_reached_guard_cannot_be_omitted_from_complete_support",
+      "source_storage": "package",
+      "source": "theories/RewriteEvidenceSupport.v",
+      "source_sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913",
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "support_membership_matches_independent_free_dependency",
+      "source_storage": "package",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "name": "dependency_allowance_check_is_exact",
+      "source_storage": "package",
+      "source": "theories/TypedRewriteContext.v",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "property_group": "support",
+      "owner_task_id": 12359,
+      "related_owner_task_ids": [
+        12354,
+        12357
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate complete child value and guard rosters under one fixed admitted source and atom observer. Retain original EvidenceSupportAt. Join parent-relative and child-relative endpoint rows by retained handle, physical witness root, quote root, and observed value without equating their paths. Require all child dependencies within the ambient and actual argument allowance. Reject unknown support, omitted actual guards, and escaped dependencies. Atom typing alone does not establish closed support.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteSourceBoundTyping",
+      "name": "the_actual_variable_producer_types_a_body_under_its_two_exact_frames",
+      "source_storage": "package",
+      "source": "theories/RewriteSourceBoundTyping.v",
+      "source_sha256": "ca7c8532b88547152e5e7df2fe8d937268244b7d8f5c62534b1f889f311d0438",
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteSourceBoundTyping",
+      "name": "the_actual_unary_scope_and_variable_body_compose_at_the_declared_function_sort",
+      "source_storage": "package",
+      "source": "theories/RewriteSourceBoundTyping.v",
+      "source_sha256": "ca7c8532b88547152e5e7df2fe8d937268244b7d8f5c62534b1f889f311d0438",
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+      "name": "source_identity_uses_its_declared_semantic_domain",
+      "source_storage": "package",
+      "source": "theories/RewriteFunctionFieldControls.v",
+      "source_sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+      "name": "ordinary_and_nested_identities_have_complete_source_witnesses",
+      "source_storage": "package",
+      "source": "theories/RewriteFunctionFieldControls.v",
+      "source_sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+      "property_group": "typing",
+      "owner_task_id": 12357,
+      "related_owner_task_ids": [
+        12354,
+        12355,
+        12356
+      ],
+      "origin_task_id": 12331,
+      "behavior_contract": "Generate checked contexts and exact observed open endpoints with Proc and Name binders. Preserve the existing TypedValue and TypedContext premises and parent result type. Include nontrivial bound-name and two-binder endpoints. Do not replace these premises with RegisteredTyped or infer a general value conversion.",
+      "planned_property_locations": [
+        "grammar-core/src/rewrite_family.rs",
+        "languages/tests",
+        "ast/src/rewrite_family.rs",
+        "mettail-elab/src/theory_compile/rewrite_family.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "grammar-core/src/rewrite_family.rs",
+      "sha256": "872e317cc18567e3de9bac40f146a05dcdab827b89fbb3b2f2ee3c75ff6a0dc5",
+      "observation": "The existing family planner emits normalized families in declaration order and retains original context indices. Task12354 must retain the exact named graph and checked argument evidence."
+    },
+    {
+      "path": "ast/src/rewrite_family.rs",
+      "sha256": "4aaaba1d9a4b754ea833b205c350d58fdbcb4ff0a1129c974470be68fb495509",
+      "observation": "Macro normalization reads the original context declaration, appends the generated source parameter, and appends congruence. Task12355 must preserve the same checked family observation."
+    },
+    {
+      "path": "mettail-elab/src/theory_compile/rewrite_family.rs",
+      "sha256": "00e3b75c2e6612a25b96c2e0e4c49599df2d16bf350f83b94f04482a190b91f3",
+      "observation": "Canonical lowering retains the original family context and appends the normalized parameter and premise. Task12356 must preserve the exact authored selection."
+    },
+    {
+      "path": "mettail-elab/src/theory_compile.rs",
+      "sha256": "050f34dbd5cde0c19be26cdaaa401c335415fae0370eacb3934f02c65a5a5c37",
+      "observation": "Existing Transition compilation resolves source names through variable_ids, creates a fresh target slot, and emits a flat instruction referenced by premise_roots. These coordinates are distinct."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "05c721b8c991093b5ef2c1e1fc15a49d79d78bb3b5693a036c3a62051669cf0c",
+      "observation": "The existing transition and evidence paths remain the execution mechanism. Tasks12357 and12359 must preserve exact child evidence, scope, endpoint observations, and complete dependency allowance."
+    }
+  ],
+  "source_refinement_limits": [
+    "SourceRequestAt is a join over fixed existing source observations, not another compiler or plan representation.",
+    "The caller retains original ValueReadbackAt for the SAME parent-relative endpoint rows and EvidenceSupportAt for the SAME child, complete rosters, dependency names, physical arena/root, source, and observer.",
+    "ChildSupportFacts is a projection of E2 conclusions. It does not independently establish guard roster completeness.",
+    "Parent-relative and child-relative endpoint rows have different paths. Their retained handle, physical root, quote root, and observed value joins are explicit. Handle equality alone does not imply observed-value equality.",
+    "The existing TypedValue and TypedContext premises remain distinct from registered evidence typing. No general conversion is asserted.",
+    "Finite controls construct actual open lexical endpoint forms and specialize existing family execution conditionally on complete source admission. They do not construct an independent compiler/loader/E2 fixture.",
+    "The finite UseName constructor belongs only to the example signature. Explicit atom support calculations require the observer premise, not merely atom typing.",
+    "Implementation properties remain assigned to12349,12354,12355,12356,12357,12359. The integrated gate and four frontend correspondences precede extension Rust."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+    "stage_path": "proof/RewriteScopedFamilyEvidence.v",
+    "sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteScopedFamilyEvidence.v"
+  }
+}
