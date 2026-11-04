@@ -1,0 +1,61 @@
+[
+  {
+    "operation": "RewriteMacroExtensionTransport.assumptions",
+    "command": [
+      "coqc",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Trampoline",
+      "Trampoline",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/frontend-correspondence-closure-r1/RewriteMacroExtensionTransportAssumptions.v"
+    ],
+    "exit_code": 0,
+    "log": "RewriteMacroExtensionTransport.assumptions.log",
+    "seconds": 5.125,
+    "peak_child_rss_kib": 913520
+  },
+  {
+    "operation": "RewriteMacroExtensionTransport.kernel",
+    "command": [
+      "coqchk",
+      "-silent",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Trampoline",
+      "Trampoline",
+      "IntegratedRewrite.RewriteMacroExtensionTransport"
+    ],
+    "exit_code": 0,
+    "log": "RewriteMacroExtensionTransport.kernel.log",
+    "seconds": 52.305,
+    "peak_child_rss_kib": 913520
+  }
+]

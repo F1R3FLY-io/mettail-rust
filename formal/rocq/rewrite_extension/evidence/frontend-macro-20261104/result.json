@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "name": "RewriteMacroExtensionTransport",
+  "closed_declarations": 31,
+  "mapped_reused_invariants": 21,
+  "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+  "source_modules": 115,
+  "kernel_check_mode": "independent_full_dependency_closure",
+  "address_space_limit_bytes": 1610612736,
+  "peak_child_rss_kib": 913520,
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "implementation_properties_run": false,
+  "batch_result_sha256": "9ebaa44212161ff641d71e580ad19745174a6689c707bcb0d37d01fb944c1c67"
+}

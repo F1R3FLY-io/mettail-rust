@@ -1,0 +1,1535 @@
+{
+  "alias": "Macro",
+  "task_id": 12336,
+  "module": "IntegratedRewrite.RewriteMacroExtensionTransport",
+  "source": "theories/RewriteMacroExtensionTransport.v",
+  "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+  "declaration_count": 31,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "a_complete_type_reading_is_unique",
+      "statement": "forall handle first,\n  TypeAt handle first -> forall second, TypeAt handle second -> first = second",
+      "line": 77,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "source_children_keep_their_actual_occurrence_positions",
+      "statement": "forall root path terminal,\n  DescendantAt root path terminal -> forall other,\n  DescendantAt root path other -> terminal = other",
+      "line": 89,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_arrow_under_any_legacy_wrapper_still_supplies_demand",
+      "statement": "forall root child path terminal,\n  In child (children (head_at root)) -> DescendantAt child path terminal ->\n  is_arrow (head_at terminal) = true -> FunctionAt root",
+      "line": 99,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_base_type_has_no_function_demand",
+      "statement": "forall root name,\n  head_at root = BaseHead name -> ~ FunctionAt root",
+      "line": 109,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "legacy_roots_cannot_be_reinterpreted_as_extension_types",
+      "statement": "forall root ast,\n  is_legacy (head_at root) = true -> ~ TypeAt root ast",
+      "line": 121,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Lemma",
+      "name": "each_source_child_of_a_represented_type_is_represented",
+      "statement": "forall root ast child,\n  TypeAt root ast -> In child (children (head_at root)) -> exists child_ast, TypeAt child child_ast",
+      "line": 125,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_represented_type_cannot_contain_an_opaque_legacy_branch",
+      "statement": "forall root ast,\n  TypeAt root ast -> ~ LegacyAt root",
+      "line": 132,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_source_type_uses_existing_common_meaning",
+      "statement": "forall root ast ordinary graphs normalized,\n  TypeAt root ast ->\n  (P.TypeTransportAt ordinary graphs (Wire.select_wire (D.type_observation ast)) ast normalized <->\n   (exists registry, G.RegistryMeaning ordinary graphs registry) /\\\n   G.TypeExpansion ordinary graphs (P.common_type ast) normalized)",
+      "line": 143,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "canonical_projection_retains_the_complete_semantic_roster",
+      "statement": "forall source position leaves fields projected,\n  TypeProjectionFrom source position leaves fields projected -> Forall2 (FieldAt source) leaves fields",
+      "line": 208,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_projected_type_keeps_its_original_position_and_actual_payload",
+      "statement": "forall source position leaves fields projected row,\n  TypeProjectionFrom source position leaves fields projected -> In row projected ->\n  exists relative leaf handle,\n    projected_field_position row = position + relative /\\\n    nth_error leaves relative = Some leaf /\\\n    nth_error fields relative = Some (semantic_row row) /\\\n    original_parameter row = Params.original_handle leaf /\\\n    parameter_type leaf = Some handle /\\ TypeAt (type_head source) handle (complete_type row) /\\\n    P.TypeTransportAt (ordinary source) (graphs source) (wire_of (complete_payload row))\n      (complete_type row) (normalized_of (complete_payload row))",
+      "line": 216,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_omitted_semantic_field_has_an_actual_legacy_occurrence",
+      "statement": "forall source position leaves fields projected relative leaf,\n  TypeProjectionFrom source position leaves fields projected ->\n  nth_error leaves relative = Some leaf ->\n  (forall row, In row projected -> projected_field_position row <> position + relative) ->\n  exists handle, parameter_type leaf = Some handle /\\ LegacyAt (type_head source) handle",
+      "line": 238,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_exact_indexed_projection_satisfies_existing_canonical_type_transport",
+      "statement": "forall source position leaves fields projected field_wire field_type,\n  TypeProjectionFrom source position leaves fields projected ->\n  (forall row, In row projected -> field_wire (field_identity row) = wire_of (complete_payload row)) ->\n  (forall row, In row projected -> field_type (field_identity row) = complete_type row) ->\n  Forall2 (fun identity row => fst row = identity /\\\n    P.TypeTransportAt (ordinary source) (graphs source) (field_wire identity) (field_type identity) (snd row))\n    (map field_identity projected)\n    (map (fun row => (field_identity row, normalized_of (complete_payload row))) projected)",
+      "line": 259,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_semantic_type_roster_retains_every_typed_parameter",
+      "statement": "forall source leaves,\n  CompleteSemanticTypesAt source leaves ->\n  map fst (semantic_type_rows source) = map Params.original_handle (typed_parameters leaves)",
+      "line": 285,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_semantic_type_row_retains_its_actual_source_occurrence",
+      "statement": "forall source leaves position leaf row,\n  CompleteSemanticTypesAt source leaves ->\n  nth_error (typed_parameters leaves) position = Some leaf ->\n  nth_error (semantic_type_rows source) position = Some row ->\n  FieldAt source leaf row /\\ fst row = Params.original_handle leaf",
+      "line": 293,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "an_ordinary_function_field_enables_the_same_shared_pair_roster",
+      "statement": "forall source groups,\n  DemandAt source groups -> SourceFunctionAt source (concat groups) ->\n  actual_pairs source = admitted_pairs source",
+      "line": 321,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "existing_binder_demand_preserves_the_entire_historical_pair_roster",
+      "statement": "forall source groups,\n  DemandAt source groups -> binder_answer source = true ->\n  actual_pairs source = admitted_pairs source",
+      "line": 329,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "function_free_binder_free_sources_keep_an_empty_pair_roster",
+      "statement": "forall source groups,\n  DemandAt source groups -> binder_answer source = false -> ~ SourceFunctionAt source (concat groups) ->\n  actual_pairs source = []",
+      "line": 334,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "function_demand_uses_the_same_callback_and_all_four_existing_branches",
+      "statement": "forall source groups result pair_index domain,\n  DemandAt source groups -> SourceFunctionAt source (concat groups) -> HolEmissionAt source result ->\n  nth_error (pair_domains result (admitted_pairs source)) pair_index = Some domain ->\n  actual_hol source result = hol_call source result (pair_domains result (admitted_pairs source)) /\\\n  exists lam mlam apply mapply,\n    B.RawHolBlock kind fields binder_pair plain sequence result domain lam mlam apply mapply /\\\n    nth_error (actual_hol source result) (4 * pair_index) = Some lam /\\\n    nth_error (actual_hol source result) (4 * pair_index + 1) = Some mlam /\\\n    nth_error (actual_hol source result) (4 * pair_index + 2) = Some apply /\\\n    nth_error (actual_hol source result) (4 * pair_index + 3) = Some mapply",
+      "line": 359,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "sole_transformer_uses_the_original_parameter_reader",
+      "statement": "A.SourceParameters fixture_parameters 0 false [fixture_parameter]",
+      "line": 396,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "ordinary_transformer_has_a_complete_source_type",
+      "statement": "TypeAt fixture_head 0 transformer_type",
+      "line": 402,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "sole_ordinary_transformer_field_supplies_function_demand",
+      "statement": "FunctionAt fixture_head 0",
+      "line": 405,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "map_value_function_keeps_its_ordered_path",
+      "statement": "TypeAt fixture_head 3 (D.MapType (D.Category 10) transformer_type) /\\\n  DescendantAt fixture_head 3 [1] 0 /\\ FunctionAt fixture_head 3",
+      "line": 408,
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "legacy_refinement_and_unary_pathmap_do_not_hide_nested_function_demand",
+      "statement": "LegacyAt fixture_head 5 /\\ FunctionAt fixture_head 5 /\\\n  fixture_head 5 = RefinedHead 99 4 777",
+      "line": 417,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_function_free_category_supplies_no_demand",
+      "statement": "~ FunctionAt fixture_head 2",
+      "line": 426,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "a_binder_free_language_with_one_transformer_has_the_shared_demand",
+      "statement": "@DemandAt unit (fun _ => fixture_parameters) (fun _ => fixture_head)\n    (fun _ => false) (fun _ => true) (fun _ => fixture_pairs) (fun _ => fixture_pairs)\n    (fun _ => [0]) tt [[fixture_parameter]]",
+      "line": 429,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Example",
+      "name": "the_same_single_pair_selects_the_existing_four_producer_branches",
+      "statement": "B.HolBlocks FC.fixture_kind FC.fixture_raw_fields FC.fixture_pair\n    (fun category => (category, false)) (fun category => (category, true)) 7\n    (pair_domains 7 fixture_pairs) [4; 5; 6; 7]",
+      "line": 443,
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "a_complete_type_uses_the_same_parameter_at_its_independent_storage_position",
+      "statement": "forall source root leaves walk argument leaf handle ast,\n  A.SourceParameters (store source) root false leaves -> Layout.ConsistentDeclarations leaves ->\n  Layout.ObservedWalk leaves (Layout.select_top_scope (store source) (Params.source_parameters (store source) root)) walk ->\n  nth_error leaves argument = Some leaf -> parameter_type leaf = Some handle ->\n  TypeAt (heads source) handle ast ->\n  exists position,\n    A.ArgumentAssociation leaves\n      (Layout.complete_layout walk (Layout.select_top_scope (store source) (Params.source_parameters (store source) root)) leaves)\n      argument position /\\\n    Layout.LeafFromStore (store source) leaf /\\ TypeAt (heads source) handle ast",
+      "line": 462,
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_complete_macro_projection_derives_the_canonical_type_roster",
+      "statement": "forall source candidate,\n  MacroTypesAt source candidate ->\n  P.TypeFieldsAt ordinary_sorts graph_declarations type_fields field_wire field_type candidate_types source candidate",
+      "line": 693,
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "the_context_snapshot_keeps_the_same_original_context_and_compile_call",
+      "statement": "forall context rows,\n  MacroContextAt context rows -> exists snapshot,\n    context_snapshot context = Some snapshot /\\\n    original_declarations context = snapshot_declarations snapshot /\\\n    compile_snapshot context snapshot = Some (context_program context)",
+      "line": 702,
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "local_macro_source_connections_derive_complete_common_admission",
+      "statement": "forall source candidate rows,\n  LanguageRostersAt source ->\n  source_candidate source = Some candidate ->\n  (extension_present source = true <->\n    P.UsesExtension intern_name graph_member original_rules source) ->\n  (extension_present source = true -> source_version source = 3 \\/ source_version source = 4) ->\n  candidate_theory candidate = source_theory source ->\n  P.GraphMetadataAt (intern_name source) (graph_member source) (graph_declarations source) ->\n  P.CompiledRulesAt source (source_theory source) intern_name original_rules compiled_rule evidence_constructor rows ->\n  P.MetadataChecks (ordinary_sorts source) (graph_declarations source) (ordinary_constructors source) rows ->\n  candidate_graphs candidate = graph_declarations source ->\n  candidate_headers candidate = P.derived_headers (source_theory source) rows ->\n  candidate_registrations candidate = P.derived_registrations rows ->\n  MacroTypesAt source candidate -> MacroContextsAt source candidate ->\n  CanonicalCandidateAt source candidate rows",
+      "line": 710,
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "kind": "Theorem",
+      "name": "every_semantic_parameter_has_an_actual_term_and_local_argument_origin",
+      "statement": "forall source candidate leaf,\n  LanguageRostersAt source -> MacroTypesAt source candidate ->\n  In leaf (typed_parameters (concat (macro_groups source))) ->\n  exists term_position term leaves argument,\n    nth_error (language_terms source) term_position = Some term /\\\n    nth_error (macro_groups source) term_position = Some leaves /\\\n    nth_error leaves argument = Some leaf /\\\n    A.SourceParameters (macro_parameters source) (term_parameters source term) false leaves",
+      "line": 736,
+      "property_group": "origins",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete language term and parameter rosters with repeated equal-valued parameters. Retain every typed semantic parameter and its actual term and local argument position. Keep the filtered canonical position separate from original argument and generated storage positions. Preserve complete actual compiler payloads and exact ordered candidate projections. Omit only types with actual legacy occurrences.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "reused_invariants": [
+    {
+      "module": "PrattailWpdaRuntime.BinderPresenceProjection",
+      "name": "successful_scan_is_original_recursive_predicate",
+      "source_storage": "repository",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/BinderPresenceProjection.v",
+      "source_sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262",
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "PrattailWpdaRuntime.BinderPresenceProjection",
+      "name": "rule_combines_both_original_predicates",
+      "source_storage": "repository",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/BinderPresenceProjection.v",
+      "source_sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262",
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "name": "source_bound_completion_derives_both_argument_associations",
+      "source_storage": "package",
+      "source": "theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "name": "source_bound_completed_projection_joins_the_same_parameter_store",
+      "source_storage": "package",
+      "source": "theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "name": "classification_retains_the_complete_original_metadata",
+      "source_storage": "package",
+      "source": "theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "name": "declaration_order_remains_exact_through_classification",
+      "source_storage": "package",
+      "source": "theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProducerBinding",
+      "name": "a_bound_row_retains_raw_kind_complete_fields_payload_and_separate_coordinates",
+      "source_storage": "package",
+      "source": "theories/RewriteProducerBinding.v",
+      "source_sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProducerBinding",
+      "name": "the_bound_descriptor_joins_generated_tags_to_canonical_coordinates",
+      "source_storage": "package",
+      "source": "theories/RewriteProducerBinding.v",
+      "source_sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProducerBinding",
+      "name": "checked_hol_callback_preserves_pair_order_and_all_four_branch_positions",
+      "source_storage": "package",
+      "source": "theories/RewriteProducerBinding.v",
+      "source_sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProducerBinding",
+      "name": "the_existing_roster_has_its_exact_callback_trace",
+      "source_storage": "package",
+      "source": "theories/RewriteProducerBinding.v",
+      "source_sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+      "property_group": "demand",
+      "owner_task_id": 12362,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate a language with one ordinary function field and no binder. Check that the existing admitted category-pair roster reaches the same four generated HOL branches. Cover nested collection, map, refinement, and unary PathMap children. Preserve the complete historical binder-demand roster and an empty roster without either demand. Keep the existing category capability filters and producer callback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+      "name": "source_identity_uses_its_declared_semantic_domain",
+      "source_storage": "package",
+      "source": "theories/RewriteFunctionFieldControls.v",
+      "source_sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+      "name": "source_constructor_retains_ordinary_and_nested_function_fields",
+      "source_storage": "package",
+      "source": "theories/RewriteFunctionFieldControls.v",
+      "source_sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b",
+      "property_group": "storage",
+      "owner_task_id": 12363,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate repeated ordinary and function fields, captures, optional fields, and nested selected scopes. Join each complete semantic parameter to the same original parameter store and P06 complete argument association. Keep semantic, local argument, and generated storage coordinates distinct. Preserve complete payload and field order through generated storage and readback.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "selected_context_wire_decodes_to_the_original_type",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteContextWireProjection",
+      "name": "legacy_context_wire_encodings_are_unchanged",
+      "source_storage": "repository",
+      "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+      "source_sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43",
+      "property_group": "types",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate all nine complete recursive types using the existing authoring path. Preserve constructor identity, exact child order, and the same common normalization. Preserve original refinement and unary PathMap compiler results. Require an actual legacy occurrence for every excluded type, including nested occurrences. Reject malformed and substituted readings.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "completed_canonical_transport_retains_the_source_derived_registration_table_and_complete_rosters",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "source_derived_rows_satisfy_the_existing_registration_table",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "canonical_context_transport_retains_the_same_role_call_and_declaration_snapshot",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "a_refused_shared_role_call_cannot_publish_a_context_row",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "a_refused_shared_role_call_cannot_publish_a_family_row",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "equation_contexts_cannot_use_the_family_transport_path",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "name": "complete_canonical_type_transport_uses_the_same_common_expansion",
+      "source_storage": "package",
+      "source": "theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "property_group": "candidate",
+      "owner_task_id": 12343,
+      "related_owner_task_ids": [
+        12341,
+        12342,
+        12344,
+        12349,
+        12362,
+        12363
+      ],
+      "origin_task_id": 12336,
+      "behavior_contract": "Generate complete macro terms, graphs, rewrites, and equations from one language snapshot. Retain each original context object, declaration roster, and actual compilation result. Join local type and context rosters to the same P16 candidate and common admission. Preserve shared family-role classification, equation restrictions, source-derived registration, and refusal without publishing a partial result.",
+      "planned_property_locations": [
+        "ast/src/language/parse.rs",
+        "ast/src/types.rs",
+        "ast/src/language/rule_context.rs",
+        "macros/src/logic/common.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+        "languages/tests/hol_family_demand_driven.rs"
+      ],
+      "implementation_property_status": "planned",
+      "test_functions": []
+    }
+  ],
+  "source_observations": [
+    {
+      "path": "ast/src/language/parse.rs",
+      "sha256": "0726cf21ac6d15fd8818bdcea81ff5762f28199fb527aa89b96342703540866a",
+      "observation": "Retain the actual LanguageDef term, graph, rewrite, and equation rosters and their source order."
+    },
+    {
+      "path": "ast/src/types.rs",
+      "sha256": "94eb4b1be9eb3bb6976ae4fb40e77098b16508faf0ef678376e214dfc1f500e4",
+      "observation": "Use the existing task-stack type parser and original type tree. Retain legacy refinement and unary PathMap behavior."
+    },
+    {
+      "path": "ast/src/language/rule_context.rs",
+      "sha256": "09ea6e5d606e73875a8dbf6d75a33c45fe7b3ac1285dcbcfbdafa1041d79c8c1",
+      "observation": "The ordinary parser currently precedes family parsing. Extending ordinary Rewrite types must preserve the existing shared family-role decision."
+    },
+    {
+      "path": "macros/src/logic/common.rs",
+      "sha256": "234484e7dd966b8f0de17120ff444f2da0f66b503b59476dc4f75f1f28613498",
+      "observation": "The current pair gate checks binder demand. Extend only demand recognition to complete ordinary function fields while retaining existing category filters and pair consumers."
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "5c2b9de7907479629193cdeb8220cf5f6945d61470a28f4bcaabe98bc68afb7d",
+      "observation": "Retain the existing producer, exact complete fields, source associations, and distinct semantic and storage coordinates."
+    }
+  ],
+  "source_refinement_limits": [
+    "The getters must observe one actual language snapshot and its original source objects.",
+    "Arbitrary getters do not establish Rust source correspondence.",
+    "The proof does not extract or execute Rust.",
+    "It does not prove parser completeness, allocator recovery, or termination for cyclic abstract handle stores.",
+    "The finite reading and descendant relations describe successful observations.",
+    "The complete implementation must preserve these connections through its existing code paths."
+  ],
+  "implementation_property_status": "planned",
+  "integrated_gate_passed": false,
+  "extension_rust_changed": false,
+  "proof_source": {
+    "module": "IntegratedRewrite.RewriteMacroExtensionTransport",
+    "stage_path": "proof/RewriteMacroExtensionTransport.v",
+    "sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+    "role": "component",
+    "storage": "package",
+    "path": "theories/RewriteMacroExtensionTransport.v"
+  }
+}

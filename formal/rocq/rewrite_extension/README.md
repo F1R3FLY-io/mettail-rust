@@ -222,3 +222,9 @@ Implementation properties remain assigned to their canonical and shared componen
 [DDL lowering](docs/DdlLowering.md) connects complete fields, named graphs, and typed equations to the existing structural plan and decoder.
 The component reuses existing carrier, slot, reservation, depth, and canonical admission proofs.
 Task #12347 retains the implementation properties and source correspondence checks.
+
+## Macro elaboration correspondence
+
+[Macro elaboration](docs/MacroElaboration.md) connects complete source types, original parameter rosters, function demand, and existing generated storage.
+The component reuses the canonical candidate contract and retains explicit source extraction requirements.
+Its contract assigns the implementation properties to the existing component tasks.

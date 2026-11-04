@@ -1036,5 +1036,29 @@
     "storage": "repository",
     "path": "formal/rocq/rho_bridge/theories/RholangDeepConstructionSize.v",
     "role": "existing_exact_source"
+  },
+  {
+    "module": "PrattailWpdaRuntime.BinderPresenceProjection",
+    "stage_path": "deps/PrattailWpdaRuntime/BinderPresenceProjection.v",
+    "sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262",
+    "storage": "repository",
+    "path": "formal/rocq/prattail_wpda_runtime/theories/BinderPresenceProjection.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.ModuleProgramStaging",
+    "stage_path": "deps/RuntimeGrammar/ModuleProgramStaging.v",
+    "sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+    "role": "existing_exact_source"
+  },
+  {
+    "module": "RuntimeGrammar.RegistryModuleClosure",
+    "stage_path": "deps/RuntimeGrammar/RegistryModuleClosure.v",
+    "sha256": "f65e3efbed3297ee8fd1372d412b8a68d989f1635cfc637a1d0b8d8a3f1a3939",
+    "storage": "repository",
+    "path": "formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v",
+    "role": "existing_exact_source"
   }
 ]
