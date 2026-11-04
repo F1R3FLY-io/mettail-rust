@@ -1,0 +1,55 @@
+[
+  {
+    "operation": "RewriteStoredFunctionSafety.assumptions",
+    "command": [
+      "coqc",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p14-closure-20261104-r1/RewriteStoredFunctionSafetyAssumptions.v"
+    ],
+    "exit_code": 0,
+    "log": "RewriteStoredFunctionSafety.assumptions.log",
+    "seconds": 5.877,
+    "peak_child_rss_kib": 1019624
+  },
+  {
+    "operation": "RewriteStoredFunctionSafety.kernel",
+    "command": [
+      "coqchk",
+      "-silent",
+      "-R",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+      "IntegratedRewrite",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+      "Dovetail",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+      "RuntimeGrammar",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+      "RhoBridge",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "IntegratedRewrite.RewriteStoredFunctionSafety"
+    ],
+    "exit_code": 0,
+    "log": "RewriteStoredFunctionSafety.kernel.log",
+    "seconds": 57.365,
+    "peak_child_rss_kib": 1019624
+  }
+]

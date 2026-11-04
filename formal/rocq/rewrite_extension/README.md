@@ -203,3 +203,10 @@ It reuses existing normalization, focus, lexical checks, and complete-support ad
 Finite application and binder controls preserve actual endpoint types and sibling terms.
 The caller retains the original source readback and complete child-support proofs.
 Implementation properties remain assigned to tasks 12349, 12354, 12355, 12356, 12357, and 12359.
+
+## Stored transformer safety
+
+[P14](docs/P14.md) connects actual stored function fields to existing scope application and returned-evidence validation.
+It preserves complete arguments, captured scope, exact modes, and existing refusal behavior.
+Identity, Fst, Scope, and guard controls retain the same source observations and complete evidence.
+Implementation properties remain assigned to tasks 12363, 12365, and 12366.

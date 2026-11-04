@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteStoredFunctionSafety",
+    "exit_code": 0,
+    "seconds": 6.678,
+    "peak_child_rss_kib": 1088424
+  }
+]
