@@ -890,3 +890,5 @@ Other complete binder types use the checked `binder-typed` representation.
 The [F04G contract](../../formal/rocq/rewrite_extension/contracts/RewriteDdlGrammarExtension.json) maps every grammar-model invariant to behavior tests.
 The [lowering contract](../../formal/rocq/rewrite_extension/docs/DdlLowering.md) specifies the corresponding wire and resource obligations.
 Grammar acceptance alone does not establish executable rewrite evidence, transformer application, or freshness semantics.
+
+The [shared graph resolver](named-rewrite-graphs.md) implements namespace admission, rooted identities, and recursive alias normalization.

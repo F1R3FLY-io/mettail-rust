@@ -1,0 +1,76 @@
+{
+  "task_id": 12341,
+  "base_commit": "d13497df3555a7ff2b6bdead12a11b6dbaf9796f",
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "mettail-grammar-core",
+        "--test",
+        "named_rewrite_graphs",
+        "--test",
+        "rewrite_family",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 30.625,
+      "log": "baseline-tests.log",
+      "input_manifest": "baseline-tests-inputs.json",
+      "passed": 25
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "mettail-grammar-core",
+        "--test",
+        "named_rewrite_graphs",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.879,
+      "log": "resolver-tests.log",
+      "input_manifest": "resolver-tests-inputs.json",
+      "passed": 9
+    }
+  ],
+  "current_tests_passed": 25,
+  "current_tests_failed": 0,
+  "current_test_scope": "The latest run supplies all nine resolver tests. The first run supplies the 16 unchanged rewrite-family tests. Production source is identical in both runs.",
+  "formal_models": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef"
+    }
+  ],
+  "formal_kernel_receipt": "../20261104-g01-r1/result.json",
+  "formal_before_implementation_progress_note": 26981,
+  "format_command": [
+    "rustfmt",
+    "--check",
+    "--edition",
+    "2021",
+    "--config",
+    "skip_children=true",
+    "grammar-core/src/rewrite_family.rs",
+    "grammar-core/src/rewrite_family/named_graphs.rs",
+    "grammar-core/tests/named_rewrite_graphs.rs"
+  ],
+  "format_exit_code": 0,
+  "plan_notes": [
+    26958,
+    26980
+  ],
+  "source_review_note": 26982
+}

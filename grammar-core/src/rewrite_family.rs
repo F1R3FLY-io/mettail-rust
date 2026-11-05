@@ -1,3 +1,8 @@
+mod named_graphs;
+pub use named_graphs::{
+    ResolvedRewriteGraph, RewriteGraphDeclaration, RewriteGraphError, RewriteGraphRegistry,
+};
+
 use std::fmt::Write;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

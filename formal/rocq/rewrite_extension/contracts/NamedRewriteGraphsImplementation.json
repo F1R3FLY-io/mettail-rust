@@ -1,0 +1,920 @@
+{
+  "task_id": 12341,
+  "models": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef"
+    }
+  ],
+  "formal_kernel_receipt": "../evidence/20261104-g01-r1/result.json",
+  "formal_reuse": "Existing semantics and canonical correspondence. No new semantic model or theorem.",
+  "declaration_count": 75,
+  "invariants": [
+    {
+      "name": "lookup_has_exact_declaration",
+      "kind": "Lemma",
+      "statement": "forall name declarations item,\n  lookup name declarations = Some item ->\n  In item declarations /\\ graph_name item = name.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "distinct_names_identify_declaration",
+      "kind": "Lemma",
+      "statement": "forall declarations left right,\n  NoDup (map graph_name declarations) ->\n  In left declarations -> In right declarations ->\n  graph_name left = graph_name right -> left = right.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "lookup_finds_unique_declaration",
+      "kind": "Lemma",
+      "statement": "forall declarations item,\n  NoDup (map graph_name declarations) -> In item declarations ->\n  lookup (graph_name item) declarations = Some item.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "ordinary_member_exact",
+      "kind": "Lemma",
+      "statement": "forall name ordinary,\n  ordinary_member name ordinary = true <-> In name ordinary.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "chase_has_independent_rooted_meaning",
+      "kind": "Theorem",
+      "statement": "forall fuel ordinary declarations name root rank,\n  chase fuel ordinary declarations name = Some (root, rank) ->\n  Rooted ordinary declarations name root rank.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "sufficient_fuel_resolves_every_rooted_declaration",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations name root rank,\n  Rooted ordinary declarations name root rank ->\n  NoDup (map graph_name declarations) ->\n  forall fuel, rank < fuel -> chase fuel ordinary declarations name = Some (root, rank).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_result_is_unique",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations name root rank other depth,\n  NoDup (map graph_name declarations) ->\n  Rooted ordinary declarations name root rank ->\n  Rooted ordinary declarations name other depth -> root = other /\\ rank = depth.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "closed_parent_cycle_never_resolves",
+      "kind": "Theorem",
+      "statement": "forall fuel ordinary declarations cycle name,\n  (forall member, In member cycle -> ~ In member ordinary) ->\n  (forall item, In item declarations -> In (graph_name item) cycle -> In (endpoint_name item) cycle) ->\n  In name cycle -> chase fuel ordinary declarations name = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "alias_requires_exactly_one_occurrence",
+      "kind": "Theorem",
+      "statement": "forall endpoint declarations name,\n  resolve_alias endpoint declarations = Some name <->\n  exists item, alias_candidates endpoint declarations = [item] /\\ graph_name item = name.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "alias_keeps_the_declared_endpoint",
+      "kind": "Theorem",
+      "statement": "forall endpoint declarations name,\n  resolve_alias endpoint declarations = Some name ->\n  exists item, In item declarations /\\ graph_name item = name /\\ endpoint_name item = endpoint.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "distinct_named_graphs_do_not_make_an_implicit_alias",
+      "kind": "Theorem",
+      "statement": "forall root left right,\n  left <> right ->\n  resolve_alias root [declaration left root; declaration right root] = None.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "duplicate_alias_occurrences_are_not_collapsed",
+      "kind": "Theorem",
+      "statement": "forall root name,\n  resolve_alias root [declaration name root; declaration name root] = None.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_chain_has_distinct_declared_names",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations name root rank,\n  Rooted ordinary declarations name root rank ->\n  NoDup (map graph_name declarations) ->\n  exists names, NoDup names /\\ length names = rank /\\\n    incl names (map graph_name declarations) /\\\n    (forall member, In member names -> exists depth,\n      0 < depth /\\ depth <= rank /\\ Rooted ordinary declarations member root depth).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "every_rooted_chain_fits_the_declaration_roster",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations name root rank,\n  Rooted ordinary declarations name root rank ->\n  NoDup (map graph_name declarations) -> rank <= length declarations.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "bounded_resolution_is_exact",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations name root rank,\n  NoDup (map graph_name declarations) ->\n  (resolve_root ordinary declarations name = Some (root, rank) <->\n   Rooted ordinary declarations name root rank).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_meaning_preserves_graph_permutation",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations other name root rank,\n  Permutation declarations other ->\n  Rooted ordinary declarations name root rank ->\n  Rooted ordinary other name root rank.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "graph_order_does_not_change_root_or_rank",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations other name,\n  NoDup (map graph_name declarations) -> Permutation declarations other ->\n  resolve_root ordinary declarations name = resolve_root ordinary other name.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "unique_names_exact",
+      "kind": "Lemma",
+      "statement": "forall names,\n  unique_names names = true <-> NoDup names.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "namespace_valid_exact",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations,\n  namespace_valid ordinary declarations = true <->\n  NoDup ordinary /\\ NoDup (map graph_name declarations) /\\ disjoint_names ordinary declarations.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_endpoint_is_ordinary",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations name root rank,\n  Rooted ordinary declarations name root rank -> In root ordinary.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "all_graphs_at_root_exact",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations root,\n  NoDup (map graph_name declarations) ->\n  (all_graphs_at_root ordinary declarations root = true <->\n   forall item, In item declarations -> exists rank,\n     0 < rank /\\ Rooted ordinary declarations (graph_name item) root rank).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "selected_root_is_exact",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations selected,\n  NoDup (map graph_name declarations) ->\n  (select_root ordinary declarations = Some selected <->\n   CommonRoot ordinary declarations selected).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registry_admission_is_exact",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations selected,\n  admit_registry ordinary declarations = Some selected <->\n  RegistryMeaning ordinary declarations selected.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "admitted_roster_preserves_all_names",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations selected item,\n  admit_registry ordinary declarations = Some selected -> In item declarations ->\n  lookup (graph_name item) declarations = Some item.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "admitted_graph_has_the_common_positive_rank",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations selected item,\n  admit_registry ordinary declarations = Some selected -> In item declarations ->\n  exists root rank, selected = Some root /\\ 0 < rank /\\\n    resolve_root ordinary declarations (graph_name item) = Some (root, rank).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "namespace_collision_refuses_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations name,\n  In name ordinary -> In name (map graph_name declarations) ->\n  admit_registry ordinary declarations = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "graph_name_collision_refuses_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations,\n  ~ NoDup (map graph_name declarations) -> admit_registry ordinary declarations = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "empty_registry_preserves_legacy_namespace",
+      "kind": "Theorem",
+      "statement": "forall ordinary,\n  NoDup ordinary -> admit_registry ordinary [] = Some None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registry_meaning_preserves_graph_permutation",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations other selected,\n  Permutation declarations other -> RegistryMeaning ordinary declarations selected ->\n  RegistryMeaning ordinary other selected.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "graph_order_does_not_change_registry_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations other,\n  Permutation declarations other ->\n  admit_registry ordinary declarations = admit_registry ordinary other.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "filter_preserves_permutation",
+      "kind": "Lemma",
+      "statement": "forall (A : Type) (predicate : A -> bool) left right,\n  Permutation left right -> Permutation (filter predicate left) (filter predicate right).",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "singleton_selection_preserves_permutation",
+      "kind": "Lemma",
+      "statement": "forall left right,\n  Permutation left right ->\n  (match left with [item] => Some (graph_name item) | _ => None end) =\n  (match right with [item] => Some (graph_name item) | _ => None end).",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "graph_order_does_not_change_alias_resolution",
+      "kind": "Theorem",
+      "statement": "forall endpoint declarations other,\n  Permutation declarations other ->\n  resolve_alias endpoint declarations = resolve_alias endpoint other.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "injective_names_preserve_equality_test",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall left right,\n  Nat.eqb (rename left) (rename right) = Nat.eqb left right.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "ordinary_membership_commutes_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary name,\n  ordinary_member (rename name) (map rename ordinary) = ordinary_member name ordinary.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "declaration_lookup_commutes_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall declarations name,\n  lookup (rename name) (map (rename_declaration rename) declarations) =\n  option_map (rename_declaration rename) (lookup name declarations).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "parent_chase_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall fuel ordinary declarations name,\n  chase fuel (map rename ordinary) (map (rename_declaration rename) declarations) (rename name) =\n  option_map (rename_root rename) (chase fuel ordinary declarations name).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "root_resolution_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations name,\n  resolve_root (map rename ordinary) (map (rename_declaration rename) declarations) (rename name) =\n  option_map (rename_root rename) (resolve_root ordinary declarations name).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "alias_candidates_commute_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall endpoint declarations,\n  alias_candidates (rename endpoint) (map (rename_declaration rename) declarations) =\n  map (rename_declaration rename) (alias_candidates endpoint declarations).",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "alias_resolution_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall endpoint declarations,\n  resolve_alias (rename endpoint) (map (rename_declaration rename) declarations) =\n  option_map rename (resolve_alias endpoint declarations).",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "unique_names_commutes_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall names, unique_names (map rename names) = unique_names names.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "namespace_admission_commutes_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations,\n  namespace_valid (map rename ordinary) (map (rename_declaration rename) declarations) =\n  namespace_valid ordinary declarations.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "forallb_mapped_pointwise",
+      "kind": "Lemma",
+      "statement": "forall (A B : Type) (convert : A -> B)\n  (left : B -> bool) (right : A -> bool) rows,\n  (forall row, In row rows -> left (convert row) = right row) ->\n  forallb left (map convert rows) = forallb right rows.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "common_root_check_commutes_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations root,\n  all_graphs_at_root (map rename ordinary) (map (rename_declaration rename) declarations) (rename root) =\n  all_graphs_at_root ordinary declarations root.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registry_admission_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations,\n  admit_registry (map rename ordinary) (map (rename_declaration rename) declarations) =\n  option_map (option_map rename) (admit_registry ordinary declarations).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_name_is_declared",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations name root rank,\n  Rooted ordinary declarations name root rank ->\n  In name ordinary \\/ In name (map graph_name declarations).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "rooted_graph_has_rooted_parent",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations item root rank,\n  NoDup (map graph_name declarations) ->\n  disjoint_names ordinary declarations -> In item declarations ->\n  Rooted ordinary declarations (graph_name item) root rank ->\n  exists depth, rank = S depth /\\ Rooted ordinary declarations (endpoint_name item) root depth.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "missing_parent_refuses_registry_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations item,\n  In item declarations -> ~ In (endpoint_name item) ordinary ->\n  ~ In (endpoint_name item) (map graph_name declarations) ->\n  admit_registry ordinary declarations = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability",
+        "unrelated_invalid_graph_prevents_type_publication"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "closed_cycle_refuses_registry_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations cycle item,\n  (forall member, In member cycle -> ~ In member ordinary) ->\n  (forall row, In row declarations -> In (graph_name row) cycle -> In (endpoint_name row) cycle) ->\n  In item declarations -> In (graph_name item) cycle ->\n  admit_registry ordinary declarations = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "conflicting_roots_refuse_registry_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations left right\n  left_root right_root left_rank right_rank,\n  In left declarations -> In right declarations -> left_root <> right_root ->\n  Rooted ordinary declarations (graph_name left) left_root left_rank ->\n  Rooted ordinary declarations (graph_name right) right_root right_rank ->\n  admit_registry ordinary declarations = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "cross_module_duplicate_name_refuses_admission",
+      "kind": "Theorem",
+      "statement": "forall ordinary left right name,\n  In name (map graph_name left) -> In name (map graph_name right) ->\n  admit_registry ordinary (left ++ right) = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "named_graphs_with_the_same_endpoint_remain_admitted",
+      "kind": "Example",
+      "statement": "admit_registry [10] [declaration 20 10; declaration 30 10] = Some (Some 10) /\\\n  resolve_alias 10 [declaration 20 10; declaration 30 10] = None.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "known_type_name_exact",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations name,\n  known_type_name ordinary declarations name = true <->\n  In name ordinary \\/ In name (map graph_name declarations).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "normalized_types_have_independent_expansions",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations,\n  (forall input output, normalize_value_type ordinary declarations input = Some output ->\n    TypeExpansion ordinary declarations input output) /\\\n  (forall input output, normalize_value_fields ordinary declarations input = Some output ->\n    FieldsExpansion ordinary declarations input output).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "every_independent_expansion_is_computed",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations,\n  (forall input output, TypeExpansion ordinary declarations input output ->\n    normalize_value_type ordinary declarations input = Some output) /\\\n  (forall input output, FieldsExpansion ordinary declarations input output ->\n    normalize_value_fields ordinary declarations input = Some output).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "recursive_type_normalization_is_exact",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  normalize_value_type ordinary declarations input = Some output <->\n  TypeExpansion ordinary declarations input output.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "expansion_eliminates_aliases_and_preserves_registered_names",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations,\n  (forall input output, TypeExpansion ordinary declarations input output ->\n    CanonicalType ordinary declarations output) /\\\n  (forall input output, FieldsExpansion ordinary declarations input output ->\n    CanonicalFields ordinary declarations output).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "canonical_types_are_normalization_fixed_points",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations,\n  (forall input, CanonicalType ordinary declarations input ->\n    normalize_value_type ordinary declarations input = Some input) /\\\n  (forall input, CanonicalFields ordinary declarations input ->\n    normalize_value_fields ordinary declarations input = Some input).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "value_type_normalization_is_idempotent",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  normalize_value_type ordinary declarations input = Some output ->\n  normalize_value_type ordinary declarations output = Some output.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registered_value_normalization_requires_the_complete_registry",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  normalize_registered_value_type ordinary declarations input = Some output <->\n  (exists selected, RegistryMeaning ordinary declarations selected) /\\\n  TypeExpansion ordinary declarations input output.",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "invalid_composed_registry_publishes_no_normalized_type",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input,\n  admit_registry ordinary declarations = None -> normalize_registered_value_type ordinary declarations input = None.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure",
+        "unrelated_invalid_graph_prevents_type_publication"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "structural_alias_operands_cannot_create_graphs",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations operand tag payload fields,\n  normalize_value_type ordinary declarations operand = Some (StructuralType tag payload fields) ->\n  normalize_value_type ordinary declarations (GraphAlias operand) = None.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "structural_metadata_is_preserved_exactly",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations tag payload fields output,\n  normalize_value_type ordinary declarations (StructuralType tag payload fields) = Some output ->\n  exists expanded, output = StructuralType tag payload expanded /\\\n    FieldsExpansion ordinary declarations fields expanded.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "recursive_expansion_preserves_field_count",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  FieldsExpansion ordinary declarations input output -> field_count input = field_count output.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "recursive_expansion_preserves_each_field_position",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  FieldsExpansion ordinary declarations input output -> forall index,\n  match field_at index input, field_at index output with\n  | Some original, Some expanded => TypeExpansion ordinary declarations original expanded\n  | None, None => True\n  | _, _ => False\n  end.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "known_names_preserve_graph_permutation",
+      "kind": "Lemma",
+      "statement": "forall ordinary declarations other name,\n  Permutation declarations other ->\n  known_type_name ordinary declarations name = known_type_name ordinary other name.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "recursive_normalization_preserves_graph_permutation",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations other,\n  Permutation declarations other ->\n  (forall input, normalize_value_type ordinary declarations input = normalize_value_type ordinary other input) /\\\n  (forall input, normalize_value_fields ordinary declarations input = normalize_value_fields ordinary other input).",
+      "implementation": "RewriteGraphRegistry::admit and graph",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "namespace_conflicts_and_cycles_have_no_registry",
+        "registry_admission_matches_independent_reachability"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registered_type_normalization_preserves_graph_permutation",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations other input,\n  Permutation declarations other ->\n  normalize_registered_value_type ordinary declarations input =\n  normalize_registered_value_type ordinary other input.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "known_names_commute_with_injective_rename",
+      "kind": "Lemma",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations name,\n  known_type_name (map rename ordinary) (map (rename_declaration rename) declarations) (rename name) =\n  known_type_name ordinary declarations name.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "recursive_type_normalization_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations,\n  (forall input,\n    normalize_value_type (map rename ordinary) (map (rename_declaration rename) declarations)\n      (rename_type rename input) = option_map (rename_type rename)\n        (normalize_value_type ordinary declarations input)) /\\\n  (forall input,\n    normalize_value_fields (map rename ordinary) (map (rename_declaration rename) declarations)\n      (rename_fields rename input) = option_map (rename_fields rename)\n        (normalize_value_fields ordinary declarations input)).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registered_type_normalization_commutes_with_injective_rename",
+      "kind": "Theorem",
+      "statement": "forall rename,\n  Injective rename -> forall ordinary declarations input,\n  normalize_registered_value_type (map rename ordinary) (map (rename_declaration rename) declarations)\n    (rename_type rename input) = option_map (rename_type rename)\n      (normalize_registered_value_type ordinary declarations input).",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "registered_type_normalization_is_idempotent",
+      "kind": "Theorem",
+      "statement": "forall ordinary declarations input output,\n  normalize_registered_value_type ordinary declarations input = Some output ->\n  normalize_registered_value_type ordinary declarations output = Some output.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "legacy_value_types_preserve_exact_payloads",
+      "kind": "Theorem",
+      "statement": "forall ordinary input,\n  NoDup ordinary -> CanonicalType ordinary [] input ->\n  normalize_registered_value_type ordinary [] input = Some input.",
+      "implementation": "RewriteGraphRegistry::normalize_type",
+      "test_functions": [
+        "all_type_tags_keep_arity_order_and_legacy_values",
+        "recursive_normalization_keeps_complete_structure"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "nested_aliases_select_declared_higher_graphs",
+      "kind": "Example",
+      "statement": "normalize_registered_value_type [10] [declaration 30 20; declaration 20 10]\n    (GraphAlias (GraphAlias (NamedType 10))) = Some (NamedType 30).",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    },
+    {
+      "name": "unregistered_aliases_never_create_rewrite_graphs",
+      "kind": "Example",
+      "statement": "normalize_registered_value_type [10] [] (GraphAlias (NamedType 10)) = None.",
+      "implementation": "RewriteGraphRegistry::resolve_alias",
+      "test_functions": [
+        "declared_identity_survives_permutation_and_renaming",
+        "nested_aliases_follow_exact_declared_edges",
+        "same_endpoint_graphs_keep_identity_and_refuse_implicit_choice"
+      ],
+      "implementation_property_status": "passed"
+    }
+  ],
+  "source_correspondence": {
+    "theorem": "complete_canonical_type_transport_uses_the_same_common_expansion",
+    "implementation": "RewriteGraphRegistry::normalize_type and type_children",
+    "test_functions": [
+      "recursive_normalization_keeps_complete_structure",
+      "all_type_tags_keep_arity_order_and_legacy_values"
+    ],
+    "scope": "Existing string names and seven structural type tags, with exact arities and ordered children. Explicit rewrite nodes resolve through the complete validated registry."
+  },
+  "resource_property": {
+    "test": "deep_error_cleanup_uses_the_reserved_heap_frontier",
+    "depth": 8192,
+    "thread_stack_bytes": 262144
+  },
+  "execution_receipt": "../evidence/20261105-named-graphs-r1/results.json",
+  "property_status": "passed"
+}

@@ -1,0 +1,17 @@
+{
+  "base_commit": "d13497df3555a7ff2b6bdead12a11b6dbaf9796f",
+  "files": [
+    {
+      "path": "grammar-core/src/rewrite_family.rs",
+      "sha256": "310f8ac717bfe95afac6a0248569678047fa540c2e9b9ea2f79929972263fdc3"
+    },
+    {
+      "path": "grammar-core/src/rewrite_family/named_graphs.rs",
+      "sha256": "2a05d6fa59d7e03a7028ae0f5ed0d786f642319c6e80bda902ced5b161a615fd"
+    },
+    {
+      "path": "grammar-core/tests/named_rewrite_graphs.rs",
+      "sha256": "8ce79912f1db40b04936c35fc98bdd15927d95a75343e19bd3d7ab0bc2b038de"
+    }
+  ]
+}
