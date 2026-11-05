@@ -53,6 +53,7 @@ Values without this field retain their existing version and encoding behavior.
 The schema lowerer adds each declared graph through the existing theory sort insertion function.
 It preserves source declaration order after the ordinary syntax sorts.
 Each sort uses the [graph storage representation](graph-storage.md), with its immediate endpoint and empty membership list.
+The [ordinary alias resolver](canonical-graph-aliases.md) resolves recursive term and equation types against the complete registry.
 The lowerer then constructs recursive sorts and compiles existing rules.
 The [membership compiler](canonical-graph-membership.md) assigns named rules at their actual source rewrite positions.
 Final `LanguageCore` validation remains mandatory.

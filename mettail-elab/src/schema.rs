@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod authored_capture;
 #[cfg(test)]
 mod authored_declarations_tests;
+mod graph_aliases;
 #[cfg(test)]
 mod graph_declarations_tests;
 #[cfg(test)]
@@ -62,6 +63,7 @@ pub(crate) struct LanguageSchema {
     guards: Option<GuardSchema>,
     terms: Vec<TermDecl>,
     equations: Vec<RhoValue>,
+    equation_context_types: Vec<Vec<TypeExpr>>,
     rewrites: Vec<RhoValue>,
     rewrite_graphs: Vec<RewriteGraphDecl>,
     projections: Vec<ProjectionDecl>,
@@ -218,6 +220,7 @@ fn detach_param_children(param: &mut Param, work: &mut Vec<Box<Param>>) {
 #[derive(Clone, Debug)]
 enum TypeExpr {
     Base(String),
+    RewriteAlias(Box<TypeExpr>),
     Arrow(Box<TypeExpr>, Box<TypeExpr>),
     Multi(Box<TypeExpr>),
     Collection(core::CollectionKind, Box<TypeExpr>, Option<Box<TypeExpr>>),
@@ -240,7 +243,9 @@ fn detach_type_expr_children(value: &mut TypeExpr, work: &mut Vec<Box<TypeExpr>>
             work.push(std::mem::replace(left, leaf()));
             work.push(std::mem::replace(right, leaf()));
         },
-        TypeExpr::Multi(value) => work.push(std::mem::replace(value, leaf())),
+        TypeExpr::Multi(value) | TypeExpr::RewriteAlias(value) => {
+            work.push(std::mem::replace(value, leaf()));
+        },
         TypeExpr::Collection(_, key, value) => {
             work.push(std::mem::replace(key, leaf()));
             if let Some(value) = value {
@@ -357,9 +362,16 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         .get("guards")
         .map(|value| decode_guards(value, "$.guards"))
         .transpose()?;
-    let terms = decode_sequence(spec.get("terms"), "$.terms", decode_term)?;
+    let allow_aliases = notation != "language/2";
+    let terms = decode_sequence(spec.get("terms"), "$.terms", |value, path| {
+        decode_term(value, path, allow_aliases)
+    })?;
+    let mut equation_context_types = Vec::new();
     let equations =
-        validate_value_sequence(spec.get("equations"), "$.equations", validate_equation)?;
+        validate_value_sequence(spec.get("equations"), "$.equations", |value, path| {
+            equation_context_types.push(validate_equation(value, path, allow_aliases)?);
+            Ok(())
+        })?;
     let rewrites = validate_value_sequence(spec.get("rewrites"), "$.rewrites", validate_rewrite)?;
     if notation == "language/2" {
         for (index, value) in rewrites.iter().enumerate() {
@@ -428,6 +440,7 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         guards,
         terms,
         equations,
+        equation_context_types,
         rewrites,
         rewrite_graphs,
         projections,
@@ -447,6 +460,7 @@ pub(crate) fn decode_composed(
     let composed = compose_value(value, resolver)?;
     let mut schema = decode(&composed)?;
     schema.validate_rewrite_graphs()?;
+    schema.normalize_graph_value_types()?;
     schema.apply_exports()?;
     Ok(schema)
 }
@@ -3076,7 +3090,7 @@ fn decode_guards(value: &RhoValue, path: &str) -> Result<GuardSchema, ValueDecod
             .enumerate()
             {
                 let decoded =
-                    decode_param(param, &format!("{predicate_path}.params[{param_index}]"))?;
+                    decode_param(param, &format!("{predicate_path}.params[{param_index}]"), false)?;
                 if !matches!(decoded, Param::Plain { .. }) {
                     return error(
                         format!("{predicate_path}.params[{param_index}]"),
@@ -3270,7 +3284,11 @@ fn decode_guards(value: &RhoValue, path: &str) -> Result<GuardSchema, ValueDecod
     })
 }
 
-fn decode_term(value: &RhoValue, path: &str) -> Result<TermDecl, ValueDecodeError> {
+fn decode_term(
+    value: &RhoValue,
+    path: &str,
+    allow_aliases: bool,
+) -> Result<TermDecl, ValueDecodeError> {
     let values = expect_map(value, path)?;
     reject_unknown_keys(
         values,
@@ -3304,7 +3322,9 @@ fn decode_term(value: &RhoValue, path: &str) -> Result<TermDecl, ValueDecodeErro
             expect_list(value, &format!("{path}.context"))?
                 .iter()
                 .enumerate()
-                .map(|(index, value)| decode_param(value, &format!("{path}.context[{index}]")))
+                .map(|(index, value)| {
+                    decode_param(value, &format!("{path}.context[{index}]"), allow_aliases)
+                })
                 .collect()
         })
         .transpose()?
@@ -3420,7 +3440,11 @@ fn decode_tier(value: &RhoValue, path: &str) -> Result<core::TierDirective, Valu
     })
 }
 
-fn decode_param(value: &RhoValue, path: &str) -> Result<Param, ValueDecodeError> {
+fn decode_param(
+    value: &RhoValue,
+    path: &str,
+    allow_aliases: bool,
+) -> Result<Param, ValueDecodeError> {
     enum Task<'a> {
         Visit { value: &'a RhoValue, path: String },
         FinishOptional(usize),
@@ -3452,7 +3476,11 @@ fn decode_param(value: &RhoValue, path: &str) -> Result<Param, ValueDecodeError>
                                 expect_string(&values[1], &format!("{path}[1]"))?,
                                 &format!("{path}[1]"),
                             )?,
-                            ty: decode_type_expr(&values[2], &format!("{path}[2]"))?,
+                            ty: decode_type_expr_with_aliases(
+                                &values[2],
+                                &format!("{path}[2]"),
+                                allow_aliases,
+                            )?,
                         });
                     },
                     tag @ ("binder" | "binders") => {
@@ -3466,7 +3494,11 @@ fn decode_param(value: &RhoValue, path: &str) -> Result<Param, ValueDecodeError>
                                 expect_string(&values[2], &format!("{path}[2]"))?,
                                 &format!("{path}[2]"),
                             )?,
-                            ty: decode_type_expr(&values[3], &format!("{path}[3]"))?,
+                            ty: decode_type_expr_with_aliases(
+                                &values[3],
+                                &format!("{path}[3]"),
+                                allow_aliases,
+                            )?,
                             multiple: tag == "binders",
                         });
                     },
@@ -3502,10 +3534,19 @@ fn decode_param(value: &RhoValue, path: &str) -> Result<Param, ValueDecodeError>
 }
 
 fn decode_type_expr(value: &RhoValue, path: &str) -> Result<TypeExpr, ValueDecodeError> {
+    decode_type_expr_with_aliases(value, path, false)
+}
+
+fn decode_type_expr_with_aliases(
+    value: &RhoValue,
+    path: &str,
+    allow_aliases: bool,
+) -> Result<TypeExpr, ValueDecodeError> {
     enum Task<'a> {
         Visit { value: &'a RhoValue, path: String },
         FinishArrow,
         FinishMulti,
+        FinishAlias,
         FinishCollection { kind: core::CollectionKind, keyed: bool },
     }
 
@@ -3520,6 +3561,14 @@ fn decode_type_expr(value: &RhoValue, path: &str) -> Result<TypeExpr, ValueDecod
                 let values = expect_list(value, &path)?;
                 let tag = tagged_head(values, &path)?;
                 match tag {
+                    "rewrite" if allow_aliases => {
+                        require_len(values, 2, &path)?;
+                        tasks.push(Task::FinishAlias);
+                        tasks.push(Task::Visit {
+                            value: &values[1],
+                            path: format!("{path}[1]"),
+                        });
+                    },
                     "arrow" => {
                         require_len(values, 3, &path)?;
                         tasks.push(Task::FinishArrow);
@@ -3573,6 +3622,10 @@ fn decode_type_expr(value: &RhoValue, path: &str) -> Result<TypeExpr, ValueDecod
                 let right = output.pop().expect("arrow codomain is scheduled");
                 let left = output.pop().expect("arrow domain is scheduled");
                 output.push(TypeExpr::Arrow(Box::new(left), Box::new(right)));
+            },
+            Task::FinishAlias => {
+                let endpoint = output.pop().expect("alias endpoint is scheduled");
+                output.push(TypeExpr::RewriteAlias(Box::new(endpoint)));
             },
             Task::FinishMulti => {
                 let element = output.pop().expect("multi element is scheduled");
@@ -3762,19 +3815,24 @@ fn decode_bnf_node(value: &RhoValue, path: &str) -> Result<BnfNode, ValueDecodeE
     }
 }
 
-fn validate_equation(value: &RhoValue, path: &str) -> Result<(), ValueDecodeError> {
-    validate_semantic_rule(value, path, false)
+fn validate_equation(
+    value: &RhoValue,
+    path: &str,
+    allow_aliases: bool,
+) -> Result<Vec<TypeExpr>, ValueDecodeError> {
+    validate_semantic_rule(value, path, false, allow_aliases)
 }
 
 fn validate_rewrite(value: &RhoValue, path: &str) -> Result<(), ValueDecodeError> {
-    validate_semantic_rule(value, path, true)
+    validate_semantic_rule(value, path, true, false).map(|_| ())
 }
 
 fn validate_semantic_rule(
     value: &RhoValue,
     path: &str,
     rewrite: bool,
-) -> Result<(), ValueDecodeError> {
+    allow_aliases: bool,
+) -> Result<Vec<TypeExpr>, ValueDecodeError> {
     let values = expect_map(value, path)?;
     let keys: &[&str] = if rewrite {
         &["name", "premises", "context", "left", "right", "graph"]
@@ -3789,6 +3847,7 @@ fn validate_semantic_rule(
         expect_string(required(values, "name", path)?, &format!("{path}.name"))?,
         &format!("{path}.name"),
     )?;
+    let mut context_types = Vec::new();
     if let Some(context) = values.get("context") {
         for (index, entry) in expect_list(context, &format!("{path}.context"))?
             .iter()
@@ -3801,11 +3860,19 @@ fn validate_semantic_rule(
                 expect_string(&entry[1], &format!("{entry_path}[1]"))?,
                 &format!("{entry_path}[1]"),
             )?;
-            rule_context::decode_rule_context_type(
-                &entry[2],
-                &format!("{entry_path}[2]"),
-                rewrite,
-            )?;
+            if rewrite {
+                rule_context::decode_rule_context_type(
+                    &entry[2],
+                    &format!("{entry_path}[2]"),
+                    true,
+                )?;
+            } else {
+                context_types.push(decode_type_expr_with_aliases(
+                    &entry[2],
+                    &format!("{entry_path}[2]"),
+                    allow_aliases,
+                )?);
+            }
         }
     }
     if let Some(premises) = values.get("premises") {
@@ -3818,7 +3885,7 @@ fn validate_semantic_rule(
     }
     validate_pattern(required(values, "left", path)?, &format!("{path}.left"))?;
     validate_pattern(required(values, "right", path)?, &format!("{path}.right"))?;
-    Ok(())
+    Ok(context_types)
 }
 
 fn validate_pattern(value: &RhoValue, path: &str) -> Result<(), ValueDecodeError> {
@@ -4925,6 +4992,9 @@ impl LanguageSchema {
                 }
             }
         }
+        for ty in self.equation_context_types.iter_mut().flatten() {
+            rename_type_expr_category(ty, from, to);
+        }
         for invariant in &mut self.tree_invariants {
             rename_tagged_string(&mut invariant.value, "category", 1, from, to);
         }
@@ -5360,12 +5430,8 @@ impl LanguageSchema {
         let grammar = self.lower()?;
         let mut theory = self.theory.clone();
         if theory.profile == core::TheoryProfileV1::Oslf {
-            self.complete_theory_signature(&mut theory)?;
-            crate::theory_compile::compile_surface_rules(
-                &self.equations,
-                &self.rewrites,
-                &mut theory,
-            )?;
+            let equations = self.complete_theory_signature(&mut theory)?;
+            crate::theory_compile::compile_surface_rules(&equations, &self.rewrites, &mut theory)?;
             crate::theory_compile::infer_judgment_types(&mut theory)?;
             compile_observation_predicates(&self.observation_predicates, &mut theory)?;
         }
@@ -5387,7 +5453,7 @@ impl LanguageSchema {
     fn complete_theory_signature(
         &self,
         theory: &mut core::TheoryCoreV1,
-    ) -> Result<(), ValueDecodeError> {
+    ) -> Result<Vec<RhoValue>, ValueDecodeError> {
         if !theory.sorts.is_empty()
             || !theory.constructors.is_empty()
             || !theory.binders.is_empty()
@@ -5499,7 +5565,7 @@ impl LanguageSchema {
                 codomain: term.category.clone(),
             });
         }
-        Ok(())
+        self.compile_equation_context_types(theory, &mut sort_indices)
     }
 }
 
@@ -5523,6 +5589,9 @@ fn ensure_theory_sort(
                     return error("$.types", format!("unknown theory sort `{name}`"));
                 }
                 values.push(name.clone());
+            },
+            Task::Visit(TypeExpr::RewriteAlias(_)) => {
+                return error("$.types", "rewrite alias must be resolved before sort construction");
             },
             Task::Visit(TypeExpr::Multi(element)) => {
                 tasks.push(Task::FinishList);
@@ -5705,7 +5774,7 @@ fn rename_type_expr_category(value: &mut TypeExpr, from: &str, to: &str) {
                 work.push(right);
                 work.push(left);
             },
-            TypeExpr::Multi(value) => work.push(value),
+            TypeExpr::Multi(value) | TypeExpr::RewriteAlias(value) => work.push(value),
             TypeExpr::Collection(_, key, value) => {
                 if let Some(value) = value {
                     work.push(value);
@@ -5946,6 +6015,9 @@ fn descriptor_for_type(
             kind: *kind,
         }),
         TypeExpr::Arrow(_, _) => Ok(ParameterDescriptor::Identifier),
+        TypeExpr::RewriteAlias(_) => {
+            error(path, "rewrite alias must be resolved before grammar lowering")
+        },
     }
 }
 
@@ -5972,6 +6044,9 @@ fn type_base_category(
     loop {
         current = match current {
             TypeExpr::Base(name) => return category_id(categories, name, path),
+            TypeExpr::RewriteAlias(_) => {
+                return error(path, "rewrite alias must be resolved before grammar lowering")
+            },
             TypeExpr::Multi(value) | TypeExpr::Collection(_, value, None) => value,
             TypeExpr::Collection(_, _, Some(value)) | TypeExpr::Arrow(_, value) => value,
         };
@@ -6667,7 +6742,7 @@ mod tests {
                 unreachable!("term helper returns a map")
             };
             fields.insert("assoc".into(), invalid);
-            assert!(decode_term(&atom, "$.terms[0]").is_err());
+            assert!(decode_term(&atom, "$.terms[0]", false).is_err());
         }
     }
 

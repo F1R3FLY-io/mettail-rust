@@ -528,6 +528,11 @@ impl Source<'_, '_> {
             Handle::Params(values) => (values.len(), values.len()),
             Handle::Type(ty) => (
                 match ty {
+                    TypeExpr::RewriteAlias(_) => {
+                        return Err(failure(
+                            "rewrite alias must be resolved before authored capture",
+                        ))
+                    },
                     TypeExpr::Base(_) | TypeExpr::Multi(_) => 1,
                     TypeExpr::Arrow(_, _) => 2,
                     TypeExpr::Collection(_, _, value) => 1 + usize::from(value.is_some()),
@@ -660,6 +665,9 @@ impl<'a> AuthoredCaptureSource for Source<'a, '_> {
                     .collect(),
             ),
             Handle::Type(ty) => AuthoredNode::Type(match ty {
+                TypeExpr::RewriteAlias(_) => {
+                    return Err(failure("rewrite alias must be resolved before authored capture"))
+                },
                 TypeExpr::Base(value) => AuthoredType::Base(name(value)),
                 TypeExpr::Arrow(domain, codomain) => AuthoredType::Arrow {
                     domain: AuthoredTypeId(Handle::Type(domain)),

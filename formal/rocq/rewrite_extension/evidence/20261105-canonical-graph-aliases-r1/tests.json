@@ -1,0 +1,18 @@
+{
+  "new_tests": [
+    "schema::graph_aliases::tests::canonical_graph_aliases_check_exact_equation_context_rosters",
+    "schema::graph_aliases::tests::canonical_graph_aliases_compile_equation_only_sorts",
+    "schema::graph_aliases::tests::canonical_graph_aliases_obey_depth_limits_and_clean_up_on_small_stacks",
+    "schema::graph_aliases::tests::canonical_graph_aliases_preserve_legacy_types",
+    "schema::graph_aliases::tests::canonical_graph_aliases_preserve_parameter_positions",
+    "schema::graph_aliases::tests::canonical_graph_aliases_preserve_recursive_structure",
+    "schema::graph_aliases::tests::canonical_graph_aliases_reject_invalid_inputs_without_reclassifying_families",
+    "schema::graph_aliases::tests::canonical_graph_aliases_reject_unresolved_capture_and_physical_categories",
+    "schema::graph_aliases::tests::canonical_graph_aliases_resolve_after_composition_and_before_exports"
+  ],
+  "properties": 5,
+  "generated_cases": 240,
+  "summaries": [
+    "test result: ok. 239 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.38s"
+  ]
+}

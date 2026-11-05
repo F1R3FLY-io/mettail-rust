@@ -156,7 +156,7 @@ mod tests {
             ("right".into(), text("b")),
         ]));
         assert!(super::super::validate_rewrite(&rule, "$.rule").is_ok());
-        assert!(super::super::validate_equation(&rule, "$.rule").is_err());
+        assert!(super::super::validate_equation(&rule, "$.rule", false).is_err());
         let premise = tagged(
             "intrinsic",
             [RhoValue::Map(BTreeMap::from([

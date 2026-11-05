@@ -1,0 +1,42 @@
+[
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "57a02be60e8c56bef93c4b08e7600ca0f925384a155e90822697f0cc76ba0723"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_aliases.rs",
+    "sha256": "a585bcb2f0793a7898c16b57954b7f97c430f2c3c7f007adee47fc632a467ef7"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_aliases/tests.rs",
+    "sha256": "519bd2bcdc32484880af4cb0ce270ffb0d75e6b9369ca453fe611d6d06cebf3b"
+  },
+  {
+    "path": "mettail-elab/src/schema/authored_capture.rs",
+    "sha256": "0789e808c026cccc611f2512c56d4782e858da842c9f0805fec5fa545f3828c4"
+  },
+  {
+    "path": "mettail-elab/src/schema/rule_context.rs",
+    "sha256": "fe84482c73fad59f7613722e01acaec63a3293f7a541400d2c59dbc7437008a0"
+  },
+  {
+    "path": "scripts/verify-canonical-graph-aliases.py",
+    "sha256": "dee073e81e6ed5469f4a8784e069c8e28622f907bb02ff599b259bdd00672a2e"
+  },
+  {
+    "path": "grammar-core/docs/canonical-graph-aliases.md",
+    "sha256": "a82b635884b0865c6c662535c907abd4af9a9e1a5458a739c86f9135bab4646a"
+  },
+  {
+    "path": "grammar-core/docs/canonical-rewrite-graphs.md",
+    "sha256": "1c21226996f0e002e2f1ad6f51220bbdb588ff42b0e864ab5a525f04b3b01095"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/P16.md",
+    "sha256": "00695af21bb75b88fab3d49173f87512ad4523c15484c6e2297b2dcdca47af9a"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/CanonicalGraphAliases.json",
+    "sha256": "5bbb0e644b4d74a4b50b1e98e0e6508e51ee6a452ad3dc467e83996f3902b282"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "task_id": 13970,
+  "baseline": "2968791de2aa77f8ab7b883c7c0dc3c23e03cf65",
+  "plans": [
+    26996,
+    27006,
+    27008,
+    27009
+  ],
+  "unit_tests_passed": 239,
+  "new_tests": 9,
+  "property_tests": 5,
+  "generated_cases": 240,
+  "reused_laws": 12,
+  "reused_checked_source_object_pairs": 151,
+  "new_proofs": 0,
+  "memory_max": "4G",
+  "swap_max": 0,
+  "documentation_links": "pass",
+  "source_hashes": "pass",
+  "phase": "claimed_done evidence; final campaign acceptance deferred by user"
+}

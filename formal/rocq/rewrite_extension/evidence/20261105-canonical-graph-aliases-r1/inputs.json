@@ -1,0 +1,26 @@
+[
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "57a02be60e8c56bef93c4b08e7600ca0f925384a155e90822697f0cc76ba0723"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_aliases.rs",
+    "sha256": "a585bcb2f0793a7898c16b57954b7f97c430f2c3c7f007adee47fc632a467ef7"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_aliases/tests.rs",
+    "sha256": "519bd2bcdc32484880af4cb0ce270ffb0d75e6b9369ca453fe611d6d06cebf3b"
+  },
+  {
+    "path": "mettail-elab/src/schema/authored_capture.rs",
+    "sha256": "0789e808c026cccc611f2512c56d4782e858da842c9f0805fec5fa545f3828c4"
+  },
+  {
+    "path": "mettail-elab/src/schema/rule_context.rs",
+    "sha256": "fe84482c73fad59f7613722e01acaec63a3293f7a541400d2c59dbc7437008a0"
+  },
+  {
+    "path": "scripts/verify-canonical-graph-aliases.py",
+    "sha256": "dee073e81e6ed5469f4a8784e069c8e28622f907bb02ff599b259bdd00672a2e"
+  }
+]

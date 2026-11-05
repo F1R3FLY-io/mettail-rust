@@ -1,0 +1,108 @@
+{
+  "task_id": 13970,
+  "plan_notes": [
+    26996,
+    27006,
+    27008,
+    27009
+  ],
+  "new_formal_declarations": 0,
+  "invariants": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "recursive_type_normalization_is_exact",
+        "structural_metadata_is_preserved_exactly",
+        "registered_type_normalization_is_idempotent"
+      ],
+      "behavior_contract": "Preserve all structural constructors, ordered child payloads, and duplicate occurrences. Resolve nested aliases through the shared registry.",
+      "implementation": [
+        "normalize_type"
+      ],
+      "tests": [
+        "schema::graph_aliases::tests::canonical_graph_aliases_preserve_recursive_structure",
+        "schema::graph_aliases::tests::canonical_graph_aliases_preserve_parameter_positions",
+        "schema::graph_aliases::tests::canonical_graph_aliases_compile_equation_only_sorts"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "registered_value_normalization_requires_the_complete_registry",
+        "invalid_composed_registry_publishes_no_normalized_type",
+        "structural_alias_operands_cannot_create_graphs"
+      ],
+      "behavior_contract": "Resolve against the complete registry before exports. Refuse missing, ambiguous, structural, and unknown alias operands.",
+      "implementation": [
+        "LanguageSchema::normalize_graph_value_types"
+      ],
+      "tests": [
+        "schema::graph_aliases::tests::canonical_graph_aliases_resolve_after_composition_and_before_exports",
+        "schema::graph_aliases::tests::canonical_graph_aliases_reject_invalid_inputs_without_reclassifying_families"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "legacy_value_types_preserve_exact_payloads",
+        "recursive_type_normalization_commutes_with_injective_rename"
+      ],
+      "behavior_contract": "Preserve admitted legacy ordinary types and rename normalized category references without changing graph identity.",
+      "implementation": [
+        "normalize_type",
+        "rename_type_expr_category"
+      ],
+      "tests": [
+        "schema::graph_aliases::tests::canonical_graph_aliases_preserve_legacy_types",
+        "schema::graph_aliases::tests::canonical_graph_aliases_resolve_after_composition_and_before_exports"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "complete_canonical_type_transport_uses_the_same_common_expansion",
+        "one_canonical_type_observation_determines_one_complete_common_type"
+      ],
+      "behavior_contract": "Use the existing iterative type reader and retain every existing structural tag and operand. New ordinary aliases require the extension version at the source boundary.",
+      "implementation": [
+        "decode_type_expr_with_aliases",
+        "decode"
+      ],
+      "tests": [
+        "schema::graph_aliases::tests::canonical_graph_aliases_preserve_recursive_structure",
+        "schema::graph_aliases::tests::canonical_graph_aliases_preserve_parameter_positions",
+        "schema::graph_aliases::tests::canonical_graph_aliases_reject_invalid_inputs_without_reclassifying_families",
+        "schema::graph_aliases::tests::canonical_graph_aliases_obey_depth_limits_and_clean_up_on_small_stacks"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "complete_context_transport_keeps_every_original_entry_and_compiled_row",
+        "equation_contexts_cannot_use_the_family_transport_path"
+      ],
+      "behavior_contract": "Retain raw equation records and original positions. Check the complete sidecar rosters. Register every ordinary context sort through ensure_theory_sort and use its exact returned name. This covers ordinary equations only, not the pending rewrite role classifier or family/source registration joins.",
+      "implementation": [
+        "LanguageSchema::compile_equation_context_types",
+        "LanguageSchema::complete_theory_signature"
+      ],
+      "tests": [
+        "schema::graph_aliases::tests::canonical_graph_aliases_compile_equation_only_sorts",
+        "schema::graph_aliases::tests::canonical_graph_aliases_check_exact_equation_context_rosters",
+        "schema::graph_aliases::tests::canonical_graph_aliases_reject_invalid_inputs_without_reclassifying_families"
+      ]
+    }
+  ],
+  "phase_boundary_test": "schema::graph_aliases::tests::canonical_graph_aliases_reject_unresolved_capture_and_physical_categories",
+  "scope": "Known ordinary canonical term, binder, and equation value types. Original rewrite contexts and the legacy family classifier remain unchanged. Physical evidence/function producers and rewrite role classification retain their existing owners."
+}

@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-11-05T23:13:08.479670+00:00",
+  "task_id": 13970,
+  "plan_notes": [
+    26996,
+    27006,
+    27008
+  ],
+  "baseline_commit": "2968791de2aa77f8ab7b883c7c0dc3c23e03cf65",
+  "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "prior_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "durable_source_manifest": "formal/rocq/rewrite_extension/evidence/20261105-canonical-graph-membership-r1/proof-source-manifest.json",
+  "source_object_pairs_checked": 151,
+  "rust_edits_started": false,
+  "new_formal_declarations": 0,
+  "result": "pass"
+}
