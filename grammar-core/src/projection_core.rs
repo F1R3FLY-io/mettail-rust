@@ -144,6 +144,7 @@ pub enum ProjectionHostProfileErrorV1 {
     UnknownSort(String),
     EmptyProduct(String),
     EmptyOpaqueAbi(String),
+    DanglingGraphMembers(String),
     Encoding(String),
     Decoding(String),
     NoncanonicalEncoding,
@@ -204,6 +205,12 @@ pub(crate) fn validate_host_signature_roster(
                 }
                 for factor in factors {
                     require_sort(factor)?;
+                }
+            },
+            TheorySortKindV1::RewriteGraph { endpoint, rewrites } => {
+                require_sort(endpoint)?;
+                if !rewrites.is_empty() {
+                    return Err(Error::DanglingGraphMembers(sort.name.clone()));
                 }
             },
             TheorySortKindV1::Opaque { abi } if abi.is_empty() => {
@@ -965,5 +972,41 @@ mod tests {
         let mut another_selector = selector.clone();
         another_selector.bound_verifier_abi.push_str("-changed");
         assert_ne!(another_selector.fingerprint(&projected).unwrap(), selector_fingerprint);
+    }
+}
+
+#[cfg(test)]
+mod graph_carrier_tests {
+    use super::*;
+
+    #[test]
+    fn graph_carrier_host_profile_requires_closed_endpoint_and_empty_members() {
+        let mut sorts = vec![
+            TheorySortV1 {
+                name: "P".into(),
+                kind: TheorySortKindV1::Opaque { abi: "p/1".into() },
+            },
+            TheorySortV1 {
+                name: "R".into(),
+                kind: TheorySortKindV1::RewriteGraph {
+                    endpoint: "P".into(),
+                    rewrites: Vec::new(),
+                },
+            },
+        ];
+        assert_eq!(validate_host_signature_roster(&sorts, &[]), Ok(()));
+        sorts[1].kind = TheorySortKindV1::RewriteGraph { endpoint: "P".into(), rewrites: vec![0] };
+        assert_eq!(
+            validate_host_signature_roster(&sorts, &[]),
+            Err(ProjectionHostProfileErrorV1::DanglingGraphMembers("R".into()))
+        );
+        sorts[1].kind = TheorySortKindV1::RewriteGraph {
+            endpoint: "Missing".into(),
+            rewrites: Vec::new(),
+        };
+        assert_eq!(
+            validate_host_signature_roster(&sorts, &[]),
+            Err(ProjectionHostProfileErrorV1::UnknownSort("Missing".into()))
+        );
     }
 }

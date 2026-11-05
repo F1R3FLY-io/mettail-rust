@@ -1,0 +1,42 @@
+[
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+    "sha256": "4ca6e0b5dc099f806efe84b127e1d58f0c94de78b152173f562a576c327e9df4"
+  },
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel/equation_section/carrier.rs",
+    "sha256": "482dd33361fb422f2427843e0862f9d021c35122488d8dadbe70a4b85e1e4bd7"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler.rs",
+    "sha256": "aab03f95d3b765c692683032afa2672aee84fce0ca36da18322006e9c4d28041"
+  },
+  {
+    "path": "grammar-core/src/language_core.rs",
+    "sha256": "ce0c8330d4476633dd671d0b29b71997f78ae8ae37ed1e882c20180e34b0d66a"
+  },
+  {
+    "path": "grammar-core/src/projection_core.rs",
+    "sha256": "bd121900fabcf381b1cdc46f9504985fbaec17e7adbab5354c86f0fe130223f4"
+  },
+  {
+    "path": "grammar-core/src/theory_image.rs",
+    "sha256": "934f4e3f2d813a016a7a7465c7c71b91495bcc35f0eea8ca79f1bd9da5dc8c90"
+  },
+  {
+    "path": "grammar-core/src/theory_image_codec.rs",
+    "sha256": "80068183c4dbda02fd37b6ea777c7dbb65f58d806dba7b3cfe92dcba4043a940"
+  },
+  {
+    "path": "grammar-core/src/theory_rule.rs",
+    "sha256": "6eb331e172d812a50e4f45508424fec4cf7e0eb34fbbbfe7acd9cdda0e239c01"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile.rs",
+    "sha256": "d1446b6d4997226006ded8230f8c309a509bba53dc0128d30d8a7bbe5e14d2e5"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs",
+    "sha256": "abbb586ef198c8d219fe9a393ec6cd43aa0bb845d968dedf416a83ddfc3060af"
+  }
+]

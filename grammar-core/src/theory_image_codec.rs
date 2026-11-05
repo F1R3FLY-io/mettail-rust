@@ -546,6 +546,11 @@ fn encode_sort<S: ImageSink>(
             write_u8(sink, 3)?;
             write_ids(sink, factors, |id| id.0)
         },
+        TheorySortKindImageV1::RewriteGraph { endpoint, rewrites } => {
+            write_u8(sink, 5)?;
+            write_u32(sink, endpoint.0)?;
+            write_ids(sink, rewrites, |source| *source)
+        },
         TheorySortKindImageV1::Opaque { abi } => {
             write_u8(sink, 4)?;
             write_string(sink, abi)
@@ -634,7 +639,25 @@ fn decode_sort(
         (crate::TheorySortKindV1::Opaque { .. }, 4) => TheorySortKindImageV1::Opaque {
             abi: decode_sort_metadata(reader, limits, totals)?,
         },
-        (_, 0..=4) => {
+        (crate::TheorySortKindV1::RewriteGraph { rewrites, .. }, 5) => {
+            charge_sort_references(totals, limits, 1)?;
+            add_limit(
+                &mut totals.graph_rule_references,
+                rewrites.len(),
+                limits.max_rules,
+                "graph rule references",
+            )?;
+            TheorySortKindImageV1::RewriteGraph {
+                endpoint: TheorySortId(reader.read_u32()?),
+                rewrites: read_ids_exact(
+                    reader,
+                    rewrites.len(),
+                    |source| source,
+                    "graph rewrite indices",
+                )?,
+            }
+        },
+        (_, 0..=5) => {
             return Err(TheoryImageError::SourceMismatch {
                 kind: "sort kind",
                 index: expected_id.0,
@@ -1092,6 +1115,7 @@ fn source_arena(
 
 #[derive(Default)]
 struct DecodeTotals {
+    graph_rule_references: usize,
     sort_references: usize,
     sort_metadata_bytes: usize,
     variables: usize,
@@ -2228,5 +2252,140 @@ mod accounted_fingerprint_tests {
             image.fingerprint_accounted(u64::MAX, || true),
             Err(AccountedTheoryFingerprintError::Cancelled { work: 0 })
         );
+    }
+}
+
+#[cfg(test)]
+mod graph_carrier_tests {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn source(members: Vec<u32>) -> crate::TheorySortV1 {
+        crate::TheorySortV1 {
+            name: "R".into(),
+            kind: crate::TheorySortKindV1::RewriteGraph { endpoint: "P".into(), rewrites: members },
+        }
+    }
+
+    fn read(
+        bytes: &[u8],
+        id: u32,
+        source: &crate::TheorySortV1,
+        limits: TheoryImageAdmissionLimits,
+    ) -> Result<TheorySortImageV1, TheoryImageError> {
+        decode_sort(
+            &mut ImageReader::new(bytes),
+            TheorySortId(id),
+            source,
+            limits,
+            &mut DecodeTotals::default(),
+        )
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(64))]
+
+        #[test]
+        fn graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads(
+            members in prop::collection::vec(any::<u32>(), 0..12), id in any::<u32>(), endpoint in any::<u32>(),
+        ) {
+            let image = TheorySortImageV1 { id: TheorySortId(id), kind: TheorySortKindImageV1::RewriteGraph {
+                endpoint: TheorySortId(endpoint), rewrites: members.clone(),
+            } };
+            let source = source(members.clone());
+            let limits = TheoryImageAdmissionLimits::default();
+            let mut bytes = Vec::new();
+            encode_sort(&mut VecSink(&mut bytes), &image).unwrap();
+            prop_assert_eq!(bytes[4], 5);
+            prop_assert_eq!(&bytes[5..9], &endpoint.to_le_bytes());
+            prop_assert_eq!(bytes.len(), 13 + 4 * members.len());
+            prop_assert_eq!(read(&bytes, id, &source, limits), Ok(image));
+            for length in 0..bytes.len() {
+                prop_assert!(read(&bytes[..length], id, &source, limits).is_err());
+            }
+            prop_assert!(read(&bytes, id.wrapping_add(1), &source, limits).is_err());
+            let mut wrong_count = bytes.clone();
+            wrong_count[9..13].copy_from_slice(&(members.len() as u32 + 1).to_le_bytes());
+            prop_assert!(read(&wrong_count, id, &source, limits).is_err());
+            let mut legacy_tag = bytes.clone();
+            for tag in 0..5 {
+                legacy_tag[4] = tag;
+                prop_assert!(read(&legacy_tag, id, &source, limits).is_err());
+            }
+            let legacy = crate::TheorySortV1 { name: "P".into(), kind: crate::TheorySortKindV1::Syntax { literal: None } };
+            prop_assert!(read(&bytes, id, &legacy, limits).is_err());
+            prop_assert!(read(&bytes, id, &source, TheoryImageAdmissionLimits {
+                max_total_sort_references: 0, ..limits
+            }).is_err(), "endpoint limit must reject");
+            if !members.is_empty() {
+                prop_assert!(read(&bytes, id, &source, TheoryImageAdmissionLimits {
+                    max_rules: members.len() - 1, ..limits
+                }).is_err(), "member limit must reject");
+            }
+        }
+    }
+
+    #[test]
+    fn graph_carrier_preserves_frozen_legacy_sort_encodings() {
+        use crate::TheorySortKindV1 as K;
+        let source_cases = [
+            (K::Syntax { literal: None }, vec![0, 0]),
+            (
+                K::Collection {
+                    kind: CollectionKind::Bag,
+                    key: None,
+                    element: "P".into(),
+                },
+                vec![1, 0, 0, 1, 80],
+            ),
+            (
+                K::Function {
+                    domain: "P".into(),
+                    codomain: "Q".into(),
+                    multiple: false,
+                },
+                vec![2, 1, 80, 1, 81, 0],
+            ),
+            (K::Product { factors: vec!["P".into(), "Q".into()] }, vec![3, 2, 1, 80, 1, 81]),
+            (K::Opaque { abi: "x".into() }, vec![4, 1, 120]),
+        ];
+        for (value, bytes) in source_cases {
+            assert_eq!(postcard::to_allocvec(&value).unwrap(), bytes);
+            assert_eq!(postcard::from_bytes::<K>(&bytes).unwrap(), value);
+        }
+        let image_cases = [
+            (TheorySortKindImageV1::Syntax { literal: None }, vec![0, 0]),
+            (
+                TheorySortKindImageV1::Collection {
+                    kind: CollectionKind::Bag,
+                    key: None,
+                    element: TheorySortId(3),
+                },
+                vec![1, 0, 0, 3, 0, 0, 0],
+            ),
+            (
+                TheorySortKindImageV1::Function {
+                    domain: TheorySortId(3),
+                    codomain: TheorySortId(4),
+                    multiple: false,
+                },
+                vec![2, 3, 0, 0, 0, 4, 0, 0, 0, 0],
+            ),
+            (
+                TheorySortKindImageV1::Product {
+                    factors: vec![TheorySortId(3), TheorySortId(4)],
+                },
+                vec![3, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0],
+            ),
+            (TheorySortKindImageV1::Opaque { abi: "x".into() }, vec![4, 1, 0, 0, 0, 120]),
+        ];
+        for (kind, payload) in image_cases {
+            let mut bytes = Vec::new();
+            encode_sort(&mut VecSink(&mut bytes), &TheorySortImageV1 { id: TheorySortId(0), kind })
+                .unwrap();
+            let mut expected = vec![0; 4];
+            expected.extend(payload);
+            assert_eq!(bytes, expected);
+        }
     }
 }

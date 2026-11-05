@@ -174,6 +174,24 @@ impl Signature {
                         .map(|value| format!("host::{value}"))
                         .collect(),
                 },
+                core::TheorySortKindV1::RewriteGraph { endpoint, rewrites } => {
+                    if !rewrites.is_empty() {
+                        return error(
+                            "$.projections.host",
+                            "host type signature has no source rewrite roster",
+                        );
+                    }
+                    if !host_sorts.contains(endpoint.as_str()) {
+                        return error(
+                            "$.projections.host",
+                            format!("unknown host graph endpoint `{endpoint}`"),
+                        );
+                    }
+                    core::TheorySortKindV1::RewriteGraph {
+                        endpoint: format!("host::{endpoint}"),
+                        rewrites: Vec::new(),
+                    }
+                },
                 core::TheorySortKindV1::Opaque { abi } => {
                     core::TheorySortKindV1::Opaque { abi: abi.clone() }
                 },
@@ -2745,5 +2763,52 @@ mod tests {
         let error = compile_surface_rules(&[], &[misplaced], &mut theory())
             .expect_err("pmap cannot become an ordinary object-language constructor child");
         assert!(error.message.contains("collection-splice metasyntax"), "{error:?}");
+    }
+}
+
+#[cfg(test)]
+mod graph_carrier_tests {
+    use super::*;
+
+    #[test]
+    fn graph_carrier_host_types_keep_qualified_endpoint_without_guest_members() {
+        let theory = core::TheoryCoreV1::structural();
+        let mut host = core::ProjectionHostSignatureV1 {
+            signature_fingerprint: [1; 32],
+            codec_profile_fingerprint: [2; 32],
+            constructors: Vec::new(),
+            sorts: vec![
+                core::TheorySortV1 {
+                    name: "P".into(),
+                    kind: core::TheorySortKindV1::Opaque { abi: "p/1".into() },
+                },
+                core::TheorySortV1 {
+                    name: "R".into(),
+                    kind: core::TheorySortKindV1::RewriteGraph {
+                        endpoint: "P".into(),
+                        rewrites: Vec::new(),
+                    },
+                },
+            ],
+        };
+        let signature = Signature::with_projection_host(&theory, &host).unwrap();
+        assert_eq!(
+            signature.sorts[1],
+            core::TheorySortV1 {
+                name: "host::R".into(),
+                kind: core::TheorySortKindV1::RewriteGraph {
+                    endpoint: "host::P".into(),
+                    rewrites: Vec::new()
+                }
+            }
+        );
+        host.sorts[1].kind =
+            core::TheorySortKindV1::RewriteGraph { endpoint: "P".into(), rewrites: vec![0] };
+        assert!(Signature::with_projection_host(&theory, &host).is_err());
+        host.sorts[1].kind = core::TheorySortKindV1::RewriteGraph {
+            endpoint: "Missing".into(),
+            rewrites: Vec::new(),
+        };
+        assert!(Signature::with_projection_host(&theory, &host).is_err());
     }
 }

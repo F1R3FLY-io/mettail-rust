@@ -220,7 +220,9 @@ impl<C: FnMut() -> bool> CarrierCheck<'_, C> {
                     CollectionKind::Map => 2,
                     CollectionKind::PathMap => 3, // Set key plus Map key and value.
                 },
-                TheorySortKindImageV1::Syntax { .. } | TheorySortKindImageV1::Opaque { .. } => 0,
+                TheorySortKindImageV1::Syntax { .. }
+                | TheorySortKindImageV1::Opaque { .. }
+                | TheorySortKindImageV1::RewriteGraph { .. } => 0,
             };
             edges = edges.checked_add(children).ok_or(limit)?;
         }
@@ -291,7 +293,9 @@ impl<C: FnMut() -> bool> CarrierCheck<'_, C> {
                 // Exact literals have no children. Their payload/carrier check
                 // stays in runtime_operator_signature at term admission; no
                 // fabricated sample literal stands in for the source carrier.
-                TheorySortKindImageV1::Syntax { .. } | TheorySortKindImageV1::Opaque { .. } => {},
+                TheorySortKindImageV1::Syntax { .. }
+                | TheorySortKindImageV1::Opaque { .. }
+                | TheorySortKindImageV1::RewriteGraph { .. } => {},
             }
         }
         Ok(())

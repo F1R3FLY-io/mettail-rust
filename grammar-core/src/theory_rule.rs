@@ -347,6 +347,10 @@ pub enum TheorySortKindV1 {
     Opaque {
         abi: String,
     },
+    RewriteGraph {
+        endpoint: String,
+        rewrites: Vec<u32>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

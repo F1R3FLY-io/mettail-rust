@@ -96,6 +96,10 @@ pub enum TheorySortKindImageV1 {
     Opaque {
         abi: String,
     },
+    RewriteGraph {
+        endpoint: TheorySortId,
+        rewrites: Vec<u32>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -749,6 +753,14 @@ impl TheoryImageAdmissionLimits {
                     sort_references = checked_total(
                         sort_references,
                         factors.len(),
+                        self.max_total_sort_references,
+                        "sort references",
+                    )?;
+                },
+                TheorySortKindV1::RewriteGraph { .. } => {
+                    sort_references = checked_total(
+                        sort_references,
+                        1,
                         self.max_total_sort_references,
                         "sort references",
                     )?;
@@ -1478,6 +1490,13 @@ fn validate_sorts(
                 }
             },
             (
+                TheorySortKindImageV1::RewriteGraph {
+                    endpoint: actual_endpoint,
+                    rewrites: actual_rewrites,
+                },
+                TheorySortKindV1::RewriteGraph { endpoint, rewrites },
+            ) => *actual_endpoint == context.sort(endpoint)? && actual_rewrites == rewrites,
+            (
                 TheorySortKindImageV1::Opaque { abi: actual },
                 TheorySortKindV1::Opaque { abi: source },
             ) => actual == source,
@@ -1567,6 +1586,7 @@ fn validate_image_totals(
 ) -> Result<(), TheoryImageError> {
     let mut sort_references = 0usize;
     let mut sort_metadata_bytes = 0usize;
+    let mut graph_rule_references = 0usize;
     for sort in &image.sorts {
         match &sort.kind {
             TheorySortKindImageV1::Syntax {
@@ -1608,6 +1628,20 @@ fn validate_image_totals(
                     factors.len(),
                     limits.max_total_sort_references,
                     "sort references",
+                )?;
+            },
+            TheorySortKindImageV1::RewriteGraph { rewrites, .. } => {
+                sort_references = checked_total(
+                    sort_references,
+                    1,
+                    limits.max_total_sort_references,
+                    "sort references",
+                )?;
+                graph_rule_references = checked_total(
+                    graph_rule_references,
+                    rewrites.len(),
+                    limits.max_rules,
+                    "graph rule references",
                 )?;
             },
             TheorySortKindImageV1::Opaque { abi } => {

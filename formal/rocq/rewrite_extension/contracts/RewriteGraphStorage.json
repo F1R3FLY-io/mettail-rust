@@ -1,0 +1,352 @@
+{
+  "model": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+  "model_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/formal-result.json",
+  "reused_contracts": [
+    "NamedRewriteGraphsImplementation.json",
+    "RewriteEvidenceTyping.json",
+    "RewriteGraphLevelClosure.json",
+    "RewriteCanonicalExtensionTransport.json"
+  ],
+  "rows": [
+    {
+      "name": "grouped_members_retain_exact_graph_assignments",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.grouped_members_retain_exact_graph_assignments",
+      "line": 20,
+      "statement": "Theorem grouped_members_retain_exact_graph_assignments : forall rows source graph,\n  In (source, graph) (headers rows) <->\n  exists row, In row rows /\\ graph_name row = graph /\\ In source (graph_members row).",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/language_core.rs",
+        "grammar-core/src/theory_rule.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_rejects_invalid_source_assignments",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "checked_storage_supplies_existing_source_assignments",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_supplies_existing_source_assignments",
+      "line": 47,
+      "statement": "Theorem checked_storage_supplies_existing_source_assignments : forall theory rows,\n  source_checks theory rows ->\n  E.HeaderAssignmentsMatchSource theory (declarations rows)\n    (E.header_assignments (S.source_owner theory) (headers rows)).",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/language_core.rs",
+        "grammar-core/src/theory_rule.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_rejects_invalid_source_assignments",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "checked_storage_retains_unique_source_assignment",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_retains_unique_source_assignment",
+      "line": 65,
+      "statement": "Theorem checked_storage_retains_unique_source_assignment : forall theory rows source first second,\n  source_checks theory rows ->\n  In (source, first) (headers rows) -> In (source, second) (headers rows) -> first = second.",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/language_core.rs",
+        "grammar-core/src/theory_rule.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_rejects_invalid_source_assignments",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "checked_storage_members_are_actual_source_indices",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_members_are_actual_source_indices",
+      "line": 73,
+      "statement": "Theorem checked_storage_members_are_actual_source_indices : forall theory rows source graph,\n  source_checks theory rows -> In (source, graph) (headers rows) ->\n  source < length (S.source_rewrites theory).",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/language_core.rs",
+        "grammar-core/src/theory_rule.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_rejects_invalid_source_assignments",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "named_membership_observes_source_indices",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.named_membership_observes_source_indices",
+      "line": 86,
+      "statement": "Theorem named_membership_observes_source_indices : forall rows source,\n  named rows source = true <-> exists graph, In (source, graph) (headers rows).",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "named_programs_cannot_enter_default_selection",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.named_programs_cannot_enter_default_selection",
+      "line": 114,
+      "statement": "Theorem named_programs_cannot_enter_default_selection : forall rows graph source p sort upper,\n  In (source, graph) (headers rows) -> program_origin p = Rewrite source ->\n  default_selected rows sort upper p = false.",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "unnamed_programs_retain_existing_selection",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.unnamed_programs_retain_existing_selection",
+      "line": 125,
+      "statement": "Theorem unnamed_programs_retain_existing_selection : forall rows source p sort upper,\n  named rows source = false -> program_origin p = Rewrite source ->\n  default_selected rows sort upper p =\n  (program_executable p && (program_id p <? upper) && Nat.eqb (program_sort p) sort).",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "equations_do_not_become_default_rewrites",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.equations_do_not_become_default_rewrites",
+      "line": 134,
+      "statement": "Theorem equations_do_not_become_default_rewrites : forall rows p sort upper,\n  program_origin p = Equation -> default_selected rows sort upper p = false.",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "projected_program_boundary_remains_effective",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.projected_program_boundary_remains_effective",
+      "line": 141,
+      "statement": "Theorem projected_program_boundary_remains_effective : forall rows p sort upper,\n  upper <= program_id p -> default_selected rows sort upper p = false.",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "retained_mask_follows_actual_program_positions",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.retained_mask_follows_actual_program_positions",
+      "line": 151,
+      "statement": "Theorem retained_mask_follows_actual_program_positions : forall rows programs index p,\n  nth_error programs index = Some p ->\n  nth_error (retained_mask rows programs) index = Some (unnamed rows p).",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "retained_mask_has_exact_program_length",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.retained_mask_has_exact_program_length",
+      "line": 159,
+      "statement": "Theorem retained_mask_has_exact_program_length : forall rows programs,\n  length (retained_mask rows programs) = length programs.",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "dense_program_ids_select_the_same_mask_entry",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.dense_program_ids_select_the_same_mask_entry",
+      "line": 163,
+      "statement": "Theorem dense_program_ids_select_the_same_mask_entry : forall rows programs index p,\n  (forall i q, nth_error programs i = Some q -> program_id q = i) ->\n  nth_error programs index = Some p ->\n  nth_error (retained_mask rows programs) (program_id p) = Some (unnamed rows p).",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "source_index_is_not_the_program_id",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.source_index_is_not_the_program_id",
+      "line": 172,
+      "statement": "Example source_index_is_not_the_program_id :\n  retained_mask [graph_row 30 10 [7]]\n    [program 2 (Rewrite 7) 10 true; program 7 (Rewrite 2) 10 true] = [false; true].",
+      "owner": 13967,
+      "implementation": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+      ]
+    },
+    {
+      "name": "image_transport_resolves_only_the_actual_endpoint",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.image_transport_resolves_only_the_actual_endpoint",
+      "line": 192,
+      "statement": "Theorem image_transport_resolves_only_the_actual_endpoint : forall resolve row endpoint,\n  resolve (graph_endpoint row) = Some endpoint ->\n  compile_graph resolve row = Some (encode_graph endpoint (graph_members row)).",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image.rs",
+        "dovetail-runtime/src/theory_image_compiler.rs"
+      ],
+      "properties": [
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_refuses_image_substitution"
+      ]
+    },
+    {
+      "name": "graph_branch_reads_the_source_kind_id_count_and_payload",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.graph_branch_reads_the_source_kind_id_count_and_payload",
+      "line": 213,
+      "statement": "Theorem graph_branch_reads_the_source_kind_id_count_and_payload : forall row endpoint id,\n  decode_branch id (Some row)\n    (Some (graph_read id (encode_graph endpoint (graph_members row)) (length (graph_members row)))) =\n  Some (endpoint, graph_members row).",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "legacy_source_kind_cannot_select_the_graph_branch",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.legacy_source_kind_cannot_select_the_graph_branch",
+      "line": 222,
+      "statement": "Theorem legacy_source_kind_cannot_select_the_graph_branch : forall id observation,\n  decode_branch id None observation = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "failed_primitive_reads_publish_no_graph",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.failed_primitive_reads_publish_no_graph",
+      "line": 226,
+      "statement": "Theorem failed_primitive_reads_publish_no_graph : forall id source,\n  decode_branch id source None = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "wrong_dense_id_publishes_no_graph",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.wrong_dense_id_publishes_no_graph",
+      "line": 230,
+      "statement": "Theorem wrong_dense_id_publishes_no_graph : forall id source read,\n  read_sort_id read <> id -> decode_branch id source (Some read) = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "wrong_source_count_publishes_no_graph",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.wrong_source_count_publishes_no_graph",
+      "line": 237,
+      "statement": "Theorem wrong_source_count_publishes_no_graph : forall id row read,\n  read_count read <> length (graph_members row) ->\n  decode_branch id (Some row) (Some read) = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "host_graph_qualification_retains_type_without_program_references",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.host_graph_qualification_retains_type_without_program_references",
+      "line": 251,
+      "statement": "Theorem host_graph_qualification_retains_type_without_program_references : forall qualify row result,\n  qualify_host_graph qualify row = Some result ->\n  graph_name result = qualify (graph_name row) /\\\n  graph_endpoint result = qualify (graph_endpoint row) /\\\n  graph_members row = [] /\\ headers [result] = [].",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/projection_core.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/theory_image_compiler.rs"
+      ],
+      "properties": [
+        "mettail-elab/src/theory_compile.rs::graph_carrier_tests::graph_carrier_host_types_keep_qualified_endpoint_without_guest_members",
+        "grammar-core/src/projection_core.rs::graph_carrier_tests::graph_carrier_host_profile_requires_closed_endpoint_and_empty_members",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_host_signature_qualifies_types_and_refuses_source_members"
+      ]
+    },
+    {
+      "name": "host_graph_references_cannot_be_reinterpreted_as_guest_references",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.host_graph_references_cannot_be_reinterpreted_as_guest_references",
+      "line": 262,
+      "statement": "Theorem host_graph_references_cannot_be_reinterpreted_as_guest_references : forall qualify row,\n  graph_members row <> [] -> qualify_host_graph qualify row = None.",
+      "owner": 13965,
+      "implementation": [
+        "grammar-core/src/projection_core.rs",
+        "mettail-elab/src/theory_compile.rs",
+        "dovetail-runtime/src/theory_image_compiler.rs"
+      ],
+      "properties": [
+        "mettail-elab/src/theory_compile.rs::graph_carrier_tests::graph_carrier_host_types_keep_qualified_endpoint_without_guest_members",
+        "grammar-core/src/projection_core.rs::graph_carrier_tests::graph_carrier_host_profile_requires_closed_endpoint_and_empty_members",
+        "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_host_signature_qualifies_types_and_refuses_source_members"
+      ]
+    },
+    {
+      "name": "graph_wire_retains_endpoint_and_ordered_source_indices",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.graph_wire_retains_endpoint_and_ordered_source_indices",
+      "line": 268,
+      "statement": "Theorem graph_wire_retains_endpoint_and_ordered_source_indices : forall endpoint members,\n  decode_graph (length members) (encode_graph endpoint members) = Some (endpoint, members).",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "graph_wire_does_not_accept_a_legacy_tag",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.graph_wire_does_not_accept_a_legacy_tag",
+      "line": 272,
+      "statement": "Theorem graph_wire_does_not_accept_a_legacy_tag : forall wire count,\n  wire_tag wire < 5 -> decode_graph count wire = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    },
+    {
+      "name": "graph_wire_checks_the_source_member_count",
+      "qualified_name": "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.graph_wire_checks_the_source_member_count",
+      "line": 280,
+      "statement": "Theorem graph_wire_checks_the_source_member_count : forall endpoint members count,\n  length members <> count -> decode_graph count (encode_graph endpoint members) = None.",
+      "owner": 13966,
+      "implementation": [
+        "grammar-core/src/theory_image_codec.rs"
+      ],
+      "properties": [
+        "grammar-core/src/theory_image_codec.rs::graph_carrier_tests::graph_carrier_wire_retains_exact_payload_and_rejects_malformed_reads"
+      ]
+    }
+  ]
+}

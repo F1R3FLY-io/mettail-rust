@@ -525,6 +525,17 @@ fn qualify_host_signature(
                     .map(|name| qualify(name))
                     .collect::<Result<_, _>>()?,
             },
+            TheorySortKindV1::RewriteGraph { endpoint, rewrites } => {
+                if !rewrites.is_empty() {
+                    return Err(TheoryImageCompileError::Projection(
+                        "host type signature has no source rewrite roster".into(),
+                    ));
+                }
+                TheorySortKindV1::RewriteGraph {
+                    endpoint: qualify(endpoint)?,
+                    rewrites: Vec::new(),
+                }
+            },
             TheorySortKindV1::Opaque { abi } => TheorySortKindV1::Opaque { abi: abi.clone() },
         };
         sorts.push(TheorySortV1 { name: qualify(&sort.name)?, kind });
@@ -755,6 +766,14 @@ fn compile_sorts(
                     resolved.push(context.sort(factor)?);
                 }
                 TheorySortKindImageV1::Product { factors: resolved }
+            },
+            TheorySortKindV1::RewriteGraph { endpoint, rewrites } => {
+                let mut members = empty_vec(rewrites.len())?;
+                members.extend_from_slice(rewrites);
+                TheorySortKindImageV1::RewriteGraph {
+                    endpoint: context.sort(endpoint)?,
+                    rewrites: members,
+                }
             },
             TheorySortKindV1::Opaque { abi } => TheorySortKindImageV1::Opaque { abi: abi.clone() },
         };
@@ -2166,6 +2185,7 @@ fn clone_vec<T: Clone>(source: &[T]) -> Result<Vec<T>, TheoryImageCompileError> 
 #[cfg(test)]
 mod tests {
     mod equation_section;
+    mod graph_carrier;
     mod signature_laws;
     mod source_frame_scope;
     mod source_grade_binding;

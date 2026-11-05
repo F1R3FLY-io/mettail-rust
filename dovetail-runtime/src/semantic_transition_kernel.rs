@@ -199,6 +199,7 @@ pub enum TheoryPatternRestoreError {
     IdentifierOverflow,
     /// The image violated Dovetail's canonical flat-automaton contract.
     Automaton(FlatAutomatonRestoreError),
+    GraphMembership,
     /// A checked allocation failed while restoring reusable matcher state.
     Allocation,
 }
@@ -886,6 +887,7 @@ pub struct SemanticTransitionMatcher {
     transition_automaton: SetAutomaton<FramedSemanticOperator>,
     judgment_automaton: SetAutomaton<FramedSemanticOperator>,
     ordinary_rule_count: u32,
+    unnamed_rewrite_programs: Option<Vec<bool>>,
     projected_execution_fingerprint: Option<[u8; 32]>,
     installed_projected_image: Option<VerifiedProjectedImageV1>,
 }
@@ -893,7 +895,11 @@ pub struct SemanticTransitionMatcher {
 #[derive(Clone, Copy)]
 enum TransitionRuleSelection<'a> {
     ActionRules(&'a [TheoryRuleProgramId]),
-    RewriteRelation { sort: TheorySortId, upper_exclusive: u32 },
+    RewriteRelation {
+        sort: TheorySortId,
+        upper_exclusive: u32,
+        unnamed: Option<&'a [bool]>,
+    },
     SelectedPrograms(&'a [bool]),
 }
 
@@ -916,7 +922,7 @@ impl TransitionRuleSelection<'_> {
                 .get(rule.id.0 as usize)
                 .copied()
                 .ok_or(SemanticMatchUndetermined::InvalidImageEvidence),
-            Self::RewriteRelation { sort, upper_exclusive } => {
+            Self::RewriteRelation { sort, upper_exclusive, unnamed } => {
                 if rule.id.0 >= upper_exclusive
                     || !matches!(rule.origin, TheoryRuleOriginV1::Rewrite { .. })
                 {
@@ -926,15 +932,87 @@ impl TransitionRuleSelection<'_> {
                     .terms
                     .get(rule.left.0 as usize)
                     .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-                Ok(source.sort == sort)
+                let retained = unnamed
+                    .map(|mask| {
+                        mask.get(rule.id.0 as usize)
+                            .copied()
+                            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)
+                    })
+                    .transpose()?
+                    .unwrap_or(true);
+                Ok(source.sort == sort && retained)
             },
         }
     }
 }
 
+fn restore_unnamed_rewrite_programs(
+    image: &TheorySemanticImageV1,
+) -> Result<Option<Vec<bool>>, TheoryPatternRestoreError> {
+    if !image
+        .sorts
+        .iter()
+        .any(|sort| matches!(sort.kind, TheorySortKindImageV1::RewriteGraph { .. }))
+    {
+        return Ok(None);
+    }
+    let invalid = TheoryPatternRestoreError::GraphMembership;
+    let mut source_programs = Vec::new();
+    source_programs
+        .try_reserve_exact(image.rules.len())
+        .map_err(|_| TheoryPatternRestoreError::Allocation)?;
+    source_programs.resize(image.rules.len(), None);
+    let mut unnamed = Vec::new();
+    unnamed
+        .try_reserve_exact(image.rules.len())
+        .map_err(|_| TheoryPatternRestoreError::Allocation)?;
+    unnamed.resize(image.rules.len(), false);
+    for (index, program) in image.rules.iter().enumerate() {
+        if program.id.0 as usize != index {
+            return Err(invalid);
+        }
+        if let TheoryRuleOriginV1::Rewrite { source } = program.origin {
+            let slot = source_programs
+                .get_mut(source as usize)
+                .ok_or(invalid.clone())?;
+            if slot.replace(index).is_some() {
+                return Err(invalid);
+            }
+            unnamed[index] = true;
+        }
+    }
+    for sort in &image.sorts {
+        let TheorySortKindImageV1::RewriteGraph { endpoint, rewrites } = &sort.kind else {
+            continue;
+        };
+        if rewrites.windows(2).any(|pair| pair[0] >= pair[1]) {
+            return Err(invalid);
+        }
+        for source in rewrites {
+            let index = source_programs
+                .get(*source as usize)
+                .copied()
+                .flatten()
+                .ok_or(invalid.clone())?;
+            let program = &image.rules[index];
+            if !unnamed[index]
+                || [program.left, program.right].iter().any(|id| {
+                    program.terms.get(id.0 as usize).map(|term| term.sort) != Some(*endpoint)
+                })
+            {
+                return Err(invalid);
+            }
+            unnamed[index] = false;
+        }
+    }
+    Ok(Some(unnamed))
+}
+
 impl SemanticTransitionMatcher {
     pub fn restore(image: &TheorySemanticImageV1) -> Result<Self, TheoryPatternRestoreError> {
+        let unnamed_rewrite_programs = restore_unnamed_rewrite_programs(image)?;
         Ok(Self {
+            unnamed_rewrite_programs,
             transition_automaton: restore_theory_pattern_automaton(&image.patterns)?,
             judgment_automaton: restore_theory_judgment_pattern_automaton(
                 &image.judgment_patterns,
@@ -1831,6 +1909,7 @@ impl SemanticTransitionMatcher {
                 TransitionRuleSelection::RewriteRelation {
                     sort,
                     upper_exclusive: self.ordinary_rule_count,
+                    unnamed: self.unnamed_rewrite_programs.as_deref(),
                 },
                 TransitionRuleMatchRequest {
                     image,
@@ -12805,7 +12884,7 @@ mod tests {
         TheorySortImageV1 { id: TheorySortId(id), kind }
     }
 
-    fn signature_image() -> TheorySemanticImageV1 {
+    pub(super) fn signature_image() -> TheorySemanticImageV1 {
         TheorySemanticImageV1 {
             abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
             compiler_abi: THEORY_IMAGE_COMPILER_ABI_CURRENT,
@@ -15205,5 +15284,57 @@ mod tests {
             .expect("spawn small-stack unifier test")
             .join()
             .expect("small-stack unifier test must not overflow");
+    }
+}
+
+#[cfg(test)]
+mod graph_carrier_tests {
+    use super::*;
+    use mettail_grammar_core::{TheoryImageTermNodeV1, TheoryTermId};
+    use proptest::prelude::*;
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(48))]
+
+        #[test]
+        fn graph_carrier_selection_observes_source_origin_and_dense_program_id(rotation in 0usize..8, upper in 0u32..9) {
+            let mut image = super::tests::signature_image();
+            image.sorts.push(mettail_grammar_core::TheorySortImageV1 {
+                id: TheorySortId(image.sorts.len() as u32), kind: TheorySortKindImageV1::RewriteGraph {
+                    endpoint: TheorySortId(0), rewrites: vec![0, 3, 7],
+                },
+            });
+            image.rules = (0..8).map(|id| TheoryRuleProgramV1 {
+                id: TheoryRuleProgramId(id as u32), origin: TheoryRuleOriginV1::Rewrite { source: ((id + rotation) % 8) as u32 },
+                disposition: TheoryRuleDispositionV1::Executable, name: format!("rule{id}"),
+                variables: Vec::new(), terms: vec![TheoryImageTermNodeV1 {
+                    sort: TheorySortId(0), form: TheoryImageTermFormV1::Apply { operator: TheoryImageOperatorV1::Literal { sort: TheorySortId(0), value: TheoryLiteralV1::Boolean(false) }, arguments: Vec::new(), slots: Vec::new(), remainder: None, pathmap_mode: None },
+                }], premises: Vec::new(), premise_roots: Vec::new(), left: TheoryTermId(0), right: TheoryTermId(0),
+                charge: mettail_grammar_core::TheoryWorkChargeV1 { pattern_nodes: 1, template_nodes: 1, premise_nodes: 0, variable_slots: 0 },
+            }).collect();
+            let mask = restore_unnamed_rewrite_programs(&image).unwrap().unwrap();
+            prop_assert_eq!(mask.len(), 8);
+            for source in 0u32..8 {
+                let position = (source as usize + 8 - rotation) % 8;
+                let program = &image.rules[position];
+                let named = [0, 3, 7].contains(&source);
+                let selection = TransitionRuleSelection::RewriteRelation { sort: TheorySortId(0), upper_exclusive: upper, unnamed: Some(&mask) };
+                prop_assert_eq!(selection.includes(program), Ok(!named && (position as u32) < upper));
+                prop_assert_eq!(TransitionRuleSelection::ActionRules(&[program.id]).includes(program), Ok(true));
+                prop_assert_eq!(TransitionRuleSelection::SelectedPrograms(&[true; 8]).includes(program), Ok(true));
+                let mut equation = program.clone();
+                equation.origin = TheoryRuleOriginV1::Equation { source: 0, direction: mettail_grammar_core::TheoryRuleDirectionV1::Forward };
+                prop_assert_eq!(selection.includes(&equation), Ok(false));
+            }
+            let mut invalid = image.clone();
+            invalid.rules[0].id = TheoryRuleProgramId(8);
+            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            invalid = image.clone();
+            invalid.rules[0].origin = invalid.rules[1].origin;
+            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+            invalid = image.clone();
+            invalid.sorts.last_mut().unwrap().kind = TheorySortKindImageV1::RewriteGraph { endpoint: TheorySortId(0), rewrites: vec![8] };
+            prop_assert_eq!(restore_unnamed_rewrite_programs(&invalid), Err(TheoryPatternRestoreError::GraphMembership));
+        }
     }
 }

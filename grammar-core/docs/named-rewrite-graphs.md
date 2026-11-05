@@ -103,3 +103,8 @@ They do not establish complete frontend integration or transformer execution.
 ```sh
 cargo test -p mettail-grammar-core --test named_rewrite_graphs --test rewrite_family -- --test-threads=1
 ```
+
+## Core and image storage
+
+The [graph storage contract](graph-storage.md) describes source admission, exact image membership, and default rewrite isolation.
+Graph resolution supplies declarations to these existing compilation and runtime components.

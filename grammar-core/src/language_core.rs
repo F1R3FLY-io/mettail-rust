@@ -869,6 +869,10 @@ pub enum LanguageCoreValidationError {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TheoryValidationError {
+    InvalidRewriteGraph {
+        graph: String,
+        reason: String,
+    },
     InvalidLiteral {
         owner: String,
     },
@@ -1206,12 +1210,92 @@ fn require_sort(name: &str, sorts: &BTreeSet<&str>, errors: &mut Vec<TheoryValid
     }
 }
 
+fn validate_rewrite_graphs(
+    theory: &TheoryCoreV1,
+    grammar: &GrammarCoreV1,
+    errors: &mut Vec<TheoryValidationError>,
+) {
+    use crate::rewrite_family::{RewriteGraphDeclaration, RewriteGraphRegistry};
+    let ordinary: Vec<_> = grammar
+        .categories
+        .iter()
+        .map(|category| category.name.as_str())
+        .collect();
+    let declarations: Vec<_> = theory
+        .sorts
+        .iter()
+        .filter_map(|sort| {
+            if let TheorySortKindV1::RewriteGraph { endpoint, .. } = &sort.kind {
+                Some(RewriteGraphDeclaration {
+                    name: sort.name.as_str(),
+                    endpoint: endpoint.as_str(),
+                })
+            } else {
+                None
+            }
+        })
+        .collect();
+    if declarations.is_empty() {
+        return;
+    }
+    if let Err(error) = RewriteGraphRegistry::admit(&ordinary, &declarations) {
+        errors.push(TheoryValidationError::InvalidRewriteGraph {
+            graph: String::new(),
+            reason: format!("invalid graph namespace: {error:?}"),
+        });
+    }
+    let mut assigned = BTreeSet::new();
+    for sort in &theory.sorts {
+        let TheorySortKindV1::RewriteGraph { endpoint, rewrites } = &sort.kind else {
+            continue;
+        };
+        let mut reject = |reason: &str| {
+            errors.push(TheoryValidationError::InvalidRewriteGraph {
+                graph: sort.name.clone(),
+                reason: reason.into(),
+            })
+        };
+        if !theory
+            .sorts
+            .iter()
+            .any(|candidate| candidate.name == *endpoint)
+        {
+            reject("graph endpoint does not identify a theory sort");
+        }
+        if rewrites.windows(2).any(|pair| pair[0] >= pair[1]) {
+            reject("graph members must retain strictly increasing source rewrite indices");
+        }
+        for source in rewrites {
+            if !assigned.insert(*source) {
+                reject("a source rewrite belongs to more than one graph occurrence");
+            }
+            let Some(rule) = usize::try_from(*source)
+                .ok()
+                .and_then(|index| theory.rewrites.get(index))
+            else {
+                reject("graph member does not identify a source rewrite");
+                continue;
+            };
+            if [rule.left, rule.right].iter().any(|id| {
+                rule.arena
+                    .terms
+                    .get(id.0 as usize)
+                    .map(|term| term.sort.as_str())
+                    != Some(endpoint.as_str())
+            }) {
+                reject("both source rewrite endpoints must have the graph endpoint sort");
+            }
+        }
+    }
+}
+
 fn validate_signature(
     theory: &TheoryCoreV1,
     grammar: &GrammarCoreV1,
     sorts: &BTreeSet<&str>,
     errors: &mut Vec<TheoryValidationError>,
 ) {
+    validate_rewrite_graphs(theory, grammar, errors);
     let theory_sorts: BTreeMap<_, _> = theory
         .sorts
         .iter()
@@ -1294,7 +1378,7 @@ fn validate_signature(
                     name: sort.name.clone(),
                 });
             },
-            TheorySortKindV1::Opaque { .. } => {},
+            TheorySortKindV1::Opaque { .. } | TheorySortKindV1::RewriteGraph { .. } => {},
         }
     }
     if theory.profile == TheoryProfileV1::Oslf {

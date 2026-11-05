@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.019,
+    "log": "regressions-step-0.log"
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "mettail-grammar-core",
+      "-p",
+      "dovetail-runtime",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "seconds": 23.914,
+    "log": "regressions-step-1.log"
+  }
+]

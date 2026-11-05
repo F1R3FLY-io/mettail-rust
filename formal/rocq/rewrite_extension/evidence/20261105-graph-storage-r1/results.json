@@ -1,0 +1,28 @@
+{
+  "formal_laws": 24,
+  "reused_checked_modules": 151,
+  "new_tests": 13,
+  "new_properties": 6,
+  "generated_cases": 304,
+  "all_unit_tests": 653,
+  "component_tasks": [
+    13965,
+    13966,
+    13967
+  ],
+  "bug_gate": {
+    "command": [
+      "pgmcp",
+      "bug-gate",
+      "--cwd",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust"
+    ],
+    "exit_code": 0
+  },
+  "prior_test_compile_failures": [
+    "r1: incorrect new fixture types and assertion formatting",
+    "r2: remaining new assertion formatting"
+  ],
+  "implementation_changed_after_first_test_run": false,
+  "scope": "Source graph admission, exact image transport, and default selection only. No complete canonical authoring or named graph execution claim."
+}
