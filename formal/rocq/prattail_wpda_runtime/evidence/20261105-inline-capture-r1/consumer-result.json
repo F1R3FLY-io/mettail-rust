@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "source_hashes": {
+    "SyntheticRuleProjection": "fe116685de747fdf12499e7db02dfc7a0c65bda7ef19a182940b5c2f25c4a728",
+    "AuthoredNormalizationMaterialization": "8cc2cfc5516aaf2b8f08d26eab53e05389500cf40c368153ad4de3c3d3d6e596",
+    "AuthoredSyntheticMaterialization": "efb1658a182f3662f14dd682bd3f1a58f8d0163387b7c4e09c8851aab665f2a0"
+  },
+  "closed_declarations": [
+    "SyntheticRuleProjection.SyntheticRuleProjection.token_recipe_keeps_exact_kind_and_binding",
+    "AuthoredNormalizationMaterialization.AuthoredNormalizationMaterialization.token_syntax_keeps_exact_handles_without_operation_node",
+    "AuthoredNormalizationMaterialization.AuthoredNormalizationMaterialization.generated_enrollment_preserves_profile_reads_width_and_exact_spelling",
+    "AuthoredNormalizationMaterialization.AuthoredNormalizationMaterialization.failed_commit_returns_no_session_or_handle",
+    "AuthoredSyntheticMaterialization.AuthoredSyntheticMaterialization.unbound_token_resolves_only_kind",
+    "AuthoredSyntheticMaterialization.AuthoredSyntheticMaterialization.bound_token_resolves_kind_before_binding",
+    "AuthoredSyntheticMaterialization.AuthoredSyntheticMaterialization.failed_name_does_not_call_continuation"
+  ],
+  "steps": [
+    {
+      "check": "compile",
+      "command": [
+        "make",
+        "-f",
+        "CoqMakefile",
+        "-j1",
+        "theories/AuthoredSyntheticMaterialization.vo",
+        "theories/AuthoredInfixProjection.vo"
+      ],
+      "exit_code": 0,
+      "seconds": 20.358
+    },
+    {
+      "check": "assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/theories",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/ConsumerAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.982
+    },
+    {
+      "check": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/theories",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.AuthoredSyntheticMaterialization",
+        "PrattailWpdaRuntime.AuthoredInfixProjection"
+      ],
+      "exit_code": 0,
+      "seconds": 23.971
+    }
+  ],
+  "rust_consumer_corrections_implemented": false
+}

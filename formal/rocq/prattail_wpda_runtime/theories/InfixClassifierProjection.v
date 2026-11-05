@@ -107,18 +107,21 @@ Inductive SourceSyntax :=
 | SourceLiteral (text : string)
 | SourceParamRef (name : string)
 | SourceSep (collection separator : string) (opaque_source : option nat)
-| SourceOtherSyntax (opaque_shape : nat).
+| SourceOtherSyntax (opaque_shape : nat)
+| SourceTokenKind (name : string) (bind : option string).
 Inductive SyntaxView :=
 | Literal (text : string)
 | Param (name : string)
 | Sep (collection separator : string)
-| OtherSyntax.
+| OtherSyntax
+| TokenKind (name : string) (bind : option string).
 Definition project_syntax s :=
   match s with
   | SourceLiteral text => Literal text
   | SourceParamRef name => Param name
   | SourceSep name separator _ => Sep name separator
   | SourceOtherSyntax _ => OtherSyntax
+  | SourceTokenKind name bind => TokenKind name bind
   end.
 
 Record SourceRule := {
@@ -169,6 +172,21 @@ Proof. intros; rewrite map_nth_exact, H; reflexivity. Qed.
 Theorem unsupported_syntax_keeps_its_position : forall syntax index opaque,
   nth_error syntax index = Some (SourceOtherSyntax opaque) ->
   nth_error (map project_syntax syntax) index = Some OtherSyntax.
+Proof. intros; rewrite map_nth_exact, H; reflexivity. Qed.
+
+Theorem token_capture_projection_exact : forall name bind,
+  project_syntax (SourceTokenKind name bind) = TokenKind name bind.
+Proof. reflexivity. Qed.
+
+Theorem token_capture_projection_injective : forall name bind other_name other_bind,
+  project_syntax (SourceTokenKind name bind) =
+    project_syntax (SourceTokenKind other_name other_bind) ->
+  name = other_name /\ bind = other_bind.
+Proof. intros name bind other_name other_bind Equal; inversion Equal; auto. Qed.
+
+Theorem token_capture_keeps_its_position : forall syntax index name bind,
+  nth_error syntax index = Some (SourceTokenKind name bind) ->
+  nth_error (map project_syntax syntax) index = Some (TokenKind name bind).
 Proof. intros; rewrite map_nth_exact, H; reflexivity. Qed.
 
 Theorem absent_context_is_not_an_empty_context :
@@ -349,4 +367,7 @@ Print Assumptions every_classifier_observation_preserved.
 Print Assumptions unchanged_decision_program_observational_equivalence.
 Print Assumptions original_optional_input_gate_and_result_preserved.
 Print Assumptions rule_sequence_order_preserved.
+Print Assumptions token_capture_projection_exact.
+Print Assumptions token_capture_projection_injective.
+Print Assumptions token_capture_keeps_its_position.
 End InfixClassifierProjection.

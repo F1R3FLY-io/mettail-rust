@@ -47,11 +47,18 @@ Definition materialize_param p :=
   match p with Simple n t => RSimple n (materialize_type t)
              | Abstraction b n t => RAbstraction b n (materialize_type t) end.
 Inductive RawSyntax := RLiteral (text : string) | RParam (name : string)
-  | RSep (name separator : string) (source : option nat).
+  | RSep (name separator : string) (source : option nat)
+  | RTokenKind (name : string) (bind : option string).
 Inductive RecipeSyntax := Literal (text : string) | Param (name : string)
-  | Sep (name separator : string).
+  | Sep (name separator : string)
+  | TokenKind (name : string) (bind : option string).
 Definition materialize_syntax s :=
-  match s with Literal t => RLiteral t | Param n => RParam n | Sep n t => RSep n t None end.
+  match s with Literal t => RLiteral t | Param n => RParam n | Sep n t => RSep n t None
+  | TokenKind name bind => RTokenKind name bind end.
+Theorem token_recipe_keeps_exact_kind_and_binding : forall name bind,
+  materialize_syntax (TokenKind name bind) = RTokenKind name bind.
+Proof. reflexivity. Qed.
+Print Assumptions token_recipe_keeps_exact_kind_and_binding.
 Inductive Legacy := CategoryItem (name : string) | VarItem (name : string).
 
 Record Defaults := {

@@ -824,6 +824,7 @@ mod tests {
     use super::*;
     use mettail_prattail::wpda_rule_analysis::{InfixParamShape, InfixSyntaxShape, InfixTypeShape};
     include!("../../../../tests/support/owned_infix_reuse.rs");
+    include!("../../../../tests/support/infix_token_capture.rs");
     use mettail_ast::grammar::{rule_fixture, GrammarRule, PatternOp, SyntaxExpr, TermParam};
     use mettail_ast::types::TypeExpr;
     use mettail_prattail::binding_power::{Associativity, InfixRuleInfo, MixfixPart, MixfixRep};
@@ -982,13 +983,7 @@ mod tests {
             rule.syntax_pattern
                 .as_mut()
                 .expect("test fixture contains its declared context or syntax")
-                .insert(
-                    position,
-                    SyntaxExpr::TokenKind {
-                        name: Ident::new("Custom", Span::call_site()),
-                        bind: None,
-                    },
-                );
+                .insert(position, SyntaxExpr::Op(PatternOp::Opt { inner: vec![lit("optional")] }));
             assert!(classify_rule(&rule).is_none(), "syntax position {position}");
         }
         let mut rule = original;

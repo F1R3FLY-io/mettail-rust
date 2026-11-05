@@ -94,7 +94,7 @@ Fixpoint view_literals syntax : option (list string) :=
   end.
 Lemma literal_run_projection_exact : forall syntax,
   view_literals (map project_syntax syntax) = source_literals syntax.
-Proof. induction syntax as [|[text|name|name separator origin|opaque] rest IH]; cbn; congruence. Qed.
+Proof. induction syntax as [|[text|name|name separator origin|opaque|name bind] rest IH]; cbn; congruence. Qed.
 
 (** Earlier judgement successes. Source patterns operate on the original
     recursive types; view patterns operate on independent shallow variants.

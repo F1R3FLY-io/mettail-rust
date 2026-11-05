@@ -405,6 +405,229 @@ fn context_build_and_finish_refuse_at_every_paid_cut() {
     }
 }
 
+fn extension_wire(builder: RhoValue) -> RhoValue {
+    node(
+        "mettail-ddl-ast/2",
+        [node(
+            "theory",
+            [
+                text("Context"),
+                node("sequence", []),
+                node("build", [node("empty", []), builder]),
+            ],
+        )],
+    )
+}
+
+fn check_extension_wire(source: &str, expected: RhoValue) {
+    let body = DdlTheoryExpr::parse_via_wpda(source).unwrap();
+    let root = || DdlRoot::Theory {
+        name: "Context",
+        parameters: &[],
+        body: &body,
+    };
+    let plain = DdlLowerPlan::try_build(root(), &mut |_, _| Ok(()))
+        .unwrap()
+        .finish(Vec::new())
+        .unwrap();
+    let measured: ConstructedValue = DdlLowerPlan::try_build(root(), &mut |_, _| Ok(()))
+        .unwrap()
+        .try_finish_with(Vec::new(), &mut |_, _| Ok(()))
+        .unwrap();
+    assert_eq!(wire_for(&body), expected);
+    assert_eq!(
+        crate::language_install::par_to_canonical_value(&plain, Default::default()).unwrap(),
+        expected
+    );
+    assert_eq!(
+        crate::language_install::par_to_canonical_value(&measured.par, Default::default()).unwrap(),
+        expected
+    );
+    assert_eq!(plain.encode_to_vec(), measured.par.encode_to_vec());
+    assert!(measured.par.locally_free.is_empty() && !measured.par.connective_used);
+}
+
+#[test]
+fn extension_binders_keep_legacy_bytes_and_complete_recursive_types() {
+    for (binding, wire) in [
+        (
+            "^x.body:[Name -> Proc]",
+            node("binder", [text("x"), text("body"), text("Name"), text("Proc")]),
+        ),
+        (
+            "^x.body:[Name -> List(Proc)]",
+            node(
+                "binder-typed",
+                [
+                    text("x"),
+                    text("body"),
+                    node("arrow", [text("Name"), node("vec", [text("Proc")])]),
+                ],
+            ),
+        ),
+        (
+            "field:[Rewrite(Proc) -> Rewrite(Proc)]",
+            node(
+                "binding",
+                [
+                    text("field"),
+                    node(
+                        "arrow",
+                        [node("rewrite", [text("Proc")]), node("rewrite", [text("Proc")])],
+                    ),
+                ],
+            ),
+        ),
+        (
+            "field:HashBag(Proc)",
+            node("binding", [text("field"), node("sort-bag", [text("Proc")])]),
+        ),
+    ] {
+        let expected = extension_wire(node(
+            "terms",
+            [node(
+                "sequence",
+                [node(
+                    "term",
+                    [
+                        text("K"),
+                        node("sequence", [wire]),
+                        node("sequence", [node("syntax-terminal", [text("K")])]),
+                        text("Proc"),
+                    ],
+                )],
+            )],
+        ));
+        check_extension_wire(&format!("Terms {{ K . {binding} |- \"K\" : Proc; }}"), expected);
+    }
+}
+
+#[test]
+fn extension_graph_wire_keeps_header_order_and_duplicates() {
+    let rule = |name: &str| {
+        node(
+            "rewrite",
+            [
+                text(name),
+                node("sequence", []),
+                node("ast-var", [text("x")]),
+                node("ast-var", [text("y")]),
+            ],
+        )
+    };
+    let expected = extension_wire(node(
+        "rewrites-named",
+        [
+            text("R2"),
+            text("R"),
+            node("sequence", [rule("First"), rule("Second"), rule("First")]),
+        ],
+    ));
+    for base in ["", "Empty "] {
+        check_extension_wire(
+            &format!("{base}Rewrites R2(R) {{ First: x ~> y; Second: x ~> y; First: x ~> y; }}"),
+            expected.clone(),
+        );
+    }
+}
+
+#[test]
+fn extension_equation_wire_keeps_empty_context_and_freshness() {
+    let left = node("ast-var", [text("x")]);
+    let right = node("ast-var", [text("y")]);
+    let empty = node(
+        "equation-typed",
+        [
+            text("Empty"),
+            node("sequence", []),
+            node("sequence", []),
+            left.clone(),
+            right.clone(),
+        ],
+    );
+    let legacy = node("equation", [node("sequence", []), left.clone(), right.clone()]);
+    let typed = node(
+        "equation-typed",
+        [
+            text("Full"),
+            node(
+                "sequence",
+                [node(
+                    "rewrite-binding",
+                    [text("f"), node("arrow", [text("Name"), node("rewrite", [text("Proc")])])],
+                )],
+            ),
+            node(
+                "sequence",
+                [
+                    node("freshness", [text("a"), text("p")]),
+                    node("freshness", [text("b"), text("q")]),
+                ],
+            ),
+            left,
+            right,
+        ],
+    );
+    check_extension_wire("Equations { Empty(): x == y; x == y; Full(f:[Name -> Rewrite(Proc)]): if a # p then if b # q then x == y; }", extension_wire(node("equations", [node("sequence", [empty, legacy, typed])])));
+}
+
+#[test]
+fn extension_plan_refusals_do_not_return_a_completed_prefix() {
+    let body = DdlTheoryExpr::parse_via_wpda(
+        "Rewrites R(P) {} Equations { Eq(f:[P -> Rewrite(P)]): x == y; }",
+    )
+    .unwrap();
+    let root = || DdlRoot::Theory {
+        name: "Context",
+        parameters: &[],
+        body: &body,
+    };
+    let mut build_calls = 0usize;
+    let plan = DdlLowerPlan::try_build(root(), &mut |_, _| {
+        build_calls += 1;
+        Ok(())
+    })
+    .unwrap();
+    let mut finish_calls = 0usize;
+    plan.try_finish_with::<ConstructedValue>(Vec::new(), &mut |_, _| {
+        finish_calls += 1;
+        Ok(())
+    })
+    .unwrap();
+    let refused = || {
+        RholangAstLowerError::Preparation(
+            mettail_rholang_codegen::DynamicReflectionError::Cancelled,
+        )
+    };
+    for fail_at in 0..build_calls {
+        let mut calls = 0;
+        let result = DdlLowerPlan::try_build(root(), &mut |_, _| {
+            calls += 1;
+            if calls - 1 == fail_at {
+                Err(refused())
+            } else {
+                Ok(())
+            }
+        });
+        assert!(result.is_err());
+        assert_eq!(calls, fail_at + 1);
+    }
+    for fail_at in 0..finish_calls {
+        let mut calls = 0;
+        let result =
+            plan_for(&body).try_finish_with::<ConstructedValue>(Vec::new(), &mut |_, _| {
+                calls += 1;
+                if calls - 1 == fail_at {
+                    Err(refused())
+                } else {
+                    Ok(())
+                }
+            });
+        assert!(result.is_err());
+        assert_eq!(calls, fail_at + 1);
+    }
+}
+
 #[test]
 fn nested_legacy_context_tags_are_refused_in_every_canonical_child_position() {
     for legacy_tag in ["sort-category", "sort-bag", "sort-set", "sort-list"] {

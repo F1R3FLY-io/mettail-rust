@@ -156,10 +156,10 @@ fn child_role(annotation: &str, incoming: Role) -> Role {
 fn actual_rholang_source_profile_covers_exact_constructors_and_original_slots() {
     let language = actual_rholang();
     let table = profile();
-    assert_eq!(table.len(), 244, "approved constructor inventory changed");
+    assert_eq!(table.len(), 249, "approved constructor inventory changed");
     assert_eq!(
         table.values().map(Vec::len).sum::<usize>(),
-        408,
+        423,
         "approved original field-slot inventory changed"
     );
     let declarations =
@@ -245,7 +245,7 @@ fn actual_rholang_source_profile_covers_exact_constructors_and_original_slots() 
             }
         }
     }
-    assert_eq!(constructors, 2324, "actual generated constructor snapshot changed");
+    assert_eq!(constructors, 2329, "actual generated constructor snapshot changed");
     assert_eq!(visited.len(), table.len(), "no invented or stale approved constructor");
     for category in [
         "DdlModuleItem",

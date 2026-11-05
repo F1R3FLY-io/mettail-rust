@@ -263,6 +263,9 @@ impl AuthoredNormalizationSession {
                 let recipe = match item {
                     InfixSyntaxShape::Literal(text) => SyntaxRecipe::Literal(text),
                     InfixSyntaxShape::Param(name) => SyntaxRecipe::Param(name),
+                    InfixSyntaxShape::TokenKind { name, bind } => {
+                        SyntaxRecipe::TokenKind { name, bind }
+                    },
                     InfixSyntaxShape::Sep { collection, separator } => {
                         SyntaxRecipe::Sep { name: collection, separator }
                     },
@@ -439,6 +442,11 @@ impl AuthoredNormalizationSession {
         Ok(match recipe {
             SyntaxRecipe::Literal(text) => AuthoredSyntax::Literal(text),
             SyntaxRecipe::Param(name) => AuthoredSyntax::Param(self.intern(name, admit)?),
+            SyntaxRecipe::TokenKind { name, bind } => {
+                let name = self.intern(name, admit)?;
+                let bind = bind.map(|bound| self.intern(bound, admit)).transpose()?;
+                AuthoredSyntax::TokenKind { name, bind }
+            },
             SyntaxRecipe::Sep { name, separator } => {
                 let collection = self.intern(name, admit)?;
                 let id = self.append(
@@ -562,6 +570,7 @@ enum ParamRecipe {
 enum SyntaxRecipe {
     Literal(String),
     Param(String),
+    TokenKind { name: String, bind: Option<String> },
     Sep { name: String, separator: String },
 }
 

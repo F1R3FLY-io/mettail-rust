@@ -156,6 +156,7 @@ macro_rules! rholang_source_profile_rows {
             DdlTheoryExpr::DdlTheoryReplacements => [Arc<DdlTheoryExpr> => D, Vec<DdlReplacement> => D];
             DdlTheoryExpr::DdlTheoryTerms => [Arc<DdlTheoryExpr> => D, Vec<DdlTermRule> => D];
             DdlTheoryExpr::DdlTheoryEquations => [Arc<DdlTheoryExpr> => D, Vec<DdlEquation> => D];
+            DdlTheoryExpr::DdlTheoryRewritesNamed => [Arc<DdlTheoryExpr> => D, String => Opaque, String => Opaque, Vec<DdlRewrite> => D];
             DdlTheoryExpr::DdlTheoryRewrites => [Arc<DdlTheoryExpr> => D, Vec<DdlRewrite> => D];
             DdlTheoryExpr::DdlTheoryOptions => [Arc<DdlTheoryExpr> => D, Vec<DdlOptionSection> => D];
             DdlTheoryExpr::DdlTheoryData => [Arc<DdlTheoryExpr> => D, Arc<Proc> => T];
@@ -164,6 +165,7 @@ macro_rules! rholang_source_profile_rows {
             DdlTheoryExpr::DdlTheoryReplacementsImplicit => [Vec<DdlReplacement> => D];
             DdlTheoryExpr::DdlTheoryTermsImplicit => [Vec<DdlTermRule> => D];
             DdlTheoryExpr::DdlTheoryEquationsImplicit => [Vec<DdlEquation> => D];
+            DdlTheoryExpr::DdlTheoryRewritesNamedImplicit => [String => Opaque, String => Opaque, Vec<DdlRewrite> => D];
             DdlTheoryExpr::DdlTheoryRewritesImplicit => [Vec<DdlRewrite> => D];
             DdlTheoryExpr::DdlTheoryOptionsImplicit => [Vec<DdlOptionSection> => D];
             DdlTheoryExpr::DdlTheoryDataImplicit => [Arc<Proc> => T];
@@ -192,8 +194,8 @@ macro_rules! rholang_source_profile_rows {
             DdlRegClassPiece::DdlRegClassCaret => [String => Opaque];
             DdlTermAttr::DdlTermAttrWord => [String => Opaque];
             DdlTermAttr::DdlTermAttrCall => [String => Opaque, Arc<Int> => D];
-            DdlBinding::DdlBindingPlain => [String => Opaque, Arc<DdlSort> => D];
-            DdlBinding::DdlBindingBinder => [String => Opaque, String => Opaque, String => Opaque, String => Opaque];
+            DdlBinding::DdlBindingPlain => [String => Opaque, Arc<DdlRewriteContextType> => D];
+            DdlBinding::DdlBindingBinder => [String => Opaque, String => Opaque, Arc<DdlRewriteContextType> => D];
             DdlSort::DdlSortHashBag => [String => Opaque];
             DdlSort::DdlSortSet => [String => Opaque];
             DdlSort::DdlSortList => [String => Opaque];
@@ -201,6 +203,8 @@ macro_rules! rholang_source_profile_rows {
             DdlSyntaxItem::DdlSyntaxProjection => [String => Opaque, String => Opaque];
             DdlSyntaxItem::DdlSyntaxTerminal => [String => Opaque];
             DdlSyntaxItem::DdlSyntaxArgument => [String => Opaque];
+            DdlEquation::DdlEquationTypedDirect => [String => Opaque, Vec<DdlRewriteContextBinding> => D, Arc<DdlRuleAst> => D, Arc<DdlRuleAst> => D];
+            DdlEquation::DdlEquationTypedConditional => [String => Opaque, Vec<DdlRewriteContextBinding> => D, Arc<DdlFreshnesses> => D, Arc<DdlRuleAst> => D, Arc<DdlRuleAst> => D];
             DdlEquation::DdlEquationDirect => [Arc<DdlRuleAst> => D, Arc<DdlRuleAst> => D];
             DdlEquation::DdlEquationConditional => [Arc<DdlFreshnesses> => D, Arc<DdlRuleAst> => D, Arc<DdlRuleAst> => D];
             DdlFreshnesses::DdlFreshnessOne => [Arc<DdlFreshness> => D];

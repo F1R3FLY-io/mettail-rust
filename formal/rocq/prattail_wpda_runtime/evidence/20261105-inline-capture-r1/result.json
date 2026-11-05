@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "source_hashes": {
+    "InfixClassifierProjection": "70841d706705563c121df0e5423f93b2ea0bb3cdbd0afae230aa705448a34245",
+    "InfixTokenCapture": "ac11efaa5057624ce3214ee220a4bcc823cbc8a122122593eb32cbbdea1f3510"
+  },
+  "closed_declarations": [
+    "InfixClassifierProjection.InfixClassifierProjection.all_type_observations_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.capture_kind_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.nested_collection_is_not_flattened",
+    "InfixClassifierProjection.InfixClassifierProjection.map_nth_exact",
+    "InfixClassifierProjection.InfixClassifierProjection.context_preserves_length_and_every_position",
+    "InfixClassifierProjection.InfixClassifierProjection.syntax_preserves_length_and_every_position",
+    "InfixClassifierProjection.InfixClassifierProjection.unsupported_parameter_keeps_its_position",
+    "InfixClassifierProjection.InfixClassifierProjection.unsupported_syntax_keeps_its_position",
+    "InfixClassifierProjection.InfixClassifierProjection.token_capture_projection_exact",
+    "InfixClassifierProjection.InfixClassifierProjection.token_capture_projection_injective",
+    "InfixClassifierProjection.InfixClassifierProjection.token_capture_keeps_its_position",
+    "InfixClassifierProjection.InfixClassifierProjection.absent_context_is_not_an_empty_context",
+    "InfixClassifierProjection.InfixClassifierProjection.empty_context_remains_present",
+    "InfixClassifierProjection.InfixClassifierProjection.simple_count_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.original_non_simple_rejection_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.parameter_facts_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.every_classifier_observation_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.unchanged_decision_program_observational_equivalence",
+    "InfixClassifierProjection.InfixClassifierProjection.original_optional_input_gate_and_result_preserved",
+    "InfixClassifierProjection.InfixClassifierProjection.rule_sequence_order_preserved",
+    "InfixTokenCapture.InfixTokenCapture.capture_part_exact",
+    "InfixTokenCapture.InfixTokenCapture.capture_name_reuses_binder_convention",
+    "InfixTokenCapture.InfixTokenCapture.capture_updates_only_syntax_cursor",
+    "InfixTokenCapture.InfixTokenCapture.capture_appends_exact_part_without_changing_prefix"
+  ],
+  "steps": [
+    {
+      "check": "assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/theories",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/CaptureAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.815
+    },
+    {
+      "check": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/inline-capture-proof/theories",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.InfixTokenCapture",
+        "PrattailWpdaRuntime.AuthoredInfixProjection",
+        "PrattailWpdaRuntime.AtomicClassifierProjection",
+        "PrattailWpdaRuntime.CollectionClassifierProjection",
+        "PrattailWpdaRuntime.UnaryPrefixReaderProjection"
+      ],
+      "exit_code": 0,
+      "seconds": 35.482
+    }
+  ],
+  "rust_correction_implemented": false
+}

@@ -16,10 +16,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "recursive_type_observations_have_no_alternative_payload",
@@ -30,10 +35,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "complete_type_observations_are_injective",
@@ -44,10 +54,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "existing_shallow_types_keep_their_exact_observation",
@@ -58,10 +73,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "every_existing_type_production_has_an_exact_reading",
@@ -72,10 +92,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "type_readings_preserve_exact_keyword_and_ordered_children",
@@ -86,10 +111,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "arrow_reading_cannot_omit_its_closing_bracket",
@@ -100,10 +130,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "applied_type_keywords_cannot_be_substituted",
@@ -114,10 +150,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "every_graph_production_has_its_exact_source_reading",
@@ -128,10 +170,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "graph_reading_retains_every_mandatory_field",
@@ -142,10 +187,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "graph_reading_requires_its_closing_delimiter",
@@ -156,10 +204,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "missing_graph_closing_delimiter_has_no_reading",
@@ -170,10 +224,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "named_graph_headers_do_not_resolve_or_change_endpoints",
@@ -184,10 +244,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "graph_rule_occurrences_retain_order_and_duplicates",
@@ -198,10 +261,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "full_recursive_types_remain_available_in_both_binding_forms",
@@ -212,10 +278,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate plain and binder declarations with complete recursive types. Compare binder names, body names, domain trees, and codomain trees in the generated AST.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "binder_transport_does_not_erase_domain_or_body_types",
@@ -226,10 +295,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate plain and binder declarations with complete recursive types. Compare binder names, body names, domain trees, and codomain trees in the generated AST.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "equation_readings_preserve_context_freshness_and_both_endpoints",
@@ -240,10 +312,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "equations_keep_context_freshness_and_endpoints",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "empty_explicit_freshness_cannot_replace_the_direct_branch",
@@ -254,10 +329,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "equation_readings_retain_the_existing_terminator",
@@ -268,10 +349,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "missing_equation_terminator_has_no_reading",
@@ -282,10 +369,16 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate valid productions, then remove mandatory delimiters or replace an applied keyword. Check that the affected production yields no partial AST. Keep whole-parser ambiguity claims separate.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "malformed_type_boundaries_do_not_produce_partial_fields",
+        "malformed_graph_and_equation_headers_are_rejected",
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "equation_context_occurrences_preserve_names_types_and_order",
@@ -296,10 +389,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "equations_keep_context_freshness_and_endpoints",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "each_legacy_branch_retains_its_existing_reading",
@@ -310,10 +406,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "context_type_tokens_preserve_host_primary_readings",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "all_existing_base_parts",
@@ -324,10 +425,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "context_type_tokens_preserve_host_primary_readings",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "all_existing_rule_parts",
@@ -338,10 +444,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "context_type_tokens_preserve_host_primary_readings",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "outer_productions_use_only_existing_literal_spellings",
@@ -352,10 +463,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Run legacy graph and equation productions and the existing bare/applied type-name controls. Compare complete AST payloads. Pin existing primary token and co-reading behavior separately.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "equations_keep_context_freshness_and_endpoints",
+        "context_type_tokens_preserve_host_primary_readings",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors"
+      ]
     },
     {
       "name": "stored_transformer_keeps_both_rewrite_type_children",
@@ -366,10 +482,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "nested_rewrite_and_function_types_retain_every_level",
@@ -380,10 +501,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "bare_and_applied_constructor_names_remain_distinct",
@@ -394,10 +520,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "postfix_multi_position_remains_distinct",
@@ -408,10 +539,15 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate all nine recursive DDL type forms. Parse them through the existing generated host parser. Compare every AST constructor, ordered child, captured name, and keyword. Include nested functions and Rewrite aliases.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "recursive_types_and_fields_keep_exact_children",
+        "recursive_type_pairs_preserve_distinct_observations",
+        "all_nine_type_forms_and_legacy_fields_keep_their_constructors",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "named_higher_graph_reading_is_inhabited",
@@ -422,10 +558,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate explicit-base and implicit-base graph blocks with named and unnamed headers. Compare exact endpoints, complete ordered rules, duplicates, and empty blocks before lowering.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "graph_headers_keep_bases_order_and_duplicates",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     },
     {
       "name": "typed_scope_equation_reading_is_inhabited",
@@ -436,10 +575,13 @@
       "owner_alias": "I05G",
       "behavior_contract": "Generate direct and conditional typed equations. Compare all ordered context entries, explicit freshness clauses, and both endpoint AST values. Retain the typed scope-extrusion fixture.",
       "planned_property_locations": [
-        "languages/src/rholang.rs"
+        "languages/tests/rholang_ddl_extension.rs"
       ],
-      "implementation_property_status": "planned",
-      "test_functions": []
+      "implementation_property_status": "passed",
+      "test_functions": [
+        "equations_keep_context_freshness_and_endpoints",
+        "integrated_declarations_keep_transformer_higher_graphs_and_scope_equation"
+      ]
     }
   ],
   "source_observations": [
@@ -486,9 +628,9 @@
       "observation": "The accepted proposal gives named Rewrites headers, recursive transformer types, nested graph declarations, and typed ScopeExtrusion equation syntax."
     }
   ],
-  "implementation_property_status": "planned",
-  "integrated_gate_passed": false,
-  "extension_rust_changed": false,
+  "implementation_property_status": "passed",
+  "integrated_gate_passed": true,
+  "extension_rust_changed": true,
   "proof_source": {
     "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
     "stage_path": "proof/RewriteDdlGrammarExtension.v",
@@ -496,5 +638,13 @@
     "role": "component",
     "storage": "package",
     "path": "theories/RewriteDdlGrammarExtension.v"
+  },
+  "source_observations_stage": "preimplementation_baseline",
+  "implementation_evidence": {
+    "task_id": 12346,
+    "results": "../evidence/20261105-ddl-grammar-r1/results.json",
+    "inputs": "../evidence/20261105-ddl-grammar-r1/inputs.json",
+    "invariant_count": 31,
+    "scope": "Generated grammar, recursive field and context transport, and affected parser consumers. Complete decoder and semantic execution remain separate tasks."
   }
 }

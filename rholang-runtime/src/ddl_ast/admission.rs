@@ -174,13 +174,29 @@ pub(super) fn expansion(
                 DdlTermAttr::DdlTermAttrCall(..) => 2,
             },
         ),
-        Task::Binding(binding) => (
-            1,
-            match binding {
+        Task::Binding(binding) => {
+            let slots = match binding {
                 DdlBinding::DdlBindingPlain(..) => 2,
-                _ => 4,
-            },
-        ),
+                DdlBinding::DdlBindingBinder(_, _, sort) => {
+                    parts(3, 0, 0, reserve)?;
+                    match sort.as_ref() {
+                        DdlRewriteContextType::DdlRewriteContextArrow(from, to)
+                            if matches!(
+                                from.as_ref(),
+                                DdlRewriteContextType::DdlRewriteContextCategory(_)
+                            ) && matches!(
+                                to.as_ref(),
+                                DdlRewriteContextType::DdlRewriteContextCategory(_)
+                            ) =>
+                        {
+                            4
+                        },
+                        _ => 3,
+                    }
+                },
+            };
+            (1, slots)
+        },
         Task::SyntaxItem(item) => (
             1,
             match item {
@@ -189,9 +205,17 @@ pub(super) fn expansion(
             },
         ),
         Task::Equation(equation) => {
-            let len = match equation {
-                DdlEquation::DdlEquationDirect(..) => 0,
-                DdlEquation::DdlEquationConditional(freshness, ..) => linked_len(
+            let (context, freshness) = match equation {
+                DdlEquation::DdlEquationDirect(..) => (None, None),
+                DdlEquation::DdlEquationConditional(freshness, ..) => (None, Some(freshness)),
+                DdlEquation::DdlEquationTypedDirect(_, context, ..) => (Some(context), None),
+                DdlEquation::DdlEquationTypedConditional(_, context, freshness, ..) => {
+                    (Some(context), Some(freshness))
+                },
+            };
+            let len = match freshness {
+                None => 0,
+                Some(freshness) => linked_len(
                     freshness.as_ref(),
                     |value| match value {
                         DdlFreshnesses::DdlFreshnessMore(_, tail) => Some(tail.as_ref()),
@@ -200,7 +224,10 @@ pub(super) fn expansion(
                     reserve,
                 )?,
             };
-            (2, add(len, 3)?)
+            match context {
+                None => (2, add(len, 3)?),
+                Some(context) => (3, add(add(len, context.len())?, 5)?),
+            }
         },
         Task::Rewrite(rewrite) => {
             let (len, context_len) = match rewrite {
@@ -329,6 +356,7 @@ fn theory(expression: &DdlTheoryExpr) -> Result<(usize, usize), RholangAstLowerE
         DdlTheoryReplacements(_, entries) => (3, add(entries.len(), 3)?),
         DdlTheoryTerms(_, entries) => (3, add(entries.len(), 3)?),
         DdlTheoryEquations(_, entries) => (3, add(entries.len(), 3)?),
+        DdlTheoryRewritesNamed(_, _, _, entries) => (3, add(entries.len(), 5)?),
         DdlTheoryRewrites(_, entries) => (3, add(entries.len(), 3)?),
         DdlTheoryOptions(_, sections) => (3, add(sections.len(), 3)?),
         DdlTheoryData(..) => (2, 3),
@@ -343,6 +371,7 @@ fn theory(expression: &DdlTheoryExpr) -> Result<(usize, usize), RholangAstLowerE
         DdlTheoryReplacementsImplicit(entries) => (4, add(entries.len(), 3)?),
         DdlTheoryTermsImplicit(entries) => (4, add(entries.len(), 3)?),
         DdlTheoryEquationsImplicit(entries) => (4, add(entries.len(), 3)?),
+        DdlTheoryRewritesNamedImplicit(_, _, entries) => (4, add(entries.len(), 5)?),
         DdlTheoryRewritesImplicit(entries) => (4, add(entries.len(), 3)?),
         DdlTheoryOptionsImplicit(sections) => (4, add(sections.len(), 3)?),
         DdlTheoryDataImplicit(_) => (3, 3),

@@ -2711,6 +2711,8 @@ language! {
             |- base "Terms" "{" entries.*sep("") "}" : DdlTheoryExpr same;
         DdlTheoryEquations . base:DdlTheoryExpr, entries:Vec(DdlEquation)
             |- base "Equations" "{" entries.*sep("") "}" : DdlTheoryExpr same;
+        DdlTheoryRewritesNamed . base:DdlTheoryExpr, entries:Vec(DdlRewrite)
+            |- base "Rewrites" name@Ident "(" endpoint@Ident ")" "{" entries.*sep("") "}" : DdlTheoryExpr same;
         DdlTheoryRewrites . base:DdlTheoryExpr, entries:Vec(DdlRewrite)
             |- base "Rewrites" "{" entries.*sep("") "}" : DdlTheoryExpr same;
         DdlTheoryOptions . base:DdlTheoryExpr, sections:Vec(DdlOptionSection)
@@ -2740,6 +2742,8 @@ language! {
             |- "Terms" "{" entries.*sep("") "}" : DdlTheoryExpr;
         DdlTheoryEquationsImplicit . entries:Vec(DdlEquation)
             |- "Equations" "{" entries.*sep("") "}" : DdlTheoryExpr;
+        DdlTheoryRewritesNamedImplicit . entries:Vec(DdlRewrite)
+            |- "Rewrites" name@Ident "(" endpoint@Ident ")" "{" entries.*sep("") "}" : DdlTheoryExpr;
         DdlTheoryRewritesImplicit . entries:Vec(DdlRewrite)
             |- "Rewrites" "{" entries.*sep("") "}" : DdlTheoryExpr;
         DdlTheoryOptionsImplicit . sections:Vec(DdlOptionSection)
@@ -2810,9 +2814,9 @@ language! {
         DdlRegClassCaret . |- text@DdlRegexClassCaret : DdlRegClassPiece;
         DdlTermAttrWord . |- word@Ident : DdlTermAttr;
         DdlTermAttrCall . value:Int |- word@Ident "(" value ")" : DdlTermAttr;
-        DdlBindingPlain . sort:DdlSort |- name@Ident ":" sort : DdlBinding;
-        DdlBindingBinder .
-            |- "^" binder@Ident "." body@Ident ":" "[" from@Ident "->" to@Ident "]" : DdlBinding;
+        DdlBindingPlain . sort:DdlRewriteContextType |- name@Ident ":" sort : DdlBinding;
+        DdlBindingBinder . sort:DdlRewriteContextType
+            |- "^" binder@Ident "." body@Ident ":" sort : DdlBinding;
 
         DdlSortHashBag . |- "HashBag" "(" of@Ident ")" : DdlSort;
         DdlSortSet . |- "Set" "(" of@Ident ")" : DdlSort;
@@ -2833,6 +2837,12 @@ language! {
             |- left "==" right ";" : DdlEquation;
         DdlEquationConditional . freshness:DdlFreshnesses, left:DdlRuleAst, right:DdlRuleAst
             |- freshness left "==" right ";" : DdlEquation;
+
+        DdlEquationTypedDirect . context:Vec(DdlRewriteContextBinding), left:DdlRuleAst, right:DdlRuleAst
+            |- name@Ident "(" context.*sep(",") ")" ":" left "==" right ";" : DdlEquation;
+        DdlEquationTypedConditional . context:Vec(DdlRewriteContextBinding), freshness:DdlFreshnesses,
+            left:DdlRuleAst, right:DdlRuleAst
+            |- name@Ident "(" context.*sep(",") ")" ":" freshness left "==" right ";" : DdlEquation;
 
         DdlPremise .
             |- "if" left@Ident "~>" right@Ident "then" : DdlPremise;

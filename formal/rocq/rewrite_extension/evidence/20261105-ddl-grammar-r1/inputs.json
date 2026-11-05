@@ -1,0 +1,106 @@
+{
+  "head": "fa5cadf43d8710ac441bd0b0875b53e7a4047e2c",
+  "captured_at": "2026-11-05T17:22:58.840010+00:00",
+  "files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/_CoqProject",
+      "sha256": "8e6e072da865b191616f9875fc8a25dcd4d96fafab60d91e0f7d381cdd9ba0ed"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicClassifierProjection.v",
+      "sha256": "c09831d74cdc3d931d8d4935bb695a49a283af728ccf83301042d6de47b2d6b1"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredNormalizationMaterialization.v",
+      "sha256": "8cc2cfc5516aaf2b8f08d26eab53e05389500cf40c368153ad4de3c3d3d6e596"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredSyntheticMaterialization.v",
+      "sha256": "efb1658a182f3662f14dd682bd3f1a58f8d0163387b7c4e09c8851aab665f2a0"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/InfixClassifierProjection.v",
+      "sha256": "70841d706705563c121df0e5423f93b2ea0bb3cdbd0afae230aa705448a34245"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/InfixTokenCapture.v",
+      "sha256": "ac11efaa5057624ce3214ee220a4bcc823cbc8a122122593eb32cbbdea1f3510"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v",
+      "sha256": "fe116685de747fdf12499e7db02dfc7a0c65bda7ef19a182940b5c2f25c4a728"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/contracts/RewriteDdlGrammarExtension.json",
+      "sha256": "8bc3489aed11b72daa4f601b511dc174e74f59d51076c3349b308a420b1e773e"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/docs/F04G.md",
+      "sha256": "97239742b33b6228535218bf76819eda966b04acd42c5a8c603593fe28fe1b8b"
+    },
+    {
+      "path": "grammar-core/docs/rewrite-families.md",
+      "sha256": "79c9503114d1ce3119d8ca29fb9394fd08c85832d4bc38b1966e50f6c2560e67"
+    },
+    {
+      "path": "languages/src/rholang.rs",
+      "sha256": "3fc4ee1eb1245e08074f748d8165102d0cbaf5dafc32615d6a1a31bf9326eb85"
+    },
+    {
+      "path": "languages/src/rholang/source_profile_policy.rs",
+      "sha256": "90a7dc096f5c23e3464fca81b8e731a45382302ceee8451f4ff37ccc4cb95b31"
+    },
+    {
+      "path": "languages/tests/rholang_ddl_extension.rs",
+      "sha256": "004bc91b2a47a03a041a73e07c368e505eaee6a3ecf4d77c63fb438f5b383e10"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/infix.rs",
+      "sha256": "41de5ccf4d549a6854fd0594e8a81071fda2409debfc54d8378b6055bc69c1c6"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs",
+      "sha256": "a7287c04635e227dbdd70a042e1b2bbcd80e7e443d957f32784ba5f0710ef8ed"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+      "sha256": "3857f0f76fbe2bcde101a1dc3edf06b673126e38f70bcd56ddbc8ae38574f89c"
+    },
+    {
+      "path": "macros/src/gen/term_ops/source_profile_tests.rs",
+      "sha256": "4f1431f4166df9ed6332a4a88148ab612d8029937d871fbf9f68a6f863c6a6f6"
+    },
+    {
+      "path": "macros/tests/support/infix_token_capture.rs",
+      "sha256": "9d88bca56e3c1560341d2ed186ad51525089f9df5b1512bb260a4230b5e2bfb2"
+    },
+    {
+      "path": "macros/tests/support/synthetic_token_capture.rs",
+      "sha256": "d8cb216e5109be0bafa75a6a4c09ee59b42bf79c2e64f823b6d05e73c88fc88a"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis.rs",
+      "sha256": "2e338988b5ccaf9302b54969d4e254607d0ce38e955607d7c107ac32cf660edf"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+      "sha256": "e3e1dafd3a0400da1ed164770ac623a9be79d8ff0fb2435f81969e2b40fc126d"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/infix_projection.rs",
+      "sha256": "4773241a6bcf79e0b300d9c644b415913d91e6f366748a25defb369a01a28d77"
+    },
+    {
+      "path": "rholang-runtime/src/ddl_ast.rs",
+      "sha256": "a160e3c31608531a2dad1635940e1396dfb0f8be0fca11dbb7609aed6d40c92f"
+    },
+    {
+      "path": "rholang-runtime/src/ddl_ast/admission.rs",
+      "sha256": "6a829806494910eb04a8ed954fbbe4237226d8a6cc0890ca3f040b47840ee69e"
+    },
+    {
+      "path": "rholang-runtime/src/ddl_ast/context_tests.rs",
+      "sha256": "2ebe26eb82b952e1f9d56db50eaeb87fb167ea35e032a078813fd35cad4abd9a"
+    }
+  ]
+}

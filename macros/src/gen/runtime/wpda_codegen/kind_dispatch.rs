@@ -1529,7 +1529,7 @@ fn quoted_bind_tail(
                 *name = names.get(name)?.clone();
             },
             InfixSyntaxShape::Literal(_) => {},
-            InfixSyntaxShape::Other => return None,
+            InfixSyntaxShape::TokenKind { .. } | InfixSyntaxShape::Other => return None,
         }
     }
     if syntax.first() != Some(&InfixSyntaxShape::Param("0".into())) {
@@ -2598,6 +2598,17 @@ mod tests {
                 let mut invalid = language.clone();
                 invalid.terms[4] = bad;
                 prop_assert!(quoted_bind_families(&invalid).iter().all(|family| family.prefix != "@"));
+            }
+            for bind in [None, Some(Ident::new("capture", Span::call_site()))] {
+                let mut captured = whole("Captured", "!");
+                captured.syntax_pattern.as_mut().unwrap().push(SyntaxExpr::TokenKind {
+                    name: Ident::new("Word", Span::call_site()), bind,
+                });
+                prop_assert!(super::super::infix::classify_rule_public(&captured).is_some());
+                prop_assert!(quoted_bind_tail(&captured, None, &source).is_none());
+                let mut uncertified = language.clone();
+                uncertified.terms.push(captured);
+                prop_assert!(quoted_bind_families(&uncertified).iter().all(|family| family.prefix != "@"));
             }
             let mut aliased = language.clone();
             let source_ident = Ident::new(&source, Span::call_site());

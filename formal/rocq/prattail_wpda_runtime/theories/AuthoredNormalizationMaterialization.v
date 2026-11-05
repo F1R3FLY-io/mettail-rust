@@ -355,7 +355,8 @@ Inductive ParamRecipe :=
 | AbstractionRecipe (binder body : string) (domain codomain : A.Handle A.NameTag)
 | CollectionRecipe (name : string) (kind : L.S.CollectionKind) (element : A.Handle A.NameTag).
 Inductive SyntaxRecipe := LiteralRecipe (text : string) | ParamRecipeRef (name : string)
-| SepRecipe (name separator : string).
+| SepRecipe (name separator : string)
+| TokenKindRecipe (name : string) (bind : option string).
 Definition kind_code kind := match kind with
 | L.S.ListKind => 0 | L.S.BagKind => 1 | L.S.MapKind => 2
 | L.S.SetKind => 3 | L.S.PathmapKind => 4 end.
@@ -470,13 +471,22 @@ Proof. reflexivity. Qed.
 
 Inductive ResolvedSyntax := ResolvedLiteral (text : string)
 | ResolvedParamRef (name : A.Handle A.NameTag)
-| ResolvedSep (name : A.Handle A.NameTag) (separator : string).
+| ResolvedSep (name : A.Handle A.NameTag) (separator : string)
+| ResolvedTokenKind (name : A.Handle A.NameTag) (bind : option (A.Handle A.NameTag)).
 Definition syntax_batch recipe := match recipe with
 | ResolvedSep name separator => [A.OperationNode (A.Sep name separator None)] | _ => [] end.
 Definition syntax_payload start recipe := match recipe with
 | ResolvedLiteral text => A.Literal text
 | ResolvedParamRef name => A.ParamRef name
-| ResolvedSep _ _ => A.OperationRef (A.Ref start) end.
+| ResolvedSep _ _ => A.OperationRef (A.Ref start)
+| ResolvedTokenKind name bind => A.TokenKind name bind end.
+Theorem token_syntax_keeps_exact_handles_without_operation_node : forall start name bind,
+  syntax_batch (ResolvedTokenKind name bind) = [] /\
+  syntax_payload start (ResolvedTokenKind name bind) = A.TokenKind name bind /\
+  A.read_syntax (syntax_payload start (ResolvedTokenKind name bind)) =
+    A.B.Token (A.index name) (option_map A.index bind).
+Proof. repeat split; reflexivity. Qed.
+Print Assumptions token_syntax_keeps_exact_handles_without_operation_node.
 Theorem separator_materializes_original_source_none : forall admitted reserved prefix name separator result,
   append_paid admitted reserved prefix (syntax_batch (ResolvedSep name separator)) = Some result ->
   A.operation result (A.Ref (List.length prefix)) = Some (A.B.Sep (A.index name) separator None).

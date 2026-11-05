@@ -471,17 +471,39 @@ impl<'a> DdlLowerPlan<'a> {
                 Task::Binding(binding) => match binding {
                     DdlBinding::DdlBindingPlain(name, sort) => tasks.push(Task::Node {
                         tag: "binding",
-                        children: vec![Task::Text(name), Task::Sort(sort.as_ref())],
+                        children: vec![Task::Text(name), Task::RewriteContextType(sort, true)],
                     }),
-                    DdlBinding::DdlBindingBinder(binder, body, from, to) => {
-                        tasks.push(Task::Node {
-                            tag: "binder",
-                            children: vec![
-                                Task::Text(binder),
-                                Task::Text(body),
-                                Task::Text(from),
-                                Task::Text(to),
-                            ],
+                    DdlBinding::DdlBindingBinder(binder, body, sort) => {
+                        let legacy = match sort.as_ref() {
+                            DdlRewriteContextType::DdlRewriteContextArrow(from, to) => {
+                                match (from.as_ref(), to.as_ref()) {
+                                    (
+                                        DdlRewriteContextType::DdlRewriteContextCategory(from),
+                                        DdlRewriteContextType::DdlRewriteContextCategory(to),
+                                    ) => Some((from, to)),
+                                    _ => None,
+                                }
+                            },
+                            _ => None,
+                        };
+                        tasks.push(match legacy {
+                            Some((from, to)) => Task::Node {
+                                tag: "binder",
+                                children: vec![
+                                    Task::Text(binder),
+                                    Task::Text(body),
+                                    Task::Text(from),
+                                    Task::Text(to),
+                                ],
+                            },
+                            None => Task::Node {
+                                tag: "binder-typed",
+                                children: vec![
+                                    Task::Text(binder),
+                                    Task::Text(body),
+                                    Task::RewriteContextType(sort, true),
+                                ],
+                            },
                         });
                     },
                 },
@@ -514,6 +536,36 @@ impl<'a> DdlLowerPlan<'a> {
                     }),
                 },
                 Task::Equation(equation) => match equation {
+                    DdlEquation::DdlEquationTypedDirect(name, context, left, right) => {
+                        tasks.push(Task::Node {
+                            tag: "equation-typed",
+                            children: vec![
+                                Task::Text(name),
+                                sequence(context.iter().map(Task::RewriteContextBinding).collect()),
+                                sequence(Vec::new()),
+                                Task::RuleAst(left),
+                                Task::RuleAst(right),
+                            ],
+                        });
+                    },
+                    DdlEquation::DdlEquationTypedConditional(
+                        name,
+                        context,
+                        freshness,
+                        left,
+                        right,
+                    ) => {
+                        tasks.push(Task::Node {
+                            tag: "equation-typed",
+                            children: vec![
+                                Task::Text(name),
+                                sequence(context.iter().map(Task::RewriteContextBinding).collect()),
+                                sequence(freshness_tasks(freshness)),
+                                Task::RuleAst(left),
+                                Task::RuleAst(right),
+                            ],
+                        });
+                    },
                     DdlEquation::DdlEquationDirect(left, right) => tasks.push(Task::Node {
                         tag: "equation",
                         children: vec![
@@ -1070,6 +1122,9 @@ fn theory_expression_task<'a>(expression: &'a DdlTheoryExpr) -> Task<'a> {
         DdlTheoryEquations(base, entries) => {
             build(base, "equations", entries.iter().map(Task::Equation).collect())
         },
+        DdlTheoryRewritesNamed(base, name, endpoint, entries) => {
+            named_rewrites(Task::TheoryExpr(base), name, endpoint, entries)
+        },
         DdlTheoryRewrites(base, entries) => {
             build(base, "rewrites", entries.iter().map(Task::Rewrite).collect())
         },
@@ -1126,6 +1181,12 @@ fn theory_expression_task<'a>(expression: &'a DdlTheoryExpr) -> Task<'a> {
         DdlTheoryEquationsImplicit(entries) => {
             implicit_build("equations", entries.iter().map(Task::Equation).collect())
         },
+        DdlTheoryRewritesNamedImplicit(name, endpoint, entries) => named_rewrites(
+            Task::Node { tag: "empty", children: Vec::new() },
+            name,
+            endpoint,
+            entries,
+        ),
         DdlTheoryRewritesImplicit(entries) => {
             implicit_build("rewrites", entries.iter().map(Task::Rewrite).collect())
         },
@@ -1176,6 +1237,28 @@ fn implicit_build<'a>(tag: &'static str, entries: Vec<Task<'a>>) -> Task<'a> {
         children: vec![
             Task::Node { tag: "empty", children: Vec::new() },
             Task::Node { tag, children: vec![sequence(entries)] },
+        ],
+    }
+}
+
+fn named_rewrites<'a>(
+    base: Task<'a>,
+    name: &'a str,
+    endpoint: &'a str,
+    entries: &'a [DdlRewrite],
+) -> Task<'a> {
+    Task::Node {
+        tag: "build",
+        children: vec![
+            base,
+            Task::Node {
+                tag: "rewrites-named",
+                children: vec![
+                    Task::Text(name),
+                    Task::Text(endpoint),
+                    sequence(entries.iter().map(Task::Rewrite).collect()),
+                ],
+            },
         ],
     }
 }

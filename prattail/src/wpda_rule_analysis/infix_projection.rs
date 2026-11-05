@@ -88,6 +88,10 @@ where
                     InfixSyntaxShape::Literal(text.to_owned())
                 },
                 BinderSyntaxObservation::Param(name) => InfixSyntaxShape::Param(name.to_string()),
+                BinderSyntaxObservation::TokenKind { name, bind } => InfixSyntaxShape::TokenKind {
+                    name: name.to_string(),
+                    bind: bind.map(|bound| bound.to_string()),
+                },
                 BinderSyntaxObservation::Op(operation) => match reader.operation(operation) {
                     OptionalOperationObservation::Sep { collection, separator, .. } => {
                         InfixSyntaxShape::Sep {

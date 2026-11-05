@@ -500,7 +500,7 @@ Separate feature examples remain useful controls, but cannot replace this compos
 
 ### Formal verification before implementation
 
-The integrated extension is not yet formally verified or implemented.
+The integrated extension has a checked formal model. Its implementation remains in progress.
 The existing endpoint-family proofs establish only their documented fragment.
 They do not establish the new value types, generic freshness, stored transformers, or nested graphs.
 
@@ -815,8 +815,8 @@ The canonical runtime properties check one-step premise execution through the pu
 The proofs do not establish that an external guard evaluator tolerates arbitrary numeric slot changes.
 They do not add first-class rewrite values or family transitions inside computational metasyntax.
 
-The generated DDL uses separate context type and binding categories.
-Ordinary term sorts and intrinsic output bindings keep their existing categories.
+The generated DDL shares its recursive type category across rewrite contexts, equation contexts, ordinary fields, and binder fields.
+Intrinsic output bindings retain their existing ordinary sort category.
 Named tokens carry category names and type constructor words through existing generated token capture.
 These tokens have priority zero and preserve the host keyword reservation policy.
 Bare constructor words remain category names when no argument list follows.
@@ -849,3 +849,44 @@ cargo test -p mettail-elab --lib theory_compile::rewrite_family::tests
 cargo test -p dovetail-runtime --lib root_projection
 cargo test -p dovetail-runtime --test rewrite_families
 ```
+
+
+## Generated primary DDL extension
+
+The primary DDL grammar accepts named rewrite blocks, recursive constructor fields, and named typed equations.
+The [grammar properties](../../languages/tests/rholang_ddl_extension.rs) compare complete generated syntax trees with independent expected trees.
+These productions use the existing generated parser and token captures.
+The structural lowering keeps the declaration data in the existing DDL envelope.
+Complete decoder and semantic admission remain separate implementation tasks.
+
+| Declaration | Primary DDL form | Retained information |
+| --- | --- | --- |
+| Named graph | `Rewrites R(Proc) { ... }` | Graph name, endpoint name, ordered rules |
+| Higher graph | `Rewrites R2(R) { ... }` | Explicit lower graph name |
+| Function field | `xform:[Rewrite(Proc) -> Rewrite(Proc)]` | Both recursive arrow children |
+| Binder field | `^x.body:[Name -> Proc]` | Binder name, body name, complete type |
+| Typed equation | `Eq(p:Proc): p == p;` | Equation name, ordered context, endpoints |
+| Empty typed context | `Eq(): p == p;` | Present empty context, distinct from an untyped equation |
+
+Each rewrite block can follow a base theory or start with an implicit `Empty` base.
+The endpoint in a graph header is a name. A nested alias belongs in a field type or typing context.
+Field types support category names, arrows, multiplicity, bags, sets, lists, rewrite aliases, maps, and path maps.
+The grammar retains duplicates for later semantic admission.
+It does not create graph declarations from aliases or infer freshness from a type name.
+
+Typed equations can retain explicit freshness clauses:
+
+```text
+Equations {
+  Eq(p:Proc): if x # p then (Wrap p) == p;
+}
+```
+
+The two untyped equation forms remain available.
+Existing anonymous rewrite blocks and typed rewrite rules retain their productions.
+The old category-arrow binder retains its four-string wire representation.
+Other complete binder types use the checked `binder-typed` representation.
+
+The [F04G contract](../../formal/rocq/rewrite_extension/contracts/RewriteDdlGrammarExtension.json) maps every grammar-model invariant to behavior tests.
+The [lowering contract](../../formal/rocq/rewrite_extension/docs/DdlLowering.md) specifies the corresponding wire and resource obligations.
+Grammar acceptance alone does not establish executable rewrite evidence, transformer application, or freshness semantics.

@@ -1,0 +1,130 @@
+{
+  "task_id": 12346,
+  "base_commit": "fa5cadf43d8710ac441bd0b0875b53e7a4047e2c",
+  "input_manifest": "inputs.json",
+  "input_manifest_scope": "Source, tests, and models captured before the checks. Documentation and execution-status fields were updated after the checks.",
+  "source_inputs_unchanged_after_checks": true,
+  "checks": [
+    {
+      "check": "infix-capture",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "macros",
+        "--lib",
+        "wpda_codegen::infix::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 53.973,
+      "passed": 21,
+      "log": "infix-capture.log",
+      "log_sha256": "a1c1a8a86070b10b5cc4383e3b2fde812a1261ac35e3310178ef3f1048361387"
+    },
+    {
+      "check": "synthetic-capture",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "macros",
+        "--lib",
+        "wpda_codegen::synthetic::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.297,
+      "passed": 16,
+      "log": "synthetic-capture.log",
+      "log_sha256": "677add3ad9c9556dda71ee9c4c24f048089919bc31bb1db7a74bb68f905710c5"
+    },
+    {
+      "check": "quoted-capture-boundary",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "macros",
+        "--lib",
+        "quoted_bind_rows_preserve_rule_associations",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.386,
+      "passed": 1,
+      "log": "quoted-capture-boundary.log",
+      "log_sha256": "7f2d6891fa6f7e4d379dc81aeded097d99b0365c17402630276270ec98e23d8a"
+    },
+    {
+      "check": "source-profile",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "macros",
+        "--lib",
+        "source_profile::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5,
+      "passed": 2,
+      "log": "source-profile.log",
+      "log_sha256": "a1ca58fa3c3705e02f7576ad7d65a46921dab8feb3f6c609fcfeec0ca01bc4ca"
+    },
+    {
+      "check": "generated-ddl",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "languages",
+        "--no-default-features",
+        "--features",
+        "rholang,strategies,rho-codegen,dovetail-codegen",
+        "--test",
+        "rholang_ddl_extension",
+        "--test",
+        "rholang_mettail_ddl",
+        "--test",
+        "rholang_finite_strategy_bases",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 508.091,
+      "passed": 48,
+      "log": "generated-ddl.log",
+      "log_sha256": "faa3b0aa735c5186fabfa768634576476fad313e38e2110d1b6d2504563d200c"
+    },
+    {
+      "check": "ddl-lowering",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime,source-oracle,mettail-languages/strategies",
+        "--lib",
+        "ddl_ast::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 947.46,
+      "passed": 40,
+      "log": "ddl-lowering.log",
+      "log_sha256": "3cbcc3bebcdb9fae9c08c42f66f37c7fd979318e8c1d2deaf0d650765f2a745a"
+    }
+  ],
+  "passed": 128,
+  "failed": 0,
+  "invariants_mapped_to_passing_tests": 31
+}

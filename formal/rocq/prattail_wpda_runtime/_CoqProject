@@ -88,6 +88,7 @@ theories/SelectedOccurrencePlan.v
 theories/RealizationFailureBoundary.v
 theories/ActionDispatchAdapter.v
 theories/InfixClassifierProjection.v
+theories/InfixTokenCapture.v
 theories/AtomicClassifierProjection.v
 theories/SyntheticRuleProjection.v
 theories/CollectionClassifierProjection.v

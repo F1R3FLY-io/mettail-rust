@@ -105,7 +105,14 @@ pub enum InfixSyntaxShape {
     /// Exact parameter name.
     Param(String),
     /// The original Sep branch observes only collection name and separator.
-    Sep { collection: String, separator: String },
+    Sep {
+        collection: String,
+        separator: String,
+    },
+    TokenKind {
+        name: String,
+        bind: Option<String>,
+    },
     /// Unsupported syntax retains its original position and rejection behavior.
     Other,
 }
@@ -313,6 +320,17 @@ fn classify_postfix_mixfix(
                     // nullary literal run).
                     None => preceding_buffer.push(t.clone()),
                 }
+                idx += 1;
+            },
+            InfixSyntaxShape::TokenKind { name, bind } => {
+                parts.push(MixfixPart {
+                    operand_category: name.clone(),
+                    param_name: bind.clone().unwrap_or_else(|| format!("__tok_{}", name)),
+                    preceding_terminals: std::mem::take(&mut preceding_buffer),
+                    following_terminals: Vec::new(),
+                    repetition: None,
+                    capture_kind: Some(name.clone()),
+                });
                 idx += 1;
             },
             InfixSyntaxShape::Param(p) => {

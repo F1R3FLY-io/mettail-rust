@@ -247,6 +247,10 @@ fn materialize_synthetic_rule(
                 .map(|item| match item {
                     InfixSyntaxShape::Literal(text) => SyntaxExpr::Literal(text),
                     InfixSyntaxShape::Param(name) => SyntaxExpr::Param(ident(&name)),
+                    InfixSyntaxShape::TokenKind { name, bind } => SyntaxExpr::TokenKind {
+                        name: ident(&name),
+                        bind: bind.map(|bound| ident(&bound)),
+                    },
                     InfixSyntaxShape::Sep { collection, separator } => {
                         SyntaxExpr::Op(PatternOp::Sep {
                             collection: ident(&collection),
@@ -275,6 +279,7 @@ fn materialize_synthetic_rule(
 #[cfg(test)]
 mod tests {
     include!("../../../../tests/support/owned_synthesis_reuse.rs");
+    include!("../../../../tests/support/synthetic_token_capture.rs");
 
     use super::*;
     use mettail_ast::grammar::{rule_fixture, PatternOp, SyntaxExpr, TermParam};

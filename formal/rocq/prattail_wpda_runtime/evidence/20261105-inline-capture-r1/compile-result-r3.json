@@ -1,0 +1,15 @@
+{
+  "command": [
+    "make",
+    "-f",
+    "CoqMakefile",
+    "-j1",
+    "theories/InfixTokenCapture.vo",
+    "theories/AuthoredInfixProjection.vo",
+    "theories/AtomicClassifierProjection.vo",
+    "theories/CollectionClassifierProjection.vo",
+    "theories/UnaryPrefixReaderProjection.vo"
+  ],
+  "exit_code": 0,
+  "seconds": 51.456
+}

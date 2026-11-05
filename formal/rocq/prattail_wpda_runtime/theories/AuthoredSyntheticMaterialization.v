@@ -121,7 +121,28 @@ Definition resolve_syntax recipe st : Step N.ResolvedSyntax :=
       (fun st id => done st (N.ResolvedParamRef id))
   | S.Sep name separator => run_name (Spelling name) st
       (fun st id => done st (N.ResolvedSep id separator))
+  | S.TokenKind name bind => run_name (Spelling name) st
+      (fun after kind_id => match bind with
+      | None => done after (N.ResolvedTokenKind kind_id None)
+      | Some bound => run_name (Spelling bound) after
+          (fun final bind_id => done final (N.ResolvedTokenKind kind_id (Some bind_id)))
+      end)
   end.
+
+Theorem unbound_token_resolves_only_kind : forall name before after kind_id,
+  N.enroll_after_lookup lookup_paid admit reserved name before = Some (after, kind_id) ->
+  resolve_syntax (S.TokenKind name None) before =
+    (Some (after, N.ResolvedTokenKind kind_id None), [name]).
+Proof. intros; unfold resolve_syntax, run_name; now rewrite H. Qed.
+
+Theorem bound_token_resolves_kind_before_binding : forall name bind before middle after kind_id bind_id,
+  N.enroll_after_lookup lookup_paid admit reserved name before = Some (middle, kind_id) ->
+  N.enroll_after_lookup lookup_paid admit reserved bind middle = Some (after, bind_id) ->
+  resolve_syntax (S.TokenKind name (Some bind)) before =
+    (Some (after, N.ResolvedTokenKind kind_id (Some bind_id)), [name; bind]).
+Proof. intros; unfold resolve_syntax, run_name; rewrite H, H0; reflexivity. Qed.
+Print Assumptions unbound_token_resolves_only_kind.
+Print Assumptions bound_token_resolves_kind_before_binding.
 Definition resolve_legacy recipe st : Step A.LegacyPayload :=
   match recipe with
   | S.CategoryItem name => run_name (Spelling name) st
