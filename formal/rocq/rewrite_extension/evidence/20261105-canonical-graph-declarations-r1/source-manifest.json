@@ -1,0 +1,26 @@
+[
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "2eddd8fcfc39df4b50ed80c71858ca23b5bf0a42777a72cfdc56381ade4ffebf"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_declarations_tests.rs",
+    "sha256": "623d84a976c88e02bc804f9afb61adbd87b58f2f22a4f61b1d176f73a5710959"
+  },
+  {
+    "path": "grammar-core/docs/canonical-rewrite-graphs.md",
+    "sha256": "4eb54b9fa878d4314915b27e4f7fad95f67314963e7e79e3d03cdb9613b3d987"
+  },
+  {
+    "path": "grammar-core/docs/named-rewrite-graphs.md",
+    "sha256": "905746abeac53284733fd7c1568c186a845f0bfee291b8f45711b037a36ec73b"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/CanonicalGraphDeclarations.json",
+    "sha256": "237a0e7b6e7ba9443758ec674a8d354adb247dfa85932ccee6653d3b5910e6c5"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/P16.md",
+    "sha256": "ed0765b86dee680c1695d4c3d64319328cde055cd0d481bb5131b57ecad80d0b"
+  }
+]

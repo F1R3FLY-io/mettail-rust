@@ -1,0 +1,133 @@
+{
+  "task_id": 13968,
+  "plan_notes": [
+    26996,
+    26998
+  ],
+  "new_formal_declarations": 0,
+  "invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "a_graph_record_retains_one_exact_name_and_endpoint",
+        "graph_roster_positions_keep_their_actual_source_record",
+        "canonical_graph_records_have_an_inhabited_exact_observation"
+      ],
+      "behavior_contract": "Retain each admitted graph name, endpoint, source order, and exact core encoding.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::decode_rewrite_graph",
+        "mettail-elab/src/schema.rs::merge_language_values",
+        "mettail-elab/src/schema.rs::complete_theory_signature"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters",
+        "schema::graph_declarations_tests::canonical_graph_declarations_resolve_only_after_composition"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "malformed_graph_records_cannot_supply_a_declaration"
+      ],
+      "behavior_contract": "Reject wrong kinds, missing fields, invalid identifiers, and unknown members.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::decode_rewrite_graph"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_require_closed_records"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "an_absent_graph_member_does_not_assign_a_rule_to_a_declared_graph",
+        "absent_and_empty_graph_members_have_the_same_empty_roster"
+      ],
+      "behavior_contract": "Preserve empty declaration semantics and leave existing unnamed rules outside named memberships.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::decode",
+        "mettail-elab/src/schema.rs::complete_theory_signature"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_legacy_omission_and_unnamed_rules",
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "shape_or_late_validation_failure_exposes_no_completed_candidate",
+        "an_extension_cannot_be_admitted_as_language_two",
+        "absent_extension_retains_the_actual_old_payload_and_context_decoder"
+      ],
+      "behavior_contract": "Refuse extension fields in language/2 and return no core on errors. Keep the legacy rule/context decoder unchanged. This mapping covers the declaration component, not the full P16 candidate.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::decode",
+        "mettail-elab/src/schema.rs::decode_composed",
+        "mettail-elab/src/schema.rs::lower_language_base"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_require_closed_records",
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters",
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_legacy_omission_and_unnamed_rules",
+        "schema::graph_declarations_tests::canonical_graph_declarations_retain_projection_path_and_final_limits"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "registry_admission_is_exact",
+        "admitted_roster_preserves_all_names",
+        "admitted_graph_has_the_common_positive_rank",
+        "namespace_collision_refuses_admission",
+        "graph_name_collision_refuses_admission",
+        "empty_registry_preserves_legacy_namespace",
+        "closed_parent_cycle_never_resolves",
+        "bounded_resolution_is_exact"
+      ],
+      "behavior_contract": "Use the complete composed registry and preserve the existing bounded resolver refusal contract.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::validate_rewrite_graphs",
+        "mettail-elab/src/schema.rs::decode_composed",
+        "mettail-elab/src/schema.rs::complete_theory_signature"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters",
+        "schema::graph_declarations_tests::canonical_graph_declarations_reject_invalid_registries",
+        "schema::graph_declarations_tests::canonical_graph_declarations_resolve_only_after_composition"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "graph_order_does_not_change_registry_admission",
+        "registry_admission_commutes_with_injective_rename"
+      ],
+      "behavior_contract": "Validate before category-only exports. Preserve graph identity and immediate endpoint references under collision-free renaming.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::validate_rewrite_graphs",
+        "mettail-elab/src/schema.rs::apply_exports",
+        "mettail-elab/src/schema.rs::rename_category"
+      ],
+      "tests": [
+        "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters",
+        "schema::graph_declarations_tests::canonical_graph_declarations_export_only_admitted_categories",
+        "schema::graph_declarations_tests::canonical_graph_declarations_resolve_only_after_composition"
+      ]
+    }
+  ],
+  "composition_projection_regression": "schema::graph_declarations_tests::canonical_graph_declarations_keep_existing_composition_projections",
+  "scope": "Canonical graph declaration metadata only. Named rule association, recursive aliases, roles, derivation constructors, and stored-field acceptance retain their existing owners."
+}

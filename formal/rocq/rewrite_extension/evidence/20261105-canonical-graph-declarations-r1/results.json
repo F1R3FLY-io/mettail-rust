@@ -1,0 +1,40 @@
+[
+  {
+    "command": [
+      "rustfmt",
+      "--edition",
+      "2021",
+      "--config",
+      "skip_children=true",
+      "mettail-elab/src/schema.rs",
+      "mettail-elab/src/schema/graph_declarations_tests.rs"
+    ],
+    "exit_code": 0,
+    "seconds": 0.103,
+    "log": "step-0.log"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.008,
+    "log": "step-1.log"
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "seconds": 6.798,
+    "log": "step-2.log"
+  }
+]

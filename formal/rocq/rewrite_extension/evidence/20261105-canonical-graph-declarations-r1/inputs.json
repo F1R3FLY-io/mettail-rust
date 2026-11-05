@@ -1,0 +1,10 @@
+[
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "2eddd8fcfc39df4b50ed80c71858ca23b5bf0a42777a72cfdc56381ade4ffebf"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_declarations_tests.rs",
+    "sha256": "623d84a976c88e02bc804f9afb61adbd87b58f2f22a4f61b1d176f73a5710959"
+  }
+]

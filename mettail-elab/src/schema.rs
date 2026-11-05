@@ -10,6 +10,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod authored_capture;
 #[cfg(test)]
 mod authored_declarations_tests;
+#[cfg(test)]
+mod graph_declarations_tests;
 pub(crate) mod rule_context;
 mod token_observations;
 
@@ -29,6 +31,7 @@ const TOP_LEVEL_KEYS: &[&str] = &[
     "terms",
     "equations",
     "rewrites",
+    "rewrite_graphs",
     "projections",
     "relations",
     "oslf",
@@ -58,6 +61,7 @@ pub(crate) struct LanguageSchema {
     terms: Vec<TermDecl>,
     equations: Vec<RhoValue>,
     rewrites: Vec<RhoValue>,
+    rewrite_graphs: Vec<RewriteGraphDecl>,
     projections: Vec<ProjectionDecl>,
     relations: Vec<RhoValue>,
     exports: Vec<(String, String)>,
@@ -89,6 +93,12 @@ struct TypeDecl {
     collection: Option<CollectionDecl>,
     refinement: Option<RefinementDecl>,
     admits_variables: bool,
+}
+
+#[derive(Clone, Debug)]
+struct RewriteGraphDecl {
+    name: String,
+    endpoint: String,
 }
 
 #[derive(Clone, Debug)]
@@ -317,6 +327,9 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
     if notation == "language/2" && spec.contains_key("oslf") {
         return error("$.oslf", "`oslf` requires the `language/3` schema");
     }
+    if notation == "language/2" && spec.contains_key("rewrite_graphs") {
+        return error("$.rewrite_graphs", "rewrite graphs require the `language/3` schema");
+    }
     let name = identifier(expect_string(required(spec, "name", "$")?, "$.name")?, "$.name")?;
     let options = spec
         .get("options")
@@ -330,6 +343,8 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         .transpose()?
         .unwrap_or_else(|| vec!["Rust".into()]);
     let types = decode_sequence(spec.get("types"), "$.types", decode_type)?;
+    let rewrite_graphs =
+        decode_sequence(spec.get("rewrite_graphs"), "$.rewrite_graphs", decode_rewrite_graph)?;
     let literals = decode_sequence(spec.get("literals"), "$.literals", decode_literal)?;
     let tokens = decode_sequence(spec.get("tokens"), "$.tokens", decode_token)?;
     let modes = decode_sequence(spec.get("modes"), "$.modes", decode_mode)?;
@@ -379,6 +394,7 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
     let context = optional_string(spec, "context", "$")?;
     let documentation = optional_string(spec, "doc", "$")?;
     validate_unique_names(types.iter().map(|value| &value.name), "$.types")?;
+    validate_unique_names(rewrite_graphs.iter().map(|value| &value.name), "$.rewrite_graphs")?;
     validate_unique_names(tokens.iter().map(|value| &value.name), "$.tokens")?;
     validate_unique_names(modes.iter().map(|value| &value.name), "$.modes")?;
     validate_unique_names(terms.iter().map(|value| &value.label), "$.terms")?;
@@ -400,6 +416,7 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
         terms,
         equations,
         rewrites,
+        rewrite_graphs,
         projections,
         relations,
         exports,
@@ -416,6 +433,7 @@ pub(crate) fn decode_composed(
 ) -> Result<LanguageSchema, ValueDecodeError> {
     let composed = compose_value(value, resolver)?;
     let mut schema = decode(&composed)?;
+    schema.validate_rewrite_graphs()?;
     schema.apply_exports()?;
     Ok(schema)
 }
@@ -743,6 +761,15 @@ fn merge_language_values(
     merge_named_field(&mut output, &base, &extension, "terms", term_label, policy, path)?;
     merge_named_field(&mut output, &base, &extension, "equations", record_name, policy, path)?;
     merge_named_field(&mut output, &base, &extension, "rewrites", record_name, policy, path)?;
+    merge_named_field(
+        &mut output,
+        &base,
+        &extension,
+        "rewrite_graphs",
+        record_name,
+        DuplicatePolicy::Error,
+        path,
+    )?;
     merge_named_field(&mut output, &base, &extension, "projections", record_name, policy, path)?;
     merge_relations(&mut output, &base, &extension, path)?;
     merge_oslf(&mut output, &base, &extension, path)?;
@@ -907,6 +934,12 @@ fn merge_named_field(
                     .map(|_| existing_index)
             });
         match (existing, policy) {
+            (Some(_), _) if key == "rewrite_graphs" => {
+                return error(
+                    format!("{path}.{key}"),
+                    format!("duplicate rewrite graph name `{name}` in additive composition"),
+                );
+            },
             (None, _) => merged.push(item.clone()),
             (Some(existing), DuplicatePolicy::Override) => {
                 merged.remove(existing);
@@ -2573,6 +2606,24 @@ fn decode_semantics(value: &RhoValue, path: &str) -> Result<Vec<String>, ValueDe
         return error(path, "semantics path must not be empty");
     }
     Ok(target)
+}
+
+fn decode_rewrite_graph(
+    value: &RhoValue,
+    path: &str,
+) -> Result<RewriteGraphDecl, ValueDecodeError> {
+    let values = expect_map(value, path)?;
+    reject_unknown_keys(values, &["name", "endpoint"], path)?;
+    Ok(RewriteGraphDecl {
+        name: identifier(
+            expect_string(required(values, "name", path)?, &format!("{path}.name"))?,
+            &format!("{path}.name"),
+        )?,
+        endpoint: identifier(
+            expect_string(required(values, "endpoint", path)?, &format!("{path}.endpoint"))?,
+            &format!("{path}.endpoint"),
+        )?,
+    })
 }
 
 fn decode_type(value: &RhoValue, path: &str) -> Result<TypeDecl, ValueDecodeError> {
@@ -4747,6 +4798,33 @@ pub(crate) fn to_core_value(value: &RhoValue) -> core::CanonicalValue {
 }
 
 impl LanguageSchema {
+    fn validate_rewrite_graphs(&self) -> Result<(), ValueDecodeError> {
+        if self.rewrite_graphs.is_empty() {
+            return Ok(());
+        }
+        let ordinary: Vec<_> = self
+            .types
+            .iter()
+            .map(|declaration| declaration.name.as_str())
+            .collect();
+        let declarations: Vec<_> = self
+            .rewrite_graphs
+            .iter()
+            .map(|declaration| core::rewrite_family::RewriteGraphDeclaration {
+                name: &declaration.name,
+                endpoint: &declaration.endpoint,
+            })
+            .collect();
+        core::rewrite_family::RewriteGraphRegistry::admit(&ordinary, &declarations)
+            .map(|_| ())
+            .map_err(|error| {
+                ValueDecodeError::new(
+                    "$.rewrite_graphs",
+                    format!("invalid rewrite graph registry: {error:?}"),
+                )
+            })
+    }
+
     fn apply_exports(&mut self) -> Result<(), ValueDecodeError> {
         for (index, (from, to)) in self.exports.clone().into_iter().enumerate() {
             if from == to {
@@ -4762,10 +4840,15 @@ impl LanguageSchema {
                     format!("unknown exported category `{from}`"),
                 );
             }
-            if self.types.iter().any(|declaration| declaration.name == to) {
+            if self.types.iter().any(|declaration| declaration.name == to)
+                || self
+                    .rewrite_graphs
+                    .iter()
+                    .any(|declaration| declaration.name == to)
+            {
                 return error(
                     format!("$.exports[{index}][1]"),
-                    format!("export rename collides with category `{to}`"),
+                    format!("export rename collides with type `{to}`"),
                 );
             }
             self.rename_category(&from, &to);
@@ -4788,6 +4871,9 @@ impl LanguageSchema {
             if let Some(refinement) = &mut declaration.refinement {
                 rename_string(&mut refinement.base, from, to);
             }
+        }
+        for declaration in &mut self.rewrite_graphs {
+            rename_string(&mut declaration.endpoint, from, to);
         }
         for literal in &mut self.literals {
             rename_string(&mut literal.category, from, to);
@@ -5292,6 +5378,7 @@ impl LanguageSchema {
                 "presentation lowering cannot be mixed with an embedded executable signature",
             );
         }
+        self.validate_rewrite_graphs()?;
         let mut sort_indices = BTreeMap::<String, usize>::new();
         for declaration in &self.types {
             let literal = theory_literal_carrier(&declaration.carrier);
@@ -5306,6 +5393,17 @@ impl LanguageSchema {
                 name: declaration.name.clone(),
                 kind: core::TheorySortKindV1::Syntax { literal },
             });
+        }
+        for declaration in &self.rewrite_graphs {
+            insert_theory_sort(
+                declaration.name.clone(),
+                core::TheorySortKindV1::RewriteGraph {
+                    endpoint: declaration.endpoint.clone(),
+                    rewrites: Vec::new(),
+                },
+                theory,
+                &mut sort_indices,
+            )?;
         }
         let guard_sort = "mettail:sort:guard/1".to_string();
         for term in &self.terms {

@@ -108,3 +108,5 @@ cargo test -p mettail-grammar-core --test named_rewrite_graphs --test rewrite_fa
 
 The [graph storage contract](graph-storage.md) describes source admission, exact image membership, and default rewrite isolation.
 Graph resolution supplies declarations to these existing compilation and runtime components.
+
+The [canonical declaration path](canonical-rewrite-graphs.md) retains graph records through composition, category exports, and validated core publication.

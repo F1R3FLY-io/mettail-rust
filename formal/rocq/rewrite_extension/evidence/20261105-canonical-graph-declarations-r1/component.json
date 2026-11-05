@@ -1,0 +1,21 @@
+{
+  "task_id": 13968,
+  "status": "scoped_checks_passed",
+  "tests_passed": 224,
+  "new_tests": [
+    "schema::graph_declarations_tests::canonical_graph_declarations_export_only_admitted_categories",
+    "schema::graph_declarations_tests::canonical_graph_declarations_keep_existing_composition_projections",
+    "schema::graph_declarations_tests::canonical_graph_declarations_preserve_complete_ordered_rosters",
+    "schema::graph_declarations_tests::canonical_graph_declarations_preserve_legacy_omission_and_unnamed_rules",
+    "schema::graph_declarations_tests::canonical_graph_declarations_reject_invalid_registries",
+    "schema::graph_declarations_tests::canonical_graph_declarations_require_closed_records",
+    "schema::graph_declarations_tests::canonical_graph_declarations_resolve_only_after_composition",
+    "schema::graph_declarations_tests::canonical_graph_declarations_retain_projection_path_and_final_limits"
+  ],
+  "property_tests": 5,
+  "generated_cases": 240,
+  "memory_cap": "4 GiB",
+  "swap_cap": 0,
+  "source_implementation_unchanged_after_initial_test_build": true,
+  "initial_failures": "Test fixture integer/borrow types and property macro format syntax. No production behavior changed for these failures."
+}
