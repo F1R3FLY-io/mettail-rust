@@ -18,6 +18,20 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
+def assumption_queries(contract):
+    module = contract['module']
+    fallback = module + '.' + module.rsplit('.', 1)[1] + '.'
+    queries = []
+    for row in contract['invariants']:
+        query = row.get('qualified_name', fallback + row['name'])
+        assert re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+", query)
+        assert query.startswith(module + '.')
+        assert query.rsplit('.', 1)[1] == row['name']
+        queries.append(query)
+    assert len(queries) == len(set(queries)) == contract['declaration_count']
+    return queries
+
+
 def main():
     package = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser()
@@ -60,6 +74,7 @@ def main():
             (package / contract['source']).read_text(), re.M)
         assert len(names) == len(set(names)) == component['declarations']
         assert set(names) == {row['name'] for row in contract['invariants']}
+        component['assumption_queries'] = assumption_queries(contract)
         for row in contract['source_observations']:
             assert digest(repo / row['path']) == row['sha256'], row['path']
         helpers = contract.get('changed_dependency_invariants', [])
@@ -139,7 +154,8 @@ def main():
         module = component['module']
         name = module.rsplit('.', 1)[1]
         assumptions = output / 'proof' / (name + 'Assumptions.v')
-        queries = [module + '.' + name + '.' + declaration for declaration in declarations]
+        queries = assumption_queries(contract)
+        assert queries == component['assumption_queries']
         queries += component['dependency_assumption_queries']
         assumptions.write_text('From IntegratedRewrite Require Import ' + name + '.\n' +
             ''.join('Print Assumptions ' + query + '.\n' for query in queries))

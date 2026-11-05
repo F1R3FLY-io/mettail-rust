@@ -1,0 +1,8 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteIntegratedExtension",
+    "exit_code": 0,
+    "seconds": 56.163,
+    "peak_child_rss_kib": 2470220
+  }
+]

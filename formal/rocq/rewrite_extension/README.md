@@ -2,14 +2,16 @@
 
 This package preserves bounded proof components for the M1 syntax extension.
 The components share one checked dependency closure and separate behavior-property contracts.
-They do not establish the complete extension or authorize extension Rust changes.
+The [G01 composition](docs/G01.md) joins these components for the required extension model.
+Implementation and behavior properties remain separate tasks.
 
 Each file in `contracts` registers one component, its source, and every behavior-property obligation.
 Each component has a separate document in `docs`.
 The checker verifies every registered component.
 
 The task tracker owns the complete integrated proof gate, G01.
-G01 also requires the remaining value carriers, semantic composition, and all four frontend correspondences.
+G01 composes the required value carriers, semantic controls, and all four frontend correspondences.
+Its source-observation limits remain explicit.
 The primary application frontend is the F1r3lang data definition language, or DDL.
 
 ## Source closure and refinements
@@ -41,7 +43,7 @@ Use a disk-backed workspace for the output directory and `TMPDIR`.
 
 ```sh
 mkdir -p target/formal/tmp
-systemd-run --user --scope -p MemoryMax=1536M -p MemorySwapMax=0 \
+systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 \
   --setenv=OCAMLRUNPARAM=o=50,v=0x400 \
   --setenv=TMPDIR="$PWD/target/formal/tmp" \
   python3 formal/rocq/rewrite_extension/verify.py \
@@ -233,3 +235,17 @@ Its contract assigns the implementation properties to the existing component tas
 
 [Module composition](docs/ModuleComposition.md) connects exact import owners, selected entries, complete payloads, and both canonical encoding paths.
 The component reuses common admission and assigns implementation properties to the existing module task.
+
+## Integrated composition
+
+[G01](docs/G01.md) composes the required syntax and semantics through one shared candidate and evidence assignment.
+Its [receipt](evidence/20261104-g01-r1/result.json) covers 172 exported laws and six reused negative controls.
+The exact closure contains 151 source modules.
+The check reuses 150 unchanged objects after checking their source and object hashes.
+The new model compiles before the independent full-closure kernel check.
+
+The verifier accepts exact qualified declaration names for components with nested modules.
+Older contracts retain their original name convention.
+Both paths require exact declaration coverage and unique assumption queries.
+The source-observation contracts do not prove that current Rust accepts the new extension.
+The implementation tasks must supply the mapped behavior properties.
