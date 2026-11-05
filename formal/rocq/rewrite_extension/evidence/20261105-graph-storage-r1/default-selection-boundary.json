@@ -1,0 +1,27 @@
+{
+  "task": 13967,
+  "component": "default-selection",
+  "implementation_commit": "32ec12477b69ba1eaa38dc1d190d10b087d3ec6d",
+  "previous_commit": "30e67aa14bb5aeb5d3db69c6e0fe52d39bc22b82",
+  "source_manifest": "source-manifest.json",
+  "formal_receipt": "formal-result.json",
+  "formal_laws": [
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.named_membership_observes_source_indices",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.named_programs_cannot_enter_default_selection",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.unnamed_programs_retain_existing_selection",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.equations_do_not_become_default_rewrites",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.projected_program_boundary_remains_effective",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.retained_mask_follows_actual_program_positions",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.retained_mask_has_exact_program_length",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.dense_program_ids_select_the_same_mask_entry",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.source_index_is_not_the_program_id"
+  ],
+  "property_tests": [
+    "dovetail-runtime/src/semantic_transition_kernel.rs::graph_carrier_tests::graph_carrier_selection_observes_source_origin_and_dense_program_id",
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution"
+  ],
+  "regression_result": "regressions-results.json",
+  "regression_log_sha256": "4732f30e8c89cd309fe00af7b6bcf4668acfc31798888b0d54d6c409d4b7a2ec",
+  "passed_unit_tests": 653,
+  "completion_scope": "This component only. Final task audits remain deferred until campaign leaves reach claimed_done."
+}
