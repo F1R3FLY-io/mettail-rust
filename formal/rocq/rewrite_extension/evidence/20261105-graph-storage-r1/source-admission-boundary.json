@@ -1,0 +1,27 @@
+{
+  "task": 13965,
+  "component": "source-admission",
+  "implementation_commit": "32ec12477b69ba1eaa38dc1d190d10b087d3ec6d",
+  "previous_commit": "32ec12477b69ba1eaa38dc1d190d10b087d3ec6d",
+  "source_manifest": "source-manifest.json",
+  "formal_receipt": "formal-result.json",
+  "formal_laws": [
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.grouped_members_retain_exact_graph_assignments",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_supplies_existing_source_assignments",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_retains_unique_source_assignment",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.checked_storage_members_are_actual_source_indices",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.host_graph_qualification_retains_type_without_program_references",
+    "GraphCarrierRefinement.RewriteGraphStorage.RewriteGraphStorage.host_graph_references_cannot_be_reinterpreted_as_guest_references"
+  ],
+  "property_tests": [
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_host_signature_qualifies_types_and_refuses_source_members",
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_preserves_membership_and_default_execution",
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs::graph_carrier_rejects_invalid_source_assignments",
+    "grammar-core/src/projection_core.rs::graph_carrier_tests::graph_carrier_host_profile_requires_closed_endpoint_and_empty_members",
+    "mettail-elab/src/theory_compile.rs::graph_carrier_tests::graph_carrier_host_types_keep_qualified_endpoint_without_guest_members"
+  ],
+  "regression_result": "regressions-results.json",
+  "regression_log_sha256": "4732f30e8c89cd309fe00af7b6bcf4668acfc31798888b0d54d6c409d4b7a2ec",
+  "passed_unit_tests": 653,
+  "completion_scope": "This component only. Final task audits remain deferred until campaign leaves reach claimed_done."
+}
