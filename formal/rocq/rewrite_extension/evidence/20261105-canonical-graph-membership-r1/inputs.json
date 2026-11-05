@@ -1,0 +1,22 @@
+[
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "30eca29ab5a167aecc2dd3378767fda262a1251d282440890812c0c4bd10db88"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile.rs",
+    "sha256": "ff1a28f194bbaa7224433f40afc128ec36ee9c286eccc14261fd62700ea2363f"
+  },
+  {
+    "path": "mettail-elab/src/schema/graph_membership_tests.rs",
+    "sha256": "c7eda9aaf87f0ec4e11dcfa092a09595bcc507f2ecaba687efc44c9dafbb7ace"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs",
+    "sha256": "560e9929f462283a6f15b8cd74447809f37686dc48201ab89ca01e617c8a1da7"
+  },
+  {
+    "path": "scripts/verify-canonical-graph-membership.py",
+    "sha256": "630a3c755be558248246f74a8176d26f56b48416635e2840c415a8a65a748e78"
+  }
+]

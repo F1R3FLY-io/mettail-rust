@@ -1,0 +1,112 @@
+{
+  "task_id": 13969,
+  "plan_notes": [
+    26996,
+    27002
+  ],
+  "new_formal_declarations": 0,
+  "invariants": [
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "an_absent_graph_member_does_not_assign_a_rule_to_a_declared_graph",
+        "a_raw_rule_has_one_graph_selection",
+        "unnamed_and_named_rule_observations_are_distinct"
+      ],
+      "scope": "Retain exactly one optional graph selection from each original rewrite record. Reject graph metadata on equations and language/2.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::validate_semantic_rule",
+        "mettail-elab/src/schema.rs::decode",
+        "mettail-elab/src/theory_compile.rs::compile_surface_rules"
+      ],
+      "tests": [
+        "schema::graph_membership_tests::canonical_graph_membership_preserves_exact_source_positions",
+        "schema::graph_membership_tests::canonical_graph_membership_rejects_invalid_selections"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "named_metadata_occurs_at_its_actual_canonical_rule_position",
+        "an_unnamed_rule_does_not_shift_the_named_source_position_to_its_program_index"
+      ],
+      "scope": "Reuse the source-position projection only. Read the original record and actual compiled append position. Evidence constructor registration remains a separate obligation.",
+      "implementation": [
+        "mettail-elab/src/theory_compile.rs::compile_surface_rules"
+      ],
+      "tests": [
+        "schema::graph_membership_tests::canonical_graph_membership_uses_actual_append_indices",
+        "schema::graph_membership_tests::canonical_graph_membership_preserves_composed_rule_order",
+        "schema::graph_membership_tests::canonical_graph_membership_retains_family_normalization_source"
+      ]
+    },
+    {
+      "module": "GraphCarrierRefinement.RewriteGraphStorage",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "reused_declarations": [
+        "checked_storage_retains_unique_source_assignment",
+        "checked_storage_members_are_actual_source_indices",
+        "grouped_members_retain_exact_graph_assignments"
+      ],
+      "scope": "Retain unique, strictly ordered source members and check both compiled endpoints against the selected graph.",
+      "implementation": [
+        "mettail-elab/src/theory_compile.rs::compile_surface_rules",
+        "grammar-core/src/language_core.rs::validate_rewrite_graphs"
+      ],
+      "tests": [
+        "schema::graph_membership_tests::canonical_graph_membership_preserves_exact_source_positions",
+        "schema::graph_membership_tests::canonical_graph_membership_uses_actual_append_indices",
+        "schema::graph_membership_tests::canonical_graph_membership_refuses_both_endpoint_mismatches_and_late_failures"
+      ]
+    },
+    {
+      "module": "GraphCarrierRefinement.RewriteGraphStorage",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "reused_declarations": [
+        "named_membership_observes_source_indices",
+        "named_programs_cannot_enter_default_selection",
+        "unnamed_programs_retain_existing_selection",
+        "source_index_is_not_the_program_id",
+        "image_transport_resolves_only_the_actual_endpoint"
+      ],
+      "scope": "Compose actual canonical source membership with the existing checked image compiler and default matcher. Equation programs do not alter membership indices.",
+      "implementation": [
+        "mettail-elab/src/theory_compile.rs::compile_surface_rules",
+        "dovetail-runtime/src/theory_image_compiler.rs",
+        "dovetail-runtime/src/semantic_transition_kernel.rs"
+      ],
+      "tests": [
+        "theory_image_compiler::tests::graph_carrier::canonical_graph_membership_preserves_image_and_default_execution"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "reused_declarations": [
+        "shape_or_late_validation_failure_exposes_no_completed_candidate",
+        "an_extension_cannot_be_admitted_as_language_two"
+      ],
+      "scope": "Preserve all-or-error public LanguageCore publication for this component. The private compiler can retain partial local work after an error; callers do not publish it.",
+      "implementation": [
+        "mettail-elab/src/schema.rs::lower_language_base",
+        "mettail-elab/src/theory_compile.rs::compile_surface_rules"
+      ],
+      "tests": [
+        "schema::graph_membership_tests::canonical_graph_membership_rejects_invalid_selections",
+        "schema::graph_membership_tests::canonical_graph_membership_refuses_both_endpoint_mismatches_and_late_failures"
+      ]
+    }
+  ],
+  "test_source_files": [
+    "mettail-elab/src/schema/graph_membership_tests.rs",
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs"
+  ],
+  "scope": "Canonical source membership only. Graph-level derivation registration, role classification, recursive aliases, and stored-field acceptance remain their existing owners."
+}

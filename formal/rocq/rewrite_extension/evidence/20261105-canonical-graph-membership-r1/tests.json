@@ -1,0 +1,17 @@
+{
+  "new_tests": [
+    "theory_image_compiler::tests::graph_carrier::canonical_graph_membership_preserves_image_and_default_execution",
+    "schema::graph_membership_tests::canonical_graph_membership_preserves_composed_rule_order",
+    "schema::graph_membership_tests::canonical_graph_membership_preserves_exact_source_positions",
+    "schema::graph_membership_tests::canonical_graph_membership_refuses_both_endpoint_mismatches_and_late_failures",
+    "schema::graph_membership_tests::canonical_graph_membership_rejects_invalid_selections",
+    "schema::graph_membership_tests::canonical_graph_membership_retains_family_normalization_source",
+    "schema::graph_membership_tests::canonical_graph_membership_uses_actual_append_indices"
+  ],
+  "properties": 5,
+  "generated_cases": 240,
+  "summaries": [
+    "test result: ok. 190 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.97s",
+    "test result: ok. 230 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.25s"
+  ]
+}

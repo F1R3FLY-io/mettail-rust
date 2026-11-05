@@ -18,7 +18,7 @@ Each record has exactly two required identifier strings: `name` and `endpoint`.
 
 `Step` identifies a graph over `Expr`.
 `Higher` identifies a graph over valid `Step` evidence.
-A graph declaration creates a theory sort with an empty rule membership list.
+A graph declaration initially creates a theory sort with an empty rule membership list.
 It does not create a grammar category, production, evidence constructor, or execution permission.
 An existing unnamed rewrite remains unnamed when graph declarations are present.
 
@@ -54,6 +54,7 @@ The schema lowerer adds each declared graph through the existing theory sort ins
 It preserves source declaration order after the ordinary syntax sorts.
 Each sort uses the [graph storage representation](graph-storage.md), with its immediate endpoint and empty membership list.
 The lowerer then constructs recursive sorts and compiles existing rules.
+The [membership compiler](canonical-graph-membership.md) assigns named rules at their actual source rewrite positions.
 Final `LanguageCore` validation remains mandatory.
 A shape, registry, compilation, or final validation error returns no language artifact.
 

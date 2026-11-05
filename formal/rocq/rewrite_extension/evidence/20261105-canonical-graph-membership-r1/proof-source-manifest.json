@@ -1,0 +1,757 @@
+[
+  {
+    "module": "IntegratedRewrite.RewriteFamilyContext",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyContext.v",
+    "sha256": "72153c8ae6a3d1aa5366494b1ebc3e0f214fe4c52105f52072d4ddb44dda68c6"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteDdlGrammarExtension",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteDdlGrammarExtension.v",
+    "sha256": "3a6173a1b19547d83b0f202c2f16aad10c19c6bec671c3842c8d8363631863fa"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteContextWireProjection",
+    "source": "formal/rocq/rewrite_family/theories/RewriteContextWireProjection.v",
+    "sha256": "cd181f5dd41b203d53ede0910808deadcb0404e35a32e9b8af7948eb68df1e43"
+  },
+  {
+    "module": "IntegratedRewrite.NamedRewriteGraphs",
+    "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+    "sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyNormalization",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+    "sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyAllocator",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyAllocator.v",
+    "sha256": "40a9e6a4adfbad244b0e3561352ff01fea1ba7a8d6687bf5b784842db44aa025"
+  },
+  {
+    "module": "IntegratedRewrite.MonikerLeafOperations",
+    "source": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94"
+  },
+  {
+    "module": "Dovetail.Requirements.MeTTaILRewriteCoverage",
+    "source": "formal/rocq/rewrite_extension/theories/MeTTaILRewriteCoverage.v",
+    "sha256": "e0f9186b58595d29c2ad71dc68277c64738f0ae9665cb504ef4910d31b1d04f3"
+  },
+  {
+    "module": "Dovetail.Lowering.CollectionAcLowering",
+    "source": "formal/rocq/rewrite_extension/theories/CollectionAcLowering.v",
+    "sha256": "d40008abfcc1a1148b9ebd43672b3239e84f804e8172256f75099c4e0a92eaed"
+  },
+  {
+    "module": "RuntimeGrammar.CollectionComprehension",
+    "source": "formal/rocq/runtime_grammar/theories/CollectionComprehension.v",
+    "sha256": "75b60155e2fe0d863122662596e31dd6736daf50df1f0ffab4fbb52da053e9af"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticTransitionKernel",
+    "source": "formal/rocq/rewrite_extension/refinements/RuntimeGrammar/SemanticTransitionKernel.v",
+    "sha256": "83e32c07ce9939bea3794970e8deae39026d2c6ce5af53054ee373691de0e92c"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyDescriptors",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+    "sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967"
+  },
+  {
+    "module": "RhoBridge.DeBruijnSubstTRS",
+    "source": "formal/rocq/rho_bridge/theories/DeBruijnSubstTRS.v",
+    "sha256": "993fcae10c9d9231923295936042f54d6b06cabe8c3fa85a9845289732ff61fa"
+  },
+  {
+    "module": "RhoBridge.MonikerScopeInstantiation",
+    "source": "formal/rocq/rho_bridge/theories/MonikerScopeInstantiation.v",
+    "sha256": "3f5581aac0277b96b2766aa8558297fb425c60f892961a55f11c731025840177"
+  },
+  {
+    "module": "IntegratedRewrite.TypedRewriteContext",
+    "source": "formal/rocq/rewrite_extension/theories/TypedRewriteContext.v",
+    "sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a"
+  },
+  {
+    "module": "RuntimeGrammar.CapabilitySeparation",
+    "source": "formal/rocq/runtime_grammar/theories/CapabilitySeparation.v",
+    "sha256": "a6b4d4926b1b662597e43d3174ebdd658855e669911b709623caf4b0964fe814"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledLanguageAuthority",
+    "source": "formal/rocq/runtime_grammar/theories/InstalledLanguageAuthority.v",
+    "sha256": "a23e3041e96482d3c4fd0566555b4dc9b8e07a789d499e7eb2803ae96b2e1439"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltJudgments",
+    "source": "formal/rocq/runtime_grammar/theories/InstalledFltJudgments.v",
+    "sha256": "cdb7e0e04fc35c1fc99fc410f78ed759e80d0cce03b89d52e318d348690f5764"
+  },
+  {
+    "module": "RuntimeGrammar.ReflectedHeadEnrollment",
+    "source": "formal/rocq/runtime_grammar/theories/ReflectedHeadEnrollment.v",
+    "sha256": "d2c90d07e0498e8752a2f810610adbeb596f3625e9b2052bd1b69bdf79def77c"
+  },
+  {
+    "module": "RuntimeGrammar.KernelOperatorMaterialization",
+    "source": "formal/rocq/runtime_grammar/theories/KernelOperatorMaterialization.v",
+    "sha256": "5c3a7c97bffbc78b6aa59d39043a5ddd0796daf8ca1120b8c6082b03c9b6d65f"
+  },
+  {
+    "module": "RuntimeGrammar.ExecutableTheoryCore",
+    "source": "formal/rocq/runtime_grammar/theories/ExecutableTheoryCore.v",
+    "sha256": "3335e94873e6a6a3372e16836bc5f16861b51a608114d5fcef5560a20d5aa1aa"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticIntrinsics",
+    "source": "formal/rocq/runtime_grammar/theories/SemanticIntrinsics.v",
+    "sha256": "0c99f12bb942767a1e0e4aa7bd3fda03900024ce66a7a658f50999c4f2649a03"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticTermImage",
+    "source": "formal/rocq/runtime_grammar/theories/CanonicalSemanticTermImage.v",
+    "sha256": "3b4e97d3bee12c88d3493b2f30771481bca4cbc249614e467eaf13a6c6d082d5"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceExecution",
+    "source": "formal/rocq/runtime_grammar/theories/AuthoredSourceExecution.v",
+    "sha256": "a7796aef0ab2967f317e17d109816e2de315771435187533f0077b806a636da4"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidence",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+    "sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e"
+  },
+  {
+    "module": "RuntimeGrammar.StructuralProjectionImage",
+    "source": "formal/rocq/rewrite_extension/refinements/RuntimeGrammar/StructuralProjectionImage.v",
+    "sha256": "9e22ad340ca578ffaebb32f98d6257bf6103171dc4e4cb4106f8aa12944d2d6e"
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionDispatch",
+    "source": "formal/rocq/runtime_grammar/theories/TaggedReconstructionDispatch.v",
+    "sha256": "78ee1f8e2c52b5df042332b54deaea02b25fe5477043f474a97df36d6ae0c390"
+  },
+  {
+    "module": "RuntimeGrammar.TaggedReconstructionMachine",
+    "source": "formal/rocq/runtime_grammar/theories/TaggedReconstructionMachine.v",
+    "sha256": "94688414a0b323dd1cb64b4016052f4aa30d6d89f0cde3d2f36d92e71ac7566a"
+  },
+  {
+    "module": "RuntimeGrammar.GeneratedSemanticAdapter",
+    "source": "formal/rocq/runtime_grammar/theories/GeneratedSemanticAdapter.v",
+    "sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteEvidenceRepresentation.v",
+    "sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredTermConstruction",
+    "source": "formal/rocq/runtime_grammar/theories/AuthoredTermConstruction.v",
+    "sha256": "44ef6399f267955bb2f927b13ab41450c915c3645f36830291f2365ad049623e"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceValueView",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteSourceValueView.v",
+    "sha256": "ef2fb80aecbe44bf1dd8636c674e123bb29632346f9131342f58d52be5cf5123"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteObjectScopeView",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteObjectScopeView.v",
+    "sha256": "bd336f8d0d9d7009370b274c2780a3f5c032e4b490462de08ef36097e8b7b341"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteStructuralScopeReadback",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteStructuralScopeReadback.v",
+    "sha256": "ac68b5c14ee4f3fb8e9841c1f6bbef46126daa91ce90f5851df94847ae3254ef"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRoots",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionRoots.v",
+    "sha256": "a7ff88911c4ad704956c80be68f3b7b28bccc53d5fd9d85a0eee0967ece7331f"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionBytes",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionBytes.v",
+    "sha256": "544905ca6252bf4017800bff96066572e5d1136b6e7ccb9bbb94ea9fd88f4cf8"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRows",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionRows.v",
+    "sha256": "60494a55e7b9de49c6812ce2bc210f08221aa7d4f26816e682916f381b87dc8f"
+  },
+  {
+    "module": "RuntimeGrammar.KbestCompositionalSemanticKey",
+    "source": "formal/rocq/runtime_grammar/theories/KbestCompositionalSemanticKey.v",
+    "sha256": "c42f9ab950a82bdfafdf90e1a06862e6432b8b6e7382440590182f3568e24685"
+  },
+  {
+    "module": "PrattailWpdaRuntime.FacadeDriverFallThrough",
+    "source": "formal/rocq/prattail_wpda_runtime/theories/FacadeDriverFallThrough.v",
+    "sha256": "d7a741c7fa6663109a9d42d34a14f9336160a0e2aa92d561ba8dd9b09816c849"
+  },
+  {
+    "module": "RuntimeGrammar.OwnedSemanticVisitor",
+    "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+    "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltHeadCodec",
+    "source": "formal/rocq/runtime_grammar/theories/InstalledFltHeadCodec.v",
+    "sha256": "67aee875affca7c98d43a612b838d6c0b7df4a61a2bdcfa24a31421119f37703"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltBindingEnrollment",
+    "source": "formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+    "sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProducerBinding",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProducerBinding.v",
+    "sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionEmission",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionEmission.v",
+    "sha256": "c507c9aedb7ac014bd70dcdb38c3a44b55274a3cc176a2988874c54fc591dbcf"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionComposition",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionComposition.v",
+    "sha256": "c2a81f56435b6dc660f8aafae3a1a64c9654dd47aa1f648a2d4ecbecd2fb5338"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionArena",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionArena.v",
+    "sha256": "31b368dfaf77a7a2fc1b2c21ae003fc58f94e21d36d3131440091397194f8b56"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionResources",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionResources.v",
+    "sha256": "07cc8fd536d7ade7384653173c35f96b3816318263252aa39fc7b24aaca1c060"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPublication",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionPublication.v",
+    "sha256": "8e702c9249f42152462fc3bff02561a1a764fd3de82c5ef336cc1776ceccf568"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPreparation",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionPreparation.v",
+    "sha256": "b1a8b82bb4720969e78cbb287fbff7e20ae4c9011763d855e65d1a6a62d94bc4"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldPreparation",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionFieldPreparation.v",
+    "sha256": "aee411bca8e6e90f91c285d2f876bfc207035674cd72258106bdbdf6478b12d1"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCases",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionFieldCases.v",
+    "sha256": "baef8a10809976d9dbd57015018a31970de364d898f481e676db1c50c89cf704"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPairPreparation",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionPairPreparation.v",
+    "sha256": "83afa2b1674e974ff347d65feaded04de400a5dab4c82032c34bb27d13fc6fdd"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionCollectionFields",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionCollectionFields.v",
+    "sha256": "4d884269b9daed9c6183e324ace21c98e411e69e897e9c645181366e1dca77ba"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionPathMapFields",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionPathMapFields.v",
+    "sha256": "52fe92e2f9bb8f36a85229b2a4f2ca7708f105c60fc3c4d3e22698ff8b8989c2"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionParentComposition",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionParentComposition.v",
+    "sha256": "2a6661755d1befcc88e94283d586978be14afa3ec9fa585ef574fb8674878978"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldDispatch",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionFieldDispatch.v",
+    "sha256": "e08bb22281bf972036c3188005a9e477dbbff9810d3ff515ca7de3a22d6ac508"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldCompletion",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionFieldCompletion.v",
+    "sha256": "991f8c4df61dd341dea6725da4d7c814575b82fcb39eee77fa291600ea841956"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionFieldLoop",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionFieldLoop.v",
+    "sha256": "f6b5c1661844e10131de1e76fdccbd3438eddd6b275cfb2689e2acd098fb6709"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceCaller",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionSourceCaller.v",
+    "sha256": "f711bb4ad6597147dd0e9bc57a8b222072c62d50d914da4ec7c61e16c1b1cae6"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceTraversal",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionSourceTraversal.v",
+    "sha256": "d90a652c33e3cb3fe6a170800255aff1226b11d6c19a89a27b8e6e0aabb65af8"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionAdmission",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionAdmission.v",
+    "sha256": "8b02e08cef2b6b7734e63b173a289668f3c6d5d07f3b5661f2c10b22101fa11a"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionSourceEntry",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionSourceEntry.v",
+    "sha256": "21535051b8c5b5b61896d360b867665662b342774301b2502b67ce535c344983"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionReferenceChecks",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionReferenceChecks.v",
+    "sha256": "8f7192422889401f1c9ca9cbbc51a88083114678773476ae3ff543110baa2cf7"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProjectionRowChecks",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProjectionRowChecks.v",
+    "sha256": "462ded697eedba5689333cb60f83e925ab2daf439071c36e3fd50205a41de9e0"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalFieldReadback",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalFieldReadback.v",
+    "sha256": "1c698f502e916eeede6062851317409218612ea8e824057ed9a6450ee69f8c80"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteBinderFieldBridge",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteBinderFieldBridge.v",
+    "sha256": "a4e5f3474fd2c7de9d3dd368c9756a126a1c239500068faa733a4ea264b99a90"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFieldOccurrences",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteFieldOccurrences.v",
+    "sha256": "38d7395e62caf91315f04cd50579a7683a7a4b696ef66cfd4521065824a36124"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceBoundTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteSourceBoundTyping.v",
+    "sha256": "ca7c8532b88547152e5e7df2fe8d937268244b7d8f5c62534b1f889f311d0438"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteExpectedScopeTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteExpectedScopeTyping.v",
+    "sha256": "57d113a3bec851cb196afce885533a6c4cc7c862aca9206a7fcd4b5825c6fbd3"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteRuleContextBoundary",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteRuleContextBoundary.v",
+    "sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df"
+  },
+  {
+    "module": "Dovetail.EGraph.EGraphCongruence",
+    "source": "formal/rocq/egraph/theories/EGraphCongruence.v",
+    "sha256": "92238c3a17f71d542484e54f92082928566bf3cffe8ce6f923ec77650b527494"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourceImage",
+    "source": "formal/rocq/runtime_grammar/theories/AuthoredSourceImage.v",
+    "sha256": "ebb5a043dc4834865a1574135adfbdc59f10404f4aca3401718bf7e514883a0e"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProductConstruction",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProductConstruction.v",
+    "sha256": "fcc0477f70353cf7e9f1a946ace192c56eb5a1fb251925a7b41e9a0530f3d750"
+  },
+  {
+    "module": "PrattailWpdaRuntime.TermParamReaderProjection",
+    "source": "formal/rocq/prattail_wpda_runtime/theories/TermParamReaderProjection.v",
+    "sha256": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389"
+  },
+  {
+    "module": "PrattailWpdaRuntime.TermContextItemsProjection",
+    "source": "formal/rocq/prattail_wpda_runtime/theories/TermContextItemsProjection.v",
+    "sha256": "cb0fa4d832e69f7ce2f4ebb50fe7d1eab14c4072eb4935528c950c7a9b8834d3"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteConstructorArguments",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+    "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc"
+  },
+  {
+    "module": "RuntimeGrammar.NativeReflectionCodec",
+    "source": "formal/rocq/runtime_grammar/theories/NativeReflectionCodec.v",
+    "sha256": "e859322a2206473d921cae686797bfcc44bc5dc17796140f7b6e690cb53a1bf1"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteNativeLiteralTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteNativeLiteralTyping.v",
+    "sha256": "52fecdd85e66e3a0f8c69cbee645588ad817c63bded69d112b4297615e129545"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteProductOccurrence",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteProductOccurrence.v",
+    "sha256": "0d0c881cbe9a3081d0d4918e28699330234b47864f23d30306f32ffa758f931e"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteOperatorValueTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteOperatorValueTyping.v",
+    "sha256": "cd609e775d0c18d68bf2d400b9727bd6b5f346a7010e6c4a7c5f7934084cbd81"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFieldLeafTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteFieldLeafTyping.v",
+    "sha256": "501d9c48c1af28856c54ac8255305201e1326d782fc8bb00bd30f2803f5eae46"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteExpectedSourceTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteExpectedSourceTyping.v",
+    "sha256": "47b9ac73b7c6453e90b81d92de6282d08cd2dd52752806d68ed86c2c7ae0cafd"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteSourceHeadOrigin",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteSourceHeadOrigin.v",
+    "sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticReceiptTransport",
+    "source": "formal/rocq/runtime_grammar/theories/SemanticReceiptTransport.v",
+    "sha256": "ead9980b6fff23279e3bd1c550702378008197c035f361325f6930a535a7c539"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticWireScalar",
+    "source": "formal/rocq/runtime_grammar/theories/SemanticWireScalar.v",
+    "sha256": "6047ff127427a4ff8b30e759fbe1d52767baeadf25bee59977b99343d88a3f03"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteKernelNativePayloads",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteKernelNativePayloads.v",
+    "sha256": "673d6d52384f504e5e4c411a171147c020fc73776b0545bba71fd696061664f2"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalAtomPayloads",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalAtomPayloads.v",
+    "sha256": "04a95aa0651dfcc29fb0a0b7632f70d617308c5f88ccf08d10afe37ee600dfe4"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteReflectedNativeRoutes",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteReflectedNativeRoutes.v",
+    "sha256": "0c60652eeec2c665a70c8b557b59ec393923d3c148db35a182fc3ed5b1ab0fb9"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteReflectedNativeSourceCalls",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteReflectedNativeSourceCalls.v",
+    "sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe"
+  },
+  {
+    "module": "RuntimeGrammar.InstalledFltTraversal",
+    "source": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+    "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteInstalledValueAdoption",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteInstalledValueAdoption.v",
+    "sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteRecursiveSourceTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteRecursiveSourceTyping.v",
+    "sha256": "045d7150f614b9f3d4b54f10938dc4f6d488bfdbecc9181b1de0ce8517d9c20a"
+  },
+  {
+    "module": "Dovetail.Saturation.DovetailSaturation",
+    "source": "dovetail/formal/rocq/theories/Saturation/DovetailSaturation.v",
+    "sha256": "0098e1661b9353a17be365d9e2bd20377924e671f98380131920962b115d721f"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationSection",
+    "source": "formal/rocq/runtime_grammar/theories/SourceEquationSection.v",
+    "sha256": "1540a8e1ed0ca2ea275e1f026a9b1774e00649e89adf429c561663d1a5e9d6f7"
+  },
+  {
+    "module": "Dovetail.ExactKeys.ExactKeyDedup",
+    "source": "dovetail/formal/rocq/theories/ExactKeys/ExactKeyDedup.v",
+    "sha256": "d7f7eded82fcfef192b150bbd27b7cca7fcc41ecec13c8e8ed5d0a0fa493fe5c"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalSemanticArena",
+    "source": "formal/rocq/runtime_grammar/theories/CanonicalSemanticArena.v",
+    "sha256": "c5cd728ef76f49c65a9ff4b91701b32243fd697d83c25ddccb11609e859733e9"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollections",
+    "source": "formal/rocq/runtime_grammar/theories/SourceEquationCollections.v",
+    "sha256": "654f5effe249ad18d7e4a0b2499772ddad9d1d9938f526726e856a69b03fb893"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCollectionUniqueness",
+    "source": "formal/rocq/runtime_grammar/theories/SourceEquationCollectionUniqueness.v",
+    "sha256": "749aa25404e8e84e13912e0350d16f0a470f547e4ab0affe53395f757993634e"
+  },
+  {
+    "module": "RuntimeGrammar.SourceEquationCarrierDomain",
+    "source": "formal/rocq/runtime_grammar/theories/SourceEquationCarrierDomain.v",
+    "sha256": "aadf0bdfdab5fcee295b62f9f80fac1a9fcaaa4b1b707db0abdd0a3a295a7a1f"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceTyping",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteEvidenceTyping.v",
+    "sha256": "28287f45bb2ca2208c50d592e6c595a54f30a05562f4683fbd9410e7079cbe0d"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceSupport",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteEvidenceSupport.v",
+    "sha256": "1202b558ca4a2e8cd3e251f30dcc1ff23a44d24bced5be01ba16e00374e32913"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyPremises",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+    "sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyBoundary",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+    "sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyNames",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+    "sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFamilyFocus",
+    "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+    "sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteScopedFamilyEvidence",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+    "sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78"
+  },
+  {
+    "module": "RuntimeGrammar.CanonicalValueLiteral",
+    "source": "formal/rocq/runtime_grammar/theories/CanonicalValueLiteral.v",
+    "sha256": "761ee2cd03a7a6e7d8fe9b69e607f620bebc5a0c12b2c370038dd4da61db308c"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteCanonicalExtensionTransport",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+    "sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+    "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteFunctionFieldControls",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteFunctionFieldControls.v",
+    "sha256": "8052ba7ad7b7878f2f937682977819ca0596275d5191d8669cc4b6d2aa00244b"
+  },
+  {
+    "module": "PrattailWpdaRuntime.ReconstructionWorkBudget",
+    "source": "formal/rocq/prattail_wpda_runtime/theories/ReconstructionWorkBudget.v",
+    "sha256": "2c777150012b8cf72aba60dba1819a4d5a59739485f837322d1cefceb5e0edef"
+  },
+  {
+    "module": "PrattailWpdaRuntime.BinderPresenceProjection",
+    "source": "formal/rocq/prattail_wpda_runtime/theories/BinderPresenceProjection.v",
+    "sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteMacroExtensionTransport",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteMacroExtensionTransport.v",
+    "sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a"
+  },
+  {
+    "module": "RuntimeGrammar.WireAdmission",
+    "source": "formal/rocq/runtime_grammar/theories/WireAdmission.v",
+    "sha256": "833cecc1d56d68eef5c9f9e68d9fcca1b71c9842b5b43b16529d04bb73c9f2ec"
+  },
+  {
+    "module": "RhoBridge.DdlFinishErasure",
+    "source": "formal/rocq/rho_bridge/theories/DdlFinishErasure.v",
+    "sha256": "44e7ce2f6ade971c6a85889db9a0eab192cbaf10c2694bcafc4331e16de8e4d9"
+  },
+  {
+    "module": "Trampoline.WorklistFoldEquivalence",
+    "source": "formal/rocq/trampoline/theories/WorklistFoldEquivalence.v",
+    "sha256": "22fc16d80f67732b4b614efe81fc27d72c826b31f9a7b0a5187b729bf50e5a74"
+  },
+  {
+    "module": "RhoBridge.RholangTargetConstruction",
+    "source": "formal/rocq/rho_bridge/theories/RholangTargetConstruction.v",
+    "sha256": "99ef244009df4c4e4d26d290cd105549ed57dc4f6f78b31348fa605bd3b14a83"
+  },
+  {
+    "module": "RhoBridge.RholangConstructionProtocol",
+    "source": "formal/rocq/rho_bridge/theories/RholangConstructionProtocol.v",
+    "sha256": "93e0692eac647d200aef998d9a9c0d42794efeaa5d266208944d71ff1ed83f7b"
+  },
+  {
+    "module": "RhoBridge.RholangFreshDescriptor",
+    "source": "formal/rocq/rho_bridge/theories/RholangFreshDescriptor.v",
+    "sha256": "b6deab9f4332852116305c1ef34dafab0b446fe7f230f1bf8713268085b704b8"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphInterpretation",
+    "source": "formal/rocq/rho_bridge/theories/RholangInitialGraphInterpretation.v",
+    "sha256": "914a2306efdb3ca9680d2a5f81307fb35797d042eb6a52ea3b4ea09727a84c97"
+  },
+  {
+    "module": "RhoBridge.RholangWorklistStorage",
+    "source": "formal/rocq/rho_bridge/theories/RholangWorklistStorage.v",
+    "sha256": "402ad20260f3290e3c34fd6404e80a50035feaa203891d5366adc2bba5001a18"
+  },
+  {
+    "module": "RhoBridge.RholangConstructionFacts",
+    "source": "formal/rocq/rho_bridge/theories/RholangConstructionFacts.v",
+    "sha256": "9c30a802c1e583c401c8e6e1c0bd28917ed32c2d2bc2ef30ec7ccb7a868fc416"
+  },
+  {
+    "module": "RhoBridge.RholangCanonicalMetadata",
+    "source": "formal/rocq/rho_bridge/theories/RholangCanonicalMetadata.v",
+    "sha256": "8a20cf40dd1df631436c52c50906fa3c01f4b42abede4b3c86b4eac08b630bdd"
+  },
+  {
+    "module": "RhoBridge.RholangWorklistConstruction",
+    "source": "formal/rocq/rho_bridge/theories/RholangWorklistConstruction.v",
+    "sha256": "7d864d657650aad289017135a60b27dde8b576b7f5f1c4d32e975010780f8d05"
+  },
+  {
+    "module": "RhoBridge.RholangGraphCapacity",
+    "source": "formal/rocq/rho_bridge/theories/RholangGraphCapacity.v",
+    "sha256": "b7d8547d13d7de48a6e2bcfb1a16b6e16c685cece473f2871bc986dc122a36f1"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphMachine",
+    "source": "formal/rocq/rho_bridge/theories/RholangInitialGraphMachine.v",
+    "sha256": "3d624bc669a4f5aa324f8979c5de00032f8c5cc1290b7291f54fcf1076ed5bf6"
+  },
+  {
+    "module": "RhoBridge.RholangInitialGraphResources",
+    "source": "formal/rocq/rho_bridge/theories/RholangInitialGraphResources.v",
+    "sha256": "5ad191bac0defcc18913204acee530fe2af6b3c2d16547dec0476fb0ec3878bb"
+  },
+  {
+    "module": "RhoBridge.RholangPreparationReservation",
+    "source": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+    "sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0"
+  },
+  {
+    "module": "RhoBridge.GeneratedDummyCleanupReservation",
+    "source": "formal/rocq/rho_bridge/theories/GeneratedDummyCleanupReservation.v",
+    "sha256": "904e5f36835db2dd90eb9bc0dc1c21ce989eda8c6f384933adf46f895ed70c38"
+  },
+  {
+    "module": "RhoBridge.GeneratedBindingOutputReservation",
+    "source": "formal/rocq/rho_bridge/theories/GeneratedBindingOutputReservation.v",
+    "sha256": "4dfa5bcb64f2e7846cfa5a80f6ed03f54f66cf14bae6eaeda21db3e903976d26"
+  },
+  {
+    "module": "RhoBridge.IndexedCopySlots",
+    "source": "formal/rocq/rho_bridge/theories/IndexedCopySlots.v",
+    "sha256": "4e923f319b3743445931e51c3f649c2f1924dd4386fe923e4f43ba815d9b2208"
+  },
+  {
+    "module": "RhoBridge.MonikerLeafOperations",
+    "source": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+    "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94"
+  },
+  {
+    "module": "RhoBridge.FltSelectorBinding",
+    "source": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+    "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+  },
+  {
+    "module": "RhoBridge.FlatBindingLeafReservation",
+    "source": "formal/rocq/rho_bridge/theories/FlatBindingLeafReservation.v",
+    "sha256": "3b91079e09900726c44cee38f15ca28e723c67f33d7d82ceda4627eac878740f"
+  },
+  {
+    "module": "RhoBridge.ScalarArcBindingReservation",
+    "source": "formal/rocq/rho_bridge/theories/ScalarArcBindingReservation.v",
+    "sha256": "3a3b76943d4b0f39f03d294a3acba8142178563b107703737fe709e2906b8437"
+  },
+  {
+    "module": "RhoBridge.RequiredVecBindingReservation",
+    "source": "formal/rocq/rho_bridge/theories/RequiredVecBindingReservation.v",
+    "sha256": "819a6d64c55c067579b922062d868baddd8d9acdb758a75950a8e70caa134a24"
+  },
+  {
+    "module": "RhoBridge.RholangBoundMetadata",
+    "source": "formal/rocq/rho_bridge/theories/RholangBoundMetadata.v",
+    "sha256": "88ec0524a721df80423047b9d4fdf9e97ec8eab35b1119e6227d960f3c675e7f"
+  },
+  {
+    "module": "RhoBridge.RholangDeepConstructionSize",
+    "source": "formal/rocq/rho_bridge/theories/RholangDeepConstructionSize.v",
+    "sha256": "2c148b35c2f8a21fc3e0212aa0e03b0cd6675a6d9e1d8593fb1b547813c14f31"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteDdlLoweringTransport",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteDdlLoweringTransport.v",
+    "sha256": "66dba999554ed086b36150827c5dd44709aebb5c93921502310dda15d0bf2143"
+  },
+  {
+    "module": "RuntimeGrammar.ModuleProgramStaging",
+    "source": "formal/rocq/runtime_grammar/theories/ModuleProgramStaging.v",
+    "sha256": "35b037be9d9ce00e59ae5d96391b92ac81990fa040b19e16c45adccbd9285ab3"
+  },
+  {
+    "module": "RuntimeGrammar.RegistryModuleClosure",
+    "source": "formal/rocq/runtime_grammar/theories/RegistryModuleClosure.v",
+    "sha256": "f65e3efbed3297ee8fd1372d412b8a68d989f1635cfc637a1d0b8d8a3f1a3939"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteModuleExtensionTransport",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteModuleExtensionTransport.v",
+    "sha256": "9518ce09502bf4dd7d5f3e7cf82bc3a7c4a3074957978a7bad6906231728dff3"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteRosterInstantiation",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteRosterInstantiation.v",
+    "sha256": "51bbb03b9258a6e8a46c8fd401aeed441a886fccec194d6cfdaac211a83d5686"
+  },
+  {
+    "module": "RuntimeGrammar.SemanticPublicationProvenance",
+    "source": "formal/rocq/runtime_grammar/theories/SemanticPublicationProvenance.v",
+    "sha256": "63df0629e6bbbe788ec127fb86e626054a5419e6781a76d5534e97cab6fc42d8"
+  },
+  {
+    "module": "RuntimeGrammar.CheckedCostImage",
+    "source": "formal/rocq/runtime_grammar/theories/CheckedCostImage.v",
+    "sha256": "efbfb6f5e7e2a7d7e85ca9ab692d687402c289f4204f87efcbef258fdd4c0977"
+  },
+  {
+    "module": "RuntimeGrammar.CostSourceAdmission",
+    "source": "formal/rocq/runtime_grammar/theories/CostSourceAdmission.v",
+    "sha256": "c95f1bed49db48dbff4e5c72cad57e5a9c4c25f02e8d019d62ef45f8da7e1aae"
+  },
+  {
+    "module": "RuntimeGrammar.AuthoredSourcePublication",
+    "source": "formal/rocq/runtime_grammar/theories/AuthoredSourcePublication.v",
+    "sha256": "d0088ffb6052f3b016b29da84d253bc7762ff01b24cab990fff04a5522bc324f"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteEvidenceEquationUse",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteEvidenceEquationUse.v",
+    "sha256": "e5839139b1810323289eac514fe7da5abd4976df120b3397010fed4e37584acb"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteStoredFunctionSafety",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteStoredFunctionSafety.v",
+    "sha256": "287d3e86c2d02cac0a799a347aa2f6095ed1b3857eb81b64ec545501cce845ef"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteGraphLevelClosure",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteGraphLevelClosure.v",
+    "sha256": "2b6dc46120fb5558b23b17dce743b58c5a88f6d5ca45d365cde6ce27a1ff97b3"
+  },
+  {
+    "module": "IntegratedRewrite.RewriteIntegratedExtension",
+    "source": "formal/rocq/rewrite_extension/theories/RewriteIntegratedExtension.v",
+    "sha256": "120003dee860126935cc1fdc1852bb966ab616d96cdec4f9a6ffd465d7567285"
+  }
+]

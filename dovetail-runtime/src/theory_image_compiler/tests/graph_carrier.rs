@@ -1,5 +1,72 @@
 use super::*;
 
+fn canonical_membership_fixture(owners: &[u8], equation_count: usize) -> LanguageCoreV1 {
+    use mettail_elab::canonical::RhoValue;
+    use std::collections::BTreeMap;
+    fn s(value: &str) -> RhoValue {
+        RhoValue::String(value.into())
+    }
+    fn l(values: impl IntoIterator<Item = RhoValue>) -> RhoValue {
+        RhoValue::List(values.into_iter().collect())
+    }
+    fn m(values: impl IntoIterator<Item = (&'static str, RhoValue)>) -> RhoValue {
+        RhoValue::Map(
+            values
+                .into_iter()
+                .map(|(key, value)| (key.into(), value))
+                .collect(),
+        )
+    }
+    let rewrites = owners.iter().enumerate().map(|(index, owner)| {
+        let mut fields = BTreeMap::from([
+            ("name".into(), s(&format!("Rule{index}"))),
+            ("left".into(), l([s("Zero")])),
+            ("right".into(), l([s("One")])),
+        ]);
+        if *owner != 0 {
+            fields.insert("graph".into(), s(if *owner == 1 { "First" } else { "Second" }));
+        }
+        RhoValue::Map(fields)
+    });
+    let value = m([
+        ("mettail", s("language/3")),
+        ("name", s("CanonicalMembership")),
+        ("types", l([s("Expr")])),
+        (
+            "rewrite_graphs",
+            l(["First", "Second"].map(|name| m([("name", s(name)), ("endpoint", s("Expr"))]))),
+        ),
+        (
+            "terms",
+            l([
+                ("Zero", "zero"),
+                ("One", "one"),
+                ("Marker", "marker"),
+                ("OtherMarker", "othermarker"),
+            ]
+            .map(|(name, terminal)| {
+                m([
+                    ("label", s(name)),
+                    ("category", s("Expr")),
+                    ("syntax", l([l([s("lit"), s(terminal)])])),
+                ])
+            })),
+        ),
+        (
+            "equations",
+            l((0..equation_count).map(|index| {
+                m([
+                    ("name", s(&format!("MarkerEquation{index}"))),
+                    ("left", l([s("Marker")])),
+                    ("right", l([s("OtherMarker")])),
+                ])
+            })),
+        ),
+        ("rewrites", l(rewrites)),
+    ]);
+    mettail_elab::canonical::value_to_language_core(&value).unwrap()
+}
+
 fn graph_sort(name: &str, endpoint: &str, rewrites: Vec<u32>) -> TheorySortV1 {
     TheorySortV1 {
         name: name.into(),
@@ -75,6 +142,41 @@ fn default_rules(
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
+
+    #[test]
+    fn canonical_graph_membership_preserves_image_and_default_execution(
+        owners in prop::collection::vec(0u8..3, 1..10), equations in 0usize..3,
+    ) {
+        let language = canonical_membership_fixture(&owners, equations);
+        let image = compile_theory_semantic_image(&language, TheoryImageAdmissionLimits::default()).unwrap();
+        for (owner, name) in [(1, "First"), (2, "Second")] {
+            let index = language.theory.sorts.iter().position(|sort| sort.name == name).unwrap();
+            let sort = &image.sorts[index];
+            prop_assert_eq!(sort.id, TheorySortId(index as u32));
+            let expected: Vec<_> = owners.iter().enumerate().filter_map(|(index, actual)|
+                (*actual == owner).then_some(index as u32)).collect();
+            prop_assert_eq!(&sort.kind, &TheorySortKindImageV1::RewriteGraph {
+                endpoint: TheorySortId(0), rewrites: expected,
+            });
+        }
+        let expected: Vec<_> = image.rules.iter().filter_map(|program| match program.origin {
+            TheoryRuleOriginV1::Rewrite { source } if owners[source as usize] == 0 => Some(program.id),
+            _ => None,
+        }).collect();
+        let matcher = SemanticTransitionMatcher::restore(&image).unwrap();
+        let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
+        let (decision, _) = matcher.execute_rewrite_step_roster_accounted(
+            SemanticRelationExecutionRequest {
+                image: &image, relation_sort: TheorySortId(0), granted_rights: &rights,
+                input: normalization_input(TheoryConstructorId(0), 0), limits: normalization_limits(),
+            }, || false,
+        );
+        let SemanticTransitionDecision::ProvenSteps(roster) = decision else {
+            panic!("complete canonical rule roster");
+        };
+        let actual: Vec<_> = roster.occurrences.iter().map(|entry| entry.receipt.rule).collect();
+        prop_assert_eq!(actual, expected);
+    }
 
     #[test]
     fn graph_carrier_preserves_membership_and_default_execution(

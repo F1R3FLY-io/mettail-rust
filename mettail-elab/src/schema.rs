@@ -12,6 +12,8 @@ mod authored_capture;
 mod authored_declarations_tests;
 #[cfg(test)]
 mod graph_declarations_tests;
+#[cfg(test)]
+mod graph_membership_tests;
 pub(crate) mod rule_context;
 mod token_observations;
 
@@ -359,6 +361,17 @@ pub(crate) fn decode(value: &RhoValue) -> Result<LanguageSchema, ValueDecodeErro
     let equations =
         validate_value_sequence(spec.get("equations"), "$.equations", validate_equation)?;
     let rewrites = validate_value_sequence(spec.get("rewrites"), "$.rewrites", validate_rewrite)?;
+    if notation == "language/2" {
+        for (index, value) in rewrites.iter().enumerate() {
+            let path = format!("$.rewrites[{index}]");
+            if expect_map(value, &path)?.contains_key("graph") {
+                return error(
+                    format!("{path}.graph"),
+                    "named rewrites require the `language/3` schema",
+                );
+            }
+        }
+    }
     if notation != "language/4" && spec.contains_key("projections") {
         return error("$.projections", "typed projections require the `language/4` schema");
     }
@@ -3763,7 +3776,15 @@ fn validate_semantic_rule(
     rewrite: bool,
 ) -> Result<(), ValueDecodeError> {
     let values = expect_map(value, path)?;
-    reject_unknown_keys(values, &["name", "premises", "context", "left", "right"], path)?;
+    let keys: &[&str] = if rewrite {
+        &["name", "premises", "context", "left", "right", "graph"]
+    } else {
+        &["name", "premises", "context", "left", "right"]
+    };
+    reject_unknown_keys(values, keys, path)?;
+    if let Some(graph) = values.get("graph") {
+        identifier(expect_string(graph, &format!("{path}.graph"))?, &format!("{path}.graph"))?;
+    }
     identifier(
         expect_string(required(values, "name", path)?, &format!("{path}.name"))?,
         &format!("{path}.name"),

@@ -1,0 +1,12 @@
+{
+  "task_id": 13969,
+  "status": "scoped_checks_passed",
+  "tests_passed": 420,
+  "new_tests": 7,
+  "property_tests": 5,
+  "generated_cases": 240,
+  "memory_cap": "4 GiB",
+  "swap_cap": 0,
+  "retained_artifact_policy": "Models, tests, scripts, documents, invariant maps and evidence use standard repository paths. Build objects and temporary compiler files remain disposable.",
+  "initial_failures": "New test fixture image-field and diagnostic-format assumptions, a forbidden identity equation, and an incorrect diagnostic assertion. Production code remained unchanged."
+}

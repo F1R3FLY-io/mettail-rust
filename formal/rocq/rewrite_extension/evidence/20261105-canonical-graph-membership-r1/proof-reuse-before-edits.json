@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-05T21:31:07.893527+00:00",
+  "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "prior_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "source_object_pairs_checked": 151,
+  "rust_edits_started": false,
+  "result": "pass",
+  "durable_source_manifest": "proof-source-manifest.json",
+  "source_location_note": "Historical build receipts retain their original paths. This manifest names the committed model sources; compiled proof objects remain disposable build output."
+}

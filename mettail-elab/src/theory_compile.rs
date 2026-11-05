@@ -349,6 +349,9 @@ pub(crate) fn compile_surface_rules(
     let mut equation_names = BTreeSet::new();
     for (index, value) in equations.iter().enumerate() {
         let path = format!("$.equations[{index}]");
+        if expect_map(value, &path)?.contains_key("graph") {
+            return error(format!("{path}.graph"), "equations cannot select a rewrite graph");
+        }
         let compiled = compile_equation(value, &path, &signature, theory.limits)?;
         if !equation_names.insert(compiled.name.clone()) {
             return error(path, format!("duplicate equation name `{}`", compiled.name));
@@ -361,6 +364,40 @@ pub(crate) fn compile_surface_rules(
         let compiled = compile_rewrite(value, &path, &signature, theory.limits)?;
         if !rewrite_names.insert(compiled.name.clone()) {
             return error(path, format!("duplicate rewrite name `{}`", compiled.name));
+        }
+        if let Some(graph) = expect_map(value, &path)?.get("graph") {
+            let graph_path = format!("{path}.graph");
+            let name = expect_nonempty_string(graph, &graph_path)?;
+            let sort = theory
+                .sorts
+                .iter_mut()
+                .find(|sort| sort.name == name)
+                .ok_or_else(|| {
+                    ValueDecodeError::new(&graph_path, format!("unknown rewrite graph `{name}`"))
+                })?;
+            let core::TheorySortKindV1::RewriteGraph { endpoint, rewrites } = &mut sort.kind else {
+                return error(&graph_path, format!("`{name}` is not a rewrite graph"));
+            };
+            if [compiled.left, compiled.right].iter().any(|id| {
+                compiled
+                    .arena
+                    .terms
+                    .get(id.0 as usize)
+                    .map(|term| term.sort.as_str())
+                    != Some(endpoint.as_str())
+            }) {
+                return error(
+                    &graph_path,
+                    format!("both rewrite endpoints must have graph endpoint sort `{endpoint}`"),
+                );
+            }
+            let source = u32::try_from(theory.rewrites.len()).map_err(|_| {
+                ValueDecodeError::new(&graph_path, "source rewrite index exceeds u32::MAX")
+            })?;
+            rewrites.try_reserve(1).map_err(|_| {
+                ValueDecodeError::new(&graph_path, "rewrite graph membership allocation failed")
+            })?;
+            rewrites.push(source);
         }
         theory.rewrites.push(compiled);
     }
