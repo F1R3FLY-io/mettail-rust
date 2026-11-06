@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "logic::common",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.811,
+  "summaries": [
+    "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 926 filtered out; finished in 0.54s"
+  ],
+  "passed": 16,
+  "log": "demand-attempt1.log",
+  "log_sha256": "823d013122d6631b051a50d8095a0004d973845000e69afc7005820294229026"
+}

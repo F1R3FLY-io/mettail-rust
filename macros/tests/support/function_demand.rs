@@ -206,7 +206,7 @@ fn every_wrapper_and_both_map_children_retain_demand() {
 }
 
 #[test]
-fn sole_transformer_field_enables_existing_consumers_without_a_binder() {
+fn sole_transformer_field_supplies_demand_before_carrier_registration() {
     let mut language: LanguageDef = syn::parse_str(r#"
         name: TransformerDemand,
         types { Proc RewriteTransformer }
@@ -219,7 +219,13 @@ fn sole_transformer_field_enables_existing_consumers_without_a_binder() {
     language.normalize_rewrite_aliases().unwrap();
     assert!(has_hol_demand(&language));
     assert_eq!(compute_hol_domain_pairs(&language), expected_pairs(&language));
-    assert_consumer_agreement(&language);
+    let error = crate::gen::type_expr_walk::validate_function_fields(&language).unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("generated HOL pair (Steps, Steps)"));
+    assert!(crate::gen::types::enums::generate_ast_enums(&language)
+        .to_string()
+        .contains("compile_error"));
 }
 
 fn assert_consumer_agreement(language: &LanguageDef) {

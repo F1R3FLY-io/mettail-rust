@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::type_expr_walk",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 34.323,
+  "summaries": [],
+  "passed": 0,
+  "log": "type-walk-attempt1.log",
+  "log_sha256": "ec26ceb60cf3ba12f61b9ad8c02c01a9aaf4532e7808f6e3fc299b8cae6f9725"
+}

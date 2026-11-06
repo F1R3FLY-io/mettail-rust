@@ -265,6 +265,7 @@ pub fn generate_all(
         }};
     }
 
+    type_expr_walk::validate_function_fields(language).map_err(|error| error.to_string())?;
     validate_category_capabilities(language)?;
 
     // Detect cancellation pairs for normalize arm generation

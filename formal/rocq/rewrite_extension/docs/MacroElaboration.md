@@ -189,3 +189,8 @@ Combined compilation of all frontends also exceeded 6 GiB.
 The retained logs and system journal identify these failures as memory-limit terminations.
 These attempts provide no backend test verdict.
 The scoped frontend check does not establish complete backend validation or typed field execution.
+
+## Function-field storage
+
+[Function-field carriers](FunctionCarrierSelection.md) describes typed storage, physical-shape admission, and the shared enum and field-metadata selection.
+It also identifies the separate parser-construction and semantic-readback tasks.

@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
 use mettail_ast::types::TypeExpr;
 
-fn contains_function(ty: &TypeExpr) -> bool {
+pub(crate) fn contains_function(ty: &TypeExpr) -> bool {
     let mut pending = vec![ty];
     while let Some(ty) = pending.pop() {
         match ty {

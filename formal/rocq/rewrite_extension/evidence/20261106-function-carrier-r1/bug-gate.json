@@ -1,0 +1,9 @@
+{
+  "command": [
+    "pgmcp",
+    "bug-gate"
+  ],
+  "exit_code": 0,
+  "log": "bug-gate.log",
+  "log_sha256": "320898ab359ac035e37cf7c05bb594900fa74aecd7ec209307eec7e1c346c110"
+}

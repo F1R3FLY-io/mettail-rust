@@ -50,7 +50,9 @@
 
 use crate::gen::runtime::dovetail_report::semantic_adapter::is_closed_data_category;
 use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
-use crate::gen::type_expr_walk::terminal_base;
+use crate::gen::type_expr_walk::{
+    physical_category, terminal_base, validate_rule_function_fields, without_refinement,
+};
 use crate::gen::{generate_literal_label, generate_var_label, is_literal_rule, is_var_rule};
 use mettail_ast::grammar::{GrammarItem, GrammarRule, NonTerminalKind, SyntaxExpr, TermParam};
 use mettail_ast::language::LanguageDef;
@@ -3745,8 +3747,11 @@ pub(crate) fn collect_category_variants(
 }
 
 /// Convert a grammar rule to a VariantKind
-pub(crate) fn rule_to_variant_kind(rule: &GrammarRule, _language: &LanguageDef) -> VariantKind {
+pub(crate) fn rule_to_variant_kind(rule: &GrammarRule, language: &LanguageDef) -> VariantKind {
     let label = rule.label.clone();
+    if let Err(error) = validate_rule_function_fields(rule, language) {
+        return VariantKind::Refused { label, message: error.to_string() };
+    }
 
     if is_var_rule(rule) {
         return VariantKind::Var { label };
@@ -4133,7 +4138,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             "rewrite aliases must be normalized before field classification",
         ));
     }
-    Ok(match ty {
+    Ok(match without_refinement(ty) {
         // An `m:Ident` param is an OPAQUE STRING LEAF, not a category to descend into.
         // Routed here — before the generic `Base` arm — because `Ident` is a builtin token
         // class with no enum to visit: left as `category: Ident, opaque_leaf: None` the
@@ -4158,6 +4163,14 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
         },
         TypeExpr::Base(ident) => FieldInfo {
             category: ident.clone(),
+            is_collection: false,
+            coll_type: None,
+            is_predicate: false,
+            is_optional: false,
+            opaque_leaf: None,
+        },
+        ty @ TypeExpr::Arrow { .. } => FieldInfo {
+            category: physical_category(ty)?.1.clone(),
             is_collection: false,
             coll_type: None,
             is_predicate: false,

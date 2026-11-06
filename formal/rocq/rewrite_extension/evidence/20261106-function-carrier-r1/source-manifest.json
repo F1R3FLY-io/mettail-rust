@@ -1,0 +1,62 @@
+[
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteFunctionCarrierSelection.json",
+    "sha256": "c6bbee4b3cc39c896e29b469b2ae4155f41a8448f4a68d0d62b583d2df6e5750"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteFunctionDemandScan.json",
+    "sha256": "12623272548829d760af973e0ace3a964212c602560a966dff3e387af6751335"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/FunctionCarrierSelection.md",
+    "sha256": "5a1de56db5015d99d53b82e549a6d884e466c074bd2ddc79715cda1b6d8a13b4"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/MacroElaboration.md",
+    "sha256": "c88cbcf066260f4a2b987b7d9d5526410a2ca4e4261082a67a160e40e943e2a0"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v",
+    "sha256": "17274fdbd24511e083eac4d6c52f3cf237b6f1e118cd4a3beea38a8bd338b8dc"
+  },
+  {
+    "path": "macros/src/gen/mod.rs",
+    "sha256": "b2564229592973f07b4fb4fd50249298c06277f5e7f32915739959d7aa95ae3d"
+  },
+  {
+    "path": "macros/src/gen/term_ops/subst.rs",
+    "sha256": "dcbe9387e200fc3c21fd9e76b10229be6587506e4e14da4cff4348add72e9db0"
+  },
+  {
+    "path": "macros/src/gen/type_expr_walk.rs",
+    "sha256": "54eca627b4d8878c75fcddecd93ec90a015d5311927881c7eeaf506219ed43aa"
+  },
+  {
+    "path": "macros/src/gen/types/enums.rs",
+    "sha256": "95e0803ef991d368070af7dc15a3a0b9c21c48db24081d5016a88c5eb6292dbe"
+  },
+  {
+    "path": "macros/src/logic/common.rs",
+    "sha256": "fc67038c283e62a4543e110d60d59b9e97c5c70cf4c1f200d02da27f0aea306b"
+  },
+  {
+    "path": "macros/tests/support/function_carrier.rs",
+    "sha256": "b1f3751c4e3d404c52cc86a8d39bc4395003aa251d69f569e8a7befc9db5836b"
+  },
+  {
+    "path": "macros/tests/support/function_demand.rs",
+    "sha256": "45c3a0d4caa3e6600370f62654f1d2f02e48e9127a5c3375ce6c314e7e9e98d1"
+  },
+  {
+    "path": "macros/tests/support/type_expr_emit_recursive_oracle.rs",
+    "sha256": "cebafd5007f49f0c0388f7fde0f735264b488b5f6d8f85ca35db48c84b953bb1"
+  },
+  {
+    "path": "scripts/verify-function-carrier-selection-proof.py",
+    "sha256": "25471a485478cace62ada22a6ec58ac481fdeeff0a836963c64f28a7988c48dd"
+  },
+  {
+    "path": "scripts/verify-function-carrier.py",
+    "sha256": "ac9c3b6ec4e8d19cb8772c9156400db4f273602855f0840b7be1a12b8c16f397"
+  }
+]

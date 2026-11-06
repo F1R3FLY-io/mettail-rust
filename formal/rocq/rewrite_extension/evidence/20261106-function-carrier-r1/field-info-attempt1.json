@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::term_ops::subst",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.258,
+  "summaries": [
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 0.00s"
+  ],
+  "passed": 9,
+  "log": "field-info-attempt1.log",
+  "log_sha256": "f78def9f28198f5bd95422752e0be13271e6e594e9476d90d97e3b809537baeb"
+}

@@ -1,0 +1,31 @@
+{
+  "command": [
+    "coqc",
+    "-R",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+    "IntegratedRewrite",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+    "Dovetail",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-function-carrier",
+    "FunctionCarrier",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-function-carrier/RewriteFunctionCarrierSelection.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v"
+  ],
+  "exit_code": 1,
+  "seconds": 5.051,
+  "source_sha256": "02dd3b4b5be67f9e24959f0378388cede8afd79635f3cbede1d2fd27db6f7b7a",
+  "log": "proof-attempt4.log",
+  "log_sha256": "51faef0bba82a7894dccee4c1899470ffbcbe2ec2afc89a2d3e9e1d13113758b"
+}

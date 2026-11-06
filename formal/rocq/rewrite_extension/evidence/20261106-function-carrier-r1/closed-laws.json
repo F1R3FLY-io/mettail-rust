@@ -1,0 +1,18 @@
+{
+  "source_sha256": "17274fdbd24511e083eac4d6c52f3cf237b6f1e118cd4a3beea38a8bd338b8dc",
+  "declarations": [
+    "next_retains_an_original_child",
+    "successful_carrier_walk_retains_its_source_category",
+    "containers_cannot_supply_an_unnamed_function_carrier",
+    "selection_keeps_the_original_type_and_exact_generated_pair",
+    "selected_categories_have_their_actual_source_origins",
+    "arrow_metadata_uses_the_same_selected_carrier",
+    "refined_metadata_preserves_the_complete_inner_shape",
+    "expanding_an_accepted_node_preserves_complete_checks",
+    "preflight_checks_every_nested_function_and_alias",
+    "authored_scope_validation_starts_at_its_original_children",
+    "a_failed_selection_cannot_publish_generated_output",
+    "flat_fields_retain_source_shape_and_exact_child_carriers"
+  ],
+  "count": 12
+}

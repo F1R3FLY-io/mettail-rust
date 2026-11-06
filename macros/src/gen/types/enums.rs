@@ -2,6 +2,7 @@
 
 use crate::gen::capture::{field_layout, FieldSlotSource};
 use crate::gen::native::{NativeType, NativeTypeFromSynType};
+use crate::gen::type_expr_walk::{physical_category, validate_function_fields, without_refinement};
 use crate::gen::{
     category_emits_implicit_var, generate_literal_label, generate_var_label, is_literal_rule,
     is_var_rule,
@@ -11,7 +12,7 @@ use mettail_ast::{
     language::LanguageDef,
     types::{CollectionType, TypeExpr},
 };
-use proc_macro2::{Delimiter, Group, TokenStream, TokenTree};
+use proc_macro2::TokenStream;
 use quote::quote;
 use std::collections::HashMap;
 
@@ -43,6 +44,9 @@ fn collection_value_elem(native_type: &syn::Type) -> Option<TokenStream> {
 
 /// Generate just the AST enums (without parser)
 pub fn generate_ast_enums(language: &LanguageDef) -> TokenStream {
+    if let Err(error) = validate_function_fields(language) {
+        return error.to_compile_error();
+    }
     // Group rules by category
     let mut rules_by_cat: HashMap<String, Vec<&GrammarRule>> = HashMap::new();
 
@@ -599,7 +603,7 @@ fn optional_param_field(param: &TermParam) -> Vec<TokenStream> {
             // exact `Option<String>` carrier as its required sibling; wrapping
             // it as `Option<Arc<Ident>>` invents a nonexistent AST type and
             // disagrees with `ActionArgKind::IdentText`.
-            if let TypeExpr::Base(ident) = ty {
+            if let TypeExpr::Base(ident) = without_refinement(ty) {
                 if NonTerminalKind::classify(&ident.to_string()) == NonTerminalKind::Ident {
                     return vec![quote! { Option<std::string::String> }];
                 }
@@ -610,7 +614,7 @@ fn optional_param_field(param: &TermParam) -> Vec<TokenStream> {
             // `Option<HashMapLit<K,V>>` — NOT boxed. Matches the top-level
             // Class-2 convention (bare container, no Box). Container types are
             // already heap-allocated so Box is redundant.
-            match ty {
+            match without_refinement(ty) {
                 TypeExpr::Collection { .. } | TypeExpr::Map { .. } => {
                     vec![quote! { Option<#inner_ty> }]
                 },
@@ -787,9 +791,9 @@ fn type_expr_to_field_type(
                     CollectionType::Vec => quote! { Vec<#elem_type> },
                 }
             },
-            TypeExpr::Arrow { .. } => {
-                // Arrow types in simple params shouldn't happen, but handle gracefully
-                quote! { Box<dyn std::any::Any> }
+            TypeExpr::Arrow { .. } => match physical_category(ty) {
+                Ok((_, category)) => quote! { std::sync::Arc<#category> },
+                Err(error) => error.to_compile_error(),
             },
             TypeExpr::MultiBinder(inner) => {
                 // MultiBinder in simple context: Vec<T>
@@ -820,10 +824,16 @@ fn type_expr_to_field_type(
 
 /// Convert TypeExpr to a Rust type (for use inside Box<>, etc.)
 fn type_expr_to_rust_type(ty: &TypeExpr) -> TokenStream {
+    if ty.contains_rewrite_alias() {
+        return syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "rewrite aliases must be normalized before type generation",
+        )
+        .to_compile_error();
+    }
     enum Task<'ty> {
         Visit(&'ty TypeExpr),
         Tokens(TokenStream),
-        FinishParen(TokenStream),
     }
 
     let mut tasks = vec![Task::Visit(ty)];
@@ -843,18 +853,15 @@ fn type_expr_to_rust_type(ty: &TypeExpr) -> TokenStream {
                     CollectionType::HashBag | CollectionType::HashMap | CollectionType::PathMap => {
                         quote! { mettail_runtime::HashBag< }
                     },
-                    CollectionType::HashSet => quote! { std::collections::HashSet< },
+                    CollectionType::HashSet => quote! { mettail_runtime::HashSetLit< },
                     CollectionType::Vec => quote! { Vec< },
                 });
                 tasks.push(Task::Tokens(quote! { > }));
                 tasks.push(Task::Visit(element));
             },
-            Task::Visit(TypeExpr::Arrow { domain, codomain }) => {
-                let outer = std::mem::take(&mut output);
-                tasks.push(Task::FinishParen(outer));
-                tasks.push(Task::Visit(codomain));
-                tasks.push(Task::Tokens(quote! { -> }));
-                tasks.push(Task::Visit(domain));
+            Task::Visit(ty @ TypeExpr::Arrow { .. }) => match physical_category(ty) {
+                Ok((_, category)) => output.extend(quote! { #category }),
+                Err(error) => return error.to_compile_error(),
             },
             Task::Visit(TypeExpr::MultiBinder(inner)) => {
                 output.extend(quote! { Vec< });
@@ -870,13 +877,6 @@ fn type_expr_to_rust_type(ty: &TypeExpr) -> TokenStream {
                 tasks.push(Task::Visit(key));
             },
             Task::Tokens(tokens) => output.extend(tokens),
-            Task::FinishParen(mut outer) => {
-                outer.extend(std::iter::once(TokenTree::Group(Group::new(
-                    Delimiter::Parenthesis,
-                    output,
-                ))));
-                output = outer;
-            },
         }
     }
     output

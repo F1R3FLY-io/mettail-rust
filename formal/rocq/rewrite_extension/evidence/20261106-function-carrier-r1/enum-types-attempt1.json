@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::types::enums",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.355,
+  "summaries": [
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 0.08s"
+  ],
+  "passed": 9,
+  "log": "enum-types-attempt1.log",
+  "log_sha256": "a647b9cb4f38e4f4cb127c490ddc2e56204697a1f12d26126d620ce712c036cf"
+}

@@ -49,7 +49,7 @@
       "statement": "forall leaves answer,\n  (forall leaf root, In leaf leaves -> M.parameter_type leaf = Some root -> Scan [root] (answer root)) ->\n  (existsb (leaf_answer answer) leaves = true <->\n   M.SourceFunctionAt (fun _ : unit => head_at) tt leaves).",
       "tests": [
         "optional_parameter_scan_preserves_function_demand",
-        "sole_transformer_field_enables_existing_consumers_without_a_binder"
+        "sole_transformer_field_supplies_demand_before_carrier_registration"
       ]
     }
   ],
@@ -58,7 +58,7 @@
       "name": "an_ordinary_function_field_enables_the_same_shared_pair_roster",
       "tests": [
         "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
-        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "sole_transformer_field_supplies_demand_before_carrier_registration",
         "consumer_rosters_preserve_source_order_and_demand"
       ]
     },
@@ -84,7 +84,7 @@
     {
       "name": "function_demand_uses_the_same_callback_and_all_four_existing_branches",
       "tests": [
-        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "sole_transformer_field_supplies_demand_before_carrier_registration",
         "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
         "consumer_rosters_preserve_source_order_and_demand"
       ]
@@ -92,7 +92,7 @@
     {
       "name": "checked_hol_callback_preserves_pair_order_and_all_four_branch_positions",
       "tests": [
-        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "sole_transformer_field_supplies_demand_before_carrier_registration",
         "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
         "consumer_rosters_preserve_source_order_and_demand",
         "current_parser_only_consumers_emit_exact_ordered_hol_rosters"

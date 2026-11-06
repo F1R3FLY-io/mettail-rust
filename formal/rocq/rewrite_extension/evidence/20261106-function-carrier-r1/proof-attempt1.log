@@ -1,0 +1,5 @@
+Running as unit: run-p3167205-i208318017.scope; invocation ID: 46915f587c0244b0851bfeefb4a8dbe0
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v", line 33, characters 0-4:
+Error:
+ (in proof next_retains_an_original_child): Attempt to save an incomplete proof
+(there are remaining open goals).

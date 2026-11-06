@@ -21,15 +21,11 @@ fn rust_type_recursive(ty: &TypeExpr) -> TokenStream {
                 CollectionType::HashBag | CollectionType::HashMap | CollectionType::PathMap => {
                     quote! { mettail_runtime::HashBag<#element> }
                 },
-                CollectionType::HashSet => quote! { std::collections::HashSet<#element> },
+                CollectionType::HashSet => quote! { mettail_runtime::HashSetLit<#element> },
                 CollectionType::Vec => quote! { Vec<#element> },
             }
         },
-        TypeExpr::Arrow { domain, codomain } => {
-            let domain = rust_type_recursive(domain);
-            let codomain = rust_type_recursive(codomain);
-            quote! { (#domain -> #codomain) }
-        },
+        TypeExpr::Arrow { codomain, .. } => rust_type_recursive(codomain),
         TypeExpr::MultiBinder(inner) => {
             let inner = rust_type_recursive(inner);
             quote! { Vec<#inner> }
@@ -66,11 +62,14 @@ fn field_type_recursive(ty: &TypeExpr) -> TokenStream {
                 CollectionType::HashBag | CollectionType::HashMap | CollectionType::PathMap => {
                     quote! { mettail_runtime::HashBag<#element> }
                 },
-                CollectionType::HashSet => quote! { std::collections::HashSet<#element> },
+                CollectionType::HashSet => quote! { mettail_runtime::HashSetLit<#element> },
                 CollectionType::Vec => quote! { Vec<#element> },
             }
         },
-        TypeExpr::Arrow { .. } => quote! { Box<dyn std::any::Any> },
+        TypeExpr::Arrow { codomain, .. } => {
+            let result = rust_type_recursive(codomain);
+            quote! { std::sync::Arc<#result> }
+        },
         TypeExpr::MultiBinder(inner) => {
             let inner = rust_type_recursive(inner);
             quote! { Vec<#inner> }
@@ -85,21 +84,21 @@ fn field_type_recursive(ty: &TypeExpr) -> TokenStream {
 }
 
 fn all_variant_fixture() -> TypeExpr {
-    TypeExpr::Arrow {
-        domain: Box::new(TypeExpr::Collection {
-            coll_type: CollectionType::HashSet,
-            element: Box::new(TypeExpr::MultiBinder(Box::new(TypeExpr::Base(ident("Domain"))))),
+    TypeExpr::Map {
+        key: Box::new(TypeExpr::Refined {
+            var: ident("key"),
+            base: Box::new(TypeExpr::Base(ident("Key"))),
+            predicate_repr: "KeyPred(key)".to_string(),
         }),
-        codomain: Box::new(TypeExpr::Map {
-            key: Box::new(TypeExpr::Refined {
-                var: ident("key"),
-                base: Box::new(TypeExpr::Base(ident("Key"))),
-                predicate_repr: "KeyPred(key)".to_string(),
-            }),
-            value: Box::new(TypeExpr::Collection {
+        value: Box::new(TypeExpr::Collection {
+            coll_type: CollectionType::HashSet,
+            element: Box::new(TypeExpr::MultiBinder(Box::new(TypeExpr::Collection {
                 coll_type: CollectionType::PathMap,
-                element: Box::new(TypeExpr::Base(ident("Value"))),
-            }),
+                element: Box::new(TypeExpr::Arrow {
+                    domain: Box::new(TypeExpr::Base(ident("Domain"))),
+                    codomain: Box::new(TypeExpr::Base(ident("Value"))),
+                }),
+            }))),
         }),
     }
 }
@@ -208,6 +207,17 @@ fn graph_alias_type_emitters_refuse_without_inventing_a_carrier() {
             assert!(text.contains("rewrite aliases must be normalized"));
             assert!(!text.contains("Unknown"));
             assert!(!text.contains("dyn"));
+        }
+    }
+}
+
+#[test]
+fn structural_function_results_require_a_declared_category() {
+    for source in ["[Proc -> Vec(Proc)]", "[Proc -> HashMap(Proc, Proc)]"] {
+        let ty: TypeExpr = syn::parse_str(source).unwrap();
+        for tokens in [type_expr_to_rust_type(&ty), type_expr_to_field_type(&ty, None)] {
+            assert!(tokens.to_string().contains("compile_error"));
+            assert!(tokens.to_string().contains("structural container"));
         }
     }
 }

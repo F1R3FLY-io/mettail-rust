@@ -1,0 +1,12 @@
+{
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v",
+  "source_sha256": "24498a12307300f708756c66c398f8ad311ad7469c4d6cdc4c8379a05faae13d",
+  "object_sha256": "82c4733fbb07766bba0099516552a268e6e926090cbc5b0021b58307ff9c9a10",
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "checked_at": "2026-11-06T17:02:18Z",
+  "baseline": "d10a971aa17ae05c88627a58bc0fe969f566ffe7",
+  "kernel_mode": "New module checked; unchanged dependencies reused from checked G01 receipt",
+  "result": "pass"
+}

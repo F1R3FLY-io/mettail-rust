@@ -1,0 +1,26 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "calculator,lambda",
+    "--test",
+    "hol_family_demand_driven",
+    "--",
+    "--exact",
+    "current_parser_only_consumers_emit_exact_ordered_hol_rosters",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 59.167,
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.19s"
+  ],
+  "passed": 1,
+  "log": "current-consumers-attempt1.log",
+  "log_sha256": "90b0903a82c93feadbd3e29bc6a7aadbf6826396b248f97161cc8b8bb496d6c0"
+}

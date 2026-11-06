@@ -1,0 +1,34 @@
+{
+  "task_id": 13975,
+  "baseline": "d10a971aa17ae05c88627a58bc0fe969f566ffe7",
+  "result": "pass",
+  "test_count": 66,
+  "new_tests": 11,
+  "new_properties": 5,
+  "new_property_cases": 320,
+  "test_receipts": [
+    "type-walk-attempt3.json",
+    "enum-types-attempt2.json",
+    "field-info-attempt2.json",
+    "demand-attempt2.json",
+    "synthetic-attempt2.json",
+    "current-consumers-attempt1.json"
+  ],
+  "checked_declarations": 12,
+  "reused_source_object_pairs": 151,
+  "proof_receipts": [
+    "proof-before-rust.json",
+    "proof-recheck.json"
+  ],
+  "source_manifest": "source-manifest.json",
+  "plans": [
+    27066,
+    27075,
+    27076,
+    27079,
+    27080,
+    27081
+  ],
+  "boundary": "Physical enum carriers, FieldInfo, and validation before publication. Parser production13976, semantic readback13977, and composed parent12363 remain open.",
+  "retained_failures": "Earlier model proof attempts and a test assertion compilation failure are retained. Final listed checks pass. Broader corpus failures remain12079/11003."
+}

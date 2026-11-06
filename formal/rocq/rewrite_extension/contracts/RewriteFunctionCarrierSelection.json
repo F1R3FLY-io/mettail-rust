@@ -1,0 +1,125 @@
+{
+  "task_id": 13975,
+  "plan_notes": [
+    27066,
+    27075,
+    27076,
+    27079,
+    27080
+  ],
+  "proof_source": "formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v",
+  "source_sha256": "17274fdbd24511e083eac4d6c52f3cf237b6f1e118cd4a3beea38a8bd338b8dc",
+  "preimplementation_receipts": [
+    "evidence/20261106-function-carrier-r1/proof-before-rust.json",
+    "evidence/20261106-function-carrier-r1/proof-recheck.json"
+  ],
+  "scope": "Existing generated field carriers and FieldInfo, with exact pair and physical shape validation before publication.",
+  "laws": [
+    {
+      "name": "next_retains_an_original_child",
+      "properties": [
+        "emitted_fields_and_metadata_keep_the_source_selected_carrier"
+      ]
+    },
+    {
+      "name": "successful_carrier_walk_retains_its_source_category",
+      "properties": [
+        "emitted_fields_and_metadata_keep_the_source_selected_carrier"
+      ]
+    },
+    {
+      "name": "containers_cannot_supply_an_unnamed_function_carrier",
+      "properties": [
+        "unsupported_function_field_shapes_never_publish",
+        "structural_carriers_are_never_selected_by_discarding_containers"
+      ]
+    },
+    {
+      "name": "selection_keeps_the_original_type_and_exact_generated_pair",
+      "properties": [
+        "emitted_fields_and_metadata_keep_the_source_selected_carrier",
+        "missing_pairs_and_aliases_refuse_at_every_publication_entry",
+        "source_types_remain_distinct_when_physical_carriers_coincide"
+      ]
+    },
+    {
+      "name": "selected_categories_have_their_actual_source_origins",
+      "properties": [
+        "emitted_fields_and_metadata_keep_the_source_selected_carrier"
+      ]
+    },
+    {
+      "name": "arrow_metadata_uses_the_same_selected_carrier",
+      "properties": [
+        "emitted_fields_and_metadata_keep_the_source_selected_carrier"
+      ]
+    },
+    {
+      "name": "refined_metadata_preserves_the_complete_inner_shape",
+      "properties": [
+        "flat_container_fields_and_refinements_keep_exact_outer_shape",
+        "unchanged_nonfunction_fields_keep_native_and_collection_shapes"
+      ]
+    },
+    {
+      "name": "expanding_an_accepted_node_preserves_complete_checks",
+      "properties": [
+        "missing_pairs_and_aliases_refuse_at_every_publication_entry",
+        "validation_checks_authored_scope_children_and_both_map_children"
+      ]
+    },
+    {
+      "name": "preflight_checks_every_nested_function_and_alias",
+      "properties": [
+        "missing_pairs_and_aliases_refuse_at_every_publication_entry",
+        "validation_checks_authored_scope_children_and_both_map_children"
+      ]
+    },
+    {
+      "name": "authored_scope_validation_starts_at_its_original_children",
+      "properties": [
+        "authored_scope_outer_arrow_does_not_require_a_hol_pair",
+        "validation_checks_authored_scope_children_and_both_map_children"
+      ]
+    },
+    {
+      "name": "a_failed_selection_cannot_publish_generated_output",
+      "properties": [
+        "missing_pairs_and_aliases_refuse_at_every_publication_entry",
+        "unsupported_function_field_shapes_never_publish"
+      ]
+    },
+    {
+      "name": "flat_fields_retain_source_shape_and_exact_child_carriers",
+      "properties": [
+        "flat_container_fields_and_refinements_keep_exact_outer_shape",
+        "unsupported_function_field_shapes_never_publish"
+      ]
+    }
+  ],
+  "property_cases": 320,
+  "tests": "macros/tests/support/function_carrier.rs",
+  "reused_models": [
+    "RewriteMacroExtensionTransport",
+    "RewriteVariantFieldLayout",
+    "RewriteIntegratedExtension"
+  ],
+  "reused_source_object_pairs": 151,
+  "source_connections": {
+    "carrier_next": "physical_category follows original Arrow codomains and Refined bases only",
+    "select_arrow": "check_rule_function_fields checks every Arrow against compute_hol_domain_pairs",
+    "FlatFieldRun": "validate_function_field_shape requires direct terms or supported flat collections with exact child carriers",
+    "MetadataRun": "field_info_from_type_expr preserves Refined shape and selects the existing Arrow result carrier",
+    "Preflight": "validate_function_fields checks complete roots before generate_all and generate_ast_enums publish output",
+    "validation_roots": "TermParamLeaves keeps ordinary fields separate from authored Scope outer arrows"
+  },
+  "limits": [
+    "The model proves source-reader relations. It is not extracted Rust and does not prove parser construction or semantic admission.",
+    "Full source TypeExpr values remain unchanged. Their semantic Function sorts are checked by task13977.",
+    "Flat Vec, HashBag, HashSet and homogeneous binary Map fields are supported by existing metadata.",
+    "New function-bearing nested containers, standalone MultiBinder, and unary legacy HashMap/PathMap fields refuse before publication.",
+    "Existing nonfunction admission is unchanged. This check does not claim all legacy shapes are supported.",
+    "Authored Scope controls establish this carrier gate only. Separate category and binder validation still applies.",
+    "Parent12363 retains composed graph storage. Tasks13976/13977 own parser construction and semantic readback;12350 owns derivation registration."
+  ]
+}
