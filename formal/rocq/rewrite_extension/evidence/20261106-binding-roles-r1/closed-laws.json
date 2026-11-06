@@ -1,0 +1,17 @@
+{
+  "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+  "declarations": [
+    "census_accumulator_retains_every_source_occurrence",
+    "iterative_census_preserves_order_and_duplicates",
+    "census_contains_exact_source_observations",
+    "lexical_shadow_never_creates_an_outer_use",
+    "classification_matches_the_role_contract",
+    "stored_values_allow_arbitrary_additional_uses",
+    "named_family_retains_its_exact_graph",
+    "a_context_only_value_escape_cannot_be_a_family",
+    "a_legacy_family_cannot_become_an_ordinary_value",
+    "missing_uses_never_admit_a_family",
+    "failed_family_check_has_no_value_fallback"
+  ],
+  "count": 11
+}

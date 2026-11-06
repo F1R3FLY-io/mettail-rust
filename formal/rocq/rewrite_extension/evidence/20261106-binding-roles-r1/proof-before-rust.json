@@ -1,0 +1,12 @@
+{
+  "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+  "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+  "object_sha256": "605ba90687ca6f67423361d44c3155473d63d39be13327843a540b5954c64445",
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "kernel_mode": "new module checked; unchanged dependencies reused from checked G01 receipt",
+  "checked_at": "2026-11-06T06:36:24Z",
+  "baseline": "949ffbbf182b0db38ab0914638ce799b45b3b8b1",
+  "result": "pass"
+}

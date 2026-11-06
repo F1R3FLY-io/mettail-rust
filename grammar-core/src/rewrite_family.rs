@@ -1,4 +1,5 @@
 mod named_graphs;
+pub mod binding_roles;
 pub use named_graphs::{
     ResolvedRewriteGraph, RewriteGraphDeclaration, RewriteGraphError, RewriteGraphRegistry,
 };

@@ -1,0 +1,17 @@
+{
+  "task_id": 13974,
+  "status": "scoped_checks_passed",
+  "plan_note": 27052,
+  "review_note": 27053,
+  "unique_passing_tests": 284,
+  "new_tests": 11,
+  "new_properties": 6,
+  "generated_cases": 384,
+  "closed_new_laws": 11,
+  "reused_source_object_pairs": 151,
+  "memory_max": "4G",
+  "memory_swap_max": "0",
+  "cargo_jobs": 1,
+  "scope": "Complete shared classifier. Both named-family adapters remain under12349 and12354\u201356.",
+  "source_manifest": "source-manifest.json"
+}

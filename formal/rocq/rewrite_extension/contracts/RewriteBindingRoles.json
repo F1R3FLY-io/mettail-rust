@@ -1,0 +1,108 @@
+{
+  "task_id": 13974,
+  "plan_note": 27052,
+  "review_note": 27053,
+  "proof_source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+  "proof_source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+  "scope": "Shared role policy and census over exact reader observations. Frontend source extraction and graph-preserving adapter consumption remain under12349 and12354\u201356.",
+  "laws": [
+    {
+      "name": "census_accumulator_retains_every_source_occurrence",
+      "statement": "forall name observations acc,\n  fold_left (scan_step name) observations acc = rev (census name observations) ++ acc.",
+      "tests": [
+        "source_coordinates_count_unrelated_nodes",
+        "endpoint_families_preserve_graph_and_duplicate_coordinates"
+      ]
+    },
+    {
+      "name": "iterative_census_preserves_order_and_duplicates",
+      "statement": "forall name observations,\n  rev (fold_left (scan_step name) observations []) = census name observations.",
+      "tests": [
+        "endpoint_families_preserve_graph_and_duplicate_coordinates",
+        "deep_census_and_drop_use_a_small_stack"
+      ]
+    },
+    {
+      "name": "census_contains_exact_source_observations",
+      "statement": "forall name observations found,\n  In found (census name observations) <->\n  exists item, In item observations /\\ observe name item = Some found.",
+      "tests": [
+        "source_coordinates_count_unrelated_nodes",
+        "payload_roles_distinguish_rest_bindings_and_references"
+      ]
+    },
+    {
+      "name": "lexical_shadow_never_creates_an_outer_use",
+      "statement": "forall name item,\n  In name (observed_bound_names item) -> observe name item = None.",
+      "tests": [
+        "lexical_scope_is_limited_to_the_selected_child"
+      ]
+    },
+    {
+      "name": "classification_matches_the_role_contract",
+      "statement": "forall ty uses result,\n  classify ty uses = Some result <-> Admitted ty uses result.",
+      "tests": [
+        "stored_values_preserve_arbitrary_uses_and_full_type",
+        "endpoint_families_preserve_graph_and_duplicate_coordinates",
+        "context_only_escape_never_falls_back",
+        "structural_graph_types_remain_ordinary_and_keep_their_raw_type",
+        "computed_heads_and_arguments_do_not_create_binding_origins"
+      ]
+    },
+    {
+      "name": "stored_values_allow_arbitrary_additional_uses",
+      "statement": "forall graph before after,\n  has_origin before = true ->\n  classify (NamedGraph graph) (before ++ after) = Some (T.OrdinaryValue, None).",
+      "tests": [
+        "stored_values_preserve_arbitrary_uses_and_full_type"
+      ]
+    },
+    {
+      "name": "named_family_retains_its_exact_graph",
+      "statement": "forall graph uses selected,\n  classify (NamedGraph graph) uses = Some (T.EndpointFamily, selected) -> selected = Some graph.",
+      "tests": [
+        "endpoint_families_preserve_graph_and_duplicate_coordinates"
+      ]
+    },
+    {
+      "name": "a_context_only_value_escape_cannot_be_a_family",
+      "statement": "forall graph uses,\n  has_origin uses = false -> only_endpoints uses = false -> classify (NamedGraph graph) uses = None.",
+      "tests": [
+        "context_only_escape_never_falls_back"
+      ]
+    },
+    {
+      "name": "a_legacy_family_cannot_become_an_ordinary_value",
+      "statement": "forall uses graph,\n  classify LegacyFamily uses <> Some (T.OrdinaryValue, graph).",
+      "tests": [
+        "legacy_storage_missing_families_and_duplicate_declarations_are_refused",
+        "context_only_escape_never_falls_back"
+      ]
+    },
+    {
+      "name": "missing_uses_never_admit_a_family",
+      "statement": "forall ty graph,\n  classify ty [] <> Some (T.EndpointFamily, graph).",
+      "tests": [
+        "legacy_storage_missing_families_and_duplicate_declarations_are_refused"
+      ]
+    },
+    {
+      "name": "failed_family_check_has_no_value_fallback",
+      "statement": "forall A graph (ordinary : option A),\n  dispatch (Some (T.EndpointFamily, graph)) ordinary None = None.",
+      "tests": [
+        "context_only_escape_never_falls_back",
+        "legacy_storage_missing_families_and_duplicate_declarations_are_refused"
+      ]
+    }
+  ],
+  "reused_contracts": [
+    "RewriteCanonicalExtensionTransport.json",
+    "MacroGraphAliases.json",
+    "CanonicalGraphAliases.json",
+    "RewriteScopedFamilyEvidence.json"
+  ],
+  "source_boundary": "The caller supplies the admitted complete type, terminal graph descriptor, immutable source, child binding positions, per-child lexical scopes, and payload roles. Classification is not family validation.",
+  "generated_cases": 384,
+  "additional_checks": [
+    "reader_errors_publish_no_partial_classification",
+    "deep_census_and_drop_use_a_small_stack"
+  ]
+}

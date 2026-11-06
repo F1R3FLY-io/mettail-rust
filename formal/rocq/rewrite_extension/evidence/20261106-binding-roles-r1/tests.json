@@ -1,0 +1,29 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "--test",
+    "rewrite_binding_roles",
+    "--test",
+    "rewrite_family",
+    "--test",
+    "named_rewrite_graphs",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 18.54,
+  "log": "tests.log",
+  "log_sha256": "9d7cffee8376f19360da8a1cf6d3b3c52e8e6860527753b3b07e6771fb47cad6",
+  "summaries": [
+    "test result: ok. 248 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s",
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+    "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s"
+  ],
+  "log_normalization": "Strip trailing whitespace from each line."
+}

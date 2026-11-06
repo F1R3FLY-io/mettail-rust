@@ -1,0 +1,30 @@
+[
+  {
+    "path": "grammar-core/src/rewrite_family.rs",
+    "sha256": "ac985325e7984f8897ca1950ea8776f6ee725b26a9f7b13fc0753a81ca79e548"
+  },
+  {
+    "path": "grammar-core/src/rewrite_family/binding_roles.rs",
+    "sha256": "7e2c029fe2975bdc54cea9a415d3601323e4aa83c071fc9e334c4fd8fbff382b"
+  },
+  {
+    "path": "grammar-core/tests/rewrite_binding_roles.rs",
+    "sha256": "8bb35f26b5c9e47257d2fd12f0f69f38731f57412bb306599132a16223c9567c"
+  },
+  {
+    "path": "grammar-core/docs/rewrite-binding-roles.md",
+    "sha256": "c1989162587af6577bddadaf9bc804f0c84353a7de50d7e711b8a6e3bf7e5b63"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+    "sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteBindingRoles.json",
+    "sha256": "765281651bb676b21d9e90b881d84d55f23815aa3fd13e4a56f5ceada2d01983"
+  },
+  {
+    "path": "scripts/verify-rewrite-binding-roles.py",
+    "sha256": "4165c9a3e81b754b801d36419886a552196dc1de83fe4526243218616d053458"
+  }
+]
