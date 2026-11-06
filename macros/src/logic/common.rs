@@ -6,65 +6,43 @@
 use mettail_ast::language::LanguageDef;
 use std::collections::BTreeSet;
 
-/// Compute which `(category, domain)` pairs should get auto-generated
-/// higher-order-logic variants `Lam{Domain}` / `MLam{Domain}` /
-/// `Apply{Domain}` / `MApply{Domain}`.
-///
-/// **Demand-driven (work item #98).** A language that declares a binder gets
-/// every pair of a semantic object category and a variable-admitting domain.
-/// Parser `data` categories occur on neither axis. A `noadmit` object category
-/// remains a semantic result category, but cannot be the domain of a generated
-/// binding: it has no variable constructor for that binder to bind. A language
-/// declaring no binder gets the EMPTY set, and therefore no HOL family at all.
-///
-/// The demand signal is [`mettail_ast::grammar_shapes::declares_binder`] — read there,
-/// never restated here, so the WPDA surface-syntax emitter
-/// (`gen/runtime/wpda_codegen/synthetic.rs`) and this variant emitter cannot disagree
-/// about what a binder is. They *did* disagree until #98: `synthetic.rs` has gated its
-/// synthetic `$dom(f, x)` / `^x.{p}` grammar rules on its own private copy of the
-/// predicate since the WPDS migration, while this function returned the cross-product
-/// unconditionally. The result was 1432 variants across the 40 binderless languages
-/// that had no surface syntax, no reachable β-redex, and no way to be constructed.
-///
-/// ## Why this is safe NOW when the earlier "HOL-B" attempt was not
-///
-/// HOL-B tried to narrow the set PER PAIR, by (a) structural analysis of abstraction
-/// params and (b) a name scan of user `rust_code` / logic blocks. It broke because
-/// downstream emitters referenced the variants *unconditionally*, so a narrowed enum
-/// left dangling references — 96+ compile errors across rholang/guardedrho. The comment
-/// that recorded the failure prescribed the fix: *"teach every emitter to use the same
-/// gated set"*.
-///
-/// ★ That fix has since landed, incrementally, and this function is now the ONE oracle.
-/// Every site that spells a HOL variant's name derives it from this set:
-///
-/// | emitter | gate |
-/// |---|---|
-/// | `gen/types/enums.rs` (the enum itself) | `hol_pairs.contains` |
-/// | `gen/syntax/display.rs` | `hol_pairs.contains` |
-/// | `gen/syntax/var_inference.rs` | `hol_pairs.contains` |
-/// | `gen/term_ops/normalize.rs` (β/η arms, incl. `lam_doms`) | `compute_hol_pairs_set` |
-/// | `gen/term_ops/subst.rs` (incl. `collect_category_variants`) | `hol_pairs.contains` |
-/// | `gen/runtime/language.rs` (two sites) | `hol_pairs.contains` |
-/// | `gen/runtime/wpda_codegen/synthetic.rs` (surface syntax) | `declares_binder` |
-///
-/// `prattail/src/trampoline.rs`, the file the failure comment named as emitting
-/// unconditionally, no longer exists. An empty set now propagates to every one of those
-/// sites together, which is precisely the property HOL-B lacked.
-///
-/// ## The gate is per LANGUAGE, then restricted by category capability
-///
-/// Narrowing to only explicitly authored abstraction pairs would alter pinned
-/// variant sets, so all semantically possible result categories remain. The
-/// domain restriction is different: `noadmit` makes a binding over that sort
-/// impossible by declaration. For grammars without `noadmit`, the historical
-/// full object-category cross-product and its encoded variant set are unchanged.
-/// See `languages/tests/hol_family_demand_driven.rs` for the existing gate.
+use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
+use mettail_ast::types::TypeExpr;
+
+fn contains_function(ty: &TypeExpr) -> bool {
+    let mut pending = vec![ty];
+    while let Some(ty) = pending.pop() {
+        match ty {
+            TypeExpr::Arrow { .. } => return true,
+            TypeExpr::Base(_) => {},
+            TypeExpr::RewriteAlias(inner) | TypeExpr::MultiBinder(inner) => pending.push(inner),
+            TypeExpr::Collection { element, .. } => pending.push(element),
+            TypeExpr::Refined { base, .. } => pending.push(base),
+            TypeExpr::Map { key, value } => {
+                pending.push(value);
+                pending.push(key);
+            },
+        }
+    }
+    false
+}
+
+pub(crate) fn has_hol_demand(language: &LanguageDef) -> bool {
+    mettail_ast::grammar_shapes::declares_binder(language)
+        || language.terms.iter().any(|rule| {
+            TermParamLeaves::new(rule.term_context.as_deref().unwrap_or(&[]), false).any(|leaf| {
+                match leaf.kind {
+                    TermParamLeafKind::Simple { ty, .. }
+                    | TermParamLeafKind::Abstraction { ty, .. }
+                    | TermParamLeafKind::MultiAbstraction { ty, .. } => contains_function(ty),
+                    TermParamLeafKind::GuardBody { .. } => false,
+                }
+            })
+        })
+}
+
 pub fn compute_hol_domain_pairs(language: &LanguageDef) -> BTreeSet<(String, String)> {
-    // ★ The demand gate. Without a binder the family is unreachable, not merely unused:
-    // `Lam{D}` is the only constructor that introduces a binding, so nothing can build
-    // one, and `Apply{D}` has nothing to β-reduce against.
-    if !mettail_ast::grammar_shapes::declares_binder(language) {
+    if !has_hol_demand(language) {
         return BTreeSet::new();
     }
 
@@ -252,15 +230,8 @@ mod tests {
         );
     }
 
-    /// ★★ The corpus-wide correspondence: emptiness of the HOL set is exactly
-    /// non-declaration of a binder, for every declared language.
-    ///
-    /// This is the decision-level half of the gate; the emission-level half lives in
-    /// `languages/tests/hol_family_demand_driven.rs`, which checks the enums that actually
-    /// ship. Both are needed: a right decision wired to the wrong emitter passes here and
-    /// fails there.
     #[test]
-    fn the_gate_agrees_with_the_binder_census_over_the_whole_corpus() {
+    fn the_gate_agrees_with_complete_source_demand_over_the_whole_corpus() {
         let census = binder_census(&repo_root()).expect("the language corpus must be walkable");
 
         // Anti-vacuity floor FIRST: the loop below asserts a property of what the census
@@ -308,21 +279,12 @@ mod tests {
                     continue;
                 }
                 let pairs = compute_hol_domain_pairs(&def);
-                assert_eq!(
-                    pairs.is_empty(),
-                    !entry.declares_binder,
-                    "{}: the HOL pair set is {} while the census says declares_binder = {}. \
-                     The gate and the predicate must be the same question — \
-                     `compute_hol_domain_pairs` reads \
-                     `grammar_shapes::declares_binder` and nothing else.",
-                    entry.name,
-                    match pairs.is_empty() {
-                        true => "EMPTY".to_string(),
-                        false => format!("{} pair(s)", pairs.len()),
-                    },
-                    entry.declares_binder,
-                );
-                if entry.declares_binder {
+                let demand =
+                    entry.declares_binder || super::function_demand::source_has_function(&def);
+                let eligible = def.types.iter().any(|category| !category.is_data())
+                    && def.types.iter().any(|category| category.admits_variables());
+                assert_eq!(pairs.is_empty(), !(demand && eligible), "{}", entry.name);
+                if demand {
                     let open_category_count = def
                         .types
                         .iter()
@@ -357,3 +319,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/support/function_demand.rs"]
+mod function_demand;

@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "calculator,lambda",
+    "--test",
+    "hol_family_demand_driven",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 1.429,
+  "log": "languages-corpus-failures.log",
+  "log_sha256": "ed807d4c2293fb7fe70137fbce412f5368abb832b137638092494ddcf1971df4",
+  "summaries": [
+    "test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s"
+  ]
+}

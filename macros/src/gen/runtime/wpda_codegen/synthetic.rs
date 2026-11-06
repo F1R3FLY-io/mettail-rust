@@ -163,7 +163,7 @@ impl mettail_prattail::wpda_rule_analysis::synthetic::SynthesisAdapter
     }
 
     fn declares_binder(&mut self) -> bool {
-        mettail_ast::grammar_shapes::declares_binder(self.language)
+        crate::logic::common::has_hol_demand(self.language)
     }
 }
 

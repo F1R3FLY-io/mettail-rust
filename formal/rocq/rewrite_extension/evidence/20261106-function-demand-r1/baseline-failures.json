@@ -1,0 +1,25 @@
+{
+  "capability_oracle": {
+    "owner": 12079,
+    "expected": 16384,
+    "observed": 2016
+  },
+  "artifact_lifecycle": {
+    "manifest_owner": 11003,
+    "missing_binder_artifacts": 8,
+    "observed_demand_free_artifacts": 15,
+    "required_floor": 30
+  },
+  "candidate": {
+    "receipt": "languages-corpus-failures.json",
+    "passed": 2,
+    "failed": 2
+  },
+  "committed_test_control": {
+    "receipt": "languages-baseline.json",
+    "passed": 1,
+    "failed": 2,
+    "production_rollback": false
+  },
+  "disposition": "Retained failures remain M1 obligations. No assertion, floor, or completion requirement was weakened."
+}

@@ -1,0 +1,31 @@
+{
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "calculator,lambda",
+    "--test",
+    "hol_family_demand_driven",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 0.95,
+  "baseline_commit": "f215a51a7a29a6f19c83b94ffdad44973cb7a806",
+  "baseline_test_sha256": "ad5108e9c9703c89abee40b2d86ecf474e09307df57f5a06d0da1754b9dca1e7",
+  "restored_test_sha256": "8e46dab2b06a4be19a8644ab8f60c9a87e34d08de9b80d41fb97c11dfaa38c99",
+  "scope": "Committed corpus test against the same selected libraries and artifact directory; no production source rollback.",
+  "log": "languages-baseline.log",
+  "log_sha256": "026cac137f424e6bc9bdd2855cb76c945056e7b4222852cc8dbd1b07a8dc4577"
+}

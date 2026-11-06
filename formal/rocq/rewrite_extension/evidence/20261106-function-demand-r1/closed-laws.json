@@ -1,0 +1,9 @@
+{
+  "source_sha256": "2b9f1411e57e1b50e56ea30c6f50cef993a61023e7a94c439269f97e52965b85",
+  "declarations": [
+    "worklist_answer_is_exact",
+    "worklist_false_excludes_every_function",
+    "complete_parameter_scan_is_source_function_demand"
+  ],
+  "count": 3
+}

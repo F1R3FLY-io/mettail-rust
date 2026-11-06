@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "logic::common",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 81.65,
+  "log": "tests-attempt1.log",
+  "log_sha256": "1440c86c1a64d27a854a39fd80a17036598193864afd716dceb0b35bbbe419d2",
+  "summaries": []
+}

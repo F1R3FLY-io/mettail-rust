@@ -1,0 +1,32 @@
+{
+  "command": [
+    "coqchk",
+    "-R",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+    "IntegratedRewrite",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+    "Dovetail",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-function-demand",
+    "FunctionDemand",
+    "-silent",
+    "-o",
+    "-norec",
+    "FunctionDemand.RewriteFunctionDemandScan"
+  ],
+  "exit_code": 0,
+  "seconds": 2.224,
+  "log": "kernel.log",
+  "log_sha256": "9a5b7192b458e11990223bf2e443726d2b7ea3c2013e437b58c9020d0efaf05a",
+  "summaries": []
+}

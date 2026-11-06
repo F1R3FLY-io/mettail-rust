@@ -1,0 +1,11 @@
+{
+  "scope": "run-p2148343-i207415656.scope",
+  "result": "oom-kill",
+  "exit_code": 143,
+  "memory_peak_bytes": 6442450944,
+  "test_results": null,
+  "resource_log": "languages-all-frontends-6g-resource.log",
+  "build_log": "languages-all-frontends-6g-oom.log",
+  "build_log_sha256": "654a9ab30db5583dcdfa9c946c8de6e50259053089b83130e9d0f32b0318b518",
+  "resource_log_sha256": "37c8e3bdaac94d2980ba9a7ae9a79874f3397e37daff9b6b0de484c5260f5a2c"
+}

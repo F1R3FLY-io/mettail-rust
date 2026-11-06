@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::runtime::wpda_codegen::synthetic",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 24.633,
+  "log": "synthetic.log",
+  "log_sha256": "c91205869229abf066accd8ed2decbe45e1c15bfc37a9cf4c62b53a23989a7d4",
+  "summaries": [
+    "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 914 filtered out; finished in 0.05s"
+  ]
+}

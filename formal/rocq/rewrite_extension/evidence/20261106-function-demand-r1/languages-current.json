@@ -1,0 +1,25 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "calculator,lambda",
+    "--test",
+    "hol_family_demand_driven",
+    "--",
+    "--exact",
+    "current_parser_only_consumers_emit_exact_ordered_hol_rosters",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 42.785,
+  "log": "languages-current.log",
+  "log_sha256": "b7557ffd3164cfc44db470348dbb4878e68dd48e31ae9ace539dab3d8b312ad6",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.19s"
+  ]
+}

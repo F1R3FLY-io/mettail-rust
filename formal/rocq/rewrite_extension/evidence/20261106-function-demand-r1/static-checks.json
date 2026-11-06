@@ -1,0 +1,26 @@
+[
+  {
+    "name": "diff-check",
+    "command": [
+      "git",
+      "-c",
+      "core.fsmonitor=false",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "diff-check.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "bug-gate",
+    "command": [
+      "pgmcp",
+      "bug-gate"
+    ],
+    "exit_code": 0,
+    "log": "bug-gate.log",
+    "log_sha256": "bf8a28cef9f8c956f946252102bd952e17af18f01e9fa3591e1108e7946bdfbe"
+  }
+]

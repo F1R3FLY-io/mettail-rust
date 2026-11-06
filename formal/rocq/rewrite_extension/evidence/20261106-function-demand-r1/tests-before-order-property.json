@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "logic::common",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.728,
+  "log": "tests-before-order-property.log",
+  "log_sha256": "8393878083a0a2684ac9e8c6482b672503f847073e095350453dfa2b4719f040",
+  "summaries": [
+    "test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 915 filtered out; finished in 0.47s"
+  ]
+}

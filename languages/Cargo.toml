@@ -185,6 +185,7 @@ typed-arena = "2.0"
 mettail-grammar-core = { path = "../grammar-core" }
 
 [dev-dependencies]
+syn = { workspace = true }
 criterion = { version = "0.5", features = ["html_reports"] }
 proptest = "1"
 rand_distr = "0.4"

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "calculator,lambda",
+    "--test",
+    "hol_family_demand_driven",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 43.584,
+  "log": "languages-missing-syn.log",
+  "log_sha256": "478b802cb4556e7d117e7b956777af0783ee34c894c63215f877a7db0098ec9d",
+  "summaries": []
+}

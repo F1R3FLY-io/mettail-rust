@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "logic::common",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 50.32,
+  "log": "tests-attempt2.log",
+  "log_sha256": "e71afe1d4769153742ab637ce5101ec3c604ce091beb270dff39afeb0d1e7aed",
+  "summaries": [
+    "test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 915 filtered out; finished in 0.47s"
+  ]
+}

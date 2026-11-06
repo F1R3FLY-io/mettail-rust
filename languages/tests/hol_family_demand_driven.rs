@@ -1,69 +1,5 @@
-//! ★ Work item #98 — the auto-injected HOL family is emitted ON DEMAND, per language.
-//!
-//! # The subject
-//!
-//! `macros/src/gen/types/enums.rs` auto-injects a four-variant higher-order-logic family
-//! into a category for each domain category the language declares:
-//!
-//! | variant | payload | role |
-//! |---|---|---|
-//! | `Lam{D}` | `Scope<Binder<String>, Arc<Cat>>` | abstraction over a `D`-typed name |
-//! | `MLam{D}` | `Scope<Vec<Binder<String>>, Arc<Cat>>` | multi-binder abstraction |
-//! | `Apply{D}` | `(Arc<Cat>, Arc<D>)` | application, β-reduced in `term_ops/normalize.rs` |
-//! | `MApply{D}` | `(Arc<Cat>, Vec<D>)` | multi-application |
-//!
-//! For a language of `n` categories that is `4n²` variants, because the family is emitted
-//! for the full (category × domain) cross-product.
-//!
-//! Until #98 it was emitted for EVERY language. Measured over the 54 declared languages,
-//! that was 3212 of 3976 generated AST variants — **80.8%** — while **40 of the 54 declare
-//! no binder at all** and therefore cannot construct a `Lam{D}`, cannot reach a β-redex,
-//! and cannot reference any of it. The gate now reads
-//! `mettail_ast::grammar_shapes::declares_binder`.
-//!
-//! # ★★ Why the family is not merely unused but UNREACHABLE without a binder
-//!
-//! `Lam{D}` is the family's only introduction form, and the only surface syntax that
-//! builds one is the synthetic `^x.{body}` rule from
-//! `macros/src/gen/runtime/wpda_codegen/synthetic.rs` — which has been gated on binder
-//! declaration since the WPDS migration. So for a binderless language the parser could
-//! never produce a `Lam{D}`, hence `Apply{D}` had nothing to reduce against. The variants
-//! were inhabited only by construction from Rust, which nothing does.
-//!
-//! # ★ It had already produced a defect
-//!
-//! `macros/src/gen/runtime/wpda_codegen/collection.rs` records it: `classify_binder_in`
-//! resolved `declared_delims` from a rule's RESULT category, so an auto-injected
-//! `MApplyProc(Arc<Map>, Vec<Proc>)` — injected into `Map` purely because `Map` was a
-//! declared category — inherited `Map`'s `kv_sep: ":"` even though its slot is a plain
-//! argument list. 40 of 42 kv slots were wrong for that reason (fixed in `331a525c`).
-//! Injecting a family into categories where it means nothing *creates* defect surface.
-//!
-//! # The two directions, and why BOTH are required
-//!
-//! | direction | guard | what it refuses |
-//! |---|---|---|
-//! | the 14 keep theirs | [`every_binder_declaring_language_emits_the_full_hol_family`] | a gate that over-fires and strips a language that needs the family |
-//! | the 40 lose nothing | [`no_binderless_language_emits_any_hol_variant`] | a gate that under-fires and leaves dead weight |
-//! | neither is vacuous | [`the_gate_ranges_over_both_kinds_of_language`] | a run that asserts nothing because it found nothing |
-//!
-//! ⚠ The second direction is the one that can break something silently, so it is
-//! *measured*: if any binderless language turns out to reference an `M*` variant, then it
-//! DOES need the family and the predicate is wrong. Measured at the time of the change:
-//! **0** references across all 40 languages' declaring specs, their entire generated
-//! trees, and their name-keyed goldens.
-//!
-//! # Why the subject is the GENERATED tree and not the decision function
-//!
-//! `compute_hol_domain_pairs` lives in a proc-macro crate and cannot be called from an
-//! integration test; its own unit tests in `macros/src/logic/common.rs` cover the decision.
-//! This file checks the thing that actually ships — the emitted enums — so a decision that
-//! is right but wired to the wrong emitter still fails here. It reads
-//! `target/generated/<language>/ast_enums.rs`, which by construction exists whenever this
-//! test runs: it is a `languages` integration test, so the crate (and every `language!` in
-//! it) has been expanded to get here.
-
 use mettail_ast::binder_census::{binder_census, DeclaredLanguage};
+use mettail_ast::{grammar::TermParam, language::LanguageDef, types::TypeExpr};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -85,6 +21,65 @@ fn census() -> Vec<DeclaredLanguage> {
              checking whole languages."
         )
     })
+}
+
+fn declares_function_field(language: &DeclaredLanguage) -> bool {
+    definition_has_function_field(&declared_language(language))
+}
+
+fn definition_has_function_field(language: &LanguageDef) -> bool {
+    fn type_has_function(ty: &TypeExpr) -> bool {
+        match ty {
+            TypeExpr::Base(_) => false,
+            TypeExpr::Arrow { .. } => true,
+            TypeExpr::RewriteAlias(child) | TypeExpr::MultiBinder(child) => {
+                type_has_function(child)
+            },
+            TypeExpr::Collection { element, .. } => type_has_function(element),
+            TypeExpr::Refined { base, .. } => type_has_function(base),
+            TypeExpr::Map { key, value } => type_has_function(key) || type_has_function(value),
+        }
+    }
+    fn param_has_function(param: &TermParam) -> bool {
+        match param {
+            TermParam::Simple { ty, .. }
+            | TermParam::Abstraction { ty, .. }
+            | TermParam::MultiAbstraction { ty, .. } => type_has_function(ty),
+            TermParam::GuardBody { .. } => false,
+            TermParam::Optional { params } => params.iter().any(param_has_function),
+        }
+    }
+    language
+        .terms
+        .iter()
+        .any(|rule| rule.term_context.iter().flatten().any(param_has_function))
+}
+
+fn declared_language(language: &DeclaredLanguage) -> LanguageDef {
+    fn find(items: &[syn::Item], name: &str) -> Option<LanguageDef> {
+        for item in items {
+            match item {
+                syn::Item::Macro(item) if item.mac.path.is_ident("language") => {
+                    let def: LanguageDef = syn::parse2(item.mac.tokens.clone()).unwrap();
+                    if def.name == name {
+                        return Some(def);
+                    }
+                },
+                syn::Item::Mod(item) => {
+                    if let Some((_, items)) = &item.content {
+                        if let Some(answer) = find(items, name) {
+                            return Some(answer);
+                        }
+                    }
+                },
+                _ => {},
+            }
+        }
+        None
+    }
+    let source = fs::read_to_string(repo_root().join(&language.source)).unwrap();
+    let file = syn::parse_file(&source).unwrap();
+    find(&file.items, &language.name).expect("the census declaration must exist in its source file")
 }
 
 /// One category's variant list, as emitted.
@@ -178,8 +173,70 @@ fn emitted_enums(language: &DeclaredLanguage) -> Option<Vec<EmittedEnum>> {
         .join("target/generated")
         .join(&language.directory_name)
         .join("ast_enums.rs");
-    let source = fs::read_to_string(&path).ok()?;
-    Some(parse_emitted_enums(&source, &path))
+    emitted_enums_at(&path)
+}
+
+fn emitted_enums_at(path: &Path) -> Option<Vec<EmittedEnum>> {
+    let source = fs::read_to_string(path).ok()?;
+    Some(parse_emitted_enums(&source, path))
+}
+
+#[cfg(all(
+    feature = "calculator",
+    feature = "lambda",
+    not(any(feature = "rho-codegen", feature = "dovetail-codegen"))
+))]
+#[test]
+fn current_parser_only_consumers_emit_exact_ordered_hol_rosters() {
+    let census = census();
+    for name in ["Calculator", "Lambda"] {
+        let declaration = census
+            .iter()
+            .find(|entry| entry.name == name)
+            .expect("the selected language must have a source declaration");
+        let definition = declared_language(declaration);
+        let demand = declaration.declares_binder || definition_has_function_field(&definition);
+        let path = repo_root()
+            .join("target/generated/parser-only/languages")
+            .join(&declaration.directory_name)
+            .join("ast_enums.rs");
+        let enums = emitted_enums_at(&path)
+            .unwrap_or_else(|| panic!("missing current generated enums: {}", path.display()));
+        let actual: Vec<(String, Vec<String>)> = enums
+            .into_iter()
+            .map(|emitted| {
+                (
+                    emitted.category,
+                    emitted
+                        .variants
+                        .into_iter()
+                        .filter(|name| is_hol_variant(name))
+                        .collect(),
+                )
+            })
+            .collect();
+        let expected: Vec<(String, Vec<String>)> = definition
+            .types
+            .iter()
+            .map(|result| {
+                let variants = if demand && !result.is_data() {
+                    definition
+                        .types
+                        .iter()
+                        .filter(|domain| domain.admits_variables())
+                        .flat_map(|domain| {
+                            ["Lam", "MLam", "Apply", "MApply"]
+                                .map(|prefix| format!("{prefix}{}", domain.name))
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                (result.name.to_string(), variants)
+            })
+            .collect();
+        assert_eq!(actual, expected, "current generated HOL roster for {name}");
+    }
 }
 
 /// HOL variants emitted for `language`, grouped by hosting category.
@@ -303,23 +360,16 @@ fn every_binder_declaring_language_emits_the_full_hol_family() {
     );
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// Direction 2 — a binderless language receives NONE of it
-// ══════════════════════════════════════════════════════════════════════════════
-
-/// A language that declares no binder emits no `Lam{D}` / `MLam{D}` / `Apply{D}` /
-/// `MApply{D}` variant at all, and the assertion NAMES the language and the variants.
-///
-/// This is the direction that catches a gate which under-fires — i.e. the pre-#98
-/// behavior. Forcing the predicate always-true makes all 40 emit their families again,
-/// and this test reports them by name.
 #[test]
-fn no_binderless_language_emits_any_hol_variant() {
+fn no_demand_free_language_emits_any_hol_variant() {
     let census = census();
     let mut verified = 0usize;
     let mut findings: Vec<String> = Vec::new();
 
-    for language in census.iter().filter(|entry| !entry.declares_binder) {
+    for language in census
+        .iter()
+        .filter(|entry| !entry.declares_binder && !declares_function_field(entry))
+    {
         let Some(by_category) = hol_variants_by_category(language) else {
             // No generated tree: nothing was emitted, so nothing is dead weight. Not a
             // finding, but not a verification either — the floor below counts only real
@@ -332,7 +382,7 @@ fn no_binderless_language_emits_any_hol_variant() {
             false => {
                 let total: usize = by_category.values().map(Vec::len).sum();
                 findings.push(format!(
-                    "{} ({}) declares NO binder, yet {total} HOL variant(s) were emitted \
+                    "{} ({}) declares no binder or function field, yet {total} HOL variant(s) were emitted \
                      into {} category/categories: {:?}",
                     language.name,
                     language.source,
@@ -348,24 +398,14 @@ fn no_binderless_language_emits_any_hol_variant() {
 
     assert!(
         findings.is_empty(),
-        "the HOL demand gate emitted the family into {} language(s) that declare no \
-         binder:\n  {}\n\nWithout a binder there is no `Lam{{D}}` introduction form, so \
-         these variants are unreachable: the synthetic `^x.{{body}}` surface rule is \
-         itself gated on binder declaration \
-         (`macros/src/gen/runtime/wpda_codegen/synthetic.rs`), so the parser cannot build \
-         one and `Apply{{D}}` has nothing to β-reduce. ⚠ If one of these languages really \
-         does need the family, then the predicate \
-         (`mettail_ast::grammar_shapes::declares_binder`) is what is wrong — fix the \
-         predicate, do not add the language to an exception list.",
+        "the HOL demand gate emitted variants for {} languages without a binder or function field:\n{}",
         findings.len(),
         findings.join("\n  "),
     );
 
     assert!(
         verified >= 30,
-        "only {verified} binderless language(s) were verified to receive no HOL family. \
-         The corpus holds 40, so either the census narrowed or the generated trees are \
-         missing — and this direction's assertion is vacuous over an empty subject."
+        "Only {verified} languages without binder or function demand were checked for an empty HOL family."
     );
 }
 
@@ -407,7 +447,7 @@ fn the_gate_ranges_over_both_kinds_of_language() {
     assert!(
         binderless > 0,
         "EVERY declared language binds a variable, so the demand gate never withholds the \
-         family and `no_binderless_language_emits_any_hol_variant` ranges over nothing."
+         family and `no_demand_free_language_emits_any_hol_variant` ranges over nothing."
     );
 
     // ★ The emitter must actually be emitting. A gate that is correct about who deserves
@@ -421,7 +461,7 @@ fn the_gate_ranges_over_both_kinds_of_language() {
         total_emitted >= 100,
         "only {total_emitted} HOL variant(s) were emitted across the ENTIRE corpus. The \
          binder-declaring languages alone account for far more, so the emitter is broken \
-         rather than merely gated — and `no_binderless_language_emits_any_hol_variant` \
+         rather than merely gated — and `no_demand_free_language_emits_any_hol_variant` \
          would pass trivially against an emitter that emits nothing at all."
     );
 

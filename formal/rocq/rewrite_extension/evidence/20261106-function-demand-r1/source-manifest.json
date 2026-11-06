@@ -1,0 +1,42 @@
+[
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteFunctionDemandScan.json",
+    "sha256": "fa8f737b7db58722a648ea48e717eed121f75b84704898e70f25074a6abac219"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/MacroElaboration.md",
+    "sha256": "77e16f25796742a297425b1405b1bfe9b2033a1e8f00630231fb0bade70f9e09"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteFunctionDemandScan.v",
+    "sha256": "2b9f1411e57e1b50e56ea30c6f50cef993a61023e7a94c439269f97e52965b85"
+  },
+  {
+    "path": "languages/Cargo.toml",
+    "sha256": "64841cc480809f14fd341b39bc113bab24063ad9139936e11b7f8ffd638a06c1"
+  },
+  {
+    "path": "languages/tests/hol_family_demand_driven.rs",
+    "sha256": "8e46dab2b06a4be19a8644ab8f60c9a87e34d08de9b80d41fb97c11dfaa38c99"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+    "sha256": "41851b07cec60cff62b5b023d8cba8da50eebaebd5c931cf756068a09475f550"
+  },
+  {
+    "path": "macros/src/gen/types/enums.rs",
+    "sha256": "5df4293f1d51540ad042917d219498ded32c49a58721e63d90fa3ab6a3ee0edc"
+  },
+  {
+    "path": "macros/src/logic/common.rs",
+    "sha256": "fc396f4208c49144e34578379d8c434adb6cc20687a340acded98ea35b481331"
+  },
+  {
+    "path": "macros/tests/support/function_demand.rs",
+    "sha256": "0af7e8d97b4728b73b8ce96899e43612973ea4140769438201e16a9b74b9c176"
+  },
+  {
+    "path": "scripts/verify-rewrite-function-demand.py",
+    "sha256": "ed9e2b3d3d2d4a1f459a89a3cfb2853499c384fd08a467345e2537d85e33736e"
+  }
+]

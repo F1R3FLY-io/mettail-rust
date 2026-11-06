@@ -1,0 +1,121 @@
+{
+  "task_id": 12362,
+  "plan_note": 27056,
+  "review_notes": [
+    27058,
+    27059,
+    27068,
+    27070
+  ],
+  "proof_source": "formal/rocq/rewrite_extension/theories/RewriteFunctionDemandScan.v",
+  "proof_source_sha256": "2b9f1411e57e1b50e56ea30c6f50cef993a61023e7a94c439269f97e52965b85",
+  "scope": "Declaration demand and existing consumer selection. Physical function-field storage remains12363. Primary DDL execution remains under its existing M1 owners.",
+  "laws": [
+    {
+      "name": "function_at_unfold",
+      "statement": "forall root,\n  M.FunctionAt head_at root <->\n  M.is_arrow (head_at root) = true \\/\n  exists child, In child (M.children (head_at root)) /\\ M.FunctionAt head_at child.",
+      "tests": [
+        "every_wrapper_and_both_map_children_retain_demand",
+        "type_scan_matches_independent_recursive_oracle"
+      ]
+    },
+    {
+      "name": "expanding_a_nonfunction_preserves_demand",
+      "statement": "forall root rest,\n  M.is_arrow (head_at root) = false ->\n  (pending_demand (root :: rest) <-> pending_demand (M.children (head_at root) ++ rest)).",
+      "tests": [
+        "type_scan_matches_independent_recursive_oracle",
+        "every_wrapper_and_both_map_children_retain_demand"
+      ]
+    },
+    {
+      "name": "worklist_answer_is_exact",
+      "statement": "forall roots answer,\n  Scan roots answer -> (answer = true <-> pending_demand roots).",
+      "tests": [
+        "type_scan_matches_independent_recursive_oracle",
+        "duplicate_fields_and_rule_labels_do_not_change_demand"
+      ]
+    },
+    {
+      "name": "worklist_false_excludes_every_function",
+      "statement": "forall roots,\n  Scan roots false -> ~ pending_demand roots.",
+      "tests": [
+        "type_scan_matches_independent_recursive_oracle",
+        "function_free_sources_keep_all_consumers_empty",
+        "source_census_ignores_guards_and_nonparameter_text"
+      ]
+    },
+    {
+      "name": "complete_parameter_scan_is_source_function_demand",
+      "statement": "forall leaves answer,\n  (forall leaf root, In leaf leaves -> M.parameter_type leaf = Some root -> Scan [root] (answer root)) ->\n  (existsb (leaf_answer answer) leaves = true <->\n   M.SourceFunctionAt (fun _ : unit => head_at) tt leaves).",
+      "tests": [
+        "optional_parameter_scan_preserves_function_demand",
+        "sole_transformer_field_enables_existing_consumers_without_a_binder"
+      ]
+    }
+  ],
+  "reused_laws": [
+    {
+      "name": "an_ordinary_function_field_enables_the_same_shared_pair_roster",
+      "tests": [
+        "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
+        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "consumer_rosters_preserve_source_order_and_demand"
+      ]
+    },
+    {
+      "name": "existing_binder_demand_preserves_the_entire_historical_pair_roster",
+      "tests": [
+        "authored_binders_preserve_pairs_for_every_field_type",
+        "a_legacy_positional_binder_is_also_demand",
+        "multi_abstractions_and_empty_domain_sets_preserve_capability_policy",
+        "consumer_rosters_preserve_source_order_and_demand",
+        "current_parser_only_consumers_emit_exact_ordered_hol_rosters"
+      ]
+    },
+    {
+      "name": "function_free_binder_free_sources_keep_an_empty_pair_roster",
+      "tests": [
+        "function_free_sources_keep_all_consumers_empty",
+        "source_census_ignores_guards_and_nonparameter_text",
+        "consumer_rosters_preserve_source_order_and_demand",
+        "current_parser_only_consumers_emit_exact_ordered_hol_rosters"
+      ]
+    },
+    {
+      "name": "function_demand_uses_the_same_callback_and_all_four_existing_branches",
+      "tests": [
+        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
+        "consumer_rosters_preserve_source_order_and_demand"
+      ]
+    },
+    {
+      "name": "checked_hol_callback_preserves_pair_order_and_all_four_branch_positions",
+      "tests": [
+        "sole_transformer_field_enables_existing_consumers_without_a_binder",
+        "ordinary_function_fields_use_the_same_consumers_and_capability_filters",
+        "consumer_rosters_preserve_source_order_and_demand",
+        "current_parser_only_consumers_emit_exact_ordered_hol_rosters"
+      ]
+    }
+  ],
+  "reused_readers": [
+    "BinderPresenceProjection",
+    "TermParamReaderProjection",
+    "SyntheticRuleProjection",
+    "SyntheticRuleAdmission"
+  ],
+  "property_cases": 320,
+  "additional_checks": [
+    "deep_function_scan_uses_a_bounded_call_stack",
+    "the_gate_agrees_with_complete_source_demand_over_the_whole_corpus",
+    "languages/tests/hol_family_demand_driven.rs",
+    "current_parser_only_consumers_emit_exact_ordered_hol_rosters"
+  ],
+  "limitations": [
+    "The model relates finite exact reader observations to demand. It does not extract Rust or establish physical graph or function storage.",
+    "The function presence query does not admit unresolved graph aliases. Existing frontend admission retains that responsibility.",
+    "Two legacy corpus assertions fail identically in the committed test and candidate. The current-build test checks Calculator and Lambda only. Complete corpus validation remains open."
+  ],
+  "validation_plan_note": 27067
+}

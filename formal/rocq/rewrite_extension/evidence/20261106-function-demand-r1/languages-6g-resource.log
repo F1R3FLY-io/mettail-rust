@@ -1,0 +1,4 @@
+Nov 06 10:32:05 arch-workstation systemd[2161]: Started [systemd-run] /usr/bin/python3 scripts/verify-rewrite-function-demand.py --stage integration.
+Nov 06 10:35:01 arch-workstation systemd[2161]: run-p1210829-i206354807.scope: The kernel OOM killer killed some processes in this unit.
+Nov 06 10:35:02 arch-workstation systemd[2161]: run-p1210829-i206354807.scope: Failed with result 'oom-kill'.
+Nov 06 10:35:02 arch-workstation systemd[2161]: run-p1210829-i206354807.scope: Consumed 2min 53.541s CPU time over 2min 56.231s wall clock time, 6G memory peak.
