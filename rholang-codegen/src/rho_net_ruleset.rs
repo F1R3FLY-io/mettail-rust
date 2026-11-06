@@ -438,6 +438,9 @@ pub fn compile_in_rho_matching_ruleset(def: &LanguageDef) -> InRhoMatchingRulese
     let mut deferred: Vec<DeferredRewrite> = Vec::new();
 
     for (index, rewrite) in def.rewrites.iter().enumerate() {
+        if !rewrite.is_default_rewrite() {
+            continue;
+        }
         let label = rewrite.name.to_string();
         let channel = match site_channel.get(label.as_str()) {
             Some(channel) => channel.to_string(),
@@ -990,7 +993,9 @@ pub fn in_rho_static_gate(
     let congruence_exempt: HashSet<String> = def
         .rewrites
         .iter()
-        .filter(|rewrite| congruence_only_premises(&rewrite.premises))
+        .filter(|rewrite| {
+            rewrite.is_default_rewrite() && congruence_only_premises(&rewrite.premises)
+        })
         .map(|rewrite| rewrite.name.to_string())
         .collect();
 

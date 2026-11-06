@@ -287,7 +287,11 @@ impl WithholdingSet {
 /// honoured or refused out loud.
 pub(crate) fn classify_withholdings(language: &LanguageDef) -> WithholdingSet {
     let mut set = WithholdingSet::default();
-    for rewrite in &language.rewrites {
+    for rewrite in language
+        .rewrites
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+    {
         let Some((source, _target)) = rewrite.withheld_congruence_premise() else {
             continue;
         };

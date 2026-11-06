@@ -173,6 +173,7 @@ pub fn reconstruct_language_def_from_tokens(
     crate::merge::apply_mixins(&mut def)
         .map_err(|msg| syn::Error::new(span, format!("mixins error:\n{msg}")))?;
 
+    def.validate_rewrite_graphs()?;
     crate::rewrite_family::normalize_rewrite_families(&mut def)?;
 
     // Mirror macros/src/lib.rs: append synthetic auto-injection terms +
@@ -180,6 +181,7 @@ pub fn reconstruct_language_def_from_tokens(
     let out = emit_auto_injection_rules(&def);
     def.terms.extend(out.terms);
     def.rewrites.extend(out.rewrites);
+    def.validate_rewrite_names()?;
 
     // S2 — the reserved-reflect-namespace gate, at the SECOND entry point.
     //
@@ -268,11 +270,11 @@ pub fn emit_auto_injection_rules(language: &LanguageDef) -> AutoInjectionOutput 
     let user_cong_labels: HashSet<String> = language
         .rewrites
         .iter()
-        .filter(|r| r.is_congruence_rule())
+        .filter(|r| r.is_default_rewrite() && r.is_congruence_rule())
         .map(|r| r.name.to_string())
         .collect();
     for rule in &language.rewrites {
-        if !rule.is_congruence_rule() {
+        if !rule.is_default_rewrite() || !rule.is_congruence_rule() {
             continue;
         }
         // Extract the LHS apply-constructor: pattern `(K x)` where K is
@@ -534,6 +536,7 @@ fn make_cast_canonicalization_rule(
     });
 
     RewriteRule {
+        graph: None,
         name,
         type_context: Vec::new(),
         premises: Vec::new(),
@@ -560,6 +563,7 @@ fn make_injection_cong_rule(source_cat: &str, target_cat: &str) -> RewriteRule {
     });
 
     RewriteRule {
+        graph: None,
         name,
         type_context: Vec::new(),
         premises: vec![Premise::Congruence { source: s, target: t }],
@@ -672,6 +676,7 @@ mod tests {
 
     fn empty_language() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: ident("Test"),
             version: None,
             options: HashMap::new(),
@@ -921,6 +926,7 @@ mod tests {
         let t = ident("T");
         let ctor = ident("IntToBigInt");
         let user_cong = RewriteRule {
+            graph: None,
             name: ident("MyIntToBigIntCong"),
             type_context: Vec::new(),
             premises: vec![Premise::Congruence { source: s.clone(), target: t.clone() }],
@@ -960,6 +966,7 @@ mod tests {
         let t = ident("T");
         let ctor = ident("Other");
         let user_cong = RewriteRule {
+            graph: None,
             name: ident("IntToBigIntCong"),
             type_context: Vec::new(),
             premises: vec![Premise::Congruence { source: s.clone(), target: t.clone() }],

@@ -1,0 +1,1191 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:212:8
+    |
+212 - name = "dump_golden"
+212 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:239:8
+    |
+239 - name = "simulate_ambient"
+239 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:219:8
+    |
+219 - name = "simulate_appsubst"
+219 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:249:8
+    |
+249 - name = "simulate_basemath"
+249 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:224:8
+    |
+224 - name = "simulate_calculator"
+224 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:284:8
+    |
+284 - name = "simulate_class2hashmapsmoke"
+284 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:289:8
+    |
+289 - name = "simulate_class2multi"
+289 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:294:8
+    |
+294 - name = "simulate_class2optsmoke"
+294 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:279:8
+    |
+279 - name = "simulate_class2smoke"
+279 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:299:8
+    |
+299 - name = "simulate_class3multi"
+299 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:304:8
+    |
+304 - name = "simulate_class3opt"
+304 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:254:8
+    |
+254 - name = "simulate_extmath"
+254 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:264:8
+    |
+264 - name = "simulate_importedmath"
+264 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:229:8
+    |
+229 - name = "simulate_lambda"
+229 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:244:8
+    |
+244 - name = "simulate_ledtest"
+244 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:259:8
+    |
+259 - name = "simulate_mixedmath"
+259 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:274:8
+    |
+274 - name = "simulate_optsmoke"
+274 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:269:8
+    |
+269 - name = "simulate_refinementsmoke"
+269 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:234:8
+    |
+234 - name = "simulate_rholang"
+234 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling rigail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rigail)
+   Compiling simba v0.9.1
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling rand_chacha v0.9.0
+   Compiling proptest v1.11.0
+   Compiling pathmap v0.3.0 (https://github.com/dylon/PathMap.git?branch=feature%2Fmettatron-fixes#fd901102)
+   Compiling nalgebra v0.33.3
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling pathmap v0.2.2
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling simulation v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/simulation)
+   Compiling testkit v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/testkit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
+     Running unittests src/lib.rs (target/debug/build/runtime/a91ea9dc0fc7eb66/out/mettail_runtime-a91ea9dc0fc7eb66)
+
+running 421 tests
+test behavioral_pred::tests::eval_and_both_must_hold ... ok
+test behavioral_pred::tests::eval_exists_infers_domain_from_body_relation ... ok
+test behavioral_pred::tests::eval_forall_named_domain_checks_each_fact ... ok
+test behavioral_pred::tests::eval_negated_relation_inverts ... ok
+test behavioral_pred::tests::eval_or_either_suffices ... ok
+test behavioral_pred::tests::eval_quantified_restores_shadowed_binding ... ok
+test behavioral_pred::tests::eval_relation_query_hits_snapshot ... ok
+test behavioral_pred::tests::eval_relation_query_misses_snapshot ... ok
+test behavioral_pred::tests::eval_top_is_always_true ... ok
+test binding::tests::prop_var_cache_idempotent ... ok
+test binding::tests::test_bcg05_epoch_relative_increment ... ok
+test binding::tests::test_bump_bcg05_epoch_increments ... ok
+test binding::tests::test_clear_term_eq_cache_and_size ... ok
+test binding::tests::test_clear_var_cache_resets ... ok
+test binding::tests::test_get_or_create_var_different_names ... ok
+test binding::tests::test_get_or_create_var_same_instance ... ok
+test binding::tests::test_get_or_insert_var_preserves_existing ... ok
+test binding::tests::test_ordvar_display ... ok
+test binding::tests::test_ordvar_from_var_roundtrip ... ok
+test binding::tests::test_ordvar_ordering_free_before_bound ... ok
+test binding::tests::test_scope_hash_consistent_with_eq ... ok
+test binding::tests::test_scope_ord_transitivity ... ok
+test binding::tests::test_var_cache_size ... ok
+test binding_receipt::charge::tests::bytes_are_added_once_and_the_existing_callback_owns_refusal ... ok
+test binding_receipt::charge::tests::charge_composition_is_checked_and_does_not_saturate ... ok
+test binding_receipt::charge::tests::dummy_bundle_is_const_and_keeps_count_and_projection_errors_distinct ... ok
+test binding_receipt::charge::tests::every_event_has_the_declared_work_record_byte_projection ... ok
+test binding_receipt::charge::tests::paid_accumulation_matches_wide_arithmetic_at_projection_boundaries ... ok
+test binding_receipt::charge::tests::paid_accumulation_moves_reservation_error_and_keeps_accumulator ... ok
+test binding_receipt::charge::tests::paid_accumulation_reserves_metadata_not_future_execution ... ok
+test binding_receipt::charge::tests::projection_rejects_event_sums_and_final_word_overflow ... ok
+test binding_receipt::defaults::tests::arc_defaults_compose_once_and_preserve_overflow ... ok
+test binding_receipt::defaults::tests::empty_carriers_need_no_element_default ... ok
+test binding_receipt::defaults::tests::scalar_and_numeric_defaults_preserve_their_actual_values ... ok
+test binding_receipt::defaults::tests::type_inference_uses_nonexecuted_constructors_and_projections ... ok
+test binding_receipt::tests::automatic_arc_release_matches_the_native_default_contract ... ok
+test binding_receipt::tests::deep_dependency_chain_uses_constant_call_stack ... ok
+test binding_receipt::tests::leaf_recurrence_and_const_evaluation ... ok
+test binding_receipt::tests::local_components_flow_into_the_correct_receipts ... ok
+test binding_receipt::tests::local_field_addition_keeps_phases_separate_and_checks_each ... ok
+test binding_receipt::tests::overflow_is_typed_and_inputs_remain_unchanged ... ok
+test binding_receipt::tests::unary_and_repeated_children_have_exact_receipts ... ok
+test binding_receipt::tests::unused_child_extraction_does_not_cause_spurious_overflow ... ok
+test canonical_bigrat::tests::add_mul_div ... ok
+test canonical_bigrat::tests::bitwise_aligned_or_and_not_examples ... ok
+test canonical_bigrat::tests::hash_eq_consistent ... ok
+test canonical_bigrat::tests::try_from_nd_reduces ... ok
+test canonical_bigrat::tests::try_from_nd_zero_den ... ok
+test canonical_fixed_point::tests::add_sub_refuse_misaligned_places ... ok
+test canonical_fixed_point::tests::bitwise_and_same_scale ... ok
+test canonical_fixed_point::tests::bitwise_negative_unscaled ... ok
+test canonical_fixed_point::tests::bitwise_or_xor ... ok
+test canonical_fixed_point::tests::bitwise_refuses_misaligned_places ... ok
+test canonical_fixed_point::tests::checked_div_rem_by_zero ... ok
+test canonical_fixed_point::tests::cmp_equal_iff_eq_over_a_scale_matrix ... ok
+test canonical_fixed_point::tests::display_int_and_frac_parts ... ok
+test canonical_fixed_point::tests::display_padding_frac_only ... ok
+test canonical_fixed_point::tests::display_zero_and_integer_p0 ... ok
+test canonical_fixed_point::tests::div_mod_example ... ok
+test canonical_fixed_point::tests::div_mod_with_negatives ... ok
+test canonical_fixed_point::tests::eq_distinguishes_same_rational_at_different_places ... ok
+test canonical_fixed_point::tests::hash_matches_eq ... ok
+test canonical_fixed_point::tests::mul_preserves_scale_and_floors ... ok
+test canonical_fixed_point::tests::neg_flips_unscaled_keeps_places ... ok
+test canonical_fixed_point::tests::ord_and_partial_ord ... ok
+test canonical_fixed_point::tests::ord_is_numeric_first_then_places ... ok
+test canonical_fixed_point::tests::preserve_zero_scale ... ok
+test canonical_fixed_point::tests::remainder_is_invariant_under_the_places_spelling ... ok
+test canonical_float::tests::arithmetic ... ok
+test canonical_float::tests::canonical_f32_smoke ... ok
+test canonical_float::tests::eq_nan ... ok
+test canonical_float::tests::eq_neg_zero ... ok
+test canonical_float::tests::hash_consistent_with_eq ... ok
+test canonical_float::tests::ord_nan_last ... ok
+test canonical_float::tests::ord_numeric ... ok
+test canonical_float::tests::roundtrip_nan ... ok
+test canonical_float::tests::roundtrip_normal ... ok
+test checked_binding::checked_scope_tests::paid_unbind_empty_roster_preserves_free_terms_and_refuses_missing_coordinates ... ok
+test checked_binding::checked_scope_tests::paid_unbind_every_reservation_cut_keeps_the_original_scope ... ok
+test checked_binding::checked_scope_tests::paid_unbind_freshens_duplicate_original_occurrences_separately ... ok
+test checked_binding::checked_scope_tests::paid_unbind_preserves_positions_and_uses_fresh_hints ... ok
+test checked_binding::state_tests::native_failures_keep_their_exact_kind_when_entering_binding ... ok
+test checked_binding::state_tests::scope_successor_guards_the_full_u32_boundary ... ok
+test checked_binding::task_batch_tests::exact_trace_and_every_refusal_preserve_the_paid_swap_prefix ... ok
+test checked_binding::task_batch_tests::invalid_start_keeps_diagnostic_and_reservation_precedence ... ok
+test checked_binding::task_batch_tests::moved_tasks_need_no_clone_and_are_not_dropped_by_reversal ... ok
+test checked_cmp::flt_tests::flt_comparisons_cover_every_top_level_field_and_actual_byte_extent ... ok
+test checked_cmp::flt_tests::flt_holes_pieces_and_ranges_keep_native_fields_without_validation ... ok
+test checked_cmp::flt_tests::flt_selector_identity_and_both_unequal_vectors_keep_their_distinct_paths ... ok
+test checked_cmp::flt_tests::flt_vector_equality_skips_unequal_widths_but_ordering_admits_the_common_prefix ... ok
+test checked_cmp::flt_tests::shared_arc_equality_uses_only_its_header_but_ordering_still_walks ... ok
+test checked_cmp::flt_tests::unsupported_profile_refuses_real_flt_operands_before_any_work_or_action ... ok
+test checked_cmp::flt_tests::wide_flat_flt_comparison_and_refusal_use_a_small_native_stack ... ok
+test checked_cmp::tests::binder_and_binder_vector_admission_requires_equality_only ... ok
+test checked_cmp::tests::fixed_native_operations_preserve_results_and_all_admission_boundaries ... ok
+test checked_cmp::tests::generated_pattern_order_precharge_preserves_original_hash_expressions ... ok
+test checked_cmp::tests::identity_vector_allowances_reject_equal_width_overflow_but_skip_unvisited_width ... ok
+test checked_cmp::tests::inspection_only_runner_preserves_operation_and_refuses_before_unpaid_work ... ok
+test checked_cmp::tests::ordvar_comparisons_preserve_identity_fields_and_ignore_pretty_hints ... ok
+test checked_cmp::tests::overflow_retains_only_paid_metadata_and_never_executes ... ok
+test checked_cmp::tests::private_runner_admits_metadata_then_exactly_one_selected_native_action ... ok
+test checked_cmp::tests::private_runner_refuses_before_unpaid_metadata_or_native_action ... ok
+test checked_cmp::tests::string_allowances_check_multiplication_and_addition_without_wrapping ... ok
+test checked_cmp::tests::string_native_operations_cover_byte_lengths_prefixes_and_mismatch_positions ... ok
+test checked_cmp::tests::unsupported_profile_has_no_reservation_inspection_or_native_action ... ok
+test checked_hash::tests::cached_bag_admission_never_calls_the_key_operations ... ok
+test checked_hash::tests::comparison_failure_conversion_moves_nonclone_reservation_payload ... ok
+test checked_hash::tests::comparison_failures_retain_their_exact_kind_and_payload ... ok
+test checked_hash::tests::fixed_and_string_calls_preserve_hashes_and_refuse_before_execution ... ok
+test checked_hash::tests::identities_ignore_hints_and_binder_vectors_admit_each_native_visit ... ok
+test checked_hash::tests::inspection_has_no_native_effects_and_execution_still_hashes_once ... ok
+test checked_hash::tests::inspection_reservation_moves_nonclone_error_payload ... ok
+test checked_hash::tests::string_envelope_arithmetic_never_wraps ... ok
+test checked_hash::tests::structural_cost_arithmetic_never_wraps ... ok
+test checked_hash::tests::structural_flts_admit_every_metadata_step_before_original_hash ... ok
+test checked_hash::tests::unknown_profile_has_no_charge_or_state_change ... ok
+test collection_cmp_pda::checked_tests::alias_secondary_and_repeated_run_paths_preserve_the_original_request_trace ... ok
+test collection_cmp_pda::checked_tests::borrowed_sort_every_reservation_cut_preserves_input_and_error_identity ... ok
+test collection_cmp_pda::checked_tests::borrowed_sort_matches_stable_native_order ... ok
+test collection_cmp_pda::checked_tests::borrowed_sort_retains_stable_whole_entries_without_copying_payloads ... ok
+test collection_cmp_pda::checked_tests::consuming_protocol_errors_do_not_publish_results_or_touch_source_values ... ok
+test collection_cmp_pda::checked_tests::consuming_sort_preserves_stable_records_and_every_admission_boundary ... ok
+test collection_cmp_pda::checked_tests::consuming_sort_protocol_errors_and_failed_pop_preserve_source_and_remaining_records ... ok
+test collection_cmp_pda::checked_tests::empty_and_multirun_paths_pin_independent_reservation_totals ... ok
+test collection_cmp_pda::checked_tests::heterogeneous_map_permutations_keep_exact_roles ... ok
+test collection_cmp_pda::checked_tests::map_entry_visitation_moves_original_reservation_payload ... ok
+test collection_cmp_pda::checked_tests::map_entry_visitation_stops_at_every_admission_and_keeps_mutable_visitor_state ... ok
+test collection_cmp_pda::checked_tests::map_producer_preserves_pairs_without_key_operations_at_every_budget_boundary ... ok
+test collection_cmp_pda::checked_tests::paid_item_projection_preserves_roles_counts_and_nonclone_refusals ... ok
+test collection_cmp_pda::checked_tests::paid_map_sort_reverse_pops_reconstruct_the_native_hash_stream ... ok
+test collection_cmp_pda::checked_tests::paid_roster_projection_borrows_only_original_initialized_occurrences ... ok
+test collection_cmp_pda::checked_tests::repeated_records_keep_exact_requests_and_expanded_results ... ok
+test collection_cmp_pda::checked_tests::roster_errors_are_paid_atomic_and_never_allocate_overflowing_widths ... ok
+test collection_cmp_pda::checked_tests::sort_pair_projection_pays_before_validation_and_preserves_exact_pointers ... ok
+test collection_cmp_pda::checked_tests::unary_permutations_keep_exact_requests_and_sorted_results ... ok
+test collection_cmp_pda::checked_tests::wide_collection_sort_and_refusal_cleanup_fit_a_small_stack ... ok
+test collection_cmp_pda::tests::heterogeneous_pairs_report_the_exact_pointer_role ... ok
+test collection_cmp_pda::tests::leading_order_short_circuits_before_element_comparison ... ok
+test collection_cmp_pda::tests::paired_items_match_sorted_tuple_order ... ok
+test collection_cmp_pda::tests::repeated_items_match_expanded_bag_order ... ok
+test collection_cmp_pda::tests::unary_items_match_sorted_vector_order ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_accepts_maximum_total_without_expansion ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_compacts_multiple_equal_key_runs ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_distinguishes_different_masses ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_matches_exact_mass_oracle ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_preserves_admission_and_child_errors ... ok
+test collection_semantic_hash_pda::tests::bag_normalization_preserves_permutations_repartitions_and_substitutions ... ok
+test collection_semantic_hash_pda::tests::bag_stream_retains_exact_multiplicities ... ok
+test collection_semantic_hash_pda::tests::collection_child_key_byte_exhaustion_is_explicit ... ok
+test collection_semantic_hash_pda::tests::distinct_child_streams_remain_distinct_exact_keys ... ok
+test collection_semantic_hash_pda::tests::malformed_collection_shapes_fail_closed_without_panicking ... ok
+test collection_semantic_hash_pda::tests::map_stream_retains_exact_pair_boundaries ... ok
+test collection_semantic_hash_pda::tests::pathmap_empty_set_and_map_modes_are_distinct ... ok
+test collection_semantic_hash_pda::tests::set_stream_retains_sorted_exact_children ... ok
+test diagnostics::tests::clear_drops_pending ... ok
+test diagnostics::tests::diagnostic_display_matches_render ... ok
+test diagnostics::tests::diagnostic_renders_with_language_and_category ... ok
+test diagnostics::tests::diagnostic_renders_without_category ... ok
+test diagnostics::tests::diagnostic_renders_without_language ... ok
+test diagnostics::tests::emit_and_take_round_trip ... ok
+test diagnostics::tests::pending_count_reflects_queue ... ok
+test diagnostics::tests::thread_local_isolation ... ok
+test display_grouping::tests::a_depth_zero_separator_forces_grouping ... ok
+test display_grouping::tests::a_single_binder_new_needs_no_grouping ... ok
+test display_grouping::tests::any_of_several_fences_triggers_grouping ... ok
+test display_grouping::tests::bracket_fences_are_vacuous ... ok
+test display_grouping::tests::grouping_is_a_canonical_fixed_point ... ok
+test display_grouping::tests::multi_char_separators_are_matched_whole ... ok
+test display_grouping::tests::non_word_fences_are_unaffected_by_the_boundary_rule ... ok
+test display_grouping::tests::plain_text_is_untouched ... ok
+test display_grouping::tests::separators_inside_brackets_do_not_count ... ok
+test display_grouping::tests::separators_inside_string_literals_do_not_count ... ok
+test display_grouping::tests::unbalanced_close_brackets_do_not_panic ... ok
+test display_grouping::tests::utf8_text_is_scanned_by_character_not_byte ... ok
+test display_grouping::tests::word_fences_only_match_at_token_boundaries ... ok
+test display_grouping::tests::works_for_non_comma_separators ... ok
+test fixed_lit::tests::div_example_components ... ok
+test fixed_lit::tests::dot_mantissa ... ok
+test fixed_lit::tests::integral_mantissa ... ok
+test fixed_lit::tests::invalid_inputs ... ok
+test fixed_lit::tests::leading_dot ... ok
+test fixed_lit::tests::parse_matches_canonical_fixed_point_eq ... ok
+test fixed_lit::tests::underscores_zero_negative_large_scale ... ok
+test float_lit::tests::default_is_f64 ... ok
+test float_lit::tests::exponent_f32_suffix ... ok
+test float_lit::tests::exponent_f64_suffix ... ok
+test float_lit::tests::exponent_forms_no_decimal_point ... ok
+test float_lit::tests::f32_widen_matches_f64_parse_where_exact ... ok
+test float_lit::tests::f64_suffix ... ok
+test float_lit::tests::invalid_inputs ... ok
+test float_lit::tests::leading_dot_and_negative ... ok
+test float_lit::tests::rejects_extended_suffix ... ok
+test float_lit::tests::underscore_stripping ... ok
+test float_lit::tests::underscores_in_exponent_and_suffix ... ok
+test flt_node::tests::malformed_hole_name_cannot_inject_guest_tokens ... ok
+test flt_node::tests::selector_closes_and_reopens_with_its_rholang_binder ... ok
+test flt_node::tests::structural_template_validates_and_preserves_repeated_hole_identity ... ok
+test flt_node::tests::telescope_order_and_first_offsets_are_canonical ... ok
+test flt_node::tests::text_cannot_impersonate_a_hole_piece ... ok
+test hash_consing::tests::prop_intern_dedup_invariant ... ok
+test hash_consing::tests::prop_intern_distinct_values_distinct ... ok
+test hash_consing::tests::test_hash_consing_analysis ... ok
+test hash_consing::tests::test_intern_epoch_counter ... ok
+test hash_consing::tests::test_intern_table_dedup ... ok
+test hash_consing::tests::test_intern_table_empty ... ok
+test hash_consing::tests::test_intern_table_epoch_clear ... ok
+test hash_consing::tests::test_intern_table_hash_collision_handling ... ok
+test hashbag::history_tests::all_bound_term_replacements_reset_large_and_empty_backing_tables ... ok
+test hashbag::history_tests::binding_found_after_reserve_records_growth_without_a_new_key ... ok
+test hashbag::history_tests::binding_rebuild_resets_history_but_preserves_first_key_last_count_and_total ... ok
+test hashbag::history_tests::clean_bucket_recovery_checks_shapes_and_machine_word_boundaries ... ok
+test hashbag::history_tests::collisions_and_tombstones_do_not_erase_history_or_clone_allocation ... ok
+test hashbag::history_tests::equal_bags_with_different_real_histories_keep_native_hash_eq_and_order ... ok
+test hashbag::history_tests::history_tracks_observed_growth_not_multiplicity ... ok
+test hashbag::history_tests::pinned_binding_resize_rehashes_originals_once_without_cloning_or_dropping_them ... ok
+test hashbag::history_tests::pinned_insert_only_growth_matches_small_and_large_source_sizing ... ok
+test hashbag::history_tests::pinned_small_table_padding_preserves_candidate_order_and_repairs_insertion ... ok
+test hashbag::history_tests::retained_bucket_query_tracks_actual_reconstruction_boundaries ... ok
+test hashbag::history_tests::retained_layout_query_matches_native_geometry_through_overflow_boundaries ... ok
+test hashbag::history_tests::variable_identity_collapse_retains_native_last_count_with_fresh_history ... ok
+test hashbag::roster_tests::borrowed_roster_accepts_exact_work_and_retention_but_rejects_one_under ... ok
+test hashbag::roster_tests::borrowed_roster_does_not_substitute_transported_total_for_repetitions ... ok
+test hashbag::roster_tests::borrowed_roster_handles_empty_allocated_history_and_refuses_stored_zero_counts ... ok
+test hashbag::roster_tests::borrowed_roster_keeps_sparse_native_order_counts_and_original_pointers_without_key_calls ... ok
+test hashbag::roster_tests::borrowed_roster_reserves_every_stage_and_stops_at_each_refusal ... ok
+test hashbag::roster_tests::borrowed_scan_allowance_checks_each_arithmetic_boundary ... ok
+test hashbag::roster_tests::borrowed_scan_inspection_ignores_multiplicity_and_covers_empty_setup ... ok
+test hashbag::roster_tests::borrowed_scan_inspection_is_metadata_only_and_preserves_sparse_originals ... ok
+test hashbag::roster_tests::borrowed_scan_inspection_preserves_refusal_before_overflow ... ok
+test hashbag::roster_tests::entry_visitor_keeps_zero_counts_and_overflowing_sums_without_normalization ... ok
+test hashbag::roster_tests::entry_visitor_preserves_sparse_original_borrows_without_key_operations ... ok
+test hashbag::roster_tests::entry_visitor_shares_admission_and_stops_at_every_scan_or_visitor_refusal ... ok
+test hashbag::roster_tests::retained_entry_visitor_uses_exact_geometry_at_real_rebuild_boundaries ... ok
+test hashbag::tests::admitted_clone_overflow_precedes_hash_equality_and_native_mutation ... ok
+test hashbag::tests::admitted_clone_rejects_total_and_occupied_count_overflow ... ok
+test hashbag::tests::admitted_rebuild_preserves_both_native_recipes ... ok
+test hashbag::tests::admitted_rebuild_refuses_every_stage_before_native_work_and_cleans_each_owner ... ok
+test hashbag::tests::binding_rebuild_matches_old_recipe_and_native_open_close_collisions ... ok
+test hashbag::tests::binding_rebuild_preserves_noncolliding_entries_and_empty_recipe ... ok
+test hashbag::tests::binding_rebuild_retains_first_key_and_last_count_in_supplied_order ... ok
+test hashbag::tests::cached_hash_is_byte_identical_to_legacy_recomputation_after_mutations ... ok
+test hashbag::tests::distinct_length_counts_storage_not_retained_multiplicity ... ok
+test hashbag::tests::equal_bags_hash_equal_across_insertion_order ... ok
+test hashbag::tests::growing_rebuild_refusals_preserve_each_owned_occurrence ... ok
+test hashbag::tests::hash_depends_on_counts_not_iteration_order ... ok
+test hashbag::tests::hashing_a_built_bag_does_not_rehash_its_elements ... ok
+test hashmap_lit::rebuild_tests::every_refused_admission_stops_before_the_next_native_operation ... ok
+test hashmap_lit::rebuild_tests::exact_and_one_under_work_or_storage_are_atomic_and_width_mismatch_rejects ... ok
+test hashmap_lit::rebuild_tests::ordered_rebuild_retains_first_key_last_value_without_structural_rehash ... ok
+test hashset_lit::tests::union_difference_and_ord_are_deterministic ... ok
+test language::tests::dovetail_report_shape_validation_accepts_consistent_report ... ok
+test language::tests::dovetail_report_shape_validation_rejects_bad_root_ordinal ... ok
+test language::tests::dovetail_report_shape_validation_rejects_bad_rule_firing_ordinal ... ok
+test language::tests::dovetail_report_shape_validation_rejects_dangling_edges ... ok
+test language::tests::dovetail_report_shape_validation_rejects_duplicate_term_keys ... ok
+test language::tests::dovetail_report_shape_validation_rejects_zero_rule_firing_count ... ok
+test language::tests::normal_forms_iter_matches_collecting_api ... ok
+test language::tests::observation_report_shape_validation_accepts_rho_ast_observations ... ok
+test language::tests::observation_report_shape_validation_rejects_ascent_backend ... ok
+test language::tests::observation_report_shape_validation_rejects_non_rho_artifact ... ok
+test language::tests::reachable_normal_form_uses_lazy_rewrite_iteration ... ok
+test language::tests::reachable_normal_forms_from_seeds_preserves_ambiguous_alternatives ... ok
+test language::tests::reachable_normal_forms_use_exact_keys_despite_term_id_collision ... ok
+test language::tests::reflected_subterm_debug_matches_derived_shape ... ok
+test language::tests::reflected_subterm_lifecycle_and_relabel_are_stack_safe ... ok
+test language::tests::rewrites_from_iter_matches_collecting_api ... ok
+test language::tests::runtime_backend_dispatch_does_not_fabricate_ascent_default ... ok
+test language::tests::runtime_backend_dispatch_rejects_ascent_production_default ... ok
+test language::tests::runtime_backend_dispatch_uses_metadata_default_when_backend_is_installed ... ok
+test language::tests::weighted_reachable_normal_forms_choose_lower_weight_seed_first ... ok
+test language::tests::weighted_reachable_normal_forms_preserve_equal_weight_seed_order ... ok
+test language::tests::weighted_reachable_normal_forms_use_exact_keys_despite_term_id_collision ... ok
+test lift::tests::lift_option_none_becomes_an_unreported_decline ... ok
+test lift::tests::lift_option_passes_through_some ... ok
+test lift::tests::lift_plain_moves_owned ... ok
+test lift::tests::lift_plain_t_wraps_ok ... ok
+test lift::tests::lift_result_passes_its_own_partiality_through ... ok
+test matchings::tests::alternating_path_repairs_a_greedy_false_rejection ... ok
+test matchings::tests::assignment_search_uses_an_explicit_worklist_at_large_cardinality ... ok
+test matchings::tests::existence_is_invariant_under_independent_occurrence_permutations ... ok
+test matchings::tests::existential_search_matches_the_existing_all_witness_pda ... ok
+test matchings::tests::multi_step_augmentation_reassigns_every_displaced_owner ... ok
+test matchings::tests::occurrence_multiplicity_and_cardinality_are_exact ... ok
+test metadata::guard_metadata_tests::default_automata_model_is_derived_from_metadata ... ok
+test metadata::guard_metadata_tests::default_empty_guard_metadata ... ok
+test metadata::guard_metadata_tests::rich_automata_model_preserves_identity_rules_and_guard_surfaces ... ok
+test metadata::guard_metadata_tests::rich_metadata_roundtrip ... ok
+test numeric_cast::tests::bigint_from_float ... ok
+test numeric_cast::tests::bigrat_from_float_exact_half ... ok
+test numeric_cast::tests::fixed_from_bigrat_example ... ok
+test numeric_cast::tests::fixed_negative_floor ... ok
+test numeric_cast::tests::float_narrow_to_inf ... ok
+test numeric_cast::tests::int_from_bigrat_integer_uses_modular ... ok
+test numeric_cast::tests::int_from_bigrat_nonint_uses_floor_range ... ok
+test numeric_cast::tests::int_from_float_floor ... ok
+test numeric_cast::tests::int_from_float_overflow ... ok
+test numeric_cast::tests::int_modular_i64 ... ok
+test numeric_cast::tests::non_finite_to_int ... ok
+test numeric_cast::tests::uint_from_float_floor_and_clamp ... ok
+test numeric_cast::tests::uint_modular ... ok
+test numeric_cast::tests::uint_negative_bigint_twos_complement ... ok
+test numeric_cast::tests::validate_float_width_cases ... ok
+test numeric_cast::tests::validate_int_uint_width_ok ... ok
+test numeric_cast::tests::validate_int_uint_width_rejects ... ok
+test numeric_cast_adapter::tests::invalid_width_defers ... ok
+test numeric_cast_adapter::tests::literal_in_range_round_trips ... ok
+test numeric_cast_adapter::tests::nested_redex_applies_inner_then_outer_width ... ok
+test numeric_cast_adapter::tests::non_numeric_defers_to_none ... ok
+test numeric_cast_adapter::tests::numeric_string_fast_path ... ok
+test numeric_cast_adapter::tests::object_output_builds_value_or_err ... ok
+test numeric_cast_dispatch::tests::bigint_pipeline_parses_numeric_strings ... ok
+test numeric_cast_dispatch::tests::bigrat_pipeline_parses_numeric_strings ... ok
+test numeric_cast_dispatch::tests::float_pipeline_parses_bigint_n_string ... ok
+test numeric_cast_dispatch::tests::float_pipeline_parses_fixed_p_string ... ok
+test numeric_cast_dispatch::tests::float_pipeline_parses_rational_string ... ok
+test numeric_cast_dispatch::tests::int_pipeline_parses_rational_and_n_suffix_strings ... ok
+test numeric_cast_dispatch::tests::numeric_try_bigint_from_large_f64 ... ok
+test partiality::tests::a_declared_message_survives_from_both_carriers ... ok
+test partiality::tests::a_structural_deferral_is_not_recorded ... ok
+test partiality::tests::classify_routes_structural_to_defer_and_semantic_to_declined ... ok
+test partiality::tests::distinct_reasons_under_one_label_stay_distinct ... ok
+test partiality::tests::not_reduced_is_structural ... ok
+test partiality::tests::only_not_reduced_is_structural ... ok
+test partiality::tests::repeated_declines_aggregate_into_one_counted_record ... ok
+test partiality::tests::the_error_slot_is_copy_and_narrow ... ok
+test partiality::tests::undefined_and_not_representable_have_disjoint_tokens ... ok
+test partiality::tests::unwrap_declines_without_a_message ... ok
+test pathmap_bridge::tests::trie_from_lit_rejects_bad_key ... ok
+test pathmap_bridge::tests::trie_meet_intersects_with_right_values ... ok
+test pathmap_bridge::tests::trie_restrict_keeps_overlap ... ok
+test pathmap_bridge::tests::trie_roundtrip_through_lit ... ok
+test pathmap_bridge::tests::trie_set_ops_reject_bad_key ... ok
+test pathmap_bridge::tests::trie_subtract_removes_overlap ... ok
+test pathmap_lit::tests::deleting_the_last_entry_restores_neutral_empty ... ok
+test pathmap_lit::tests::empty_selects_a_mode_on_first_insert ... ok
+test pathmap_lit::tests::mixed_membership_is_unrepresentable_through_the_api ... ok
+test refinement::tests::predicate_for_unrelated_type_returns_false ... ok
+test refinement::tests::registered_predicate_filters_values ... ok
+test refinement::tests::unregistered_predicate_returns_true ... ok
+test safe_arith::tests::arbitrary_precision_declines_only_for_undefined_never_for_width ... ok
+test safe_arith::tests::bigrat_rem_diverges_from_upstreams_rholang_row_and_is_pinned_not_fixed ... ok
+test safe_arith::tests::bool_add_is_or ... ok
+test safe_arith::tests::bool_mul_is_and ... ok
+test safe_arith::tests::bool_neg_is_not ... ok
+test safe_arith::tests::bool_sub_div_rem_pow_are_not_defined_for_the_carrier ... ok
+test safe_arith::tests::canonical_f64_delegates_to_f64 ... ok
+test safe_arith::tests::canonical_f64_inf_round_trips ... ok
+test safe_arith::tests::canonical_f64_nan_input_declines_naming_the_raw_carrier ... ok
+test safe_arith::tests::canonical_f64_product_identity ... ok
+test safe_arith::tests::canonical_f64_sum_identity ... ok
+test safe_arith::tests::canonical_f64_try_finite_rejects_nan ... ok
+test safe_arith::tests::f32_inf_preserved ... ok
+test safe_arith::tests::f32_nan_rejected ... ok
+test safe_arith::tests::f64_add_finite ... ok
+test safe_arith::tests::f64_add_inf_minus_inf_is_not_a_number ... ok
+test safe_arith::tests::f64_add_nan_is_not_a_number ... ok
+test safe_arith::tests::f64_add_overflow_to_inf_is_ok ... ok
+test safe_arith::tests::f64_div_by_zero_negative_is_neg_inf ... ok
+test safe_arith::tests::f64_div_by_zero_positive_is_inf ... ok
+test safe_arith::tests::f64_ln_negative_is_not_a_number ... ok
+test safe_arith::tests::f64_ln_zero_is_neg_inf ... ok
+test safe_arith::tests::f64_neg_zero_normalises_to_positive_zero ... ok
+test safe_arith::tests::f64_pow_zero_neg_one_is_inf ... ok
+test safe_arith::tests::f64_powf_neg_root_is_not_a_number ... ok
+test safe_arith::tests::f64_product_short_circuits_on_nan ... ok
+test safe_arith::tests::f64_product_with_inf_is_ok ... ok
+test safe_arith::tests::f64_rem_by_zero_is_not_a_number ... ok
+test safe_arith::tests::f64_sqrt_negative_is_not_a_number ... ok
+test safe_arith::tests::f64_subnormal_passes_through ... ok
+test safe_arith::tests::f64_sum_mixed_inf_is_not_a_number ... ok
+test safe_arith::tests::f64_zero_div_zero_is_not_a_number ... ok
+test safe_arith::tests::fixed_point_binary_arithmetic_reports_scale_mismatch ... ok
+test safe_arith::tests::fixed_point_safe_mul_preserves_scale_and_floors ... ok
+test safe_arith::tests::i32_add_normal ... ok
+test safe_arith::tests::i32_add_overflow ... ok
+test safe_arith::tests::i32_div_by_zero ... ok
+test safe_arith::tests::i32_div_min_by_neg_one_overflows_and_is_not_the_same_reason_as_div_by_zero ... ok
+test safe_arith::tests::i32_mul_overflow ... ok
+test safe_arith::tests::i32_neg_min_overflows ... ok
+test safe_arith::tests::i32_pow_negative_exponent_is_undefined ... ok
+test safe_arith::tests::i32_pow_normal ... ok
+test safe_arith::tests::i32_pow_overflow ... ok
+test safe_arith::tests::i32_product_finite ... ok
+test safe_arith::tests::i32_product_overflow_short_circuits ... ok
+test safe_arith::tests::i32_rem_by_zero ... ok
+test safe_arith::tests::i32_sub_underflow ... ok
+test safe_arith::tests::i32_sum_normal ... ok
+test safe_arith::tests::i32_sum_overflow_short_circuits ... ok
+test safe_arith::tests::i64_factorial_20_fits ... ok
+test safe_arith::tests::i64_factorial_21_overflows ... ok
+test safe_arith::tests::i64_mul_overflow ... ok
+test safe_arith::tests::i64_overflow_names_the_carrier_that_did_not_fit ... ok
+test safe_arith::tests::i64_rem_min_by_neg_one_declines_as_upstream_does ... ok
+test safe_arith::tests::string_add_concats ... ok
+test safe_arith::tests::string_other_ops_are_not_defined_for_the_carrier ... ok
+test safe_arith::tests::u32_neg_nonzero_is_not_representable ... ok
+test safe_arith::tests::u32_neg_zero_is_zero ... ok
+test safe_arith::tests::u32_sub_underflow ... ok
+test t4_assertions::tests::assertion_can_inspect_env ... ok
+test t4_assertions::tests::clear_removes_all_entries ... ok
+test t4_assertions::tests::lookup_unregistered_returns_none ... ok
+test t4_assertions::tests::re_registration_replaces_prior_closure ... ok
+test t4_assertions::tests::register_and_lookup_returns_some ... ok
+test t4_assertions::tests::registered_assertion_is_invoked ... ok
+test worklist::tests::consuming_constructor_failure_keeps_only_prefix_and_no_result ... ok
+test worklist::tests::consuming_pair_keeps_order_and_prefix_without_clone ... ok
+test worklist::tests::consuming_suffix_keeps_repetitions_and_constructs_zero_arity ... ok
+test worklist::tests::consuming_underflow_never_calls_constructor_or_mutates_values ... ok
+test worklist::tests::generated_storage_transitions_preserve_counts_order_and_linear_slots ... ok
+test worklist::tests::worklist_children_and_repeated_values_keep_source_order ... ok
+test worklist::tests::worklist_counter_overflow_is_atomic_without_large_allocation ... ok
+test worklist::tests::worklist_deep_iterative_storage_uses_no_recursive_jobs ... ok
+test worklist::tests::worklist_finish_rejects_pending_missing_and_extra_roots ... ok
+test worklist::tests::worklist_global_debt_does_not_bypass_operand_check ... ok
+test worklist::tests::worklist_inconsistent_pop_classifier_cannot_partially_mutate ... ok
+test worklist::tests::worklist_staged_replacement_preserves_debt ... ok
+test worklist::tests::worklist_suffix_preserves_unconsumed_prefix ... ok
+test worklist::tests::worklist_underflow_leaves_storage_unchanged ... ok
+test worklist::tests::worklist_zero_arity_is_a_continuation ... ok
+test zipper_lit::tests::access_modes_are_distinct_types_with_the_same_structural_product ... ok
+test zipper_lit::tests::focus_is_part_of_structural_term_equality ... ok
+
+test result: ok. 421 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
+
+     Running unittests src/lib.rs (target/debug/build/simulation/bb4368dc8ec54aa2/out/mettail_simulation-bb4368dc8ec54aa2)
+
+running 146 tests
+test coverage::tests::test_coverage_from_ascent ... ok
+test coverage::tests::test_coverage_from_trace_does_not_fabricate_runtime_rule_firings ... ok
+test coverage::tests::test_coverage_from_trace_records_rewrite_rules_and_constructors ... ok
+test coverage::tests::test_coverage_merge ... ok
+test coverage::tests::test_coverage_pct_edge_cases ... ok
+test coverage::tests::test_coverage_tracking ... ok
+test coverage::tests::test_extract_constructor_name ... ok
+test coverage::tests::test_uncovered_detection ... ok
+test invariant::tests::sim_d_guard_satisfaction_check_is_noop ... ok
+test invariant::tests::sim_d_guard_satisfaction_collects_guarded_names ... ok
+test invariant::tests::sim_d_guard_satisfaction_empty_when_no_guarded_rules ... ok
+test invariant::tests::test_always_parseable_ok ... ok
+test invariant::tests::test_bounded_depth_ok ... ok
+test invariant::tests::test_bounded_depth_violation ... ok
+test invariant::tests::test_bounded_size_ok ... ok
+test invariant::tests::test_bounded_size_violation ... ok
+test invariant::tests::test_normal_form_reachable_completion ... ok
+test mdp::tests::test_mdp_validate ... ok
+test mdp::tests::test_q_values ... ok
+test mdp::tests::test_simulate_policy ... ok
+test mdp::tests::test_value_iteration_converges ... ok
+test model::tests::phase15_from_def::from_def_extracts_categories ... ok
+test model::tests::phase15_from_def::from_def_no_guards_yields_empty_guard_fields ... ok
+test model::tests::phase15_from_def::from_def_shape_matches_from_metadata_for_simple_lang ... ok
+test model::tests::phase15_from_def::from_def_with_channels_extracts_channels ... ok
+test model::tests::phase15_from_def::from_def_with_guards_block_extracts_connectives ... ok
+test model::tests::proptest_sim_c_theory_ingestion_preserves_count ... ok
+test model::tests::sim_c_backward_compat_for_unguarded_languages ... ok
+test model::tests::sim_c_guarded_rewrites_iterator ... ok
+test model::tests::sim_c_state_machine_ingests_guard_metadata ... ok
+test model::tests::sim_c_theory_for_lookup ... ok
+test model::tests::test_arb_model_ops_basic ... ok
+test model::tests::test_arb_model_ops_empty_rules ... ok
+test model::tests::test_model_from_calculator ... ok
+test model::tests::test_model_from_rholang ... ok
+test model::tests::test_named_rules ... ok
+test morphology::tests::test_morphology_summary_empty ... ok
+test morphology::tests::test_morphology_tracker_basic ... ok
+test morphology::tests::test_morphology_tracker_monotone_alert ... ok
+test morphology::tests::test_term_metrics_from_display_nested ... ok
+test morphology::tests::test_term_metrics_from_display_simple ... ok
+test parikh_automaton::tests::test_all_runs_multiple ... ok
+test parikh_automaton::tests::test_display ... ok
+test parikh_automaton::tests::test_epsilon_transition ... ok
+test parikh_automaton::tests::test_intersection ... ok
+test parikh_automaton::tests::test_linear_set_contains ... ok
+test parikh_automaton::tests::test_looping_automaton ... ok
+test parikh_automaton::tests::test_reachable_parikh_vectors ... ok
+test parikh_automaton::tests::test_reject_wrong_input ... ok
+test parikh_automaton::tests::test_semilinear_projection ... ok
+test parikh_automaton::tests::test_semilinear_set_contains ... ok
+test parikh_automaton::tests::test_simple_run ... ok
+test results::tests::test_campaign_display ... ok
+test results::tests::test_campaign_results_tracking ... ok
+test results::tests::test_rule_coverage ... ok
+test runner::tests::bounded_dovetail_report_does_not_satisfy_normal_form_reachable ... ok
+test runner::tests::complete_dovetail_report_satisfies_normal_form_reachable ... ok
+test runner::tests::dovetail_backend_returns_runtime_report_trace ... ok
+test runner::tests::runtime_observation_backend_returns_observation_trace ... ok
+test runner::tests::runtime_observation_does_not_satisfy_normal_form_reachable ... ok
+test runner::tests::simulation_runner_does_not_fabricate_ascent_default ... ok
+test runner::tests::test_hex_to_seed_invalid ... ok
+test runner::tests::test_regression_file_roundtrip ... ok
+test runner::tests::test_seed_to_hex_roundtrip ... ok
+test runner::tests::test_simulation_config_default ... ok
+test semiring::expectation::tests::test_from_probability ... ok
+test semiring::expectation::tests::test_one_identity ... ok
+test semiring::expectation::tests::test_plus_combines_paths ... ok
+test semiring::expectation::tests::test_times_accumulates_cost ... ok
+test semiring::expectation::tests::test_zero_annihilates ... ok
+test semiring::expectation::tests::test_zero_identity ... ok
+test semiring::free::tests::test_deeply_nested_simplify ... ok
+test semiring::free::tests::test_display ... ok
+test semiring::free::tests::test_evaluate ... ok
+test semiring::free::tests::test_free_weight_implements_semiring_ref ... ok
+test semiring::free::tests::test_generator_count ... ok
+test semiring::free::tests::test_generators ... ok
+test semiring::free::tests::test_one_identity ... ok
+test semiring::free::tests::test_semiring_ref_compound_expression ... ok
+test semiring::free::tests::test_semiring_ref_identity_detection ... ok
+test semiring::free::tests::test_semiring_ref_law_additive_associativity_via_eval ... ok
+test semiring::free::tests::test_semiring_ref_law_additive_commutativity_via_eval ... ok
+test semiring::free::tests::test_semiring_ref_law_additive_identity ... ok
+test semiring::free::tests::test_semiring_ref_law_left_distributivity_via_eval ... ok
+test semiring::free::tests::test_semiring_ref_law_multiplicative_associativity_via_eval ... ok
+test semiring::free::tests::test_semiring_ref_law_multiplicative_identity ... ok
+test semiring::free::tests::test_semiring_ref_law_right_distributivity_via_eval ... ok
+test semiring::free::tests::test_semiring_ref_law_zero_annihilates ... ok
+test semiring::free::tests::test_simplify ... ok
+test semiring::free::tests::test_zero_annihilates ... ok
+test semiring::free::tests::test_zero_identity ... ok
+test semiring::parikh::tests::test_idempotent ... ok
+test semiring::parikh::tests::test_leq ... ok
+test semiring::parikh::tests::test_one_identity_for_times ... ok
+test semiring::parikh::tests::test_plus_is_componentwise_max ... ok
+test semiring::parikh::tests::test_times_is_componentwise_add ... ok
+test semiring::parikh::tests::test_times_saturates ... ok
+test semiring::parikh::tests::test_total_and_max_component ... ok
+test semiring::parikh::tests::test_unit_vector ... ok
+test semiring::parikh::tests::test_zero_identity_for_plus ... ok
+test semiring::streaming::tests::test_empty_is_zero_and_one ... ok
+test semiring::streaming::tests::test_merge_equals_sequential ... ok
+test semiring::streaming::tests::test_observe_sequence ... ok
+test semiring::streaming::tests::test_one_identity_for_times ... ok
+test semiring::streaming::tests::test_range ... ok
+test semiring::streaming::tests::test_sample_variance ... ok
+test semiring::streaming::tests::test_singleton ... ok
+test semiring::streaming::tests::test_zero_identity_for_plus ... ok
+test stochastic_petri::tests::sim_d_from_channel_metadata_builds_places ... ok
+test stochastic_petri::tests::sim_d_from_channel_metadata_empty_when_no_channels ... ok
+test stochastic_petri::tests::sim_d_from_channel_metadata_positive_rate_path ... ok
+test stochastic_petri::tests::sim_d_from_channel_metadata_repeated_category_creates_multi_arcs ... ok
+test stochastic_petri::tests::test_deadlock_detection ... ok
+test stochastic_petri::tests::test_from_petri_net ... ok
+test stochastic_petri::tests::test_gillespie_runs ... ok
+test stochastic_petri::tests::test_guard_allows_transition ... ok
+test stochastic_petri::tests::test_guard_blocks_transition ... ok
+test stochastic_petri::tests::test_guard_deadlocks_ssa ... ok
+test stochastic_petri::tests::test_propensities ... ok
+test stochastic_petri::tests::test_steady_state_analysis ... ok
+test streaming_automaton::tests::test_aggregate_welford ... ok
+test streaming_automaton::tests::test_composite_parallel ... ok
+test streaming_automaton::tests::test_stagnation_detection ... ok
+test streaming_automaton::tests::test_windowed_mean_above ... ok
+test temporal::tests::default_propositions_resolve_canonical_atoms ... ok
+test temporal::tests::test_atomic_propositions ... ok
+test temporal::tests::test_ltl_always_bounded ... ok
+test temporal::tests::test_ltl_always_true_literal ... ok
+test temporal::tests::test_ltl_empty_trace ... ok
+test temporal::tests::test_ltl_eventually_normal_form ... ok
+test temporal::tests::test_ltl_parse_error ... ok
+test temporal::tests::test_ltl_single_step_normal_form ... ok
+test temporal::tests::test_ltl_violation ... ok
+test temporal::tests::trace_to_ltl_steps_empty_trace_is_empty ... ok
+test temporal::tests::trace_to_ltl_steps_marks_only_final_step_normal_form ... ok
+test temporal::tests::trace_to_ltl_steps_non_normal_form_outcome_has_no_nf_step ... ok
+test trace::tests::test_declined_serialization_roundtrip ... ok
+test trace::tests::test_execution_trace_construction ... ok
+test trace::tests::test_extract_json_string ... ok
+test trace::tests::test_extract_json_usize ... ok
+test trace::tests::test_json_escape ... ok
+test trace::tests::test_postcard_binary_roundtrip ... ok
+test trace::tests::test_runtime_observations_serialization_roundtrip ... ok
+test trace::tests::test_runtime_report_serialization_roundtrip ... ok
+test trace::tests::test_trace_outcome_variants ... ok
+test trace::tests::test_trace_serialization_roundtrip ... ok
+
+test result: ok. 146 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/testkit/79766d5dc8e12b63/out/mettail_testkit-79766d5dc8e12b63)
+
+running 26 tests
+test analytical::guards::tests::binder_field_is_t2_and_never_structural ... ok
+test analytical::guards::tests::empty_language_is_trivially_empty ... ok
+test analytical::guards::tests::field_category_sort_strips_option_wrapper_and_resolves_via_table ... ok
+test analytical::guards::tests::freshness_condition_and_congruence_premise_are_t2 ... ok
+test analytical::guards::tests::guard_slot_field_is_excluded_from_structural_tally ... ok
+test analytical::guards::tests::mixed_language_folds_structural_and_behavioral_into_one_tally ... ok
+test analytical::guards::tests::native_matcher_keys_off_last_path_segment ... ok
+test analytical::guards::tests::native_matcher_mirrors_nativekind_scalars ... ok
+test analytical::guards::tests::nonscalar_structural_field_is_t1_via_fallback ... ok
+test analytical::guards::tests::scalar_structural_field_is_t1 ... ok
+test ctor::recursive_oracle::constructor_emitter_does_not_conflate_pathmap_set_and_map_modes ... ok
+test ctor::recursive_oracle::constructor_emitter_handles_twenty_thousand_nested_categories_on_a_small_stack ... ok
+test ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification ... FAILED
+test ctor::recursive_oracle::constructor_emitter_rejects_unrepresentable_hashbag_multiplicity ... ok
+test ctor::recursive_oracle::constructor_emitter_validates_native_byte_vectors_exactly ... ok
+test program::tests::ltl_check_accepts_complete_dovetail_report ... ok
+test program::tests::ltl_check_rejects_bounded_dovetail_report ... ok
+test program::tests::termination_check_accepts_complete_dovetail_report ... ok
+test program::tests::termination_check_rejects_bounded_dovetail_report ... ok
+test properties::algebraic::tests::equation_symmetry_accepts_runtime_observations ... ok
+test properties::semantic::tests::eval_determinism_compares_runtime_report_signatures ... ok
+test properties::semantic::tests::graph_only_assertions_reject_runtime_observations ... ok
+test properties::semantic::tests::program_termination_accepts_runtime_observations ... ok
+test properties::semantic::tests::rewrite_to_accepts_runtime_observations ... ok
+test properties::semantic::tests::semantic_eval_assertion_accepts_runtime_observations ... ok
+test runtime_report::tests::dovetail_reports_have_stable_testkit_outputs ... ok
+
+failures:
+
+---- ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification stdout ----
+
+thread 'ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification' (1824879) panicked at testkit/src/../tests/support/ctor_recursive_oracle.rs:677:9:
+assertion `left == right` failed: iterative and recursive emitters diverged on Call { head: "Path", args: [Call { head: "Set", args: [Call { head: "HashMapLit", args: [Map([(Ident("Leaf"), Tuple([])), (Call { head: "Wrap", args: [Ident("Leaf")] }, Tuple([]))])] }] }] }
+  left: Ok("Term::Path(mettail_runtime::PathMapLit::Set(mettail_runtime::HashMapLit::from_iter(vec![Term::Leaf, Term::Wrap(std::sync::Arc::new(Term::Leaf))])))")
+ right: Ok("Term::Path(mettail_runtime::PathMapLit::Set(mettail_runtime::HashMapLit::from_iter(vec![(Term::Leaf, ()), (Term::Wrap(std::sync::Arc::new(Term::Leaf)), ())])))")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification
+
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p testkit --lib`

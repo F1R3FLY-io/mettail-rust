@@ -12,6 +12,7 @@ fn name(text: &str) -> Ident {
 
 fn language(terms: Vec<GrammarRule>) -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: name("BucketDriverBaseline"),
         version: None,
         options: Default::default(),

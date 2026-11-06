@@ -600,7 +600,7 @@ impl RhoNetProgram {
             // ids are `rule_id_rewrite(index, name)` and the disposition inventory keys
             // on them, so compacting indices around a skipped rewrite would silently
             // RETARGET every later rule id. `#152` pinned eight such coordinates.
-            if rewrite.withholds_congruence() {
+            if !rewrite.is_default_rewrite() || rewrite.withholds_congruence() {
                 continue;
             }
             let name = rewrite.name.to_string();
@@ -1470,6 +1470,7 @@ mod tests {
     fn language_def_planning_splits_semantic_and_structural_behavioral_guards() {
         let mut def = syn::parse_str::<LanguageDef>(SCALAR_FRAGMENT).expect("fragment must parse");
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("SemanticGuarded"),
             type_context: Vec::new(),
             premises: vec![Premise::BehavioralGuard(BehavioralPred::RelationQuery {
@@ -1482,6 +1483,7 @@ mod tests {
             is_auto_injected: false,
         });
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("StructuralGuarded"),
             type_context: Vec::new(),
             premises: vec![Premise::BehavioralGuard(BehavioralPred::AcMatch {

@@ -1,0 +1,294 @@
+[
+  {
+    "path": "ast/src/analysis/guard_obligations.rs",
+    "sha256": "2cf81e52a2501ddad69663322239aec9b8079f10fa2cf6334732da8400d64cd5"
+  },
+  {
+    "path": "ast/src/auto_inject.rs",
+    "sha256": "b064cf260e74db74e2d3de67e4d4e8995812fd101b59a671cbb0ececab44804a"
+  },
+  {
+    "path": "ast/src/fragment.rs",
+    "sha256": "643700667523763def164957b12865a7e0eee415f38eab26972e9cb701bbe93b"
+  },
+  {
+    "path": "ast/src/identity.rs",
+    "sha256": "2bccbd4b7b57e3adb561a1a324b539ce3d21387999d12a13b4360e8b4d6ba5f7"
+  },
+  {
+    "path": "ast/src/language/model.rs",
+    "sha256": "fb7d1f4bc31f7ccf17da71a32bf2f1ba5c5d0f448c52d946b9a0b9943dac6c3e"
+  },
+  {
+    "path": "ast/src/language/parse.rs",
+    "sha256": "fd402e9d40d5e722d9f4d2b9f6840a6edc32749d739be83b48ade1a436e69710"
+  },
+  {
+    "path": "ast/src/merge.rs",
+    "sha256": "c337984bd88781cee94bc37dcec385c3e078ae82f2aa0622a64bbfac6d3c240c"
+  },
+  {
+    "path": "ast/tests/named_rewrite_graphs.rs",
+    "sha256": "eabc473455059bd5fee72751ca02b775733490b6ef156879739c365ea8eaecee"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/MacroGraphPublication.json",
+    "sha256": "76a1ebd955943f7e9991eb9ed96864ef6c5c0c3f52f760e0db4e1d5f59f0d1fc"
+  },
+  {
+    "path": "grammar-core/docs/macro-rewrite-graphs.md",
+    "sha256": "8061be4dc7cf541a65bbad1e6886f2d8855f82f1ea484416296b1f43fa661f1f"
+  },
+  {
+    "path": "grammar-core/docs/named-rewrite-graphs.md",
+    "sha256": "50658ca5a9084e6be79dd1ce65bc90687098ced63c6803635f4b4acdf5e8fae0"
+  },
+  {
+    "path": "grammar-core/docs/rewrite-families.md",
+    "sha256": "ed9c0fe605375a567118bdc91fb83644872fe56c97a386c4d625125492b4a7ab"
+  },
+  {
+    "path": "languages/tests/named_rewrite_graphs.rs",
+    "sha256": "2e0e7be218447e605761acffb71bffc7e2047981f692085a2e5d95fca8f1b536"
+  },
+  {
+    "path": "macros/proptest-regressions/gen/syntax/display.txt",
+    "sha256": "b41d20444dad4b4365efe9a77a465870c2e33418dd35c3d4007460cdc28dfb9e"
+  },
+  {
+    "path": "macros/src/gen/compose_gen.rs",
+    "sha256": "b41133429ccfcf3554db23e5fbadb880dbc730468f34d23000b3d26dd56e1966"
+  },
+  {
+    "path": "macros/src/gen/mod.rs",
+    "sha256": "4709659f7548864e040d59d72751ee0fc405d4448085a0afcbbd53a8535e2698"
+  },
+  {
+    "path": "macros/src/gen/native_carrier.rs",
+    "sha256": "3dd27660f5779962c6413d67ef3f464b0d11c20c4a54a4047c5eb471f532a657"
+  },
+  {
+    "path": "macros/src/gen/runtime/disposition.rs",
+    "sha256": "aa76ed1bfd956800be5b3b5a111f4236cfc1ddb0a7540db8a7923a5369f34d4c"
+  },
+  {
+    "path": "macros/src/gen/runtime/dovetail_report.rs",
+    "sha256": "9633d64d69a79286bc3cd384cd88290de8855d00d2ad0df300cf7c2c41ba872c"
+  },
+  {
+    "path": "macros/src/gen/runtime/dovetail_report/typed_report.rs",
+    "sha256": "52e1b19f3817a1df30e23384331eeb5a6c1c24f1cd11c7d60af13fcaa1bfacb5"
+  },
+  {
+    "path": "macros/src/gen/runtime/dovetail_report/withholding.rs",
+    "sha256": "8daf649f2020f4fd3273fd023f0d82f149e1a990b8640a220600ff828b56134a"
+  },
+  {
+    "path": "macros/src/gen/runtime/metadata.rs",
+    "sha256": "c3e3f4833ddcb2582b12f6622a9d06805f800228ecc82d7cd1ae76583783b41a"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+    "sha256": "3fed04f606261d5742a1ace14af032bb6f62b605c1a82ab2ef057a9cca4d5249"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/collection.rs",
+    "sha256": "4c76097270ad197b5faa4c18a58865d30da429f3e971c1a328f7cc9fbf3a884d"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/factoring.rs",
+    "sha256": "739bd9a5bba34ef448911f836349ae7a689b79beceeeb7a52ccf236310f359d8"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/grammar_generality_prop.rs",
+    "sha256": "dfaffa2b64358aa66ca7625e35c74aad3a5edb60d3e0f48ac9c086552926a3e3"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/ident_capture_routing.rs",
+    "sha256": "58f5b8554f23bb49d5cd696309351192593ea13e940d957734b1e403b0539780"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs",
+    "sha256": "76543eb297defcebf1c6fa6161d482c072a2322fcea185ef5101670e4f724eff"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/lit_boundary.rs",
+    "sha256": "2f25e191ff612a78c4da369e4f0bc3bb5e4c45ee25256b4faacc533430eb2d84"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/mod.rs",
+    "sha256": "a4a9bdfae238cc3fa6f4cfcffd370c355e23b8fc1236d29b9fad40b359ac90db"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+    "sha256": "4be2bb53d07e5faa5f0e6c4a4bc90c90355be857694923faa256100ad4a252a4"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/recovery.rs",
+    "sha256": "95cdfa8403f9720e72f66c62a416b6ee8db1c4e7e086c71568cfdcc5e095b418"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/refinement.rs",
+    "sha256": "d095a1d659617cf9487c5c9c429633a3bb27582039f89462c880f6999b1b0a83"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs",
+    "sha256": "f56c89dc248aeb157a04d223c2a5d4741650b9215e6721694f1036364929bb6b"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+    "sha256": "03f8eb9cb88fa243ccb2ffb47337d4174e80f810320deeaa75d4f4b802d44e3d"
+  },
+  {
+    "path": "macros/src/gen/syntax/display.rs",
+    "sha256": "a0e769355f77dfd87801d9dabbd6747e9e390e73147580641fe5fc15d912979b"
+  },
+  {
+    "path": "macros/src/gen/test_gen/ambiguity_exposure.rs",
+    "sha256": "886b5e2208cbda2cbf214ca7833a524082f0d8a6b0da426dbbd7df0cffb64f52"
+  },
+  {
+    "path": "macros/src/gen/test_gen/analytical_tests.rs",
+    "sha256": "46714d78381eda40e7c9cd82f025593a89a2b758e4b1668587c4ae0091bec476"
+  },
+  {
+    "path": "macros/src/gen/test_gen/binder_shadowing.rs",
+    "sha256": "7bce1f2b9cee0b6117bd351ba9a497f557dd3b2f6069af65a2adee7320a43417"
+  },
+  {
+    "path": "macros/src/gen/test_gen/cross_cat_ambiguity.rs",
+    "sha256": "72a5f3da571ad2591fbf88f66935c5d7ec494a9fb1bd702eb760c1d08c432ce1"
+  },
+  {
+    "path": "macros/src/gen/test_gen/mod.rs",
+    "sha256": "90c0fee398e0c3aeccc7188c7493cb64c45fe71e65cdfbfec477efe669a7011a"
+  },
+  {
+    "path": "macros/src/gen/test_gen/pratt_bp_boundaries.rs",
+    "sha256": "e0fbe070f36697fa34a1594f5029723583ad81a2f79111417d6b6f69c7c97e8f"
+  },
+  {
+    "path": "macros/src/gen/test_gen/rewrite_tests.rs",
+    "sha256": "a989733c8599fe197671e9de4285bbd3ee9a09b706559adc6070d6530e39073f"
+  },
+  {
+    "path": "macros/src/gen/test_gen/simulation_tests.rs",
+    "sha256": "347eae2ef431a2ed079b822946460842b4a9a3f1316f33e79e5253103de5bb0a"
+  },
+  {
+    "path": "macros/src/lib.rs",
+    "sha256": "b4c8cf52f81865d5cf6637a2c48f96c584038a4bdded057729693f1b7b2ba19c"
+  },
+  {
+    "path": "macros/src/logic/multi_channel_analysis.rs",
+    "sha256": "111db5c4a9a38f0495449fc568661be3eeabc431d2aff3aaaf5d6448560d45b5"
+  },
+  {
+    "path": "macros/src/logic/stratification.rs",
+    "sha256": "49410df09de747393a17691fd1d735a501b2713f208bed59048d724d6336aabd"
+  },
+  {
+    "path": "macros/tests/support/binder_classifier_projection.rs",
+    "sha256": "11611128602dcdf55802fc918fd4d0c44ec404b419e3e96d620910e00207d7da"
+  },
+  {
+    "path": "macros/tests/support/binder_model_lifecycle.rs",
+    "sha256": "2202e25e1470ef0d6f0b1c49fc6a6ea89d013421454b88213471c5d80592b724"
+  },
+  {
+    "path": "macros/tests/support/category_census_baselines.rs",
+    "sha256": "4267796398abb614ba2bc92066eea6b07d0a1fd8c06136aaecd02a9f64f0a0be"
+  },
+  {
+    "path": "macros/tests/support/grouping_source_descriptor_baselines.rs",
+    "sha256": "bd36f4efe97b8a4fd626428a09cf13accdca277398a46571b8a4b17483738344"
+  },
+  {
+    "path": "macros/tests/support/parikh_descriptor_baselines.rs",
+    "sha256": "955a87872f3c6793bfb8801082f0b2fb2380c57eb7e8f54b1fa2d349cacea02b"
+  },
+  {
+    "path": "macros/tests/support/prefix_bucket_driver_baselines.rs",
+    "sha256": "c9c8a135824d93a9c6f48313d8b4ae45f97679e7c97120a93946613b69df7784"
+  },
+  {
+    "path": "macros/tests/support/prefix_discovery_baselines.rs",
+    "sha256": "87a15c377ed5bedf0ecbe22ea2e18896a88e0d6d81c599d2f9a056b0210c0ad2"
+  },
+  {
+    "path": "macros/tests/support/prefix_first_set_baselines.rs",
+    "sha256": "32f4a4123c3b2045db01b2545c43eb923c726410c9edc1d52985dcdfe39b5779"
+  },
+  {
+    "path": "repl/src/repl.rs",
+    "sha256": "ff88a1e9063f72237f11008cd43a3f6ba51f3df34e6729046fe7bd45370688c0"
+  },
+  {
+    "path": "rholang-codegen/src/backend.rs",
+    "sha256": "d0703f13dd2e0c7d5ba3a4acabfab3babafc9339ce05e136f6df4bac0cd0e19a"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net.rs",
+    "sha256": "1024fc7f7366f7ae23dea36dd1fd77c75f7d759ee898c9b276e9a6f51ee6910a"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net_drive.rs",
+    "sha256": "2deb4597d7086759382b633f71d4ae10164d7cdb70869f406c8b7c2ec085a0c7"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net_incremental.rs",
+    "sha256": "9036a41889438b9790bd1a6cc32d01591720ba6491b983dbbfc2774d76b06b44"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net_lower.rs",
+    "sha256": "d42e775eb5d03e8239bee8f17c60477bd221c943a639b19fea4ba3dd5de78824"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net_pattern_guard.rs",
+    "sha256": "2e3240e742375d70d7a18233f3a9753be438cf99b882099c2fc309e5fdd34009"
+  },
+  {
+    "path": "rholang-codegen/src/rho_net_ruleset.rs",
+    "sha256": "f5aead6ed11589b35587ce1132a4ec3e0f96d17ddbdf1565fb9635386da20556"
+  },
+  {
+    "path": "rholang-codegen/tests/named_rewrite_graphs.proptest-regressions",
+    "sha256": "df669fac3df188fdc3e57902ec120eb6c0442d3b230647ba47f7984c0ecb6310"
+  },
+  {
+    "path": "rholang-codegen/tests/named_rewrite_graphs.rs",
+    "sha256": "f6f2c8f758147055e4189c9f16f830fe47cfd7a2109ffe5ba4d63a3f2ed9724d"
+  },
+  {
+    "path": "runtime/src/metadata.rs",
+    "sha256": "82f99cd1d070e0cbcd0e60f021fb21ef2f68aad0c168b82323273efca158e176"
+  },
+  {
+    "path": "scripts/verify-macro-graph-publication.py",
+    "sha256": "20ba47b194dc325617baf9aba187f55d91b93e574cf3fe9af5fa63cf015751ee"
+  },
+  {
+    "path": "simulation/src/coverage.rs",
+    "sha256": "3e135ae44986ca2599f78ab02823a37ecc6a54283118edfa438ed34a81bceabc"
+  },
+  {
+    "path": "simulation/src/model.rs",
+    "sha256": "673dbd3ede57217da076f673c207848af0cc6fc7cb49730feca0e3fc90cb11bc"
+  },
+  {
+    "path": "simulation/src/runner.rs",
+    "sha256": "7bbeead12648313b9add4ddda5264ef1f0dff623f35725c59068e6c2e4361acb"
+  },
+  {
+    "path": "testkit/src/analytical/confluence.rs",
+    "sha256": "3f586170cee15fd1971d859a5953e83934c4c49b9ee88f772412abbc94fe89fd"
+  },
+  {
+    "path": "testkit/src/analytical/guards.rs",
+    "sha256": "6a5d0a790f4558c238e42dd8337c1f87c7b6a9332d2945d46874773de880b14e"
+  },
+  {
+    "path": "testkit/src/analytical/termination.rs",
+    "sha256": "5e7d7a8bf74e88f02f9822c0383b6ef67f1e2e7d80aa9adc3c15fad540adcccf"
+  }
+]

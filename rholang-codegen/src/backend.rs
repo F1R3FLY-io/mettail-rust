@@ -1180,6 +1180,7 @@ mod tests {
         let mut def = parse(GUARDED_SCALAR_FRAGMENT);
         let placeholder = Pattern::Term(PatternTerm::Var(ident("P")));
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("GuardedStep"),
             type_context: Vec::new(),
             premises: vec![Premise::BehavioralGuard(BehavioralPred::AcMatch {

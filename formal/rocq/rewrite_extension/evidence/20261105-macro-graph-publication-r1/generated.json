@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "rho-codegen,dovetail-codegen",
+    "--test",
+    "named_rewrite_graphs",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 4.277,
+  "log": "generated.log",
+  "summaries": [
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s"
+  ]
+}

@@ -98,6 +98,7 @@ impl FragmentDef {
     /// Equations, rewrites, and logic are empty.
     pub fn to_language_def(&self) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: self.name.clone(),
             version: None,
             options: HashMap::new(),

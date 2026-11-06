@@ -868,6 +868,7 @@ mod tests {
 
     fn empty_lang() -> mettail_ast::language::LanguageDef {
         mettail_ast::language::LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("Test", Span::call_site()),
             version: None,
             options: Default::default(),

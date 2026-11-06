@@ -827,6 +827,7 @@ mod tests {
 
     fn empty_language() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("LayoutOracleTest", Span::call_site()),
             version: None,
             options: Default::default(),

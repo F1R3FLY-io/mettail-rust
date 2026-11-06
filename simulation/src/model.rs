@@ -183,6 +183,7 @@ impl LanguageStateMachine {
         let rewrite_rules: Vec<ModelRewriteRule> = metadata
             .rewrites()
             .iter()
+            .filter(|rw| rw.is_default_rewrite())
             .map(|rw| ModelRewriteRule {
                 name: rw.name.map(|s| s.to_string()),
                 lhs_display: rw.lhs.to_string(),
@@ -376,6 +377,7 @@ impl LanguageStateMachine {
         let rewrite_rules: Vec<ModelRewriteRule> = def
             .rewrites
             .iter()
+            .filter(|rw| rw.is_default_rewrite())
             .map(|rw| ModelRewriteRule {
                 name: Some(rw.name.to_string()),
                 lhs_display: format!("{:?}", rw.left),
@@ -654,6 +656,7 @@ mod tests {
             // For testing we include a mix of base and congruence.
             &[
                 RewriteDef {
+                    graph: None,
                     name: Some("AddIntCongL"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -662,6 +665,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("AddIntCongR"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -670,6 +674,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("NegCong"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -780,6 +785,7 @@ mod tests {
         fn rewrites(&self) -> &'static [RewriteDef] {
             &[
                 RewriteDef {
+                    graph: None,
                     name: Some("Comm"),
                     conditions: &[],
                     premise: None,
@@ -788,6 +794,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("Exec"),
                     conditions: &[],
                     premise: None,
@@ -796,6 +803,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("ParCong"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -804,6 +812,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("NewCong"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -812,6 +821,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("AddCongL"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -820,6 +830,7 @@ mod tests {
                     is_guarded: false,
                 },
                 RewriteDef {
+                    graph: None,
                     name: Some("AddCongR"),
                     conditions: &[],
                     premise: Some(("S", "T")),
@@ -1047,6 +1058,7 @@ mod tests {
 
     static GUARDED_REWRITE: &[RewriteDef] = &[
         RewriteDef {
+            graph: None,
             name: Some("GuardedComm"),
             conditions: &["guard(path(x, y))"],
             premise: None,
@@ -1055,6 +1067,7 @@ mod tests {
             is_guarded: true,
         },
         RewriteDef {
+            graph: None,
             name: Some("PlainCong"),
             conditions: &[],
             premise: Some(("S", "T")),

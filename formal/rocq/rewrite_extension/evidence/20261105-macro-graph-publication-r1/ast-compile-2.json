@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "ast",
+    "--lib",
+    "--test",
+    "named_rewrite_graphs",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 3.521,
+  "log": "ast.log",
+  "summaries": []
+}

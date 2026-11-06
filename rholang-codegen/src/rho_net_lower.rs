@@ -847,7 +847,9 @@ fn expected_rule_ids(def: &LanguageDef, lowering: &RhoLowering) -> Vec<String> {
         ids.push(rule_id_equation(index, &equation.name.to_string()));
     }
     for (index, rewrite) in def.rewrites.iter().enumerate() {
-        ids.push(rule_id_rewrite(index, &rewrite.name.to_string()));
+        if rewrite.is_default_rewrite() && !rewrite.withholds_congruence() {
+            ids.push(rule_id_rewrite(index, &rewrite.name.to_string()));
+        }
     }
     if let Some(channels) = def
         .guard_config
@@ -9571,6 +9573,7 @@ mod tests {
         // (the sole marker of a lossless cast-canonicalization; auto-injection attaches it ONLY to
         // `NormCast*` rules).
         let (lowered, id) = lower_single_rewrite_full(RewriteRule {
+            graph: None,
             name: ident("NormCastIntToBigRatInInt"),
             type_context: Vec::new(),
             premises: vec![Premise::SyntheticInjGuard {
@@ -9616,6 +9619,7 @@ mod tests {
 
         // And the discriminator itself: the SyntheticInjGuard marks it a lossless cast.
         assert!(is_lossless_cast_congruence(&RewriteRule {
+            graph: None,
             name: ident("NormCastIntToBigRatInInt"),
             type_context: Vec::new(),
             premises: vec![Premise::SyntheticInjGuard {
@@ -9715,6 +9719,7 @@ mod tests {
         // Neg(Neg(x)) ~> x — one LHS variable (k = 1), RHS is that variable.
         let mut def = scalar_def();
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("DoubleNeg"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9795,6 +9800,7 @@ mod tests {
     #[test]
     fn collection_lhs_rewrite_is_unsupported_collection_ac() {
         let (rule, errors) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("CollLhs"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9825,6 +9831,7 @@ mod tests {
     #[test]
     fn map_and_zip_lhs_rewrites_are_unsupported() {
         let (map_rule, _) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("MapLhs"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9845,6 +9852,7 @@ mod tests {
         ));
 
         let (zip_rule, _) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("ZipLhs"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9867,6 +9875,7 @@ mod tests {
     #[test]
     fn lambda_lhs_rewrite_is_unsupported_lambda_binder() {
         let (rule, _) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("LamLhs"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9895,6 +9904,7 @@ mod tests {
     #[test]
     fn base_rewrite_reflects_constructor_rhs_to_tagged_elist() {
         let (lowered, id) = lower_single_rewrite_full(RewriteRule {
+            graph: None,
             name: ident("Swap"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -9958,6 +9968,7 @@ mod tests {
     #[test]
     fn base_rewrite_reflects_nested_constructor_rhs() {
         let (lowered, id) = lower_single_rewrite_full(RewriteRule {
+            graph: None,
             name: ident("Wrap"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -10019,6 +10030,7 @@ mod tests {
     fn rho_net_injection_sites_surface_base_rewrite_channel_and_var_order() {
         let mut def = scalar_def();
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("Swap"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -10076,6 +10088,7 @@ mod tests {
         let mut def: LanguageDef =
             syn::parse_str(AC_DEMO_FRAGMENT).expect("the AcDemo fragment parses");
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("AcStep"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -10137,6 +10150,7 @@ mod tests {
     #[test]
     fn dangling_rhs_variable_is_unsupported() {
         let (rule, errors) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("Dangle"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -10162,6 +10176,7 @@ mod tests {
     #[test]
     fn collection_inside_constructor_rhs_is_unsupported() {
         let (rule, _) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("CollRhs"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -10222,6 +10237,7 @@ mod tests {
         // A relation-query premise on a base rewrite cannot be enforced by the
         // flat σ-receiver this (bridge-less) slice, so it fails closed.
         let (rule, _) = lower_single_rewrite(RewriteRule {
+            graph: None,
             name: ident("SideCond"),
             type_context: Vec::new(),
             premises: vec![Premise::RelationQuery {
@@ -11226,6 +11242,7 @@ mod tests {
         // A linear with-rest HashBag AC rewrite `PPar{x, ...rest} ~> Wrap(x)` so `rho_net_ac_match_
         // entries` surfaces a real match entry (the AcDemo fragment declares only the constructors).
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("AcStep"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -12264,6 +12281,7 @@ mod tests {
         // un-skips (in lower_base_rewrite, where lower_lhs_vars fails CollectionAc) to an
         // AcRewrite — a materialized in-Rho AC receiver — NOT Unsupported, and it installs.
         let rewrite = RewriteRule {
+            graph: None,
             name: ident("AcStep"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -12396,6 +12414,7 @@ mod tests {
         let mut def: LanguageDef =
             syn::parse_str(AC_DEMO_FRAGMENT).expect("the AcDemo fragment parses");
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("AcStep"),
             type_context: Vec::new(),
             premises: Vec::new(),
@@ -12770,6 +12789,7 @@ mod tests {
         // the side condition.
         let mut def = scalar_def();
         def.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("GuardedCong"),
             type_context: Vec::new(),
             premises: vec![
@@ -12809,6 +12829,7 @@ mod tests {
         // no diagnostic pushed, the install admits, and the exemption (with its
         // failed family) surfaces via `congruence_exempt_rules`.
         let (lowered, id) = lower_single_rewrite_full(RewriteRule {
+            graph: None,
             name: ident("CongL"),
             type_context: Vec::new(),
             premises: vec![Premise::Congruence { source: ident("M0"), target: ident("M1") }],
@@ -12852,6 +12873,7 @@ mod tests {
         // no join slot, and exempting the rule would silently drop it. The
         // fail-closed behavior is byte-identical to pre-A-S5.1.
         let (lowered, id) = lower_single_rewrite_full(RewriteRule {
+            graph: None,
             name: ident("FreshGuardedCong"),
             type_context: Vec::new(),
             premises: vec![

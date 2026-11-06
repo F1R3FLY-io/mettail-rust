@@ -451,6 +451,7 @@ mod tests {
 
     fn minimal_lang() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: ident("TestLang"),
             version: None,
             options: HashMap::<String, AttributeValue>::new(),
@@ -516,6 +517,7 @@ mod tests {
     fn analyze_detects_negative_behavioral_guard_self_cycle_in_rewrite() {
         let mut lang = minimal_lang();
         lang.rewrites.push(RewriteRule {
+            graph: None,
             name: ident("halts"),
             type_context: Vec::new(),
             premises: vec![Premise::BehavioralGuard(BehavioralPred::Not(Box::new(rel(
@@ -548,6 +550,7 @@ mod tests {
         let mut lang = minimal_lang();
         for relation in ["halts", "stalls"] {
             lang.rewrites.push(RewriteRule {
+                graph: None,
                 name: ident(relation),
                 type_context: Vec::new(),
                 premises: vec![Premise::BehavioralGuard(BehavioralPred::Not(Box::new(rel(

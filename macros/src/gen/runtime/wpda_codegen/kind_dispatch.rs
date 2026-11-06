@@ -2486,6 +2486,7 @@ mod tests {
 
     fn empty_lang() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("LexAltPhaseTest", Span::call_site()),
             version: None,
             options: Default::default(),

@@ -1,0 +1,242 @@
+warning: constant `SCHEMA_BEGIN` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:96:11
+   |
+96 | pub const SCHEMA_BEGIN: &str = "@@ METTAIL-RUST-CTOR-SCHEMA v1 BEGIN @@";
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SCHEMA_END` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:99:11
+   |
+99 | pub const SCHEMA_END: &str = "@@ METTAIL-RUST-CTOR-SCHEMA v1 END @@";
+   |           ^^^^^^^^^^
+
+warning: variant `NativeZipper` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:116:5
+    |
+103 | pub enum FieldSpec {
+    |          --------- variant in this enum
+...
+116 |     NativeZipper {
+    |     ^^^^^^^^^^^^
+
+warning: variants `Direct` and `Arc` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:138:5
+    |
+137 | pub enum ZipperStorage {
+    |          ------------- variants in this enum
+138 |     Direct,
+    |     ^^^^^^
+139 |     Arc,
+    |     ^^^
+    |
+    = note: `ZipperStorage` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Read` and `Write` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:144:5
+    |
+143 | pub enum ZipperAccess {
+    |          ------------ variants in this enum
+144 |     Read,
+    |     ^^^^
+145 |     Write,
+    |     ^^^^^
+    |
+    = note: `ZipperAccess` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `language` is never read
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:166:9
+    |
+165 | pub struct Schema {
+    |            ------ field in this struct
+166 |     pub language: String,
+    |         ^^^^^^^^
+    |
+    = note: `Schema` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: associated items `parse`, `categories`, and `has_label_anywhere` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:180:12
+    |
+173 | impl Schema {
+    | ----------- associated items in this implementation
+...
+180 |     pub fn parse(file_text: &str) -> Result<Schema, String> {
+    |            ^^^^^
+...
+256 |     pub fn categories(&self) -> Vec<&str> {
+    |            ^^^^^^^^^^
+...
+264 |     pub fn has_label_anywhere(&self, label: &str) -> bool {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_field_spec` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:278:4
+    |
+278 | fn parse_field_spec(descriptor: &str) -> Result<FieldSpec, String> {
+    |    ^^^^^^^^^^^^^^^^
+
+warning: variants `Float`, `Ratio`, and `Range` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:375:5
+    |
+360 | pub enum DebugNode {
+    |          --------- variants in this enum
+...
+375 |     Float(f64),
+    |     ^^^^^
+376 |     /// `a/b` — the shape `CanonicalFixedPoint`'s `Debug` uses.
+377 |     Ratio(i128, i128),
+    |     ^^^^^
+...
+395 |     Range(i128, i128),
+    |     ^^^^^
+
+warning: struct `Binding` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:400:12
+    |
+400 | pub struct Binding {
+    |            ^^^^^^^
+
+warning: function `parse_shrinks_to` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:411:8
+    |
+411 | pub fn parse_shrinks_to(text: &str) -> Result<Vec<Binding>, String> {
+    |        ^^^^^^^^^^^^^^^^
+
+warning: function `parse_debug_value` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:450:8
+    |
+450 | pub fn parse_debug_value(text: &str) -> Result<DebugNode, String> {
+    |        ^^^^^^^^^^^^^^^^^
+
+warning: struct `Parser` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:460:8
+    |
+460 | struct Parser {
+    |        ^^^^^^
+
+warning: enum `ParseSequence` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:465:6
+    |
+465 | enum ParseSequence {
+    |      ^^^^^^^^^^^^^
+
+warning: enum `ParseFrame` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:471:6
+    |
+471 | enum ParseFrame {
+    |      ^^^^^^^^^^
+
+warning: function `build_parse_sequence` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:496:4
+    |
+496 | fn build_parse_sequence(kind: ParseSequence, items: Vec<DebugNode>) -> DebugNode {
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:505:8
+    |
+504 | impl Parser {
+    | ----------- associated items in this implementation
+505 |     fn new(text: &str) -> Parser {
+    |        ^^^
+...
+509 |     fn at_end(&self) -> bool {
+    |        ^^^^^^
+...
+513 |     fn peek(&self) -> Option<char> {
+    |        ^^^^
+...
+517 |     fn peek_at(&self, offset: usize) -> Option<char> {
+    |        ^^^^^^^
+...
+521 |     fn bump(&mut self) -> Option<char> {
+    |        ^^^^
+...
+529 |     fn skip_ws(&mut self) {
+    |        ^^^^^^^
+...
+535 |     fn expect(&mut self, want: char) -> Result<(), String> {
+    |        ^^^^^^
+...
+549 |     fn take_ident(&mut self) -> Result<String, String> {
+    |        ^^^^^^^^^^
+...
+571 |     fn take_path_head(&mut self) -> Result<String, String> {
+    |        ^^^^^^^^^^^^^^
+...
+588 |     fn struct_follows(&self) -> bool {
+    |        ^^^^^^^^^^^^^^
+...
+592 |     fn parse_value(&mut self) -> Result<DebugNode, String> {
+    |        ^^^^^^^^^^^
+...
+779 |     fn prepare_argument(&mut self, frames: &mut Vec<ParseFrame>) -> Result<(), String> {
+    |        ^^^^^^^^^^^^^^^^
+...
+795 |     fn continue_set(
+    |        ^^^^^^^^^^^^
+...
+826 |     fn continue_map(
+    |        ^^^^^^^^^^^^
+...
+863 |     fn parse_string(&mut self) -> Result<String, String> {
+    |        ^^^^^^^^^^^^
+...
+904 |     fn parse_number(&mut self) -> Result<DebugNode, String> {
+    |        ^^^^^^^^^^^^
+
+warning: function `normalize_unique_ids` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:2031:8
+     |
+2031 | pub fn normalize_unique_ids(text: &str) -> String {
+     |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `render_bindings` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:2173:8
+     |
+2173 | pub fn render_bindings(bindings: &[Binding]) -> String {
+     |        ^^^^^^^^^^^^^^^
+
+warning: function `canonicalize_debug` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:2211:8
+     |
+2211 | pub fn canonicalize_debug(text: &str) -> String {
+     |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `canonicalize_shrinks_to` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:2222:8
+     |
+2222 | pub fn canonicalize_shrinks_to(text: &str) -> String {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sort_brace_groups` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor.rs:2239:4
+     |
+2239 | fn sort_brace_groups(node: &DebugNode) -> DebugNode {
+     |    ^^^^^^^^^^^^^^^^^
+
+warning: function `clone_with_sorted_braces` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/ctor/lifecycle.rs:205:15
+    |
+205 | pub(super) fn clone_with_sorted_braces(root: &DebugNode) -> DebugNode {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 23 warnings emitted
+
+
+running 1 test
+
+thread 'ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification' (1998901) panicked at /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/../tests/support/ctor_recursive_oracle.rs:677:9:
+assertion `left == right` failed: iterative and recursive emitters diverged on Call { head: "Path", args: [Call { head: "Set", args: [Call { head: "HashMapLit", args: [Map([(Ident("Leaf"), Tuple([])), (Call { head: "Wrap", args: [Ident("Leaf")] }, Tuple([]))])] }] }] }
+  left: Ok("Term::Path(mettail_runtime::PathMapLit::Set(mettail_runtime::HashMapLit::from_iter(vec![Term::Leaf, Term::Wrap(std::sync::Arc::new(Term::Leaf))])))")
+ right: Ok("Term::Path(mettail_runtime::PathMapLit::Set(mettail_runtime::HashMapLit::from_iter(vec![(Term::Leaf, ()), (Term::Wrap(std::sync::Arc::new(Term::Leaf)), ())])))")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification ... FAILED
+
+failures:
+
+failures:
+    ctor::recursive_oracle::constructor_emitter_matches_the_recursive_specification
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s

@@ -181,6 +181,7 @@ mod tests {
 
     fn empty_language(name: &str) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new(name, Span::call_site()),
             version: None,
             options: Default::default(),

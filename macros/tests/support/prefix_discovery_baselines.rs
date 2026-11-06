@@ -40,6 +40,7 @@ fn rule(label: &str, cat: &str, params: Vec<TermParam>, syntax: Vec<SyntaxExpr>)
 
 fn language(terms: Vec<GrammarRule>) -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: id("PrefixDiscoveryBaseline"),
         version: None,
         options: Default::default(),

@@ -110,3 +110,5 @@ The [graph storage contract](graph-storage.md) describes source admission, exact
 Graph resolution supplies declarations to these existing compilation and runtime components.
 
 The [canonical declaration path](canonical-rewrite-graphs.md) retains graph records through composition, category exports, and validated core publication.
+
+See [Macro rewrite graph declarations](macro-rewrite-graphs.md) for macro source transport and default rule selection.

@@ -74,6 +74,13 @@ pub fn generate_rewrite_tests(language: &LanguageDef) -> String {
         let rule_name = rewrite.name.to_string();
         let test_name = format!("rewrite_{}_{}", lang_name_lower, rule_name.to_lowercase());
 
+        if let Some(graph) = &rewrite.graph {
+            out.push_str(&format!(
+                "#[test]\nfn {test_name}() {{\n    let lang = {lang_struct};\n    let rw = &lang.metadata().rewrites()[{i}];\n    assert_eq!(rw.name, Some({rule_name:?}));\n    assert_eq!(rw.graph, Some({graph:?}));\n    assert!(!rw.is_default_rewrite());\n}}\n\n",
+                graph = graph.to_string(),
+            ));
+            continue;
+        }
         let is_congruence = rewrite.is_congruence_rule();
 
         if is_congruence {

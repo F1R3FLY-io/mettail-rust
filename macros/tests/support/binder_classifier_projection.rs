@@ -87,6 +87,7 @@ fn rule(params: Vec<TermParam>, syntax: Vec<SyntaxExpr>) -> GrammarRule {
 
 fn language() -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: id("ProjectionLanguage"),
         version: None,
         options: Default::default(),

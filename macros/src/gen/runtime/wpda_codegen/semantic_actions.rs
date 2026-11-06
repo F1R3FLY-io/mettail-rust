@@ -2219,6 +2219,7 @@ mod tests {
 
     fn lang_with_rules(rules: Vec<GrammarRule>) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("Toy", Span::call_site()),
             version: None,
             options: Default::default(),

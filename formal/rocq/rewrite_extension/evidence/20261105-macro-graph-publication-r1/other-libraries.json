@@ -1,0 +1,24 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "runtime",
+    "-p",
+    "simulation",
+    "-p",
+    "testkit",
+    "--lib",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 64.682,
+  "log": "other-libraries.log",
+  "summaries": [
+    "test result: ok. 421 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s",
+    "test result: ok. 146 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s"
+  ]
+}

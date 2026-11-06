@@ -109,6 +109,7 @@ pub trait LanguageMetadata: 'static + Send + Sync {
             terms: self.terms(),
             equations: self.equations(),
             rewrites: self.rewrites(),
+            rewrite_graphs: self.rewrite_graphs(),
             builtin_predicates: self.builtin_predicates(),
             theories: self.theories(),
             channels: self.channels(),
@@ -127,6 +128,10 @@ pub trait LanguageMetadata: 'static + Send + Sync {
 
     /// Rewrite rule definitions
     fn rewrites(&self) -> &'static [RewriteDef];
+
+    fn rewrite_graphs(&self) -> &'static [RewriteGraphDef] {
+        &[]
+    }
 
     /// Runtime backends that the generated language advertises statically.
     ///
@@ -345,6 +350,7 @@ pub struct LanguageAutomataModel {
     pub terms: &'static [TermDef],
     pub equations: &'static [EquationDef],
     pub rewrites: &'static [RewriteDef],
+    pub rewrite_graphs: &'static [RewriteGraphDef],
     pub builtin_predicates: &'static [BuiltinPredicateDef],
     pub theories: &'static [TheoryDef],
     pub channels: &'static [ChannelDef],
@@ -354,7 +360,12 @@ pub struct LanguageAutomataModel {
 impl LanguageAutomataModel {
     /// Number of semantic rules that can contribute to runtime rewriting.
     pub fn semantic_rule_count(&self) -> usize {
-        self.equations.len() + self.rewrites.len()
+        self.equations.len()
+            + self
+                .rewrites
+                .iter()
+                .filter(|rule| rule.is_default_rewrite())
+                .count()
     }
 
     /// Number of declared guard/predicate obligations visible from metadata.
@@ -368,7 +379,10 @@ impl LanguageAutomataModel {
     /// Whether any runtime semantic rule is guarded.
     pub fn has_guarded_runtime_rules(&self) -> bool {
         self.equations.iter().any(|equation| equation.is_guarded)
-            || self.rewrites.iter().any(|rewrite| rewrite.is_guarded)
+            || self
+                .rewrites
+                .iter()
+                .any(|rewrite| rewrite.is_default_rewrite() && rewrite.is_guarded)
     }
 
     /// Whether the model has enough identity data for fingerprint-checked
@@ -462,6 +476,7 @@ pub struct EquationDef {
 /// Definition of a rewrite rule
 #[derive(Debug, Clone, Copy)]
 pub struct RewriteDef {
+    pub graph: Option<&'static str>,
     /// Optional rule name (e.g., "communication")
     pub name: Option<&'static str>,
 
@@ -487,7 +502,17 @@ pub struct RewriteDef {
     pub is_guarded: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RewriteGraphDef {
+    pub name: &'static str,
+    pub endpoint: &'static str,
+}
+
 impl RewriteDef {
+    pub fn is_default_rewrite(&self) -> bool {
+        self.graph.is_none()
+    }
+
     /// Check if this is a congruence rule (has a premise)
     pub fn is_congruence(&self) -> bool {
         self.premise.is_some()
@@ -928,6 +953,7 @@ mod guard_metadata_tests {
         is_guarded: false,
     }];
     static RICH_REWRITES: &[RewriteDef] = &[RewriteDef {
+        graph: None,
         name: Some("step"),
         conditions: &[],
         premise: None,

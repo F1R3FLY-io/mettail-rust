@@ -1,0 +1,43 @@
+{
+  "baseline": "f6b9c99c81723c283da9d07e53b0c2deec684c8d",
+  "source_manifest": [
+    {
+      "source": "testkit/src/ctor.rs",
+      "sha256": "29bc96e2e72aac295863f1178158d5bdcb788c65ff755a33cbbd4ba63d1561d6",
+      "unchanged_from_head": true
+    },
+    {
+      "source": "testkit/src/ctor/lifecycle.rs",
+      "sha256": "902abac64a1486a645e4fdfc01e763f8931c457c7c166718f98b46611e2db630",
+      "unchanged_from_head": true
+    },
+    {
+      "source": "testkit/tests/support/ctor_recursive_oracle.rs",
+      "sha256": "e20172dbe6c781fcf869ca87286ea6ea1a06d3def3753b22cc8d72c6632b9341",
+      "unchanged_from_head": true
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "rustc",
+        "--edition",
+        "2021",
+        "--test",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/testkit/src/lib.rs",
+        "-o",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/oracle"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/canonical-graph-declarations/tmp/constructor-baseline-evnh9ngq/oracle",
+        "constructor_emitter_matches_the_recursive_specification",
+        "--nocapture"
+      ],
+      "exit_code": 101
+    }
+  ],
+  "boundary": "Unchanged self-contained std-only constructor emitter and recursive oracle; no production source edits."
+}

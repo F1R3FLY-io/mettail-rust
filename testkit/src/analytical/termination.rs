@@ -31,7 +31,11 @@ pub struct TerminationResult {
 /// # Returns
 /// A `TerminationResult` summarizing whether the TRS terminates.
 pub fn check_language_termination(metadata: &dyn LanguageMetadata) -> TerminationResult {
-    let rewrites = metadata.rewrites();
+    let rewrites: Vec<_> = metadata
+        .rewrites()
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+        .collect();
 
     if rewrites.is_empty() {
         return TerminationResult {

@@ -114,6 +114,9 @@ pub(crate) fn expand_language(input: proc_macro2::TokenStream) -> proc_macro2::T
         return refuse(language_def.name.span(), &format!("mixins error:\n{msg}"));
     }
 
+    if let Err(error) = language_def.validate_rewrite_graphs() {
+        return error.to_compile_error();
+    }
     if let Err(error) = mettail_ast::rewrite_family::normalize_rewrite_families(&mut language_def) {
         return error.to_compile_error();
     }
@@ -177,6 +180,9 @@ pub(crate) fn expand_language(input: proc_macro2::TokenStream) -> proc_macro2::T
         crate::gen::runtime::wpda_codegen::auto_inject::emit_auto_injection_rules(&language_def);
     language_def.terms.extend(auto_inject_output.terms);
     language_def.rewrites.extend(auto_inject_output.rewrites);
+    if let Err(error) = language_def.validate_rewrite_names() {
+        return error.to_compile_error();
+    }
 
     // Phase 3F (predicated types): stratification analysis. Walks the
     // language's logic relations and ?guard:Guard predicates to detect
@@ -485,6 +491,21 @@ mod expansion_boundary {
     use super::*;
     use proc_macro2::Span;
     use quote::quote;
+
+    #[test]
+    fn macro_graphs_duplicate_names_refuse_macro_publication() {
+        for named in [false, true] {
+            let header = if named { " Steps(Expr)" } else { "" };
+            let source = format!(
+                "name: DuplicateSource{named}, options {{ emit_tests: false, emit_simulator: false, emit_blockly: false }}, \
+                 types {{ Expr }} terms {{ A . |- \"a\" : Expr; B . |- \"b\" : Expr; }} \
+                 rewrites{header} {{ Same . |- (A) ~> (B); }} rewrites {{ Same . |- (B) ~> (A); }}"
+            );
+            let emitted = expand_language(source.parse().unwrap()).to_string();
+            assert!(emitted.contains("compile_error"), "{emitted}");
+            assert!(emitted.contains("duplicate rewrite rule name: Same"), "{emitted}");
+        }
+    }
 
     /// A minimal grammar body, parameterised by its `name:` token.
     ///

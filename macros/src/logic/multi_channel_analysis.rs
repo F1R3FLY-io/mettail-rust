@@ -356,6 +356,7 @@ mod tests {
 
     fn minimal_language() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: ident("TestLang"),
             version: None,
             options: HashMap::<String, AttributeValue>::new(),

@@ -537,6 +537,7 @@ mod census_refusal_red {
         language.equations.push(language.equations[0].clone());
         for automatic in [false, true] {
             language.rewrites.push(RewriteRule {
+                graph: None,
                 name: id(if automatic { "Auto" } else { "Written" }),
                 type_context: Vec::new(),
                 premises: Vec::new(),

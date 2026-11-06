@@ -375,6 +375,7 @@ mod tests {
 
     fn language() -> LanguageDef {
         let mut language = LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: format_ident!("CarrierDemo"),
             version: None,
             options: Default::default(),

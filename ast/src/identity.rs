@@ -900,6 +900,15 @@ fn write_language(language: &LanguageDef, out: &mut impl IdentitySink) {
         write_rewrite(rewrite, out);
         out.push(';');
     }
+    if !language.rewrite_graphs.is_empty() {
+        out.push_str("];rewrite-graphs[");
+        for graph in &language.rewrite_graphs {
+            push_ident(out, &graph.name);
+            out.push(':');
+            push_ident(out, &graph.endpoint);
+            out.push(';');
+        }
+    }
     out.push_str("];logic[");
     if let Some(logic) = &language.logic {
         for relation in &logic.relations {
@@ -1224,6 +1233,11 @@ fn write_equation(equation: &Equation, out: &mut impl IdentitySink) {
 }
 
 fn write_rewrite(rewrite: &RewriteRule, out: &mut impl IdentitySink) {
+    if let Some(graph) = &rewrite.graph {
+        out.push_str("graph[");
+        push_ident(out, graph);
+        out.push_str("]:");
+    }
     push_ident(out, &rewrite.name);
     out.push(':');
     write_typed_params(&rewrite.type_context, out);

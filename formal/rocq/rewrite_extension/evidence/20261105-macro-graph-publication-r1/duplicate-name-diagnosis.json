@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-codegen",
+    "--lib",
+    "duplicate_name_and_multi_rule_fragments_fail_closed",
+    "--",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 8.247,
+  "log": "duplicate-name-diagnosis.log",
+  "summaries": []
+}

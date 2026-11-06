@@ -450,6 +450,7 @@ mod tests {
 
     fn synthetic_language() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("ToyLang", Span::call_site()),
             version: None,
             options: Default::default(),
@@ -499,6 +500,7 @@ mod tests {
             })
             .collect();
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new(&format!("ScaleLang{rule_count}"), Span::call_site()),
             version: None,
             options: Default::default(),
@@ -521,6 +523,7 @@ mod tests {
 
     fn var_only_language() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("VarLang", Span::call_site()),
             version: None,
             options: Default::default(),
@@ -581,6 +584,7 @@ mod tests {
     #[test]
     fn empty_language_does_not_panic() {
         let lang = LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("Empty", Span::call_site()),
             version: None,
             options: Default::default(),

@@ -3185,6 +3185,7 @@ pub(crate) fn shape_refusal(rule_label: &syn::Ident, expected: &str) -> proc_mac
 #[cfg(test)]
 pub(crate) fn empty_language_for_tests() -> mettail_ast::language::LanguageDef {
     mettail_ast::language::LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: quote::format_ident!("TestLang"),
         version: None,
         options: std::collections::HashMap::new(),

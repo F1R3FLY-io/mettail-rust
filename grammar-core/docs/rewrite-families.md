@@ -892,3 +892,5 @@ The [lowering contract](../../formal/rocq/rewrite_extension/docs/DdlLowering.md)
 Grammar acceptance alone does not establish executable rewrite evidence, transformer application, or freshness semantics.
 
 The [shared graph resolver](named-rewrite-graphs.md) implements namespace admission, rooted identities, and recursive alias normalization.
+
+See [Macro rewrite graph declarations](macro-rewrite-graphs.md) for macro source transport and default rule selection.

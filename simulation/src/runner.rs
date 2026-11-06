@@ -1262,7 +1262,13 @@ impl<'a> SimulationRunner<'a> {
         }
 
         // Finalize coverage.
-        let total_rules = self.language.metadata().rewrites().len();
+        let total_rules = self
+            .language
+            .metadata()
+            .rewrites()
+            .iter()
+            .filter(|rule| rule.is_default_rewrite())
+            .count();
         results.coverage.finalize(total_rules);
 
         // Finalize aggregate morphology.

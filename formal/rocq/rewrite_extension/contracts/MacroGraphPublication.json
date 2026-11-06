@@ -1,0 +1,266 @@
+{
+  "task_id": 13971,
+  "plan_notes": [
+    27017,
+    27018,
+    27020,
+    27021,
+    27022,
+    27023,
+    27026,
+    27029,
+    27032
+  ],
+  "proof_receipt": "../evidence/20261105-macro-graph-publication-r1/proof-reuse-before-edits.json",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "registry_admission_is_exact",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "admitted_roster_preserves_all_names",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "namespace_collision_refuses_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "graph_name_collision_refuses_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "missing_parent_refuses_registry_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "closed_cycle_refuses_registry_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "conflicting_roots_refuse_registry_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "kind": "Theorem",
+      "law": "cross_module_duplicate_name_refuses_admission",
+      "implementation_boundary": "Validate the complete composed graph roster through the existing registry.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_reject_bad_declarations_and_membership",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_resolve_complete_forward_rosters",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_composition_retains_declarations_and_rejects_duplicates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "grouped_members_retain_exact_graph_assignments",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "checked_storage_members_are_actual_source_indices",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "named_membership_observes_source_indices",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "named_programs_cannot_enter_default_selection",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "unnamed_programs_retain_existing_selection",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Theorem",
+      "law": "retained_mask_follows_actual_program_positions",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "kind": "Example",
+      "law": "source_index_is_not_the_program_id",
+      "implementation_boundary": "Actual AST graph membership drives existing default producers. Enumerate the complete roster before selection. Preserve dense native IDs separately.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_keep_order_empty_blocks_and_original_indices",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_preserves_complete_source_prefix",
+        "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_rho_selection_keeps_original_indices",
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_default_execution_excludes_named_rules",
+        "macros/src/gen/runtime/dovetail_report/typed_report.rs::named_graph_tests::macro_graphs_native_collectors_observe_default_selection"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteMacroExtensionTransport.v",
+      "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+      "kind": "Theorem",
+      "law": "the_context_snapshot_keeps_the_same_original_context_and_compile_call",
+      "implementation_boundary": "Retain original contexts, source rows and graph declarations through both existing entry points. This component implements the graph portion of the complete candidate contract.",
+      "behavior_tests": [
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_metadata_matches_reconstruction",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_identity_retains_graph_and_legacy_forms"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteMacroExtensionTransport.v",
+      "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+      "kind": "Theorem",
+      "law": "local_macro_source_connections_derive_complete_common_admission",
+      "implementation_boundary": "Retain original contexts, source rows and graph declarations through both existing entry points. This component implements the graph portion of the complete candidate contract.",
+      "behavior_tests": [
+        "languages/tests/named_rewrite_graphs.rs::macro_graphs_generated_metadata_matches_reconstruction",
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_identity_retains_graph_and_legacy_forms"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "kind": "Theorem",
+      "law": "registered_lookup_is_exact",
+      "implementation_boundary": "Completed source rewrite names must be distinct before name-keyed channel and source lookup. Both source entry points enforce this existing lookup precondition.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_completed_rule_names_are_unique",
+        "macros/src/lib.rs::expansion_boundary::macro_graphs_duplicate_names_refuse_macro_publication",
+        "rholang-codegen/src/rho_net_incremental.rs::tests::duplicate_name_and_multi_rule_fragments_fail_closed"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "kind": "Lemma",
+      "law": "distinct_names_spec",
+      "implementation_boundary": "Completed source rewrite names must be distinct before name-keyed channel and source lookup. Both source entry points enforce this existing lookup precondition.",
+      "behavior_tests": [
+        "ast/tests/named_rewrite_graphs.rs::macro_graphs_completed_rule_names_are_unique",
+        "macros/src/lib.rs::expansion_boundary::macro_graphs_duplicate_names_refuse_macro_publication",
+        "rholang-codegen/src/rho_net_incremental.rs::tests::duplicate_name_and_multi_rule_fragments_fail_closed"
+      ]
+    }
+  ],
+  "scope": "Graph declarations, source membership and default execution selection. Recursive types, role classification and named execution retain their original owners.",
+  "additional_source_controls": [
+    "ast/tests/named_rewrite_graphs.rs::macro_graphs_include_strips_graph_semantics",
+    "ast/tests/named_rewrite_graphs.rs::macro_graphs_append_uses_top_level_groups_and_utf8_ranges",
+    "ast/tests/named_rewrite_graphs.rs::macro_graphs_named_congruence_cannot_suppress_default_injection",
+    "rholang-codegen/tests/named_rewrite_graphs.rs::macro_graphs_incremental_append_preserves_full_source_roster",
+    "languages/tests/named_rewrite_graphs.rs::macro_graphs_composed_metadata_preserves_constituent_order"
+  ],
+  "proof_limit": "Existing proofs establish registry and selection/index behavior. Parser, reflection and consumer tests bind those observations to Rust. This receipt does not prove every full extension feature."
+}

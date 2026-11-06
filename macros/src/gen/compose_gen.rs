@@ -400,6 +400,20 @@ fn generate_metadata(def: &ComposeDef) -> TokenStream {
         })
         .collect();
 
+    let graph_chains: Vec<TokenStream> = def
+        .languages
+        .iter()
+        .map(|lang| {
+            let path = &lang.module_path;
+            let meta_name = format_ident!("{}Metadata", lang.variant_name);
+            quote! {
+                all_graphs.extend_from_slice(
+                    mettail_runtime::LanguageMetadata::rewrite_graphs(&#path::#meta_name)
+                );
+            }
+        })
+        .collect();
+
     let rule_chains: Vec<TokenStream> = def
         .languages
         .iter()
@@ -435,6 +449,9 @@ fn generate_metadata(def: &ComposeDef) -> TokenStream {
                     let mut all_eqs = Vec::new();
                     #(#eq_chains)*
 
+                    let mut all_graphs = Vec::new();
+                    #(#graph_chains)*
+
                     let mut all_rws = Vec::new();
                     #(#rw_chains)*
 
@@ -449,6 +466,7 @@ fn generate_metadata(def: &ComposeDef) -> TokenStream {
                         terms: all_terms.leak(),
                         equations: all_eqs.leak(),
                         rewrites: all_rws.leak(),
+                        rewrite_graphs: all_graphs.leak(),
                         logic_relations: all_rels.leak(),
                         logic_rules: all_rules.leak(),
                     }
@@ -461,6 +479,7 @@ fn generate_metadata(def: &ComposeDef) -> TokenStream {
             terms: &'static [mettail_runtime::TermDef],
             equations: &'static [mettail_runtime::EquationDef],
             rewrites: &'static [mettail_runtime::RewriteDef],
+            rewrite_graphs: &'static [mettail_runtime::RewriteGraphDef],
             logic_relations: &'static [mettail_runtime::LogicRelationDef],
             logic_rules: &'static [mettail_runtime::LogicRuleDef],
         }
@@ -482,6 +501,10 @@ fn generate_metadata(def: &ComposeDef) -> TokenStream {
 
             fn equations(&self) -> &'static [mettail_runtime::EquationDef] {
                 Self::aggregated().equations
+            }
+
+            fn rewrite_graphs(&self) -> &'static [mettail_runtime::RewriteGraphDef] {
+                Self::aggregated().rewrite_graphs
             }
 
             fn rewrites(&self) -> &'static [mettail_runtime::RewriteDef] {

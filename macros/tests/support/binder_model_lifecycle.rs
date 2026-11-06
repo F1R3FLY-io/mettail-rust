@@ -308,6 +308,7 @@ fn nested_optional_binder_rule() -> GrammarRule {
 
 fn nested_optional_language(rule: GrammarRule) -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: Ident::new("NestedOptional", Span::call_site()),
         version: None,
         options: Default::default(),

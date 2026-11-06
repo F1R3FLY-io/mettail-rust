@@ -377,7 +377,13 @@ impl<'a> CoverageGuidedCampaign<'a> {
         S: Strategy<Value = String>,
         F: Fn() -> S,
     {
-        let total_rules = self.language.metadata().rewrites().len();
+        let total_rules = self
+            .language
+            .metadata()
+            .rewrites()
+            .iter()
+            .filter(|rule| rule.is_default_rewrite())
+            .count();
         let mut accumulated_coverage = SimulationCoverage::new();
         let mut coverage_history: Vec<f64> = Vec::with_capacity(self.max_iterations);
         let mut all_failures: Vec<SimulationFailure> = Vec::new();

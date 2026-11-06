@@ -1,0 +1,70 @@
+{
+  "task_id": 13971,
+  "baseline": "f6b9c99c81723c283da9d07e53b0c2deec684c8d",
+  "plans": [
+    27017,
+    27018,
+    27020,
+    27021,
+    27022,
+    27023,
+    27026,
+    27029,
+    27032,
+    27035
+  ],
+  "scope": "Ordered macro graph declarations, exact membership and source indices, complete-roster admission, identity and metadata, default execution selection, and incremental append. Recursive aliases and named execution remain separate tasks.",
+  "passing_scoped_tests": 1260,
+  "test_counts": {
+    "ast_unit": 238,
+    "ast_graphs": 10,
+    "macro_graphs": 2,
+    "rho_unit": 428,
+    "rho_graphs": 2,
+    "generated_language_graphs": 3,
+    "runtime_unit": 421,
+    "simulation_unit": 146,
+    "analytical_guards_reused_from_other_libraries_log": 10
+  },
+  "new_tests": 17,
+  "property_tests": 7,
+  "generated_property_cases": 336,
+  "reused_laws": 19,
+  "new_proofs": 0,
+  "repl_check": "pass",
+  "memory_max": "4G",
+  "swap_max": 0,
+  "cargo_jobs": 1,
+  "known_baseline_failures": [
+    {
+      "owner": 8395,
+      "count": 3,
+      "evidence": "baseline-failures.json"
+    },
+    {
+      "owner": 13973,
+      "count": 1,
+      "evidence": "baseline-failures.json"
+    },
+    {
+      "owner": 6421,
+      "count": 1,
+      "evidence": "constructor-baseline.json"
+    }
+  ],
+  "broad_macro_run": "909 passed, 4 independently reproduced baseline failures; the later duplicate-name macro test also passed.",
+  "broader_testkit_run": "25 passed, 1 independently reproduced baseline constructor-oracle failure.",
+  "static_checks": "static-checks.json",
+  "storage": "Retained sources, tests, docs, contracts, scripts and evidence reside outside target. Historical execution paths identify disposable build copies.",
+  "phase": "Component completion evidence. Final campaign acceptance waits for all task claims.",
+  "log_formatting": {
+    "operation": "Remove trailing line whitespace and blank lines at EOF; diagnostic text retained.",
+    "files": [
+      "baseline-failures.log",
+      "constructor-baseline.log",
+      "duplicate-name-diagnosis.log",
+      "format.log",
+      "consumers.log"
+    ]
+  }
+}

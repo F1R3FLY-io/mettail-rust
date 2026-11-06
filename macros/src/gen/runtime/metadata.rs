@@ -92,6 +92,15 @@ pub fn generate_metadata(
 
     // Generate rewrite definitions
     let rewrite_defs = generate_rewrite_defs(language, &bp);
+    let graph_defs: Vec<_> = language
+        .rewrite_graphs
+        .iter()
+        .map(|graph| {
+            let name = graph.name.to_string();
+            let endpoint = graph.endpoint.to_string();
+            quote! { mettail_runtime::RewriteGraphDef { name: #name, endpoint: #endpoint } }
+        })
+        .collect();
 
     // Raw generated languages are substrate-neutral: they do not advertise a
     // production runtime backend by default. The generated Ascent runner remains
@@ -157,6 +166,10 @@ pub fn generate_metadata(
 
             fn equations(&self) -> &'static [mettail_runtime::EquationDef] {
                 #equation_defs
+            }
+
+            fn rewrite_graphs(&self) -> &'static [mettail_runtime::RewriteGraphDef] {
+                &[#(#graph_defs),*]
             }
 
             fn rewrites(&self) -> &'static [mettail_runtime::RewriteDef] {
@@ -1145,8 +1158,16 @@ fn generate_rewrite_def(
         .iter()
         .any(|p| matches!(p, Premise::BehavioralGuard(_) | Premise::SyntheticInjGuard { .. }));
 
+    let graph = match &rw.graph {
+        Some(graph) => {
+            let name = graph.to_string();
+            quote! { Some(#name) }
+        },
+        None => quote! { None },
+    };
     quote! {
         mettail_runtime::RewriteDef {
+            graph: #graph,
             name: #name,
             conditions: &[#(#conditions_tokens),*],
             premise: #premise,
@@ -2136,6 +2157,7 @@ mod tests {
         let proc = syn::Ident::new("Proc", Span::call_site());
         let p = syn::Ident::new("P", Span::call_site());
         let rw = RewriteRule {
+            graph: None,
             name: syn::Ident::new("NormCastProcToProcInProc", Span::call_site()),
             type_context: Vec::new(),
             premises: vec![Premise::SyntheticInjGuard {
@@ -2148,6 +2170,7 @@ mod tests {
             is_auto_injected: true,
         };
         let language = LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: syn::Ident::new("TestLang", Span::call_site()),
             version: None,
             options: Default::default(),

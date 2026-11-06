@@ -1,0 +1,23 @@
+{
+  "baseline": "f6b9c99c81723c283da9d07e53b0c2deec684c8d",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "--",
+    "the_intersection_matrix_is_computed_not_written_down",
+    "sigil_wrap_preserves_parser_operator_boundaries",
+    "actual_rholang_checked_source_tags_cover_every_original_constructor",
+    "actual_rholang_comparison_census_matches_enum_indices_and_carriers",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 260.565,
+  "source": "git archive of exact baseline; no source changes",
+  "lockfile_sha256": "70b23f1d0193e1c26b8b3a2142b387e50ea978130e4e57cca0d5868f8ae5148a",
+  "snapshot": "disposable disk-backed temporary checkout",
+  "target_dir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target"
+}

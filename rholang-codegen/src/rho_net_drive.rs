@@ -305,7 +305,8 @@ pub fn drive_admissible(def: &LanguageDef, ruleset: &InRhoMatchingRuleset) -> Dr
             .iter()
             .filter(|entry| {
                 let carrier_transcribes = def.rewrites.iter().any(|rewrite| {
-                    rewrite.name == entry.rule_label
+                    rewrite.is_default_rewrite()
+                        && rewrite.name == entry.rule_label
                         && !crate::rho_net_lower::congruence_only_premises(&rewrite.premises)
                         && matches!(
                             lower_lhs_vars(&rewrite.left),
@@ -361,7 +362,7 @@ pub fn drive_admissible(def: &LanguageDef, ruleset: &InRhoMatchingRuleset) -> Dr
     // transcription (A-S5.2 — the σ-receiver first-occurrence order); a collection LHS
     // (`Err(CollectionAc)`) takes the A-S5.5 AC-CARRIER transcription (the nested /
     // structural shape recognition + match-representability + the carrier build).
-    for rewrite in &def.rewrites {
+    for rewrite in def.rewrites.iter().filter(|rule| rule.is_default_rewrite()) {
         if crate::rho_net_lower::congruence_only_premises(&rewrite.premises) {
             continue;
         }

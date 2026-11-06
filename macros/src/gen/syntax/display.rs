@@ -5472,6 +5472,7 @@ mod tests {
     #[allow(dead_code)]
     fn language(terms: Vec<GrammarRule>) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: ident("DisplayProjectionTest"),
             version: None,
             options: HashMap::new(),

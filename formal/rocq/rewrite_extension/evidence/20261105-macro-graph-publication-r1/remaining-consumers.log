@@ -1,0 +1,800 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:212:8
+    |
+212 - name = "dump_golden"
+212 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:239:8
+    |
+239 - name = "simulate_ambient"
+239 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:219:8
+    |
+219 - name = "simulate_appsubst"
+219 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:249:8
+    |
+249 - name = "simulate_basemath"
+249 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:224:8
+    |
+224 - name = "simulate_calculator"
+224 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:284:8
+    |
+284 - name = "simulate_class2hashmapsmoke"
+284 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:289:8
+    |
+289 - name = "simulate_class2multi"
+289 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:294:8
+    |
+294 - name = "simulate_class2optsmoke"
+294 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:279:8
+    |
+279 - name = "simulate_class2smoke"
+279 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:299:8
+    |
+299 - name = "simulate_class3multi"
+299 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:304:8
+    |
+304 - name = "simulate_class3opt"
+304 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:254:8
+    |
+254 - name = "simulate_extmath"
+254 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:264:8
+    |
+264 - name = "simulate_importedmath"
+264 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:229:8
+    |
+229 - name = "simulate_lambda"
+229 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:244:8
+    |
+244 - name = "simulate_ledtest"
+244 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:259:8
+    |
+259 - name = "simulate_mixedmath"
+259 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:274:8
+    |
+274 - name = "simulate_optsmoke"
+274 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:269:8
+    |
+269 - name = "simulate_refinementsmoke"
+269 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:234:8
+    |
+234 - name = "simulate_rholang"
+234 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling rigail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rigail)
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling pathmap v0.3.0 (https://github.com/dylon/PathMap.git?branch=feature%2Fmettatron-fixes#fd901102)
+   Compiling pathmap v0.2.2
+   Compiling nalgebra v0.33.3
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling chrono v0.4.45
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling rcgen v0.13.2
+   Compiling x509-certificate v0.23.1
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling rspace_plus_plus v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++)
+   Compiling crypto v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/crypto)
+   Compiling models v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models)
+   Compiling dovetail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail)
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling simulation v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/simulation)
+   Compiling testkit v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/testkit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 32s
+     Running unittests src/lib.rs (target/debug/build/rholang-codegen/b8f8694dc1998856/out/mettail_rholang_codegen-b8f8694dc1998856)
+
+running 428 tests
+test ast::tests::ambiguity_witness_is_a_two_field_ast_fact ... ok
+test ast::tests::contract_call_builds_normalized_ast_not_source_text ... ok
+test ast::tests::rejects_empty_channels_and_empty_witness_keys ... ok
+test ast::tests::structured_literals_build_normalized_ast_payloads ... ok
+test backend::tests::default_backend_audit_keeps_rejected_classifications_advisory ... ok
+test backend::tests::default_backend_audit_reports_all_lowered_readiness_without_external_coverage ... ok
+test backend::tests::default_backend_audit_reports_guard_obligations_as_blockers ... ok
+test backend::tests::default_backend_plan_accepts_exact_covered_rejections ... ok
+test backend::tests::default_backend_plan_accepts_exact_guard_coverage ... ok
+test backend::tests::default_backend_plan_blocks_uncovered_guard_obligations ... ok
+test backend::tests::default_backend_plan_blocks_uncovered_rejections ... ok
+test backend::tests::default_backend_plan_rejects_ast_contract_claim_for_native_rule ... ok
+test backend::tests::default_backend_plan_rejects_duplicate_dispositions ... ok
+test backend::tests::default_backend_plan_rejects_incompatible_guard_disposition ... ok
+test backend::tests::default_backend_plan_rejects_native_process_claim_for_structural_rule ... ok
+test backend::tests::default_backend_plan_rejects_non_rho_rejected_rule_coverage ... ok
+test backend::tests::default_backend_plan_rejects_stale_disposition_claims ... ok
+test backend::tests::default_backend_plan_succeeds_when_all_rules_lower ... ok
+test backend::tests::guard_obligations_cover_behavioral_structural_eba_and_rho_native_surfaces ... ok
+test backend::tests::host_guard_dispositions_are_semantic_predicate_only ... ok
+test backend::tests::mixed_guard_coverage_is_asymmetric ... ok
+test backend::tests::native_rejected_rule_classification_uses_eval_metadata ... ok
+test backend::tests::rejected_rule_classification_is_derived_from_language_def ... ok
+test backend::tests::rho_disposition_kinds_map_onto_lowering_lanes ... ok
+test backend::tests::rho_structural_rule_classification_comes_from_rewrites_and_syntax ... ok
+test backend::tests::unknown_guard_quality_yields_fail_closed_blocker ... ok
+test dataflow::tests::empty_out_channel_is_rejected ... ok
+test dataflow::tests::forward_child_reference_is_rejected ... ok
+test dataflow::tests::nested_two_level_dataflow_par_shape ... ok
+test dataflow::tests::out_of_range_root_is_rejected ... ok
+test dataflow::tests::single_literal_emits_direct_output_send ... ok
+test dataflow::tests::unary_over_internal_node_joins_one_channel ... ok
+test deadlock::scc_recursive_oracle::iterative_tarjan_handles_twenty_thousand_vertices_on_a_small_stack ... ok
+test deadlock::scc_recursive_oracle::iterative_tarjan_preserves_recursive_component_order ... ok
+test deadlock::tests::closed_wait_cycle_blocks_gate ... ok
+test deadlock::tests::exported_scalar_services_are_not_deadlocks ... ok
+test deadlock::tests::missing_internal_producer_blocks_gate ... ok
+test deadlock::tests::outside_producer_breaks_wait_cycle ... ok
+test deadlock::tests::seed_breaks_wait_cycle ... ok
+test dynamic_admission::tests::admission_budget_is_shared_and_exhaustion_is_not_refutation ... ok
+test dynamic_admission::tests::canonical_hash_descends_to_a_deepest_leaf_on_a_small_stack ... ok
+test dynamic_admission::tests::captured_token_uses_its_evaluator_output_not_the_category_carrier ... ok
+test dynamic_admission::tests::category_admission_checks_the_complete_recursive_shape_and_fingerprint ... ok
+test dynamic_admission::tests::declared_native_carrier_exists_without_tokens_and_cannot_be_widened ... ok
+test dynamic_admission::tests::exact_envelopes_reject_executable_conditional_sidecars ... ok
+test dynamic_admission::tests::literal_category_admission_uses_a_worklist_on_a_small_stack ... ok
+test dynamic_admission::tests::mixed_category_keeps_constructors_and_only_its_own_token_outputs ... ok
+test dynamic_admission::tests::native_admission_rejects_wrong_kind_noncanonical_payload_and_extra_children ... ok
+test dynamic_admission::tests::recursive_admission_rejects_conditional_sidecars_at_every_envelope ... ok
+test dynamic_admission::tests::recursive_category_admission_is_stack_safe_at_extreme_depth ... ok
+test dynamic_admission::tests::strict_reflected_codec_does_not_promote_nonground_markers ... ok
+test dynamic_admission::tests::strict_reflected_codec_rejects_noncanonical_private_names_without_changing_admission ... ok
+test dynamic_admission::tests::unavailable_output_is_unknown_without_erasing_valid_constructor_evidence ... ok
+test dynamic_reflection::tests::deep_dynamic_syntax_reflects_on_a_small_native_stack ... ok
+test dynamic_reflection::tests::holes_remain_structural_free_leaves ... ok
+test dynamic_reflection::tests::native_variables_are_not_reflected_as_holes_or_scalar_bytes ... ok
+test flip::tests::all_gates_and_clean_deadlock_report_allow_flip ... ok
+test flip::tests::artifact_validation_blocks_flip ... ok
+test flip::tests::channel_deadlock_diagnostics_block_flip ... ok
+test flip::tests::decision_reports_all_blockers_together ... ok
+test flip::tests::guard_quality_blocker_joins_other_blockers ... ok
+test flip::tests::missing_coverage_blocks_flip ... ok
+test flip::tests::unknown_guard_quality_blocks_flip ... ok
+test guard_closure::tests::a_bundle_is_transparent_to_closedness ... ok
+test guard_closure::tests::a_collection_remainder_is_a_binder ... ok
+test guard_closure::tests::a_new_binder_is_refused_but_a_zero_width_new_is_transparent ... ok
+test guard_closure::tests::a_new_rhoapi_constructor_cannot_silently_become_closed ... ok
+test guard_closure::tests::a_receive_that_binds_is_refused ... ok
+test guard_closure::tests::a_var_inside_a_collection_is_found ... ok
+test guard_closure::tests::a_var_nested_arbitrarily_deep_is_still_found ... ok
+test guard_closure::tests::a_varref_connective_is_refused ... ok
+test guard_closure::tests::an_operator_over_literals_is_closed_and_ground ... ok
+test guard_closure::tests::an_unforgeable_name_is_a_runtime_identity_not_a_constant ... ok
+test guard_closure::tests::binder_closed_implies_operands_ground_on_operand_shaped_conditions ... ok
+test guard_closure::tests::closedness_and_groundness_differ_on_a_literal_send ... ok
+test guard_closure::tests::cost_wrappers_are_not_classified_as_plain_ground_values ... ok
+test guard_closure::tests::every_var_flavour_is_refused ... ok
+test guard_closure::tests::float32_bits_are_ground_without_lossy_conversion ... ok
+test guard_closure::tests::ground_literals_are_closed_and_ground ... ok
+test guard_closure::tests::signed_receive_evidence_is_not_erased_by_guard_closure ... ok
+test guard_quality::tests::default_classifications_are_gate_compatible ... ok
+test guard_quality::tests::default_quality_per_obligation_kind ... ok
+test guard_quality::tests::disposition_quality_pairing ... ok
+test guard_quality::tests::every_disposition_kind_classifiable ... ok
+test guard_quality::tests::native_and_join_kinds ... ok
+test guard_quality::tests::only_the_per_site_tier_carries_the_static_constant_reading ... ok
+test guard_quality::tests::override_flags_take_precedence ... ok
+test guard_quality::tests::the_tier_is_a_function_of_the_obligation_kind_alone ... ok
+test guard_quality::tests::tier_drives_decidable_quality ... ok
+test guard_quality::tests::unknown_is_fail_closed_and_observable ... ok
+test invocation::tests::scalar_invocation_plan_follows_lowering_abi_order ... ok
+test invocation::tests::scalar_invocation_plan_has_no_entries_for_rejected_structural_categories ... ok
+test invocation::tests::scalar_invocation_plan_rejects_abi_language_drift ... ok
+test invocation::tests::scalar_invocation_plan_uses_native_payloads_not_category_names ... ok
+test native_handler::tests::native_handler_urn_carries_the_mandated_band ... ok
+test native_handler::tests::pending_native_handler_spec_registry_brackets ... ok
+test native_handler::tests::the_native_surface_delegates_to_the_one_band_allocator ... ok
+test native_shift::tests::amount_abi_is_fixed_width_and_round_trips ... ok
+test native_shift::tests::coinstalled_foreign_roots_and_soups_are_opaque_shift_values ... ok
+test native_shift::tests::coinstalled_foreign_shift_domain_is_exact_and_fail_closed ... ok
+test native_shift::tests::ground_terms_are_verbatim_and_foreign_terms_fail_closed ... ok
+test native_shift::tests::pending_registry_deduplicates_one_contract_per_fingerprint ... ok
+test need::tests::call_by_need_thunk_builder_emits_normalized_ast_without_source_text ... ok
+test need::tests::cold_force_without_heap_budget_blocks_without_consuming_lookahead ... ok
+test need::tests::hot_thunk_builder_installs_persistent_memo_seed ... ok
+test need::tests::memo_hit_consumes_lookahead_but_not_heap ... ok
+test need::tests::memo_miss_consumes_lookahead_and_one_heap_cell ... ok
+test need::tests::parameterized_thunk_builder_uses_generated_payload_and_channels ... ok
+test need::tests::planned_cold_thunk_records_budget_validation_and_artifact ... ok
+test need::tests::planned_cold_thunk_rejects_insufficient_heap_budget ... ok
+test need::tests::planned_hot_thunk_does_not_require_heap_budget ... ok
+test need::tests::planned_parameterized_thunk_preserves_spec ... ok
+test need::tests::thunk_spec_rejects_empty_or_ambiguous_observation_parameters ... ok
+test need::tests::zero_lookahead_blocks_before_heap_accounting ... ok
+test pipeline_spans::tests::collection_windows_are_thread_local ... ok
+test pipeline_spans::tests::disabled_collection_reports_nothing_and_guards_are_noops ... ok
+test pipeline_spans::tests::nested_spans_partition_self_time ... ok
+test pipeline_spans::tests::reentrant_same_phase_activations_attribute_self_time_once ... ok
+test pipeline_spans::tests::take_inside_an_open_span_counts_the_open_span_as_mismatched ... ok
+test reflected_codec::tests::reflected_codec_accounted_stage_preserves_error_usage_and_payload_allowance ... ok
+test reflected_codec::tests::reflected_codec_accounted_stage_rejects_bad_reports_and_preflight_failure ... ok
+test reflected_codec::tests::reflected_codec_assembly_error_drops_deep_owned_children_on_small_stack ... ok
+test reflected_codec::tests::reflected_codec_assembly_preserves_markers_order_and_exact_metadata ... ok
+test reflected_codec::tests::reflected_codec_assembly_reserves_complete_payload_before_materialization ... ok
+test reflected_codec::tests::reflected_codec_context_checks_owner_before_constructing_marker ... ok
+test reflected_codec::tests::reflected_codec_head_checks_each_allocation_boundary ... ok
+test reflected_codec::tests::reflected_codec_head_preserves_dotted_label_and_child_occurrences ... ok
+test reflected_codec::tests::reflected_codec_native_rejects_noncanonical_payloads ... ok
+test reflected_codec::tests::reflected_codec_native_round_trips_share_existing_reflector ... ok
+test reflected_codec::tests::reflected_codec_precharges_decoding_and_encoding_and_keeps_failed_prefix ... ok
+test reflected_codec::tests::reflected_codec_reservations_are_atomic_and_preserve_the_prefix ... ok
+test reflected_codec::tests::reflected_codec_walk_and_error_cleanup_are_small_stack_safe ... ok
+test rho_net::recursive_oracle::deep_rho_net_guard_walks_fit_on_a_small_native_stack ... ok
+test rho_net::recursive_oracle::iterative_rho_net_guard_walkers_match_recursive_oracles ... ok
+test rho_net::tests::language_def_planning_derives_base_and_contextual_rewrite_rules ... ok
+test rho_net::tests::language_def_planning_derives_declared_join_comm_rules ... ok
+test rho_net::tests::language_def_planning_derives_native_system_process_rules ... ok
+test rho_net::tests::language_def_planning_splits_semantic_and_structural_behavioral_guards ... ok
+test rho_net::tests::scalar_lowering_derives_valid_rhonet_program ... ok
+test rho_net::tests::valid_program_admits_only_rho_rules_with_semantic_predicate_guards ... ok
+test rho_net::tests::validation_rejects_unknown_channels_templates_and_guards ... ok
+test rho_net::tests::validation_reports_duplicate_ids ... ok
+test rho_net_automaton::schedule_recursive_oracle::nested_schedule_is_stack_safe_at_twenty_thousand_levels ... ok
+test rho_net_automaton::schedule_recursive_oracle::nested_schedule_matches_recursive_preorder ... ok
+test rho_net_automaton::tests::alpha_renamed_nested_entries_share_one_network_and_fan_out_accepts ... ok
+test rho_net_automaton::tests::multi_pattern_dispatch_router_shares_one_root_receive ... ok
+test rho_net_automaton::tests::rejects_an_entry_without_an_accept_target ... ok
+test rho_net_automaton::tests::rejects_conflicting_arity_for_the_same_op ... ok
+test rho_net_automaton::tests::rejects_mixed_linearity_shared_op ... ok
+test rho_net_automaton::tests::rejects_out_of_scope_patterns ... ok
+test rho_net_automaton::tests::same_op_entries_share_the_subtree_and_fan_out_the_accept ... ok
+test rho_net_automaton::tests::serializes_a_nested_app_pattern_by_descending_then_collapsing ... ok
+test rho_net_automaton::tests::serializes_a_nested_pattern_with_a_flat_sibling_leaf ... ok
+test rho_net_automaton::tests::serializes_a_nonlinear_pattern_with_the_eq_guard ... ok
+test rho_net_automaton::tests::serializes_a_ternary_pattern_with_the_arity_general_frame ... ok
+test rho_net_automaton::tests::serializes_nested_nonlinear_slots_with_one_atomic_capture_join ... ok
+test rho_net_automaton::tests::serializes_partial_nonlinear_f_x_x_y ... ok
+test rho_net_automaton::tests::serializes_swap_to_the_worked_out_frame ... ok
+test rho_net_cache::tests::a_broken_source_errors_and_is_not_cached ... ok
+test rho_net_cache::tests::concurrent_threads_agree_on_the_derived_artifacts ... ok
+test rho_net_cache::tests::distinct_sources_get_distinct_artifacts ... ok
+test rho_net_cache::tests::force_order_is_invariant ... ok
+test rho_net_cache::tests::forcing_the_installed_par_forces_the_lowering_first ... ok
+test rho_net_cache::tests::forcing_the_ruleset_leaves_the_other_cells_unforced ... ok
+test rho_net_cache::tests::fresh_artifacts_defer_every_lazy_cell ... ok
+test rho_net_cache::tests::lambda_source_now_derives_an_installed_par ... ok
+test rho_net_cache::tests::same_source_returns_the_same_arc ... ok
+test rho_net_coinstall::tests::a_manifest_for_another_host_fails_before_lowering ... ok
+test rho_net_coinstall::tests::duplicate_language_fingerprint_is_rejected ... ok
+test rho_net_coinstall::tests::explicit_isolated_lowering_is_byte_identical_to_the_default_route ... ok
+test rho_net_coinstall::tests::foreign_order_is_canonical_and_isolated_is_empty ... ok
+test rho_net_drive::pattern_recursive_oracle::iterative_transcription_and_rebuild_match_recursive_oracles ... ok
+test rho_net_drive::pattern_recursive_oracle::transcription_and_rebuild_handle_depth_2k_on_a_256k_stack ... ok
+test rho_net_drive::scion_recursive_oracle::iterative_scion_algorithms_match_recursive_oracles ... ok
+test rho_net_drive::scion_recursive_oracle::scion_pdas_handle_deep_inputs_on_a_256k_stack ... ok
+test rho_net_drive::template_collectors_recursive_oracle::template_collectors_are_stack_safe_at_twenty_thousand_binders ... ok
+test rho_net_drive::template_collectors_recursive_oracle::template_collectors_match_recursive_order_and_depth ... ok
+test rho_net_drive::template_rebuild_recursive_oracle::iterative_template_rebuild_matches_recursive_bytes ... ok
+test rho_net_drive::template_rebuild_recursive_oracle::shift_and_template_rebuild_are_stack_safe_at_twenty_thousand_levels ... ok
+test rho_net_drive::template_rebuild_recursive_oracle::shift_builder_is_one_constant_size_call_in_the_caller_frame ... ok
+test rho_net_drive::tests::ambient_arm_transcription_patterns_guards_and_carrier_wiring ... ok
+test rho_net_drive::tests::ambient_def_is_drive_admitted_with_the_three_carrier_receivers ... ok
+test rho_net_drive::tests::binder_at_the_rhs_root_stays_fail_closed ... ok
+test rho_net_drive::tests::drive_invocation_carries_the_seed_and_the_fingerprint_derived_channels ... ok
+test rho_net_drive::tests::lambda_shaped_def_is_drive_admitted_with_one_persistent_drive_receiver ... ok
+test rho_net_drive::tests::linear_ac_rewrite_records_unsupported ... ok
+test rho_net_drive::tests::non_linear_lhs_records_unsupported_with_the_transcription_reason ... ok
+test rho_net_drive::tests::non_opted_in_language_records_not_requested_and_installs_byte_identically ... ok
+test rho_net_drive::tests::reserved_registry_carries_the_five_drive_labels ... ok
+test rho_net_drive::tests::sigma_variable_colliding_with_the_drive_frame_records_unsupported ... ok
+test rho_net_drive::tests::sm6_contractum_redrive_synthetic_driver_par_byte_golden ... ok
+test rho_net_drive::tests::three_case_bag_fragment_dispatch_shape ... ok
+test rho_net_drive::tests::witness_seal_carrier_pre_shifts_the_under_binder_slots ... ok
+test rho_net_drive::tests::witness_seal_rule_takes_the_binder_templated_disposition_and_the_drive_admits ... ok
+test rho_net_float::tests::ambient_dispatcher_arm_table ... ok
+test rho_net_float::tests::ambient_emits_the_eight_receiver_family_and_lambda_none ... ok
+test rho_net_float::tests::ambient_satellite_table_is_derived_from_the_equation_classification ... ok
+test rho_net_float::tests::bag_op_without_a_collection_equation_gets_no_peel_arm ... ok
+test rho_net_float::tests::shift_soup_arms_are_gated_on_hashbag_ops ... ok
+test rho_net_flt::oshift_recursive_oracle::host_oshift_handles_twenty_thousand_lambdas_on_a_small_native_stack ... ok
+test rho_net_flt::oshift_recursive_oracle::host_oshift_pda_is_protobuf_identical_to_recursive_oracle ... ok
+test rho_net_flt::tests::bare_hole_reflects_to_a_freevar ... ok
+test rho_net_flt::tests::conflicting_hole_category_is_rejected ... ok
+test rho_net_flt::tests::flt_normalize_hole_names_preserves_anonymous_and_collections ... ok
+test rho_net_flt::tests::flt_normalize_hole_names_stabilizes_the_free_leaf ... ok
+test rho_net_flt::tests::flt_receive_weaves_linearity_into_the_condition ... ok
+test rho_net_flt::tests::hole_free_subtree_keeps_its_real_marker ... ok
+test rho_net_flt::tests::host_oshift_matches_the_hand_computed_shift ... ok
+test rho_net_flt::tests::non_hole_free_var_reflects_as_ground_literal ... ok
+test rho_net_flt::tests::parse_pretty_name_recovers_the_moniker_hint ... ok
+test rho_net_flt::tests::peano_and_bound_var_reflect_the_twin_shapes ... ok
+test rho_net_flt::tests::reflect_flt_construction_native_fill_matches_direct_ground_reflection ... ok
+test rho_net_flt::tests::reflect_flt_construction_native_fill_rejects_forged_ground_evidence ... ok
+test rho_net_flt::tests::reflect_flt_construction_recomputes_marker_from_the_fill ... ok
+test rho_net_flt::tests::reflect_flt_construction_round_trips_to_the_ground_reflection ... ok
+test rho_net_flt::tests::reflect_flt_construction_unfilled_hole_is_rejected ... ok
+test rho_net_flt::tests::reflect_flt_pattern_is_byte_identical_to_the_hole_rendezvous_pattern ... ok
+test rho_net_flt::tests::reflect_flt_pattern_preserves_binder_depth ... ok
+test rho_net_flt::tests::repeated_hole_binds_distinct_freevars_with_a_linearity_guard ... ok
+test rho_net_flt::tests::shift_fill_for_depth_identity_cases ... ok
+test rho_net_incremental::tests::auto_injected_rewrites_reorder_correctly_and_are_never_entries ... ok
+test rho_net_incremental::tests::chained_appends_stay_batch_identical ... ok
+test rho_net_incremental::tests::duplicate_name_and_multi_rule_fragments_fail_closed ... fatal runtime error: failed to initiate panic, error 5, aborting
+error: test failed, to rerun pass `-p rholang-codegen --lib`
+
+Caused by:
+  process didn't exit successfully: `/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-codegen/b8f8694dc1998856/out/mettail_rholang_codegen-b8f8694dc1998856 --test-threads=1` (signal: 6, SIGABRT: process abort signal)

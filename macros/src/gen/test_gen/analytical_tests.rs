@@ -36,7 +36,11 @@ pub fn generate_analytical_tests(language: &LanguageDef, _pipeline: &PipelineAna
 
     // Only generate TRS analysis tests if the language has rewrites
     // (otherwise TRS analysis is trivial and the tests add no value)
-    if language.rewrites.is_empty() {
+    if !language
+        .rewrites
+        .iter()
+        .any(|rule| rule.is_default_rewrite())
+    {
         out.push_str("// No rewrites defined — TRS analytical tests skipped.\n\n");
         return out;
     }

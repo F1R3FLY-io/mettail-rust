@@ -490,7 +490,11 @@ struct SubstRule {
 fn collect_substitution_rules(language: &LanguageDef, fold_count: usize) -> Vec<SubstRule> {
     let mut out = Vec::new();
     let mut op_id = fold_count as u32;
-    for rw in &language.rewrites {
+    for rw in language
+        .rewrites
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+    {
         if let Some(sr) = is_substitution_rewrite(language, rw) {
             out.push(SubstRule { op_id, rewrite: sr });
             op_id += 1;
@@ -514,7 +518,11 @@ struct CommRule {
 fn collect_comm_rules(language: &LanguageDef, start_op_id: usize) -> Vec<CommRule> {
     let mut out = Vec::new();
     let mut op_id = start_op_id as u32;
-    for rw in &language.rewrites {
+    for rw in language
+        .rewrites
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+    {
         if let Some(cr) = is_comm_rewrite(language, rw) {
             out.push(CommRule { op_id, rewrite: cr });
             op_id += 1;
@@ -541,7 +549,11 @@ fn collect_structural_ac_rules(
 ) -> Vec<StructuralAcRule> {
     let mut out = Vec::new();
     let mut op_id = start_op_id as u32;
-    for rw in &language.rewrites {
+    for rw in language
+        .rewrites
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+    {
         if let Some(sr) = is_structural_ac_rewrite(language, rw) {
             out.push(StructuralAcRule { op_id, rewrite: sr });
             op_id += 1;
@@ -569,7 +581,11 @@ fn collect_nested_structural_ac_rules(
 ) -> Vec<NestedStructuralAcRule> {
     let mut out = Vec::new();
     let mut op_id = start_op_id as u32;
-    for rw in &language.rewrites {
+    for rw in language
+        .rewrites
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+    {
         if let Some(nr) = is_nested_structural_ac_rewrite(language, rw) {
             out.push(NestedStructuralAcRule { op_id, rewrite: nr });
             op_id += 1;
@@ -3233,5 +3249,55 @@ mod tests {
             unreporting.len(),
             unreporting.join("\n  "),
         );
+    }
+}
+
+#[cfg(test)]
+mod named_graph_tests {
+    use super::*;
+
+    fn fixture(name: &str) -> LanguageDef {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../languages/tests/definitions")
+            .join(name);
+        let file = syn::parse_file(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let tokens = file
+            .items
+            .into_iter()
+            .find_map(|item| match item {
+                syn::Item::Macro(item) if item.mac.path.is_ident("language") => {
+                    Some(item.mac.tokens)
+                },
+                _ => None,
+            })
+            .unwrap();
+        mettail_ast::auto_inject::reconstruct_language_def_from_tokens(tokens).unwrap()
+    }
+
+    #[test]
+    fn macro_graphs_native_collectors_observe_default_selection() {
+        for (file, lane) in
+            [("appsubst.rs", 0), ("commdemo.rs", 1), ("ambdemo.rs", 2), ("inoutdemo.rs", 3)]
+        {
+            let mut language = fixture(file);
+            let counts = |def: &LanguageDef| {
+                [
+                    collect_substitution_rules(def, 7).len(),
+                    collect_comm_rules(def, 7).len(),
+                    collect_structural_ac_rules(def, 7).len(),
+                    collect_nested_structural_ac_rules(def, 7).len(),
+                ]
+            };
+            let before = counts(&language);
+            assert!(before[lane] > 0, "{file}: {before:?}");
+            for rewrite in &mut language.rewrites {
+                rewrite.graph = Some(syn::parse_str("Steps").unwrap());
+            }
+            assert_eq!(counts(&language), [0; 4], "{file}");
+            for rewrite in &mut language.rewrites {
+                rewrite.graph = None;
+            }
+            assert_eq!(counts(&language), before);
+        }
     }
 }

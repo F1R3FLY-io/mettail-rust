@@ -64,6 +64,7 @@ pub struct LanguageDef {
     pub terms: Vec<GrammarRule>,
     pub equations: Vec<Equation>,
     pub rewrites: Vec<RewriteRule>,
+    pub rewrite_graphs: Vec<RewriteGraphDecl>,
     /// Custom Ascent logic: additional relations and rules
     pub logic: Option<LogicBlock>,
     /// Guard configuration from the `guards { ... }` block (design doc §2A).
@@ -803,6 +804,7 @@ pub struct GuardSlotDecl {
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 pub struct RewriteRule {
+    pub graph: Option<Ident>,
     /// Rule name (required)
     pub name: Ident,
     /// Explicit type bindings (optional)
@@ -824,7 +826,17 @@ pub struct RewriteRule {
     pub is_auto_injected: bool,
 }
 
+#[derive(Debug, Clone)]
+pub struct RewriteGraphDecl {
+    pub name: Ident,
+    pub endpoint: Ident,
+}
+
 impl RewriteRule {
+    pub fn is_default_rewrite(&self) -> bool {
+        self.graph.is_none()
+    }
+
     /// Extract the congruence premise (S ~> T), if any.
     /// For backward compatibility with code that expects `premise: Option<(Ident, Ident)>`.
     pub fn congruence_premise(&self) -> Option<(&Ident, &Ident)> {
@@ -1422,6 +1434,51 @@ pub enum TreeConstraintExpr {
 use crate::grammar::GrammarItem;
 
 impl LanguageDef {
+    pub fn validate_rewrite_names(&self) -> SynResult<()> {
+        let mut names = std::collections::HashSet::new();
+        for rewrite in &self.rewrites {
+            if !names.insert(rewrite.name.to_string()) {
+                return Err(syn::Error::new(
+                    rewrite.name.span(),
+                    format!("duplicate rewrite rule name: {}", rewrite.name),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    pub fn validate_rewrite_graphs(&self) -> SynResult<()> {
+        use mettail_grammar_core::rewrite_family::{RewriteGraphDeclaration, RewriteGraphRegistry};
+        if self.rewrite_graphs.is_empty()
+            && self.rewrites.iter().all(RewriteRule::is_default_rewrite)
+        {
+            return Ok(());
+        }
+        let ordinary: Vec<_> = self.types.iter().map(|ty| ty.name.to_string()).collect();
+        let ordinary_refs: Vec<_> = ordinary.iter().map(String::as_str).collect();
+        let names: Vec<_> = self
+            .rewrite_graphs
+            .iter()
+            .map(|graph| (graph.name.to_string(), graph.endpoint.to_string()))
+            .collect();
+        let declarations: Vec<_> = names
+            .iter()
+            .map(|(name, endpoint)| RewriteGraphDeclaration { name, endpoint })
+            .collect();
+        let registry =
+            RewriteGraphRegistry::admit(&ordinary_refs, &declarations).map_err(|error| {
+                syn::Error::new(self.name.span(), format!("invalid rewrite graphs: {error:?}"))
+            })?;
+        for rewrite in &self.rewrites {
+            if let Some(graph) = &rewrite.graph {
+                if registry.graph(&graph.to_string()).is_none() {
+                    return Err(syn::Error::new(graph.span(), "undeclared rewrite graph"));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Get a grammar rule by constructor name
     pub fn get_constructor(&self, name: &Ident) -> Option<&GrammarRule> {
         self.terms.iter().find(|r| &r.label == name)

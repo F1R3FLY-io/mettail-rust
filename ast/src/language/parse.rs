@@ -249,17 +249,13 @@ impl Parse for LanguageDef {
             Vec::new()
         };
 
-        // Parse: rewrites { ... }
-        let rewrites = if input.peek(Ident) {
-            let lookahead = input.fork().parse::<Ident>()?;
-            if lookahead == "rewrites" {
-                parse_rewrites(input)?
-            } else {
-                Vec::new()
-            }
-        } else {
-            Vec::new()
-        };
+        let mut rewrite_graphs = Vec::new();
+        let mut rewrites = Vec::new();
+        while input.peek(Ident) && input.fork().parse::<Ident>()? == "rewrites" {
+            let (graph, rules) = parse_rewrites(input)?;
+            rewrite_graphs.extend(graph);
+            rewrites.extend(rules);
+        }
 
         // Parse: logic { ... }
         let logic = if input.peek(Ident) {
@@ -302,6 +298,7 @@ impl Parse for LanguageDef {
         }
 
         Ok(LanguageDef {
+            rewrite_graphs,
             name,
             version,
             options,
@@ -4533,11 +4530,23 @@ fn parse_pattern_tokens(tokens: TokenStream) -> SynResult<Pattern> {
     Ok(values.pop().expect("one root pattern is always emitted"))
 }
 
-fn parse_rewrites(input: ParseStream) -> SynResult<Vec<RewriteRule>> {
+fn parse_rewrites(input: ParseStream) -> SynResult<(Option<RewriteGraphDecl>, Vec<RewriteRule>)> {
     let rewrites_ident = input.parse::<Ident>()?;
     if rewrites_ident != "rewrites" {
         return Err(syn::Error::new(rewrites_ident.span(), "expected 'rewrites'"));
     }
+    let graph = if input.peek(Ident) {
+        let name = input.parse::<Ident>()?;
+        let endpoint_tokens;
+        syn::parenthesized!(endpoint_tokens in input);
+        let endpoint = endpoint_tokens.parse::<Ident>()?;
+        if !endpoint_tokens.is_empty() {
+            return Err(endpoint_tokens.error("expected one graph endpoint name"));
+        }
+        Some(RewriteGraphDecl { name, endpoint })
+    } else {
+        None
+    };
 
     let content;
     syn::braced!(content in input);
@@ -4558,7 +4567,9 @@ fn parse_rewrites(input: ParseStream) -> SynResult<Vec<RewriteRule>> {
             break;
         }
 
-        rewrites.push(parse_rewrite_rule(&content)?);
+        let mut rule = parse_rewrite_rule(&content)?;
+        rule.graph = graph.as_ref().map(|graph| graph.name.clone());
+        rewrites.push(rule);
     }
 
     // Optional comma after closing brace
@@ -4566,7 +4577,7 @@ fn parse_rewrites(input: ParseStream) -> SynResult<Vec<RewriteRule>> {
         let _ = input.parse::<Token![,]>()?;
     }
 
-    Ok(rewrites)
+    Ok((graph, rewrites))
 }
 
 fn parse_rewrite_rule(input: ParseStream) -> SynResult<RewriteRule> {
@@ -4593,6 +4604,7 @@ fn parse_rewrite_rule(input: ParseStream) -> SynResult<RewriteRule> {
     }
 
     Ok(RewriteRule {
+        graph: None,
         name,
         type_context,
         premises,
@@ -4616,155 +4628,53 @@ fn parse_rewrite_rule(input: ParseStream) -> SynResult<RewriteRule> {
 /// parser's own error (nothing is silently dropped).
 pub fn parse_rewrite_fragment(fragment: &str) -> SynResult<Vec<RewriteRule>> {
     syn::parse::Parser::parse_str(parse_rewrites, &format!("rewrites {{ {fragment} }}"))
+        .map(|(_, rules)| rules)
 }
 
-/// E-3 T-INCR (red-team amendment EM-3): splice a rewrite-rule fragment into a
-/// `language!` definition source's `rewrites { … }` block, producing the EXTENDED
-/// source string — the memo key of the extended artifacts AND the input of the
-/// batch (full re-derive) arm, so both arms derive from one identical source.
-///
-/// The fragment is inserted immediately before the block's closing `}`; because
-/// `LanguageDef` sources carry a SINGLE `rewrites` block per language, the splice
-/// point is unambiguous — this function REQUIRES exactly one block and fails closed
-/// otherwise (zero blocks: nothing to extend; multiple: ambiguous). The scan honors
-/// `//` line comments and string literals (a `rewrites` keyword or brace inside
-/// either never counts), and the block's braces are depth-matched (rewrite patterns
-/// may contain `{…}` collection literals).
 pub fn splice_rewrite_into_source(source: &str, fragment: &str) -> Result<String, String> {
-    let block = find_sole_rewrites_block(source)?;
-    let mut extended = String::with_capacity(source.len() + fragment.len() + 2);
-    extended.push_str(&source[..block.close_index]);
-    // Keep the appended rule on its own line — whitespace never enters the
-    // span-independent definition identity, this is purely for readability.
-    extended.push('\n');
+    use proc_macro2::{Delimiter, TokenTree};
+    let tokens = source
+        .parse::<TokenStream>()
+        .map_err(|error| error.to_string())?;
+    let mut tokens = tokens.into_iter();
+    let mut last = None;
+    while let Some(token) = tokens.next() {
+        if !matches!(&token, TokenTree::Ident(name) if name == "rewrites") {
+            continue;
+        }
+        let (named, body) = match tokens.next() {
+            Some(TokenTree::Group(body)) if body.delimiter() == Delimiter::Brace => (false, body),
+            Some(TokenTree::Ident(_)) => {
+                match tokens.next() {
+                    Some(TokenTree::Group(endpoint))
+                        if endpoint.delimiter() == Delimiter::Parenthesis => {},
+                    _ => return Err("invalid named rewrite header".to_string()),
+                }
+                match tokens.next() {
+                    Some(TokenTree::Group(body)) if body.delimiter() == Delimiter::Brace => {
+                        (true, body)
+                    },
+                    _ => return Err("missing named rewrite body".to_string()),
+                }
+            },
+            _ => continue,
+        };
+        let close = body.span_close().byte_range();
+        if source.get(close.clone()) != Some("}") {
+            return Err("rewrite block has no exact source range".to_string());
+        }
+        last = Some((named, close));
+    }
+    let (named, close) =
+        last.ok_or_else(|| "definition source has no `rewrites` block to splice into".to_string())?;
+    let index = if named { close.end } else { close.start };
+    let mut extended = String::with_capacity(source.len() + fragment.len() + 20);
+    extended.push_str(&source[..index]);
+    extended.push_str(if named { "\nrewrites {\n" } else { "\n" });
     extended.push_str(fragment);
-    extended.push('\n');
-    extended.push_str(&source[block.close_index..]);
+    extended.push_str(if named { "\n}" } else { "\n" });
+    extended.push_str(&source[index..]);
     Ok(extended)
-}
-
-/// The sole `rewrites { … }` block of a definition source: the byte index of its
-/// opening `{` and of its matching closing `}` (the splice point).
-struct RewritesBlock {
-    close_index: usize,
-}
-
-/// Scan for the definition source's `rewrites` blocks (comment/string-aware) and
-/// return the sole one; `Err` on zero or more than one (see
-/// [`splice_rewrite_into_source`]).
-fn find_sole_rewrites_block(source: &str) -> Result<RewritesBlock, String> {
-    let bytes = source.as_bytes();
-    let mut blocks: Vec<RewritesBlock> = Vec::with_capacity(1);
-    let mut index = 0usize;
-    while index < bytes.len() {
-        match bytes[index] {
-            // `//` line comment: skip to end of line.
-            b'/' if bytes.get(index + 1) == Some(&b'/') => {
-                while index < bytes.len() && bytes[index] != b'\n' {
-                    index += 1;
-                }
-            },
-            // String literal: skip to the closing quote (honoring escapes).
-            b'"' => {
-                index += 1;
-                while index < bytes.len() {
-                    match bytes[index] {
-                        b'\\' => index += 2,
-                        b'"' => {
-                            index += 1;
-                            break;
-                        },
-                        _ => index += 1,
-                    }
-                }
-            },
-            // Candidate `rewrites` keyword at an identifier boundary.
-            b'r' if source[index..].starts_with("rewrites")
-                && !prev_is_ident_byte(bytes, index)
-                && !next_is_ident_byte(bytes, index + "rewrites".len()) =>
-            {
-                let after_keyword = index + "rewrites".len();
-                if let Some(open) =
-                    next_non_ws(bytes, after_keyword).filter(|&at| bytes[at] == b'{')
-                {
-                    let close = matching_close_brace(source, open)?;
-                    blocks.push(RewritesBlock { close_index: close });
-                    index = close + 1;
-                    continue;
-                }
-                index = after_keyword;
-            },
-            _ => index += 1,
-        }
-    }
-    match blocks.len() {
-        1 => Ok(blocks
-            .pop()
-            .expect("exactly one rewrites block was collected")),
-        0 => Err("definition source has no `rewrites { … }` block to splice into".to_string()),
-        n => Err(format!(
-            "definition source has {n} `rewrites {{ … }}` blocks — the splice point is ambiguous"
-        )),
-    }
-}
-
-fn prev_is_ident_byte(bytes: &[u8], index: usize) -> bool {
-    index
-        .checked_sub(1)
-        .is_some_and(|prev| bytes[prev].is_ascii_alphanumeric() || bytes[prev] == b'_')
-}
-
-fn next_is_ident_byte(bytes: &[u8], index: usize) -> bool {
-    bytes
-        .get(index)
-        .is_some_and(|&byte| byte.is_ascii_alphanumeric() || byte == b'_')
-}
-
-/// The index of the first non-whitespace byte at or after `from`.
-fn next_non_ws(bytes: &[u8], from: usize) -> Option<usize> {
-    (from..bytes.len()).find(|&at| !bytes[at].is_ascii_whitespace())
-}
-
-/// The index of the `}` matching the `{` at `open` (depth-matched, comment/string-aware).
-fn matching_close_brace(source: &str, open: usize) -> Result<usize, String> {
-    let bytes = source.as_bytes();
-    debug_assert_eq!(bytes[open], b'{');
-    let mut depth = 0usize;
-    let mut index = open;
-    while index < bytes.len() {
-        match bytes[index] {
-            b'/' if bytes.get(index + 1) == Some(&b'/') => {
-                while index < bytes.len() && bytes[index] != b'\n' {
-                    index += 1;
-                }
-                continue;
-            },
-            b'"' => {
-                index += 1;
-                while index < bytes.len() {
-                    match bytes[index] {
-                        b'\\' => index += 2,
-                        b'"' => {
-                            index += 1;
-                            break;
-                        },
-                        _ => index += 1,
-                    }
-                }
-                continue;
-            },
-            b'{' => depth += 1,
-            b'}' => {
-                depth -= 1;
-                if depth == 0 {
-                    return Ok(index);
-                }
-            },
-            _ => {},
-        }
-        index += 1;
-    }
-    Err("unbalanced braces in the `rewrites { … }` block".to_string())
 }
 
 /// Parse logic block: custom Ascent relations and rules
@@ -4909,14 +4819,15 @@ mod rewrite_fragment_tests {
     }
 
     #[test]
-    fn splice_fails_closed_without_exactly_one_block() {
+    fn splice_requires_a_block_and_extends_the_last_block() {
         assert!(splice_rewrite_into_source("name: NoBlock, types { Proc }", "M . |- x ~> x ;")
             .expect_err("zero blocks fail closed")
             .contains("no `rewrites"),);
         let two = "rewrites { } rewrites { }";
-        assert!(splice_rewrite_into_source(two, "M . |- x ~> x ;")
-            .expect_err("two blocks fail closed")
-            .contains("ambiguous"),);
+        assert_eq!(
+            splice_rewrite_into_source(two, "M . |- x ~> x ;").unwrap(),
+            "rewrites { } rewrites { \nM . |- x ~> x ;\n}"
+        );
     }
 }
 

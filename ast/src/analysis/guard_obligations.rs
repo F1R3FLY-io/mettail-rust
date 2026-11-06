@@ -291,7 +291,7 @@ pub fn collect_guard_obligations(def: &LanguageDef) -> Vec<RhoGuardObligation> {
             &mut obligations,
         );
     }
-    for rewrite in &def.rewrites {
+    for rewrite in def.rewrites.iter().filter(|rule| rule.is_default_rewrite()) {
         collect_rewrite_guard_obligations(rewrite, &mut obligations);
     }
 

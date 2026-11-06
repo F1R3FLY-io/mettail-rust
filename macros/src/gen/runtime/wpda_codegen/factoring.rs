@@ -2008,6 +2008,7 @@ mod tests {
 
     fn mk_language(name: &str, types: Vec<LangType>, terms: Vec<GrammarRule>) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: id(name),
             version: None,
             options: Default::default(),

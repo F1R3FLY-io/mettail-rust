@@ -1,0 +1,30 @@
+{
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261104-ddl-lowering-r1/checked-sources.json",
+  "source_object_pairs": [
+    {
+      "module": "IntegratedRewrite.RewriteFamilyDescriptors",
+      "stage_path": "proof/RewriteFamilyDescriptors.v",
+      "sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "storage": "repository",
+      "path": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "role": "existing_exact_source",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFamilyDescriptors.v",
+      "vo_sha256": "230fa1d4921cc7253da243aea8cc4731dfedc13ef7293fc16fa80e535d2478cc",
+      "unchanged_object_reused": true
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyExtraction",
+      "stage_path": "proof/RewriteFamilyExtraction.v",
+      "sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "storage": "repository",
+      "path": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "role": "existing_exact_source",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteFamilyExtraction.v",
+      "vo_sha256": "1b08d2c51490b967c179c41b384370de68504153b78eab79f8c2dc0cb615c6f4",
+      "unchanged_object_reused": true
+    }
+  ],
+  "result": "pass",
+  "new_proofs": 0,
+  "plan_note": 27032
+}

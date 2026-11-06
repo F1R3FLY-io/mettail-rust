@@ -60,6 +60,7 @@ pub(crate) fn needs_typed_dovetail_path(language: &LanguageDef) -> bool {
     let has_substitution_rewrite = language
         .rewrites
         .iter()
+        .filter(|rule| rule.is_default_rewrite())
         .any(|rw| is_substitution_rewrite(language, rw).is_some());
     // Stage 3e: a native SYSTEM PROCESS (a `fold` whose native-SCALAR output the Rho scalar path
     // rejects — e.g. `PowInt : Int`, BigInt arithmetic) reduces to its host-computed value on the
@@ -96,6 +97,7 @@ pub(crate) fn needs_typed_dovetail_path(language: &LanguageDef) -> bool {
     let has_comm_rewrite = language
         .rewrites
         .iter()
+        .filter(|rule| rule.is_default_rewrite())
         .any(|rw| is_comm_rewrite(language, rw).is_some());
     // (Stage 3d) A STRUCTURAL non-linear AC rewrite ([`is_structural_ac_rewrite`], the Ambient
     // `OpenRule` `{(open N P), N[Q], ...rest} ~> {P, Q, ...rest}`) is a TYPED native firing for the
@@ -114,6 +116,7 @@ pub(crate) fn needs_typed_dovetail_path(language: &LanguageDef) -> bool {
     let has_structural_ac_rewrite = language
         .rewrites
         .iter()
+        .filter(|rule| rule.is_default_rewrite())
         .any(|rw| is_structural_ac_rewrite(language, rw).is_some())
         && !crate::gen::runtime::binder_congruence::should_emit_binder_congruence(language);
     // (Stage 4) A DEPTH-2 NESTED structural non-linear AC rewrite ([`is_nested_structural_ac_rewrite`],
@@ -128,6 +131,7 @@ pub(crate) fn needs_typed_dovetail_path(language: &LanguageDef) -> bool {
     let has_nested_structural_ac_rewrite = language
         .rewrites
         .iter()
+        .filter(|rule| rule.is_default_rewrite())
         .any(|rw| is_nested_structural_ac_rewrite(language, rw).is_some())
         && !crate::gen::runtime::binder_congruence::should_emit_binder_congruence(language);
     // ★★★ (#195) A language declaring a WITHHELD congruence (`| S ~/> T |-`) MUST take the
@@ -1030,11 +1034,14 @@ pub(crate) fn needs_normal_term(language: &LanguageDef) -> bool {
     let has_substitution_rewrite = language
         .rewrites
         .iter()
+        .filter(|rule| rule.is_default_rewrite())
         .any(|rw| pattern_contains_substitution(&rw.right));
 
-    let has_structural_rewrite_or_equation =
-        language.rewrites.iter().any(|rw| !rw.is_congruence_rule())
-            || !language.equations.is_empty();
+    let has_structural_rewrite_or_equation = language
+        .rewrites
+        .iter()
+        .any(|rw| rw.is_default_rewrite() && !rw.is_congruence_rule())
+        || !language.equations.is_empty();
 
     let declares_rho_backend = language
         .guard_config
@@ -1914,6 +1921,17 @@ fn lower_rewrite(
     } else {
         LoweredConstructOrigin::Declared
     };
+    if !rw.is_default_rewrite() {
+        return (
+            Vec::new(),
+            vec![LoweringDisposition::suppressed(
+                LoweredConstructKind::Rewrite,
+                rw.name.to_string(),
+                origin,
+                "named graph rule is outside the default rewrite request",
+            )],
+        );
+    }
     let elsewhere = |lane: LoweringLane, note: &str| {
         vec![LoweringDisposition::delivered_elsewhere(
             LoweredConstructKind::Rewrite,

@@ -29,7 +29,11 @@ pub fn generate_simulation_tests(language: &LanguageDef, pipeline: &PipelineAnal
     let lang_struct = format!("{}Language", lang_name);
 
     // Only generate simulation tests for languages with rewrite rules.
-    if language.rewrites.is_empty() {
+    if !language
+        .rewrites
+        .iter()
+        .any(|rule| rule.is_default_rewrite())
+    {
         return String::new();
     }
 

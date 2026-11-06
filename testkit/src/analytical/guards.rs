@@ -527,6 +527,7 @@ mod tests {
         // A congruence rewrite with a freshness condition: the condition string
         // and the congruence premise are both behavioral (T2).
         static REWRITES: &[RewriteDef] = &[RewriteDef {
+            graph: None,
             name: Some("ParCong"),
             conditions: &["x # rest"],
             premise: Some(("S", "T")),
@@ -566,6 +567,7 @@ mod tests {
             },
         ];
         static REWRITES: &[RewriteDef] = &[RewriteDef {
+            graph: None,
             name: Some("NewCong"),
             conditions: &[],
             premise: Some(("S", "T")),

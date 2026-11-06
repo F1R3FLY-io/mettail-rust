@@ -1889,7 +1889,15 @@ impl Repl {
                     .map(|n| format!("[{}] ", n).cyan().to_string())
                     .unwrap_or_default();
 
-                println!("  {}{}{} ~> {}", name_str, prefix, rw.lhs.green(), rw.rhs.green());
+                let graph = rw.graph.map(|name| format!("{name}: ")).unwrap_or_default();
+                println!(
+                    "  {}{}{}{} ~> {}",
+                    graph,
+                    name_str,
+                    prefix,
+                    rw.lhs.green(),
+                    rw.rhs.green()
+                );
             }
 
             // Logic - custom relations and rules

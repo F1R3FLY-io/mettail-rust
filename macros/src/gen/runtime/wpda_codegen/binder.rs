@@ -2929,6 +2929,7 @@ mod tests {
     fn synthetic_lang_for_lambda_test() -> mettail_ast::language::LanguageDef {
         use mettail_ast::language::LangType;
         let mut lang = mettail_ast::language::LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("Toy", proc_macro2::Span::call_site()),
             version: None,
             options: Default::default(),

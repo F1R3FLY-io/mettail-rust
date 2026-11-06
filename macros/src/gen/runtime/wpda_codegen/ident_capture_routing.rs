@@ -398,6 +398,7 @@ mod tests {
 
     fn language_with(rules: Vec<GrammarRule>) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             terms: rules,
             ..crate::gen::empty_language_for_tests()
         }

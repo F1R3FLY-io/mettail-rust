@@ -1,0 +1,25 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "runtime",
+    "-p",
+    "rholang-codegen",
+    "-p",
+    "macros",
+    "-p",
+    "simulation",
+    "-p",
+    "testkit",
+    "--lib",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 352.053,
+  "log": "consumers.log",
+  "summaries": [
+    "test result: FAILED. 909 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 111.28s"
+  ]
+}

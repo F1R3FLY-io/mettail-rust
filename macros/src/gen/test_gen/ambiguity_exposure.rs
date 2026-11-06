@@ -56,6 +56,7 @@ mod tests {
 
     fn lang(name: &str) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new(name, Span::call_site()),
             version: None,
             options: Default::default(),

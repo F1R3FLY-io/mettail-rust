@@ -13,6 +13,7 @@ fn ident(name: &str) -> Ident {
 
 fn language(terms: Vec<GrammarRule>) -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: ident("GroupingBaseline"),
         version: None,
         options: Default::default(),

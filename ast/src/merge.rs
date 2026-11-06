@@ -65,10 +65,17 @@ pub enum MergeError {
     },
 
     /// Two equations share a name and the strategy is `Error`.
-    DuplicateEquationName { name: String },
+    DuplicateEquationName {
+        name: String,
+    },
 
     /// Two rewrites share a name and the strategy is `Error`.
-    DuplicateRewriteName { name: String },
+    DuplicateRewriteName {
+        name: String,
+    },
+    DuplicateRewriteGraph {
+        name: String,
+    },
 
     /// A logic block has conflicting relation declarations (same name, different param types).
     ConflictingLogicRelation {
@@ -97,6 +104,9 @@ pub enum MergeError {
 impl fmt::Display for MergeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            MergeError::DuplicateRewriteGraph { name } => {
+                write!(f, "duplicate rewrite graph: {name}")
+            },
             MergeError::CategoryNativeTypeMismatch { category, type_a, type_b } => {
                 write!(
                     f,
@@ -228,6 +238,18 @@ pub fn merge_language_defs(
     let merged_rewrites =
         merge_rewrites(&base.rewrites, &extension.rewrites, strategy, &mut errors);
 
+    let mut merged_graphs = base.rewrite_graphs.clone();
+    for graph in &extension.rewrite_graphs {
+        if merged_graphs
+            .iter()
+            .any(|previous| previous.name == graph.name)
+        {
+            errors.push(MergeError::DuplicateRewriteGraph { name: graph.name.to_string() });
+        } else {
+            merged_graphs.push(graph.clone());
+        }
+    }
+
     // 9. Merge logic blocks
     let merged_logic = merge_logic(&base.logic, &extension.logic, &mut errors);
 
@@ -260,6 +282,7 @@ pub fn merge_language_defs(
         terms: merged_terms,
         equations: merged_equations,
         rewrites: merged_rewrites,
+        rewrite_graphs: merged_graphs,
         logic: merged_logic,
         guard_config: merged_guard_config,
     })
@@ -880,6 +903,7 @@ pub fn apply_includes(def: &mut LanguageDef) -> Result<(), String> {
         // Strip non-grammar components — import grammar only
         imported.equations.clear();
         imported.rewrites.clear();
+        imported.rewrite_graphs.clear();
         imported.logic = None;
         // Imported is base, current def is extension (local rules win)
         let merged =
@@ -963,6 +987,7 @@ mod tests {
 
     fn make_lang(name: &str) -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new(name, Span::call_site()),
             version: None,
             options: HashMap::new(),

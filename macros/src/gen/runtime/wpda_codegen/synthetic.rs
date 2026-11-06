@@ -290,6 +290,7 @@ mod tests {
 
     fn lang_with_int_and_bool_literals() -> LanguageDef {
         LanguageDef {
+            rewrite_graphs: Vec::new(),
             name: Ident::new("Test", Span::call_site()),
             version: None,
             options: Default::default(),

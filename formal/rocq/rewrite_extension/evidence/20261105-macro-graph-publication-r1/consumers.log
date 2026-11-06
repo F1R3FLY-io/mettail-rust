@@ -1,0 +1,2083 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:212:8
+    |
+212 - name = "dump_golden"
+212 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:239:8
+    |
+239 - name = "simulate_ambient"
+239 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:219:8
+    |
+219 - name = "simulate_appsubst"
+219 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:249:8
+    |
+249 - name = "simulate_basemath"
+249 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:224:8
+    |
+224 - name = "simulate_calculator"
+224 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:284:8
+    |
+284 - name = "simulate_class2hashmapsmoke"
+284 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:289:8
+    |
+289 - name = "simulate_class2multi"
+289 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:294:8
+    |
+294 - name = "simulate_class2optsmoke"
+294 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:279:8
+    |
+279 - name = "simulate_class2smoke"
+279 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:299:8
+    |
+299 - name = "simulate_class3multi"
+299 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:304:8
+    |
+304 - name = "simulate_class3opt"
+304 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:254:8
+    |
+254 - name = "simulate_extmath"
+254 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:264:8
+    |
+264 - name = "simulate_importedmath"
+264 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:229:8
+    |
+229 - name = "simulate_lambda"
+229 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:244:8
+    |
+244 - name = "simulate_ledtest"
+244 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:259:8
+    |
+259 - name = "simulate_mixedmath"
+259 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:274:8
+    |
+274 - name = "simulate_optsmoke"
+274 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:269:8
+    |
+269 - name = "simulate_refinementsmoke"
+269 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:234:8
+    |
+234 - name = "simulate_rholang"
+234 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling ppv-lite86 v0.2.21
+   Compiling serde_json v1.0.151
+   Compiling rand_chacha v0.3.1
+   Compiling rand_chacha v0.9.0
+   Compiling rand v0.9.5
+   Compiling rand v0.8.7
+   Compiling phf_generator v0.11.3
+   Compiling phf_macros v0.11.3
+   Compiling phf v0.11.3
+   Compiling doxygen-rs v0.4.2
+   Compiling lmdb-master-sys v0.2.6
+   Compiling tree-sitter v0.25.10
+   Compiling ahash v0.8.12
+   Compiling metrics v0.23.1
+   Compiling rholang-tree-sitter-proc-macro v0.1.2 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-tree-sitter-proc-macro)
+   Compiling axum v0.8.9
+   Compiling proptest v1.11.0
+   Compiling tonic v0.14.6
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling heed-types v0.21.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling tracing-appender v0.2.5
+   Compiling heed v0.22.1
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling shared v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/shared)
+warning: `prattail` (lib) generated 1 warning (1 duplicate)
+   Compiling rholang-parser v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-parser)
+   Compiling rspace_plus_plus v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++)
+   Compiling crypto v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/crypto)
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling utoipa v5.5.0
+   Compiling tonic-prost v0.14.6
+   Compiling serde_spanned v1.1.1
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling toml v1.1.4+spec-1.1.0
+   Compiling models v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models)
+   Compiling trybuild v1.0.120
+   Compiling rand_distr v0.4.3
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling mettail-elab v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab)
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+warning: method `position` is never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- method in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1551:4
+     |
+1551 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1674:4
+     |
+1674 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1711:4
+     |
+1711 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1790:4
+     |
+1790 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib test) generated 9 warnings
+   Compiling simulation v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/simulation)
+   Compiling testkit v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/testkit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 00s
+     Running unittests src/lib.rs (target/debug/build/macros/621a64d6e255381c/out/mettail_macros-621a64d6e255381c)
+
+running 913 tests
+test doc_examples::minirho_for_doc_example_parses_as_language_def ... ok
+test doc_examples::tri_demo_doc_example_parses_as_language_def ... ok
+test expansion_boundary::a_duplicate_name_returns_a_compile_error_naming_that_language ... ok
+test expansion_boundary::an_unparseable_body_returns_a_compile_error ... ok
+test expansion_boundary::an_unrouted_ident_discards_the_whole_expansion ... ok
+test expansion_boundary::every_violation_reaches_the_user_in_one_build ... ok
+test expansion_boundary::the_clean_twin_of_the_gate_fixture_is_not_refused ... ok
+test gen::blockly::builder::tests::test_humanize_label ... ok
+test gen::blockly::builder::tests::test_to_snake_case ... ok
+test gen::blockly::colors::tests::test_category_colors ... ok
+test gen::blockly::colors::tests::test_hex_format ... ok
+test gen::blockly::tests::declared_constructor_free_categories_are_emitted ... ok
+test gen::blockly::writer::tests::test_escape_string ... ok
+test gen::capture::tests::capture_adjacent_to_string_param_does_not_swap ... ok
+test gen::capture::tests::capture_walkers_handle_20k_nesting_on_a_256k_stack ... ok
+test gen::capture::tests::capture_with_abstraction_puts_scope_last ... ok
+test gen::capture::tests::captures_only_are_in_syntax_order ... ok
+test gen::capture::tests::guest_body_is_an_opaque_capture_leaf ... ok
+test gen::capture::tests::iterative_capture_walkers_match_recursive_oracles ... ok
+test gen::capture::tests::no_capture_returns_none ... ok
+test gen::capture::tests::token_provenance_preserves_order_and_optional_shape ... ok
+test gen::category_capability_tests::data_cannot_be_a_generated_binder_sort ... ok
+test gen::category_capability_tests::data_cannot_declare_the_special_variable_form ... ok
+test gen::category_capability_tests::data_stays_structural_but_outside_generic_semantic_worklists ... ok
+test gen::category_capability_tests::path_loaded_concerns_have_an_exact_free_name_interface ... ok
+test gen::category_capability_tests::sigil_free_display_concern_still_has_its_complete_inert_interface ... ok
+test gen::compose_gen::tests::test_to_snake_case ... ok
+test gen::constructor_label_baselines::original_constructor_label_all_native_predicates ... ok
+test gen::constructor_label_baselines::original_constructor_label_byte_probe_keeps_exact_shallow_gates ... ok
+test gen::constructor_label_baselines::original_constructor_label_collection_and_opaque_spellings ... ok
+test gen::constructor_label_baselines::original_constructor_label_last_segment_and_unsupported_shapes ... ok
+test gen::constructor_label_baselines::original_constructor_label_scalar_classification_and_labels ... ok
+test gen::constructor_label_baselines::original_constructor_label_var_unicode_and_raw_spelling ... ok
+test gen::generatability::tests::the_intersection_matrix_is_computed_not_written_down ... FAILED
+test gen::native::eval::tests::classify_abstraction_still_aborts ... ok
+test gen::native::eval::tests::classify_guard_free_rule_unchanged ... ok
+test gen::native::eval::tests::classify_optional_guard_yields_guard_entry ... ok
+test gen::native::eval::tests::classify_top_level_guard_yields_guard_entry ... ok
+test gen::native::eval::tests::iterative_term_param_consumers_match_recursive_oracles ... ok
+test gen::native::eval::tests::native_term_param_consumers_handle_20k_nesting_on_a_256k_stack ... ok
+test gen::native::eval::tests::scc_partition_coalesces_cycles_but_not_dag_edges ... ok
+test gen::native::eval::tests::scc_partition_itself_is_stack_safe_on_a_deep_dependency_dag ... ok
+test gen::native::lossless_coercion::tests::bigint_to_bigrat_uses_get ... ok
+test gen::native::lossless_coercion::tests::bool_to_bigrat_uses_cast_bigrat_from_i64 ... ok
+test gen::native::lossless_coercion::tests::bool_to_int32_uses_as_cast ... ok
+test gen::native::lossless_coercion::tests::fixed_to_bigrat_uses_cast_bigrat_from_fixed ... ok
+test gen::native::lossless_coercion::tests::float32_to_bigrat_widens_via_f64_first ... ok
+test gen::native::lossless_coercion::tests::float64_to_bigrat_uses_cast_bigrat_from_f64_with_ok_question ... ok
+test gen::native::lossless_coercion::tests::int8_widens_to_int32_via_as_cast ... ok
+test gen::native::lossless_coercion::tests::int_to_bigrat_via_bigint_intermediate ... ok
+test gen::native::lossless_coercion::tests::lossy_edge_returns_none ... ok
+test gen::native::lossless_coercion::tests::other_kind_returns_none ... ok
+test gen::native::lossless_coercion::tests::uint8_widens_to_int16_via_as_cast ... ok
+test gen::native::lossless_coercion::tests::unsupported_edge_returns_none ... ok
+test gen::native::rust_code_rewrite::tests::a_non_literal_expect_message_is_refused_rather_than_dropped ... ok
+test gen::native::rust_code_rewrite::tests::addition_inside_method_args_rewrites ... ok
+test gen::native::rust_code_rewrite::tests::eval_demotes_to_a_structural_not_reduced_deferral ... ok
+test gen::native::rust_code_rewrite::tests::expect_carries_the_authors_message_instead_of_discarding_it ... ok
+test gen::native::rust_code_rewrite::tests::factorial_block_rewrites ... ok
+test gen::native::rust_code_rewrite::tests::leaves_comparison_operators_alone ... ok
+test gen::native::rust_code_rewrite::tests::leaves_non_arith_methods_alone ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_add ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_nested ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_pow ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_powf ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_product_with_turbofish ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_sqrt_ln_exp ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_sub_mul_div_rem ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_sum_with_turbofish ... ok
+test gen::native::rust_code_rewrite::tests::rewrites_unary_neg ... ok
+test gen::native::rust_code_rewrite::tests::unwrap_demotes_to_an_unreported_decline ... ok
+test gen::native::rust_code_rewrite::tests::wraps_in_result_closure_and_adapts_to_option_for_the_evaluator_lanes ... ok
+test gen::native_carrier::tests::accepts_nonrecursive_native_scalars ... ok
+test gen::native_carrier::tests::recognizes_direct_and_arc_zipper_products ... ok
+test gen::native_carrier::tests::rejects_unknown_recursive_native_carriers ... ok
+test gen::runtime::binder_congruence::tests::bundled_float_handler_languages_are_ambient_and_pi_with_only_ambient_canonicalizable ... ok
+test gen::runtime::binder_congruence::tests::every_declared_language_is_either_bundled_or_exempt ... ok
+test gen::runtime::binder_congruence::tests::generated_float_arms_are_exactly_the_declared_float_equations ... ok
+test gen::runtime::binder_congruence::tests::generated_float_is_unconditional_no_is_fresh_gate ... ok
+test gen::runtime::binder_congruence::tests::language_has_float_handler_agrees_with_should_emit_binder_congruence ... ok
+test gen::runtime::binder_congruence::tests::reconstruction_exemptions_are_exactly_the_composed_languages ... ok
+test gen::runtime::binder_congruence::tests::rep_float_arm_is_not_emitted_without_a_declared_float_equation ... ok
+test gen::runtime::disposition::census_refusal_red::a_construct_with_no_disposition_refuses_and_names_it ... ok
+test gen::runtime::disposition::census_refusal_red::a_fully_disposed_language_emits_nothing_at_all ... ok
+test gen::runtime::disposition::census_refusal_red::unselected_backend_retains_order_multiplicity_origins_and_census ... ok
+test gen::runtime::disposition::tests::generator_bug_is_exactly_declined_and_auto_injected ... ok
+test gen::runtime::disposition::tests::legacy_messages_reproduce_the_pre_existing_strings ... ok
+test gen::runtime::dovetail_report::dovetail_report_recursive_oracle::dovetail_pattern_pdas_match_recursive_equations_across_the_bundled_corpus ... ok
+test gen::runtime::dovetail_report::dovetail_report_recursive_oracle::dovetail_pattern_pdas_match_recursive_equations_on_bounded_nested_shapes ... ok
+test gen::runtime::dovetail_report::dovetail_report_recursive_oracle::dovetail_pattern_pdas_traverse_twenty_thousand_levels_on_a_small_stack ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::an_associated_constant_preserves_borrowed_unit_pattern_matching ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::constructor_identifier_field_is_not_publicly_forgeable ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::generated_enum_keeps_payloads_typed_and_compacts_unit_operators ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::map_pair_sentinel_is_emitted_from_the_shared_collection_census ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::non_category_scalar_collection_retains_its_exact_inline_codec ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::pathmap_mode_and_pair_sentinels_are_emitted_from_the_shared_collection_census ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::stable_discriminants_and_labels_remain_one_shared_census ... ok
+test gen::runtime::dovetail_report::op_enum::compact_encoding_tests::term_bearing_collection_literals_are_payload_free_structural_operators ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::all_categories_share_one_tagged_visit_and_assembly_task ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::category_kernel_census_is_independent_of_leaf_positions ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::category_rebuild_values_cannot_collide_with_private_sentinels ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::closed_required_and_binder0_descriptors_use_proved_fast_shapes ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::collection_literal_inverse_preserves_pairs_duplicates_and_pathmap_modes ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::leaf_category_kernels_close_all_normalization_references ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::scheduler_and_dispatcher_share_exact_constructor_tags ... ok
+test gen::runtime::dovetail_report::reconstruct::factored_assembly_tests::typed_inverse_follows_the_declared_collection_element ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::canonical_signature_and_machine_share_the_generated_layout ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::constructor_fields_have_one_shared_projection ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::generated_scalar_fragment_commits_literal_route_grammar_and_version ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::generated_string_fragment_uses_the_checked_native_string_route ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::one_layout_owns_dense_operator_and_category_tags ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::pathmap_artifact_preserves_mode_and_pair_roles_from_one_collection_census ... ok
+test gen::runtime::dovetail_report::semantic_adapter::tests::sentinel_identity_and_discriminant_share_one_exact_table ... ok
+test gen::runtime::dovetail_report::tests::base_rewrite_report_producer_populates_and_bareifies_sigma ... ok
+test gen::runtime::dovetail_report::tests::generated_report_fails_closed_for_binder_metapatterns ... ok
+test gen::runtime::dovetail_report::tests::generated_report_lowers_ac_bag_rewrite_on_the_typed_path ... ok
+test gen::runtime::dovetail_report::tests::generated_report_lowers_ac_bag_rewrite_to_pattern_ac ... ok
+test gen::runtime::dovetail_report::tests::generated_report_uses_structured_constructor_rules ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_detects_the_canonical_comm ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_detects_the_synchronous_pi_comm ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_keeps_the_asynchronous_single_element_reduct ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_rejects_a_binder_scope_as_a_bare_reduct_element ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_rejects_a_lambda_argument_of_a_non_binder_element ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_rejects_lambda_beta ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_rejects_structural_ac ... ok
+test gen::runtime::dovetail_report::tests::is_comm_rewrite_rejects_two_substitution_reducts ... ok
+test gen::runtime::dovetail_report::tests::is_structural_ac_rewrite_detects_open_rule ... ok
+test gen::runtime::dovetail_report::tests::is_structural_ac_rewrite_rejects_comm ... ok
+test gen::runtime::dovetail_report::tests::is_structural_ac_rewrite_rejects_fresh_rhs_var ... ok
+test gen::runtime::dovetail_report::tests::is_substitution_rewrite_detects_lambda_beta ... ok
+test gen::runtime::dovetail_report::tests::is_substitution_rewrite_rejects_nested_subst_rhs ... ok
+test gen::runtime::dovetail_report::tests::is_substitution_rewrite_rejects_non_binder_scope ... ok
+test gen::runtime::dovetail_report::tests::is_substitution_rewrite_rejects_rholang_comm ... ok
+test gen::runtime::dovetail_report::tests::is_substitution_rewrite_tracks_cross_category_binder ... ok
+test gen::runtime::dovetail_report::tests::needs_normal_term_false_for_pure_scalar_fold ... ok
+test gen::runtime::dovetail_report::tests::needs_normal_term_true_for_equation ... ok
+test gen::runtime::dovetail_report::tests::needs_normal_term_true_for_structural_rewrite ... ok
+test gen::runtime::dovetail_report::tests::needs_normal_term_true_for_substitution_rewrite ... ok
+test gen::runtime::dovetail_report::tests::premise_supported_is_exhaustive_and_only_congruence ... ok
+test gen::runtime::dovetail_report::tests::scalar_report_producer_stays_empty_of_rewrite_justifications ... ok
+test gen::runtime::dovetail_report::typed_lowering::structural_collection_literal_tests::cross_category_binder_uses_its_declared_body_visit_type ... ok
+test gen::runtime::dovetail_report::typed_lowering::structural_collection_literal_tests::lowering_emits_exact_value_pair_and_pathmap_shapes ... ok
+test gen::runtime::dovetail_report::typed_report::named_graph_tests::macro_graphs_native_collectors_observe_default_selection ... ok
+test gen::runtime::dovetail_report::typed_report::tests::every_declared_fold_body_defers_instead_of_panicking ... ok
+test gen::runtime::dovetail_report::withholding::tests::a_builtin_field_withholding_is_refused_because_it_was_never_a_child ... ok
+test gen::runtime::dovetail_report::withholding::tests::a_native_backed_category_field_is_still_a_severable_child ... ok
+test gen::runtime::dovetail_report::withholding::tests::a_nested_withholding_is_refused_by_name ... ok
+test gen::runtime::dovetail_report::withholding::tests::a_scalar_field_withholding_derives_its_position ... ok
+test gen::runtime::dovetail_report::withholding::tests::both_polarities_at_once_is_refused ... ok
+test gen::runtime::dovetail_report::withholding::tests::no_withholding_declares_no_severed_position ... ok
+test gen::runtime::environment::tests::closed_semantic_roots_can_be_bound_without_gaining_object_variables ... ok
+test gen::runtime::language::backend_include_tests::backend_includes_are_cfg_elided_before_macro_expansion ... ok
+test gen::runtime::language::backend_include_tests::typed_dovetail_module_reexports_only_its_public_operation_type ... ok
+test gen::runtime::language::recursive_oracle::deep_language_recursion_emission_fits_on_a_small_native_stack ... ok
+test gen::runtime::language::recursive_oracle::iterative_language_recursion_emission_matches_recursive_oracle ... ok
+test gen::runtime::language::tests::from_alternatives_deduplicates_only_by_semantic_fingerprint ... ok
+test gen::runtime::language::tests::generated_language_impl_inherits_metadata_runtime_default ... ok
+test gen::runtime::metadata::metadata_recursive_oracle::metadata_render_pdas_match_recursive_equations_across_the_bundled_corpus ... ok
+test gen::runtime::metadata::metadata_recursive_oracle::metadata_render_pdas_match_recursive_equations_on_bounded_nested_shapes ... ok
+test gen::runtime::metadata::metadata_recursive_oracle::metadata_render_pdas_traverse_twenty_thousand_levels_on_a_small_stack ... ok
+test gen::runtime::metadata::metadata_recursive_oracle::metadata_type_expr_pda_matches_recursive_equations_on_all_variants ... ok
+test gen::runtime::metadata::tests::a_flat_term_gains_no_parenthesis ... ok
+test gen::runtime::metadata::tests::a_nullary_constructor_reflects_as_its_surface_not_its_label ... ok
+test gen::runtime::metadata::tests::a_well_formed_options_value_renders_the_same_bytes_as_before ... ok
+test gen::runtime::metadata::tests::an_empty_binding_power_table_reflects_the_axiom_as_a_tautology ... ok
+test gen::runtime::metadata::tests::an_undecodable_option_refuses_the_reflection_instead_of_rendering_it_bracket_free ... ok
+test gen::runtime::metadata::tests::collection_type_name_distinguishes_hashmap_from_hashbag ... ok
+test gen::runtime::metadata::tests::generated_metadata_exposes_checked_language_version ... ok
+test gen::runtime::metadata::tests::metadata_embeds_checked_source_neutral_semantic_artifacts ... ok
+test gen::runtime::metadata::tests::metavariables_are_not_resolved_against_the_constructor_table ... ok
+test gen::runtime::metadata::tests::no_reflected_rule_is_vacuous_without_a_structural_reason ... ok
+test gen::runtime::metadata::tests::rewrite_metadata_marks_synthetic_injection_guard_as_guarded ... ok
+test gen::runtime::metadata::tests::the_associativity_axiom_really_does_nest_its_two_sides_differently ... ok
+test gen::runtime::metadata::tests::the_associativity_axiom_reflects_its_bracketing ... ok
+test gen::runtime::metadata::tests::the_reflected_equation_carries_its_name ... ok
+test gen::runtime::metadata::tests::the_refusal_is_caused_by_the_option_and_by_nothing_else ... ok
+test gen::runtime::metadata::tests::type_expr_to_string_renders_hashmap_collection ... ok
+test gen::runtime::numeric_cast_adapter::tests::any_grammar_derives_native_cast_adapter_with_zero_glue ... ok
+test gen::runtime::numeric_cast_adapter::tests::any_grammar_derives_object_cast_adapter_with_zero_glue ... ok
+test gen::runtime::predicate_lower::tests::lower_ac_match ... ok
+test gen::runtime::predicate_lower::tests::lower_conjunction ... ok
+test gen::runtime::predicate_lower::tests::lower_disjunction ... ok
+test gen::runtime::predicate_lower::tests::lower_exists_bounded_domain ... ok
+test gen::runtime::predicate_lower::tests::lower_forall_named_domain ... ok
+test gen::runtime::predicate_lower::tests::lower_implies ... ok
+test gen::runtime::predicate_lower::tests::lower_negated_relation_query ... ok
+test gen::runtime::predicate_lower::tests::lower_negation ... ok
+test gen::runtime::predicate_lower::tests::lower_nested_conjunction ... ok
+test gen::runtime::predicate_lower::tests::lower_relation_query ... ok
+test gen::runtime::predicate_lower::tests::lower_top ... ok
+test gen::runtime::rho_invocation::recursive_oracle::ac_template_token_pda_handles_20k_nesting_on_a_256k_stack ... ok
+test gen::runtime::rho_invocation::recursive_oracle::ac_template_token_pda_matches_recursive_equation ... ok
+test gen::runtime::rho_invocation::tests::float_bearing_drive_fn_assembles_the_float_routed_seed ... ok
+test gen::runtime::rho_invocation::tests::generated_mapper_rejects_structural_scalar_named_categories ... ok
+test gen::runtime::rho_invocation::tests::generated_mapper_uses_ast_constructors_and_checked_runtime_boundary ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_codegen_surface_is_deterministic ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_codegen_surface_takes_no_runtime_dependency ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_site_match_and_reflection ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_the_ac_firing_arm ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_the_contextual_join_arm ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_the_drive_fn_for_opted_in_lambda_only ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_the_in_rho_match_method ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_emits_the_report_free_match_method ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_exposes_rho_net_program_accessor ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_omits_the_drive_fn_for_non_opted_in_languages ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_invocation_without_base_rewrites_fails_closed ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_reflection_emits_the_hashset_arm ... ok
+test gen::runtime::rho_invocation::tests::generated_rho_net_reflection_emits_the_lambda_arm_for_pnew ... ok
+test gen::runtime::rho_invocation::tests::lambda_drive_fn_item_pins_certified_persistent_route_and_general_fallback ... ok
+test gen::runtime::rho_invocation::tests::report_free_bodies_canonicalize_for_a_float_bearing_language ... ok
+test gen::runtime::rho_invocation::tests::report_free_bodies_stay_uncanonicalized_for_non_float_languages ... ok
+test gen::runtime::rho_invocation::tests::shared_reflection_seed_wrappers_are_visible_to_the_parent_module ... ok
+test gen::runtime::rho_invocation::tests::token_text_field_reflects_while_guest_body_still_fails_closed ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_declaration_bridge_preserves_coalesced_and_dual_token_routes ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_declaration_bridge_qualifies_modes_without_rewriting_source_names ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_declaration_zero_rule_owner_survives_actual_core_bridge ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_declaration_zero_rules_keep_native_delimiters_and_name_equality ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_independent_presence_and_original_name_equality ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_legacy_payloads_are_not_reclassified_or_normalized ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_original_classifier_and_callback_correspondence ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_unsupported_identity_and_unobserved_interiors ... ok
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_native_observations_use_original_byte_type_and_element_probes ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_final_arity_counts_leading_capture_without_truncation ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_main_plain_slot_boundary_preserves_callback_before_refusal ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_main_propagates_optional_error_with_shared_slot_counter ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_mapped_slot_checks_only_after_original_body_validation ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_optional_group_refusal_retains_prior_guest_and_group_effects ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::numeric_admission::numeric_optional_slot_refusal_preserves_counter_and_suppresses_callback ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_class5_exclusion_only_sees_sole_top_level_collection ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_distinguishes_absent_and_empty_contexts ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_duplicate_declarations_use_last_role_and_last_body_category ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_leading_roles_and_capture_only_exceptions ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_main_collection_is_open_ended_but_optional_requires_literal_close ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_rejects_unsupported_operation_positions_and_param_roles ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_rejects_unsupported_types_even_when_unused ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_zip_map_sep_preserves_slot_payloads_and_drain_order ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::original_projection_zip_map_sep_refusal_gates ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::owned_binder_reuse::binder_slot_kind_controls_retained_declared_separator ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::owned_binder_reuse::missing_header_and_denial_precede_rule_observation ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::owned_binder_reuse::owned_numeric_refusal_is_not_structural_nonmatch ... ok
+test gen::runtime::wpda_codegen::binder::classifier_projection_tests::owned_binder_reuse::retained_guest_modes_preserve_order_duplicates_and_first_opener ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::binder_codegen_model_debug_preserves_compact_contracts ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::binder_codegen_models_are_stack_safe_at_depth_20k ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::binder_list_nested_in_optional_emits_shared_entry_and_loop_frames ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::nested_binder_and_optional_sites_preserve_typed_continuations ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::nested_optional_action_codegen_is_flat_and_preserves_leaf_order ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::nested_optional_action_codegen_is_stack_safe_at_depth_20k ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::nested_optional_classifier_and_emitter_preserve_frame_identity ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::optional_classifier_is_stack_safe_at_depth_20k ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::optional_projection_preserves_capture_roles_and_order ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::optional_projection_preserves_empty_and_refusal_counter_states ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::optional_projection_preserves_separator_gates_and_slot_failures ... ok
+test gen::runtime::wpda_codegen::binder::model_lifecycle_tests::traversal_marker_ids_are_dense_unique_and_decode_to_their_coordinates ... ok
+test gen::runtime::wpda_codegen::binder::tests::a_rule_whose_orders_already_agree_does_not_move ... ok
+test gen::runtime::wpda_codegen::binder::tests::binder_action_entry_emits_the_index_when_the_category_is_declared ... ok
+test gen::runtime::wpda_codegen::binder::tests::binder_action_entry_refuses_an_unresolvable_category_naming_it_and_the_rule ... ok
+test gen::runtime::wpda_codegen::binder::tests::classifies_fraction_multi_param_rule ... ok
+test gen::runtime::wpda_codegen::binder::tests::classifies_lambda_lam_rule ... ok
+test gen::runtime::wpda_codegen::binder::tests::emits_binder_prefix_arm_for_lambda ... ok
+test gen::runtime::wpda_codegen::binder::tests::emits_binder_rule_body_for_fraction ... ok
+test gen::runtime::wpda_codegen::binder::tests::emits_binder_rule_body_for_lambda ... ok
+test gen::runtime::wpda_codegen::binder::tests::every_bundled_rule_defines_and_constructs_the_same_field_order ... ok
+test gen::runtime::wpda_codegen::binder::tests::literal_top_guard_only_follows_term_producing_params ... ok
+test gen::runtime::wpda_codegen::binder::tests::multi_rule_binder_prefix_fork_keeps_rule_identity_in_stack_and_state ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_definition_follows_the_syntax_when_declaration_order_differs ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_fixture_really_does_declare_and_write_its_parameters_in_different_orders ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_gate_refuses_a_transposed_construction_naming_both_sequences ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_refusal_is_not_the_old_index_zero_answer ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_resolver_message_names_category_rule_site_and_declared_set ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_resolver_resolves_a_declared_category ... ok
+test gen::runtime::wpda_codegen::binder::tests::the_shipped_guarded_input_rule_does_not_move ... ok
+test gen::runtime::wpda_codegen::binder::traversal_recursive_oracle::traversal_sites_match_recursive_equations_on_bounded_nested_forests ... ok
+test gen::runtime::wpda_codegen::binder::traversal_recursive_oracle::traversal_sites_match_recursive_equations_on_branching_forest ... ok
+test gen::runtime::wpda_codegen::category_census_baselines::original_census_preserves_five_pass_priority_and_source_order ... ok
+test gen::runtime::wpda_codegen::category_census_baselines::original_label_index_requires_a_category_even_for_an_empty_bucket - should panic ... ok
+test gen::runtime::wpda_codegen::category_census_baselines::original_label_index_uses_bucket_owner_and_last_duplicate_coordinates ... ok
+test gen::runtime::wpda_codegen::collection::tests::binder_collection_infos_recurse_into_optional_groups ... ok
+test gen::runtime::wpda_codegen::collection::tests::classifies_4element_split_open_pattern ... ok
+test gen::runtime::wpda_codegen::collection::tests::classifies_hashbag_collection_rule ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_baseline_all_kinds_preserve_complete_descriptor ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_baseline_empty_literal_spellings_are_retained ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_baseline_pair_separator_uses_first_declared_result_category ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_baseline_rejects_inexact_context_and_syntax ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_open_collision_emits_fork_else_bare_consume_and_push ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_spec_table_coalesces_identical_duplicate_keys ... ok
+test gen::runtime::wpda_codegen::collection::tests::collection_spec_table_rejects_conflicting_duplicate_keys ... ok
+test gen::runtime::wpda_codegen::collection::tests::kv_sep_for_bag_and_set_in_a_map_category_are_none ... ok
+test gen::runtime::wpda_codegen::collection::tests::kv_sep_for_genuine_kv_containers_is_unchanged ... ok
+test gen::runtime::wpda_codegen::collection::tests::kv_sep_for_vec_in_a_map_category_is_none ... ok
+test gen::runtime::wpda_codegen::collection::tests::optional_inner_collection_codegen_tables_include_slot ... ok
+test gen::runtime::wpda_codegen::collection::tests::owned_collection_reuse::empty_declared_pair_separator_is_not_defaulted ... ok
+test gen::runtime::wpda_codegen::collection::tests::owned_collection_reuse::optional_collection_parameter_is_not_flattened ... ok
+test gen::runtime::wpda_codegen::collection::tests::structural_delimiter_collector_includes_grouping_collections_and_binder_closes ... ok
+test gen::runtime::wpda_codegen::facade::operand_floor_tests::operand_floor_uses_existing_result_reachability ... ok
+test gen::runtime::wpda_codegen::facade::operand_floor_tests::projection_operand_floor_matches_parser_classification ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_flatten_forest_pins_root_and_sibling_allocation_before_preorder_descent ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_mixfix_walk_pins_preorder_coordinates_borrowing_and_leaf_skips ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_tree_recursive_oracle_deep_shared_prefix_fits_small_stack ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_tree_recursive_oracle_preserves_branch_and_accept_order ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_tree_recursive_oracle_preserves_twins_and_refusal_order ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_tree_recursive_oracle_preserves_wide_first_occurrence_order ... ok
+test gen::runtime::wpda_codegen::factoring::factoring_tree_recursive_oracle::factoring_tree_recursive_oracle_separates_continuation_order_from_eager_accept_refusals ... ok
+test gen::runtime::wpda_codegen::factoring::limit_refusal_red::a_one_leaf_forest_refuses_instead_of_asserting ... ok
+test gen::runtime::wpda_codegen::factoring::limit_refusal_red::a_two_leaf_forest_refuses_nothing ... ok
+test gen::runtime::wpda_codegen::factoring::limit_refusal_red::an_empty_forest_reports_both_invariants_it_crosses ... ok
+test gen::runtime::wpda_codegen::factoring::limit_refusal_red::the_shared_refusal_prefix_says_what_could_not_be_encoded ... ok
+test gen::runtime::wpda_codegen::factoring::mixfix_descriptor_baselines::original_grouping_preserves_source_borrows_sorted_keys_and_first_category_last_label ... ok
+test gen::runtime::wpda_codegen::factoring::mixfix_descriptor_baselines::original_member_coordinates_preserve_repetition_capture_and_unresolved_stop_order ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_discovery_baselines::original_prefix_bp_map_uses_actual_infix_table_shape_eligibility_and_owner_coordinates ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_discovery_baselines::original_prefix_discovery_preserves_atomic_priority_rule_order_and_complete_members ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_member_descriptor_baselines::descriptor_items_retain_prefix_when_unresolved_or_nonmergeable_positions_stop_the_walk ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_member_descriptor_baselines::descriptor_items_use_owner_rule_binding_power_and_only_immediate_literal_guards ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_member_descriptor_baselines::descriptor_lookup_keeps_first_duplicate_and_unknown_body_suppresses_nested_fallback ... ok
+test gen::runtime::wpda_codegen::factoring::prefix_member_descriptor_baselines::descriptor_nested_body_search_preserves_source_order_and_collection_category_precedence ... ok
+test gen::runtime::wpda_codegen::factoring::spine_tree_lifecycle_tests::spine_tree_lifecycle_and_walkers_are_stack_safe_at_depth_20k ... ok
+test gen::runtime::wpda_codegen::factoring::spine_tree_lifecycle_tests::spine_tree_walkers_preserve_preorder_and_compact_debug_contracts ... ok
+test gen::runtime::wpda_codegen::factoring::tests::a_derived_coordinate_tracks_its_rule_across_a_shift_and_a_literal_does_not ... ok
+test gen::runtime::wpda_codegen::factoring::tests::all_twins_part_yields_accepts_only_forest ... ok
+test gen::runtime::wpda_codegen::factoring::tests::binder_items_cut_at_first_non_mergeable_position ... ok
+test gen::runtime::wpda_codegen::factoring::tests::calculator_cast_rules_excluded_from_factoring_a2 ... ok
+test gen::runtime::wpda_codegen::factoring::tests::collection_item_terminates_mergeability_leaf_side_only ... ok
+test gen::runtime::wpda_codegen::factoring::tests::emission_partition_is_the_factoring_model_while_const_on ... ok
+test gen::runtime::wpda_codegen::factoring::tests::fork_emission_rows_share_the_spine_trigger_position_per_group ... ok
+test gen::runtime::wpda_codegen::factoring::tests::fork_emission_table_is_value_identical_to_the_trait_default_per_grammar ... ok
+test gen::runtime::wpda_codegen::factoring::tests::inputbind_at_stance_follows_the_s1f5_const ... ok
+test gen::runtime::wpda_codegen::factoring::tests::interior_accept_becomes_sibling_leaf_with_accept_continue ... ok
+test gen::runtime::wpda_codegen::factoring::tests::interior_accept_defers_group_to_f5 ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_emission_follows_the_s1f5_2_const ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_emission_pins_fan_arm_prelude_and_tables ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_identity_partition_census_twin ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_interior_accept_defers_whole_group ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_multi_operand_shared_spine_defers ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_operand_absorbable_divergence_defers ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_param_leaf_commit_uses_replace_and_push ... ok
+test gen::runtime::wpda_codegen::factoring::tests::mixfix_partial_slice_cohort_degrades ... ok
+test gen::runtime::wpda_codegen::factoring::tests::non_uniform_body_src_defers_group ... ok
+test gen::runtime::wpda_codegen::factoring::tests::nullary_and_binder_members_merge_across_classifier_sources ... ok
+test gen::runtime::wpda_codegen::factoring::tests::prefix_accept_emission_pins_accept_fork ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_at_cohort_divergence_structure_pins ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_cast_rules_excluded_from_factoring_a2 ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_commit_coordinates_nullary_and_2plus ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_inputbind_at_cohort_factors_with_accept_continue ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_mixfix_other_cohorts_stay_unfactored ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_mixfix_send_cohorts_pin_two_groups ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_name_and_inputbind_at_cohorts_excluded_or_singleton ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_pnew_stays_a_singleton ... ok
+test gen::runtime::wpda_codegen::factoring::tests::rholang_proc_at_cohort_pins_three_groups_6_3_6 ... ok
+test gen::runtime::wpda_codegen::factoring::tests::root_accept_emission_puts_accept_fork_on_pre_root_arm ... ok
+test gen::runtime::wpda_codegen::factoring::tests::root_accept_yields_multi_root_forest ... ok
+test gen::runtime::wpda_codegen::factoring::tests::spine_emission_live_while_const_on ... ok
+test gen::runtime::wpda_codegen::factoring::tests::spine_emission_on_inputbind_accept_fork_pins ... ok
+test gen::runtime::wpda_codegen::factoring::tests::spine_emission_on_rholang_pins_dispositions_root_edge_and_tables ... ok
+test gen::runtime::wpda_codegen::factoring::tests::spine_id_space_clear_of_recovery_base_a9 ... ok
+test gen::runtime::wpda_codegen::factoring::tests::spine_trigger_branch_shape_pin ... ok
+test gen::runtime::wpda_codegen::factoring::tests::truncated_accept_commits_mid_rule_with_remainder ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::census_and_token_diagnostics_keep_derived_then_ambiguous_order ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::conflicting_ordinal_classifies_ambiguous_and_falls_back ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::emitted_table_is_election_inert_for_any_model ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::emitted_value_matches_the_walker_trait_default ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::equal_ordinals_preserve_first_tag_and_ambiguous_duplicates_accumulate ... ok
+test gen::runtime::wpda_codegen::fork_emission::tests::equal_value_duplicate_dedups_to_one_row ... ok
+test gen::runtime::wpda_codegen::forks::tests::cluster3_bp_tier_constants_are_strictly_increasing ... ok
+test gen::runtime::wpda_codegen::forks::tests::contextual_keyword_retains_fork_only_when_primary_is_represented ... ok
+test gen::runtime::wpda_codegen::forks::tests::emit_first_set_fork_single_branch_ok ... ok
+test gen::runtime::wpda_codegen::forks::tests::emit_first_set_fork_three_branches_yields_fork_arm ... ok
+test gen::runtime::wpda_codegen::forks::tests::emit_infix_lex_fork_emits_operator_action_variants ... ok
+test gen::runtime::wpda_codegen::forks::tests::emit_lex_fork_emits_peek_alternatives_check ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::corpus_hygiene::the_archived_entries_are_not_reconstructible_from_their_debug ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::corpus_hygiene::the_archived_entries_carry_their_tier_3_ruling ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::corpus_hygiene::two_of_the_three_archived_seeds_are_one_counterexample_modulo_spans ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv1_cohort_litroot_witness ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv1_cohort_paramroot_dump ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv1_cohort_paramroot_witness ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv1_noloss_symmetry_with_collisions ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv2_heterogeneous_infix_classifies ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv2_nullary_multi_literal_total ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv3_heterogeneous_edge_in_reach ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv4_fork_survival_flag_inside_gate ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv6_no_hardcoded_delimiters ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv7_nullary_multi_literal_classifies ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv8_mixfix_surface_noloss ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_inv8_prefix_surface_noloss ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_props_inv6 ... ok
+test gen::runtime::wpda_codegen::grammar_generality_prop::grammar_generality_props_structure ... ok
+test gen::runtime::wpda_codegen::guest_mode_descriptor_baselines::original_guest_first_matching_mode_and_opener_win ... ok
+test gen::runtime::wpda_codegen::guest_mode_descriptor_baselines::original_guest_first_opener_without_push_does_not_search_later_duplicates ... ok
+test gen::runtime::wpda_codegen::guest_mode_descriptor_baselines::original_guest_missing_opener_push_or_mode_returns_empty ... ok
+test gen::runtime::wpda_codegen::guest_mode_descriptor_baselines::original_guest_same_mode_push_preserves_order_duplicates_and_ignores_unread_flags ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::a_mixfix_ident_part_that_is_not_a_capture_is_rejected ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::an_ident_as_the_pratt_left_operand_is_rejected ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::each_refusal_carries_the_offending_rules_own_label ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::enforce_admits_both_routed_shapes ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::enforce_emits_a_readable_compile_error ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::every_violation_is_reported_not_just_the_first ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::rules_without_an_ident_param_are_untouched ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::the_call_shape_is_routed_and_its_part_is_really_a_capture ... ok
+test gen::runtime::wpda_codegen::ident_capture_routing::tests::the_literal_leading_shape_is_routed_by_the_binder_machine ... ok
+test gen::runtime::wpda_codegen::infix::tests::a_declared_mixfix_operand_still_emits_its_table ... ok
+test gen::runtime::wpda_codegen::infix::tests::an_undeclared_mixfix_operand_refuses_and_names_the_rule_label ... ok
+test gen::runtime::wpda_codegen::infix::tests::classifies_binary_infix_same_cat ... ok
+test gen::runtime::wpda_codegen::infix::tests::classifies_cross_cat_infix ... ok
+test gen::runtime::wpda_codegen::infix::tests::classifies_postfix ... ok
+test gen::runtime::wpda_codegen::infix::tests::heterogeneous_operand_binary_classifies_as_mixfix ... ok
+test gen::runtime::wpda_codegen::infix::tests::inline_token_capture::inline_capture_names_and_legacy_positions ... ok
+test gen::runtime::wpda_codegen::infix::tests::inline_token_capture::inline_capture_payload_and_buffer_are_exact ... ok
+test gen::runtime::wpda_codegen::infix::tests::inline_token_capture::inline_capture_sequence_preserves_declared_parameters ... ok
+test gen::runtime::wpda_codegen::infix::tests::owned_infix_reuse::owned_infix_projection_keeps_admission_and_nonassociativity_explicit ... ok
+test gen::runtime::wpda_codegen::infix::tests::owned_infix_reuse::owned_infix_projection_preserves_absence_other_positions_and_immediate_types ... ok
+test gen::runtime::wpda_codegen::infix::tests::owned_infix_reuse::owned_infix_source_order_crosses_result_buckets_and_preserves_duplicate_receipts ... ok
+test gen::runtime::wpda_codegen::infix::tests::projected_infix_views_preserve_absence_and_unsupported_positions ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_ident_capture_in_both_mixfix_branches ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_matches_raw_and_unicode_identifiers ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_never_filters_unsupported_positions ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_nullary_literals_and_postfix_flags ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_open_right_edge_and_same_precedence ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_preserves_parameter_declaration_order ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_rejects_missing_and_empty_observations ... ok
+test gen::runtime::wpda_codegen::infix::tests::projection_baseline_repetition_preserves_separator_and_close_run ... ok
+test gen::runtime::wpda_codegen::kind_dispatch::tests::cross_category_closed_rule_remains_on_the_lex_alt_prefix_surface ... ok
+test gen::runtime::wpda_codegen::kind_dispatch::tests::ident_certificate_follows_transparent_projection_and_source_extensions ... ok
+test gen::runtime::wpda_codegen::kind_dispatch::tests::quoted_bind_rows_preserve_rule_associations ... ok
+test gen::runtime::wpda_codegen::kind_dispatch::tests::same_category_led_rule_exists_only_on_the_lex_alt_infix_surface ... ok
+test gen::runtime::wpda_codegen::lit_boundary::tests::a_sign_is_extended_by_digits_only ... ok
+test gen::runtime::wpda_codegen::lit_boundary::tests::layout_oracle_detects_auxiliary_tokens_in_named_modes ... ok
+test gen::runtime::wpda_codegen::lit_boundary::tests::layout_oracle_uses_lexer_ranges_only_for_auxiliary_channels ... ok
+test gen::runtime::wpda_codegen::lit_boundary::tests::word_shaped_and_word_bounded_is_dropped ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_alphabet_sorts_deduplicates_caps_at_127_and_preserves_coarse_class ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_expression_observations_and_suffix_union_keep_nullable_payloads ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_fixpoints_distinguish_ungrounded_grounded_nullable_empty_and_synthetic ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_parameter_map_is_top_level_ordered_last_supported_write_wins ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_suffix_rows_keep_nonzero_position_wrap_overwrites_and_sorted_emission ... ok
+test gen::runtime::wpda_codegen::parikh_tables::parikh_descriptor_baselines::original_zero_suffix_does_not_erase_an_earlier_colliding_position_key ... ok
+test gen::runtime::wpda_codegen::prefix::atomic_prefix_descriptor_baselines::atomic_prefix_baseline_all_excluded_shapes_are_empty ... ok
+test gen::runtime::wpda_codegen::prefix::atomic_prefix_descriptor_baselines::atomic_prefix_baseline_led_lookup_first_matching_row_and_exact_fields ... ok
+test gen::runtime::wpda_codegen::prefix::atomic_prefix_descriptor_baselines::atomic_prefix_baseline_patterned_uses_home_context_and_order ... ok
+test gen::runtime::wpda_codegen::prefix::atomic_prefix_descriptor_baselines::atomic_prefix_baseline_six_quotation_sites_preserve_indices ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_cast_before_ordering_and_second_hop_lookup ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_cycle_can_repeat_the_primary_result ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_expand_only_projection_then_one_infix ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_keep_result_first_sorted_tail_and_first_name_position ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_preserve_bnf_normalization_and_missing_row_boundary - should panic ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::original_grouping_sources_threshold_counts_distinct_cast_indices ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::shared_grouping_sources_accept_neutral_handles_to_the_same_original_classifiers ... ok
+test gen::runtime::wpda_codegen::prefix::grouping_source_descriptor_baselines::shared_grouping_sources_preserve_original_classifier_callbacks_and_order ... ok
+test gen::runtime::wpda_codegen::prefix::ident_recursive_oracle::iterative_var_only_analysis_handles_20k_projection_depth_on_a_256k_stack ... ok
+test gen::runtime::wpda_codegen::prefix::ident_recursive_oracle::iterative_var_only_analysis_matches_recursive_equation_and_first_sets_on_corpus ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_conservative_fallback_accepts_only_present_first_literal ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_explicit_var_can_seed_an_undeclared_category ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_home_var_requires_first_declaration_and_any_first_var ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_nonatomic_edge_needs_param_then_legacy_category ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_pure_cycles_and_structural_tails_have_distinct_results ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_var_terminal_and_same_category_skip_entire_suffix ... ok
+test gen::runtime::wpda_codegen::prefix::native_first_descriptor_baselines::native_first_baseline_all_original_native_kinds ... ok
+test gen::runtime::wpda_codegen::prefix::native_first_descriptor_baselines::native_first_baseline_category_first_match_and_native_presence ... ok
+test gen::runtime::wpda_codegen::prefix::native_first_descriptor_baselines::native_first_baseline_first_eligible_token_preserves_payload_identity ... ok
+test gen::runtime::wpda_codegen::prefix::native_first_descriptor_baselines::native_first_baseline_integer_context_and_kind_matrix ... ok
+test gen::runtime::wpda_codegen::prefix::native_first_descriptor_baselines::native_first_baseline_other_families_exact_order_and_guards ... ok
+test gen::runtime::wpda_codegen::prefix::neutral_prefix_pattern_reuse::empty_guard_key_collision_preserves_guard_sensitive_ident_observation ... ok
+test gen::runtime::wpda_codegen::prefix::neutral_prefix_pattern_reuse::equivalent_native_sites_share_keys_but_guest_binding_shape_stays_distinct ... ok
+test gen::runtime::wpda_codegen::prefix::neutral_prefix_pattern_reuse::neutral_constructor_keys_preserve_complete_original_equality_partition ... ok
+test gen::runtime::wpda_codegen::prefix::neutral_prefix_pattern_reuse::neutral_individual_observations_match_original_quotation ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_bucket_driver_baselines::prefix_bucket_baseline_cross_lhs_binder_atomic_projection_order ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_bucket_driver_baselines::prefix_bucket_baseline_duplicate_indexed_rules_remain_distinct_branches ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_bucket_driver_baselines::prefix_bucket_baseline_indexed_roster_and_first_insertion_order ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_bucket_driver_baselines::prefix_bucket_baseline_missing_category_falls_back_or_skips_at_original_sites ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_bucket_driver_baselines::prefix_bucket_baseline_parenthesis_exclusion_is_only_for_binders ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_any_first_legacy_var_suppresses_synthetic_var ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_binder_leading_category_precedes_legacy_category ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_builtin_scalar_quotes_keep_boolean_union_one_row ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_capture_and_guest_preserve_distinct_quote_keys ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_fifo_cycles_duplicates_and_undeclared_sources ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_first_declaration_and_collection_trim_all_trailing_opens ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_native_seed_order_dedup_and_bigint_context ... ok
+test gen::runtime::wpda_codegen::prefix::prefix_first_set_baselines::first_set_baseline_syntax_presence_controls_each_distinct_fallback ... ok
+test gen::runtime::wpda_codegen::prefix::tests::arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_integer_rule_emits_an_arm ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_every_legacy_nonterminal_kind ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_ident_guard_is_prefix_only ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_judgement_priority_and_absence ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_literal_payload_is_unchanged ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_native_default_and_custom_election ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_nullary_run_requires_all_literals ... ok
+test gen::runtime::wpda_codegen::prefix::tests::atomic_projection_baseline_uses_first_eligible_literal_payload ... ok
+test gen::runtime::wpda_codegen::prefix::tests::bucket_driver_shared::fallible_context::fallible_workers_preserve_outputs_and_stop_at_every_reached_callback ... ok
+test gen::runtime::wpda_codegen::prefix::tests::bucket_driver_shared::prefix_bucket_shared_compatibility_queries_remain_lazy ... ok
+test gen::runtime::wpda_codegen::prefix::tests::bucket_driver_shared::prefix_bucket_shared_two_classification_passes_and_plain_payload ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_boolean_as_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_float_as_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_integer_literal_as_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_literal_patterned_bool ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_literal_patterned_int ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_string_as_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::classifies_terminal_keyword ... ok
+test gen::runtime::wpda_codegen::prefix::tests::cross_cat_projection_is_non_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::cross_category_closed_prefix_seed_does_not_consume_the_result_floor ... ok
+test gen::runtime::wpda_codegen::prefix::tests::cross_category_paren_dispatch_preserves_source_rules ... ok
+test gen::runtime::wpda_codegen::prefix::tests::default_string_action_uses_the_shared_left_to_right_decoder ... ok
+test gen::runtime::wpda_codegen::prefix::tests::empty_rule_list_emits_no_arms ... ok
+test gen::runtime::wpda_codegen::prefix::tests::every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule ... ok
+test gen::runtime::wpda_codegen::prefix::tests::first_set_includes_leading_structural_capture_terminals ... ok
+test gen::runtime::wpda_codegen::prefix::tests::ident_first_seed_excludes_closed_data_categories ... ok
+test gen::runtime::wpda_codegen::prefix::tests::judgement_style_infix_rule_is_non_atomic_in_phase_a2 ... ok
+test gen::runtime::wpda_codegen::prefix::tests::judgement_style_nullary_multi_literal_is_nullary_literal_run ... ok
+test gen::runtime::wpda_codegen::prefix::tests::judgement_style_nullary_terminal_is_terminal_keyword ... ok
+test gen::runtime::wpda_codegen::prefix::tests::literal_patterned_int_emits_integer_lit_guard ... ok
+test gen::runtime::wpda_codegen::prefix::tests::multi_item_rule_is_non_atomic ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_atomic_reuse::owned_atomic_admission_precedes_observation_and_needs_no_header ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_atomic_reuse::owned_atomic_preserves_unsupported_legacy_positions ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_atomic_reuse::owned_atomic_propagates_literal_error_without_reclassifying_it ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_atomic_reuse::owned_atomic_unary_keeps_optional_and_nested_types_unsupported ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_atomic_reuse::owned_atomic_unary_preserves_raw_spelling ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_cast_reuse::ambiguous_original_wrapper_election_is_refused_without_guessing_a_winner ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_cast_reuse::original_trigger_lookup_precedes_and_can_skip_unavailable_later_flags ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_cast_reuse::owned_cast_flags_and_results_match_original_raw_and_normalized_rules ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_cast_reuse::unavailable_body_and_explicit_fold_are_not_semantic_nonmatches ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_descriptor_admission_and_cast_refusals_never_publish_artifacts ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_descriptor_position_bound_fails_before_cast_callbacks ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_owned_descriptor_artifact_matches_original_macro_workers ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_owned_descriptor_artifact_preserves_reordered_duplicate_occurrences ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_admission_and_roster_errors_do_not_publish_buckets ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_complete_mixed_native_crosscategory_buckets_match_original ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_explicit_reordered_duplicate_occurrences_match_original ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_guest_capture_and_optional_shapes_match_original ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_large_declared_power_uses_ranked_operand_floor ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::owned_prefix_missing_literal_observation_remains_a_typed_error ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_prefix_reuse::tokenless_projection_row_survives_an_empty_lexical_first_set ... ok
+test gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_includes_the_unified_nullary_bucket ... ok
+test gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket ... ok
+test gen::runtime::wpda_codegen::prefix::tests::prefix_operator_and_projection_share_one_ambiguity_bucket ... ok
+test gen::runtime::wpda_codegen::prefix::tests::same_category_led_rule_is_excluded_from_prefix_dispatch ... ok
+test gen::runtime::wpda_codegen::prefix::tests::split_keyword_and_open_paren_retains_its_second_token_state ... ok
+test gen::runtime::wpda_codegen::prefix::tests::terminal_keyword_emits_fixed_match_guard ... ok
+test gen::runtime::wpda_codegen::prefix::tests::two_collections_with_one_opener_are_both_emitted ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_bucket_key_retains_token_delimiters_and_guard_text ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_bucket_order_is_first_key_occurrence_and_descriptors_append ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_empty_guard_key_collision_retains_first_payload_in_both_directions ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_group_first_records_ordered_duplicate_members_not_leader ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_initiating_rows_preserve_static_ordinal_and_skip_group_rest ... ok
+test gen::runtime::wpda_codegen::prefix::unified_prefix_descriptor_baselines::original_missing_members_refusal_preserves_accumulator_and_exact_error ... ok
+test gen::runtime::wpda_codegen::recovery::tests::recovery_terminals_include_collection_separators_and_delimiters ... ok
+test gen::runtime::wpda_codegen::recovery::tests::recovery_terminals_include_synthetic_literal_payload_names ... ok
+test gen::runtime::wpda_codegen::refinement::tests::and_or_not_compose ... ok
+test gen::runtime::wpda_codegen::refinement::tests::category_is_refined_returns_false_for_unknown ... ok
+test gen::runtime::wpda_codegen::refinement::tests::empty_refinement_emits_nothing ... ok
+test gen::runtime::wpda_codegen::refinement::tests::linear_multi_var_emits_compile_error ... ok
+test gen::runtime::wpda_codegen::refinement::tests::linear_single_var_lowers ... ok
+test gen::runtime::wpda_codegen::refinement::tests::missing_native_type_emits_compile_error ... ok
+test gen::runtime::wpda_codegen::refinement::tests::quantified_unbounded_emits_compile_error ... ok
+test gen::runtime::wpda_codegen::refinement::tests::registration_emits_register_call ... ok
+test gen::runtime::wpda_codegen::refinement::tests::term_eq_var_constant_lowers ... ok
+test gen::runtime::wpda_codegen::scan_site::tests::a_literal_site_without_left_evidence_carries_the_boundary_test ... ok
+test gen::runtime::wpda_codegen::scan_site::tests::every_site_declares_both_obligations ... ok
+test gen::runtime::wpda_codegen::scan_site::tests::registry_is_exhaustively_emitted ... ok
+test gen::runtime::wpda_codegen::scan_site::tests::site_ids_are_unique ... ok
+test gen::runtime::wpda_codegen::semantic_actions::sibling_refusal_red::a_declared_source_category_still_builds_its_row ... ok
+test gen::runtime::wpda_codegen::semantic_actions::sibling_refusal_red::an_ident_source_is_not_a_coercion_and_neither_refuses_nor_enters_the_table ... ok
+test gen::runtime::wpda_codegen::semantic_actions::sibling_refusal_red::an_undeclared_source_category_refuses_in_every_coercion_table ... ok
+test gen::runtime::wpda_codegen::semantic_actions::sibling_refusal_red::the_builtin_token_class_predicate_separates_ident_from_a_real_category ... ok
+test gen::runtime::wpda_codegen::semantic_actions::sibling_refusal_red::the_fixture_reaches_the_source_category_lookup ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::empty_language_emits_none ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::integer_literal_emits_action_with_arity_1 ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::literal_patterned_int128_emits_as_i128_conversion ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::literal_patterned_int_emits_action_with_numlit_wrapper ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::literal_patterned_uint128_emits_as_u128_conversion ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::literal_patterned_uint64_emits_as_u64_conversion ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::literal_patterned_usize_emits_as_u64_with_usize_narrow ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::mixed_rule_shapes_emits_only_atomic_arms ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::partitioned_action_dispatch_routes_each_category_once ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::resolved_operand_category_emits_the_index_and_does_not_refuse ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::shared_rule_observations_match_original_query_bodies ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::terminal_keyword_emits_action_pushing_nullary_variant ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::the_red2_mutation_is_applied ... ok
+test gen::runtime::wpda_codegen::semantic_actions::tests::unresolved_operand_category_refuses_naming_the_category_and_the_rule ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::noadmit_object_keeps_literal_synthesis_without_implicit_variable ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_cross_category_binder_families ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_explicit_var_suppression ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_five_collection_kinds ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::owned_synthesis_reuse::owned_synthesis_matches_original_native_and_collection_rules ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_binder_pair_order_and_one_lambda_per_home ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_collection_trims_all_trailing_opens_but_splits_once ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_data_categories_keep_only_declared_rules ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_duplicate_and_missing_parse_categories ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_duplicate_declarations_keep_two_binder_passes ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_exact_user_literal_collection_var_phase_order ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_baseline_explicit_first_item_var_suppresses_native_and_collection_vars ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesis_original_invalid_name_order_follows_declarations_not_output_buckets ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesizes_for_native_type_without_literal_block ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthesizes_literal_patterned_rule_per_literal_category ... ok
+test gen::runtime::wpda_codegen::synthetic::tests::synthetic_token_capture::synthetic_capture_transport_preserves_names_order_and_admission ... ok
+test gen::runtime::wpda_codegen::tests::collect_categories_in_source_order ... ok
+test gen::runtime::wpda_codegen::tests::emits_engine_struct_and_tables ... ok
+test gen::runtime::wpda_codegen::tests::emitted_module_parses_as_rust ... ok
+test gen::runtime::wpda_codegen::tests::empty_language_does_not_panic ... ok
+test gen::runtime::wpda_codegen::tests::fork_emission_ordinal_table_is_generated_and_overridden ... ok
+test gen::runtime::wpda_codegen::tests::generated_engine_emits_sound_structural_dedup_witness ... ok
+test gen::runtime::wpda_codegen::tests::parse_all_facade_reports_realization_cap_overflow ... ok
+test gen::runtime::wpda_codegen::tests::parse_all_facade_returns_weight_per_realized_term ... ok
+test gen::runtime::wpda_codegen::tests::prefix_router_scale_family_has_fixed_control_depth ... ok
+test gen::runtime::wpda_codegen::tests::primary_category_idx_zero_for_empty ... ok
+test gen::runtime::wpda_codegen::tests::primary_src_idx_is_first_declared_category ... ok
+test gen::runtime::wpda_codegen::tests::rule_indices_are_unique_within_category ... ok
+test gen::runtime::wpda_codegen::tests::sub_tree_modules_declared ... ok
+test gen::runtime::wpda_codegen::tests::unwinding_category_entry_does_not_guess_first_gss_predecessor ... ok
+test gen::runtime::wpda_codegen::tests::walker_emits_parse_via_wpda_per_category ... ok
+test gen::runtime::wpda_codegen::tests::walker_emits_recovering_parser ... ok
+test gen::runtime::wpda_codegen::tests::walker_emits_source_generic_single_parse_facade ... ok
+test gen::runtime::wpda_codegen::tests::walker_emits_wpds_parse_error_type ... ok
+test gen::runtime::wpda_codegen::tests::walker_recovering_parser_signature_uses_recovery_attempt ... ok
+test gen::runtime::wpda_codegen::tests::walker_recovering_parser_threads_mutable_slice_source ... ok
+test gen::runtime::wpda_codegen::tests::walker_routes_identifier_lex_alternatives_to_var_rules ... ok
+test gen::runtime::wpda_codegen::tests::walker_smoke_test_calc_shaped_grammar ... ok
+test gen::syntax::debug::tests::collection_free_language_emits_no_collection_helpers ... ok
+test gen::syntax::debug::tests::collection_helpers_are_emitted_only_for_declared_uses ... ok
+test gen::syntax::display::raw_mode_boundary_tests::raw_region_spacing_follows_declared_mode_ownership ... ok
+test gen::syntax::display::tests::cross_category_prefix_uses_source_binding_power ... ok
+test gen::syntax::display::tests::cross_category_quote_sigil_still_uses_operand_protection ... ok
+test gen::syntax::display::tests::delimited_collections_space_word_delimiters_from_their_items ... ok
+test gen::syntax::display::tests::exhaustive_match_codegen_uses_the_shared_constructor_census ... ok
+test gen::syntax::display::tests::explicit_grouping_frame_is_not_a_sigil_prefix ... ok
+test gen::syntax::display::tests::literal_spacing_preserves_capture_word_boundaries_symmetrically ... ok
+test gen::syntax::display::tests::non_quote_leading_literal_is_not_a_sigil_prefix ... ok
+test gen::syntax::display::tests::projection_operand_atomic_child_bp_exceeds_every_source_bp ... ok
+test gen::syntax::display::tests::projection_operand_auto_injected_projection_also_forwards_min_bp ... ok
+test gen::syntax::display::tests::projection_operand_explicit_projection_forwards_min_bp ... ok
+test gen::syntax::display::tests::projection_operand_same_category_rule_is_not_a_projection ... ok
+test gen::syntax::display::tests::sigil_wrap_preserves_parser_operator_boundaries ... FAILED
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::authored_bridge_does_not_fabricate_source_for_synthetic_collection_rules ... ok
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::authored_bridge_retains_original_rules_under_one_owner_before_lowering ... ok
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::inline_hashmap_slot_preserves_map_kind_and_separator ... ok
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::noadmit_object_projects_as_semantic_category_without_auto_var ... ok
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::optional_group_preserves_its_nested_collection_descriptor ... ok
+test gen::syntax::parser::prattail_bridge::collection_projection_tests::pathmap_category_retains_default_separator_for_valued_entries ... ok
+test gen::syntax::parser::prattail_bridge::ddl_migration_round_trip::every_compile_time_grammar_has_a_lossless_structural_language3_value ... ok
+test gen::syntax::parser::prattail_bridge::prediction_export_tests::closed_data_categories_keep_parsers_but_do_not_export_prediction_statics ... ok
+test gen::syntax::parser::prattail_bridge::recursive_oracle::pattern_conversion_pda_handles_20k_nesting_on_a_256k_stack ... ok
+test gen::syntax::parser::prattail_bridge::recursive_oracle::pattern_conversion_pda_matches_recursive_equation ... ok
+test gen::syntax::parser::prattail_bridge::recursive_oracle::token_group_walk_matches_recursive_equation_and_handles_20k_nesting ... ok
+test gen::syntax::parser::prattail_bridge::refusal_tests::a_lexer_soundness_rejection_returns_a_message_naming_both_tokens ... ok
+test gen::syntax::parser::prattail_bridge::refusal_tests::an_out_of_domain_option_value_refuses_instead_of_asserting ... ok
+test gen::syntax::synonymy::filler_tests::surface_fillers_follow_declared_variable_admission ... ok
+test gen::syntax::var_inference::exhaustive_match_tests::a_free_variable_arm_does_not_cover_the_bound_payload ... ok
+test gen::syntax::var_inference::exhaustive_match_tests::closed_hol_result_traverses_application_without_a_nonexistent_variable_head ... ok
+test gen::syntax::var_inference::exhaustive_match_tests::exhaustive_match_codegen_retains_fallback_for_uncovered_patterns ... ok
+test gen::syntax::var_inference::recursive_oracle::deep_inference_metadata_walks_fit_on_a_small_native_stack ... ok
+test gen::syntax::var_inference::recursive_oracle::iterative_inference_walkers_match_recursive_oracles ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_accepts_one_name_with_one_pattern_in_several_modes ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_builtin_aliases_use_the_resolved_parser_patterns ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_failures_never_become_empty_successes ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_identifier_override_retains_keyword_filtering ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_keeps_each_token_kind_and_order ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_reports_missing_kind_without_fabrication ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_preserves_declared_tokens_and_caches_results ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_refuses_one_name_with_different_mode_patterns ... ok
+test gen::term_gen::capture_samples::tests::capture_sampling_resolves_a_raw_mode_pop_token ... ok
+test gen::term_gen::ident_pool_refusal_red::a_pool_emptied_by_terminal_collisions_refuses_differently ... ok
+test gen::term_gen::ident_pool_refusal_red::a_workable_ident_pattern_still_yields_a_pool ... ok
+test gen::term_gen::ident_pool_refusal_red::an_ident_pattern_that_admits_nothing_refuses ... ok
+test gen::term_gen::tests::count_split_guard_only_optional ... ok
+test gen::term_gen::tests::count_split_mixed_optional ... ok
+test gen::term_gen::tests::count_split_no_optionals_is_zero ... ok
+test gen::term_gen::tests::count_split_terms_only_matches_legacy ... ok
+test gen::term_gen::tests::count_split_top_level_guard_not_counted ... ok
+test gen::term_ops::arm_integrity::tests::every_term_op_module_is_covered ... ok
+test gen::term_ops::arm_integrity::tests::no_term_op_leaf_treats_a_collection_literal_beyond_the_ratchet ... ok
+test gen::term_ops::arm_integrity::tests::readzipper_writezipper_use_the_shared_recursive_carrier ... ok
+test gen::term_ops::arm_integrity::tests::the_empty_fixture_cannot_reach_the_collection_literal_branch ... ok
+test gen::term_ops::arm_integrity::tests::the_fixture_actually_reaches_the_collection_literal_branch ... ok
+test gen::term_ops::checked_native::tests::leaf_capabilities_match_concrete_runtime_implementations ... ok
+test gen::term_ops::checked_native::tests::selected_defaults_follow_only_owning_arc_dependencies ... ok
+test gen::term_ops::checked_source::tests::actual_rholang_checked_source_capture ... ok
+test gen::term_ops::checked_source::tests::actual_rholang_checked_source_tags_cover_every_original_constructor ... FAILED
+test gen::term_ops::collection_walk::tests::a_collection_without_a_recorded_container_defaults_once ... ok
+test gen::term_ops::collection_walk::tests::a_leaf_absorbs_optionality_and_dominates_the_collection_flags ... ok
+test gen::term_ops::collection_walk::tests::a_primitive_element_is_never_walked_per_element ... ok
+test gen::term_ops::collection_walk::tests::every_collection_type_declares_its_order_faithfulness ... ok
+test gen::term_ops::collection_walk::tests::order_agnostic_traversals_may_walk_an_unordered_container ... ok
+test gen::term_ops::collection_walk::tests::the_carrier_classification_is_total_and_every_carrier_is_reachable ... ok
+test gen::term_ops::collection_walk::tests::the_emitted_walk_carries_the_callers_body_and_respects_order ... ok
+test gen::term_ops::collection_walk::tests::the_optional_bit_is_independent_of_the_collection_bit ... ok
+test gen::term_ops::depth::tests::a_leaf_field_contributes_no_push ... ok
+test gen::term_ops::depth::tests::collection_depth_hashbag_pushes_the_element_not_the_count ... ok
+test gen::term_ops::depth::tests::collection_depth_hashmap_pushes_both_keys_and_values ... ok
+test gen::term_ops::depth::tests::every_container_shape_is_walked_per_element ... ok
+test gen::term_ops::dummy_receipts::tests::emit_compilable_selected_recipe_and_overflow_fixture ... ok
+test gen::term_ops::dummy_receipts::tests::invalid_order_and_projection_failure_are_not_zero_receipts ... ok
+test gen::term_ops::dummy_receipts::tests::literal_collections_reuse_the_existing_element_boundary ... ok
+test gen::term_ops::dummy_receipts::tests::regular_optional_and_map_sites_follow_actual_drop_branch_order ... ok
+test gen::term_ops::dummy_receipts::tests::table_retains_exact_selection_order_and_repeated_dependencies ... ok
+test gen::term_ops::ground::tests::a_leaf_field_contributes_no_push ... ok
+test gen::term_ops::ground::tests::a_pathmap_checks_the_key_always_and_the_value_only_when_set ... ok
+test gen::term_ops::ground::tests::collection_ground_hashbag_pushes_the_element_not_the_count ... ok
+test gen::term_ops::ground::tests::collection_ground_hashmap_pushes_both_keys_and_values ... ok
+test gen::term_ops::ground::tests::every_container_shape_is_walked_per_element ... ok
+test gen::term_ops::ground::tests::the_var_arm_is_the_only_false ... ok
+test gen::term_ops::iterative_clone::activation_tests::actual_rholang_profile_and_original_layout_binding_capture ... ok
+test gen::term_ops::iterative_clone::activation_tests::known_fixture_keeps_one_private_wrapper_and_variant_index ... ok
+test gen::term_ops::iterative_clone::activation_tests::unknown_selected_native_default_refuses_whole_checked_profile ... ok
+test gen::term_ops::iterative_clone::activation_tests::unknown_unselected_literal_refuses_only_its_constructor ... ok
+test gen::term_ops::iterative_clone::bag_tests::checked_bags_preserve_binding_order_counts_scopes_and_cleanup ... ok
+test gen::term_ops::iterative_clone::bag_tests::checked_maps_use_paid_pair_slots_and_existing_native_reconstruction ... ok
+test gen::term_ops::iterative_clone::bag_tests::unsupported_checked_shapes_refuse_without_ordinary_assembly ... ok
+test gen::term_ops::iterative_clone::dispatch_tests::checked_dispatch_is_discriminant_only_at_both_levels_as_grammar_width_grows ... ok
+test gen::term_ops::iterative_clone::dispatch_tests::refused_constructor_helper_has_no_unreachable_success_tail ... ok
+test gen::term_ops::iterative_clone::tests::assembly_bodies_are_peeled_out_of_the_dispatch_frame ... ok
+test gen::term_ops::iterative_clone::tests::checked_nullary_uses_the_shared_driver_and_prepaid_publication ... ok
+test gen::term_ops::iterative_clone::tests::checked_scalar_fields_preserve_sharing_binding_and_partial_cleanup ... ok
+test gen::term_ops::iterative_clone::tests::checked_variables_and_literals_use_the_existing_leaf_contracts ... ok
+test gen::term_ops::iterative_clone::tests::collection_clone_emits_homogeneous_pathmap_rebuilds ... ok
+test gen::term_ops::iterative_clone::tests::every_category_uses_one_shared_clone_driver ... ok
+test gen::term_ops::iterative_clone::tests::exhaustive_match_codegen_omits_singleton_clone_fallbacks ... ok
+test gen::term_ops::iterative_clone::tests::ordinary_clone_expansions_remain_valid_rust_items ... ok
+test gen::term_ops::iterative_clone::tests::paid_task_reversal_delegates_to_the_shared_runtime_machine ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::equality_helper_checks_pointer_identity_before_dereference ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::every_carrier_is_handled_in_every_position_on_both_sides ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::exhaustive_match_codegen_omits_singleton_comparison_fallbacks ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::the_eq_and_cmp_sides_agree_on_every_carrier ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::the_pushed_segment_form_of_an_optional_collection_is_an_inner_walk ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::the_scope_group_is_emitted_once_and_last ... ok
+test gen::term_ops::iterative_cmp::carrier_cell_census::unordered_eq_and_ord_share_one_deferred_collection_pda ... ok
+test gen::term_ops::iterative_cmp::census_tests::actual_rholang_comparison_census_matches_enum_indices_and_carriers ... FAILED
+test gen::term_ops::iterative_cmp::census_tests::actual_rholang_cost_host_fragment_uses_checked_adapter_without_full_signature_claim ... ok
+test gen::term_ops::iterative_cmp::checked_tests::checked_companion_has_no_tls_and_checks_support_before_alias_or_indices ... ok
+test gen::term_ops::iterative_cmp::checked_tests::checked_comparison_captures_actual_production_layout_executable ... ok
+test gen::term_ops::iterative_cmp::contribution_tests::capture_original_layout_contribution_worklist ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::inspection_dispatch_has_constant_shape_as_constructor_width_grows ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::inspection_selectors_preserve_exact_original_constructor_arms ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::ordered_vector_has_one_length_and_original_iterator_contributions ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::ordinary_and_checked_pair_loop_tokens_are_unchanged ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::original_field_and_scope_routes_have_one_contribution_each ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::shared_handlers_return_only_local_recipe_completion ... ok
+test gen::term_ops::iterative_cmp::handler_inspection_tests::unordered_inspection_schedules_original_rosters_not_comparator_execution ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::existing_leaf_execution_fragments_retain_exact_tokens ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::inspected_leaf_controls_do_not_invent_results_or_execute_comparisons ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::leaf_inspection_captures_original_generated_fragments_for_execution ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::leaf_projection_cannot_be_exposed_as_a_complete_eq_engine - should panic ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::leaf_projection_cannot_be_exposed_as_a_complete_ord_engine - should panic ... ok
+test gen::term_ops::iterative_cmp::inspection_tests::virtual_verdicts_count_original_tasks_without_evaluating_their_results ... ok
+test gen::term_ops::iterative_cmp::ordinary_baseline_tests::ordinary_collection_comparisons_keep_existing_pda_and_vector_order ... ok
+test gen::term_ops::iterative_cmp::ordinary_baseline_tests::ordinary_comparison_surface_census_and_exact_expansion_capture ... ok
+test gen::term_ops::iterative_cmp::ordinary_baseline_tests::ordinary_native_comparisons_remain_at_their_original_evaluation_positions ... ok
+test gen::term_ops::iterative_cmp::ordinary_baseline_tests::ordinary_scope_patterns_keep_native_identity_and_evaluation_order ... ok
+test gen::term_ops::iterative_cmp::pattern_inspection_tests::original_pattern_order_tokens_are_preserved ... ok
+test gen::term_ops::iterative_cmp::pattern_inspection_tests::pattern_inspection_captures_original_fragments_for_execution ... ok
+test gen::term_ops::iterative_cmp::pattern_inspection_tests::pattern_inspection_emits_only_metadata_and_checked_accumulation ... ok
+test gen::term_ops::iterative_cmp::scaled_inspection_tests::capture_checked_scaling_and_accumulation_for_execution ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::fixture_drop_expansions_parse_and_optionally_capture_exact_tokens ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::noadmit_semantic_categories_use_finite_declared_replacements ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::ordinary_choices_keep_nullary_literal_collection_and_variable_priority ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::ordinary_recursive_native_keeps_variable_fallback ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::selected_fields_retain_multiplicity_and_empty_cases ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::selection_records_multi_pass_order_without_reselecting ... ok
+test gen::term_ops::iterative_drop::dummy_plan_tests::uninhabited_data_keeps_existing_diagnostic ... ok
+test gen::term_ops::iterative_hash::checked_tests::checked_generated_fixture_uses_production_layout_and_captures_executable ... ok
+test gen::term_ops::iterative_hash::checked_tests::checked_map_arm_uses_only_the_needed_element_category_scheduling_helper ... ok
+test gen::term_ops::iterative_hash::checked_tests::checked_opaque_constructor_defers_native_execution_to_its_callback ... ok
+test gen::term_ops::iterative_hash::checked_tests::checked_unsupported_whole_arms_never_emit_native_sorting_or_predicate_hashing ... ok
+test gen::term_ops::iterative_hash::checked_tests::contribution_inspection_shares_the_emitter_without_native_execution_or_sorting ... ok
+test gen::term_ops::iterative_hash::dispatch_tests::hash_inspection_dispatch_stays_discriminant_only_as_grammar_width_grows ... ok
+test gen::term_ops::iterative_hash::dispatch_tests::hash_inspection_helpers_preserve_every_original_arm_and_receipt ... ok
+test gen::term_ops::iterative_hash::tests::ordinary_hash_surface_census_and_exact_expansion_capture ... ok
+test gen::term_ops::iterative_hash::tests::ordinary_mixed_fields_keep_eager_prefix_and_reversed_deferred_suffix ... ok
+test gen::term_ops::iterative_hash::tests::ordinary_optional_vectors_and_scopes_keep_lifo_stream_order ... ok
+test gen::term_ops::iterative_hash::tests::regular_arm_optional_pred_hashes_inner_without_deref ... ok
+test gen::term_ops::match_pattern::tests::recursive_native_entry_comparator_has_exact_key_and_value_types ... ok
+test gen::term_ops::match_pattern::tests::regular_arm_pred_compares_structurally ... ok
+test gen::term_ops::match_pattern::tests::unordered_collection_matching_delegates_element_typing_to_pair_matcher ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::flatten_helper_is_emitted_only_for_the_owner_element ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::fused_bag_frames_reserve_one_slot_per_stored_entry ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::hash_set_fields_ride_hash_set_lit_in_the_ast ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::normalization_inserts_cross_category_elements_directly ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::substitution_and_clone_rebuild_hash_sets_as_hash_set_lit ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::tape_strategies_build_hash_sets_as_hash_set_lit ... ok
+test gen::term_ops::normalize::sole_collection_lane_tests::term_generation_follows_the_declared_carrier_and_element ... ok
+test gen::term_ops::normalize::tests::legacy_constructor_assembly_oracles_remain_available_only_to_tests ... ok
+test gen::term_ops::normalize::tests::reg_assemble_arm_bare_pred_latent_break_fixed ... ok
+test gen::term_ops::normalize::tests::reg_assemble_arm_optional_pred_coherent ... ok
+test gen::term_ops::normalize::tests::reg_field_decl_bare_pred_unchanged ... ok
+test gen::term_ops::normalize::tests::reg_field_decl_optional_pred_is_option_typed ... ok
+test gen::term_ops::normalize::tests::tagged_beta_frames_are_factored_by_host_category_not_domain ... ok
+test gen::term_ops::normalize::tests::tagged_normalization_removes_constructor_specific_collection_frames ... ok
+test gen::term_ops::semantic_hash::residual_11_1_send_fold_tests::a2_generated_arm_reconstructs_canonical_2plus_with_nquote_channel ... ok
+test gen::term_ops::semantic_hash::residual_11_1_send_fold_tests::a2_send_map_fires_for_exactly_the_two_short_sugars ... ok
+test gen::term_ops::semantic_hash::residual_11_1_send_fold_tests::a2_sugars_pair_to_the_matching_scalar_target_canonical ... ok
+test gen::term_ops::semantic_hash::residual_11_1_send_fold_tests::generality_synthetic_language_send_fold ... ok
+test gen::term_ops::semantic_hash::task14_tests::regular_arm_optional_pred_structural_hash_no_deref ... ok
+test gen::term_ops::semantic_hash::task_usage_tests::leaf_and_fold_usage_enable_their_exact_task_shapes ... ok
+test gen::term_ops::semantic_hash::task_usage_tests::unordered_categories_share_one_resume_driver_and_keep_typed_schedulers ... ok
+test gen::term_ops::semantic_hash::task_usage_tests::unreachable_optional_task_shapes_are_not_emitted ... ok
+test gen::term_ops::source_profile::tests::actual_rholang_source_profile_covers_exact_constructors_and_original_slots ... ok
+test gen::term_ops::source_profile::tests::source_profile_context_crossings_and_refusals_are_explicit ... ok
+test gen::term_ops::subst::noadmit_substitution_tests::closed_same_sort_is_identity_but_open_child_sort_keeps_the_pda ... ok
+test gen::term_ops::subst::shape_refusal_red::a_binding_that_does_not_point_at_a_binder_refuses ... ok
+test gen::term_ops::subst::shape_refusal_red::a_binding_whose_body_is_not_a_non_terminal_refuses_differently ... ok
+test gen::term_ops::subst::shape_refusal_red::a_well_formed_binder_rule_still_classifies_as_a_binder ... ok
+test gen::term_ops::subst::task14_tests::field_extract_pred_is_noop ... ok
+test gen::term_ops::subst::task14_tests::optional_single_collection_retains_its_regular_option_boundary ... ok
+test gen::term_ops::subst::task14_tests::regular_assemble_arm_pred_passthrough_no_wrap_guard ... ok
+test gen::term_ops::subst::task14_tests::regular_visit_arm_pred_clones_no_visit_guard ... ok
+test gen::term_param_walk::recursive_oracle::leaf_iterator_handles_20k_nesting_on_a_256k_stack ... ok
+test gen::term_param_walk::recursive_oracle::leaf_iterator_matches_recursive_preorder_on_every_term_param_variant ... ok
+test gen::test_gen::ambiguity_exposure::tests::emits_at_least_ten_tests ... ok
+test gen::test_gen::ambiguity_exposure::tests::emitted_module_parses_as_rust ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::canonical_kinds_map_to_adjacency_kinds ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::float_numeric_boundaries_need_whitespace ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::ident_then_ident_needs_whitespace ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::int_then_punct_is_safe ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::int_then_signed_int_needs_whitespace ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::representatives_cover_canonical_token_family_names ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::string_anywhere_is_safe ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::terminal_keyword_classifies_as_ident ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::terminal_punctuation_classifies_as_punct ... ok
+test gen::test_gen::automaton_walk::ambiguity::tests::two_integers_need_whitespace ... ok
+test gen::test_gen::automaton_walk::classify::tests::classify_canonical_integer ... ok
+test gen::test_gen::automaton_walk::classify::tests::classify_canonical_signed_int ... ok
+test gen::test_gen::automaton_walk::classify::tests::classify_language_equivalent_integer_variants ... ok
+test gen::test_gen::automaton_walk::classify::tests::classify_unclassified_pattern ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_invalid_pattern_returns_unbounded ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_signed_for_signed_float_pattern ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_signed_for_signed_int_pattern ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_unbounded_default ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_unsigned_for_plain_float_pattern ... ok
+test gen::test_gen::automaton_walk::classify::tests::extract_constraints_unsigned_for_plain_int_pattern ... ok
+test gen::test_gen::automaton_walk::classify::tests::language_equivalent_reflexive ... ok
+test gen::test_gen::automaton_walk::classify::tests::language_equivalent_syntactic_variants ... ok
+test gen::test_gen::automaton_walk::classify::tests::language_not_equivalent_different_alphabets ... ok
+test gen::test_gen::automaton_walk::classify::tests::language_not_equivalent_signed_vs_unsigned ... ok
+test gen::test_gen::automaton_walk::grammar_walk::tests::uniform_policy_picks_in_range ... ok
+test gen::test_gen::automaton_walk::grammar_walk::tests::uniform_policy_zero_rules_returns_zero ... ok
+test gen::test_gen::automaton_walk::grammar_walk::tests::weighted_policy_all_zero_weights_falls_back_uniform ... ok
+test gen::test_gen::automaton_walk::grammar_walk::tests::weighted_policy_respects_weights ... ok
+test gen::test_gen::automaton_walk::nfa_walk::tests::compile_bounded_pattern ... ok
+test gen::test_gen::automaton_walk::nfa_walk::tests::compile_simple_pattern ... ok
+test gen::test_gen::automaton_walk::nfa_walk::tests::emit_sampler_contains_tables ... ok
+test gen::test_gen::binder_shadowing::tests::emits_at_least_ten_tests ... ok
+test gen::test_gen::binder_shadowing::tests::emitted_module_parses_as_rust ... ok
+test gen::test_gen::cross_cat_ambiguity::tests::emits_at_least_ten_tests ... ok
+test gen::test_gen::cross_cat_ambiguity::tests::emitted_module_parses_as_rust ... ok
+test gen::test_gen::pratt_bp_boundaries::tests::emits_at_least_ten_tests ... ok
+test gen::test_gen::pratt_bp_boundaries::tests::emitted_module_parses_as_rust ... ok
+test gen::test_gen::strategies::finite_witness::tests::capture_free_sole_vec_collection_is_an_empty_zero_child_base ... ok
+test gen::test_gen::strategies::finite_witness::tests::ddl_like_empty_containers_and_required_cross_category_head_are_real_terms ... ok
+test gen::test_gen::strategies::finite_witness::tests::declaration_permutation_uses_canonical_layout_not_variant_field_positions ... ok
+test gen::test_gen::strategies::finite_witness::tests::long_finite_witness_emits_flat_source_on_a_small_stack ... ok
+test gen::test_gen::strategies::finite_witness::tests::malformed_collection_metadata_refuses_before_existing_fallback ... ok
+test gen::test_gen::strategies::finite_witness::tests::malformed_or_unknown_capture_never_becomes_a_productive_empty_leaf ... ok
+test gen::test_gen::strategies::finite_witness::tests::mixed_captures_and_repeated_children_keep_exact_argument_order ... ok
+test gen::test_gen::strategies::finite_witness::tests::non_vec_sole_collections_keep_a_named_carrier_refusal ... ok
+test gen::test_gen::strategies::finite_witness::tests::nonempty_list_is_a_required_head_and_an_empty_star_tail ... ok
+test gen::test_gen::strategies::finite_witness::tests::original_direct_base_expression_is_reused_without_rewriting ... ok
+test gen::test_gen::strategies::finite_witness::tests::plus_repetition_is_not_a_language_surface_form ... ok
+test gen::test_gen::strategies::finite_witness::tests::productive_cycle_uses_existing_exit_and_unproductive_cycle_returns_none ... ok
+test gen::test_gen::strategies::finite_witness::tests::sole_vec_admission_keeps_the_element_category_checks ... ok
+test gen::test_gen::strategies::finite_witness::tests::sole_vec_recipe_obeys_first_found_registration_order ... ok
+test gen::test_gen::strategies::finite_witness::tests::unsupported_scope_and_native_fields_do_not_poison_an_independent_base ... ok
+test gen::test_gen::strategies::finite_witness::tests::witness_assembly_rejects_wrong_category_and_surplus_children ... ok
+test gen::test_gen::strategies::tests::declared_token_kind_capture_is_not_sampled_from_the_ident_pattern ... ok
+test gen::test_gen::strategies::tests::finite_fallback_covers_every_actual_rholang_ddl_category ... ok
+test gen::test_gen::strategies::tests::finite_fallback_is_shared_by_public_and_private_builders ... ok
+test gen::test_gen::strategies::tests::finite_fallback_keeps_existing_direct_bases_and_choices ... ok
+test gen::test_gen::strategies::tests::finite_fallback_supplies_an_empty_sole_vec_base_to_both_builders ... ok
+test gen::test_gen::strategies::tests::pre_scope_optional_pred_tape_builds_both_arms ... ok
+test gen::test_gen::strategies::tests::sole_vec_admission_leaves_direct_bases_and_choices_unchanged ... ok
+test gen::test_gen::strategies::tests::token_text_field_is_a_string_in_the_tape_builder ... ok
+test gen::test_gen::unit_tests::tests::captured_token_is_not_a_nullary_leaf ... ok
+test gen::test_gen::unit_tests::tests::empty_carrier_matches_model ... ok
+test gen::test_gen::unit_tests::tests::first_nullary_leaf_matches_model ... ok
+test gen::test_gen::unit_tests::tests::leaf_value_mandatory_pred_stays_top ... ok
+test gen::test_gen::unit_tests::tests::leaf_value_optional_pred_is_none ... ok
+test gen::token_tree_walk::recursive_oracle::token_tree_leaf_iterator_handles_20k_groups_on_a_256k_stack ... ok
+test gen::token_tree_walk::recursive_oracle::token_tree_leaf_iterator_matches_recursive_preorder ... ok
+test gen::type_expr_walk::recursive_oracle::base_ident_iterator_handles_20k_nesting_on_a_256k_stack ... ok
+test gen::type_expr_walk::recursive_oracle::base_ident_iterator_matches_recursive_preorder_on_every_type_expr_variant ... ok
+test gen::type_expr_walk::recursive_oracle::terminal_base_handles_20k_nesting_on_a_256k_stack ... ok
+test gen::type_expr_walk::recursive_oracle::terminal_base_matches_recursive_equation_on_every_type_expr_variant ... ok
+test gen::types::enums::native_payload_tests::auto_native_metadata_matches_normalized_and_qualified_payloads ... ok
+test gen::types::enums::native_payload_tests::collection_metadata_preserves_synthesis_and_pathmap_override ... ok
+test gen::types::enums::native_payload_tests::explicit_literal_metadata_uses_actual_old_and_new_emitters ... ok
+test gen::types::enums::native_payload_tests::native_metadata_refuses_nonliteral_and_missing_variants ... ok
+test gen::types::enums::recursive_oracle::iterative_type_emitters_handle_20k_nesting_on_a_256k_stack ... ok
+test gen::types::enums::recursive_oracle::iterative_type_emitters_match_recursive_equations ... ok
+test gen::types::enums::recursive_oracle::optional_ident_field_uses_the_exact_token_text_carrier ... ok
+test logic::common::tests::a_legacy_positional_binder_is_also_demand ... ok
+test logic::common::tests::noadmit_object_is_a_result_category_but_not_a_binding_domain ... ok
+test logic::common::tests::the_gate_agrees_with_the_binder_census_over_the_whole_corpus ... ok
+test logic::common::tests::the_hol_set_is_the_cross_product_with_a_binder_and_empty_without_one ... ok
+test logic::multi_channel_analysis::tests::analyze_language_returns_empty_when_no_guarded_constructors ... ok
+test logic::multi_channel_analysis::tests::cross_channel_predicate_detected ... ok
+test logic::multi_channel_analysis::tests::deadlock_diagnostics_emit_tw03 ... ok
+test logic::multi_channel_analysis::tests::nested_and_predicate_detected ... ok
+test logic::multi_channel_analysis::tests::predicate_referencing_only_one_of_two_channels_returns_none ... ok
+test logic::multi_channel_analysis::tests::quantified_var_does_not_count_as_channel_dep ... ok
+test logic::multi_channel_analysis::tests::single_channel_predicate_returns_none ... ok
+test logic::multi_channel_analysis::tests::three_channel_join_reports_deadlock_conservatively ... ok
+test logic::multi_channel_analysis::tests::three_channel_predicate_detected ... ok
+test logic::multi_channel_analysis::tests::two_channel_join_has_no_deadlock ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_deep_forall_survives_small_stack ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_deep_predicate_survives_small_stack ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_deep_tarjan_survives_small_stack ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_forall_edge_order_is_exact ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_predicate_order_and_polarity_are_exact ... ok
+test logic::stratification::recursive_oracle::stratification_recursive_oracle_tarjan_order_is_exact ... ok
+test logic::stratification::tests::a_stratifiable_language_emits_no_refusal ... ok
+test logic::stratification::tests::analyze_detects_negative_behavioral_guard_self_cycle_in_rewrite ... ok
+test logic::stratification::tests::analyze_keeps_positive_self_reference_stratified ... ok
+test logic::stratification::tests::collect_relation_refs_double_negation_cancels ... ok
+test logic::stratification::tests::collect_relation_refs_implies_antecedent_negated ... ok
+test logic::stratification::tests::collect_relation_refs_negated_via_flag ... ok
+test logic::stratification::tests::collect_relation_refs_negated_via_not_wrapper ... ok
+test logic::stratification::tests::collect_relation_refs_positive ... ok
+test logic::stratification::tests::emits_one_compile_error_per_negative_cycle ... ok
+test logic::stratification::tests::tarjan_acyclic_returns_singletons ... ok
+test logic::stratification::tests::tarjan_self_cycle_detected ... ok
+test logic::stratification::tests::tarjan_two_cycle_detected ... ok
+
+failures:
+
+---- gen::generatability::tests::the_intersection_matrix_is_computed_not_written_down stdout ----
+
+  ══ THE GENERATOR-GAP LEDGER ══
+   501 (language, category, label, generator) row(s) over 242 DISTINCT rule(s)
+  ── ⚠ THIS CENSUS'S OWN COVERAGE ──────────────────────────────────────────
+   bundled languages measured: 57
+   ⚠ NOT 60: `bundled_languages()` excludes the RECONSTRUCTION_EXEMPT set — the
+     COMPOSED languages (ExtMath · ImportedMath · MixedMath), which
+     `auto_inject` cannot rebuild outside the macro. Their gaps are INVISIBLE to
+     this ledger and that is stated here rather than left to be inferred from a
+     count. `binder_congruence::tests` owns the exemption and asserts it is
+     EXACTLY the composed set on every run.
+
+  TapeBuilder        91 refusal(s) across  4 language(s)
+        40  DeclaredTokenKindCapture
+         7  DelimitedRegionLeaf
+         2  InternalSurface
+        40  NoRecursiveField
+         2  RuntimeOnlyNativeField
+
+  UnitTest          182 refusal(s) across 23 language(s)
+        53  CollectionElementSetup
+         4  MultiBinderVecBinder
+       125  NoStaticLeafForField
+
+  RandomTerm        114 refusal(s) across 14 language(s)
+        29  Class2CollectionArity
+        78  ClosedDataCategory
+         2  ClosedDataField
+         1  MandatoryGuardSlot
+         3  MultiBinderWithCollection
+         1  OptionalCollectionArity
+
+  ExhaustiveTerm    114 refusal(s) across 14 language(s)
+        29  Class2CollectionArity
+        78  ClosedDataCategory
+         2  ClosedDataField
+         1  MandatoryGuardSlot
+         3  MultiBinderWithCollection
+         1  OptionalCollectionArity
+
+  ══ THE INTERSECTION MATRIX ══ |refused by BOTH| — computed from the ledger
+                TapeBuilder  UnitTest  RandomTerm  ExhaustiveTerm
+   TapeBuilder            91           87           31           31
+   UnitTest               87          182           58           58
+   RandomTerm             31           58          114          114
+   ExhaustiveTerm         31           58          114          114
+
+  ── RULES IN EACH NON-TRIVIAL INTERSECTION ──
+  TapeBuilder ∩ UnitTest (87 rule(s))
+      L9FltToy::Num::FltBacktick
+      L9FltToy::Num::FltBrace
+      L9FltToy::Num::FltFence
+      L9ModalToy::Num::Flt
+      L9ModalToy::Num::Tagged
+      L9ModalToy::Num::Two
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCarrier::DdlCarrierIdent
+      Rholang::DdlCatDecl::DdlCategory
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmit
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlExport::DdlExportDirect
+      Rholang::DdlExport::DdlExportRename
+      Rholang::DdlFreshness::DdlFreshness
+      Rholang::DdlImport::DdlImportFromModule
+      Rholang::DdlImport::DdlImportModuleAs
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathName
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlPremise::DdlIntrinsicPremise
+      Rholang::DdlPremise::DdlPremise
+      Rholang::DdlPremiseInput::DdlPremiseInput
+      Rholang::DdlProjectionBinding::DdlProjectionBindingGuest
+      Rholang::DdlProjectionBinding::DdlProjectionBindingHost
+      Rholang::DdlProjectionPremise::DdlProjectionPremiseCall
+      Rholang::DdlProjectionPremise::DdlProjectionPremiseTransition
+      Rholang::DdlProjectionRowHead::DdlProjectionHeadContext
+      Rholang::DdlProjectionRowHead::DdlProjectionHeadPlain
+      Rholang::DdlRegClassPiece::DdlRegClassCaret
+      Rholang::DdlRegClassPiece::DdlRegClassEscape
+      Rholang::DdlRegClassPiece::DdlRegClassHyphen
+      Rholang::DdlRegClassPiece::DdlRegClassLiteral
+      Rholang::DdlRegPiece::DdlRegClass
+      Rholang::DdlRegPiece::DdlRegEscape
+      Rholang::DdlRegPiece::DdlRegLiteral
+      Rholang::DdlRegPiece::DdlRegOperator
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextCategory
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlRuleAst::DdlRuleAstHostSExp
+      Rholang::DdlRuleAst::DdlRuleAstSExp
+      Rholang::DdlRuleAst::DdlRuleAstString
+      Rholang::DdlRuleAst::DdlRuleAstVar
+      Rholang::DdlRuleAstRemainderName::DdlRuleAstRemainderName
+      Rholang::DdlRuleAstRemainderTail::DdlRuleAstTailRemainder
+      Rholang::DdlSort::DdlSortCategory
+      Rholang::DdlSort::DdlSortHashBag
+      Rholang::DdlSort::DdlSortList
+      Rholang::DdlSort::DdlSortSet
+      Rholang::DdlSyntaxItem::DdlSyntaxArgument
+      Rholang::DdlSyntaxItem::DdlSyntaxProjection
+      Rholang::DdlSyntaxItem::DdlSyntaxTerminal
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermAttr::DdlTermAttrWord
+      Rholang::DdlTermRule::DdlTerm
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTermRule::DdlToken
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamedImplicit
+      Rholang::Proc::DdlModule
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+      Rholang::Proc::PFlt
+      Rholang::Proc::PFltBrace
+      Rholang::Proc::PFltFence
+      Rholang::Uri::UriText
+      TokenTextLeafDemo::Proc::Guest
+  TapeBuilder ∩ RandomTerm (31 rule(s))
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+  UnitTest ∩ RandomTerm (58 rule(s))
+      Class3Multi::Proc::TaggedInputs
+      Class3Opt::Proc::PInputsOptTagged
+      IdentParamToy::Num::Call
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationConditional
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlFreshnesses::DdlFreshnessMore
+      Rholang::DdlFreshnesses::DdlFreshnessOne
+      Rholang::DdlImports::DdlImportsNonEmpty
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlPremises::DdlPremiseMore
+      Rholang::DdlPremises::DdlPremiseOne
+      Rholang::DdlProjectionRule::DdlProjectionRuleConditional
+      Rholang::DdlProjectionRule::DdlProjectionRuleDirect
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextArrow
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextMulti
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlRuleAst::DdlRuleAstCollection
+      Rholang::DdlRuleAst::DdlRuleAstCollectionRemainder
+      Rholang::DdlRuleAst::DdlRuleAstRemainderOnly
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollection
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollectionEmpty
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollectionRemainder
+      Rholang::DdlRuleAst::DdlRuleAstTypedRemainderOnly
+      Rholang::DdlRuleAstItems::DdlRuleAstItemMore
+      Rholang::DdlRuleAstRemainderTail::DdlRuleAstTailMore
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTheoryExpr::DdlTheoryApply
+      Rholang::DdlTheoryExpr::DdlTheoryFree
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRef
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+      Rholang::Proc::MethodCall
+      Rholang::Proc::PNewUris
+
+
+thread 'gen::generatability::tests::the_intersection_matrix_is_computed_not_written_down' (1103986) panicked at macros/src/gen/generatability.rs:863:9:
+assertion `left == right` failed: the ledger moved. These are MEASUREMENTS, not budgets: re-derive what changed and why before touching this tuple, exactly as #150's own transcribed `A∩B=3, A∩C=0, B∩C=2` had to be re-derived.
+  ══ THE GENERATOR-GAP LEDGER ══
+   501 (language, category, label, generator) row(s) over 242 DISTINCT rule(s)
+  ── ⚠ THIS CENSUS'S OWN COVERAGE ──────────────────────────────────────────
+   bundled languages measured: 57
+   ⚠ NOT 60: `bundled_languages()` excludes the RECONSTRUCTION_EXEMPT set — the
+     COMPOSED languages (ExtMath · ImportedMath · MixedMath), which
+     `auto_inject` cannot rebuild outside the macro. Their gaps are INVISIBLE to
+     this ledger and that is stated here rather than left to be inferred from a
+     count. `binder_congruence::tests` owns the exemption and asserts it is
+     EXACTLY the composed set on every run.
+
+  TapeBuilder        91 refusal(s) across  4 language(s)
+        40  DeclaredTokenKindCapture
+         7  DelimitedRegionLeaf
+         2  InternalSurface
+        40  NoRecursiveField
+         2  RuntimeOnlyNativeField
+
+  UnitTest          182 refusal(s) across 23 language(s)
+        53  CollectionElementSetup
+         4  MultiBinderVecBinder
+       125  NoStaticLeafForField
+
+  RandomTerm        114 refusal(s) across 14 language(s)
+        29  Class2CollectionArity
+        78  ClosedDataCategory
+         2  ClosedDataField
+         1  MandatoryGuardSlot
+         3  MultiBinderWithCollection
+         1  OptionalCollectionArity
+
+  ExhaustiveTerm    114 refusal(s) across 14 language(s)
+        29  Class2CollectionArity
+        78  ClosedDataCategory
+         2  ClosedDataField
+         1  MandatoryGuardSlot
+         3  MultiBinderWithCollection
+         1  OptionalCollectionArity
+
+  ══ THE INTERSECTION MATRIX ══ |refused by BOTH| — computed from the ledger
+                TapeBuilder  UnitTest  RandomTerm  ExhaustiveTerm
+   TapeBuilder            91           87           31           31
+   UnitTest               87          182           58           58
+   RandomTerm             31           58          114          114
+   ExhaustiveTerm         31           58          114          114
+
+  ── RULES IN EACH NON-TRIVIAL INTERSECTION ──
+  TapeBuilder ∩ UnitTest (87 rule(s))
+      L9FltToy::Num::FltBacktick
+      L9FltToy::Num::FltBrace
+      L9FltToy::Num::FltFence
+      L9ModalToy::Num::Flt
+      L9ModalToy::Num::Tagged
+      L9ModalToy::Num::Two
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCarrier::DdlCarrierIdent
+      Rholang::DdlCatDecl::DdlCategory
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmit
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlExport::DdlExportDirect
+      Rholang::DdlExport::DdlExportRename
+      Rholang::DdlFreshness::DdlFreshness
+      Rholang::DdlImport::DdlImportFromModule
+      Rholang::DdlImport::DdlImportModuleAs
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathName
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlPremise::DdlIntrinsicPremise
+      Rholang::DdlPremise::DdlPremise
+      Rholang::DdlPremiseInput::DdlPremiseInput
+      Rholang::DdlProjectionBinding::DdlProjectionBindingGuest
+      Rholang::DdlProjectionBinding::DdlProjectionBindingHost
+      Rholang::DdlProjectionPremise::DdlProjectionPremiseCall
+      Rholang::DdlProjectionPremise::DdlProjectionPremiseTransition
+      Rholang::DdlProjectionRowHead::DdlProjectionHeadContext
+      Rholang::DdlProjectionRowHead::DdlProjectionHeadPlain
+      Rholang::DdlRegClassPiece::DdlRegClassCaret
+      Rholang::DdlRegClassPiece::DdlRegClassEscape
+      Rholang::DdlRegClassPiece::DdlRegClassHyphen
+      Rholang::DdlRegClassPiece::DdlRegClassLiteral
+      Rholang::DdlRegPiece::DdlRegClass
+      Rholang::DdlRegPiece::DdlRegEscape
+      Rholang::DdlRegPiece::DdlRegLiteral
+      Rholang::DdlRegPiece::DdlRegOperator
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextCategory
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlRuleAst::DdlRuleAstHostSExp
+      Rholang::DdlRuleAst::DdlRuleAstSExp
+      Rholang::DdlRuleAst::DdlRuleAstString
+      Rholang::DdlRuleAst::DdlRuleAstVar
+      Rholang::DdlRuleAstRemainderName::DdlRuleAstRemainderName
+      Rholang::DdlRuleAstRemainderTail::DdlRuleAstTailRemainder
+      Rholang::DdlSort::DdlSortCategory
+      Rholang::DdlSort::DdlSortHashBag
+      Rholang::DdlSort::DdlSortList
+      Rholang::DdlSort::DdlSortSet
+      Rholang::DdlSyntaxItem::DdlSyntaxArgument
+      Rholang::DdlSyntaxItem::DdlSyntaxProjection
+      Rholang::DdlSyntaxItem::DdlSyntaxTerminal
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermAttr::DdlTermAttrWord
+      Rholang::DdlTermRule::DdlTerm
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTermRule::DdlToken
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamedImplicit
+      Rholang::Proc::DdlModule
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+      Rholang::Proc::PFlt
+      Rholang::Proc::PFltBrace
+      Rholang::Proc::PFltFence
+      Rholang::Uri::UriText
+      TokenTextLeafDemo::Proc::Guest
+  TapeBuilder ∩ RandomTerm (31 rule(s))
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+  UnitTest ∩ RandomTerm (58 rule(s))
+      Class3Multi::Proc::TaggedInputs
+      Class3Opt::Proc::PInputsOptTagged
+      IdentParamToy::Num::Call
+      Rholang::DdlBinding::DdlBindingBinder
+      Rholang::DdlBinding::DdlBindingPlain
+      Rholang::DdlCatDecl::DdlCategoryCarrier
+      Rholang::DdlCatDecl::DdlCategoryNoAdmitCarrier
+      Rholang::DdlEquation::DdlEquationConditional
+      Rholang::DdlEquation::DdlEquationTypedConditional
+      Rholang::DdlEquation::DdlEquationTypedDirect
+      Rholang::DdlFreshnesses::DdlFreshnessMore
+      Rholang::DdlFreshnesses::DdlFreshnessOne
+      Rholang::DdlImports::DdlImportsNonEmpty
+      Rholang::DdlLimitEntry::DdlLimitAssignment
+      Rholang::DdlParam::DdlParamDecl
+      Rholang::DdlPath::DdlPathQualified
+      Rholang::DdlPremises::DdlPremiseMore
+      Rholang::DdlPremises::DdlPremiseOne
+      Rholang::DdlProjectionRule::DdlProjectionRuleConditional
+      Rholang::DdlProjectionRule::DdlProjectionRuleDirect
+      Rholang::DdlReplacement::DdlReplacementRule
+      Rholang::DdlRewrite::DdlRewriteCarrierProjection
+      Rholang::DdlRewrite::DdlRewriteConditional
+      Rholang::DdlRewrite::DdlRewriteDirect
+      Rholang::DdlRewrite::DdlRewriteProjection
+      Rholang::DdlRewrite::DdlRewriteTypedConditional
+      Rholang::DdlRewrite::DdlRewriteTypedDirect
+      Rholang::DdlRewriteBinding::DdlRewriteBinding
+      Rholang::DdlRewriteContextBinding::DdlRewriteContextBinding
+      Rholang::DdlRewriteContextType::DdlRewriteContextArrow
+      Rholang::DdlRewriteContextType::DdlRewriteContextHashBag
+      Rholang::DdlRewriteContextType::DdlRewriteContextList
+      Rholang::DdlRewriteContextType::DdlRewriteContextMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextMulti
+      Rholang::DdlRewriteContextType::DdlRewriteContextPathMap
+      Rholang::DdlRewriteContextType::DdlRewriteContextRewrite
+      Rholang::DdlRewriteContextType::DdlRewriteContextSet
+      Rholang::DdlRuleAst::DdlRuleAstAbs
+      Rholang::DdlRuleAst::DdlRuleAstCollection
+      Rholang::DdlRuleAst::DdlRuleAstCollectionRemainder
+      Rholang::DdlRuleAst::DdlRuleAstRemainderOnly
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollection
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollectionEmpty
+      Rholang::DdlRuleAst::DdlRuleAstTypedCollectionRemainder
+      Rholang::DdlRuleAst::DdlRuleAstTypedRemainderOnly
+      Rholang::DdlRuleAstItems::DdlRuleAstItemMore
+      Rholang::DdlRuleAstRemainderTail::DdlRuleAstTailMore
+      Rholang::DdlTermAttr::DdlTermAttrCall
+      Rholang::DdlTermRule::DdlTermAttributed
+      Rholang::DdlTheoryExpr::DdlTheoryApply
+      Rholang::DdlTheoryExpr::DdlTheoryFree
+      Rholang::DdlTheoryExpr::DdlTheoryLet
+      Rholang::DdlTheoryExpr::DdlTheoryRef
+      Rholang::DdlTheoryExpr::DdlTheoryRewritesNamed
+      Rholang::Proc::DdlModuleImported
+      Rholang::Proc::DdlTheory
+      Rholang::Proc::MethodCall
+      Rholang::Proc::PNewUris
+
+  left: (91, 182, 114, 87, 31, 58)
+ right: (79, 168, 101, 75, 20, 45)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- gen::syntax::display::tests::sigil_wrap_preserves_parser_operator_boundaries stdout ----
+proptest: Saving this and future failures in /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/proptest-regressions/gen/syntax/display.txt
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc efc9c062162dad6dafa35ff5d7673f2e2772ae5bf446fdbc9dcb58899b021a62
+
+thread 'gen::syntax::display::tests::sigil_wrap_preserves_parser_operator_boundaries' (1104766) panicked at macros/src/gen/syntax/display.rs:5692:5:
+Test failed: unclassified frame must retain its existing policy at macros/src/gen/syntax/display.rs:5720.
+minimal failing input: suffix = "a", closed = false
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+---- gen::term_ops::checked_source::tests::actual_rholang_checked_source_tags_cover_every_original_constructor stdout ----
+
+thread 'gen::term_ops::checked_source::tests::actual_rholang_checked_source_tags_cover_every_original_constructor' (1104864) panicked at macros/src/gen/term_ops/checked_source_tests.rs:54:5:
+assertion `left == right` failed
+  left: 2329
+ right: 2324
+
+---- gen::term_ops::iterative_cmp::census_tests::actual_rholang_comparison_census_matches_enum_indices_and_carriers stdout ----
+
+thread 'gen::term_ops::iterative_cmp::census_tests::actual_rholang_comparison_census_matches_enum_indices_and_carriers' (1105443) panicked at macros/src/gen/term_ops/iterative_cmp_census_tests.rs:815:5:
+assertion `left == right` failed: bounded actual Rholang constructor snapshot
+  left: 2329
+ right: 2324
+
+
+failures:
+    gen::generatability::tests::the_intersection_matrix_is_computed_not_written_down
+    gen::syntax::display::tests::sigil_wrap_preserves_parser_operator_boundaries
+    gen::term_ops::checked_source::tests::actual_rholang_checked_source_tags_cover_every_original_constructor
+    gen::term_ops::iterative_cmp::census_tests::actual_rholang_comparison_census_matches_enum_indices_and_carriers
+
+test result: FAILED. 909 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 111.28s
+
+error: test failed, to rerun pass `-p macros --lib`

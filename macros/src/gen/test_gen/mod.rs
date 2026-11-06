@@ -261,7 +261,12 @@ pub fn write_test_file(language: &LanguageDef, pipeline: &PipelineAnalysis) -> T
     let mut sections: Vec<(&'static str, String)> = Vec::with_capacity(4);
     sections.push(("unit", generate_unit_section(language, pipeline)));
     sections.push(("prop", generate_prop_section(language, pipeline)));
-    if !language.equations.is_empty() || !language.rewrites.is_empty() {
+    if !language.equations.is_empty()
+        || language
+            .rewrites
+            .iter()
+            .any(|rule| rule.is_default_rewrite())
+    {
         sections.push(("rewrite", generate_rewrite_section(language)));
     }
     let analytical_content = generate_analytical_section(language, pipeline);
@@ -561,7 +566,11 @@ fn generate_rewrite_section(language: &LanguageDef) -> String {
         out.push_str(&equation_tests::generate_equation_tests(language));
     }
 
-    if !language.rewrites.is_empty() {
+    if language
+        .rewrites
+        .iter()
+        .any(|rule| rule.is_default_rewrite())
+    {
         out.push_str("// ═══════════════════════════════════════════════════════════\n");
         out.push_str("// Rewrite tests (one per rewrite rule)\n");
         out.push_str("// ═══════════════════════════════════════════════════════════\n\n");

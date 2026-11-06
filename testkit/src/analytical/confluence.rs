@@ -31,7 +31,11 @@ pub struct ConfluenceResult {
 /// # Returns
 /// A `ConfluenceResult` summarizing whether the TRS is confluent.
 pub fn check_language_confluence(metadata: &dyn LanguageMetadata) -> ConfluenceResult {
-    let rewrites = metadata.rewrites();
+    let rewrites: Vec<_> = metadata
+        .rewrites()
+        .iter()
+        .filter(|rule| rule.is_default_rewrite())
+        .collect();
 
     if rewrites.is_empty() {
         return ConfluenceResult {

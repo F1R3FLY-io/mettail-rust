@@ -1522,7 +1522,9 @@ pub fn persistent_root_drive_certificate(
         def.rewrites
             .iter()
             .find(|rewrite| rewrite.name.to_string() == entry.rule_label)
-            .is_some_and(|rewrite| rewrite.congruence_premise().is_some())
+            .is_some_and(|rewrite| {
+                rewrite.is_default_rewrite() && rewrite.congruence_premise().is_some()
+            })
     });
     if !deferred_are_congruence_closure
         || !ruleset.native_dispatch.is_empty()
@@ -1539,6 +1541,9 @@ pub fn persistent_root_drive_certificate(
     }
     let pattern_id = view.entry_id(0);
     let rewrite = def.rewrites.get(pattern_id.0)?;
+    if !rewrite.is_default_rewrite() {
+        return None;
+    }
     crate::rho_net_lower::subst_rule_shape(&rewrite.left, &rewrite.right)?;
 
     // Prove the compiled LHS shape, independently of source spelling:

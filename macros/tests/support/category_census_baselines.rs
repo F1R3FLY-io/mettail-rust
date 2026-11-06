@@ -38,6 +38,7 @@ fn token(category: Option<&str>, from_literals: bool) -> TokenDef {
 #[test]
 fn original_census_preserves_five_pass_priority_and_source_order() {
     let language = LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: id("CensusBaseline"),
         version: None,
         options: Default::default(),

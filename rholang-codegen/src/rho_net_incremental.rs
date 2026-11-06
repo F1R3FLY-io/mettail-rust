@@ -817,12 +817,17 @@ mod tests {
     fn duplicate_name_and_multi_rule_fragments_fail_closed() {
         std::thread::spawn(|| {
             let base = cached_in_rho_artifacts(BASE_SOURCE).expect("the base derives");
-            let duplicate = extend_in_rho_artifacts(&base, "M0 . |- (R0 x) ~> (Wrap x) ;")
-                .expect("the fallback derives");
-            assert_eq!(
-                duplicate.fallback_reason(),
-                Some(&IncrementalUnsupported::DuplicateRuleName { name: "M0".to_string() })
-            );
+            let fragment = "M0 . |- (R0 x) ~> (Wrap x) ;";
+            let source = splice_rewrite_into_source(BASE_SOURCE, fragment).unwrap();
+            let parsed = parse_rewrite_fragment(fragment).unwrap();
+            assert!(matches!(
+                admit_and_extend(&base, &source, parsed),
+                Err(IncrementalUnsupported::DuplicateRuleName { name }) if name == "M0"
+            ));
+            let batch_error = cached_in_rho_artifacts(&source).err().unwrap();
+            let append_error = extend_in_rho_artifacts(&base, fragment).err().unwrap();
+            assert_eq!(append_error, batch_error);
+            assert!(batch_error.contains("duplicate rewrite rule name: M0"));
             let multi = extend_in_rho_artifacts(
                 &base,
                 "A0 . |- (R0 x) ~> (Wrap x) ; A1 . |- (R1 x) ~> (Wrap x) ;",

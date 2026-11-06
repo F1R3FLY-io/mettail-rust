@@ -17,6 +17,7 @@ fn ident(name: &str) -> Ident {
 
 fn language() -> LanguageDef {
     LanguageDef {
+        rewrite_graphs: Vec::new(),
         name: ident("FirstBaseline"),
         version: None,
         options: Default::default(),
