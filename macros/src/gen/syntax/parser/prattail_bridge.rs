@@ -684,7 +684,7 @@ fn convert_syntax_pattern(
                 if let Some(param) = find_param_by_name(context, &name_str) {
                     match param {
                         TermParam::Simple { ty, .. } => {
-                            let base_cat = extract_base_category(ty);
+                            let base_cat = extract_base_category(ty)?;
                             if cat_names.contains(&base_cat) {
                                 items.push(SyntaxItemSpec::NonTerminal {
                                     category: base_cat,
@@ -698,11 +698,11 @@ fn convert_syntax_pattern(
                             if binder.to_string() == name_str {
                                 items.push(SyntaxItemSpec::Binder {
                                     param_name: name_str,
-                                    category: extract_binder_category(ty),
+                                    category: extract_binder_category(ty)?,
                                     is_multi: false,
                                 });
                             } else {
-                                let base_cat = extract_base_category(ty);
+                                let base_cat = extract_base_category(ty)?;
                                 items.push(SyntaxItemSpec::NonTerminal {
                                     category: base_cat,
                                     param_name: name_str,
@@ -713,11 +713,11 @@ fn convert_syntax_pattern(
                             if binder.to_string() == name_str {
                                 items.push(SyntaxItemSpec::Binder {
                                     param_name: name_str,
-                                    category: extract_binder_category(ty),
+                                    category: extract_binder_category(ty)?,
                                     is_multi: true,
                                 });
                             } else {
-                                let base_cat = extract_base_category(ty);
+                                let base_cat = extract_base_category(ty)?;
                                 items.push(SyntaxItemSpec::NonTerminal {
                                     category: base_cat,
                                     param_name: name_str,
@@ -788,25 +788,25 @@ fn classify_param_from_context(
     name_str: &str,
     context: &[TermParam],
     cat_names: &[String],
-) -> SyntaxItemSpec {
-    if let Some(param) = find_param_by_name(context, name_str) {
+) -> Result<SyntaxItemSpec, String> {
+    Ok(if let Some(param) = find_param_by_name(context, name_str) {
         match param {
             TermParam::Abstraction { binder, ty, .. } if binder.to_string() == name_str => {
                 SyntaxItemSpec::Binder {
                     param_name: name_str.to_string(),
-                    category: extract_binder_category(ty),
+                    category: extract_binder_category(ty)?,
                     is_multi: false,
                 }
             },
             TermParam::MultiAbstraction { binder, ty, .. } if binder.to_string() == name_str => {
                 SyntaxItemSpec::Binder {
                     param_name: name_str.to_string(),
-                    category: extract_binder_category(ty),
+                    category: extract_binder_category(ty)?,
                     is_multi: true,
                 }
             },
             TermParam::Simple { ty, .. } => {
-                let base_cat = extract_base_category(ty);
+                let base_cat = extract_base_category(ty)?;
                 if cat_names.contains(&base_cat) {
                     SyntaxItemSpec::NonTerminal {
                         category: base_cat,
@@ -818,7 +818,7 @@ fn classify_param_from_context(
             },
             // body of an abstraction — treat as nonterminal
             TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => {
-                let base_cat = extract_base_category(ty);
+                let base_cat = extract_base_category(ty)?;
                 SyntaxItemSpec::NonTerminal {
                     category: base_cat,
                     param_name: name_str.to_string(),
@@ -838,7 +838,7 @@ fn classify_param_from_context(
         }
     } else {
         SyntaxItemSpec::IdentCapture { param_name: name_str.to_string() }
-    }
+    })
 }
 
 /// Convert a pattern operation to syntax items.
@@ -903,8 +903,8 @@ fn convert_pattern_op(
                 let output = outputs
                     .last_mut()
                     .expect("pattern PDA lost its output frame");
-                output.push(classify_param_from_context(&left.to_string(), context, cat_names));
-                output.push(classify_param_from_context(&right.to_string(), context, cat_names));
+                output.push(classify_param_from_context(&left.to_string(), context, cat_names)?);
+                output.push(classify_param_from_context(&right.to_string(), context, cat_names)?);
             },
             Task::Op(PatternOp::Map { body, .. }) => {
                 tasks.extend(body.iter().rev().map(Task::Expr));
@@ -925,7 +925,7 @@ fn convert_pattern_op(
             Task::Expr(SyntaxExpr::Param(name)) => outputs
                 .last_mut()
                 .expect("pattern PDA lost its output frame")
-                .push(classify_param_from_context(&name.to_string(), context, cat_names)),
+                .push(classify_param_from_context(&name.to_string(), context, cat_names)?),
             Task::Expr(SyntaxExpr::Op(inner_op)) => tasks.push(Task::Op(inner_op)),
             Task::Expr(SyntaxExpr::TokenKind { name, bind }) => {
                 let kind_name = name.to_string();
@@ -1005,9 +1005,9 @@ fn convert_chained_sep(
                                 let name_str = name.to_string();
                                 // Check if this is a closure param and map it back
                                 let item = if let Some(original) = param_mapping.get(&name_str) {
-                                    classify_param_from_context(original, context, cat_names)
+                                    classify_param_from_context(original, context, cat_names)?
                                 } else {
-                                    classify_param_from_context(&name_str, context, cat_names)
+                                    classify_param_from_context(&name_str, context, cat_names)?
                                 };
                                 body_items.push(item);
                             },
@@ -1068,15 +1068,15 @@ fn convert_chained_sep(
 /// Find the category of a parameter from the term context.
 fn find_param_category(name: &str, context: &[TermParam]) -> Result<String, String> {
     match find_param_by_name(context, name) {
-        Some(TermParam::Simple { ty, .. }) => Ok(extract_base_category(ty)),
+        Some(TermParam::Simple { ty, .. }) => extract_base_category(ty),
         Some(TermParam::Abstraction { binder, ty, .. })
         | Some(TermParam::MultiAbstraction { binder, ty, .. })
             if binder.to_string() == name =>
         {
-            Ok(extract_binder_category(ty))
+            extract_binder_category(ty)
         },
         Some(TermParam::Abstraction { ty, .. }) | Some(TermParam::MultiAbstraction { ty, .. }) => {
-            Ok(extract_base_category(ty))
+            extract_base_category(ty)
         },
         Some(TermParam::GuardBody { .. }) => {
             Err(format!("guard parameter `{name}` has no grammar category"))
@@ -1164,13 +1164,15 @@ fn convert_grammar_items(
 
 /// Extract the base category name from a TypeExpr.
 /// For Arrow types, follows the codomain (appropriate for body variables).
-fn extract_base_category(ty: &TypeExpr) -> String {
-    terminal_base(ty).to_string()
+fn extract_base_category(ty: &TypeExpr) -> Result<String, String> {
+    terminal_base(ty)
+        .map(ToString::to_string)
+        .map_err(|error| error.to_string())
 }
 
 /// Extract the binder's category from an abstraction type.
 /// For Arrow types `[A -> B]` or `[A* -> B]`, returns the domain category `A`.
-fn extract_binder_category(ty: &TypeExpr) -> String {
+fn extract_binder_category(ty: &TypeExpr) -> Result<String, String> {
     match ty {
         TypeExpr::Arrow { domain, .. } => extract_base_category(domain),
         _ => extract_base_category(ty),
@@ -1196,7 +1198,7 @@ fn find_collection_info(
         return Err(format!("collection parameter `{name}` is not a simple typed parameter"));
     };
     if let TypeExpr::Collection { coll_type, element, .. } = ty {
-        let elem_cat = extract_base_category(element);
+        let elem_cat = extract_base_category(element)?;
         let kind = match coll_type {
             CollectionType::HashBag => CollectionKind::HashBag,
             CollectionType::HashSet => CollectionKind::HashSet,
@@ -1216,7 +1218,7 @@ fn find_collection_info(
         // Phase 4 #5b (2026-05-12): `HashMap(K, V)` Map type.
         // Stage 3 (2026-06-27): kv via `kv_sep_for(HashMap, None)` ⇒
         // `Some(":")`, byte-identical to the former literal.
-        let elem_cat = extract_base_category(value);
+        let elem_cat = extract_base_category(value)?;
         return Ok((elem_cat, CollectionKind::HashMap, kv_sep_for(&CollectionType::HashMap, None)));
     }
     Err(format!("parameter `{name}` is not a collection type"))

@@ -6,6 +6,9 @@ use super::*;
 fn recursive_type_expr_to_string(ty: &TypeExpr) -> String {
     match ty {
         TypeExpr::Base(ident) => ident.to_string(),
+        TypeExpr::RewriteAlias(endpoint) => {
+            format!("Rewrite({})", recursive_type_expr_to_string(endpoint))
+        },
         TypeExpr::Collection { coll_type, element } => format!(
             "{}({})",
             collection_type_name(coll_type),
@@ -667,4 +670,18 @@ fn metadata_render_pdas_traverse_twenty_thousand_levels_on_a_small_stack() {
         .expect("spawn metadata renderer small-stack worker")
         .join()
         .expect("metadata renderer PDAs must not overflow the native stack");
+}
+
+#[test]
+fn graph_alias_metadata_keeps_recursive_source_structure() {
+    for source in [
+        "Rewrite(Expr)",
+        "Vec(Rewrite(Rewrite(Expr)))",
+        "[Rewrite(Expr) -> Rewrite(Expr)]",
+        "HashMap(Rewrite(Expr), Expr)",
+    ] {
+        let ty: TypeExpr = syn::parse_str(source).unwrap();
+        assert_eq!(type_expr_to_string(&ty), source);
+        assert_eq!(type_expr_to_string(&ty), recursive_type_expr_to_string(&ty));
+    }
 }

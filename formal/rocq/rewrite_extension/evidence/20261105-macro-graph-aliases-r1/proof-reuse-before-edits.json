@@ -1,0 +1,29 @@
+{
+  "task_id": 13972,
+  "checked_at": "2026-11-06T01:24:35.508605+00:00",
+  "baseline": "4b9b8be0aa3fb603d15b9da3698e496b42398478",
+  "plan_notes": [
+    27037
+  ],
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "checked_source_object_pairs": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/NamedRewriteGraphs.v",
+      "object_sha256": "a1c9303a914fc63f2ee5f9485f7cea9861be6189911b7e7553eef43c77ea034e"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteMacroExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteMacroExtensionTransport.v",
+      "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteMacroExtensionTransport.v",
+      "object_sha256": "b7eb0218069ae85f83e81faea549c4bc38434b33f83f525ce75c731035186eca"
+    }
+  ],
+  "new_proofs": 0,
+  "rust_edits_started": false,
+  "result": "pass"
+}

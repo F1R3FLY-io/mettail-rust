@@ -743,9 +743,21 @@ fn type_expr_to_field_type(
     ty: &TypeExpr,
     language_category: Option<(&LanguageDef, &syn::Ident)>,
 ) -> TokenStream {
+    if ty.contains_rewrite_alias() {
+        return syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "rewrite aliases must be normalized before field generation",
+        )
+        .to_compile_error();
+    }
     let mut ty = ty;
     loop {
         return match ty {
+            TypeExpr::RewriteAlias(_) => syn::Error::new(
+                proc_macro2::Span::call_site(),
+                "rewrite aliases must be normalized before field generation",
+            )
+            .to_compile_error(),
             TypeExpr::Base(ident) => match NonTerminalKind::classify(&ident.to_string()) {
                 NonTerminalKind::Var => quote! { mettail_runtime::OrdVar },
                 NonTerminalKind::Integer => quote! { i64 },
@@ -830,6 +842,13 @@ fn type_expr_to_rust_type(ty: &TypeExpr) -> TokenStream {
     while let Some(task) = tasks.pop() {
         match task {
             Task::Visit(TypeExpr::Base(ident)) => output.extend(quote! { #ident }),
+            Task::Visit(TypeExpr::RewriteAlias(_)) => {
+                return syn::Error::new(
+                    proc_macro2::Span::call_site(),
+                    "rewrite aliases must be normalized before type generation",
+                )
+                .to_compile_error()
+            },
             Task::Visit(TypeExpr::Collection { coll_type, element }) => {
                 output.extend(match coll_type {
                     CollectionType::HashBag | CollectionType::HashMap | CollectionType::PathMap => {

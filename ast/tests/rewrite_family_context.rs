@@ -26,7 +26,7 @@ proptest! {
         };
         prop_assert_eq!(actual.iter().map(base_name).collect::<Vec<_>>(), domains);
         prop_assert_eq!(base_name(&output), result);
-        prop_assert!(syn::parse_str::<TypeExpr>(&source).is_err());
+        prop_assert!(syn::parse_str::<TypeExpr>(&source).unwrap().contains_rewrite_alias());
     }
 
     #[test]
@@ -77,14 +77,22 @@ fn ordinary_rewrite_names_and_collection_types_remain_ordinary() {
 }
 
 #[test]
-fn rewrite_families_do_not_become_first_class_types() {
+fn recursive_aliases_remain_ordinary_outside_legacy_family_positions() {
     for source in [
         "Vec(Rewrite(Proc))",
         "[Rewrite(Proc) -> Name]",
         "Rewrite(Rewrite(Proc))",
-        "Rewrite()",
-        "Rewrite(Name, Proc)",
+        "Rewrite(Proc)*",
+        "[Name -> Rewrite(Proc)]*",
+        "[Rewrite(Proc) -> Rewrite(Proc)]",
     ] {
+        let RuleContextType::Ordinary(ty) = syn::parse_str(source).unwrap() else {
+            panic!("recursive value type became a legacy family: {source}");
+        };
+        assert!(ty.contains_rewrite_alias());
+    }
+    for source in ["Rewrite()", "Rewrite(Name, Proc)"] {
         assert!(syn::parse_str::<RuleContextType>(source).is_err(), "{source}");
+        assert!(syn::parse_str::<TypeExpr>(source).is_err(), "{source}");
     }
 }

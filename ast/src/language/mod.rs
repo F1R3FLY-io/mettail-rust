@@ -16,6 +16,7 @@ pub use model::*;
 mod lifecycle;
 mod parse;
 pub use parse::*;
+mod graph_aliases;
 mod rule_context;
 
 #[cfg(test)]

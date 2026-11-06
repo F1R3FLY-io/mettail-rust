@@ -102,5 +102,75 @@ The retained evidence records its four baseline failures under tasks 8395 and 13
 It also records passing runtime and simulation suites, plus a separate constructor-oracle failure in the broader testkit suite.
 
 This component provides source declarations, exact membership, and default selection.
-Recursive graph alias fields and graph-specific execution have separate implementation boundaries.
+Recursive graph aliases have the source transport described below.
+Graph-specific execution has a separate implementation boundary.
 The complete M1 integration requires those boundaries and the primary F1r3lang DDL path.
+
+## Recursive type aliases
+
+A term context can use `Rewrite(T)` as an alias for the unique declared graph with endpoint `T`.
+The endpoint must resolve to a named type.
+Nested aliases resolve from the innermost endpoint outward.
+For example, these declarations make `Rewrite(Expr)` equal to `Steps` and `Rewrite(Rewrite(Expr))` equal to `Higher`:
+
+```rust
+rewrites Steps(Expr) {}
+rewrites Higher(Steps) {}
+```
+
+The existing type reader accepts aliases in both arrow positions and under collection or multi-binder wrappers.
+It also accepts aliases in both `HashMap` positions.
+These term contexts use the existing type syntax:
+
+```rust
+MakeXForm . xform:[Rewrite(Expr) -> Rewrite(Expr)] |- "K" "<" xform ">" : RewriteTransformer;
+Pack . entries:Vec(Rewrite(Rewrite(Expr))) |- "[" entries.*sep(",") "]" : Expr;
+```
+
+These examples describe source types.
+Stored function execution and graph-valued field generation require their respective typed producers.
+An alias does not create a graph, an ordinary category, or a Rust carrier.
+
+| Source type | Normalized type |
+|---|---|
+| `Rewrite(Expr)` | `Steps` |
+| `Rewrite(Rewrite(Expr))` | `Higher` |
+| `[Rewrite(Expr) -> Rewrite(Expr)]` | `[Steps -> Steps]` |
+| `HashMap(Name, Rewrite(Expr))` | `HashMap(Name, Steps)` |
+
+Resolution uses the complete composed registry at both macro expansion and source reconstruction.
+It precedes rewrite-family normalization and generated field queries.
+An absent or ambiguous alias produces an error.
+A structural operand, such as `Rewrite(Vec(Expr))`, also produces an error.
+Raw identifiers, including graph names such as `r#type`, retain their identifier form.
+
+The type normalizer copies the input with the existing stack-safe clone operation.
+A mutable worklist then resolves alias chains through the shared registry.
+Ordinary wrappers keep their exact child order and metadata.
+The normalizer returns the completed type or an error.
+An error leaves the input type unchanged.
+Ordinary type validation remains the responsibility of the existing admission checks.
+
+Term normalization preserves parameter order, names, and the authored syntax pattern.
+It refreshes derived grammar items and bindings through the existing context converter.
+Equivalent named and alias forms therefore have the same normalized language identity.
+Unresolved aliases produce errors at category and field queries.
+They cannot silently select the endpoint category or invent a field carrier.
+
+Bare `Rewrite` remains an ordinary category name.
+The existing unary `PathMap(T)` syntax retains its collection kind.
+Programmatic `Refined` types retain their variable and predicate payloads.
+Legacy rewrite-family contexts retain their existing interpretation.
+For example, `[Name -> Rewrite(Expr)]` remains a family in a rule context.
+The same expression is an ordinary recursive type in a term context.
+A collection, postfix multi-binder, or nested alias in a rule context follows ordinary type parsing.
+The later binding-role checker consumes the retained context positions.
+
+The [alias invariant mapping](../../formal/rocq/rewrite_extension/contracts/MacroGraphAliases.json)
+records the applicable existing laws and implementation properties.
+The [pre-edit receipt](../../formal/rocq/rewrite_extension/evidence/20261105-macro-graph-aliases-r1/proof-reuse-before-edits.json)
+records the proof sources and compiled objects checked before implementation.
+No new theorem is required for this type transport component.
+Run `python3 scripts/verify-macro-graph-aliases.py` for its tests and affected-library checks.
+The runner uses disk-backed temporary storage.
+The recorded run uses a separate systemd scope with a 4 GiB memory limit and no swap.

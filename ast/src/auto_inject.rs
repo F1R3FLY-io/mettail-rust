@@ -174,6 +174,7 @@ pub fn reconstruct_language_def_from_tokens(
         .map_err(|msg| syn::Error::new(span, format!("mixins error:\n{msg}")))?;
 
     def.validate_rewrite_graphs()?;
+    def.normalize_rewrite_aliases()?;
     crate::rewrite_family::normalize_rewrite_families(&mut def)?;
 
     // Mirror macros/src/lib.rs: append synthetic auto-injection terms +

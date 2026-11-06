@@ -46,8 +46,14 @@ fn convert_pattern_op_recursive(
             }
         },
         PatternOp::Zip { left, right } => {
-            items.push(classify_param_from_context(&left.to_string(), context, cat_names));
-            items.push(classify_param_from_context(&right.to_string(), context, cat_names));
+            items.push(
+                classify_param_from_context(&left.to_string(), context, cat_names)
+                    .expect("legacy fixture category must resolve"),
+            );
+            items.push(
+                classify_param_from_context(&right.to_string(), context, cat_names)
+                    .expect("legacy fixture category must resolve"),
+            );
         },
         PatternOp::Map { body, .. } => {
             for expr in body {
@@ -76,7 +82,10 @@ fn convert_expr_recursive(
     match expr {
         SyntaxExpr::Literal(text) => items.push(SyntaxItemSpec::Terminal(text.clone())),
         SyntaxExpr::Param(name) => {
-            items.push(classify_param_from_context(&name.to_string(), context, cat_names));
+            items.push(
+                classify_param_from_context(&name.to_string(), context, cat_names)
+                    .expect("legacy fixture category must resolve"),
+            );
         },
         SyntaxExpr::Op(op) => convert_pattern_op_recursive(op, context, cat_names, items),
         SyntaxExpr::TokenKind { name, bind } => {

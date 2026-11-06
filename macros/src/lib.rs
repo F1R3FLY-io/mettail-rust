@@ -117,6 +117,9 @@ pub(crate) fn expand_language(input: proc_macro2::TokenStream) -> proc_macro2::T
     if let Err(error) = language_def.validate_rewrite_graphs() {
         return error.to_compile_error();
     }
+    if let Err(error) = language_def.normalize_rewrite_aliases() {
+        return error.to_compile_error();
+    }
     if let Err(error) = mettail_ast::rewrite_family::normalize_rewrite_families(&mut language_def) {
         return error.to_compile_error();
     }
@@ -491,6 +494,29 @@ mod expansion_boundary {
     use super::*;
     use proc_macro2::Span;
     use quote::quote;
+
+    #[test]
+    fn graph_alias_macro_and_reconstruction_report_the_same_resolution_error() {
+        for (index, (ty, declarations)) in [
+            ("Rewrite(Expr)", ""),
+            ("Rewrite(Expr)", "rewrites R(Expr) {} rewrites S(Expr) {}"),
+            ("Rewrite(Vec(Expr))", "rewrites R(Expr) {}"),
+            ("Rewrite(Rewrite(Expr))", "rewrites R(Expr) {}"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let source = format!("name: AliasRefusal{index}, types {{ Expr }} terms {{ K . p:{ty} |- p : Expr; }} {declarations}");
+            let error = mettail_ast::auto_inject::reconstruct_language_def_from_tokens(
+                source.parse().unwrap(),
+            )
+            .unwrap_err()
+            .to_string();
+            let emitted = expand_language(source.parse().unwrap()).to_string();
+            assert!(emitted.contains("compile_error"), "{emitted}");
+            assert!(emitted.contains(&error), "{error}: {emitted}");
+        }
+    }
 
     #[test]
     fn macro_graphs_duplicate_names_refuse_macro_publication() {

@@ -29,6 +29,7 @@ pub enum CollectionType {
 pub enum TypeExpr {
     /// Base type: Name, Proc, etc.
     Base(Ident),
+    RewriteAlias(Box<TypeExpr>),
 
     /// Function type: [Domain -> Codomain]
     Arrow {
@@ -61,7 +62,10 @@ pub enum TypeExpr {
     },
 
     /// Map type: `HashMap(K, V)`
-    Map { key: Box<TypeExpr>, value: Box<TypeExpr> },
+    Map {
+        key: Box<TypeExpr>,
+        value: Box<TypeExpr>,
+    },
 }
 
 impl Clone for TypeExpr {
@@ -70,6 +74,7 @@ impl Clone for TypeExpr {
             Visit(&'ty TypeExpr),
             Arrow,
             MultiBinder,
+            RewriteAlias,
             Collection(CollectionType),
             Refined { var: Ident, predicate_repr: String },
             Map,
@@ -84,6 +89,10 @@ impl Clone for TypeExpr {
                     tasks.push(Task::Arrow);
                     tasks.push(Task::Visit(codomain));
                     tasks.push(Task::Visit(domain));
+                },
+                Task::Visit(TypeExpr::RewriteAlias(inner)) => {
+                    tasks.push(Task::RewriteAlias);
+                    tasks.push(Task::Visit(inner));
                 },
                 Task::Visit(TypeExpr::MultiBinder(inner)) => {
                     tasks.push(Task::MultiBinder);
@@ -112,6 +121,10 @@ impl Clone for TypeExpr {
                         domain: Box::new(domain),
                         codomain: Box::new(codomain),
                     });
+                },
+                Task::RewriteAlias => {
+                    let endpoint = values.pop().expect("TypeExpr clone lost its alias operand");
+                    values.push(TypeExpr::RewriteAlias(Box::new(endpoint)));
                 },
                 Task::MultiBinder => {
                     let inner = values
@@ -169,7 +182,8 @@ impl PartialEq for TypeExpr {
                     work.push((left_domain, right_domain));
                     work.push((left_codomain, right_codomain));
                 },
-                (TypeExpr::MultiBinder(left), TypeExpr::MultiBinder(right)) => {
+                (TypeExpr::RewriteAlias(left), TypeExpr::RewriteAlias(right))
+                | (TypeExpr::MultiBinder(left), TypeExpr::MultiBinder(right)) => {
                     work.push((left, right));
                 },
                 (
@@ -228,7 +242,9 @@ impl Drop for TypeExpr {
                     work.push(take_child(domain));
                     work.push(take_child(codomain));
                 },
-                TypeExpr::MultiBinder(inner) => work.push(take_child(inner)),
+                TypeExpr::RewriteAlias(inner) | TypeExpr::MultiBinder(inner) => {
+                    work.push(take_child(inner));
+                },
                 TypeExpr::Collection { element, .. } => work.push(take_child(element)),
                 TypeExpr::Refined { base, .. } => work.push(take_child(base)),
                 TypeExpr::Map { key, value } => {
@@ -266,6 +282,11 @@ impl std::fmt::Debug for TypeExpr {
                     tasks.push(Task::Text(", codomain: "));
                     tasks.push(Task::Visit(domain));
                 },
+                Task::Visit(TypeExpr::RewriteAlias(inner)) => {
+                    formatter.write_str("RewriteAlias(")?;
+                    tasks.push(Task::Text(")"));
+                    tasks.push(Task::Visit(inner));
+                },
                 Task::Visit(TypeExpr::MultiBinder(inner)) => {
                     formatter.write_str("MultiBinder(")?;
                     tasks.push(Task::Text(")"));
@@ -300,6 +321,28 @@ impl std::fmt::Debug for TypeExpr {
 }
 
 impl TypeExpr {
+    pub fn contains_rewrite_alias(&self) -> bool {
+        let mut work = vec![self];
+        while let Some(ty) = work.pop() {
+            match ty {
+                Self::RewriteAlias(_) => return true,
+                Self::Arrow { domain, codomain } => {
+                    work.push(codomain);
+                    work.push(domain);
+                },
+                Self::MultiBinder(inner)
+                | Self::Collection { element: inner, .. }
+                | Self::Refined { base: inner, .. } => work.push(inner),
+                Self::Map { key, value } => {
+                    work.push(value);
+                    work.push(key);
+                },
+                Self::Base(_) => {},
+            }
+        }
+        false
+    }
+
     /// True when this type is the builtin `Ident` — identifier TEXT, lowered to a bare
     /// `String`, NOT a grammar category.
     ///
@@ -350,6 +393,11 @@ impl std::fmt::Display for TypeExpr {
                     tasks.push(Task::Visit(codomain));
                     tasks.push(Task::Text(" -> "));
                     tasks.push(Task::Visit(domain));
+                },
+                Task::Visit(TypeExpr::RewriteAlias(inner)) => {
+                    f.write_str("Rewrite(")?;
+                    tasks.push(Task::Text(")"));
+                    tasks.push(Task::Visit(inner));
                 },
                 Task::Visit(TypeExpr::MultiBinder(inner)) => {
                     tasks.push(Task::Text("*"));
@@ -445,6 +493,7 @@ fn parse_type_tokens(tokens: TokenStream) -> SynResult<TypeExpr> {
         Parse(TokenStream),
         MultiBinder,
         Collection(CollectionType),
+        RewriteAlias,
         Map,
         Arrow,
     }
@@ -485,7 +534,10 @@ fn parse_type_tokens(tokens: TokenStream) -> SynResult<TypeExpr> {
                         if group.delimiter() == Delimiter::Parenthesis =>
                     {
                         let kind = ident.to_string();
-                        if kind == "HashMap" {
+                        if kind == "Rewrite" {
+                            tasks.push(ParseTask::RewriteAlias);
+                            tasks.push(ParseTask::Parse(group.stream()));
+                        } else if kind == "HashMap" {
                             let inner = group.stream().into_iter().collect::<Vec<_>>();
                             let (key, value) = split_once(
                                 inner,
@@ -545,6 +597,10 @@ fn parse_type_tokens(tokens: TokenStream) -> SynResult<TypeExpr> {
                         return Err(syn::Error::new(span, "malformed type expression"));
                     },
                 }
+            },
+            ParseTask::RewriteAlias => {
+                let endpoint = values.pop().expect("type parser lost its alias operand");
+                values.push(TypeExpr::RewriteAlias(Box::new(endpoint)));
             },
             ParseTask::MultiBinder => {
                 let value = values.pop().expect("type parser PDA lost its operand");

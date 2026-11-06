@@ -15,12 +15,19 @@ impl<'a> TypeExprBaseIdents<'a> {
 }
 
 impl<'a> Iterator for TypeExprBaseIdents<'a> {
-    type Item = &'a syn::Ident;
+    type Item = syn::Result<&'a syn::Ident>;
 
     fn next(&mut self) -> Option<Self::Item> {
         while let Some(ty) = self.work.pop() {
             match ty {
-                TypeExpr::Base(ident) => return Some(ident),
+                TypeExpr::Base(ident) => return Some(Ok(ident)),
+                TypeExpr::RewriteAlias(_) => {
+                    self.work.clear();
+                    return Some(Err(syn::Error::new(
+                        proc_macro2::Span::call_site(),
+                        "rewrite aliases must be normalized before category traversal",
+                    )));
+                },
                 TypeExpr::Arrow { domain, codomain } => {
                     self.work.push(codomain);
                     self.work.push(domain);
@@ -40,11 +47,17 @@ impl<'a> Iterator for TypeExprBaseIdents<'a> {
 
 /// Return the terminal base category reached through the payload-bearing arm
 /// of a type expression without consuming native stack in type nesting depth.
-pub(crate) fn terminal_base(ty: &TypeExpr) -> &syn::Ident {
+pub(crate) fn terminal_base(ty: &TypeExpr) -> syn::Result<&syn::Ident> {
     let mut current = ty;
     loop {
         current = match current {
-            TypeExpr::Base(ident) => return ident,
+            TypeExpr::Base(ident) => return Ok(ident),
+            TypeExpr::RewriteAlias(_) => {
+                return Err(syn::Error::new(
+                    proc_macro2::Span::call_site(),
+                    "rewrite aliases must be normalized before category selection",
+                ))
+            },
             TypeExpr::Collection { element, .. } => element,
             TypeExpr::Arrow { codomain, .. } => codomain,
             TypeExpr::MultiBinder(inner) => inner,

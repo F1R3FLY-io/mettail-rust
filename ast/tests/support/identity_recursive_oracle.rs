@@ -13,6 +13,11 @@ fn recursive_type(ty: &TypeExpr, out: &mut String) {
             push_ident(out, id);
             out.push(')');
         },
+        TypeExpr::RewriteAlias(endpoint) => {
+            out.push_str("rewrite-alias(");
+            recursive_type(endpoint, out);
+            out.push(')');
+        },
         TypeExpr::Arrow { domain, codomain } => {
             out.push_str("arrow(");
             recursive_type(domain, out);

@@ -1,0 +1,98 @@
+{
+  "task_id": 13972,
+  "plan_notes": [
+    27037,
+    27041,
+    27042,
+    27045
+  ],
+  "new_formal_declarations": 0,
+  "invariants": [
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "recursive_type_normalization_is_exact",
+        "expansion_eliminates_aliases_and_preserves_registered_names",
+        "structural_metadata_is_preserved_exactly",
+        "registered_type_normalization_is_idempotent"
+      ],
+      "behavior_contract": "Resolve aliases through the admitted registry. Preserve every ordinary wrapper, ordered operand, refinement payload, and unary collection kind. These laws apply to known named leaves. Existing admission remains responsible for unrelated invalid ordinary types.",
+      "tests": [
+        "aliases_preserve_recursive_structure_and_metadata",
+        "alias_resolution_preserves_raw_graph_identifiers",
+        "legacy_payloads_and_identity_remain_unchanged"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "registered_value_normalization_requires_the_complete_registry",
+        "invalid_composed_registry_publishes_no_normalized_type",
+        "structural_alias_operands_cannot_create_graphs",
+        "alias_requires_exactly_one_occurrence",
+        "distinct_named_graphs_do_not_make_an_implicit_alias"
+      ],
+      "behavior_contract": "Both entrypoints normalize only after complete composition. Missing, ambiguous, and structural alias operands return errors. Failed normalization cannot publish a macro result.",
+      "tests": [
+        "aliases_resolve_after_extends_and_preserve_family_contexts",
+        "aliases_reject_missing_ambiguous_and_structural_operands",
+        "invalid_aliases_do_not_change_input",
+        "graph_alias_macro_and_reconstruction_report_the_same_resolution_error"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "reused_declarations": [
+        "recursive_expansion_preserves_field_count",
+        "recursive_expansion_preserves_each_field_position",
+        "registered_type_normalization_preserves_graph_permutation",
+        "legacy_value_types_preserve_exact_payloads"
+      ],
+      "behavior_contract": "Preserve complete field order and count, including repeated equal-valued types. Preserve legacy syntax and independence from declaration order.",
+      "tests": [
+        "aliases_preserve_original_field_positions",
+        "registry_order_cannot_change_alias_resolution",
+        "legacy_payloads_and_identity_remain_unchanged"
+      ]
+    },
+    {
+      "module": "IntegratedRewrite.RewriteMacroExtensionTransport",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteMacroExtensionTransport.v",
+      "source_sha256": "602358473b288a21d1b0895c8c6a429f769fad87a24beaa8ade2b3f48b0f0a9a",
+      "reused_declarations": [
+        "a_complete_type_reading_is_unique",
+        "source_children_keep_their_actual_occurrence_positions",
+        "legacy_roots_cannot_be_reinterpreted_as_extension_types",
+        "the_source_type_uses_existing_common_meaning",
+        "ordinary_transformer_has_a_complete_source_type",
+        "map_value_function_keeps_its_ordered_path"
+      ],
+      "behavior_contract": "Extend the existing type reader and lifecycle operations with recursive aliases. Preserve all source child positions and complete transformer arrows. Keep legacy rule families distinct from ordinary aliases. Refined and unary PathMap preserve their existing interpretation.",
+      "tests": [
+        "aliases_preserve_recursive_structure_and_metadata",
+        "aliases_preserve_original_field_positions",
+        "family_context_retains_ordered_domains_and_result",
+        "recursive_aliases_remain_ordinary_outside_legacy_family_positions",
+        "ordinary_context_keeps_the_existing_type_parser",
+        "deeply_nested_alias_tokens_parse_on_a_small_stack",
+        "deep_alias_lifecycle_and_failure_cleanup_use_bounded_stack"
+      ]
+    }
+  ],
+  "defensive_consumer_tests": [
+    "graph_alias_category_queries_refuse_raw_operands",
+    "graph_alias_type_emitters_refuse_without_inventing_a_carrier",
+    "graph_alias_fields_refuse_raw_types_and_accept_normalized_names",
+    "graph_alias_metadata_keeps_recursive_source_structure"
+  ],
+  "scope": "Macro recursive alias source transport, normalization, source identity, and explicit unresolved-alias refusal. Binary PathMap, binding-role classification, physical graph/function carriers, canonical projection, and execution retain their existing task owners. This contract does not claim their completion.",
+  "existing_contract": "formal/rocq/rewrite_extension/contracts/RewriteMacroExtensionTransport.json",
+  "property_test_cases": 48,
+  "verification_runner": "scripts/verify-macro-graph-aliases.py"
+}

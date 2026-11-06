@@ -9,6 +9,11 @@ fn ident(name: &str) -> Ident {
 
 fn rust_type_recursive(ty: &TypeExpr) -> TokenStream {
     match ty {
+        TypeExpr::RewriteAlias(_) => syn::Error::new(
+            Span::call_site(),
+            "rewrite aliases must be normalized before type generation",
+        )
+        .to_compile_error(),
         TypeExpr::Base(ident) => quote! { #ident },
         TypeExpr::Collection { coll_type, element } => {
             let element = rust_type_recursive(element);
@@ -40,6 +45,11 @@ fn rust_type_recursive(ty: &TypeExpr) -> TokenStream {
 
 fn field_type_recursive(ty: &TypeExpr) -> TokenStream {
     match ty {
+        TypeExpr::RewriteAlias(_) => syn::Error::new(
+            Span::call_site(),
+            "rewrite aliases must be normalized before field generation",
+        )
+        .to_compile_error(),
         TypeExpr::Base(ident) => match NonTerminalKind::classify(&ident.to_string()) {
             NonTerminalKind::Var => quote! { mettail_runtime::OrdVar },
             NonTerminalKind::Integer => quote! { i64 },
@@ -181,4 +191,23 @@ fn iterative_type_emitters_handle_20k_nesting_on_a_256k_stack() {
         .expect("spawn low-stack type-emitter gate")
         .join()
         .expect("type emitters must not consume nesting-proportional native stack");
+}
+
+#[test]
+fn graph_alias_type_emitters_refuse_without_inventing_a_carrier() {
+    for source in [
+        "Rewrite(Expr)",
+        "Vec(Rewrite(Expr))",
+        "[Rewrite(Expr) -> Expr]",
+        "HashMap(Rewrite(Expr), Expr)",
+    ] {
+        let ty: TypeExpr = syn::parse_str(source).unwrap();
+        for tokens in [type_expr_to_rust_type(&ty), type_expr_to_field_type(&ty, None)] {
+            let text = tokens.to_string();
+            assert!(text.contains("compile_error"), "{source}: {text}");
+            assert!(text.contains("rewrite aliases must be normalized"));
+            assert!(!text.contains("Unknown"));
+            assert!(!text.contains("dyn"));
+        }
+    }
 }

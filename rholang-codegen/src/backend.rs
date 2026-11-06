@@ -607,7 +607,8 @@ fn collect_referenced_constructor_labels(def: &LanguageDef) -> HashSet<String> {
 fn type_expr_is_structured(ty: &TypeExpr) -> bool {
     match ty {
         TypeExpr::Base(_) => false,
-        TypeExpr::Arrow { .. }
+        TypeExpr::RewriteAlias(_)
+        | TypeExpr::Arrow { .. }
         | TypeExpr::MultiBinder(_)
         | TypeExpr::Collection { .. }
         | TypeExpr::Refined { .. }

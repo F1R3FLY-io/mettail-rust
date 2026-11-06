@@ -5,9 +5,10 @@ fn ident(name: &str) -> Ident {
     Ident::new(name, Span::call_site())
 }
 
-fn recursive_extract_base_cat(ty: &TypeExpr) -> Ident {
+fn recursive_extract_base_cat(ty: &TypeExpr) -> syn::Result<Ident> {
     match ty {
-        TypeExpr::Base(ident) => ident.clone(),
+        TypeExpr::Base(ident) => Ok(ident.clone()),
+        TypeExpr::RewriteAlias(_) => Err(syn::Error::new(Span::call_site(), "unresolved alias")),
         TypeExpr::Collection { element, .. } => recursive_extract_base_cat(element),
         TypeExpr::Arrow { codomain, .. } => recursive_extract_base_cat(codomain),
         TypeExpr::MultiBinder(inner) => recursive_extract_base_cat(inner),
@@ -28,7 +29,7 @@ fn recursive_collect(
             TermParam::Simple { ty, .. } => {
                 let index = *flat_idx;
                 *flat_idx += 1;
-                let category = recursive_extract_base_cat(ty);
+                let category = recursive_extract_base_cat(ty).unwrap();
                 if all_cats
                     .iter()
                     .any(|candidate| candidate.to_string() == category.to_string())
@@ -46,7 +47,7 @@ fn recursive_collect(
             TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => {
                 let index = *flat_idx;
                 *flat_idx += 1;
-                let category = recursive_extract_base_cat(ty);
+                let category = recursive_extract_base_cat(ty).unwrap();
                 if all_cats
                     .iter()
                     .any(|candidate| candidate.to_string() == category.to_string())
@@ -135,7 +136,8 @@ fn iterative_inference_walkers_match_recursive_oracles() {
             &mut actual_index,
             InferFieldWrap::Direct,
             &mut actual,
-        );
+        )
+        .unwrap();
         recursive_collect(
             &params,
             &all_cats,
@@ -160,7 +162,10 @@ fn iterative_inference_walkers_match_recursive_oracles() {
             predicate_repr: "safe(p)".into(),
         }),
     };
-    assert_eq!(extract_base_cat(&ty).to_string(), recursive_extract_base_cat(&ty).to_string());
+    assert_eq!(
+        extract_base_cat(&ty).unwrap().to_string(),
+        recursive_extract_base_cat(&ty).unwrap().to_string()
+    );
 }
 
 #[test]
@@ -188,7 +193,8 @@ fn deep_inference_metadata_walks_fit_on_a_small_native_stack() {
                 &mut flat_index,
                 InferFieldWrap::Direct,
                 &mut fields,
-            );
+            )
+            .unwrap();
             assert_eq!(flat_index, 1);
             assert_eq!(fields.len(), 1);
             assert_eq!(flat_term_param_count(&params), 1);
@@ -199,7 +205,7 @@ fn deep_inference_metadata_walks_fit_on_a_small_native_stack() {
             for _ in 0..DEPTH {
                 ty = TypeExpr::MultiBinder(Box::new(ty));
             }
-            assert_eq!(extract_base_cat(&ty), "Proc");
+            assert_eq!(extract_base_cat(&ty).unwrap(), "Proc");
             drop(ty);
         })
         .expect("small-stack inference walker thread must spawn");

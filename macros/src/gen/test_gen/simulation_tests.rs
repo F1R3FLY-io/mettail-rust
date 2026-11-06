@@ -658,7 +658,9 @@ pub(crate) fn type_expr_to_category(ty: &mettail_ast::types::TypeExpr) -> Option
             TypeExpr::MultiBinder(inner) => inner,
             TypeExpr::Collection { element, .. } => element,
             // Refinement and map types remain outside simulation synthesis.
-            TypeExpr::Refined { .. } | TypeExpr::Map { .. } => return None,
+            TypeExpr::RewriteAlias(_) | TypeExpr::Refined { .. } | TypeExpr::Map { .. } => {
+                return None
+            },
         };
     }
 }

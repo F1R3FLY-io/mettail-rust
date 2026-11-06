@@ -675,7 +675,8 @@ impl CompiledRecipes {
                             "{context}: finite scope construction is unsupported"
                         )));
                     }
-                    let mut fields = field_infos_from_term_param(param, slot.optional);
+                    let mut fields = field_infos_from_term_param(param, slot.optional)
+                        .map_err(|error| error.to_string())?;
                     if fields.len() != 1 {
                         return Err(format!(
                             "mettail: {context}: canonical slot has {} field descriptors",

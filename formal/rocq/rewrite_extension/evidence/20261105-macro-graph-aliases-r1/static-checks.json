@@ -1,0 +1,21 @@
+{
+  "bug-gate": {
+    "command": [
+      "pgmcp",
+      "bug-gate"
+    ],
+    "exit_code": 0,
+    "output": "bug-gate: \u2713 no open bugs anchored to 26 changed file(s)."
+  },
+  "diff-check": {
+    "command": [
+      "git",
+      "-c",
+      "core.fsmonitor=false",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": ""
+  }
+}

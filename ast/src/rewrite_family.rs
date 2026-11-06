@@ -336,6 +336,9 @@ impl<'a> RewriteFamilyReader for Reader<'a> {
                     push(&mut work, Sort::Expression(key))?;
                     push(&mut work, Sort::Expression(value))?;
                 },
+                Sort::Expression(TypeExpr::RewriteAlias(_)) => {
+                    return Err(error("rewrite aliases must be normalized before sort checking"));
+                },
             }
         }
         Ok(true)

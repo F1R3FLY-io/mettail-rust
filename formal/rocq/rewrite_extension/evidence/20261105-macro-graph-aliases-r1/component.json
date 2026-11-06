@@ -1,0 +1,38 @@
+{
+  "task_id": 13972,
+  "baseline": "4b9b8be0aa3fb603d15b9da3698e496b42398478",
+  "plans": [
+    27037,
+    27041,
+    27042,
+    27045
+  ],
+  "scope": "Recursive macro graph alias source transport, post-composition normalization, derived-context refresh, source identity, and unresolved-alias error propagation.",
+  "test_runs": {
+    "ast_unit": 238,
+    "ast_graph_publication": 10,
+    "ast_recursive_aliases": 10,
+    "ast_family_context": 5,
+    "ast_stack_safety": 3,
+    "focused_macros": 5,
+    "macro_recursive_oracles": 49
+  },
+  "passing_test_executions": 320,
+  "unique_passing_tests": 317,
+  "duplicate_tests_in_macro_filters": 3,
+  "new_tests": 15,
+  "new_property_tests": 4,
+  "new_generated_property_cases": 192,
+  "reused_formal_declarations": 19,
+  "new_proofs": 0,
+  "affected_library_check": "rholang-codegen, testkit, simulation: pass",
+  "memory_max": "4G",
+  "swap_max": 0,
+  "cargo_jobs": 1,
+  "temporary_storage": "target/tmp on disk",
+  "retained_artifacts": "Source, tests, docs, scripts, formal contracts and evidence. None depend on target storage.",
+  "review": "Plan-agent note27045 identified raw-identifier handling and two Result propagation errors. All are corrected.",
+  "initial_compiler_failure": "macro-initial-compile.log retains the first five compilation errors, including three test-oracle call sites. The final macro and oracle runs pass.",
+  "boundary": "No physical graph/function carrier, role classification, binary PathMap, named graph execution, or final campaign audit completion is claimed.",
+  "log_formatting": "Trailing line whitespace and blank lines at EOF are removed. Diagnostic text remains unchanged."
+}

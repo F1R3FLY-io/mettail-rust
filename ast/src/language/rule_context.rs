@@ -8,22 +8,15 @@ use syn::{
 
 impl Parse for RuleContextType {
     fn parse(input: ParseStream) -> Result<Self> {
-        let ordinary = input.fork();
-        let ordinary_error = match ordinary.parse::<TypeExpr>() {
-            Ok(ty) => {
-                input.advance_to(&ordinary);
-                return Ok(Self::Ordinary(ty));
-            },
-            Err(error) => error,
-        };
         let family = input.fork();
-        match parse_family(&family)? {
-            Some(ty) => {
-                input.advance_to(&family);
-                Ok(ty)
-            },
-            None => Err(ordinary_error),
+        if let Some(ty) = parse_family(&family)? {
+            if family.peek(Token![*]) {
+                return input.parse::<TypeExpr>().map(Self::Ordinary);
+            }
+            input.advance_to(&family);
+            return Ok(ty);
         }
+        input.parse::<TypeExpr>().map(Self::Ordinary)
     }
 }
 
@@ -48,6 +41,9 @@ fn parse_family(input: ParseStream) -> Result<Option<RuleContextType>> {
                 if name == "Rewrite" && group.delimiter() == Delimiter::Parenthesis =>
             {
                 let result = syn::parse2::<TypeExpr>(group.stream())?;
+                if result.contains_rewrite_alias() {
+                    return Ok(None);
+                }
                 return Ok(Some(RuleContextType::RewriteFamily { domains, result }));
             },
             [TokenTree::Group(group)] if group.delimiter() == Delimiter::Bracket => {
@@ -59,6 +55,9 @@ fn parse_family(input: ParseStream) -> Result<Option<RuleContextType>> {
                 let Ok((domain, codomain)) = arrow.parse2(group.stream()) else {
                     return Ok(None);
                 };
+                if domain.contains_rewrite_alias() {
+                    return Ok(None);
+                }
                 domains.push(domain);
                 tokens = codomain;
             },

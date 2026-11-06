@@ -614,32 +614,46 @@ pub(crate) fn emit_category_is_binder_scoped_lookup(
     categories: &[String],
     per_cat: &[Vec<GrammarRule>],
 ) -> TokenStream {
+    try_category_is_binder_scoped_lookup(categories, per_cat)
+        .unwrap_or_else(|error| error.to_compile_error())
+}
+
+fn try_category_is_binder_scoped_lookup(
+    categories: &[String],
+    per_cat: &[Vec<GrammarRule>],
+) -> syn::Result<TokenStream> {
     // Every Base category name mentioned anywhere in a `TypeExpr` (peels Arrow
     // domain/codomain, MultiBinder, Collection element, Map key/value, Refined
     // base).
-    fn collect_base_cats(ty: &TypeExpr, out: &mut Vec<String>) {
-        out.extend(TypeExprBaseIdents::new(ty).map(ToString::to_string));
+    fn collect_base_cats(ty: &TypeExpr, out: &mut Vec<String>) -> syn::Result<()> {
+        for name in TypeExprBaseIdents::new(ty) {
+            out.push(name?.to_string());
+        }
+        Ok(())
     }
-    fn arrow_domain_cats(ty: &TypeExpr, out: &mut Vec<String>) {
+    fn arrow_domain_cats(ty: &TypeExpr, out: &mut Vec<String>) -> syn::Result<()> {
         if let TypeExpr::Arrow { domain, .. } = ty {
-            collect_base_cats(domain, out);
+            collect_base_cats(domain, out)?;
         }
+        Ok(())
     }
-    fn arrow_codomain_cats(ty: &TypeExpr, out: &mut Vec<String>) {
+    fn arrow_codomain_cats(ty: &TypeExpr, out: &mut Vec<String>) -> syn::Result<()> {
         if let TypeExpr::Arrow { codomain, .. } = ty {
-            collect_base_cats(codomain, out);
+            collect_base_cats(codomain, out)?;
         }
+        Ok(())
     }
     // Referenced categories of a rule (category-reference graph out-edges).
-    fn rule_ref_cats(params: &[TermParam], out: &mut Vec<String>) {
+    fn rule_ref_cats(params: &[TermParam], out: &mut Vec<String>) -> syn::Result<()> {
         for leaf in TermParamLeaves::new(params, false) {
             match leaf.kind {
-                TermParamLeafKind::Simple { ty, .. } => collect_base_cats(ty, out),
+                TermParamLeafKind::Simple { ty, .. } => collect_base_cats(ty, out)?,
                 TermParamLeafKind::Abstraction { ty, .. }
-                | TermParamLeafKind::MultiAbstraction { ty, .. } => collect_base_cats(ty, out),
+                | TermParamLeafKind::MultiAbstraction { ty, .. } => collect_base_cats(ty, out)?,
                 TermParamLeafKind::GuardBody { .. } => {},
             }
         }
+        Ok(())
     }
     // A rule opens a binder scope iff a param (recursively) is an abstraction.
     fn opens_scope(params: &[TermParam]) -> bool {
@@ -651,17 +665,22 @@ pub(crate) fn emit_category_is_binder_scoped_lookup(
         })
     }
     // (domain, codomain) base cats of a rule's abstraction params.
-    fn scope_slot_cats(params: &[TermParam], dom: &mut Vec<String>, cod: &mut Vec<String>) {
+    fn scope_slot_cats(
+        params: &[TermParam],
+        dom: &mut Vec<String>,
+        cod: &mut Vec<String>,
+    ) -> syn::Result<()> {
         for leaf in TermParamLeaves::new(params, false) {
             match leaf.kind {
                 TermParamLeafKind::Abstraction { ty, .. }
                 | TermParamLeafKind::MultiAbstraction { ty, .. } => {
-                    arrow_domain_cats(ty, dom);
-                    arrow_codomain_cats(ty, cod);
+                    arrow_domain_cats(ty, dom)?;
+                    arrow_codomain_cats(ty, cod)?;
                 },
                 _ => {},
             }
         }
+        Ok(())
     }
 
     let mut ref_graph: std::collections::BTreeMap<String, BTreeSet<String>> =
@@ -675,7 +694,7 @@ pub(crate) fn emit_category_is_binder_scoped_lookup(
             };
             let cat = rule.category.to_string();
             let mut refs = Vec::new();
-            rule_ref_cats(params, &mut refs);
+            rule_ref_cats(params, &mut refs)?;
             let entry = ref_graph.entry(cat.clone()).or_default();
             for r in refs {
                 entry.insert(r);
@@ -683,7 +702,7 @@ pub(crate) fn emit_category_is_binder_scoped_lookup(
             if opens_scope(params) {
                 marked.insert(cat.clone()); // (a) result category
                 let (mut dom, mut cod) = (Vec::new(), Vec::new());
-                scope_slot_cats(params, &mut dom, &mut cod);
+                scope_slot_cats(params, &mut dom, &mut cod)?;
                 for d in dom {
                     marked.insert(d.clone()); // (b) pattern category
                     seed.insert(d); // (c) seed: pattern slot
@@ -717,14 +736,14 @@ pub(crate) fn emit_category_is_binder_scoped_lookup(
         }
     }
     if arms.is_empty() {
-        return quote! { false };
+        return Ok(quote! { false });
     }
-    quote! {
+    Ok(quote! {
         match src_idx {
             #(#arms)*
             _ => false,
         }
-    }
+    })
 }
 
 /// B9 / Class 2 (2026-05-08): emit a per-rule lookup that returns true

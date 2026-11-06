@@ -3486,7 +3486,10 @@ fn generate_engine_syntax_pattern_arm_inner(
             _ => None,
         });
         if let Some(TypeExpr::Arrow { codomain, .. }) = abs_type {
-            Some(extract_base_category_ident(codomain))
+            Some(match extract_base_category_ident(codomain) {
+                Ok(category) => category,
+                Err(error) => return error.to_compile_error(),
+            })
         } else {
             None
         }
@@ -5416,8 +5419,8 @@ fn format_terminals(rule: &GrammarRule) -> String {
 }
 
 /// Extract base category identifier from a TypeExpr
-fn extract_base_category_ident(ty: &TypeExpr) -> syn::Ident {
-    terminal_base(ty).clone()
+fn extract_base_category_ident(ty: &TypeExpr) -> syn::Result<syn::Ident> {
+    terminal_base(ty).cloned()
 }
 
 #[cfg(test)]

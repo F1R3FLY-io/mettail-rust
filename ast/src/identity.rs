@@ -281,6 +281,11 @@ fn run_identity_tasks<'identity>(
                     push_ident(out, id);
                     out.push(')');
                 },
+                TypeExpr::RewriteAlias(endpoint) => {
+                    out.push_str("rewrite-alias(");
+                    tasks.push(IdentityTask::Char(')'));
+                    tasks.push(IdentityTask::TypeExpr(endpoint));
+                },
                 TypeExpr::Arrow { domain, codomain } => {
                     out.push_str("arrow(");
                     tasks.push(IdentityTask::Char(')'));

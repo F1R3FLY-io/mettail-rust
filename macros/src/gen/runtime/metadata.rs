@@ -854,6 +854,11 @@ fn type_expr_to_string(ty: &TypeExpr) -> String {
             TypeExprStringJob::Visit(TypeExpr::Base(ident)) => {
                 result.push_str(&ident.to_string());
             },
+            TypeExprStringJob::Visit(TypeExpr::RewriteAlias(endpoint)) => {
+                result.push_str("Rewrite(");
+                jobs.push(TypeExprStringJob::Text(")"));
+                jobs.push(TypeExprStringJob::Visit(endpoint));
+            },
             TypeExprStringJob::Visit(TypeExpr::Collection { coll_type, element }) => {
                 result.push_str(collection_type_name(coll_type));
                 result.push('(');

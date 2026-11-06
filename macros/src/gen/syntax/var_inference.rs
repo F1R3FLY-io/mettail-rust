@@ -479,14 +479,14 @@ fn collect_inference_fields(
     flat_idx: &mut usize,
     wrap: InferFieldWrap,
     out: &mut Vec<(syn::Ident, syn::Ident, InferFieldKind, InferFieldWrap)>,
-) {
+) -> syn::Result<()> {
     let mut tasks: Vec<_> = params.iter().rev().map(|param| (param, wrap)).collect();
     while let Some((param, wrap)) = tasks.pop() {
         match param {
             TermParam::Simple { ty, .. } => {
                 let i = *flat_idx;
                 *flat_idx += 1;
-                let field_cat = extract_base_cat(ty);
+                let field_cat = extract_base_cat(ty)?;
                 if all_cats
                     .iter()
                     .any(|c| c.to_string() == field_cat.to_string())
@@ -505,7 +505,7 @@ fn collect_inference_fields(
             TermParam::Abstraction { ty, .. } => {
                 let i = *flat_idx;
                 *flat_idx += 1;
-                let body_cat = extract_base_cat(ty);
+                let body_cat = extract_base_cat(ty)?;
                 if all_cats
                     .iter()
                     .any(|c| c.to_string() == body_cat.to_string())
@@ -517,7 +517,7 @@ fn collect_inference_fields(
             TermParam::MultiAbstraction { ty, .. } => {
                 let i = *flat_idx;
                 *flat_idx += 1;
-                let body_cat = extract_base_cat(ty);
+                let body_cat = extract_base_cat(ty)?;
                 if all_cats
                     .iter()
                     .any(|c| c.to_string() == body_cat.to_string())
@@ -542,6 +542,7 @@ fn collect_inference_fields(
             },
         }
     }
+    Ok(())
 }
 
 /// Opt-Group: total flat field count for the term context, accounting for
@@ -652,7 +653,11 @@ fn generate_var_inference_arm(
     {
         let mut out = Vec::new();
         let mut idx = 0usize;
-        collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out);
+        if let Err(error) =
+            collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out)
+        {
+            return Some(error.to_compile_error());
+        }
         out
     } else {
         // Old syntax - use items
@@ -840,7 +845,11 @@ fn generate_var_type_inference_arm(
     {
         let mut out = Vec::new();
         let mut idx = 0usize;
-        collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out);
+        if let Err(error) =
+            collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out)
+        {
+            return Some(error.to_compile_error());
+        }
         out
     } else {
         // Old syntax - use items
@@ -983,18 +992,8 @@ fn generate_var_type_inference_arm(
 }
 
 /// Extract the base category from a type expression
-fn extract_base_cat(ty: &TypeExpr) -> syn::Ident {
-    let mut ty = ty;
-    loop {
-        ty = match ty {
-            TypeExpr::Base(ident) => return ident.clone(),
-            TypeExpr::Collection { element, .. } => element,
-            TypeExpr::Arrow { codomain, .. } => codomain,
-            TypeExpr::MultiBinder(inner) => inner,
-            TypeExpr::Refined { base, .. } => base,
-            TypeExpr::Map { value, .. } => value,
-        };
-    }
+fn extract_base_cat(ty: &TypeExpr) -> syn::Result<syn::Ident> {
+    crate::gen::type_expr_walk::terminal_base(ty).cloned()
 }
 
 #[cfg(test)]

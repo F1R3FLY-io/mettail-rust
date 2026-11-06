@@ -3800,6 +3800,33 @@ pub(crate) fn variant_kind_from_term_context(
     ctx: &[TermParam],
     syntax_pattern: Option<&[SyntaxExpr]>,
 ) -> VariantKind {
+    try_variant_kind_from_term_context(label, ctx, syntax_pattern).unwrap_or_else(|error| {
+        VariantKind::Refused {
+            label: label.clone(),
+            message: error.to_string(),
+        }
+    })
+}
+
+fn try_variant_kind_from_term_context(
+    label: &Ident,
+    ctx: &[TermParam],
+    syntax_pattern: Option<&[SyntaxExpr]>,
+) -> syn::Result<VariantKind> {
+    for leaf in TermParamLeaves::new(ctx, false) {
+        let ty = match leaf.kind {
+            TermParamLeafKind::Simple { ty, .. }
+            | TermParamLeafKind::Abstraction { ty, .. }
+            | TermParamLeafKind::MultiAbstraction { ty, .. } => ty,
+            TermParamLeafKind::GuardBody { .. } => continue,
+        };
+        if ty.contains_rewrite_alias() {
+            return Err(syn::Error::new(
+                label.span(),
+                "rewrite aliases must be normalized before variant classification",
+            ));
+        }
+    }
     if let Some(sp) = syntax_pattern {
         if let Some(layout) = crate::gen::capture::capture_layout(ctx, sp) {
             let pre_scope_fields: Vec<FieldInfo> = layout
@@ -3815,48 +3842,48 @@ pub(crate) fn variant_kind_from_term_context(
                             field_info_for_guest_body()
                         },
                         crate::gen::capture::CaptureFieldKind::Term(ty) => {
-                            field_info_from_type_expr(ty)
+                            field_info_from_type_expr(ty)?
                         },
                         crate::gen::capture::CaptureFieldKind::Predicate => {
                             field_info_for_guard_slot()
                         },
                     };
                     info.is_optional = f.optional;
-                    info
+                    Ok(info)
                 })
-                .collect();
+                .collect::<syn::Result<_>>()?;
 
             if let Some(scope) = &layout.scope {
                 if let TypeExpr::Arrow { domain, codomain } = scope.ty {
-                    let body_cat = extract_base_category(codomain);
+                    let body_cat = extract_base_category(codomain)?;
                     if scope.multi {
-                        return VariantKind::MultiBinder {
+                        return Ok(VariantKind::MultiBinder {
                             label: label.clone(),
                             pre_scope_fields,
-                            binder_cat: extract_multi_binder_category(domain),
+                            binder_cat: extract_multi_binder_category(domain)?,
                             body_cat,
-                        };
+                        });
                     }
-                    return VariantKind::Binder {
+                    return Ok(VariantKind::Binder {
                         label: label.clone(),
                         pre_scope_fields,
-                        binder_cat: extract_base_category(domain),
+                        binder_cat: extract_base_category(domain)?,
                         body_cat,
-                    };
+                    });
                 }
             }
 
             // No binder: a capture rule is a Regular variant of leaf/term
             // fields (never a single-collection Collection variant — a capture
             // trigger excludes the Class-5 collection shape).
-            return if pre_scope_fields.is_empty() {
+            return Ok(if pre_scope_fields.is_empty() {
                 VariantKind::Nullary { label: label.clone() }
             } else {
                 VariantKind::Regular {
                     label: label.clone(),
                     fields: pre_scope_fields,
                 }
-            };
+            });
         }
     }
 
@@ -3869,22 +3896,25 @@ pub(crate) fn variant_kind_from_term_context(
     });
 
     if let Some(TypeExpr::Arrow { domain, codomain }) = multi_abs {
-        let binder_cat = extract_multi_binder_category(domain);
-        let body_cat = extract_base_category(codomain);
+        let binder_cat = extract_multi_binder_category(domain)?;
+        let body_cat = extract_base_category(codomain)?;
 
         // Opt-Group: pre-scope fields recursively flatten Optional groups,
         // tagging each inner field with `is_optional: true`.
         let pre_scope_fields: Vec<FieldInfo> = ctx
             .iter()
-            .flat_map(|p| field_infos_from_term_param(p, false))
+            .map(|p| field_infos_from_term_param(p, false))
+            .collect::<syn::Result<Vec<_>>>()?
+            .into_iter()
+            .flatten()
             .collect();
 
-        return VariantKind::MultiBinder {
+        return Ok(VariantKind::MultiBinder {
             label: label.clone(),
             pre_scope_fields,
             binder_cat,
             body_cat,
-        };
+        });
     }
 
     let single_abs = ctx.iter().find_map(|p| {
@@ -3896,20 +3926,23 @@ pub(crate) fn variant_kind_from_term_context(
     });
 
     if let Some(TypeExpr::Arrow { domain, codomain }) = single_abs {
-        let binder_cat = extract_base_category(domain);
-        let body_cat = extract_base_category(codomain);
+        let binder_cat = extract_base_category(domain)?;
+        let body_cat = extract_base_category(codomain)?;
 
         let pre_scope_fields: Vec<FieldInfo> = ctx
             .iter()
-            .flat_map(|p| field_infos_from_term_param(p, false))
+            .map(|p| field_infos_from_term_param(p, false))
+            .collect::<syn::Result<Vec<_>>>()?
+            .into_iter()
+            .flatten()
             .collect();
 
-        return VariantKind::Binder {
+        return Ok(VariantKind::Binder {
             label: label.clone(),
             pre_scope_fields,
             binder_cat,
             body_cat,
-        };
+        });
     }
 
     // Opt-Group: regular variant fields recursively flatten Optional groups.
@@ -3918,7 +3951,10 @@ pub(crate) fn variant_kind_from_term_context(
     // (rare) emit `Option<Scope<...>>` typed fields.
     let fields: Vec<FieldInfo> = ctx
         .iter()
-        .flat_map(|p| field_infos_from_term_param(p, false))
+        .map(|p| field_infos_from_term_param(p, false))
+        .collect::<syn::Result<Vec<_>>>()?
+        .into_iter()
+        .flatten()
         .collect();
 
     // `VariantKind::Collection` denotes a constructor whose sole payload is
@@ -3926,21 +3962,21 @@ pub(crate) fn variant_kind_from_term_context(
     // distinct payload `Option<Collection>` and must stay `Regular` so every
     // generated term operation observes and reconstructs the Option boundary.
     if fields.len() == 1 && fields[0].is_collection && !fields[0].is_optional {
-        return VariantKind::Collection {
+        return Ok(VariantKind::Collection {
             label: label.clone(),
             element_cat: fields[0].category.clone(),
             coll_type: fields[0]
                 .coll_type
                 .clone()
                 .unwrap_or(CollectionType::HashBag),
-        };
+        });
     }
 
-    if fields.is_empty() {
+    Ok(if fields.is_empty() {
         VariantKind::Nullary { label: label.clone() }
     } else {
         VariantKind::Regular { label: label.clone(), fields }
-    }
+    })
 }
 
 /// Create VariantKind from old-style items + bindings
@@ -4077,12 +4113,12 @@ pub(crate) fn variant_kind_from_items(
 // =============================================================================
 
 /// Extract the base category from a TypeExpr
-fn extract_base_category(ty: &TypeExpr) -> Ident {
-    terminal_base(ty).clone()
+fn extract_base_category(ty: &TypeExpr) -> syn::Result<Ident> {
+    terminal_base(ty).cloned()
 }
 
 /// Extract the binder category from a MultiBinder type (Name* -> ...)
-fn extract_multi_binder_category(ty: &TypeExpr) -> Ident {
+fn extract_multi_binder_category(ty: &TypeExpr) -> syn::Result<Ident> {
     match ty {
         TypeExpr::MultiBinder(inner) => extract_base_category(inner),
         _ => extract_base_category(ty),
@@ -4090,8 +4126,14 @@ fn extract_multi_binder_category(ty: &TypeExpr) -> Ident {
 }
 
 /// Create FieldInfo from a TypeExpr
-fn field_info_from_type_expr(ty: &TypeExpr) -> FieldInfo {
-    match ty {
+fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
+    if ty.contains_rewrite_alias() {
+        return Err(syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "rewrite aliases must be normalized before field classification",
+        ));
+    }
+    Ok(match ty {
         // An `m:Ident` param is an OPAQUE STRING LEAF, not a category to descend into.
         // Routed here — before the generic `Base` arm — because `Ident` is a builtin token
         // class with no enum to visit: left as `category: Ident, opaque_leaf: None` the
@@ -4123,7 +4165,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> FieldInfo {
             opaque_leaf: None,
         },
         TypeExpr::Collection { coll_type, element } => FieldInfo {
-            category: extract_base_category(element),
+            category: extract_base_category(element)?,
             is_collection: true,
             coll_type: Some(coll_type.clone()),
             is_predicate: false,
@@ -4137,7 +4179,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> FieldInfo {
         // CollectionDrain materialization that produces
         // `HashMapLit<elem, elem>`).
         TypeExpr::Map { value, .. } => FieldInfo {
-            category: extract_base_category(value),
+            category: extract_base_category(value)?,
             is_collection: true,
             coll_type: Some(CollectionType::HashMap),
             is_predicate: false,
@@ -4152,7 +4194,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> FieldInfo {
             is_optional: false,
             opaque_leaf: None,
         },
-    }
+    })
 }
 
 /// Create a synthetic FieldInfo for a `?guard:Guard` slot.
@@ -4205,12 +4247,15 @@ pub(crate) fn field_info_for_guest_body() -> FieldInfo {
 /// GuardBody contributes one FieldInfo with `is_optional: true`. Returns
 /// a Vec because Optional groups may contain multiple inner params, each
 /// becoming its own variant field.
-pub(crate) fn field_infos_from_term_param(param: &TermParam, in_optional: bool) -> Vec<FieldInfo> {
+pub(crate) fn field_infos_from_term_param(
+    param: &TermParam,
+    in_optional: bool,
+) -> syn::Result<Vec<FieldInfo>> {
     let mut out = Vec::new();
     for leaf in TermParamLeaves::new(std::slice::from_ref(param), in_optional) {
         match leaf.kind {
             TermParamLeafKind::Simple { ty, .. } => {
-                let mut info = field_info_from_type_expr(ty);
+                let mut info = field_info_from_type_expr(ty)?;
                 info.is_optional = leaf.is_optional;
                 out.push(info);
             },
@@ -4224,7 +4269,7 @@ pub(crate) fn field_infos_from_term_param(param: &TermParam, in_optional: bool) 
                 if leaf.is_optional =>
             {
                 let body_cat = if let TypeExpr::Arrow { codomain, .. } = ty {
-                    extract_base_category(codomain)
+                    extract_base_category(codomain)?
                 } else {
                     format_ident!("Unknown")
                 };
@@ -4241,7 +4286,7 @@ pub(crate) fn field_infos_from_term_param(param: &TermParam, in_optional: bool) 
             },
         }
     }
-    out
+    Ok(out)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -4473,5 +4518,38 @@ mod task14_tests {
     fn field_extract_pred_is_noop() {
         assert!(emit_field_extract(1, &pred_field(true), &language()).is_empty());
         assert!(emit_field_extract(1, &pred_field(false), &language()).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod graph_alias_fields {
+    use super::*;
+
+    #[test]
+    fn graph_alias_fields_refuse_raw_types_and_accept_normalized_names() {
+        for source in [
+            "Rewrite(Expr)",
+            "Vec(Rewrite(Expr))",
+            "[Rewrite(Expr) -> Expr]",
+            "HashMap(Rewrite(Expr), Expr)",
+        ] {
+            let ty = syn::parse_str(source).unwrap();
+            let context = [TermParam::Simple { name: format_ident!("p"), ty }];
+            assert!(matches!(
+                variant_kind_from_term_context(&format_ident!("K"), &context, None),
+                VariantKind::Refused { .. }
+            ));
+        }
+        let context = [TermParam::Simple {
+            name: format_ident!("p"),
+            ty: TypeExpr::Base(format_ident!("Steps")),
+        }];
+        let VariantKind::Regular { fields, .. } =
+            variant_kind_from_term_context(&format_ident!("K"), &context, None)
+        else {
+            panic!("named type must retain a field");
+        };
+        assert_eq!(fields.len(), 1);
+        assert_eq!(fields[0].category, "Steps");
     }
 }

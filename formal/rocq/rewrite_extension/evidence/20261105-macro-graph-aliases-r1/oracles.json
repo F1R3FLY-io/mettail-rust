@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "recursive_oracle",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 3.78,
+  "log": "oracles.log",
+  "summaries": [
+    "test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 870 filtered out; finished in 3.53s"
+  ]
+}
