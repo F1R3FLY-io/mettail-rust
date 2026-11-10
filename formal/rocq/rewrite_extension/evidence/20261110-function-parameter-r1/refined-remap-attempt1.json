@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "remap_visits_every_immediate_field_in_exact_visitor_order",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 15.268,
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 249 filtered out; finished in 0.00s"
+  ],
+  "passed": 1,
+  "log": "refined-remap-attempt1.log",
+  "log_sha256": "2d3ad10c044fb093ca7ee05dc31c92cb6a7839b3febd3f7d53b0c0843b5d4822"
+}

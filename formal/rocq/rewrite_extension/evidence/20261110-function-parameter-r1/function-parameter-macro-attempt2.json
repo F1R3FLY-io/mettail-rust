@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "function_parameter",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 75.215,
+  "summaries": [
+    "test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 942 filtered out; finished in 0.05s"
+  ],
+  "passed": 0,
+  "log": "function-parameter-macro-attempt2.log",
+  "log_sha256": "2c24c94260cfc166c933c876cde22fcd7283a08c395f66f08613b8f9de779ca9"
+}

@@ -5812,7 +5812,6 @@ fn rename_string(value: &mut String, from: &str, to: &str) {
 #[derive(Clone, Debug)]
 enum ParameterDescriptor {
     Category(core::CategoryId),
-    Identifier,
     Binder {
         category: core::CategoryId,
         multiple: bool,
@@ -5992,6 +5991,55 @@ fn parameter_descriptors(
     Ok(output)
 }
 
+fn physical_category_name(mut ty: &TypeExpr) -> Option<&String> {
+    loop {
+        match ty {
+            TypeExpr::Base(name) => return Some(name),
+            TypeExpr::Arrow(_, codomain) => ty = codomain,
+            _ => return None,
+        }
+    }
+}
+
+fn has_function(ty: &TypeExpr) -> bool {
+    let mut work = vec![ty];
+    while let Some(ty) = work.pop() {
+        match ty {
+            TypeExpr::Arrow(_, _) => return true,
+            TypeExpr::Base(_) => {},
+            TypeExpr::Multi(inner) | TypeExpr::RewriteAlias(inner) => work.push(inner),
+            TypeExpr::Collection(_, key, value) => {
+                work.push(key);
+                work.extend(value.as_deref());
+            },
+        }
+    }
+    false
+}
+
+fn value_category_id(
+    ty: &TypeExpr,
+    categories: &BTreeMap<String, core::CategoryId>,
+    path: &str,
+) -> Result<core::CategoryId, ValueDecodeError> {
+    if has_function(ty) {
+        physical_category_id(ty, categories, path)
+    } else {
+        type_base_category(ty, categories, path)
+    }
+}
+
+fn physical_category_id(
+    ty: &TypeExpr,
+    categories: &BTreeMap<String, core::CategoryId>,
+    path: &str,
+) -> Result<core::CategoryId, ValueDecodeError> {
+    match physical_category_name(ty) {
+        Some(name) => category_id(categories, name, path),
+        None => error(path, "function value requires a declared category carrier"),
+    }
+}
+
 fn descriptor_for_type(
     ty: &TypeExpr,
     categories: &BTreeMap<String, core::CategoryId>,
@@ -6003,18 +6051,20 @@ fn descriptor_for_type(
         },
         TypeExpr::Multi(element) => Ok(ParameterDescriptor::Collection {
             key: None,
-            element: type_base_category(element, categories, path)?,
+            element: value_category_id(element, categories, path)?,
             kind: core::CollectionKind::List,
         }),
         TypeExpr::Collection(kind, key, value) => Ok(ParameterDescriptor::Collection {
             key: value
                 .as_ref()
-                .map(|_| type_base_category(key, categories, path))
+                .map(|_| value_category_id(key, categories, path))
                 .transpose()?,
-            element: type_base_category(value.as_deref().unwrap_or(key), categories, path)?,
+            element: value_category_id(value.as_deref().unwrap_or(key), categories, path)?,
             kind: *kind,
         }),
-        TypeExpr::Arrow(_, _) => Ok(ParameterDescriptor::Identifier),
+        TypeExpr::Arrow(_, _) => {
+            Ok(ParameterDescriptor::Category(physical_category_id(ty, categories, path)?))
+        },
         TypeExpr::RewriteAlias(_) => {
             error(path, "rewrite alias must be resolved before grammar lowering")
         },
@@ -6031,7 +6081,7 @@ fn arrow_categories(
     };
     Ok((
         type_base_category(from, categories, path)?,
-        type_base_category(to, categories, path)?,
+        value_category_id(to, categories, path)?,
     ))
 }
 
@@ -6072,7 +6122,6 @@ fn lower_term_body(
                     descriptors,
                     tokens,
                     literals,
-                    identifier_token,
                     &format!("{path}.syntax[{index}]"),
                 )
             })
@@ -6152,7 +6201,6 @@ fn lower_syntax_node(
     descriptors: &BTreeMap<String, ParameterDescriptor>,
     tokens: &BTreeMap<String, core::TokenId>,
     literals: &BTreeMap<String, core::TokenId>,
-    identifier_token: core::TokenId,
     path: &str,
 ) -> Result<core::SyntaxItem, ValueDecodeError> {
     enum Task<'a> {
@@ -6180,10 +6228,6 @@ fn lower_syntax_node(
                 output.push(match descriptors.get(name) {
                     Some(ParameterDescriptor::Category(category)) => {
                         core::SyntaxItem::Category { category: *category, slot: name.clone() }
-                    },
-                    Some(ParameterDescriptor::Identifier) => core::SyntaxItem::CaptureToken {
-                        token: identifier_token,
-                        slot: name.clone(),
                     },
                     Some(ParameterDescriptor::Binder { category, multiple }) => {
                         core::SyntaxItem::Binder {
@@ -7764,3 +7808,7 @@ mod tests {
             .expect("schema lowering must not overflow or panic");
     }
 }
+
+#[cfg(test)]
+#[path = "schema/function_parameter_tests.rs"]
+mod function_parameter_tests;

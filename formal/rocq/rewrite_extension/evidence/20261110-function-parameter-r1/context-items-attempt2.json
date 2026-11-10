@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--test",
+    "context_items_admission",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 2.739,
+  "summaries": [
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  ],
+  "passed": 5,
+  "log": "context-items-attempt2.log",
+  "log_sha256": "b6ed4452170089d4950c81e20b1090cf2d304952c07e5f14dc6cd62d2852ea39"
+}

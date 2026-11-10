@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "classifier_projection_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.39,
+  "summaries": [
+    "test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 923 filtered out; finished in 0.14s"
+  ],
+  "passed": 27,
+  "log": "binder-classifier-attempt2.log",
+  "log_sha256": "9f9405ea27c395204a6ba1f240c5403f1f29f3a7558e11880ab769b0a4ca42b0"
+}

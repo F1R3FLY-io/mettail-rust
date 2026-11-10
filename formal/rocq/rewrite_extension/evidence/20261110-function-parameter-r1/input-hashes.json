@@ -1,0 +1,98 @@
+[
+  {
+    "path": "ast/src/grammar/context_items_adapter.rs",
+    "sha256": "4d946131adffb3f7d5b2ea2f7fdd086107956d411ed31373450eb918f6ac505e"
+  },
+  {
+    "path": "ast/src/types.rs",
+    "sha256": "1b7b1ae89efa4ac79ceb342031fb55858006ffe67fbb56ae3ece937ef87dd9db"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/MacroElaboration.md",
+    "sha256": "5cd0dbd84c5324e616f3195c81a57807a0f6ab6d4dad635791b17897cdb693ef"
+  },
+  {
+    "path": "grammar-core/src/authored.rs",
+    "sha256": "52d8def7ee3b99ce508eba8c8ea55c45d4cfc46a292850304b375557343a741a"
+  },
+  {
+    "path": "grammar-core/src/authored_capture.rs",
+    "sha256": "ad76e623f458261c84bf23ef3467c159b8a642b7944238eb4f515caa61b252d1"
+  },
+  {
+    "path": "grammar-core/src/context_items.rs",
+    "sha256": "7d655c46722c8b561e3c874816f754243799b71c05dcd490303536c8b8006530"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+    "sha256": "8370e9311f66f72f9c952c90e99993fafacb1325c1251e6b4f5852ac58178f6e"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+    "sha256": "0cdcb48faa5b63fcdf356197648afb9c4c5d2c220102f58602567c5be37cf416"
+  },
+  {
+    "path": "macros/src/gen/type_expr_walk.rs",
+    "sha256": "5488717ec276aee9683059579316b5db0419a173f10f94e439e7f710a1562b7c"
+  },
+  {
+    "path": "macros/tests/support/binder_classifier_projection.rs",
+    "sha256": "7508bc2536e7df36c0eeac0e2fa253867e549c878b386ee60d9532885b362bd5"
+  },
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "ba154c4992cad34e3d885fa63c3010be17ce2c5976024988d240d6d536ae2be0"
+  },
+  {
+    "path": "mettail-elab/src/schema/authored_capture.rs",
+    "sha256": "8a622b37a5fe0b75db005120aaa5adf602ca3703e3da1caa4d67ccfb0196ce23"
+  },
+  {
+    "path": "prattail/src/wpda_rule_analysis/authored.rs",
+    "sha256": "ad5034ceea200a010094e7973e0b9e561aa1b7e9aed00f5a842350f3888e3d8b"
+  },
+  {
+    "path": "prattail/src/wpda_rule_analysis/binder/rule.rs",
+    "sha256": "2b182ead4af29cc37a461fef42e9ae4d8ac2fd592687cca8c2a1d2bfcd3a1302"
+  },
+  {
+    "path": "prattail/src/wpda_rule_analysis/collection_projection.rs",
+    "sha256": "d191d87f537d580ffac5a1317072da0b82bece431690fe12e10d617533af2cf3"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteFunctionParameterProduction.json",
+    "sha256": "e437dbc37ab8498583cdbabddc7e1db66d87fbc75fef118c88c367a8e105b941"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/FunctionParameterProduction.md",
+    "sha256": "941c7bbdf0b6750a07654e0c2ed9eaa28c4b21f385505050c95bafbb9ef517f3"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteFunctionParameterProduction.v",
+    "sha256": "65cf28f5b31ec0875dad56051b8012ccafaeee68dd7221ca53d9963aa7bebc45"
+  },
+  {
+    "path": "languages/tests/definitions/functionparameter.rs",
+    "sha256": "24f603fce6bded7b232f644f7719d37a1a6a50e70320c79296ef785796cb5d9b"
+  },
+  {
+    "path": "languages/tests/function_parameter_production.rs",
+    "sha256": "12d184647944103bfd1d6a80ac93a720268cf0fb394db71e9429b21b5f52c688"
+  },
+  {
+    "path": "macros/tests/support/function_parameter_production.rs",
+    "sha256": "1d32ae4da3d9c4e39e50964a7d649498ce8a57e262d417500f3deefe0c5bc438"
+  },
+  {
+    "path": "mettail-elab/src/schema/function_parameter_tests.rs",
+    "sha256": "87c7718deb048fd3df9f7e72c14dfd4b3d8f6ed3cab23ebc06eae33427cc109a"
+  },
+  {
+    "path": "scripts/verify-function-parameter-production-proof.py",
+    "sha256": "16d689c3b3b7e44c37e8d8edfcfbad0a5c85ba2cd30ca4e5f7d2d2c70f9e4d19"
+  },
+  {
+    "path": "scripts/verify-function-parameter-production.py",
+    "sha256": "5581e460338444f9789c3135abafcd5abb3f0eed98e1656899e8dad06a95f8fd"
+  }
+]

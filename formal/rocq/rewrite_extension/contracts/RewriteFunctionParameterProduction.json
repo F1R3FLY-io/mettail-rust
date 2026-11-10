@@ -1,0 +1,306 @@
+{
+  "task_id": 13976,
+  "plan_notes": [
+    27084,
+    27629,
+    27632,
+    27634,
+    27637,
+    27644,
+    27646,
+    27656,
+    27663
+  ],
+  "proof_source": "formal/rocq/rewrite_extension/theories/RewriteFunctionParameterProduction.v",
+  "source_sha256": "65cf28f5b31ec0875dad56051b8012ccafaeee68dd7221ca53d9963aa7bebc45",
+  "preimplementation_receipts": [
+    "evidence/20261110-function-parameter-r1/proof-before-rust.json",
+    "evidence/20261110-function-parameter-r1/proof-recheck.json"
+  ],
+  "scope": "Existing macro and canonical ordinary parameter construction; complete source retention. Installed semantic readback remains13977.",
+  "laws": [
+    {
+      "name": "selected_value_emits_one_category_without_a_binding",
+      "tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order"
+      ]
+    },
+    {
+      "name": "collection_output_retains_the_observed_kind_and_child_category",
+      "tests": [
+        "function_parameter_collections_use_existing_drain",
+        "function_parameter_sole_collection_reaches_shared_collection_path",
+        "function_parameter_canonical_flat_collection_preserves_kind_and_element"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "prattail/src/wpda_rule_analysis/collection_projection.rs"
+      ],
+      "property_tests": [
+        "function_parameter_collections_use_existing_drain"
+      ]
+    },
+    {
+      "name": "keyed_output_requires_both_original_child_categories",
+      "tests": [
+        "function_parameter_maps_check_both_source_categories"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_maps_check_both_source_categories"
+      ]
+    },
+    {
+      "name": "registration_preserves_optional_and_binding_state",
+      "tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order",
+        "function_parameter_optional_refined_ident_keeps_text_capture"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order"
+      ]
+    },
+    {
+      "name": "refused_value_cannot_publish_a_partial_item",
+      "tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order",
+        "unsupported_function_field_shapes_never_publish"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_items_keep_occurrences_and_refuse_atomically",
+        "function_parameter_actions_preserve_capture_order",
+        "unsupported_function_field_shapes_never_publish"
+      ]
+    },
+    {
+      "name": "selected_category_has_an_actual_source_origin",
+      "tests": [
+        "function_parameter_actions_preserve_capture_order",
+        "ordinary_function_fields_parse_with_existing_generated_actions"
+      ],
+      "implementation": [
+        "ast/src/types.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "macros/src/gen/runtime/wpda_codegen/binder.rs"
+      ],
+      "property_tests": [
+        "function_parameter_actions_preserve_capture_order"
+      ]
+    },
+    {
+      "name": "authored_scope_retains_its_codomain_and_binding_indices",
+      "tests": [
+        "function_parameter_scope_body_keeps_the_original_binder"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_scope_body_keeps_the_original_binder"
+      ]
+    },
+    {
+      "name": "canonical_category_retains_the_original_complete_type",
+      "tests": [
+        "function_parameter_canonical_category_retains_complete_signature",
+        "function_parameter_canonical_lowering_retains_authored_arrow_and_constructor_sort",
+        "function_parameter_canonical_refuses_missing_and_structural_carriers"
+      ],
+      "implementation": [
+        "mettail-elab/src/schema.rs",
+        "mettail-elab/src/schema/authored_capture.rs"
+      ],
+      "property_tests": [
+        "function_parameter_canonical_category_retains_complete_signature"
+      ]
+    },
+    {
+      "name": "absent_category_cannot_become_an_identifier_capture",
+      "tests": [
+        "function_parameter_canonical_category_retains_complete_signature",
+        "function_parameter_canonical_lowering_retains_authored_arrow_and_constructor_sort",
+        "function_parameter_canonical_refuses_missing_and_structural_carriers"
+      ],
+      "implementation": [
+        "mettail-elab/src/schema.rs",
+        "mettail-elab/src/schema/authored_capture.rs"
+      ],
+      "property_tests": [
+        "function_parameter_canonical_category_retains_complete_signature"
+      ]
+    },
+    {
+      "name": "admitted_arrow_emits_its_selected_real_category",
+      "tests": [
+        "function_parameter_actions_preserve_capture_order",
+        "ordinary_function_fields_parse_with_existing_generated_actions"
+      ],
+      "implementation": [
+        "ast/src/types.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "macros/src/gen/runtime/wpda_codegen/binder.rs"
+      ],
+      "property_tests": [
+        "function_parameter_actions_preserve_capture_order"
+      ]
+    },
+    {
+      "name": "refinement_root_is_an_original_descendant",
+      "tests": [
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ],
+      "implementation": [
+        "ast/src/types.rs",
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "property_tests": [
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ]
+    },
+    {
+      "name": "collection_probe_retains_exact_source_children_and_tags",
+      "tests": [
+        "function_parameter_collections_use_existing_drain",
+        "function_parameter_sole_collection_reaches_shared_collection_path",
+        "function_parameter_canonical_flat_collection_preserves_kind_and_element"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "prattail/src/wpda_rule_analysis/collection_projection.rs"
+      ],
+      "property_tests": [
+        "function_parameter_collections_use_existing_drain"
+      ]
+    },
+    {
+      "name": "map_probe_retains_both_ordered_source_children",
+      "tests": [
+        "function_parameter_maps_check_both_source_categories"
+      ],
+      "implementation": [
+        "grammar-core/src/context_items.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs"
+      ],
+      "property_tests": [
+        "function_parameter_maps_check_both_source_categories"
+      ]
+    },
+    {
+      "name": "a_registered_category_uses_the_existing_term_action",
+      "tests": [
+        "function_parameter_actions_preserve_capture_order",
+        "ordinary_function_fields_parse_with_existing_generated_actions"
+      ],
+      "implementation": [
+        "ast/src/types.rs",
+        "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "macros/src/gen/runtime/wpda_codegen/binder.rs"
+      ],
+      "property_tests": [
+        "function_parameter_actions_preserve_capture_order"
+      ]
+    },
+    {
+      "name": "refined_references_retain_their_order_and_types",
+      "tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes",
+        "capture_macro_refined_payload_and_unsupported_identity",
+        "remap_visits_every_immediate_field_in_exact_visitor_order"
+      ],
+      "implementation": [
+        "grammar-core/src/authored.rs",
+        "grammar-core/src/authored_capture.rs",
+        "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "property_tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ]
+    },
+    {
+      "name": "refined_remap_retains_exact_payload_and_reference_fields",
+      "tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes",
+        "capture_macro_refined_payload_and_unsupported_identity",
+        "remap_visits_every_immediate_field_in_exact_visitor_order"
+      ],
+      "implementation": [
+        "grammar-core/src/authored.rs",
+        "grammar-core/src/authored_capture.rs",
+        "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "property_tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ]
+    },
+    {
+      "name": "unresolved_refined_reference_cannot_publish_a_partial_payload",
+      "tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes",
+        "capture_macro_refined_payload_and_unsupported_identity",
+        "remap_visits_every_immediate_field_in_exact_visitor_order"
+      ],
+      "implementation": [
+        "grammar-core/src/authored.rs",
+        "grammar-core/src/authored_capture.rs",
+        "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "property_tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ]
+    },
+    {
+      "name": "refined_raw_identity_and_original_base_are_distinct_observations",
+      "tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes",
+        "capture_macro_refined_payload_and_unsupported_identity",
+        "remap_visits_every_immediate_field_in_exact_visitor_order"
+      ],
+      "implementation": [
+        "grammar-core/src/authored.rs",
+        "grammar-core/src/authored_capture.rs",
+        "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "property_tests": [
+        "function_parameter_refined_payload_roundtrips_and_refuses_wrong_references",
+        "function_parameter_refinements_retain_source_and_outer_shapes"
+      ]
+    }
+  ]
+}

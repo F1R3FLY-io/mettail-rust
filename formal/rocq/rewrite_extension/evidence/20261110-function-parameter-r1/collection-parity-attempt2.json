@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "owned_collection_reuse",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.257,
+  "summaries": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 948 filtered out; finished in 0.00s"
+  ],
+  "passed": 2,
+  "log": "collection-parity-attempt2.log",
+  "log_sha256": "d26e492a6f097fd1450575026382e78eccd7acef07fb7a7afa9a73a86868cd72"
+}

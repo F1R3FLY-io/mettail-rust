@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--test",
+    "function_parameter_production",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 171.182,
+  "summaries": [
+    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "passed": 0,
+  "log": "function-parameter-parser-attempt1.log",
+  "log_sha256": "220bbd6de1be0eb2696d3dce740b17e5944e9b3362bd4ac0a6e3760b1857f36a"
+}

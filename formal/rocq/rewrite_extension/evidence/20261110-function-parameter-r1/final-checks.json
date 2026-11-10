@@ -1,0 +1,25 @@
+{
+  "diff_check": {
+    "command": [
+      "git",
+      "-c",
+      "core.fsmonitor=false",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "diff-check.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "bug_gate": {
+    "command": [
+      "pgmcp",
+      "bug-gate",
+      "--cwd",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust"
+    ],
+    "exit_code": 0,
+    "output": "bug-gate: \u2713 no open bugs anchored to 121 changed file(s)."
+  }
+}

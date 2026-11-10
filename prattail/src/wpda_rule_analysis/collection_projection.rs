@@ -50,18 +50,19 @@ where
                 .param_at(params, index)
                 .ok_or(CollectionProjectionError::InvalidParameterIndex(index))?;
             output.push(match reader.param(param) {
-                TermParamObservation::Simple { name, ty } => match reader.ty(ty) {
-                    BinderTypeObservation::Collection { coll_type, element } => {
-                        CollectionParamShape::SimpleCollection {
-                            name: name.to_string(),
-                            kind: coll_type,
-                            element_base: match reader.ty(element) {
-                                BinderTypeObservation::Base(element) => Some(element.to_string()),
-                                _ => None,
-                            },
-                        }
-                    },
-                    _ => CollectionParamShape::Other,
+                TermParamObservation::Simple { name, ty } => {
+                    match reader.ty(reader.value_type_root(ty)) {
+                        BinderTypeObservation::Collection { coll_type, element } => {
+                            CollectionParamShape::SimpleCollection {
+                                name: name.to_string(),
+                                kind: coll_type,
+                                element_base: reader
+                                    .value_category(element)
+                                    .map(|element| element.to_string()),
+                            }
+                        },
+                        _ => CollectionParamShape::Other,
+                    }
                 },
                 _ => CollectionParamShape::Other,
             });

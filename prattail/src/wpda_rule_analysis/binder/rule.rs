@@ -72,6 +72,18 @@ pub trait BinderRuleReader<'syntax>:
         &self,
         ty: Self::Type,
     ) -> BinderTypeObservation<'syntax, <Self as BinderSyntaxReader<'syntax>>::Name, Self::Type>;
+    fn value_type_root(&self, ty: Self::Type) -> Self::Type {
+        ty
+    }
+    fn value_category(
+        &self,
+        ty: Self::Type,
+    ) -> Option<<Self as BinderSyntaxReader<'syntax>>::Name> {
+        match self.ty(ty) {
+            BinderTypeObservation::Base(name) => Some(name),
+            _ => None,
+        }
+    }
     fn names_len(&self, names: Self::Names) -> usize;
     fn name_at(
         &self,
@@ -209,7 +221,7 @@ where
         if matches!(
             reader.param(reader.param_at(tc, 0).expect("single parameter exists")),
             TermParamObservation::Simple { ty, .. }
-                if matches!(reader.ty(ty), BinderTypeObservation::Collection { .. })
+                if matches!(reader.ty(reader.value_type_root(ty)), BinderTypeObservation::Collection { .. })
         ) {
             let class5_shape_3 = reader.sequence_len(sp) == 3
                 && matches!(
@@ -265,64 +277,47 @@ where
             }
         }
         match leaf.kind {
-            TermParamLeafKind::Simple { name, ty, .. } => match reader.ty(ty) {
-                BinderTypeObservation::Base(ident) => {
+            TermParamLeafKind::Simple { name, ty, .. } => {
+                if let Some(ident) = reader.value_category(ty) {
                     let cat = ident.to_string();
                     param_cats.push(cat.clone());
                     param_map.insert(name.to_string(), ParamKind::Simple { cat });
-                },
-                // B9 / Class 2 (2026-05-08): SimpleCollection. Supports
-                // Vec / HashBag / HashSet / HashMap over a Base element
-                // type. HashMap uses the grammar's key/value separator
-                // while preserving the drained `[k0, v0, k1, v1, ...]`
-                // invariant.
-                BinderTypeObservation::Collection { coll_type, element } => {
-                    match (coll_type, reader.ty(element)) {
-                        (CollectionType::Vec, BinderTypeObservation::Base(elem))
-                        | (CollectionType::HashBag, BinderTypeObservation::Base(elem))
-                        | (CollectionType::HashSet, BinderTypeObservation::Base(elem))
-                        | (CollectionType::HashMap, BinderTypeObservation::Base(elem)) => {
-                            let elem_cat = elem.to_string();
-                            param_cats.push(elem_cat.clone());
-                            param_map.insert(
-                                name.to_string(),
-                                ParamKind::SimpleCollection {
-                                    elem_cat,
-                                    coll_kind: coll_type.clone(),
-                                },
-                            );
+                } else {
+                    let (element, coll_kind) = match reader.ty(reader.value_type_root(ty)) {
+                        BinderTypeObservation::Collection { coll_type, element }
+                            if matches!(
+                                coll_type,
+                                CollectionType::Vec
+                                    | CollectionType::HashBag
+                                    | CollectionType::HashSet
+                                    | CollectionType::HashMap
+                            ) =>
+                        {
+                            let Some(element) = reader.value_category(element) else {
+                                return Ok(None);
+                            };
+                            (element, coll_type.clone())
+                        },
+                        BinderTypeObservation::Map { key, value } => {
+                            let (Some(key), Some(value)) =
+                                (reader.value_category(key), reader.value_category(value))
+                            else {
+                                return Ok(None);
+                            };
+                            if !reader.names_equal(key, value) {
+                                return Ok(None);
+                            }
+                            (key, CollectionType::HashMap)
                         },
                         _ => return Ok(None),
-                    }
-                },
-                // Phase 4 #5b (2026-05-12): HashMap(K, V) — the
-                // parser produces `TypeExpr::Map { key, value }`
-                // rather than `Collection { coll_type: HashMap, ... }`.
-                // Lower to SimpleCollection with `coll_kind: HashMap`
-                // when both K and V are `Base(_)` and equal (mirror
-                // Class-5's same-element-cat assumption for the
-                // empty-drain materialization invariant `[k0, v0,
-                // k1, v1, ...]`).
-                BinderTypeObservation::Map { key, value } => {
-                    match (reader.ty(key), reader.ty(value)) {
-                        (
-                            BinderTypeObservation::Base(k_ident),
-                            BinderTypeObservation::Base(v_ident),
-                        ) if reader.names_equal(k_ident, v_ident) => {
-                            let elem_cat = k_ident.to_string();
-                            param_cats.push(elem_cat.clone());
-                            param_map.insert(
-                                name.to_string(),
-                                ParamKind::SimpleCollection {
-                                    elem_cat,
-                                    coll_kind: CollectionType::HashMap,
-                                },
-                            );
-                        },
-                        _ => return Ok(None),
-                    }
-                },
-                _ => return Ok(None),
+                    };
+                    let elem_cat = element.to_string();
+                    param_cats.push(elem_cat.clone());
+                    param_map.insert(
+                        name.to_string(),
+                        ParamKind::SimpleCollection { elem_cat, coll_kind },
+                    );
+                }
             },
             TermParamLeafKind::Abstraction { binder, body, ty, .. } => {
                 let Some(bcat) = arrow_codomain_name(reader, ty) else {
@@ -895,10 +890,9 @@ fn arrow_codomain_name<'syntax, R: BinderRuleReader<'syntax>>(
     ty: R::Type,
 ) -> Option<String> {
     match reader.ty(ty) {
-        BinderTypeObservation::Arrow { codomain, .. } => match reader.ty(codomain) {
-            BinderTypeObservation::Base(ident) => Some(ident.to_string()),
-            _ => None,
-        },
+        BinderTypeObservation::Arrow { codomain, .. } => reader
+            .value_category(codomain)
+            .map(|ident| ident.to_string()),
         _ => None,
     }
 }

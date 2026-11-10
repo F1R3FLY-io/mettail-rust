@@ -17,6 +17,9 @@ mod numeric_admission;
 #[path = "owned_binder_reuse.rs"]
 mod owned_binder_reuse;
 
+#[path = "function_parameter_production.rs"]
+mod function_parameter_production;
+
 fn id(name: &str) -> Ident {
     Ident::new(name, Span::call_site())
 }
@@ -339,30 +342,20 @@ fn original_projection_leading_roles_and_capture_only_exceptions() {
 
 #[test]
 fn original_projection_rejects_unsupported_types_even_when_unused() {
-    let arrow = || TypeExpr::Arrow {
-        domain: Box::new(base("Name")),
-        codomain: Box::new(base("Expr")),
-    };
     for ty in [
-        arrow(),
-        TypeExpr::MultiBinder(Box::new(base("Name"))),
-        TypeExpr::Refined {
-            var: id("n"),
-            base: Box::new(base("Name")),
-            predicate_repr: "true".to_string(),
+        TypeExpr::Arrow {
+            domain: Box::new(base("Name")),
+            codomain: Box::new(collection(CollectionType::Vec, "Expr")),
         },
+        TypeExpr::MultiBinder(Box::new(base("Name"))),
         collection(CollectionType::PathMap, "Name"),
         TypeExpr::Collection {
             coll_type: CollectionType::Vec,
-            element: Box::new(arrow()),
+            element: Box::new(collection(CollectionType::Vec, "Expr")),
         },
         TypeExpr::Map {
             key: Box::new(base("Name")),
             value: Box::new(base("Expr")),
-        },
-        TypeExpr::Map {
-            key: Box::new(arrow()),
-            value: Box::new(arrow()),
         },
     ] {
         assert!(classify_binder_in(

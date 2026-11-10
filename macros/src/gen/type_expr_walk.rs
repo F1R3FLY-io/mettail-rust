@@ -2,34 +2,12 @@ use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
 use mettail_ast::{grammar::GrammarRule, language::LanguageDef, types::TypeExpr};
 use std::collections::BTreeSet;
 
-pub(crate) fn without_refinement(mut ty: &TypeExpr) -> &TypeExpr {
-    while let TypeExpr::Refined { base, .. } = ty {
-        ty = base;
-    }
-    ty
+pub(crate) fn without_refinement(ty: &TypeExpr) -> &TypeExpr {
+    ty.without_refinement()
 }
 
 pub(crate) fn physical_category(ty: &TypeExpr) -> syn::Result<(&TypeExpr, &syn::Ident)> {
-    let original = ty;
-    let mut current = ty;
-    loop {
-        match without_refinement(current) {
-            TypeExpr::Base(category) => return Ok((original, category)),
-            TypeExpr::Arrow { codomain, .. } => current = codomain,
-            TypeExpr::RewriteAlias(_) => {
-                return Err(syn::Error::new(
-                    proc_macro2::Span::call_site(),
-                    "rewrite aliases must be normalized before carrier selection",
-                ));
-            },
-            _ => {
-                return Err(syn::Error::new(
-                    proc_macro2::Span::call_site(),
-                    "a function carrier requires a category, not a structural container",
-                ));
-            },
-        }
-    }
+    ty.physical_category()
 }
 
 fn validate_function_field_shape(ty: &TypeExpr) -> syn::Result<()> {

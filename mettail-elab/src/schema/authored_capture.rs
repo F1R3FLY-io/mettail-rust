@@ -429,6 +429,10 @@ impl<'a> ContextItemsReader<'a> for SchemaContextItemsReader {
         }
     }
 
+    fn value_category(&self, ty: Self::Type) -> Option<Self::Name> {
+        super::physical_category_name(ty)
+    }
+
     fn collection(&self, ty: Self::Type) -> Option<(Self::CollectionKind, Self::Type)> {
         match ty {
             TypeExpr::Collection(kind, element, None) => Some((*kind, element)),

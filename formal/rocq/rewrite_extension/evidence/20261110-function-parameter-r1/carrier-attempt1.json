@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "function_carrier",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.652,
+  "summaries": [
+    "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 940 filtered out; finished in 0.40s"
+  ],
+  "passed": 10,
+  "log": "carrier-attempt1.log",
+  "log_sha256": "9a5765a3d26cd3570a5fe27f11f3fca4cd39343025b4447ef9b759d3140ba438"
+}

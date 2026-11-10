@@ -157,7 +157,14 @@ impl<'syntax> AuthoredCaptureSource for MacroSource<'syntax> {
                     Some(inner) => AuthoredType::MultiBinder {
                         inner: AuthoredTypeId(Handle::Type(inner)),
                     },
-                    None => AuthoredType::Unsupported { tag: 0 },
+                    None => match ty {
+                        TypeExpr::Refined { var, base, predicate_repr } => AuthoredType::Refined {
+                            variable: name_id(var),
+                            base: AuthoredTypeId(Handle::Type(base)),
+                            predicate: predicate_repr.clone(),
+                        },
+                        _ => AuthoredType::Unsupported { tag: 0 },
+                    },
                 },
             }),
             Handle::Param(param) => AuthoredNode::Param(match reader.param(param) {
@@ -762,7 +769,7 @@ mod tests {
     }
 
     #[test]
-    fn capture_macro_unsupported_identity_and_unobserved_interiors() {
+    fn capture_macro_refined_payload_and_unsupported_identity() {
         let fixture = rule(
             vec![
                 simple(
@@ -801,6 +808,7 @@ mod tests {
             .expect("unsupported reader observations must remain capturable");
         let mut unsupported_types = Vec::new();
         let mut multi_types = Vec::new();
+        let mut refined_types = Vec::new();
         let mut unsupported_operations = Vec::new();
         let mut names = Vec::new();
         let mut saw_abstraction = false;
@@ -817,6 +825,10 @@ mod tests {
                     unsupported_types.push(index);
                 },
                 AuthoredNode::Type(AuthoredType::MultiBinder { .. }) => multi_types.push(index),
+                AuthoredNode::Type(AuthoredType::Refined { predicate, .. }) => {
+                    assert_eq!(predicate, "hidden predicate");
+                    refined_types.push(index);
+                },
                 AuthoredNode::Operation(AuthoredOperation::Unsupported { tag }) => {
                     assert_eq!(*tag, 0);
                     unsupported_operations.push(index);
@@ -826,24 +838,33 @@ mod tests {
                 _ => {},
             }
         }
-        assert_eq!(unsupported_types.len(), 1);
+        assert!(unsupported_types.is_empty());
+        assert_eq!(refined_types.len(), 1);
         assert_eq!(multi_types.len(), 1);
         assert_eq!(unsupported_operations.len(), 2);
         assert!(saw_abstraction && saw_optional);
-        for hidden in [
-            "HiddenRefinedVar",
-            "HiddenRefinedBase",
-            "HiddenOperation",
-            "AnotherHiddenOperation",
-        ] {
+        for hidden in ["HiddenOperation", "AnotherHiddenOperation"] {
             assert!(!names.contains(&hidden), "must not descend into unobserved {hidden}");
         }
-        for visible in ["Expr", "Open", "Close", "guest", "HiddenMulti", "HiddenDomain"] {
+        for visible in [
+            "Expr",
+            "Open",
+            "Close",
+            "guest",
+            "HiddenMulti",
+            "HiddenDomain",
+            "HiddenRefinedVar",
+            "HiddenRefinedBase",
+        ] {
             assert!(names.contains(&visible));
         }
         let reader = AuthoredRuleReader::new(&captured.store)
             .expect("unsupported opaque handles must admit the original reader");
-        for index in unsupported_types.into_iter().chain(multi_types) {
+        for index in unsupported_types
+            .into_iter()
+            .chain(multi_types)
+            .chain(refined_types)
+        {
             assert!(
                 matches!(reader.ty(AuthoredTypeId(index as u32)), BinderTypeObservation::Other(id) if id.0 == index as u32)
             );

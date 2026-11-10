@@ -286,12 +286,33 @@ impl<'store> BinderRuleReader<'store> for AuthoredRuleReader<'store> {
                 BinderTypeObservation::Arrow { codomain: *codomain }
             },
             Some(AuthoredNode::Type(
-                AuthoredType::Unsupported { .. } | AuthoredType::MultiBinder { .. },
+                AuthoredType::Unsupported { .. }
+                | AuthoredType::MultiBinder { .. }
+                | AuthoredType::Refined { .. },
             )) => BinderTypeObservation::Other(ty),
             Some(AuthoredNode::Type(AuthoredType::KeyedPathMap { .. })) => {
                 unreachable!("keyed PathMap is rejected before reader construction")
             },
             _ => panic!("authored type handle must belong to this validated reader"),
+        }
+    }
+
+    fn value_type_root(&self, mut ty: Self::Type) -> Self::Type {
+        while let Some(AuthoredNode::Type(AuthoredType::Refined { base, .. })) =
+            self.store.get(ty.0)
+        {
+            ty = *base;
+        }
+        ty
+    }
+
+    fn value_category(&self, mut ty: Self::Type) -> Option<AuthoredNameRef<'store>> {
+        loop {
+            match BinderRuleReader::ty(self, self.value_type_root(ty)) {
+                BinderTypeObservation::Base(name) => return Some(name),
+                BinderTypeObservation::Arrow { codomain } => ty = codomain,
+                _ => return None,
+            }
         }
     }
 

@@ -18,6 +18,13 @@ pub trait ContextItemsReader<'syntax>: TermParamReader<'syntax> {
     type Item;
 
     fn base_name(&self, ty: Self::Type) -> Option<Self::Name>;
+    fn value_type_root(&self, ty: Self::Type) -> Self::Type {
+        ty
+    }
+    fn value_category(&self, ty: Self::Type) -> Option<Self::Name> {
+        self.base_name(ty)
+    }
+
     fn collection(&self, ty: Self::Type) -> Option<(Self::CollectionKind, Self::Type)>;
     fn map(&self, ty: Self::Type) -> Option<(Self::Type, Self::Type)>;
     fn arrow(&self, ty: Self::Type) -> Option<(Self::Type, Self::Type)>;
@@ -131,15 +138,17 @@ where
             .expect("parameter index is in bounds");
         match reader.param(param) {
             TermParamObservation::Simple { ty, .. } => {
-                if let Some(type_name) = reader.base_name(ty) {
+                if let Some(type_name) = reader.value_category(ty) {
                     push_item(
                         &mut items,
                         ContextItemsEvent::Nonterminal(type_name),
                         &mut admit,
                         || reader.make_nonterminal(type_name),
                     )?;
-                } else if let Some((coll_type, element)) = reader.collection(ty) {
-                    if let Some(elem_name) = reader.base_name(element) {
+                } else if let Some((coll_type, element)) =
+                    reader.collection(reader.value_type_root(ty))
+                {
+                    if let Some(elem_name) = reader.value_category(element) {
                         push_item(
                             &mut items,
                             ContextItemsEvent::Collection {
@@ -151,9 +160,9 @@ where
                             || reader.make_collection(coll_type, elem_name, "|"),
                         )?;
                     }
-                } else if let Some((key, value)) = reader.map(ty) {
+                } else if let Some((key, value)) = reader.map(reader.value_type_root(ty)) {
                     if let (Some(k_name), Some(v_name)) =
-                        (reader.base_name(key), reader.base_name(value))
+                        (reader.value_category(key), reader.value_category(value))
                     {
                         if reader.names_equal(k_name, v_name) {
                             let kind = reader.hash_map_kind();
@@ -183,7 +192,7 @@ where
                         )?;
                     }
                     let body_idx = items.len();
-                    if let Some(body_type) = reader.base_name(codomain) {
+                    if let Some(body_type) = reader.value_category(codomain) {
                         push_item(
                             &mut items,
                             ContextItemsEvent::Nonterminal(body_type),
@@ -208,7 +217,7 @@ where
                         }
                     }
                     let body_idx = items.len();
-                    if let Some(body_type) = reader.base_name(codomain) {
+                    if let Some(body_type) = reader.value_category(codomain) {
                         push_item(
                             &mut items,
                             ContextItemsEvent::Nonterminal(body_type),
@@ -248,15 +257,17 @@ where
                             .expect("parameter index is in bounds");
                         match reader.param(p) {
                             TermParamObservation::Simple { ty, .. } => {
-                                if let Some(type_name) = reader.base_name(ty) {
+                                if let Some(type_name) = reader.value_category(ty) {
                                     push_item(
                                         items,
                                         ContextItemsEvent::Nonterminal(type_name),
                                         admit,
                                         || reader.make_nonterminal(type_name),
                                     )?;
-                                } else if let Some((coll_type, element)) = reader.collection(ty) {
-                                    if let Some(elem_name) = reader.base_name(element) {
+                                } else if let Some((coll_type, element)) =
+                                    reader.collection(reader.value_type_root(ty))
+                                {
+                                    if let Some(elem_name) = reader.value_category(element) {
                                         push_item(
                                             items,
                                             ContextItemsEvent::Collection {
@@ -268,9 +279,11 @@ where
                                             || reader.make_collection(coll_type, elem_name, "|"),
                                         )?;
                                     }
-                                } else if let Some((key, value)) = reader.map(ty) {
+                                } else if let Some((key, value)) =
+                                    reader.map(reader.value_type_root(ty))
+                                {
                                     if let (Some(k_name), Some(v_name)) =
-                                        (reader.base_name(key), reader.base_name(value))
+                                        (reader.value_category(key), reader.value_category(value))
                                     {
                                         if reader.names_equal(k_name, v_name) {
                                             let kind = reader.hash_map_kind();
@@ -291,7 +304,7 @@ where
                             TermParamObservation::Abstraction { ty, .. }
                             | TermParamObservation::MultiAbstraction { ty, .. } => {
                                 if let Some((_, codomain)) = reader.arrow(ty) {
-                                    if let Some(body_type) = reader.base_name(codomain) {
+                                    if let Some(body_type) = reader.value_category(codomain) {
                                         push_item(
                                             items,
                                             ContextItemsEvent::Nonterminal(body_type),

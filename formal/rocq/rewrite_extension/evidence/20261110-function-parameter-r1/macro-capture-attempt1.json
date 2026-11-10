@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::runtime::wpda_codegen::authored_capture",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.266,
+  "summaries": [
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 941 filtered out; finished in 0.01s"
+  ],
+  "passed": 9,
+  "log": "macro-capture-attempt1.log",
+  "log_sha256": "0c35a676f2d8ecb7ce9d363772ae9d166eeb2e203ae5f7c66ff9ddcef05e2d64"
+}

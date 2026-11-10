@@ -321,6 +321,38 @@ impl std::fmt::Debug for TypeExpr {
 }
 
 impl TypeExpr {
+    pub fn without_refinement(&self) -> &Self {
+        let mut ty = self;
+        while let TypeExpr::Refined { base, .. } = ty {
+            ty = base;
+        }
+        ty
+    }
+
+    pub fn physical_category(&self) -> syn::Result<(&Self, &syn::Ident)> {
+        let ty = self;
+        let original = ty;
+        let mut current = ty;
+        loop {
+            match current.without_refinement() {
+                TypeExpr::Base(category) => return Ok((original, category)),
+                TypeExpr::Arrow { codomain, .. } => current = codomain,
+                TypeExpr::RewriteAlias(_) => {
+                    return Err(syn::Error::new(
+                        proc_macro2::Span::call_site(),
+                        "rewrite aliases must be normalized before carrier selection",
+                    ));
+                },
+                _ => {
+                    return Err(syn::Error::new(
+                        proc_macro2::Span::call_site(),
+                        "a function carrier requires a category, not a structural container",
+                    ));
+                },
+            }
+        }
+    }
+
     pub fn contains_rewrite_alias(&self) -> bool {
         let mut work = vec![self];
         while let Some(ty) = work.pop() {

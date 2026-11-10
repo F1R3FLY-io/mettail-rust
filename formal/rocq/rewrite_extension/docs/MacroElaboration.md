@@ -194,3 +194,5 @@ The scoped frontend check does not establish complete backend validation or type
 
 [Function-field carriers](FunctionCarrierSelection.md) describes typed storage, physical-shape admission, and the shared enum and field-metadata selection.
 It also identifies the separate parser-construction and semantic-readback tasks.
+
+[Function-parameter construction](FunctionParameterProduction.md) describes category actions, retained source types, and Refined capture.

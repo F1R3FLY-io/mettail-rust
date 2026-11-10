@@ -1,0 +1,8 @@
+Warning:
+/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-function-parameter/deps/PrattailWpdaRuntime
+was previously bound to PrattailWpdaRuntime; it is remapped to
+FunctionParameter.deps.PrattailWpdaRuntime
+[overriding-logical-loadpath,filesystem,default]
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFunctionParameterProduction.v", line 2, characters 40-66:
+Error: Cannot find a physical path bound to logical path
+TermContextItemsProjection with prefix PrattailWpdaRuntime.

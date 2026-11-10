@@ -1,0 +1,21 @@
+{
+  "scope": "Proof dependency accounting only. Original proof execution receipts remain unchanged.",
+  "superseded_field": "reused_source_object_pairs",
+  "affected_receipts": [
+    "proof-before-rust.json",
+    "proof-recheck.json"
+  ],
+  "correct_reused_source_object_pairs": 153,
+  "components": {
+    "existing_checked_closure": 151,
+    "carrier_selection": 1,
+    "binder_optional": 1
+  },
+  "recompiled_unchanged_sources": [
+    "BinderRuleProjection",
+    "AuthoredRuleStoreProjection",
+    "AuthoredRuleCaptureProjection"
+  ],
+  "reason": "The three unchanged dependencies required compilation against the same TermParamReader object. Their sources did not change.",
+  "proof_reexecution": false
+}

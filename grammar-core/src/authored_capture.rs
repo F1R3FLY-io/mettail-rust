@@ -297,6 +297,11 @@ impl<I, K> AuthoredNode<I, K> {
                     inner: reference!(Type, AuthoredTypeId, inner),
                 },
                 AuthoredType::Unsupported { tag } => AuthoredType::Unsupported { tag },
+                AuthoredType::Refined { variable, base, predicate } => AuthoredType::Refined {
+                    variable: reference!(Name, AuthoredNameId, variable),
+                    base: reference!(Type, AuthoredTypeId, base),
+                    predicate,
+                },
                 AuthoredType::KeyedPathMap { key, value } => AuthoredType::KeyedPathMap {
                     key: reference!(Type, AuthoredTypeId, key),
                     value: reference!(Type, AuthoredTypeId, value),
@@ -839,6 +844,11 @@ mod tests {
             }),
             N::Type(AuthoredType::MultiBinder { inner: AuthoredTypeId(2) }),
             N::Type(AuthoredType::Unsupported { tag: 99 }),
+            N::Type(AuthoredType::Refined {
+                variable: AuthoredNameId(1),
+                base: AuthoredTypeId(2),
+                predicate: "p(λ)\0".into(),
+            }),
             N::Param(AuthoredParam::Simple {
                 name: AuthoredNameId(1),
                 ty: AuthoredTypeId(2),

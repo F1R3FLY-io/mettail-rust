@@ -414,6 +414,12 @@ impl<'syntax> mettail_prattail::wpda_rule_analysis::binder::rule::BinderRuleRead
             _ => View::Other(ty),
         }
     }
+    fn value_type_root(&self, ty: Self::Type) -> Self::Type {
+        ty.without_refinement()
+    }
+    fn value_category(&self, ty: Self::Type) -> Option<&'syntax Ident> {
+        ty.physical_category().ok().map(|(_, category)| category)
+    }
     fn names_len(&self, names: Self::Names) -> usize {
         names.len()
     }
@@ -2669,27 +2675,37 @@ pub(crate) fn declared_field_shapes(layout: &crate::gen::capture::FieldLayout) -
             FieldSlotSource::Param(
                 TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. },
             ) => FieldShapeTag::Scope,
-            FieldSlotSource::Param(TermParam::Simple { ty, .. }) => match ty {
-                TypeExpr::Base(ident) => {
+            FieldSlotSource::Param(TermParam::Simple { ty, .. }) => {
+                if let Ok((_, ident)) = ty.physical_category() {
                     let name = ident.to_string();
                     match mettail_ast::grammar::NonTerminalKind::classify(&name) {
                         mettail_ast::grammar::NonTerminalKind::Ident => FieldShapeTag::IdentText,
                         _ => FieldShapeTag::Term(name),
                     }
-                },
-                TypeExpr::Collection { coll_type, element } => match element.as_ref() {
-                    TypeExpr::Base(elem) => {
-                        FieldShapeTag::Collection(elem.to_string(), coll_type.clone())
-                    },
-                    _ => FieldShapeTag::Unmodelled,
-                },
-                TypeExpr::Map { key, value } => match (key.as_ref(), value.as_ref()) {
-                    (TypeExpr::Base(k), TypeExpr::Base(v)) if k == v => {
-                        FieldShapeTag::Collection(k.to_string(), CollectionType::HashMap)
-                    },
-                    _ => FieldShapeTag::Unmodelled,
-                },
-                _ => FieldShapeTag::Unmodelled,
+                } else {
+                    match ty.without_refinement() {
+                        TypeExpr::Collection { coll_type, element } => {
+                            match element.physical_category() {
+                                Ok((_, elem)) => {
+                                    FieldShapeTag::Collection(elem.to_string(), coll_type.clone())
+                                },
+                                Err(_) => FieldShapeTag::Unmodelled,
+                            }
+                        },
+                        TypeExpr::Map { key, value } => {
+                            match (key.physical_category(), value.physical_category()) {
+                                (Ok((_, key)), Ok((_, value))) if key == value => {
+                                    FieldShapeTag::Collection(
+                                        key.to_string(),
+                                        CollectionType::HashMap,
+                                    )
+                                },
+                                _ => FieldShapeTag::Unmodelled,
+                            }
+                        },
+                        _ => FieldShapeTag::Unmodelled,
+                    }
+                }
             },
             // `field_layout` flattens opt-groups, so an `Optional` is never a slot.
             FieldSlotSource::Param(TermParam::Optional { .. }) => FieldShapeTag::Unmodelled,

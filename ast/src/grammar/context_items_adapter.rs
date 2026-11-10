@@ -71,6 +71,14 @@ impl<'syntax> ContextItemsReader<'syntax> for AstTermParamReader {
         }
     }
 
+    fn value_type_root(&self, ty: Self::Type) -> Self::Type {
+        ty.without_refinement()
+    }
+
+    fn value_category(&self, ty: Self::Type) -> Option<Self::Name> {
+        ty.physical_category().ok().map(|(_, category)| category)
+    }
+
     fn collection(&self, ty: Self::Type) -> Option<(Self::CollectionKind, Self::Type)> {
         match ty {
             TypeExpr::Collection { coll_type, element } => Some((coll_type, element)),

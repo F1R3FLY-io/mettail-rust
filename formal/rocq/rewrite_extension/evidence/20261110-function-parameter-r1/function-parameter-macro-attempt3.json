@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "function_parameter",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 0.757,
+  "summaries": [],
+  "passed": 0,
+  "log": "function-parameter-macro-attempt3.log",
+  "log_sha256": "403df6eac5593d828b6c3845257e8f5103531402e147cea92077407018c2def7"
+}

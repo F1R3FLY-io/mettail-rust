@@ -1,0 +1,16 @@
+{
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFunctionParameterProduction.v",
+  "source_sha256": "65cf28f5b31ec0875dad56051b8012ccafaeee68dd7221ca53d9963aa7bebc45",
+  "object_sha256": "ff926b7ca52082db949a4353828fcb280f657f7ddb8b1fde77d0bdd2a525fe7b",
+  "reused_source_object_pairs": 154,
+  "binder_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+  "binder_receipt_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+  "carrier_receipt": "formal/rocq/rewrite_extension/evidence/20261106-function-carrier-r1/proof-recheck.json",
+  "carrier_receipt_sha256": "bbef355c183e9e45565c900665921e0bdba5d045f03daef67b2044121a5eb411",
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "checked_at": "2026-11-10T23:08:57Z",
+  "baseline": "2d7d4f0ed6d9337aff946b6984740bf2292ad814",
+  "kernel_mode": "New module checked; unchanged dependencies reused from checked G01 receipt",
+  "result": "pass"
+}

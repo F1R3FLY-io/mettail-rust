@@ -1,0 +1,57 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFunctionParameterProduction.v", line 170, characters 0-242:
+Error:
+The following term contains unresolved implicit arguments:
+  (fun (original : nat) (full_type : ?T) =>
+   match
+     value_category original as x
+     return (option (nat * ?T1@{v0:=x} * C.Item))
+   with
+   | Some name =>
+       match
+         category_id name as x return (option (nat * ?T0@{c0:=x} * C.Item))
+       with
+       | Some id => Some (original, full_type, C.nt source id)
+       | None => None
+       end
+   | None => None
+   end)
+More precisely:
+- ?T: Cannot infer the type of full_type in
+  environment:
+  source : C.Source
+  reader : B.Reader
+  probes : C.Probes
+  value_root : nat -> nat
+  value_category, category_id : nat -> option nat
+  original : nat
+- ?B: Cannot infer the implicit parameter B of pair whose type is
+  "Type" in
+  environment:
+  source : C.Source
+  reader : B.Reader
+  probes : C.Probes
+  value_root : nat -> nat
+  value_category, category_id : nat -> option nat
+  original : nat
+- ?T0: Cannot infer ?T0 in the partial instance
+  "option (nat * ?T1@{v0:=value_category original} * C.Item)" found for the
+  type of this pattern-matching problem in
+  environment:
+  source : C.Source
+  reader : B.Reader
+  probes : C.Probes
+  value_root : nat -> nat
+  value_category, category_id : nat -> option nat
+  original : nat
+  c0 : option nat
+- ?T1: Cannot infer ?T1 in the partial instance
+  "option (nat * ?T1@{v0:=value_category original} * C.Item)" found for the
+  type of this pattern-matching problem in
+  environment:
+  source : C.Source
+  reader : B.Reader
+  probes : C.Probes
+  value_root : nat -> nat
+  value_category, category_id : nat -> option nat
+  original : nat
+  v0 : option nat

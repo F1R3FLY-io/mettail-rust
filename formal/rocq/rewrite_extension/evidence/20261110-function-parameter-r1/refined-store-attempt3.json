@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "function_parameter_refined",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.167,
+  "summaries": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 248 filtered out; finished in 0.01s"
+  ],
+  "passed": 2,
+  "log": "refined-store-attempt3.log",
+  "log_sha256": "775d1687e1286ee1a112093134d1e8b6c541e2b79d04446e4f10e28d103de172"
+}
