@@ -897,6 +897,34 @@ fn generate_push_children_arm(
 /// - If it's a `Box<T>` (non-collection): replace with `Box::new(dummy_T())`
 ///   and push the extracted child as `DropTask::DropT(*child)`
 /// - If it's a collection: take the collection, push each element
+fn scope_field_push(
+    name: &Ident,
+    body_category: &Ident,
+    multiple: bool,
+    optional: bool,
+) -> TokenStream {
+    let task = format_ident!("Drop{}", body_category);
+    let unpack = quote! {
+        let (_pattern, body) = old_scope.into_parts_unsafe();
+        if let Some(body) = std::sync::Arc::into_inner(body) { stack.push(DropTask::#task(body)); }
+    };
+    if optional {
+        quote! { if let Some(old_scope) = #name.take() { #unpack } }
+    } else {
+        let dummy = format_ident!("dummy_{}", body_category.to_string().to_lowercase());
+        let pattern = if multiple {
+            quote! { Vec::new() }
+        } else {
+            quote! { mettail_runtime::Binder(mettail_runtime::FreeVar::fresh(None)) }
+        };
+        quote! {{
+            let replacement = mettail_runtime::Scope::from_parts_unsafe(#pattern, std::sync::Arc::new(#dummy()));
+            let old_scope = std::mem::replace(#name, replacement);
+            #unpack
+        }}
+    }
+}
+
 fn generate_regular_push_arm(
     category: &Ident,
     label: &Ident,
@@ -909,6 +937,9 @@ fn generate_regular_push_arm(
         .iter()
         .zip(field_names.iter())
         .map(|(field, name)| {
+            if let Some(scope) = &field.scope {
+                return scope_field_push(name, &field.category, scope.multiple, field.is_optional);
+            }
             // Phase 3A-B3: predicate fields are bare (non-boxed)
             // BehavioralPred values that drop in place when their
             // parent is dropped. No DropTask, no dummy needed. Bind
@@ -1100,6 +1131,15 @@ fn generate_binder_push_arm(
     // Handle pre-scope fields
     for (i, field) in pre_scope_fields.iter().enumerate() {
         let name = &field_names[i];
+        if let Some(scope) = &field.scope {
+            push_stmts.push(scope_field_push(
+                name,
+                &field.category,
+                scope.multiple,
+                field.is_optional,
+            ));
+            continue;
+        }
         // Phase 3A-B3: predicate fields (BehavioralPred) are bare
         // value payloads. They drop in place when the parent is
         // dropped — no DropTask, no dummy needed.
@@ -1176,24 +1216,7 @@ fn generate_binder_push_arm(
 
     // Handle the scope field (last field)
     let scope_name = &field_names[total_fields - 1];
-    let body_task_variant = format_ident!("Drop{}", body_cat);
-    let body_dummy_fn = format_ident!("dummy_{}", body_cat.to_string().to_lowercase());
-
-    push_stmts.push(quote! {
-        {
-            // Replace the scope with a dummy scope containing a dummy body.
-            // This extracts the original scope's body for iterative dropping.
-            let dummy_scope = mettail_runtime::Scope::from_parts_unsafe(
-                mettail_runtime::Binder(mettail_runtime::FreeVar::fresh(None)),
-                std::sync::Arc::new(#body_dummy_fn()),
-            );
-            let old_scope = std::mem::replace(#scope_name, dummy_scope);
-            let (_pattern, body) = old_scope.into_parts_unsafe();
-            if let Some(__inner) = std::sync::Arc::into_inner(body) {
-                stack.push(DropTask::#body_task_variant(__inner));
-            }
-        }
-    });
+    push_stmts.push(scope_field_push(scope_name, body_cat, false, false));
 
     quote! {
         #category::#label(#(ref mut #field_names),*) => {
@@ -1220,6 +1243,15 @@ fn generate_multi_binder_push_arm(
     // Handle pre-scope fields
     for (i, field) in pre_scope_fields.iter().enumerate() {
         let name = &field_names[i];
+        if let Some(scope) = &field.scope {
+            push_stmts.push(scope_field_push(
+                name,
+                &field.category,
+                scope.multiple,
+                field.is_optional,
+            ));
+            continue;
+        }
         // Phase 3A-B3: predicate fields drop in place.
         if field.is_predicate {
             push_stmts.push(quote! {
@@ -1293,22 +1325,7 @@ fn generate_multi_binder_push_arm(
 
     // Handle the scope field (last field)
     let scope_name = &field_names[total_fields - 1];
-    let body_task_variant = format_ident!("Drop{}", body_cat);
-    let body_dummy_fn = format_ident!("dummy_{}", body_cat.to_string().to_lowercase());
-
-    push_stmts.push(quote! {
-        {
-            let dummy_scope = mettail_runtime::Scope::from_parts_unsafe(
-                Vec::new(),
-                std::sync::Arc::new(#body_dummy_fn()),
-            );
-            let old_scope = std::mem::replace(#scope_name, dummy_scope);
-            let (_pattern, body) = old_scope.into_parts_unsafe();
-            if let Some(__inner) = std::sync::Arc::into_inner(body) {
-                stack.push(DropTask::#body_task_variant(__inner));
-            }
-        }
-    });
+    push_stmts.push(scope_field_push(scope_name, body_cat, true, false));
 
     quote! {
         #category::#label(#(ref mut #field_names),*) => {
@@ -1428,4 +1445,13 @@ fn generate_drop_impl(category: &Ident, language: &LanguageDef) -> TokenStream {
             }
         }
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_fixture_arm(
+    category: &Ident,
+    variant: &VariantKind,
+    language: &LanguageDef,
+) -> TokenStream {
+    generate_push_children_arm(category, variant, language)
 }

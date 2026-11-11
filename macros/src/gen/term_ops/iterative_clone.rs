@@ -404,7 +404,8 @@ fn checked_scope_fields<'a>(
     // Match the existing Binder/MultiBinder Drop arms, not Regular's broader
     // field support. Collection prefields need their own checked assembly.
     let eligible = fields.iter().all(|field| {
-        required_checked_collection_field(field)
+        field.scope.is_some()
+            || required_checked_collection_field(field)
             || (!field.is_collection
                 && (field.is_predicate || (!field.is_opaque_leaf() && !field.is_optional)))
     });
@@ -990,6 +991,87 @@ fn scope_pattern_copy() -> TokenStream {
     }
 }
 
+fn indexed_scope_admission(
+    field: &FieldInfo,
+    source: &Ident,
+    owned: bool,
+    emission: &CloneEmissionNames,
+) -> TokenStream {
+    let scope = field.scope.as_ref().expect("scope field descriptor");
+    if field.is_optional {
+        let (work, records) = if owned { (10usize, 5usize) } else { (9, 4) };
+        quote! {
+            let (work, records) = if #source.is_some() { (#work, #records) } else { (5, 2) };
+            mettail_runtime::reserve_binding_parts(work, records, 0, reserve)?;
+        }
+    } else {
+        scope_field_admission(
+            CheckedScopeField {
+                body_category: &field.category,
+                multiple: scope.multiple,
+            },
+            owned,
+            emission,
+        )
+    }
+}
+
+fn indexed_scope_pattern_copy(index: usize, field: &FieldInfo, source: &Ident) -> TokenStream {
+    let copied = format_ident!("copied_pattern_{}", index);
+    let copy = scope_pattern_copy();
+    if field.is_optional {
+        quote! {
+            let #copied = match #source.as_ref() {
+                Some(scope) => { #copy Some(copied_pattern) },
+                None => None,
+            };
+        }
+    } else {
+        quote! {
+            let #copied = { let scope = #source; #copy copied_pattern };
+        }
+    }
+}
+
+fn indexed_scope_wrap(
+    index: usize,
+    field: &FieldInfo,
+    source: &Ident,
+    bare: Option<&Ident>,
+) -> TokenStream {
+    let copied = format_ident!("copied_pattern_{}", index);
+    let body = if let Some(bare) = bare {
+        quote! {
+            if cloning { std::sync::Arc::clone(scope.unsafe_body()) }
+            else { std::sync::Arc::new(#bare.expect("scope body taken before wrapping")) }
+        }
+    } else {
+        quote! { std::sync::Arc::clone(scope.unsafe_body()) }
+    };
+    if field.is_optional {
+        quote! {
+            #copied.map(|pattern| {
+                let scope = #source.as_ref().expect("copied scope pattern preserves presence");
+                mettail_runtime::Scope::from_parts_unsafe(pattern, #body)
+            })
+        }
+    } else {
+        quote! {{ let scope = #source; mettail_runtime::Scope::from_parts_unsafe(#copied, #body) }}
+    }
+}
+
+fn indexed_scope_shallow_clone(field: &FieldInfo, source: &Ident) -> TokenStream {
+    let copy = quote! {
+        mettail_runtime::Scope::from_parts_unsafe(
+            scope.unsafe_pattern().clone(), std::sync::Arc::clone(scope.unsafe_body()))
+    };
+    if field.is_optional {
+        quote! { #source.as_ref().map(|scope| #copy) }
+    } else {
+        quote! {{ let scope = #source; #copy }}
+    }
+}
+
 fn vec_field_admission(range: &Ident) -> TokenStream {
     // RequiredVecBindingReservation, excluding child/slot/task charges.
     quote! {
@@ -1136,7 +1218,9 @@ fn generate_scalar_visit(
         .collect();
     let base = emission.base_admission();
     let admissions = fields.iter().zip(&names).map(|(field, name)| {
-        if inline_binding_leaf(field) {
+        if field.scope.is_some() {
+            indexed_scope_admission(field, name, false, emission)
+        } else if inline_binding_leaf(field) {
             TokenStream::new()
         } else if required_checked_collection_field(field) {
             TokenStream::new() // Owned collections use assembly even in Clone.
@@ -1150,15 +1234,21 @@ fn generate_scalar_visit(
             .zip(&names)
             .enumerate()
             .filter_map(|(index, (field, name))| {
-                inline_binding_leaf(field)
-                    .then(|| native_field_copy(field, name, &format_ident!("bare_{}", index)))
+                if field.scope.is_some() {
+                    Some(indexed_scope_pattern_copy(index, field, name))
+                } else {
+                    inline_binding_leaf(field)
+                        .then(|| native_field_copy(field, name, &format_ident!("bare_{}", index)))
+                }
             });
     let mut clones: Vec<_> = fields
         .iter()
         .zip(&names)
         .enumerate()
         .map(|(index, (field, name))| {
-            if inline_binding_leaf(field) {
+            if field.scope.is_some() {
+                indexed_scope_wrap(index, field, name, None)
+            } else if inline_binding_leaf(field) {
                 let bare = format_ident!("bare_{}", index);
                 quote! { #bare }
             } else {
@@ -1243,6 +1333,23 @@ fn generate_scalar_visit(
             }
             if required_map_field(field) {
                 return map_child_pushes(field, name, slot, emission);
+            }
+            if field.scope.is_some() {
+                let visit = format_ident!("Clone{}", field.category);
+                let push = emission.push_task(
+                    quote! { #task_enum::#visit { src: child.unsafe_body().as_ref() as *const _, slot: child_slot } },
+                    quote! { body_operation.state() },
+                );
+                let work = quote! {
+                    mettail_runtime::reserve_binding_parts(1, 0, 0, reserve)?;
+                    let body_operation = operation.under_scope()?;
+                    #push
+                };
+                return if field.is_optional {
+                    quote! { if let (Some(child), Some(child_slot)) = (#name.as_ref(), #slot) { #work } }
+                } else {
+                    quote! { if let Some(child_slot) = #slot { let child = #name; #work } }
+                };
             }
             let visit = format_ident!("Clone{}", field.category);
             let push = emission.push_task(
@@ -1357,7 +1464,11 @@ fn generate_scalar_assemble(
         .zip(&slots)
         .zip(&names)
         .map(|((field, slot), name)| {
-            if inline_binding_leaf(field) {
+            if field.scope.is_some() {
+                let shallow = indexed_scope_admission(field, name, false, emission);
+                let owned = indexed_scope_admission(field, name, true, emission);
+                quote! { if cloning { #shallow } else { #owned } }
+            } else if inline_binding_leaf(field) {
                 TokenStream::new()
             } else if required_checked_collection_field(field) {
                 vec_field_admission(slot)
@@ -1372,13 +1483,15 @@ fn generate_scalar_assemble(
     let bare: Vec<_> = (0..fields.len())
         .map(|i| format_ident!("bare_{}", i))
         .collect();
-    let native_copies = fields
-        .iter()
-        .zip(&names)
-        .zip(&bare)
-        .filter_map(|((field, name), bare)| {
-            inline_binding_leaf(field).then(|| native_field_copy(field, name, bare))
-        });
+    let native_copies = fields.iter().zip(&names).zip(&bare).enumerate().filter_map(
+        |(index, ((field, name), bare))| {
+            if field.scope.is_some() {
+                Some(indexed_scope_pattern_copy(index, field, name))
+            } else {
+                inline_binding_leaf(field).then(|| native_field_copy(field, name, bare))
+            }
+        },
+    );
     let takes = fields
         .iter()
         .zip(&slots)
@@ -1496,8 +1609,10 @@ fn generate_scalar_assemble(
     let mut wrappers: Vec<_> = fields
         .iter()
         .zip(&bare).zip(&names)
-        .map(|((field, bare), name)| {
-            if inline_binding_leaf(field) || required_checked_collection_field(field) {
+        .enumerate()
+        .map(|(index, ((field, bare), name))| {
+            if field.scope.is_some() { indexed_scope_wrap(index, field, name, Some(bare)) }
+            else if inline_binding_leaf(field) || required_checked_collection_field(field) {
                 quote! { #bare }
             } else if field.is_optional {
                 quote! { if cloning { #name.clone() } else { #bare.map(std::sync::Arc::new) } }
@@ -1586,7 +1701,13 @@ fn generate_structured_visit(
         .collect();
 
     if collection_sites.is_empty() {
-        let clones = names.iter().map(|name| quote! { #name.clone() });
+        let clones = names.iter().enumerate().map(|(index, name)| {
+            if let Some(field) = fields.get(index).filter(|field| field.scope.is_some()) {
+                indexed_scope_shallow_clone(field, name)
+            } else {
+                quote! { #name.clone() }
+            }
+        });
         let wrap = format_ident!("Wrap{}", category);
         return quote! {
             #category::#label(#(ref #names),*) => {
@@ -1983,7 +2104,10 @@ fn generate_structured_assemble(
     let extracts = fields.iter().enumerate().map(|(index, field)| {
         let result = format_ident!("field_{}", index);
         let source_field = &names[index];
-        if field.is_collection {
+        if field.scope.is_some() {
+            let copied = indexed_scope_shallow_clone(field, source_field);
+            quote! { let #result = #copied; }
+        } else if field.is_collection {
             let start = format_ident!("{}{}_start", prefix, index);
             let rebuilt_inner = generate_collection_rebuild(
                 field,
@@ -3192,3 +3316,7 @@ mod tests {
         assert!(!generated.contains("letMeta::MOnly(refcollection)=sourceelse"));
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/support/indexed_scope_lifecycle.rs"]
+mod indexed_scope_lifecycle;

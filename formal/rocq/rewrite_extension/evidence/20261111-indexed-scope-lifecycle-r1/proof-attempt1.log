@@ -1,0 +1,2 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeLifecycle.v", line 30, characters 2-362:
+Error: Unknown interpretation for notation "_ = _ = _".
