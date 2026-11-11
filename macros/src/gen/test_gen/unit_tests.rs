@@ -588,6 +588,7 @@ mod tests {
                 is_predicate: false,
                 is_optional: optional,
                 opaque_leaf: None,
+                scope: None,
             };
             let expected = if optional { "None" } else { expression };
             prop_assert_eq!(
@@ -605,6 +606,7 @@ mod tests {
             is_predicate: true,
             is_optional: optional,
             opaque_leaf: None,
+            scope: None,
         }
     }
 

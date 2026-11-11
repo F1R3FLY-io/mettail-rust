@@ -348,6 +348,7 @@ mod tests {
             is_predicate: false,
             is_optional: true,
             opaque_leaf: None,
+            scope: None,
         };
         let error = match compiled.field_slot(&field, None, &language, &sampling) {
             Err(error) => error,

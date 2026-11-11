@@ -1,0 +1,35 @@
+{
+  "task": 14204,
+  "parent": 12342,
+  "result": "pass",
+  "checked_at": "2026-11-11T17:21:29Z",
+  "unique_tests": 39,
+  "new_tests": 6,
+  "new_properties": 4,
+  "new_generated_property_cases": 256,
+  "new_proofs": 0,
+  "proof_reuse": [
+    "proof-before-rust.json",
+    "carrier-proof-reuse.json"
+  ],
+  "test_receipts": [
+    "scope-metadata-attempt3.json",
+    "source-association-attempt1.json",
+    "function-carrier-attempt1.json",
+    "semantic-layout-attempt1.json",
+    "capture-layout-attempt1.json",
+    "function_field_readback-attempt1.json",
+    "cross_category_binder_inverse-attempt1.json"
+  ],
+  "static_checks": [
+    "rustfmt",
+    "diff-check",
+    "pgmcp bug-gate"
+  ],
+  "plans": [
+    27728,
+    27731
+  ],
+  "scope": "Authored scope metadata and unchanged current constructor roster. Remaining scope consumers, parser actions, optional codec, and total layout activation stay under12342.",
+  "retained_failures": "Attempt1 had mechanical test helper signature and assertion ownership errors. Attempt2 had expected-type token spacing mismatch. Attempt3 passes after typed normalization of the expected type. No production change followed the initial implementation."
+}

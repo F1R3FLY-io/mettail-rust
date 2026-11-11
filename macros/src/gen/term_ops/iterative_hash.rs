@@ -1850,6 +1850,7 @@ mod tests {
             is_predicate: true,
             is_optional: true,
             opaque_leaf: None,
+            scope: None,
         }];
         let arm = generate_hash_regular_arm(
             &cat,

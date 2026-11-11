@@ -411,6 +411,7 @@ mod dummy_plan_tests {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         }
     }
 

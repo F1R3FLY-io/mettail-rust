@@ -612,6 +612,7 @@ mod tests {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: Some(crate::gen::term_ops::subst::OpaqueLeafKind::TokenText),
+            scope: None,
         };
         let name = format_ident!("f0");
         assert!(

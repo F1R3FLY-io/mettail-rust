@@ -1,0 +1,10 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T17:16:13Z",
+  "original_proof_checked_at": "2026-11-06T17:20:41Z",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261106-function-carrier-r1/proof-recheck.json",
+  "receipt_sha256": "bbef355c183e9e45565c900665921e0bdba5d045f03daef67b2044121a5eb411",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v",
+  "source_sha256": "17274fdbd24511e083eac4d6c52f3cf237b6f1e118cd4a3beea38a8bd338b8dc",
+  "new_proofs": 0
+}

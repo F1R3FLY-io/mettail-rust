@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "field_provenance",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.367,
+  "passed": 4,
+  "summaries": [
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 956 filtered out; finished in 0.10s"
+  ],
+  "log": "source-association-attempt1.log",
+  "log_sha256": "de981769409ecd2e20dd82e793f00df7ed15281f8598f3fe88c9040b2666adf4"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T16:53:34Z",
+  "baseline": "63d5ae2af810fff1097d8fb38e4b0332399d1fc9",
+  "reused_source_object_pairs": 151,
+  "new_proofs": 0,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "source_manifest": "formal/rocq/rewrite_extension/evidence/20261105-canonical-graph-membership-r1/proof-source-manifest.json",
+  "source_manifest_sha256": "b7634d7583ad974a2a7e89aac5aa4794551fccdd95d5e0a75dec7cc9bb96c55c",
+  "source_association_receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+  "source_association_receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+  "scope_model": {
+    "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+    "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+    "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+    "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteVariantFieldLayout.v",
+    "vo_sha256": "4e89382c0b6f539518539a24abe19dc687b84c0b68339d22aeeabcd111713912",
+    "reused": true
+  }
+}

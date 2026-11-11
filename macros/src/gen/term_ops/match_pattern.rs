@@ -1093,6 +1093,7 @@ mod tests {
                 is_predicate: false,
                 is_optional: false,
                 opaque_leaf: None,
+                scope: None,
             },
             FieldInfo {
                 category: format_ident!("Guard"),
@@ -1101,6 +1102,7 @@ mod tests {
                 is_predicate: true,
                 is_optional: true,
                 opaque_leaf: None,
+                scope: None,
             },
         ];
         let arm = generate_iterative_regular_arm(&cat, &label, &fields, &language).to_string();

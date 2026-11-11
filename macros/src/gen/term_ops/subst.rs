@@ -228,6 +228,13 @@ pub(crate) struct FieldInfo {
     /// binding delegates to each carrier's explicit leaf contract; category
     /// traversal and dummy replacement must not be applied to either kind.
     pub(crate) opaque_leaf: Option<OpaqueLeafKind>,
+    pub(crate) scope: Option<ScopeFieldInfo>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ScopeFieldInfo {
+    pub(crate) domain: Ident,
+    pub(crate) multiple: bool,
 }
 
 /// The opaque capture-leaf field kinds (see [`FieldInfo::opaque_leaf`]).
@@ -3810,6 +3817,7 @@ fn collect_category_variants_using<'a>(
                             is_predicate: false,
                             is_optional: false,
                             opaque_leaf: None,
+                            scope: None,
                         },
                         FieldInfo {
                             category: domain_name.clone(),
@@ -3818,6 +3826,7 @@ fn collect_category_variants_using<'a>(
                             is_predicate: false,
                             is_optional: false,
                             opaque_leaf: None,
+                            scope: None,
                         },
                     ],
                 });
@@ -3837,6 +3846,7 @@ fn collect_category_variants_using<'a>(
                             is_predicate: false,
                             is_optional: false,
                             opaque_leaf: None,
+                            scope: None,
                         },
                         FieldInfo {
                             category: domain_name.clone(),
@@ -3845,6 +3855,7 @@ fn collect_category_variants_using<'a>(
                             is_predicate: false,
                             is_optional: false,
                             opaque_leaf: None,
+                            scope: None,
                         },
                     ],
                 });
@@ -4005,19 +4016,21 @@ fn try_variant_kind_from_term_context<'a>(
                         crate::gen::capture::FieldSlotSource::Param(scope.param),
                         scope.optional,
                     )?);
-                    let body_cat = extract_base_category(codomain)?;
+                    let field = scope_field_info(domain, codomain, scope.multi, false)?;
+                    let body_cat = field.category;
+                    let binder_cat = field.scope.expect("scope field descriptor").domain;
                     if scope.multi {
                         return Ok(VariantKind::MultiBinder {
                             label: label.clone(),
                             pre_scope_fields,
-                            binder_cat: extract_multi_binder_category(domain)?,
+                            binder_cat,
                             body_cat,
                         });
                     }
                     return Ok(VariantKind::Binder {
                         label: label.clone(),
                         pre_scope_fields,
-                        binder_cat: extract_base_category(domain)?,
+                        binder_cat,
                         body_cat,
                     });
                 }
@@ -4051,8 +4064,9 @@ fn try_variant_kind_from_term_context<'a>(
             crate::gen::capture::FieldSlotSource::Param(param),
             false,
         )?);
-        let binder_cat = extract_multi_binder_category(domain)?;
-        let body_cat = extract_base_category(codomain)?;
+        let field = scope_field_info(domain, codomain, true, false)?;
+        let body_cat = field.category;
+        let binder_cat = field.scope.expect("scope field descriptor").domain;
 
         // Opt-Group: pre-scope fields recursively flatten Optional groups,
         // tagging each inner field with `is_optional: true`.
@@ -4095,8 +4109,9 @@ fn try_variant_kind_from_term_context<'a>(
             crate::gen::capture::FieldSlotSource::Param(param),
             false,
         )?);
-        let binder_cat = extract_base_category(domain)?;
-        let body_cat = extract_base_category(codomain)?;
+        let field = scope_field_info(domain, codomain, false, false)?;
+        let body_cat = field.category;
+        let binder_cat = field.scope.expect("scope field descriptor").domain;
 
         let pre_scope_fields: Vec<FieldInfo> = ctx
             .iter()
@@ -4259,6 +4274,7 @@ fn variant_kind_from_items_with_source<'a>(
                         is_predicate: false,
                         is_optional: false,
                         opaque_leaf: None,
+                        scope: None,
                     })
                 },
                 GrammarItem::Collection { element_type, coll_type, .. } => {
@@ -4270,6 +4286,7 @@ fn variant_kind_from_items_with_source<'a>(
                         is_predicate: false,
                         is_optional: false,
                         opaque_leaf: None,
+                        scope: None,
                     })
                 },
                 _ => None,
@@ -4297,6 +4314,7 @@ fn variant_kind_from_items_with_source<'a>(
                     is_predicate: false,
                     is_optional: false,
                     opaque_leaf: None,
+                    scope: None,
                 })
             },
             GrammarItem::Collection { element_type, coll_type, .. } => {
@@ -4308,6 +4326,7 @@ fn variant_kind_from_items_with_source<'a>(
                     is_predicate: false,
                     is_optional: false,
                     opaque_leaf: None,
+                    scope: None,
                 })
             },
             _ => None,
@@ -4336,6 +4355,28 @@ fn extract_multi_binder_category(ty: &TypeExpr) -> syn::Result<Ident> {
         TypeExpr::MultiBinder(inner) => extract_base_category(inner),
         _ => extract_base_category(ty),
     }
+}
+
+fn scope_field_info(
+    domain: &TypeExpr,
+    codomain: &TypeExpr,
+    multiple: bool,
+    optional: bool,
+) -> syn::Result<FieldInfo> {
+    let domain = if multiple {
+        extract_multi_binder_category(domain)?
+    } else {
+        extract_base_category(domain)?
+    };
+    Ok(FieldInfo {
+        category: physical_category(codomain)?.1.clone(),
+        is_collection: false,
+        coll_type: None,
+        is_predicate: false,
+        is_optional: optional,
+        opaque_leaf: None,
+        scope: Some(ScopeFieldInfo { domain, multiple }),
+    })
 }
 
 /// Create FieldInfo from a TypeExpr
@@ -4376,6 +4417,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         },
         ty @ TypeExpr::Arrow { .. } => FieldInfo {
             category: physical_category(ty)?.1.clone(),
@@ -4384,6 +4426,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         },
         TypeExpr::Collection { coll_type, element } => FieldInfo {
             category: extract_base_category(element)?,
@@ -4392,6 +4435,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         },
         // Phase 4 #5b (2026-05-12): HashMap(K, V) Map type. Lower to a
         // collection field with `coll_type: HashMap` mirroring the K==V
@@ -4406,6 +4450,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         },
         _ => FieldInfo {
             category: format_ident!("Unknown"),
@@ -4414,6 +4459,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         },
     })
 }
@@ -4427,6 +4473,7 @@ pub(crate) fn field_info_for_guard_slot() -> FieldInfo {
         is_predicate: true,
         is_optional: false,
         opaque_leaf: None,
+        scope: None,
     }
 }
 
@@ -4443,6 +4490,7 @@ pub(crate) fn field_info_for_token_capture() -> FieldInfo {
         is_predicate: false,
         is_optional: false,
         opaque_leaf: Some(OpaqueLeafKind::TokenText),
+        scope: None,
     }
 }
 
@@ -4459,6 +4507,7 @@ pub(crate) fn field_info_for_guest_body() -> FieldInfo {
         is_predicate: false,
         is_optional: false,
         opaque_leaf: Some(OpaqueLeafKind::GuestBody),
+        scope: None,
     }
 }
 
@@ -4499,20 +4548,26 @@ fn field_infos_from_term_param_with_source<'a>(
             | TermParamLeafKind::MultiAbstraction { ty, .. }
                 if leaf.is_optional =>
             {
-                let body_cat = if let TypeExpr::Arrow { codomain, .. } = ty {
-                    extract_base_category(codomain)?
+                let info = if let TypeExpr::Arrow { domain, codomain } = ty {
+                    scope_field_info(
+                        domain,
+                        codomain,
+                        matches!(leaf.kind, TermParamLeafKind::MultiAbstraction { .. }),
+                        leaf.is_optional,
+                    )?
                 } else {
-                    format_ident!("Unknown")
+                    FieldInfo {
+                        category: format_ident!("Unknown"),
+                        is_collection: false,
+                        coll_type: None,
+                        is_predicate: false,
+                        is_optional: true,
+                        opaque_leaf: None,
+                        scope: None,
+                    }
                 };
                 emitted(leaf.kind.param(), leaf.is_optional)?;
-                out.push(FieldInfo {
-                    category: body_cat,
-                    is_collection: false,
-                    coll_type: None,
-                    is_predicate: false,
-                    is_optional: true,
-                    opaque_leaf: None,
-                });
+                out.push(info);
             },
             TermParamLeafKind::Abstraction { .. } | TermParamLeafKind::MultiAbstraction { .. } => {
             },
@@ -4657,6 +4712,7 @@ mod task14_tests {
             is_predicate: true,
             is_optional: optional,
             opaque_leaf: None,
+            scope: None,
         }
     }
 
@@ -4668,6 +4724,7 @@ mod task14_tests {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         }
     }
 
@@ -4785,3 +4842,7 @@ mod graph_alias_fields {
         assert_eq!(fields[0].category, "Steps");
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/support/scope_field_metadata.rs"]
+mod scope_field_metadata;

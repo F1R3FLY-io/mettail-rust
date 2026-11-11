@@ -1,0 +1,57 @@
+{
+  "task": 14204,
+  "parent": 12342,
+  "implementation": [
+    "macros/src/gen/term_ops/subst.rs"
+  ],
+  "new_proofs": 0,
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "laws": [
+        "optional_scopes_retain_their_full_domain_and_body",
+        "optional_multiple_scopes_retain_both_flags",
+        "scope_fields_cannot_be_represented_as_ordinary_optional_children",
+        "optionality_updates_preserve_all_other_field_flags"
+      ],
+      "property_file": "macros/tests/support/scope_field_metadata.rs",
+      "test_functions": [
+        "scope_field_metadata_matches_emitted_carriers",
+        "scope_field_metadata_preserves_original_types_and_optional_ancestry",
+        "scope_field_metadata_retains_source_ordinals_and_function_distinction"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "laws": [
+        "locate_retains_the_original_leaf",
+        "attached_parameter_has_exact_identity_and_optionality",
+        "attached_field_uses_the_existing_argument_association",
+        "annotations_preserve_the_actual_physical_roster",
+        "field_selection_preserves_source_and_storage_position",
+        "selected_scope_remains_separate_from_prefix_fields"
+      ],
+      "property_file": "macros/tests/support/scope_field_metadata.rs",
+      "test_functions": [
+        "scope_field_metadata_preserves_original_types_and_optional_ancestry",
+        "scope_field_metadata_retains_source_ordinals_and_function_distinction",
+        "scope_field_metadata_keeps_existing_trailing_scope_roster"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFunctionCarrierSelection.v",
+      "laws": [
+        "successful_carrier_walk_retains_its_source_category",
+        "authored_scope_validation_starts_at_its_original_children"
+      ],
+      "property_file": "macros/tests/support/scope_field_metadata.rs",
+      "test_functions": [
+        "scope_field_metadata_matches_emitted_carriers",
+        "scope_field_metadata_does_not_admit_non_arrow_or_outer_refinement"
+      ]
+    }
+  ],
+  "properties": 4,
+  "cases_per_property": 64,
+  "boundary": "Scope metadata and existing producer roster only. Complete consumer integration and total layout remain in parent12342."
+}

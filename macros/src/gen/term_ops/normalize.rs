@@ -5023,6 +5023,7 @@ mod tests {
             is_predicate: true,
             is_optional: optional,
             opaque_leaf: None,
+            scope: None,
         }
     }
 
@@ -5034,6 +5035,7 @@ mod tests {
             is_predicate: false,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         }
     }
 

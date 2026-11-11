@@ -3193,6 +3193,7 @@ mod carrier_cell_census {
             is_predicate,
             is_optional,
             opaque_leaf,
+            scope: None,
         }
     }
 

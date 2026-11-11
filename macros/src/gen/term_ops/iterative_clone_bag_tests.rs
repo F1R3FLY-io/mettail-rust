@@ -101,6 +101,7 @@ fn unsupported_checked_shapes_refuse_without_ordinary_assembly() {
         is_predicate: false,
         is_optional: true,
         opaque_leaf: None,
+        scope: None,
     };
     assert_refused(&VariantKind::Regular {
         label: format_ident!("ExcludedOptionalBag"),

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "scope_field_metadata",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 18.998,
+  "passed": 6,
+  "summaries": [
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 954 filtered out; finished in 0.08s"
+  ],
+  "log": "scope-metadata-attempt3.log",
+  "log_sha256": "740463224b458dc1e13d7487a7bfd0d89315852750dbf530e37c3e7b4a95b9de"
+}

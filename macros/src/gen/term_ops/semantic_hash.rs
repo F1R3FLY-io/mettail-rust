@@ -2379,6 +2379,7 @@ mod task14_tests {
             is_predicate: true,
             is_optional: true,
             opaque_leaf: None,
+            scope: None,
         }];
         let arm =
             generate_semantic_regular_arm(&cat, 3u8, &label, &fields, &HashSet::new(), &language)
@@ -2480,6 +2481,7 @@ mod task_usage_tests {
             is_predicate: true,
             is_optional: true,
             opaque_leaf: None,
+            scope: None,
         });
         usage.needs_keep_alive = true;
 

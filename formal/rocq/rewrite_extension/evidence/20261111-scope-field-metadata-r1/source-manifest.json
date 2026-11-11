@@ -1,0 +1,86 @@
+[
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/ScopeFieldMetadata.json",
+    "sha256": "439694c90a6209150ed4afe6d17155a7411848774f5aeb7a4c2ccd61f43e90e6"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/ScopeFieldMetadata.md",
+    "sha256": "d9ea6585cc873dfa9abef2547e062985ee6eae0770e04550847ab5f6d09be670"
+  },
+  {
+    "path": "macros/src/gen/term_ops/collection_walk.rs",
+    "sha256": "31800cd617dc700e3c5099a12c9e3027ebe91a2d24976764d7b96221ff61d815"
+  },
+  {
+    "path": "macros/src/gen/term_ops/depth.rs",
+    "sha256": "3a9868ec1be5d2f590e2c01afa351fe851487cf06416a38d633b0b68c353a73f"
+  },
+  {
+    "path": "macros/src/gen/term_ops/dummy_receipts.rs",
+    "sha256": "d4ee59a169e976527448ed7e266a3e5cb5346bb3005ee0353fea73f46bddde6a"
+  },
+  {
+    "path": "macros/src/gen/term_ops/ground.rs",
+    "sha256": "2443be10d61c02dbb291fdb237eaeff09900d2991bbe6f89b30697123b654019"
+  },
+  {
+    "path": "macros/src/gen/term_ops/iterative_clone.rs",
+    "sha256": "935432b61b7ae1fe9dda74e08c93f7db61aaebfb7dfac3de60859766d53575f3"
+  },
+  {
+    "path": "macros/src/gen/term_ops/iterative_clone_bag_tests.rs",
+    "sha256": "0e2ec67565fe5aa96c078afa5e785c811120ea13246cce241710df53ca867c40"
+  },
+  {
+    "path": "macros/src/gen/term_ops/iterative_cmp.rs",
+    "sha256": "933c2cb82a2bfc8214ef13948d5cbc9e1fc28ecdc3ae83a055936094f16be08a"
+  },
+  {
+    "path": "macros/src/gen/term_ops/iterative_drop.rs",
+    "sha256": "2b727e50f1b4d79474238a397c29e675febb4643dadd1e1b1991c89f74ad9e84"
+  },
+  {
+    "path": "macros/src/gen/term_ops/iterative_hash.rs",
+    "sha256": "7089ef76e6bd832e264c4826bcf5a6496025d5f34ad22d987c8431a104ee5106"
+  },
+  {
+    "path": "macros/src/gen/term_ops/match_pattern.rs",
+    "sha256": "c5417017644833763bb69940f1f5d39d8ef0f9f90d9c46c3be95c593efff6bce"
+  },
+  {
+    "path": "macros/src/gen/term_ops/normalize.rs",
+    "sha256": "beca934b669bed5ebbc3ec61eca97445fd402136b3117d502b4f20f9c33890a1"
+  },
+  {
+    "path": "macros/src/gen/term_ops/semantic_hash.rs",
+    "sha256": "b111187f6c4644b33df9f235725aca9208fe811eaa5fa3bf6442f3fc7cf98046"
+  },
+  {
+    "path": "macros/src/gen/term_ops/subst.rs",
+    "sha256": "3d9f1ac2a9b75d15a917e13d4d1a31a28371a5a3fcdf498eac7a837514696aa5"
+  },
+  {
+    "path": "macros/src/gen/test_gen/strategies.rs",
+    "sha256": "377929c4a7b7eb58348b9e95a338391658f664a6a13f320dcc5ef19f0d20fbc0"
+  },
+  {
+    "path": "macros/src/gen/test_gen/strategies/finite_witness.rs",
+    "sha256": "579c37e628acf08adec6704582ca2292fc1ce0341b95ef6db02e61254d5aeed5"
+  },
+  {
+    "path": "macros/src/gen/test_gen/unit_tests.rs",
+    "sha256": "5b77328c1382ed60269828dd4f86cd947059d3eaecbe8ce9cd48e1bcca9c83e6"
+  },
+  {
+    "path": "macros/src/gen/tests/support/scope_field_metadata.txt",
+    "sha256": "7e4be7072fcbd8aedacfd51b2cd45afd94bbcdfea86d5a6e0b6618bd310c1762"
+  },
+  {
+    "path": "macros/tests/support/scope_field_metadata.rs",
+    "sha256": "f7e431027439405f6d290f9acafe67307eecec6316b5b16427582afd711047e5"
+  },
+  {
+    "path": "scripts/verify-scope-field-metadata.py",
+    "sha256": "113be00271cfd98db38d7e611ba7c00dec4280c19e92be708f3f7fdf6e382372"
+  }
+]

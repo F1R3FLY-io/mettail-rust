@@ -2607,6 +2607,7 @@ mod tests {
             is_predicate: true,
             is_optional: true,
             opaque_leaf: None,
+            scope: None,
         };
         let code =
             generate_binder_direct_build("Proc", "PFoo", &[opt_pred], "Proc", false, &language);
@@ -2626,6 +2627,7 @@ mod tests {
             is_predicate: true,
             is_optional: false,
             opaque_leaf: None,
+            scope: None,
         };
         let code = generate_binder_direct_build(
             "Proc",

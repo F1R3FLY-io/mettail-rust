@@ -370,6 +370,7 @@ fn checked_collection_payload<'a>(
                 is_predicate: false,
                 is_optional: false,
                 opaque_leaf: None,
+                scope: None,
             }],
         )),
         _ => None,
@@ -1647,6 +1648,7 @@ fn generate_collection_visit(
         is_predicate: false,
         is_optional: false,
         opaque_leaf: None,
+        scope: None,
     };
     let collection = format_ident!("collection");
     let elements_start = format_ident!("elements_start");
@@ -2071,6 +2073,7 @@ fn generate_collection_assemble(
         is_predicate: false,
         is_optional: false,
         opaque_leaf: None,
+        scope: None,
     };
     let elements_start = format_ident!("elements_start");
     let rebuilt =
