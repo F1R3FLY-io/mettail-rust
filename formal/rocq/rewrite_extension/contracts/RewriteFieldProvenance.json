@@ -1,0 +1,229 @@
+{
+  "task_id": 14195,
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+  "source_sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+  "invariants": [
+    {
+      "name": "locate_retains_the_original_leaf",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "attached_parameter_has_exact_identity_and_optionality",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "attached_field_uses_the_existing_argument_association",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "captures_cannot_acquire_parameter_ordinals",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "annotations_preserve_the_actual_physical_roster",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality",
+        "field_provenance_preserves_legacy_item_positions",
+        "field_provenance_keeps_selected_and_optional_scope_sources_distinct"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "field_selection_preserves_source_and_storage_position",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality",
+        "field_provenance_preserves_legacy_item_positions",
+        "field_provenance_keeps_selected_and_optional_scope_sources_distinct"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    },
+    {
+      "name": "selected_scope_remains_separate_from_prefix_fields",
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_keeps_selected_and_optional_scope_sources_distinct"
+      ],
+      "implementation": [
+        "macros/src/gen/term_ops/subst.rs",
+        "macros/src/gen/capture.rs",
+        "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+      ]
+    }
+  ],
+  "reused": [
+    {
+      "source": "theories/RewriteConstructorArguments.v",
+      "laws": [
+        "a_semantic_argument_uses_its_exact_parameter_at_an_independent_storage_position",
+        "auxiliary_capture_slots_do_not_acquire_semantic_parameter_identity"
+      ],
+      "property_file": "macros/tests/support/field_provenance.rs",
+      "test_functions": [
+        "field_provenance_retains_exact_handles_types_order_and_optionality"
+      ]
+    },
+    {
+      "source": "theories/RewriteFieldOccurrences.v",
+      "laws": [
+        "a_selected_typed_field_recovers_the_complete_original_field",
+        "complete_field_decode_does_not_identify_distinct_carriers",
+        "fixed_source_fields_and_binder_rosters_determine_the_child_frames"
+      ],
+      "property_file": "languages/tests/function_field_readback.rs",
+      "test_functions": [
+        "function_field_readback_preserves_complete_applications",
+        "function_field_readback_retains_nested_scopes_and_outer_references"
+      ]
+    },
+    {
+      "source": "theories/RewriteFunctionFieldControls.v",
+      "laws": [
+        "stored_unary_application_retains_both_complete_fields",
+        "stored_multiple_application_retains_the_complete_argument_vector",
+        "empty_and_repeated_application_vectors_remain_distinct"
+      ],
+      "property_file": "languages/tests/function_field_readback.rs",
+      "test_functions": [
+        "function_field_readback_preserves_complete_applications",
+        "function_field_readback_distinguishes_empty_repeated_and_reordered_vectors"
+      ]
+    }
+  ],
+  "boundaries": {
+    "complete_optional_scope_layout": 12342,
+    "installed_typed_caller_composition": 14196,
+    "malformed_derivation_refusals_at_actual_caller": 14196
+  },
+  "validation": {
+    "result": "pass",
+    "unique_tests": 31,
+    "property_tests": 6,
+    "generated_property_cases": 384,
+    "receipts": [
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/source-properties-attempt4.json",
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/semantic-layout-attempt2.json",
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/generated-readback-attempt5.json",
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/capture-layout-attempt2.json",
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/inverse-codegen-attempt2.json",
+      "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/cross-category-scope-attempt2.json"
+    ]
+  },
+  "sequence_census": {
+    "source": "formal/rocq/rewrite_extension/theories/RewriteSequenceCensus.v",
+    "source_sha256": "c1da8f68ecf5f90307c03b2dfa6fb767854f5a6e1dc7754b0c14ba4517206086",
+    "invariants": [
+      {
+        "name": "insert_membership",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "insert_prefix",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "insert_unique",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "scan_membership_is_exact",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "scan_preserves_uniqueness",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "scan_preserves_existing_indices",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      },
+      {
+        "name": "actual_generated_mapply_supplies_its_sequence_category",
+        "property_file": "macros/tests/support/field_provenance.rs",
+        "test_functions": [
+          "field_provenance_sequence_census_covers_generated_fields_and_preserves_authored_order"
+        ],
+        "implementation": [
+          "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs"
+        ]
+      }
+    ]
+  }
+}

@@ -96,6 +96,7 @@ pub(crate) struct CaptureField<'a> {
     /// producers (which only need the kind).
     pub(crate) name: String,
     pub(crate) kind: CaptureFieldKind<'a>,
+    pub(crate) source: FieldSlotSource<'a>,
     /// True when this field lives inside a `#opt(...)` group → its runtime type
     /// is `Option<…>` and the pattern binding is `Option`-wrapped.
     pub(crate) optional: bool,
@@ -123,6 +124,8 @@ pub(crate) enum CaptureFieldKind<'a> {
 /// The trailing binder `Scope` field of a capture rule that ALSO binds
 /// (`^x.body` / `^[xs].body`). Appended after all non-scope fields.
 pub(crate) struct CaptureScope<'a> {
+    pub(crate) param: &'a TermParam,
+    pub(crate) optional: bool,
     /// True for `^[xs].body` (multi-binder `Scope<Vec<Binder>, …>`).
     pub(crate) multi: bool,
     /// The abstraction's arrow type `[Domain -> Codomain]`.
@@ -137,6 +140,7 @@ pub(crate) struct CaptureLayout<'a> {
 
 /// Where one variant field's VALUE comes from — and therefore how its Rust type
 /// is computed by `gen/types/enums.rs`.
+#[derive(Debug, Clone, Copy)]
 pub(crate) enum FieldSlotSource<'a> {
     /// A `v@Tok` capture. Declared in the SYNTAX PATTERN, not the term context,
     /// so there is no [`TermParam`] to point at.
@@ -317,12 +321,22 @@ pub(crate) fn capture_layout<'a>(
             },
             FieldSlotSource::Param(TermParam::Simple { ty, .. }) => CaptureFieldKind::Term(ty),
             FieldSlotSource::Param(TermParam::GuardBody { .. }) => CaptureFieldKind::Predicate,
-            FieldSlotSource::Param(TermParam::Abstraction { ty, .. }) => {
-                scope = Some(CaptureScope { multi: false, ty });
+            FieldSlotSource::Param(param @ TermParam::Abstraction { ty, .. }) => {
+                scope = Some(CaptureScope {
+                    multi: false,
+                    ty,
+                    param,
+                    optional: slot.optional,
+                });
                 continue;
             },
-            FieldSlotSource::Param(TermParam::MultiAbstraction { ty, .. }) => {
-                scope = Some(CaptureScope { multi: true, ty });
+            FieldSlotSource::Param(param @ TermParam::MultiAbstraction { ty, .. }) => {
+                scope = Some(CaptureScope {
+                    multi: true,
+                    ty,
+                    param,
+                    optional: slot.optional,
+                });
                 continue;
             },
             // `push_declaration_order` flattens opt-groups, so an `Optional`
@@ -332,6 +346,7 @@ pub(crate) fn capture_layout<'a>(
         non_scope.push(CaptureField {
             name: slot.name,
             kind,
+            source: slot.source,
             optional: slot.optional,
         });
     }

@@ -1,0 +1,28 @@
+{
+  "task": 14195,
+  "result": "pass",
+  "checked_at": "2026-11-11T15:33:38Z",
+  "unique_tests": 31,
+  "property_tests": 6,
+  "generated_property_cases": 384,
+  "new_closed_declarations": 14,
+  "preimplementation_receipts": [
+    "proof-before-rust.json",
+    "sequence-census-proof-before-rust.json"
+  ],
+  "reused_source_object_pairs": 151,
+  "test_receipts": [
+    "source-properties-attempt4.json",
+    "semantic-layout-attempt2.json",
+    "generated-readback-attempt5.json",
+    "capture-layout-attempt2.json",
+    "inverse-codegen-attempt2.json",
+    "cross-category-scope-attempt2.json"
+  ],
+  "static_checks": [
+    "diff-check",
+    "rustfmt",
+    "bug-gate"
+  ],
+  "scope": "Original field provenance and complete generated function storage. Installed nominal admission and malformed derivation refusals remain14196; optional authored scope layout remains12342. Historical failed attempts are retained and superseded by named passing runs."
+}

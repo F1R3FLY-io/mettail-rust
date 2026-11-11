@@ -3561,16 +3561,123 @@ mod noadmit_substitution_tests {
 // Variant Collection (UNCHANGED — shared with the sibling iterative term-ops)
 // =============================================================================
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum FieldSource<'a> {
+    Authored {
+        slot: crate::gen::capture::FieldSlotSource<'a>,
+        argument: Option<usize>,
+        optional: bool,
+    },
+    Item {
+        index: usize,
+        item: &'a GrammarItem,
+    },
+    ItemScope {
+        binder_index: usize,
+        body_index: usize,
+        items: &'a [GrammarItem],
+    },
+    Generated {
+        index: usize,
+    },
+}
+
+impl<'a> FieldSource<'a> {
+    fn authored(
+        ctx: &'a [TermParam],
+        slot: crate::gen::capture::FieldSlotSource<'a>,
+        optional: bool,
+    ) -> syn::Result<Self> {
+        let argument = match slot {
+            crate::gen::capture::FieldSlotSource::Param(param) => {
+                let (index, leaf) = TermParamLeaves::new(ctx, false)
+                    .enumerate()
+                    .find(|(_, leaf)| std::ptr::eq(leaf.kind.param(), param))
+                    .ok_or_else(|| {
+                        syn::Error::new(
+                            proc_macro2::Span::call_site(),
+                            "field source is absent from its original parameter context",
+                        )
+                    })?;
+                if optional != leaf.is_optional {
+                    return Err(syn::Error::new(
+                        proc_macro2::Span::call_site(),
+                        "field source optionality differs from its declaration",
+                    ));
+                }
+                Some(index)
+            },
+            _ => None,
+        };
+        Ok(Self::Authored { slot, argument, optional })
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct VariantProvenance<'a> {
+    pub(crate) rule: Option<&'a GrammarRule>,
+    pub(crate) generated_ordinal: Option<usize>,
+    pub(crate) fields: Vec<FieldSource<'a>>,
+    pub(crate) scope: Option<FieldSource<'a>>,
+}
+
+pub(crate) fn collect_category_variant_layouts<'a>(
+    category: &Ident,
+    language: &'a LanguageDef,
+) -> Vec<(VariantKind, VariantProvenance<'a>)> {
+    let mut sources = Vec::new();
+    let variants = collect_category_variants_using(category, language, |rule| {
+        let mut source = VariantProvenance { rule: Some(rule), ..Default::default() };
+        let kind = rule_to_variant_kind_with_source(rule, language, &mut source);
+        sources.push(source);
+        kind
+    });
+    let mut sources = sources.into_iter();
+    variants
+        .into_iter()
+        .enumerate()
+        .map(|(ordinal, kind)| {
+            let source = sources.next().unwrap_or_else(|| {
+                let (count, has_scope) = match &kind {
+                    VariantKind::Regular { fields, .. } => (fields.len(), false),
+                    VariantKind::Binder { pre_scope_fields, .. }
+                    | VariantKind::MultiBinder { pre_scope_fields, .. } => {
+                        (pre_scope_fields.len(), true)
+                    },
+                    _ => (0, false),
+                };
+                VariantProvenance {
+                    rule: None,
+                    generated_ordinal: Some(ordinal),
+                    fields: (0..count)
+                        .map(|index| FieldSource::Generated { index })
+                        .collect(),
+                    scope: has_scope.then_some(FieldSource::Generated { index: count }),
+                }
+            });
+            (kind, source)
+        })
+        .collect()
+}
+
 /// Collect all variants for a category from grammar rules and auto-generated variants
 pub(crate) fn collect_category_variants(
     category: &Ident,
     language: &LanguageDef,
 ) -> Vec<VariantKind> {
+    collect_category_variants_using(category, language, |rule| rule_to_variant_kind(rule, language))
+}
+
+fn collect_category_variants_using<'a>(
+    category: &Ident,
+    language: &'a LanguageDef,
+    mut authored: impl FnMut(&'a GrammarRule) -> VariantKind,
+) -> Vec<VariantKind> {
     let mut variants = Vec::new();
 
     // From grammar rules
     for rule in language.terms.iter().filter(|r| r.category == *category) {
-        variants.push(rule_to_variant_kind(rule, language));
+        variants.push(authored(rule));
     }
 
     // Auto-generated Var variant (if no explicit Var rule)
@@ -3748,6 +3855,14 @@ pub(crate) fn collect_category_variants(
 
 /// Convert a grammar rule to a VariantKind
 pub(crate) fn rule_to_variant_kind(rule: &GrammarRule, language: &LanguageDef) -> VariantKind {
+    rule_to_variant_kind_with_source(rule, language, &mut VariantProvenance::default())
+}
+
+fn rule_to_variant_kind_with_source<'a>(
+    rule: &'a GrammarRule,
+    language: &LanguageDef,
+    source: &mut VariantProvenance<'a>,
+) -> VariantKind {
     let label = rule.label.clone();
     if let Err(error) = validate_rule_function_fields(rule, language) {
         return VariantKind::Refused { label, message: error.to_string() };
@@ -3781,15 +3896,20 @@ pub(crate) fn rule_to_variant_kind(rule: &GrammarRule, language: &LanguageDef) -
             )
         }) {
             let ctx = rule.term_context.as_deref().unwrap_or(&[]);
-            return variant_kind_from_term_context(&label, ctx, Some(sp));
+            return variant_kind_from_term_context_with_source(&label, ctx, Some(sp), source);
         }
     }
 
     if let Some(ctx) = &rule.term_context {
-        return variant_kind_from_term_context(&label, ctx, rule.syntax_pattern.as_deref());
+        return variant_kind_from_term_context_with_source(
+            &label,
+            ctx,
+            rule.syntax_pattern.as_deref(),
+            source,
+        );
     }
 
-    variant_kind_from_items(&label, &rule.items, &rule.bindings)
+    variant_kind_from_items_with_source(&label, &rule.items, &rule.bindings, source)
 }
 
 /// Create VariantKind from new-style term_context.
@@ -3805,7 +3925,23 @@ pub(crate) fn variant_kind_from_term_context(
     ctx: &[TermParam],
     syntax_pattern: Option<&[SyntaxExpr]>,
 ) -> VariantKind {
-    try_variant_kind_from_term_context(label, ctx, syntax_pattern).unwrap_or_else(|error| {
+    variant_kind_from_term_context_with_source(
+        label,
+        ctx,
+        syntax_pattern,
+        &mut VariantProvenance::default(),
+    )
+}
+
+fn variant_kind_from_term_context_with_source<'a>(
+    label: &Ident,
+    ctx: &'a [TermParam],
+    syntax_pattern: Option<&'a [SyntaxExpr]>,
+    source: &mut VariantProvenance<'a>,
+) -> VariantKind {
+    try_variant_kind_from_term_context(label, ctx, syntax_pattern, source).unwrap_or_else(|error| {
+        source.fields.clear();
+        source.scope = None;
         VariantKind::Refused {
             label: label.clone(),
             message: error.to_string(),
@@ -3813,10 +3949,11 @@ pub(crate) fn variant_kind_from_term_context(
     })
 }
 
-fn try_variant_kind_from_term_context(
+fn try_variant_kind_from_term_context<'a>(
     label: &Ident,
-    ctx: &[TermParam],
-    syntax_pattern: Option<&[SyntaxExpr]>,
+    ctx: &'a [TermParam],
+    syntax_pattern: Option<&'a [SyntaxExpr]>,
+    source: &mut VariantProvenance<'a>,
 ) -> syn::Result<VariantKind> {
     for leaf in TermParamLeaves::new(ctx, false) {
         let ty = match leaf.kind {
@@ -3854,12 +3991,20 @@ fn try_variant_kind_from_term_context(
                         },
                     };
                     info.is_optional = f.optional;
+                    source
+                        .fields
+                        .push(FieldSource::authored(ctx, f.source, f.optional)?);
                     Ok(info)
                 })
                 .collect::<syn::Result<_>>()?;
 
             if let Some(scope) = &layout.scope {
                 if let TypeExpr::Arrow { domain, codomain } = scope.ty {
+                    source.scope = Some(FieldSource::authored(
+                        ctx,
+                        crate::gen::capture::FieldSlotSource::Param(scope.param),
+                        scope.optional,
+                    )?);
                     let body_cat = extract_base_category(codomain)?;
                     if scope.multi {
                         return Ok(VariantKind::MultiBinder {
@@ -3894,13 +4039,18 @@ fn try_variant_kind_from_term_context(
 
     let multi_abs = ctx.iter().find_map(|p| {
         if let TermParam::MultiAbstraction { ty, .. } = p {
-            Some(ty)
+            Some((p, ty))
         } else {
             None
         }
     });
 
-    if let Some(TypeExpr::Arrow { domain, codomain }) = multi_abs {
+    if let Some((param, TypeExpr::Arrow { domain, codomain })) = multi_abs {
+        source.scope = Some(FieldSource::authored(
+            ctx,
+            crate::gen::capture::FieldSlotSource::Param(param),
+            false,
+        )?);
         let binder_cat = extract_multi_binder_category(domain)?;
         let body_cat = extract_base_category(codomain)?;
 
@@ -3908,7 +4058,16 @@ fn try_variant_kind_from_term_context(
         // tagging each inner field with `is_optional: true`.
         let pre_scope_fields: Vec<FieldInfo> = ctx
             .iter()
-            .map(|p| field_infos_from_term_param(p, false))
+            .map(|p| {
+                field_infos_from_term_param_with_source(p, false, |param, optional| {
+                    source.fields.push(FieldSource::authored(
+                        ctx,
+                        crate::gen::capture::FieldSlotSource::Param(param),
+                        optional,
+                    )?);
+                    Ok(())
+                })
+            })
             .collect::<syn::Result<Vec<_>>>()?
             .into_iter()
             .flatten()
@@ -3924,19 +4083,33 @@ fn try_variant_kind_from_term_context(
 
     let single_abs = ctx.iter().find_map(|p| {
         if let TermParam::Abstraction { ty, .. } = p {
-            Some(ty)
+            Some((p, ty))
         } else {
             None
         }
     });
 
-    if let Some(TypeExpr::Arrow { domain, codomain }) = single_abs {
+    if let Some((param, TypeExpr::Arrow { domain, codomain })) = single_abs {
+        source.scope = Some(FieldSource::authored(
+            ctx,
+            crate::gen::capture::FieldSlotSource::Param(param),
+            false,
+        )?);
         let binder_cat = extract_base_category(domain)?;
         let body_cat = extract_base_category(codomain)?;
 
         let pre_scope_fields: Vec<FieldInfo> = ctx
             .iter()
-            .map(|p| field_infos_from_term_param(p, false))
+            .map(|p| {
+                field_infos_from_term_param_with_source(p, false, |param, optional| {
+                    source.fields.push(FieldSource::authored(
+                        ctx,
+                        crate::gen::capture::FieldSlotSource::Param(param),
+                        optional,
+                    )?);
+                    Ok(())
+                })
+            })
             .collect::<syn::Result<Vec<_>>>()?
             .into_iter()
             .flatten()
@@ -3956,7 +4129,16 @@ fn try_variant_kind_from_term_context(
     // (rare) emit `Option<Scope<...>>` typed fields.
     let fields: Vec<FieldInfo> = ctx
         .iter()
-        .map(|p| field_infos_from_term_param(p, false))
+        .map(|p| {
+            field_infos_from_term_param_with_source(p, false, |param, optional| {
+                source.fields.push(FieldSource::authored(
+                    ctx,
+                    crate::gen::capture::FieldSlotSource::Param(param),
+                    optional,
+                )?);
+                Ok(())
+            })
+        })
         .collect::<syn::Result<Vec<_>>>()?
         .into_iter()
         .flatten()
@@ -3990,11 +4172,21 @@ pub(crate) fn variant_kind_from_items(
     items: &[GrammarItem],
     bindings: &[(usize, Vec<usize>)],
 ) -> VariantKind {
+    variant_kind_from_items_with_source(label, items, bindings, &mut VariantProvenance::default())
+}
+
+fn variant_kind_from_items_with_source<'a>(
+    label: &Ident,
+    items: &'a [GrammarItem],
+    bindings: &[(usize, Vec<usize>)],
+    source: &mut VariantProvenance<'a>,
+) -> VariantKind {
     let collections: Vec<_> = items
         .iter()
-        .filter_map(|item| {
+        .enumerate()
+        .filter_map(|(index, item)| {
             if let GrammarItem::Collection { element_type, coll_type, .. } = item {
-                Some((element_type.clone(), coll_type.clone()))
+                Some((index, item, element_type.clone(), coll_type.clone()))
             } else {
                 None
             }
@@ -4008,7 +4200,8 @@ pub(crate) fn variant_kind_from_items(
             .count()
             == 1
     {
-        let (element_cat, coll_type) = collections[0].clone();
+        let (index, item, element_cat, coll_type) = collections[0].clone();
+        source.fields.push(FieldSource::Item { index, item });
         return VariantKind::Collection {
             label: label.clone(),
             element_cat,
@@ -4046,12 +4239,19 @@ pub(crate) fn variant_kind_from_items(
             };
         };
         let body_cat = body_cat.clone();
+        source.scope = Some(FieldSource::ItemScope {
+            binder_index: *binder_idx,
+            body_index: body_idx,
+            items,
+        });
 
         let pre_scope_fields: Vec<FieldInfo> = items
             .iter()
             .take(*binder_idx)
-            .filter_map(|item| match item {
+            .enumerate()
+            .filter_map(|(index, item)| match item {
                 GrammarItem::NonTerminal { ident: cat, kind } if *kind != NonTerminalKind::Var => {
+                    source.fields.push(FieldSource::Item { index, item });
                     Some(FieldInfo {
                         category: cat.clone(),
                         is_collection: false,
@@ -4061,14 +4261,17 @@ pub(crate) fn variant_kind_from_items(
                         opaque_leaf: None,
                     })
                 },
-                GrammarItem::Collection { element_type, coll_type, .. } => Some(FieldInfo {
-                    category: element_type.clone(),
-                    is_collection: true,
-                    coll_type: Some(coll_type.clone()),
-                    is_predicate: false,
-                    is_optional: false,
-                    opaque_leaf: None,
-                }),
+                GrammarItem::Collection { element_type, coll_type, .. } => {
+                    source.fields.push(FieldSource::Item { index, item });
+                    Some(FieldInfo {
+                        category: element_type.clone(),
+                        is_collection: true,
+                        coll_type: Some(coll_type.clone()),
+                        is_predicate: false,
+                        is_optional: false,
+                        opaque_leaf: None,
+                    })
+                },
                 _ => None,
             })
             .collect();
@@ -4083,8 +4286,10 @@ pub(crate) fn variant_kind_from_items(
 
     let fields: Vec<FieldInfo> = items
         .iter()
-        .filter_map(|item| match item {
+        .enumerate()
+        .filter_map(|(index, item)| match item {
             GrammarItem::NonTerminal { ident: cat, kind } if *kind != NonTerminalKind::Var => {
+                source.fields.push(FieldSource::Item { index, item });
                 Some(FieldInfo {
                     category: cat.clone(),
                     is_collection: false,
@@ -4094,14 +4299,17 @@ pub(crate) fn variant_kind_from_items(
                     opaque_leaf: None,
                 })
             },
-            GrammarItem::Collection { element_type, coll_type, .. } => Some(FieldInfo {
-                category: element_type.clone(),
-                is_collection: true,
-                coll_type: Some(coll_type.clone()),
-                is_predicate: false,
-                is_optional: false,
-                opaque_leaf: None,
-            }),
+            GrammarItem::Collection { element_type, coll_type, .. } => {
+                source.fields.push(FieldSource::Item { index, item });
+                Some(FieldInfo {
+                    category: element_type.clone(),
+                    is_collection: true,
+                    coll_type: Some(coll_type.clone()),
+                    is_predicate: false,
+                    is_optional: false,
+                    opaque_leaf: None,
+                })
+            },
             _ => None,
         })
         .collect();
@@ -4264,17 +4472,27 @@ pub(crate) fn field_infos_from_term_param(
     param: &TermParam,
     in_optional: bool,
 ) -> syn::Result<Vec<FieldInfo>> {
+    field_infos_from_term_param_with_source(param, in_optional, |_, _| Ok(()))
+}
+
+fn field_infos_from_term_param_with_source<'a>(
+    param: &'a TermParam,
+    in_optional: bool,
+    mut emitted: impl FnMut(&'a TermParam, bool) -> syn::Result<()>,
+) -> syn::Result<Vec<FieldInfo>> {
     let mut out = Vec::new();
     for leaf in TermParamLeaves::new(std::slice::from_ref(param), in_optional) {
         match leaf.kind {
             TermParamLeafKind::Simple { ty, .. } => {
                 let mut info = field_info_from_type_expr(ty)?;
                 info.is_optional = leaf.is_optional;
+                emitted(leaf.kind.param(), leaf.is_optional)?;
                 out.push(info);
             },
             TermParamLeafKind::GuardBody { .. } => {
                 let mut info = field_info_for_guard_slot();
                 info.is_optional = leaf.is_optional;
+                emitted(leaf.kind.param(), leaf.is_optional)?;
                 out.push(info);
             },
             TermParamLeafKind::Abstraction { ty, .. }
@@ -4286,6 +4504,7 @@ pub(crate) fn field_infos_from_term_param(
                 } else {
                     format_ident!("Unknown")
                 };
+                emitted(leaf.kind.param(), leaf.is_optional)?;
                 out.push(FieldInfo {
                     category: body_cat,
                     is_collection: false,

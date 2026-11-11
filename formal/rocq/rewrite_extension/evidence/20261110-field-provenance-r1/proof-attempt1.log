@@ -1,0 +1,14 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v", line 69, characters 27-34:
+Error:
+In environment
+leaves : list P.Leaf
+slot : A.Slot
+original : nat
+Hsource : A.slot_source slot = A.ParameterSlot original
+H :
+  forall original0 : nat,
+  A.ParameterSlot original <> A.ParameterSlot original0
+The term "Hsource" has type "A.slot_source slot = A.ParameterSlot original"
+while it is expected to have type
+ "A.ParameterSlot original = A.ParameterSlot ?original"
+(cannot unify "A.slot_source slot" and "A.ParameterSlot original").

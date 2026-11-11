@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "dovetail-codegen",
+    "--test",
+    "function_field_readback",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 2.912,
+  "summaries": [],
+  "passed": 0,
+  "log": "generated-readback-attempt3.log",
+  "log_sha256": "cbf2ed366bfad67d01070708e864f7eb8350ddb35b2e4b2895f7fe4d6dd0b1ea"
+}

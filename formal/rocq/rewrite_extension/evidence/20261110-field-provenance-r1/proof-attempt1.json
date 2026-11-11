@@ -1,0 +1,31 @@
+{
+  "command": [
+    "coqc",
+    "-R",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof",
+    "IntegratedRewrite",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/Dovetail",
+    "Dovetail",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RhoBridge",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-field-provenance",
+    "FieldProvenance",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-field-provenance/RewriteFieldProvenance.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v"
+  ],
+  "exit_code": 1,
+  "seconds": 1.934,
+  "source_sha256": "d8185e71306aecc1d8f8d85c65b7d8bab1303ddb7b35dd239597cef7dc8a4d24",
+  "log": "proof-attempt1.log",
+  "log_sha256": "149ce3001d545bc58872f1fb816167584ee1cba094fb4911d0a2ef92a6964e62"
+}

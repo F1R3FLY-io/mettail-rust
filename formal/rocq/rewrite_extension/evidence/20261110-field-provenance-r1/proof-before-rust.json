@@ -1,0 +1,20 @@
+{
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+  "source_sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+  "object_sha256": "7589a5d1c7c56649a4887c75c0628d17be8cf4ee76b201e49e408bdcbc761cb0",
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "declarations": [
+    "locate_retains_the_original_leaf",
+    "attached_parameter_has_exact_identity_and_optionality",
+    "attached_field_uses_the_existing_argument_association",
+    "captures_cannot_acquire_parameter_ordinals",
+    "annotations_preserve_the_actual_physical_roster",
+    "field_selection_preserves_source_and_storage_position",
+    "selected_scope_remains_separate_from_prefix_fields"
+  ],
+  "checked_at": "2026-11-11T01:22:45Z",
+  "baseline": "4bb4c4cba35a863c7c542f2cc024cbfdc8d1405b",
+  "result": "pass"
+}

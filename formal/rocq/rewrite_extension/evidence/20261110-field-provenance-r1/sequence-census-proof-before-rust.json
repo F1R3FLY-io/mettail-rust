@@ -1,0 +1,20 @@
+{
+  "source": "formal/rocq/rewrite_extension/theories/RewriteSequenceCensus.v",
+  "source_sha256": "c1da8f68ecf5f90307c03b2dfa6fb767854f5a6e1dc7754b0c14ba4517206086",
+  "object_sha256": "3f9fba416df8bbe543b181424b4cbae5993ddd8a1c7644620a2b4ff13de0d1ec",
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "declarations": [
+    "insert_membership",
+    "insert_prefix",
+    "insert_unique",
+    "scan_membership_is_exact",
+    "scan_preserves_uniqueness",
+    "scan_preserves_existing_indices",
+    "actual_generated_mapply_supplies_its_sequence_category"
+  ],
+  "checked_at": "2026-11-11T03:47:14Z",
+  "baseline": "4bb4c4cba35a863c7c542f2cc024cbfdc8d1405b",
+  "result": "pass"
+}

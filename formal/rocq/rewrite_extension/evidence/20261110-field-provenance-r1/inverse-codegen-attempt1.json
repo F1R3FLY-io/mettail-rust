@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "reconstruct::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.998,
+  "summaries": [
+    "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 945 filtered out; finished in 0.75s"
+  ],
+  "passed": 8,
+  "log": "inverse-codegen-attempt1.log",
+  "log_sha256": "73bd7b79fd54cc357997013bb33a824edd9fbd95e3ab274c7fcc7c6359df8167"
+}

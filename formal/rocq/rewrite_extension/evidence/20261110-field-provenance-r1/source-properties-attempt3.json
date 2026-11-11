@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "field_provenance",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 12.486,
+  "summaries": [],
+  "passed": 0,
+  "log": "source-properties-attempt3.log",
+  "log_sha256": "c932a089873697b7a6423b6c68d026e9d307d5332d550502594a535df0fd65cb"
+}

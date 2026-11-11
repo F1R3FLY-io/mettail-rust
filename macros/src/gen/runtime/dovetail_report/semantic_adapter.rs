@@ -32,7 +32,8 @@ use syn::Ident;
 use super::withholding::{self, WithholdingSet};
 use super::{collection_carrier, CollectionCarrier};
 use crate::gen::term_ops::subst::{
-    collect_category_variants, rule_to_variant_kind, FieldInfo, OpaqueLeafKind, VariantKind,
+    collect_category_variant_layouts, collect_category_variants, rule_to_variant_kind, FieldInfo,
+    FieldSource, OpaqueLeafKind, VariantKind, VariantProvenance,
 };
 
 /// A checked field projection in the generated typed-AST adapter.
@@ -90,13 +91,14 @@ pub(crate) enum SemanticCollectionProjection {
 
 /// One constructor field and its single checked projection.
 #[derive(Debug, Clone)]
-pub(crate) struct SemanticFieldLayout {
+pub(crate) struct SemanticFieldLayout<'src> {
     index: usize,
     field: FieldInfo,
     projection: SemanticFieldProjection,
+    source: FieldSource<'src>,
 }
 
-impl SemanticFieldLayout {
+impl<'src> SemanticFieldLayout<'src> {
     pub(crate) fn index(&self) -> usize {
         self.index
     }
@@ -108,21 +110,30 @@ impl SemanticFieldLayout {
     pub(crate) fn projection(&self) -> SemanticFieldProjection {
         self.projection
     }
+
+    pub(crate) fn source(&self) -> FieldSource<'src> {
+        self.source
+    }
 }
 
 /// One typed constructor in the shared semantic census.
 #[derive(Debug, Clone)]
-pub(crate) struct SemanticVariantLayout {
+pub(crate) struct SemanticVariantLayout<'src> {
     kind: VariantKind,
     constructor_tag: u32,
     operator_discriminant: Option<u32>,
-    fields: Vec<SemanticFieldLayout>,
+    fields: Vec<SemanticFieldLayout<'src>>,
     collection: Option<SemanticCollectionProjection>,
+    provenance: VariantProvenance<'src>,
 }
 
-impl SemanticVariantLayout {
+impl<'src> SemanticVariantLayout<'src> {
     pub(crate) fn kind(&self) -> &VariantKind {
         &self.kind
+    }
+
+    pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+        &self.provenance
     }
 
     pub(crate) fn label(&self) -> &Ident {
@@ -139,7 +150,7 @@ impl SemanticVariantLayout {
         self.operator_discriminant
     }
 
-    pub(crate) fn fields(&self) -> &[SemanticFieldLayout] {
+    pub(crate) fn fields(&self) -> &[SemanticFieldLayout<'src>] {
         &self.fields
     }
 
@@ -156,13 +167,13 @@ impl SemanticVariantLayout {
 
 /// One semantic category and its complete constructor census.
 #[derive(Debug, Clone)]
-pub(crate) struct SemanticCategoryLayout {
+pub(crate) struct SemanticCategoryLayout<'src> {
     category: Ident,
     category_tag: u32,
-    variants: Vec<SemanticVariantLayout>,
+    variants: Vec<SemanticVariantLayout<'src>>,
 }
 
-impl SemanticCategoryLayout {
+impl<'src> SemanticCategoryLayout<'src> {
     pub(crate) fn category(&self) -> &Ident {
         &self.category
     }
@@ -172,12 +183,12 @@ impl SemanticCategoryLayout {
         self.category_tag
     }
 
-    pub(crate) fn variants(&self) -> &[SemanticVariantLayout] {
+    pub(crate) fn variants(&self) -> &[SemanticVariantLayout<'src>] {
         &self.variants
     }
 
     #[cfg(test)]
-    pub(crate) fn variant(&self, label: &Ident) -> Option<&SemanticVariantLayout> {
+    pub(crate) fn variant(&self, label: &Ident) -> Option<&SemanticVariantLayout<'src>> {
         self.variants
             .iter()
             .find(|variant| variant.label() == label)
@@ -511,13 +522,13 @@ impl GeneratedSemanticArtifacts {
 
 /// Complete generator-time adapter layout for one checked language.
 #[derive(Debug, Clone)]
-pub(crate) struct SemanticAdapterLayout {
-    categories: Vec<SemanticCategoryLayout>,
+pub(crate) struct SemanticAdapterLayout<'src> {
+    categories: Vec<SemanticCategoryLayout<'src>>,
     sentinels: SemanticSentinelLayout,
 }
 
-impl SemanticAdapterLayout {
-    pub(crate) fn derive(language: &LanguageDef) -> Result<Self, SemanticAdapterLayoutError> {
+impl<'src> SemanticAdapterLayout<'src> {
+    pub(crate) fn derive(language: &'src LanguageDef) -> Result<Self, SemanticAdapterLayoutError> {
         let ordered_sequence_elements = derive_ordered_sequence_elements(language);
         let withholding = withholding::classify_withholdings(language);
         let withheld_categories = withholding
@@ -538,9 +549,10 @@ impl SemanticAdapterLayout {
                 SemanticAdapterLayoutError::CategoryTagOverflow { category: category.to_string() }
             })?;
             let mut variants = Vec::new();
-            for (constructor_ordinal, kind) in collect_category_variants(&category, language)
-                .into_iter()
-                .enumerate()
+            for (constructor_ordinal, (kind, provenance)) in
+                collect_category_variant_layouts(&category, language)
+                    .into_iter()
+                    .enumerate()
             {
                 let constructor_tag = u32::try_from(constructor_ordinal).map_err(|_| {
                     SemanticAdapterLayoutError::CategoryTagOverflow {
@@ -556,11 +568,25 @@ impl SemanticAdapterLayout {
                         .ok_or(SemanticAdapterLayoutError::OperatorDiscriminantOverflow)?;
                     Some(current)
                 };
-                let fields = variant_fields(&kind)
+                let physical_fields = variant_fields(&kind);
+                let expected_sources = if matches!(kind, VariantKind::Collection { .. }) {
+                    1
+                } else {
+                    physical_fields.len()
+                };
+                if provenance.fields.len() != expected_sources {
+                    return Err(SemanticAdapterLayoutError::UnsupportedVariant {
+                        category: category.to_string(),
+                        label: kind.label().to_string(),
+                        reason: "field provenance does not match the emitted field roster",
+                    });
+                }
+                let fields = physical_fields
                     .iter()
                     .cloned()
                     .enumerate()
                     .map(|(index, field)| SemanticFieldLayout {
+                        source: provenance.fields[index],
                         projection: derive_field_projection(
                             language,
                             kind.label(),
@@ -581,6 +607,7 @@ impl SemanticAdapterLayout {
                     operator_discriminant,
                     fields,
                     collection,
+                    provenance,
                 });
             }
             categories.push(SemanticCategoryLayout { category, category_tag, variants });
@@ -636,11 +663,11 @@ impl SemanticAdapterLayout {
         Ok(Self { categories, sentinels })
     }
 
-    pub(crate) fn categories(&self) -> &[SemanticCategoryLayout] {
+    pub(crate) fn categories(&self) -> &[SemanticCategoryLayout<'src>] {
         &self.categories
     }
 
-    pub(crate) fn category(&self, category: &Ident) -> Option<&SemanticCategoryLayout> {
+    pub(crate) fn category(&self, category: &Ident) -> Option<&SemanticCategoryLayout<'src>> {
         self.categories
             .iter()
             .find(|candidate| candidate.category == *category)
@@ -2151,8 +2178,14 @@ pub(crate) fn derive_ordered_sequence_elements(language: &LanguageDef) -> Vec<Id
             output.push(category);
         }
     };
-    for rule in &language.terms {
-        match rule_to_variant_kind(rule, language) {
+    let authored = language
+        .terms
+        .iter()
+        .map(|rule| rule_to_variant_kind(rule, language));
+    let complete = crate::gen::semantic_transit_types(language)
+        .flat_map(|category| collect_category_variants(&category.name, language));
+    for kind in authored.chain(complete) {
+        match kind {
             VariantKind::Regular { fields, .. } => {
                 for category in fields
                     .iter()
@@ -2700,3 +2733,7 @@ mod tests {
         assert!(pair.fixed_payload_segments.is_empty());
     }
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/support/field_provenance.rs"]
+mod field_provenance;

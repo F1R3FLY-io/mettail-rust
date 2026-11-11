@@ -1,0 +1,54 @@
+[
+  {
+    "path": "macros/src/gen/capture.rs",
+    "sha256": "3a75a458d4f9dbd9df3c597eea6f2e88bc110f508f7f410b2f12909fe5209222"
+  },
+  {
+    "path": "macros/src/gen/term_ops/subst.rs",
+    "sha256": "dbacc5cba05d2c3a7c10f0cf86da3d8f89b99937aad41fca56ce80091dbf3554"
+  },
+  {
+    "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+    "sha256": "b7378e8cd3e3c4265e45b4634434881fcac135ae8ff351a12c7de56d1315b88d"
+  },
+  {
+    "path": "macros/tests/support/field_provenance.rs",
+    "sha256": "61ab43df3e0234fcd68ffb92ea252983c7d0cb0c9e749bdf3cfec532fecdbd3f"
+  },
+  {
+    "path": "languages/tests/definitions/function_readback.rs",
+    "sha256": "ac4f0a814dde9beb9585a32b957ff1dabef8fc279f25e6662eb8668f6619404b"
+  },
+  {
+    "path": "languages/tests/function_field_readback.rs",
+    "sha256": "c4293032dc5ac9b323b34cacf7281813a05c6dacd59345e282ce0e9816de6a02"
+  },
+  {
+    "path": "languages/tests/function_field_readback.proptest-regressions",
+    "sha256": "eb3f664aaf44fcd5a715df1a038b75f142fae1250680ce2bcb120756ddb016b6"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+    "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteSequenceCensus.v",
+    "sha256": "c1da8f68ecf5f90307c03b2dfa6fb767854f5a6e1dc7754b0c14ba4517206086"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/docs/FieldProvenance.md",
+    "sha256": "ea2adf84d715a478b242d17c316719bf9c4a7741cf89d636325b20b4f1be4d50"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteFieldProvenance.json",
+    "sha256": "1b93ad1ff5182da82a8de1e42af8a04f47a064c8a24be4e0997046ad1ea26625"
+  },
+  {
+    "path": "scripts/verify-field-provenance-proof.py",
+    "sha256": "233c56295af3eeed7cf0abc296e8640306d3608c711857fc28c0b9277f3887b8"
+  },
+  {
+    "path": "scripts/verify-field-provenance.py",
+    "sha256": "52944d34c3c2a99bedb3c4d401f14ae736c4ff958a96a7a978c503160fb99284"
+  }
+]

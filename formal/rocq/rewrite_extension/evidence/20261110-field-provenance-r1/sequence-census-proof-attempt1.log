@@ -1,0 +1,2 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteSequenceCensus.v", line 16, characters 30-32:
+Error: Syntax error: '|' or ']' expected (in [or_and_intropattern]).

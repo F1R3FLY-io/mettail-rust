@@ -1,0 +1,24 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "dovetail-codegen",
+    "--test",
+    "function_field_readback",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 4.186,
+  "summaries": [
+    "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "passed": 0,
+  "log": "generated-readback-attempt4.log",
+  "log_sha256": "ff2a25e919993ef2989d09edae0544def8f49a8eb3d537ae834657a57b9865fc"
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::capture::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.277,
+  "summaries": [
+    "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 945 filtered out; finished in 0.03s"
+  ],
+  "passed": 8,
+  "log": "capture-layout-attempt1.log",
+  "log_sha256": "6fa78c86468b1ee411b95fa4e8cee3258ea6a83bd2f1657ecf9d9db129dd5ea6"
+}

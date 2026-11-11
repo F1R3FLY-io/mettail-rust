@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "semantic_adapter::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.272,
+  "summaries": [
+    "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 946 filtered out; finished in 0.02s"
+  ],
+  "passed": 7,
+  "log": "semantic-layout-attempt1.log",
+  "log_sha256": "39942f462233d0ed34776e88ec52fb3bf58fba16992ea5245a303499d6227bf1"
+}
