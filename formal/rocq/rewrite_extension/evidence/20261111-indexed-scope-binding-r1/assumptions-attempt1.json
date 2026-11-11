@@ -1,0 +1,16 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-binding",
+    "IndexedScope",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-binding/IndexedScopeAssumptions.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/IndexedScopeAssumptions.v"
+  ],
+  "exit_code": 0,
+  "seconds": 0.66,
+  "source_sha256": "32fc182726a2f57bd2b45f8a0984d17eed280177f58e6948651272700d5e9e6f",
+  "log": "assumptions-attempt1.log",
+  "log_sha256": "7c97b18da34e49eb514d1cad5901f51c328894ece2ffd401a7bec2d34c3040ac"
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-binding",
+    "IndexedScope",
+    "-silent",
+    "-o",
+    "-norec",
+    "IndexedScope.RewriteIndexedScopeSchedule"
+  ],
+  "exit_code": 0,
+  "seconds": 0.259,
+  "source_sha256": "32fc182726a2f57bd2b45f8a0984d17eed280177f58e6948651272700d5e9e6f",
+  "log": "kernel-attempt1.log",
+  "log_sha256": "9a5b7192b458e11990223bf2e443726d2b7ea3c2013e437b58c9020d0efaf05a"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T17:30:30Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSchedule.v",
+  "source_sha256": "32fc182726a2f57bd2b45f8a0984d17eed280177f58e6948651272700d5e9e6f",
+  "object_sha256": "6acb33e0d220e0affc88707ae2e22cd1d10fb2d7cee6c359ac4d7105e6f1a1d5",
+  "declarations": [
+    "absent_scope_has_no_body_work",
+    "present_scope_retains_exact_coordinates_pattern_and_policy",
+    "absent_scope_never_reads_a_body_slot",
+    "present_scope_rebuilds_the_saved_pattern_from_its_slot_once",
+    "other_slots_cannot_change_scope_reconstruction",
+    "sibling_scopes_use_the_same_parent_operation",
+    "planned_body_slots_are_exact_and_consecutive",
+    "planned_body_slots_cannot_alias"
+  ],
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "baseline": "b911e8b45bc83e8efa3801eefe9834eb29d49bc2"
+}

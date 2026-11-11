@@ -729,6 +729,163 @@ fn generate_subst_task_enum(language: &LanguageDef) -> TokenStream {
 /// literal (List/Bag/Set/Map/Pathmap) is no longer a leaf — it emits a
 /// per-wrapper `Assemble{Cat}_{Label}Lit` task-variant decl so its element
 /// results can be reassembled. Opaque literals still return `None`.
+fn scope_field_task_parts(i: usize, prefix: &str, field: &FieldInfo) -> (TokenStream, TokenStream) {
+    let scope = field.scope.as_ref().expect("scope field descriptor");
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let pattern_type = if scope.multiple {
+        quote! { Vec<mettail_runtime::Binder<String>> }
+    } else {
+        quote! { mettail_runtime::Binder<String> }
+    };
+    let pattern_type = if field.is_optional {
+        quote! { Option<#pattern_type> }
+    } else {
+        pattern_type
+    };
+    (quote! { #pattern: #pattern_type, #slot: usize }, quote! { #pattern, #slot })
+}
+
+fn scope_body_operation(binder_cat: &Ident, multiple: bool, pattern: &Ident) -> TokenStream {
+    let match_variant = format_ident!("Match{}", binder_cat);
+    let env_variant = format_ident!("Env{}", binder_cat);
+    let shadowed = if multiple {
+        quote! { #pattern.iter().any(|binder| binder.0 == *vv) }
+    } else {
+        quote! { #pattern.0 == *vv }
+    };
+    let filtered_environment = if multiple {
+        quote! {
+            let bound_names: std::collections::HashSet<String> = #pattern.iter()
+                .filter_map(|binder| binder.0.pretty_name.clone())
+                .collect();
+            env_map.iter()
+                .filter(|(key, _)| !bound_names.contains(*key))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect()
+        }
+    } else {
+        quote! {
+            if let Some(name) = &#pattern.0.pretty_name {
+                env_map.iter()
+                    .filter(|(key, _)| *key != name)
+                    .map(|(key, value)| (key.clone(), value.clone()))
+                    .collect()
+            } else {
+                env_map.clone()
+            }
+        }
+    };
+    quote! {
+        match &ops[op_idx] {
+            op @ (SubstOp::Instantiate { .. } | SubstOp::Shift { .. }) => {
+                let nested = op.under_scope();
+                ops.push(nested);
+                ops.len() - 1
+            },
+            SubstOp::#match_variant { vars, repls } => {
+                let mut fvars: Vec<mettail_runtime::FreeVar<String>> = Vec::with_capacity(vars.len());
+                let mut frepls: Vec<#binder_cat> = Vec::with_capacity(repls.len());
+                for (i, vv) in vars.iter().enumerate() {
+                    if !(#shadowed) {
+                        fvars.push(vv.clone());
+                        frepls.push(repls[i].clone());
+                    }
+                }
+                ops.push(SubstOp::#match_variant { vars: fvars, repls: frepls });
+                ops.len() - 1
+            },
+            SubstOp::#env_variant { env_map } => {
+                let filtered: indexmap::IndexMap<String, #binder_cat> = {
+                    #filtered_environment
+                };
+                ops.push(SubstOp::#env_variant { env_map: filtered });
+                ops.len() - 1
+            },
+            _ => op_idx,
+        }
+    }
+}
+
+fn scope_field_visit_parts(
+    i: usize,
+    prefix: &str,
+    field: &FieldInfo,
+    name: &Ident,
+) -> (TokenStream, TokenStream, TokenStream) {
+    let scope = field.scope.as_ref().expect("scope field descriptor");
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let visit = format_ident!("Visit{}", field.category);
+    let source_pattern = format_ident!("scope_pattern");
+    let operation = scope_body_operation(&scope.domain, scope.multiple, &source_pattern);
+    let push = quote! {
+        let #source_pattern = &scope.inner().unsafe_pattern;
+        let body_op_idx = #operation;
+        stack.push(SubstTask::#visit {
+            src: &*scope.inner().unsafe_body as *const _,
+            slot: #slot,
+            op_idx: body_op_idx,
+        });
+    };
+    let (allocate, push) = if field.is_optional {
+        (
+            quote! {
+                let #slot = results.len();
+                let #pattern = #name.as_ref().map(|scope| {
+                    results.push(None);
+                    scope.inner().unsafe_pattern.clone()
+                });
+            },
+            quote! {
+                if let Some(scope) = #name.as_ref() {
+                    #push
+                }
+            },
+        )
+    } else {
+        (
+            quote! {
+                let #slot = results.len();
+                results.push(None);
+                let #pattern = #name.inner().unsafe_pattern.clone();
+            },
+            quote! {
+                {
+                    let scope = #name;
+                    #push
+                }
+            },
+        )
+    };
+    (allocate, push, quote! { #pattern, #slot })
+}
+
+fn scope_field_extract(i: usize, prefix: &str, field: &FieldInfo, result: &Ident) -> TokenStream {
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let wrap = format_ident!("Wrap{}", field.category);
+    let rebuild = quote! {
+        let body = match results[#slot].take().expect("iterative subst: missing scope body") {
+            AnySubstTerm::#wrap(body) => body,
+            _ => unreachable!("iterative subst: wrong category in scope body slot"),
+        };
+        mettail_runtime::Scope::from_parts_unsafe(pattern, std::sync::Arc::new(body))
+    };
+    if field.is_optional {
+        quote! {
+            let #result = #pattern.map(|pattern| { #rebuild });
+        }
+    } else {
+        quote! {
+            let #result = {
+                let pattern = #pattern;
+                #rebuild
+            };
+        }
+    }
+}
+
 fn generate_assemble_variant_decl(
     category: &Ident,
     variant: &VariantKind,
@@ -786,6 +943,9 @@ fn generate_assemble_variant_decl(
                 .iter()
                 .enumerate()
                 .map(|(i, field)| {
+                    if field.scope.is_some() {
+                        return scope_field_task_parts(i, "f", field).0;
+                    }
                     if field.is_semantic_boundary(language) {
                         let carrier = format_ident!("f{}_data", i);
                         let ty = field.semantic_boundary_carrier_type();
@@ -918,6 +1078,9 @@ fn emit_pre_field_decl_list(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                return scope_field_task_parts(i, "pf", field).0;
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 let ty = field.semantic_boundary_carrier_type();
@@ -1647,6 +1810,14 @@ fn generate_regular_visit_arm(
         let name = &field_names[i];
         let visit_task = format_ident!("Visit{}", field.category);
 
+        if field.scope.is_some() {
+            let (allocate, push, names) = scope_field_visit_parts(i, "f", field, name);
+            alloc_stmts.push(allocate);
+            push_stmts.push(push);
+            assemble_fields.push(names);
+            continue;
+        }
+
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("f{}_data", i);
             alloc_stmts.push(quote! {
@@ -1941,8 +2112,7 @@ fn generate_binder_visit_arm(
 ) -> TokenStream {
     let assemble_variant = format_ident!("Assemble{}_{}", cat, label);
     let body_visit = format_ident!("Visit{}", body_cat);
-    let match_binder_variant = format_ident!("Match{}", binder_cat);
-    let env_binder_variant = format_ident!("Env{}", binder_cat);
+    let body_operation = scope_body_operation(binder_cat, false, &format_ident!("binder"));
 
     let total_fields = pre_scope_fields.len() + 1;
     let field_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("f{}", i)).collect();
@@ -1967,39 +2137,7 @@ fn generate_binder_visit_arm(
             // Determine op_idx for body traversal.
             // If the op is Match<BinderCat> or Env<BinderCat>, filter
             // shadowed entries; else pass through unchanged.
-            let body_op_idx = match &ops[op_idx] {
-                op @ (SubstOp::Instantiate { .. } | SubstOp::Shift { .. }) => {
-                    let nested = op.under_scope();
-                    ops.push(nested);
-                    ops.len() - 1
-                },
-                SubstOp::#match_binder_variant { vars, repls } => {
-                    let mut fvars: Vec<mettail_runtime::FreeVar<String>> = Vec::with_capacity(vars.len());
-                    let mut frepls: Vec<#binder_cat> = Vec::with_capacity(repls.len());
-                    for (i, vv) in vars.iter().enumerate() {
-                        if binder.0 != *vv {
-                            fvars.push(vv.clone());
-                            frepls.push(repls[i].clone());
-                        }
-                    }
-                    ops.push(SubstOp::#match_binder_variant { vars: fvars, repls: frepls });
-                    ops.len() - 1
-                }
-                SubstOp::#env_binder_variant { env_map } => {
-                    let filtered: indexmap::IndexMap<String, #binder_cat> =
-                        if let Some(name) = &binder.0.pretty_name {
-                            env_map.iter()
-                                .filter(|(k, _)| *k != name)
-                                .map(|(k, v)| (k.clone(), v.clone()))
-                                .collect()
-                        } else {
-                            env_map.clone()
-                        };
-                    ops.push(SubstOp::#env_binder_variant { env_map: filtered });
-                    ops.len() - 1
-                }
-                _ => op_idx,
-            };
+            let body_op_idx = #body_operation;
 
             stack.push(SubstTask::#assemble_variant {
                 slot,
@@ -2031,8 +2169,7 @@ fn generate_multi_binder_visit_arm(
 ) -> TokenStream {
     let assemble_variant = format_ident!("Assemble{}_{}", cat, label);
     let body_visit = format_ident!("Visit{}", body_cat);
-    let match_binder_variant = format_ident!("Match{}", binder_cat);
-    let env_binder_variant = format_ident!("Env{}", binder_cat);
+    let body_operation = scope_body_operation(binder_cat, true, &format_ident!("binders"));
 
     let total_fields = pre_scope_fields.len() + 1;
     let field_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("f{}", i)).collect();
@@ -2052,39 +2189,7 @@ fn generate_multi_binder_visit_arm(
             results.push(None);
             let cloned_pattern = binders.clone();
 
-            let body_op_idx = match &ops[op_idx] {
-                op @ (SubstOp::Instantiate { .. } | SubstOp::Shift { .. }) => {
-                    let nested = op.under_scope();
-                    ops.push(nested);
-                    ops.len() - 1
-                },
-                SubstOp::#match_binder_variant { vars, repls } => {
-                    // A var is shadowed if ANY binder in the multi-binder matches it.
-                    let mut fvars: Vec<mettail_runtime::FreeVar<String>> = Vec::with_capacity(vars.len());
-                    let mut frepls: Vec<#binder_cat> = Vec::with_capacity(repls.len());
-                    for (i, vv) in vars.iter().enumerate() {
-                        let shadowed = binders.iter().any(|b| b.0 == *vv);
-                        if !shadowed {
-                            fvars.push(vv.clone());
-                            frepls.push(repls[i].clone());
-                        }
-                    }
-                    ops.push(SubstOp::#match_binder_variant { vars: fvars, repls: frepls });
-                    ops.len() - 1
-                }
-                SubstOp::#env_binder_variant { env_map } => {
-                    let bound_names: std::collections::HashSet<String> = binders.iter()
-                        .filter_map(|b| b.0.pretty_name.clone())
-                        .collect();
-                    let filtered: indexmap::IndexMap<String, #binder_cat> = env_map.iter()
-                        .filter(|(k, _)| !bound_names.contains(*k))
-                        .map(|(k, v)| (k.clone(), v.clone()))
-                        .collect();
-                    ops.push(SubstOp::#env_binder_variant { env_map: filtered });
-                    ops.len() - 1
-                }
-                _ => op_idx,
-            };
+            let body_op_idx = #body_operation;
 
             stack.push(SubstTask::#assemble_variant {
                 slot,
@@ -2116,6 +2221,14 @@ fn emit_pre_field_visit_alloc(
 
     for (i, field) in pre_scope_fields.iter().enumerate() {
         let name = &field_names[i];
+
+        if field.scope.is_some() {
+            let (allocate, push, names) = scope_field_visit_parts(i, "pf", field, name);
+            alloc_stmts.push(allocate);
+            push_stmts.push(push);
+            assemble_refs.push(names);
+            continue;
+        }
 
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("pf{}_data", i);
@@ -2566,6 +2679,13 @@ fn generate_regular_assemble_arm(
     let mut decl_flat: Vec<TokenStream> = Vec::new();
     let mut call_flat: Vec<TokenStream> = Vec::new();
     for (i, field) in fields.iter().enumerate() {
+        if field.scope.is_some() {
+            let (declarations, names) = scope_field_task_parts(i, "f", field);
+            pat_flat.push(names.clone());
+            decl_flat.push(declarations);
+            call_flat.push(names);
+            continue;
+        }
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("f{}_data", i);
             let ty = field.semantic_boundary_carrier_type();
@@ -2658,6 +2778,10 @@ fn generate_regular_assemble_arm(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                let result = format_ident!("field_{}", i);
+                return quote! { #result };
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("f{}_data", i);
                 return quote! { #carrier };
@@ -2723,6 +2847,9 @@ fn optional_collection_field_type_subst(field: &FieldInfo) -> TokenStream {
 /// Predicate fields are already in scope as `f{i}_pred` — no extract needed
 /// (mirrors `emit_pre_field_extracts`' predicate arm).
 fn emit_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -> TokenStream {
+    if field.scope.is_some() {
+        return scope_field_extract(i, "f", field, &format_ident!("field_{}", i));
+    }
     if field.is_predicate || field.is_opaque_leaf() || field.is_semantic_boundary(language) {
         // L9-3: token-text carrier `f{i}_text` is already in scope (no slot,
         // no Wrap) — nothing to extract (mirrors the predicate no-op).
@@ -3095,6 +3222,9 @@ fn emit_pre_field_assemble_slot_pattern(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                return scope_field_task_parts(i, "pf", field).1;
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { #carrier };
@@ -3136,6 +3266,9 @@ fn emit_pre_field_extracts(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                return scope_field_extract(i, "pf", field, &format_ident!("pre_field_{}", i));
+            }
             if field.is_semantic_boundary(language) {
                 return quote! {};
             }
@@ -3233,6 +3366,10 @@ fn emit_pre_field_constructs(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                let result = format_ident!("pre_field_{}", i);
+                return quote! { #result, };
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { #carrier, };
@@ -4846,3 +4983,7 @@ mod graph_alias_fields {
 #[cfg(test)]
 #[path = "../../../tests/support/scope_field_metadata.rs"]
 mod scope_field_metadata;
+
+#[cfg(test)]
+#[path = "../../../tests/support/indexed_scope_binding.rs"]
+pub(crate) mod indexed_scope_binding;
