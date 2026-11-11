@@ -1,0 +1,16 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-scope-action-association",
+    "IndexedScope",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-scope-action-association/RewriteScopeActionAssociation.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v"
+  ],
+  "exit_code": 1,
+  "seconds": 0.404,
+  "source_sha256": "0920aad5fb17047d8a366a7a102b153935139ef65e6699cd7d97d09e483bf5e3",
+  "log": "proof-attempt3.log",
+  "log_sha256": "d4524a7136090563aaee071b57932aae5e551994c8e599a2842fa49a7d3d7abb"
+}

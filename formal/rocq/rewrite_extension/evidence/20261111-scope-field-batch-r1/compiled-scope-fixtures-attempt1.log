@@ -1,0 +1,302 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+   Compiling ascent_syntax_export v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ascent_syntax_export)
+   Compiling mettail-semantic-key v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/semantic-key)
+   Compiling rigail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rigail)
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling indexed-scope-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/indexed-scope-fixture)
+error[E0603]: enum `TokenKind` is private
+   --> src/actions.rs:656:36
+    |
+655 |     .into(), args : vec![], negated : false }; let args = vec![ActionArg::Token { kind :
+    |                                                                                   ---- while setting this field
+656 |     mettail_prattail::lexer_types::TokenKind::Ident, text : "label".into(), pos : 0,
+    |                                    ^^^^^^^^^ private enum
+    |
+note: the enum `TokenKind` is defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/lexer_types.rs:20:5
+    |
+ 20 | use crate::automata::TokenKind;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/automata/types.rs:21:1
+    |
+ 21 | #[non_exhaustive]
+    | ----------------- cannot be constructed because it is `#[non_exhaustive]`
+help: consider importing this unit variant instead
+    |
+656 -     mettail_prattail::lexer_types::TokenKind::Ident, text : "label".into(), pos : 0,
+656 +     mettail_prattail::automata::TokenKind::Ident, text : "label".into(), pos : 0,
+    |
+
+error[E0063]: missing field `pretty_name` in initializer of `BoundVar<_>`
+    --> src/lifecycle.rs:3447:24
+     |
+3447 |             Var::Bound(BoundVar {
+     |                        ^^^^^^^^ missing `pretty_name`
+
+error[E0061]: this enum variant takes 3 arguments but 2 arguments were supplied
+   --> src/actions.rs:462:41
+    |
+462 |                     b.push_term::<Case>(Case::Nested(arg_0, arg_1));
+    |                                         ^^^^^^^^^^^^-------------- argument #3 of type `Option<mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<actions::Term>>>` is missing
+    |
+note: tuple variant defined here
+   --> src/actions.rs:20:5
+    |
+ 20 |     Nested(String, mettail_runtime::BehavioralPred, Option<Single>),
+    |     ^^^^^^
+help: provide the argument
+    |
+462 |                     b.push_term::<Case>(Case::Nested(arg_0, arg_1, /* Option<Scope<Binder<String>, Arc<Term>>> */));
+    |                                                                  ++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+  --> src/lifecycle.rs:99:24
+   |
+99 |     EnvTerm { env_map: indexmap::IndexMap<String, Term> },
+   |                        ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+   |
+   = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:100:24
+    |
+100 |     EnvCase { env_map: indexmap::IndexMap<String, Case> },
+    |                        ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:343:35
+    |
+343 |                     let filtered: indexmap::IndexMap<String, Term> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:404:35
+    |
+404 |                     let filtered: indexmap::IndexMap<String, Term> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:551:35
+    |
+551 |                     let filtered: indexmap::IndexMap<String, Term> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:612:35
+    |
+612 |                     let filtered: indexmap::IndexMap<String, Term> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:727:35
+    |
+727 |                     let filtered: indexmap::IndexMap<String, Case> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+   --> src/lifecycle.rs:788:35
+    |
+788 |                     let filtered: indexmap::IndexMap<String, Case> = {
+    |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+    |
+    = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1012:35
+     |
+1012 |                     let filtered: indexmap::IndexMap<String, Term> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1073:35
+     |
+1073 |                     let filtered: indexmap::IndexMap<String, Term> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1188:35
+     |
+1188 |                     let filtered: indexmap::IndexMap<String, Case> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1249:35
+     |
+1249 |                     let filtered: indexmap::IndexMap<String, Case> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1397:39
+     |
+1397 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1454:39
+     |
+1454 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1506:39
+     |
+1506 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1557:39
+     |
+1557 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1623:35
+     |
+1623 |                     let filtered: indexmap::IndexMap<String, Term> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1683:39
+     |
+1683 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1735:39
+     |
+1735 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1801:35
+     |
+1801 |                     let filtered: indexmap::IndexMap<String, Term> = {
+     |                                   ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1862:39
+     |
+1862 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1913:39
+     |
+1913 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `indexmap` in this scope
+    --> src/lifecycle.rs:1979:39
+     |
+1979 |                         let filtered: indexmap::IndexMap<String, Term> = {
+     |                                       ^^^^^^^^ use of unresolved module or unlinked crate `indexmap`
+     |
+     = help: if you wanted to use a crate named `indexmap`, use `cargo add indexmap` to add it to your `Cargo.toml`
+
+Some errors have detailed explanations: E0061, E0063, E0433, E0603.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `indexed-scope-fixture` (lib test) due to 26 previous errors
+warning: unused dependency `mettail-runtime`
+ --> Cargo.toml:8:1
+  |
+8 | mettail-runtime = { package = "runtime", path = "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime" }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `mettail-runtime`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `indexed-scope-fixture` (manifest) generated 1 warning

@@ -1,0 +1,24 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T18:40:03Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+  "source_sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+  "object_sha256": "e8265504eb416745385cb8db1603fd970c6d050c95a8b353a87466ee3e45ec9e",
+  "declarations": [
+    "a_selected_action_retains_its_exact_source_name_and_path",
+    "ambiguous_source_actions_are_refused",
+    "annotations_preserve_every_existing_action_position",
+    "optional_path_prefix_retains_the_original_coordinate",
+    "absent_optional_performs_no_scope_construction",
+    "present_scope_retains_its_own_pattern_and_body_once",
+    "absent_required_and_mismatched_presence_are_refused",
+    "wrong_body_category_and_single_binder_arity_are_refused",
+    "single_binder_requires_exactly_one_name",
+    "successful_assembly_preserves_the_supplied_layout_order",
+    "one_refused_field_prevents_publication_of_the_constructor"
+  ],
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "baseline": "b911e8b45bc83e8efa3801eefe9834eb29d49bc2"
+}

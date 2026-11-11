@@ -317,6 +317,7 @@ mod tests {
             has_binder: false,
             action_arity: 0,
             action_args: Vec::new(),
+            parameter_actions: Vec::new(),
             body_cat: None,
             param_cats: Vec::new(),
         }

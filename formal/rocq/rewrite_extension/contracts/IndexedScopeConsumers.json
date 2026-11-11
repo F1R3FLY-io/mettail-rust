@@ -1,0 +1,481 @@
+{
+  "status": "scoped_checks_passed",
+  "invariant_groups": [
+    {
+      "task": "14208",
+      "model": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSchedule.v",
+      "laws": [
+        "absent_scope_has_no_body_work",
+        "present_scope_retains_exact_coordinates_pattern_and_policy",
+        "absent_scope_never_reads_a_body_slot",
+        "present_scope_rebuilds_the_saved_pattern_from_its_slot_once",
+        "other_slots_cannot_change_scope_reconstruction",
+        "sibling_scopes_use_the_same_parent_operation",
+        "planned_body_slots_are_exact_and_consecutive",
+        "planned_body_slots_cannot_alias"
+      ],
+      "behavior_files": [
+        "macros/tests/fixtures/indexed_scope_binding.rs"
+      ],
+      "behavior_tests": {
+        "macros/tests/fixtures/indexed_scope_binding.rs": [
+          "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths",
+          "indexed_scopes_shift_outer_coordinates_once_per_frame",
+          "indexed_scopes_instantiate_exact_slots_without_capture",
+          "indexed_prefix_scopes_keep_patterns_presence_and_sibling_depth",
+          "absent_scope_has_no_body_allocation_operation_or_overflow",
+          "indexed_scopes_filter_identity_and_environment_without_filtering_siblings"
+        ]
+      },
+      "law_behavior_map": {
+        "absent_scope_has_no_body_work": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          }
+        ],
+        "present_scope_retains_exact_coordinates_pattern_and_policy": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_shift_outer_coordinates_once_per_frame"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_instantiate_exact_slots_without_capture"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_prefix_scopes_keep_patterns_presence_and_sibling_depth"
+          }
+        ],
+        "absent_scope_never_reads_a_body_slot": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "absent_scope_has_no_body_allocation_operation_or_overflow"
+          }
+        ],
+        "present_scope_rebuilds_the_saved_pattern_from_its_slot_once": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_shift_outer_coordinates_once_per_frame"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_instantiate_exact_slots_without_capture"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_prefix_scopes_keep_patterns_presence_and_sibling_depth"
+          }
+        ],
+        "other_slots_cannot_change_scope_reconstruction": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_shift_outer_coordinates_once_per_frame"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_instantiate_exact_slots_without_capture"
+          }
+        ],
+        "sibling_scopes_use_the_same_parent_operation": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_prefix_scopes_keep_patterns_presence_and_sibling_depth"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_filter_identity_and_environment_without_filtering_siblings"
+          }
+        ],
+        "planned_body_slots_are_exact_and_consecutive": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          }
+        ],
+        "planned_body_slots_cannot_alias": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_binding.rs",
+            "test": "indexed_scopes_reserve_exact_distinct_slots_and_independent_depths"
+          }
+        ]
+      }
+    },
+    {
+      "task": "14207",
+      "model": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeLifecycle.v",
+      "laws": [
+        "optional_scope_adds_only_shell_and_unpack",
+        "optional_scope_exact_local_charge",
+        "absent_scope_has_no_pattern_body_or_scope_work",
+        "clone_keeps_the_existing_shallow_body_policy",
+        "all_fallible_field_steps_precede_scope_wrapping",
+        "scope_wrapping_preserves_source_presence_order"
+      ],
+      "behavior_files": [
+        "macros/tests/fixtures/indexed_scope_lifecycle.rs"
+      ],
+      "behavior_tests": {
+        "macros/tests/fixtures/indexed_scope_lifecycle.rs": [
+          "indexed_scope_clone_preserves_patterns_presence_and_shallow_bodies",
+          "indexed_scope_checked_binding_enters_each_frame_once",
+          "indexed_scope_reservation_failure_releases_every_partial_copy",
+          "indexed_scope_drop_releases_owned_bodies_and_preserves_shared_bodies",
+          "indexed_prefix_scope_lifecycle_preserves_selected_and_nonselected_fields",
+          "optional_scope_charge_matches_the_checked_local_model",
+          "absent_checked_scope_does_not_require_a_body_or_binder"
+        ]
+      },
+      "law_behavior_map": {
+        "optional_scope_adds_only_shell_and_unpack": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "optional_scope_charge_matches_the_checked_local_model"
+          }
+        ],
+        "optional_scope_exact_local_charge": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "optional_scope_charge_matches_the_checked_local_model"
+          }
+        ],
+        "absent_scope_has_no_pattern_body_or_scope_work": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "absent_checked_scope_does_not_require_a_body_or_binder"
+          }
+        ],
+        "clone_keeps_the_existing_shallow_body_policy": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_scope_clone_preserves_patterns_presence_and_shallow_bodies"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_prefix_scope_lifecycle_preserves_selected_and_nonselected_fields"
+          }
+        ],
+        "all_fallible_field_steps_precede_scope_wrapping": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_scope_reservation_failure_releases_every_partial_copy"
+          }
+        ],
+        "scope_wrapping_preserves_source_presence_order": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_scope_clone_preserves_patterns_presence_and_shallow_bodies"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_scope_checked_binding_enters_each_frame_once"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_lifecycle.rs",
+            "test": "indexed_prefix_scope_lifecycle_preserves_selected_and_nonselected_fields"
+          }
+        ]
+      }
+    },
+    {
+      "task": "14210",
+      "model": "formal/rocq/rewrite_extension/theories/RewriteOptionalScopeCodec.v",
+      "laws": [
+        "presence_framing_preserves_the_existing_payload_round_trip",
+        "present_and_absent_bytes_are_distinct",
+        "appended_tag_preserves_every_legacy_field_tag",
+        "invalid_presence_cannot_produce_a_scope",
+        "absent_payload_rejects_trailing_bytes",
+        "framing_has_the_exact_source_lengths",
+        "absence_has_no_reference_or_frame",
+        "presence_retains_exact_payload_and_adds_one_frame",
+        "remapping_changes_only_the_present_body",
+        "projection_preserves_presence_and_order",
+        "projection_recovers_every_admitted_same_domain_scope"
+      ],
+      "behavior_files": [
+        "grammar-core/src/semantic_term/optional_scope_tests.rs",
+        "grammar-core/src/semantic_machine_optional_scope_tests.rs",
+        "grammar-core/src/host_compound_profile.rs"
+      ],
+      "behavior_tests": {
+        "grammar-core/src/semantic_term/optional_scope_tests.rs": [
+          "optional_scope_codec_preserves_exact_payload_presence_and_length",
+          "optional_scope_images_round_trip_and_canonicalize",
+          "optional_scope_frames_retain_zero_arity_and_exact_outer_depth",
+          "optional_scope_rejects_invalid_presence_schema_reference_and_limits",
+          "optional_scope_remaps_only_the_body_and_keeps_legacy_bytes"
+        ],
+        "grammar-core/src/semantic_machine_optional_scope_tests.rs": [
+          "optional_scope_projection_keeps_absence_or_arity_then_body",
+          "optional_scope_projection_tags_lengths_and_refusals_match_the_contract"
+        ],
+        "grammar-core/src/host_compound_profile.rs": [
+          "optional_scope_categories_must_belong_to_the_host_fragment"
+        ]
+      },
+      "law_behavior_map": {
+        "presence_framing_preserves_the_existing_payload_round_trip": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_codec_preserves_exact_payload_presence_and_length"
+          },
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_images_round_trip_and_canonicalize"
+          }
+        ],
+        "present_and_absent_bytes_are_distinct": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_codec_preserves_exact_payload_presence_and_length"
+          },
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_images_round_trip_and_canonicalize"
+          }
+        ],
+        "appended_tag_preserves_every_legacy_field_tag": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_remaps_only_the_body_and_keeps_legacy_bytes"
+          }
+        ],
+        "invalid_presence_cannot_produce_a_scope": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_rejects_invalid_presence_schema_reference_and_limits"
+          }
+        ],
+        "absent_payload_rejects_trailing_bytes": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_images_round_trip_and_canonicalize"
+          }
+        ],
+        "framing_has_the_exact_source_lengths": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_codec_preserves_exact_payload_presence_and_length"
+          }
+        ],
+        "absence_has_no_reference_or_frame": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_images_round_trip_and_canonicalize"
+          },
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_rejects_invalid_presence_schema_reference_and_limits"
+          }
+        ],
+        "presence_retains_exact_payload_and_adds_one_frame": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_images_round_trip_and_canonicalize"
+          },
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_frames_retain_zero_arity_and_exact_outer_depth"
+          }
+        ],
+        "remapping_changes_only_the_present_body": [
+          {
+            "file": "grammar-core/src/semantic_term/optional_scope_tests.rs",
+            "test": "optional_scope_remaps_only_the_body_and_keeps_legacy_bytes"
+          }
+        ],
+        "projection_preserves_presence_and_order": [
+          {
+            "file": "grammar-core/src/semantic_machine_optional_scope_tests.rs",
+            "test": "optional_scope_projection_keeps_absence_or_arity_then_body"
+          }
+        ],
+        "projection_recovers_every_admitted_same_domain_scope": [
+          {
+            "file": "grammar-core/src/semantic_machine_optional_scope_tests.rs",
+            "test": "optional_scope_projection_keeps_absence_or_arity_then_body"
+          },
+          {
+            "file": "grammar-core/src/semantic_machine_optional_scope_tests.rs",
+            "test": "optional_scope_projection_tags_lengths_and_refusals_match_the_contract"
+          }
+        ]
+      }
+    },
+    {
+      "task": "14212",
+      "model": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "laws": [
+        "a_selected_action_retains_its_exact_source_name_and_path",
+        "ambiguous_source_actions_are_refused",
+        "annotations_preserve_every_existing_action_position",
+        "optional_path_prefix_retains_the_original_coordinate",
+        "absent_optional_performs_no_scope_construction",
+        "present_scope_retains_its_own_pattern_and_body_once",
+        "absent_required_and_mismatched_presence_are_refused",
+        "wrong_body_category_and_single_binder_arity_are_refused",
+        "single_binder_requires_exactly_one_name",
+        "successful_assembly_preserves_the_supplied_layout_order",
+        "one_refused_field_prevents_publication_of_the_constructor"
+      ],
+      "behavior_files": [
+        "macros/tests/fixtures/indexed_scope_actions.rs",
+        "macros/tests/support/indexed_scope_actions.rs"
+      ],
+      "behavior_tests": {
+        "macros/tests/fixtures/indexed_scope_actions.rs": [
+          "scope_actions_preserve_source_pairing_and_arbitrary_storage_order",
+          "nested_optional_scope_retains_capture_and_guard",
+          "scope_actions_keep_reverse_collection_drain_and_source_field_order",
+          "malformed_present_scope_arguments_never_publish_a_constructor",
+          "scope_actions_require_equal_presence_across_independent_optional_groups"
+        ],
+        "macros/tests/support/indexed_scope_actions.rs": [
+          "indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources",
+          "indexed_scope_actions_emit_executable_fixture"
+        ]
+      },
+      "law_behavior_map": {
+        "a_selected_action_retains_its_exact_source_name_and_path": [
+          {
+            "file": "macros/tests/support/indexed_scope_actions.rs",
+            "test": "indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_preserve_source_pairing_and_arbitrary_storage_order"
+          }
+        ],
+        "ambiguous_source_actions_are_refused": [
+          {
+            "file": "macros/tests/support/indexed_scope_actions.rs",
+            "test": "indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources"
+          }
+        ],
+        "annotations_preserve_every_existing_action_position": [
+          {
+            "file": "macros/tests/support/indexed_scope_actions.rs",
+            "test": "indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources"
+          }
+        ],
+        "optional_path_prefix_retains_the_original_coordinate": [
+          {
+            "file": "macros/tests/support/indexed_scope_actions.rs",
+            "test": "indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "nested_optional_scope_retains_capture_and_guard"
+          }
+        ],
+        "absent_optional_performs_no_scope_construction": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_preserve_source_pairing_and_arbitrary_storage_order"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "nested_optional_scope_retains_capture_and_guard"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_require_equal_presence_across_independent_optional_groups"
+          }
+        ],
+        "present_scope_retains_its_own_pattern_and_body_once": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_preserve_source_pairing_and_arbitrary_storage_order"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "nested_optional_scope_retains_capture_and_guard"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_keep_reverse_collection_drain_and_source_field_order"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_require_equal_presence_across_independent_optional_groups"
+          }
+        ],
+        "absent_required_and_mismatched_presence_are_refused": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "malformed_present_scope_arguments_never_publish_a_constructor"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_require_equal_presence_across_independent_optional_groups"
+          }
+        ],
+        "wrong_body_category_and_single_binder_arity_are_refused": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "malformed_present_scope_arguments_never_publish_a_constructor"
+          }
+        ],
+        "single_binder_requires_exactly_one_name": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "malformed_present_scope_arguments_never_publish_a_constructor"
+          }
+        ],
+        "successful_assembly_preserves_the_supplied_layout_order": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_preserve_source_pairing_and_arbitrary_storage_order"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "nested_optional_scope_retains_capture_and_guard"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_keep_reverse_collection_drain_and_source_field_order"
+          }
+        ],
+        "one_refused_field_prevents_publication_of_the_constructor": [
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "malformed_present_scope_arguments_never_publish_a_constructor"
+          },
+          {
+            "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+            "test": "scope_actions_require_equal_presence_across_independent_optional_groups"
+          }
+        ]
+      }
+    }
+  ],
+  "runner": "scripts/verify-scope-field-batch.py",
+  "claims_excluded": [
+    "full field-layout activation14213",
+    "semantic projection generator14211",
+    "complete primary DDL acceptance"
+  ],
+  "evidence": "formal/rocq/rewrite_extension/evidence/20261111-scope-field-batch-r1/summary.json"
+}

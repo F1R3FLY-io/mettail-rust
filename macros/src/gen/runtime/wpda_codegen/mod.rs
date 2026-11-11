@@ -48,6 +48,7 @@
 pub(crate) mod authored_capture;
 pub mod auto_inject;
 pub mod binder;
+mod binder_action_fields;
 pub mod builtin_metadata;
 #[cfg(test)]
 #[path = "../../../../tests/support/category_census_baselines.rs"]

@@ -190,7 +190,7 @@ fn nested_optional_action_codegen_is_flat_and_preserves_leaf_order() {
     ];
 
     let emitted = emit_nested_optional_action(7, &inner);
-    assert_eq!(emitted.fields.len(), 4);
+    assert_eq!(emitted.values.len(), 4);
     assert_eq!(emitted.collection_drains.len(), 1);
     assert!(emitted.collection_drains[0].optional);
 
@@ -202,9 +202,9 @@ fn nested_optional_action_codegen_is_flat_and_preserves_leaf_order() {
     assert!(!tokens.contains("let nested_7_1 : ()"));
 
     let fields: Vec<String> = emitted
-        .fields
+        .values
         .into_iter()
-        .map(|field| field.to_string())
+        .map(|(_, field)| field.to_string())
         .collect();
     assert_eq!(fields, ["nested_7_0", "nested_7_2", "nested_7_3", "nested_7_4"]);
 }
@@ -221,7 +221,7 @@ fn nested_optional_action_codegen_is_stack_safe_at_depth_20k() {
             }
 
             let emitted = emit_nested_optional_action(0, std::slice::from_ref(&action));
-            assert_eq!(emitted.fields.len(), 1);
+            assert_eq!(emitted.values.len(), 1);
             assert!(emitted.collection_drains.is_empty());
 
             drop(emitted);

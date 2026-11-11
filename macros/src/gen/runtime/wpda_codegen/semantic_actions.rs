@@ -56,10 +56,16 @@ fn collect_action_arms_by_category(
                     });
                     continue;
                 }
+                let layout = crate::gen::capture::field_layout(
+                    rule.term_context.as_deref().unwrap_or_default(),
+                    rule.syntax_pattern.as_deref(),
+                );
                 if let Some(entry) = emit_binder_action_entry(
                     cat_i as u16,
                     *rule_idx,
                     &shape,
+                    rule,
+                    &layout,
                     &cat_ident,
                     categories,
                     rule.label.span(),

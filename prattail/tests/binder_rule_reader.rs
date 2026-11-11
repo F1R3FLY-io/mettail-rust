@@ -246,6 +246,7 @@ fn shape(positions: Vec<BinderPosition>, action_args: Vec<ActionArgKind>) -> Bin
         has_binder: false,
         action_arity: action_args.len().try_into().expect("small fixture"),
         action_args,
+        parameter_actions: Vec::new(),
         body_cat: None,
         param_cats: vec![],
     }
@@ -362,6 +363,11 @@ fn map_type_uses_raw_name_identity_even_when_spellings_match() {
                 vec![drain("Name", CollectionType::HashMap)],
             );
             expected.param_cats = vec!["Name".into()];
+            expected.parameter_actions =
+                vec![mettail_prattail::wpda_rule_analysis::binder::ParameterAction {
+                    name: "pairs".into(),
+                    path: vec![0],
+                }];
             assert_eq!(
                 format!("{:?}", actual.expect("identical map types")),
                 format!("{expected:?}")
@@ -460,6 +466,19 @@ fn map_zip_and_optional_collections_share_slots_but_aliases_use_spelling() {
     expected.has_binder = true;
     expected.body_cat = Some("Expr".into());
     expected.param_cats = vec!["Expr".into(), "Name".into(), "Name".into()];
+    expected.parameter_actions = [
+        ("prefix", vec![0]),
+        ("names", vec![1]),
+        ("xs", vec![2]),
+        ("suffix", vec![3, 0]),
+        ("prefix", vec![4]),
+    ]
+    .into_iter()
+    .map(|(name, path)| mettail_prattail::wpda_rule_analysis::binder::ParameterAction {
+        name: name.into(),
+        path,
+    })
+    .collect();
     assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     assert_eq!(*effects.borrow(), ["resolve", "kv:Vec:77", "kv:HashMap:77", "kv:Vec:77"]);
     assert!(

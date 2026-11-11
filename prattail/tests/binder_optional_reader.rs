@@ -227,7 +227,10 @@ fn nested_payloads_preserve_helper_order_and_absent_kv_separator() {
             },
         ],
     );
-    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
+    assert_eq!(
+        format!("{:?}", (&actual.positions, &actual.action_args)),
+        format!("{expected:?}")
+    );
     assert_eq!((group, slot), (9, 6));
     assert_eq!(*effects.borrow(), ["guest:IN", "kv:HashMap", "guest:OUT", "kv:Vec"]);
 }

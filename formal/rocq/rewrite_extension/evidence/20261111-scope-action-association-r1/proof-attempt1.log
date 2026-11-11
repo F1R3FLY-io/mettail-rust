@@ -1,0 +1,9 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v", line 27, characters 0-80:
+Error:
+The following term contains unresolved implicit arguments:
+  (fun (A : Type) (actions : list A) (entries : ?B) => (actions, entries))
+More precisely:
+- ?B: Cannot infer the implicit parameter B of pair whose type is
+  "Type" in environment:
+  A : Type
+  actions : list A

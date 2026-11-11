@@ -172,6 +172,7 @@ fn checked_optional(
             None
         },
     )
+    .map(|body| body.map(|body| (body.positions, body.action_args)))
 }
 
 #[test]

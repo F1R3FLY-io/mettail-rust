@@ -350,6 +350,7 @@ fn classify_optional_body(
         |open| super::guest_body_nested_open_kinds(language, open),
         |kind| kv_sep_for(kind, declared_delims),
     )
+    .map(|body| (body.positions, body.action_args))
 }
 
 /// Reuse the same shallow declaration reader as all existing macro consumers.
@@ -1700,7 +1701,7 @@ struct CollectionDrainSite {
 
 struct OptionalActionEmission {
     extract: TokenStream,
-    fields: Vec<TokenStream>,
+    values: Vec<(Vec<usize>, TokenStream)>,
     collection_drains: Vec<CollectionDrainSite>,
 }
 
@@ -1715,159 +1716,132 @@ fn emit_nested_optional_action(
     root_arg_idx: usize,
     inner_kinds: &[ActionArgKind],
 ) -> OptionalActionEmission {
-    struct Pending<'kind> {
-        kind: &'kind ActionArgKind,
-        parent_iter: Ident,
+    enum Pending<'a> {
+        Visit {
+            kind: &'a ActionArgKind,
+            parent: Ident,
+            index: usize,
+        },
+        Finish(Ident),
     }
-
     let root_iter = format_ident!("opt_{}", root_arg_idx);
     let mut statements = vec![quote! {
-        let mut #root_iter: Option<
-            std::vec::IntoIter<mettail_prattail::wpda_runtime::ActionArg>
-        > = match iter.next() {
-            Some(arg) => arg.into_optional().flatten().map(|values| values.into_iter()),
+        let mut #root_iter = match iter.next().and_then(|arg| arg.into_optional()) {
+            Some(values) => values.map(|values| values.into_iter()),
             None => return,
         };
     }];
-    let mut fields = Vec::new();
+    let mut values = Vec::new();
     let mut collection_drains = Vec::new();
-    let mut pending = Vec::with_capacity(inner_kinds.len());
+    let mut pending = vec![Pending::Finish(root_iter.clone())];
     pending.extend(
         inner_kinds
             .iter()
+            .enumerate()
             .rev()
-            .map(|kind| Pending { kind, parent_iter: root_iter.clone() }),
+            .map(|(index, kind)| Pending::Visit { kind, parent: root_iter.clone(), index }),
     );
+    let mut path = vec![root_arg_idx];
     let mut ordinal = 0usize;
-
-    while let Some(Pending { kind, parent_iter }) = pending.pop() {
+    while let Some(next) = pending.pop() {
+        let Pending::Visit { kind, parent, index } = next else {
+            let Pending::Finish(parent) = next else {
+                unreachable!()
+            };
+            statements.push(quote! { if #parent.as_mut().is_some_and(|parent| parent.next().is_some()) { return; } });
+            path.pop();
+            continue;
+        };
+        path.push(index);
         let current = ordinal;
         ordinal += 1;
-        let value_var = format_ident!("nested_{}_{}", root_arg_idx, current);
-        match kind {
-            ActionArgKind::Optional(inner) => {
-                let nested_iter = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
-                statements.push(quote! {
-                    let mut #nested_iter: Option<
-                        std::vec::IntoIter<mettail_prattail::wpda_runtime::ActionArg>
-                    > = match #parent_iter.as_mut() {
-                        Some(parent) => parent
-                            .next()
-                            .and_then(|arg| arg.into_optional())
-                            .flatten()
-                            .map(|values| values.into_iter()),
-                        None => None,
-                    };
-                });
-                pending.extend(
-                    inner
-                        .iter()
-                        .rev()
-                        .map(|kind| Pending { kind, parent_iter: nested_iter.clone() }),
-                );
-            },
+        let value = format_ident!("nested_{}_{}", root_arg_idx, current);
+        if let ActionArgKind::Optional(inner) = kind {
+            let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
+            statements.push(quote! {
+                let mut #nested = match #parent.as_mut() {
+                    Some(parent) => match parent.next().and_then(|arg| arg.into_optional()) {
+                        Some(values) => values.map(|values| values.into_iter()),
+                        None => return,
+                    },
+                    None => None,
+                };
+            });
+            pending.push(Pending::Finish(nested.clone()));
+            pending.extend(
+                inner
+                    .iter()
+                    .enumerate()
+                    .rev()
+                    .map(|(index, kind)| Pending::Visit { kind, parent: nested.clone(), index }),
+            );
+            continue;
+        }
+        let conversion = match kind {
             ActionArgKind::TokenText { .. } => {
-                statements.push(quote! {
-                    let #value_var: Option<String> = match #parent_iter.as_mut() {
-                        Some(parent) => parent
-                            .next()
-                            .and_then(|arg| arg.as_token_text().map(str::to_string)),
-                        None => None,
-                    };
-                });
-                fields.push(quote! { #value_var });
+                quote! { parent.next().and_then(|arg| arg.as_token_text().map(str::to_string)) }
             },
             ActionArgKind::IdentText { .. } => {
+                quote! { parent.next().and_then(|arg| arg.as_ident().or_else(|| arg.as_token_text()).map(str::to_string)) }
+            },
+            ActionArgKind::Term(category) => {
+                let category = format_ident!("{}", category);
+                quote! { parent.next().and_then(|arg| arg.into_term::<#category>()).map(std::sync::Arc::new) }
+            },
+            ActionArgKind::BinderName => {
+                quote! { parent.next().and_then(|arg| arg.into_binder_scope()).and_then(|handle| {
+                    if handle.names.len() == 1 { handle.names.into_iter().next() } else { None }
+                }) }
+            },
+            ActionArgKind::BinderList => {
+                quote! { parent.next().and_then(|arg| arg.into_binder_scope()).map(|handle| handle.names) }
+            },
+            ActionArgKind::Predicate => {
+                quote! { parent.next().and_then(|arg| arg.into_predicate::<mettail_runtime::BehavioralPred>()) }
+            },
+            ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
+                let id = format_ident!("nested_{}_{}_id", root_arg_idx, current);
+                let elem_id = format_ident!("{}", elem_cat);
                 statements.push(quote! {
-                    let #value_var: Option<String> = match #parent_iter.as_mut() {
-                        Some(parent) => parent.next().and_then(|arg| {
-                            arg.as_ident()
-                                .or_else(|| arg.as_token_text())
-                                .map(str::to_string)
+                    let #id = match #parent.as_mut() {
+                        Some(parent) => Some(match parent.next().and_then(|arg| arg.as_collection_id()) {
+                            Some(value) => value, None => return,
                         }),
                         None => None,
                     };
                 });
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::GuestBody { kind, .. } => {
-                statements.push(optional_delimited_region_extract(&value_var, &parent_iter, *kind));
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::Term(cat) => {
-                let cat_id = format_ident!("{}", cat);
-                statements.push(quote! {
-                    let #value_var: Option<std::sync::Arc<#cat_id>> =
-                        match #parent_iter.as_mut() {
-                            Some(parent) => parent
-                                .next()
-                                .and_then(|arg| arg.into_term::<#cat_id>())
-                                .map(std::sync::Arc::new),
-                            None => None,
-                        };
-                });
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::BinderName => {
-                statements.push(quote! {
-                    let #value_var: Option<String> = match #parent_iter.as_mut() {
-                        Some(parent) => parent
-                            .next()
-                            .and_then(|arg| arg.into_binder_scope())
-                            .and_then(|handle| handle.names.into_iter().next()),
-                        None => None,
-                    };
-                });
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::Predicate => {
-                statements.push(quote! {
-                    let #value_var: Option<mettail_runtime::BehavioralPred> =
-                        match #parent_iter.as_mut() {
-                            Some(parent) => parent.next().and_then(|arg| {
-                                arg.into_predicate::<mettail_runtime::BehavioralPred>()
-                            }),
-                            None => None,
-                        };
-                });
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::BinderList => {
-                statements.push(quote! {
-                    let #value_var: Option<Vec<String>> = match #parent_iter.as_mut() {
-                        Some(parent) => parent
-                            .next()
-                            .and_then(|arg| arg.into_binder_scope())
-                            .map(|handle| handle.names),
-                        None => None,
-                    };
-                });
-                fields.push(quote! { #value_var });
-            },
-            ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
-                let id_var = format_ident!("nested_{}_{}_id", root_arg_idx, current);
-                let elem_id = format_ident!("{}", elem_cat);
-                statements.push(quote! {
-                    let #id_var: Option<u8> = match #parent_iter.as_mut() {
-                        Some(parent) => parent.next().and_then(|arg| arg.as_collection_id()),
-                        None => None,
-                    };
-                });
                 collection_drains.push(CollectionDrainSite {
-                    id_var,
-                    value_var: value_var.clone(),
+                    id_var: id,
+                    value_var: value.clone(),
                     elem_id,
                     coll_kind: coll_kind.clone(),
                     optional: true,
                 });
-                fields.push(quote! { #value_var });
+                values.push((path.clone(), quote! { #value }));
+                path.pop();
+                continue;
             },
-        }
+            ActionArgKind::GuestBody { kind, .. } => {
+                statements.push(optional_delimited_region_extract(&value, &parent, *kind));
+                statements.push(quote! { if #parent.is_some() && #value.is_none() { return; } });
+                values.push((path.clone(), quote! { #value }));
+                path.pop();
+                continue;
+            },
+            ActionArgKind::Optional(_) => unreachable!(),
+        };
+        statements.push(quote! {
+            let #value = match #parent.as_mut() {
+                Some(parent) => Some(match #conversion { Some(value) => value, None => return }),
+                None => None,
+            };
+        });
+        values.push((path.clone(), quote! { #value }));
+        path.pop();
     }
-
     OptionalActionEmission {
         extract: quote! { #(#statements)* },
-        fields,
+        values,
         collection_drains,
     }
 }
@@ -2164,10 +2138,19 @@ pub(crate) fn emit_binder_action_entry(
     src_idx: u16,
     rule_idx: u16,
     shape: &BinderShape,
+    rule: &GrammarRule,
+    layout: &crate::gen::capture::FieldLayout<'_>,
     cat_ident: &Ident,
     categories: &[String],
     rule_span: proc_macro2::Span,
 ) -> Option<TokenStream> {
+    let selected = match super::binder_action_fields::select_fields(rule, layout, shape) {
+        Ok(selected) => selected,
+        Err(message) => {
+            let refusal = syn::Error::new(rule_span, message).to_compile_error();
+            return Some(quote! { (#src_idx, #rule_idx) => { #refusal }, });
+        },
+    };
     let label_ident = format_ident!("{}", shape.label);
     let arity = shape.action_arity;
     // B13c / Candidate H (2026-05-08): per-arg expected categories for
@@ -2207,10 +2190,7 @@ pub(crate) fn emit_binder_action_entry(
 
     // Generate the per-arg extraction code in push order.
     let mut extracts: Vec<TokenStream> = Vec::new();
-    let mut field_names: Vec<TokenStream> = Vec::new();
-    let mut binder_name_holders: Vec<Ident> = Vec::new();
-    let mut body_holder: Option<Ident> = None;
-    let mut binder_list_holder: Option<Ident> = None;
+    let mut values = HashMap::new();
     // Phase 4 #1 (2026-05-11): track CollectionDrain sites so we can
     // emit drains in REVERSE source order after the main extract loop.
     // The runtime's `collection_stack` enforces LIFO drain (top first),
@@ -2236,14 +2216,13 @@ pub(crate) fn emit_binder_action_entry(
                 // Box::new(body))))`.
                 extracts.push(quote! {
                     let #var = match iter.next().and_then(|a| a.into_binder_scope()) {
-                        Some(h) => match h.names.into_iter().next() {
+                        Some(h) if h.names.len() == 1 => match h.names.into_iter().next() {
                             Some(name) => name,
                             None => return,
                         },
-                        None => return,
+                        _ => return,
                     };
                 });
-                binder_name_holders.push(var.clone());
             },
             ActionArgKind::TokenText { .. } => {
                 // L9-3: the captured custom-kind token arrives as
@@ -2253,11 +2232,10 @@ pub(crate) fn emit_binder_action_entry(
                 // Arc/Box wrapping (a token capture is plain text).
                 extracts.push(quote! {
                     let #var: String = match iter.next() {
-                        Some(a) => a.as_token_text().map(|s| s.to_string()).unwrap_or_default(),
+                        Some(a) => match a.as_token_text() { Some(text) => text.to_owned(), None => return },
                         None => return,
                     };
                 });
-                field_names.push(quote! { #var });
             },
             ActionArgKind::IdentText { .. } => {
                 // The consumed builtin `Token::Ident` arrives as `ActionArg::Ident`; bind
@@ -2292,7 +2270,6 @@ pub(crate) fn emit_binder_action_entry(
                         None => return,
                     };
                 });
-                field_names.push(quote! { #var });
             },
             ActionArgKind::GuestBody { kind, .. } => {
                 // L9-4: the assembled guest body arrives as
@@ -2300,7 +2277,6 @@ pub(crate) fn emit_binder_action_entry(
                 // lower it to `Arc<FltNode>` here (the generated crate depends on
                 // `mettail_runtime`; prattail does not). 1:1 field map.
                 extracts.push(required_delimited_region_extract(&var, *kind));
-                field_names.push(quote! { #var });
             },
             ActionArgKind::Term(cat) => {
                 let cat_id = format_ident!("{}", cat);
@@ -2310,14 +2286,6 @@ pub(crate) fn emit_binder_action_entry(
                         None => return,
                     };
                 });
-                if shape.has_binder
-                    && shape.body_cat.as_deref() == Some(cat.as_str())
-                    && body_holder.is_none()
-                {
-                    body_holder = Some(var.clone());
-                } else {
-                    field_names.push(quote! { std::sync::Arc::new(#var) });
-                }
             },
             ActionArgKind::Predicate => {
                 extracts.push(quote! {
@@ -2326,7 +2294,6 @@ pub(crate) fn emit_binder_action_entry(
                         None => return,
                     };
                 });
-                field_names.push(quote! { #var });
             },
             ActionArgKind::BinderList => {
                 extracts.push(quote! {
@@ -2335,7 +2302,6 @@ pub(crate) fn emit_binder_action_entry(
                         None => return,
                     };
                 });
-                binder_list_holder = Some(var.clone());
             },
             ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
                 // B9 / Class 2 (2026-05-08): drain the cursor's collection
@@ -2383,16 +2349,20 @@ pub(crate) fn emit_binder_action_entry(
                 // Bare value — no Box::new wrapping (the AST variant takes
                 // bare Vec<T> / HashBag<T> / HashSet<T> per language! macro
                 // convention).
-                field_names.push(quote! { #var });
             },
             ActionArgKind::Optional(inner_kinds) => {
                 let nested = emit_nested_optional_action(i, inner_kinds);
                 extracts.push(nested.extract);
-                field_names.extend(nested.fields);
+                values.extend(nested.values);
                 collection_drain_sites.extend(nested.collection_drains);
                 continue;
             },
         }
+        let field = match kind {
+            ActionArgKind::Term(_) => quote! { std::sync::Arc::new(#var) },
+            _ => quote! { #var },
+        };
+        values.insert(vec![i], field);
     }
 
     // Phase 4 #1 (2026-05-11): emit Phase-2 (reverse-drain) and Phase-3
@@ -2475,59 +2445,10 @@ pub(crate) fn emit_binder_action_entry(
         }
     }
 
-    // Build the action body's construction expression based on rule shape.
-    // For binder rules with auxiliary fields (e.g. PGuardedInput's
-    // `(Name, BehavioralPred, Scope<...>)`), the AST variant takes the
-    // auxiliary fields first, then the Scope. We emit the call as
-    // `Cat::Label(field_names..., scope)` — field_names comes from
-    // non-binder, non-body Term args + Predicate args in encounter order.
-    //
-    // ★ #139: that encounter order is SYNTAX order, and it is the order the
-    // variant DEFINITION now follows too — `gen/types/enums.rs` builds its field
-    // list from `gen::capture::field_layout`, which reproduces this walk. The two
-    // derivations remain independent code, so [`field_order_disagreement`] holds
-    // them to each other at every call site; see its header.
-    let construct = if shape.has_binder && shape.is_multi {
-        // Multi-binder: Scope<Vec<Binder>, Box<Body>>.
-        let binder_list = binder_list_holder.expect("multi-binder shape must have binder list");
-        let body = body_holder.expect("multi-binder shape must have body");
-        quote! {
-            let binders: Vec<mettail_runtime::Binder<String>> = #binder_list
-                .iter()
-                .map(|n| mettail_runtime::Binder(mettail_runtime::get_or_create_var(n.clone())))
-                .collect();
-            let scope = mettail_runtime::Scope::new(binders, std::sync::Arc::new(#body));
-            b.push_term::<#cat_ident>(
-                #cat_ident::#label_ident(#(#field_names,)* scope)
-            );
-        }
-    } else if shape.has_binder {
-        // Single-binder: Scope<Binder, Box<Body>>.
-        // Phase 3.B.3 (2026-05-11): the scope is closed atomically by
-        // the BinderListLoop dispatch's GuardedConsumeBinderIdent-
-        // AndReplaceWithEffect EndBinderScope effect — no
-        // pop_binder_scope_silent() needed; the names were already
-        // extracted via ActionArg::BinderScope into #binder_name.
-        let binder_name = binder_name_holders
-            .first()
-            .expect("single-binder shape must have one binder name");
-        let body = body_holder.expect("single-binder shape must have body");
-        quote! {
-            let scope = mettail_runtime::Scope::new(
-                mettail_runtime::Binder(mettail_runtime::get_or_create_var(#binder_name)),
-                std::sync::Arc::new(#body),
-            );
-            b.push_term::<#cat_ident>(
-                #cat_ident::#label_ident(#(#field_names,)* scope)
-            );
-        }
-    } else {
-        // Multi-Param non-binder: Cat::Label(Box::new(arg_0), Box::new(arg_1), ...).
-        quote! {
-            b.push_term::<#cat_ident>(
-                #cat_ident::#label_ident(#(#field_names),*)
-            );
-        }
+    let field_names = selected.iter().map(|field| field.construct(&values));
+    let construct = quote! {
+        if iter.next().is_some() { return; }
+        b.push_term::<#cat_ident>(#cat_ident::#label_ident(#(#field_names),*));
     };
 
     let action_fn = quote! {
@@ -2559,12 +2480,6 @@ pub(crate) fn emit_binder_action_entry(
 
 /// What a single AST-variant field IS, in the one vocabulary both the
 /// DEFINITION and the CONSTRUCTION can speak.
-///
-/// Sharp enough to be worth asserting: `Term` carries the CATEGORY name, so a
-/// gate over it distinguishes `Arc<Proc>` from `Arc<Name>` — the transposition
-/// that type-checks and is silently wrong is a transposition of two `Term`s, and
-/// it is only invisible when the two categories are equal, in which case the two
-/// fields are interchangeable and no term is misbuilt.
 #[derive(PartialEq, Eq, Debug, Clone)]
 pub(crate) enum FieldShapeTag {
     /// A `v@Tok` capture's text — a bare `String`.
@@ -2581,7 +2496,6 @@ pub(crate) enum FieldShapeTag {
     Collection(String, CollectionType),
     /// A `?g:Guard` slot — `BehavioralPred`.
     Predicate,
-    /// The trailing binder `Scope`.
     Scope,
     /// A parameter type `classify_binder_in` does not model. Unreachable from
     /// the gate (that classifier returns `None` for such a rule, so no action
@@ -2591,74 +2505,19 @@ pub(crate) enum FieldShapeTag {
 }
 
 /// One field of a variant: its shape, and whether it is `Option`-wrapped.
-///
-/// Flat, never nested: an `#opt(…)` group contributes one `Option<T>` field PER
-/// inner parameter on both sides (`enums.rs` emits them separately, and
-/// `emit_binder_action_entry`'s `Optional` arm pushes each inner ident into
-/// `field_names` individually).
 #[derive(PartialEq, Eq, Debug, Clone)]
 pub(crate) struct FieldShape {
     pub(crate) tag: FieldShapeTag,
     pub(crate) optional: bool,
 }
 
-/// The fields the CONSTRUCTION site will pass, in the order it will pass them.
-///
-/// Mirrors [`emit_binder_action_entry`] exactly, including its `body_holder`
-/// selection rule (the first top-level `Term` whose category is the binder
-/// body's is consumed by the `Scope` rather than pushed as a field) and its
-/// "`scope` appended last" rule.
-pub(crate) fn constructed_field_shapes(shape: &BinderShape) -> Vec<FieldShape> {
-    fn tag_of(kind: &ActionArgKind) -> Option<FieldShapeTag> {
-        match kind {
-            ActionArgKind::TokenText { .. } => Some(FieldShapeTag::TokenText),
-            ActionArgKind::IdentText { .. } => Some(FieldShapeTag::IdentText),
-            ActionArgKind::GuestBody { .. } => Some(FieldShapeTag::GuestBody),
-            ActionArgKind::Term(cat) => Some(FieldShapeTag::Term(cat.clone())),
-            ActionArgKind::Predicate => Some(FieldShapeTag::Predicate),
-            ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
-                Some(FieldShapeTag::Collection(elem_cat.clone(), coll_kind.clone()))
-            },
-            // Both fold into the trailing `Scope`; neither is a field.
-            ActionArgKind::BinderName | ActionArgKind::BinderList => None,
-            // Handled by the caller, which flattens it.
-            ActionArgKind::Optional(_) => None,
-        }
-    }
-
-    let mut out = Vec::with_capacity(shape.action_args.len() + 1);
-    let mut body_taken = false;
-    for kind in &shape.action_args {
-        match kind {
-            ActionArgKind::Optional(inner) => {
-                for inner_kind in inner {
-                    if let Some(tag) = tag_of(inner_kind) {
-                        out.push(FieldShape { tag, optional: true });
-                    }
-                }
-            },
-            ActionArgKind::Term(cat)
-                if shape.has_binder
-                    && shape.body_cat.as_deref() == Some(cat.as_str())
-                    && !body_taken =>
-            {
-                // The binder body — consumed by the `Scope`, not a field.
-                body_taken = true;
-            },
-            other => {
-                if let Some(tag) = tag_of(other) {
-                    out.push(FieldShape { tag, optional: false });
-                }
-            },
-        }
-    }
-    if shape.has_binder {
-        out.push(FieldShape {
-            tag: FieldShapeTag::Scope,
-            optional: false,
-        });
-    }
-    out
+pub(crate) fn constructed_field_shapes(
+    rule: &GrammarRule,
+    layout: &crate::gen::capture::FieldLayout<'_>,
+    shape: &BinderShape,
+) -> Result<Vec<FieldShape>, String> {
+    super::binder_action_fields::select_fields(rule, layout, shape)
+        .map(|fields| fields.iter().map(|field| field.shape()).collect())
 }
 
 /// The fields the DEFINITION site will declare, in the order it will declare
@@ -2733,7 +2592,10 @@ pub(crate) fn field_order_disagreement(rule: &GrammarRule, shape: &BinderShape) 
     let term_context = rule.term_context.as_deref()?;
     let layout = crate::gen::capture::field_layout(term_context, rule.syntax_pattern.as_deref());
     let declared = declared_field_shapes(&layout);
-    let constructed = constructed_field_shapes(shape);
+    let constructed = match constructed_field_shapes(rule, &layout, shape) {
+        Ok(fields) => fields,
+        Err(message) => return Some(format!("rule `{}`: {message}", rule.label)),
+    };
     if declared == constructed {
         return None;
     }
@@ -3076,6 +2938,12 @@ mod tests {
             has_binder: false,
             action_arity: 1,
             action_args: vec![ActionArgKind::Term(RED2_REFERENCED_CATEGORY.to_string())],
+            parameter_actions: vec![
+                mettail_prattail::wpda_rule_analysis::binder::ParameterAction {
+                    name: "value".into(),
+                    path: vec![0],
+                },
+            ],
             body_cat: None,
             param_cats: vec![RED2_REFERENCED_CATEGORY.to_string()],
         }
@@ -3098,10 +2966,21 @@ mod tests {
 
     fn red2_binder_emit_shape(shape: &BinderShape, categories: &[&str]) -> String {
         let categories: Vec<String> = categories.iter().map(|c| (*c).to_string()).collect();
+        let mut rule = rule_fixture(format_ident!("BindGhost"), format_ident!("Term"));
+        let ActionArgKind::Term(category) = &shape.action_args[0] else {
+            unreachable!()
+        };
+        rule.term_context = Some(vec![TermParam::Simple {
+            name: format_ident!("value"),
+            ty: TypeExpr::Base(format_ident!("{}", category)),
+        }]);
+        let layout = crate::gen::capture::field_layout(rule.term_context.as_deref().unwrap(), None);
         emit_binder_action_entry(
             0u16,
             0u16,
             shape,
+            &rule,
+            &layout,
             &Ident::new("Term", Span::call_site()),
             &categories,
             Span::call_site(),
@@ -3373,9 +3252,22 @@ mod tests {
         let shape = classify_binder_in(rule, &language)
             .expect("the fixture is literal-led and multi-position, so it must classify");
         let categories: Vec<String> = categories.iter().map(|c| (*c).to_string()).collect();
-        emit_binder_action_entry(0u16, 0u16, &shape, &rule.category, &categories, Span::call_site())
-            .expect("a classified binder shape must yield an action entry")
-            .to_string()
+        let layout = crate::gen::capture::field_layout(
+            rule.term_context.as_deref().unwrap(),
+            rule.syntax_pattern.as_deref(),
+        );
+        emit_binder_action_entry(
+            0u16,
+            0u16,
+            &shape,
+            rule,
+            &layout,
+            &rule.category,
+            &categories,
+            Span::call_site(),
+        )
+        .expect("a classified binder shape must yield an action entry")
+        .to_string()
     }
 
     /// The variant `gen/types/enums.rs` writes for `rule`, as tokens.
@@ -3516,7 +3408,10 @@ mod tests {
         let action = emitted_action_for(&rule, &["Proc", "Name"]);
         assert!(
             action.contains(
-                "Proc :: PGuardedInput (std :: sync :: Arc :: new (arg_1) , arg_2 , scope)"
+                "Proc :: PGuardedInput (std :: sync :: Arc :: new (arg_1) , arg_2 , \
+                 { let names = arg_0 ; mettail_runtime :: Scope :: new (mettail_runtime :: \
+                 Binder (mettail_runtime :: get_or_create_var (names)) , std :: sync :: \
+                 Arc :: new (arg_3)) })"
             ),
             "the construction passes `(Arc::new(name), pred, scope)` before and after the \
              repair. Got: {action}",
@@ -3608,3 +3503,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/support/indexed_scope_actions.rs"]
+mod indexed_scope_actions;

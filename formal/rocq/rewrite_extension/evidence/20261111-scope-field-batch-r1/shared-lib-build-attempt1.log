@@ -1,0 +1,901 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling serde_core v1.0.229
+   Compiling memchr v2.8.3
+   Compiling indexmap v2.14.0
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling serde v1.0.229
+   Compiling aho-corasick v1.1.5
+   Compiling regex-automata v0.4.18
+   Compiling ppv-lite86 v0.2.21
+   Compiling bitflags v2.13.1
+   Compiling serde_json v1.0.151
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling tracing v0.1.44
+   Compiling byteorder v1.5.0
+   Compiling thiserror v2.0.20
+   Compiling tokio v1.53.1
+   Compiling rustix v1.1.4
+   Compiling futures-util v0.3.34
+   Compiling tokio-util v0.7.19
+   Compiling rand_chacha v0.3.1
+   Compiling tempfile v3.27.0
+   Compiling rand v0.8.7
+   Compiling phf_generator v0.11.3
+   Compiling regex v1.13.1
+   Compiling h2 v0.4.18
+   Compiling phf_macros v0.11.3
+   Compiling rand_chacha v0.9.0
+   Compiling hyper v1.11.0
+   Compiling rand v0.9.5
+   Compiling phf v0.11.3
+   Compiling doxygen-rs v0.4.2
+   Compiling hyper-util v0.1.20
+   Compiling ff v0.13.1
+   Compiling hash32 v0.2.1
+   Compiling signature v2.2.0
+   Compiling heapless v0.7.17
+   Compiling axum-core v0.5.6
+   Compiling serde_urlencoded v0.7.1
+   Compiling rusty-fork v0.3.1
+   Compiling group v0.13.0
+   Compiling lmdb-master-sys v0.2.6
+   Compiling tower v0.5.3
+   Compiling rigail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rigail)
+   Compiling cobs v0.3.0
+   Compiling crypto-bigint v0.5.5
+   Compiling serde_path_to_error v0.1.20
+   Compiling proptest v1.11.0
+   Compiling axum v0.8.9
+   Compiling pulldown-cmark v0.13.4
+   Compiling elliptic-curve v0.13.8
+   Compiling postcard v1.1.3
+   Compiling libz-ng-sys v1.1.29
+   Compiling hyper-timeout v0.5.2
+   Compiling tokio-stream v0.1.19
+   Compiling futures-executor v0.3.34
+   Compiling tracing-serde v0.2.0
+   Compiling tree-sitter v0.25.10
+   Compiling matchers v0.2.0
+   Compiling bincode v1.3.3
+   Compiling petgraph v0.8.3
+   Compiling heed-types v0.21.0
+   Compiling petgraph v0.6.5
+   Compiling tracing-subscriber v0.3.23
+   Compiling tonic v0.14.6
+   Compiling futures v0.3.34
+   Compiling ahash v0.8.12
+   Compiling pulldown-cmark-to-cmark v22.0.1
+   Compiling sha2 v0.10.9
+   Compiling approx v0.5.1
+   Compiling tracing-appender v0.2.5
+   Compiling chrono v0.4.45
+   Compiling prost-build v0.14.4
+   Compiling ascent_syntax_export v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ascent_syntax_export)
+   Compiling ring v0.17.14
+   Compiling heed v0.22.1
+   Compiling simba v0.9.1
+   Compiling metrics v0.23.1
+   Compiling ecdsa v0.16.9
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling chacha20 v0.10.1
+   Compiling num-rational v0.4.2
+   Compiling rand_xoshiro v0.6.0
+   Compiling serde_bytes v0.11.19
+   Compiling rstest_macros v0.19.0
+   Compiling pathmap v0.3.0 (https://github.com/dylon/PathMap.git?branch=feature%2Fmettatron-fixes#fd901102)
+   Compiling pathmap v0.2.2
+   Compiling curve25519-dalek v4.1.3
+   Compiling nalgebra v0.33.3
+   Compiling shared v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/shared)
+   Compiling im v15.1.0
+   Compiling rand v0.10.2
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling tonic-prost-build v0.14.6
+   Compiling rholang-tree-sitter-proc-macro v0.1.2 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-tree-sitter-proc-macro)
+   Compiling primeorder v0.13.6
+   Compiling yasna v0.5.2
+   Compiling ed25519 v2.2.3
+   Compiling rholang-parser v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-parser)
+   Compiling dashmap v6.2.1
+   Compiling rstest v0.19.0
+   Compiling imbl v7.0.2
+   Compiling openssl v0.10.81
+   Compiling rcgen v0.13.2
+   Compiling x509-certificate v0.23.1
+   Compiling ed25519-dalek v2.2.0
+   Compiling p256 v0.13.2
+   Compiling models v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models)
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling uuid v1.25.0
+   Compiling k256 v0.13.4
+   Compiling counter v0.5.7
+   Compiling rspace_plus_plus v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++)
+   Compiling crypto v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/crypto)
+   Compiling utoipa v5.5.0
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling tonic-prost v0.14.6
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_spanned v1.1.1
+   Compiling toml v1.1.4+spec-1.1.0
+   Compiling dovetail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail)
+   Compiling trybuild v1.0.120
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling mettail-elab v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab)
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1758:21
+     |
+1758 |         let value = format_ident!("nested_{}_{}", root_arg_idx, current);
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                     |
+     |                     the trait `IdentFragment` is not implemented for `i32`
+     |                     required by a bound introduced by this call
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:470:36
+     |
+ 470 | pub struct IdentFragmentAdapter<T: IdentFragment>(pub T);
+     |                                    ^^^^^^^^^^^^^ required by this bound in `quote::__private::IdentFragmentAdapter`
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1803:26
+     |
+1803 |                 let id = format_ident!("nested_{}_{}_id", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                          |
+     |                          the trait `IdentFragment` is not implemented for `i32`
+     |                          required by a bound introduced by this call
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:470:36
+     |
+ 470 | pub struct IdentFragmentAdapter<T: IdentFragment>(pub T);
+     |                                    ^^^^^^^^^^^^^ required by this bound in `quote::__private::IdentFragmentAdapter`
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1758:21
+     |
+1758 |         let value = format_ident!("nested_{}_{}", root_arg_idx, current);
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                     |                        |
+     |                     |                        required by this formatting parameter
+     |                     the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+     = note: required for `quote::__private::IdentFragmentAdapter<&i32>` to implement `std::fmt::Display`
+     = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1758:21
+     |
+1758 |         let value = format_ident!("nested_{}_{}", root_arg_idx, current);
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter::<T>::span`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:472:9
+     |
+ 472 | impl<T: IdentFragment> IdentFragmentAdapter<T> {
+     |         ^^^^^^^^^^^^^ required by this bound in `IdentFragmentAdapter::<T>::span`
+ 473 |     pub fn span(&self) -> Option<Span> {
+     |            ---- required by a bound in this associated function
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1760:26
+     |
+1760 |             let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                          |
+     |                          the trait `IdentFragment` is not implemented for `i32`
+     |                          required by a bound introduced by this call
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:470:36
+     |
+ 470 | pub struct IdentFragmentAdapter<T: IdentFragment>(pub T);
+     |                                    ^^^^^^^^^^^^^ required by this bound in `quote::__private::IdentFragmentAdapter`
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1760:26
+     |
+1760 |             let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                          |                            |
+     |                          |                            required by this formatting parameter
+     |                          the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+     = note: required for `quote::__private::IdentFragmentAdapter<&i32>` to implement `std::fmt::Display`
+     = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1760:26
+     |
+1760 |             let nested = format_ident!("nested_opt_{}_{}", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter::<T>::span`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:472:9
+     |
+ 472 | impl<T: IdentFragment> IdentFragmentAdapter<T> {
+     |         ^^^^^^^^^^^^^ required by this bound in `IdentFragmentAdapter::<T>::span`
+ 473 |     pub fn span(&self) -> Option<Span> {
+     |            ---- required by a bound in this associated function
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1803:26
+     |
+1803 |                 let id = format_ident!("nested_{}_{}_id", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                          |                        |
+     |                          |                        required by this formatting parameter
+     |                          the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+     = note: required for `quote::__private::IdentFragmentAdapter<&i32>` to implement `std::fmt::Display`
+     = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `i32: IdentFragment` is not satisfied
+    --> macros/src/gen/runtime/wpda_codegen/binder.rs:1803:26
+     |
+1803 |                 let id = format_ident!("nested_{}_{}_id", root_arg_idx, current);
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IdentFragment` is not implemented for `i32`
+     |
+     = help: the following other types implement trait `IdentFragment`:
+               u128
+               u16
+               u32
+               u64
+               u8
+               usize
+     = note: required for `&i32` to implement `IdentFragment`
+note: required by a bound in `quote::__private::IdentFragmentAdapter::<T>::span`
+    --> /home/dylon/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/src/runtime.rs:472:9
+     |
+ 472 | impl<T: IdentFragment> IdentFragmentAdapter<T> {
+     |         ^^^^^^^^^^^^^ required by this bound in `IdentFragmentAdapter::<T>::span`
+ 473 |     pub fn span(&self) -> Option<Span> {
+     |            ---- required by a bound in this associated function
+     = note: this error originates in the macro `$crate::format_ident_impl` which comes from the expansion of the macro `format_ident` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0004]: non-exhaustive patterns: `&SemanticFieldSchemaV1::OptionalScope { .. }` not covered
+    --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:1269:23
+     |
+1269 |                 match field {
+     |                       ^^^^^ pattern `&SemanticFieldSchemaV1::OptionalScope { .. }` not covered
+     |
+note: `SemanticFieldSchemaV1` defined here
+    --> grammar-core/src/semantic_term.rs:61:1
+     |
+  61 | pub enum SemanticFieldSchemaV1 {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 107 |     OptionalScope {
+     |     ------------- not covered
+     = note: the matched value is of type `&SemanticFieldSchemaV1`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+     |
+1309 ~                     | core::SemanticFieldSchemaV1::Bytes => {},
+1310 ~                     &SemanticFieldSchemaV1::OptionalScope { .. } => todo!(),
+     |
+
+Some errors have detailed explanations: E0004, E0277.
+For more information about an error, try `rustc --explain E0004`.
+error: could not compile `macros` (lib test) due to 10 previous errors

@@ -1,0 +1,139 @@
+{
+  "status": "scoped_checks_passed",
+  "tasks": [
+    14207,
+    14208,
+    14210,
+    14212
+  ],
+  "proof_laws": 36,
+  "passing_case_executions": 172,
+  "distinct_tests": 171,
+  "property_tests_added": 17,
+  "checks": {
+    "optional-scope-core": {
+      "attempt": 2,
+      "report": "optional-scope-core-attempt2.json",
+      "passed": 8,
+      "summaries": [
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 250 filtered out; finished in 0.12s"
+      ]
+    },
+    "indexed-scope-emitters": {
+      "attempt": 3,
+      "report": "indexed-scope-emitters-attempt3.json",
+      "passed": 4,
+      "summaries": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 960 filtered out; finished in 0.46s"
+      ]
+    },
+    "binder-classifier": {
+      "attempt": 2,
+      "report": "binder-classifier-attempt2.json",
+      "passed": 27,
+      "summaries": [
+        "test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 937 filtered out; finished in 0.15s"
+      ]
+    },
+    "semantic-term-compatibility": {
+      "attempt": 1,
+      "report": "semantic-term-compatibility-attempt1.json",
+      "passed": 19,
+      "summaries": [
+        "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 239 filtered out; finished in 0.13s"
+      ]
+    },
+    "clone-regressions": {
+      "attempt": 1,
+      "report": "clone-regressions-attempt1.json",
+      "passed": 9,
+      "summaries": [
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 955 filtered out; finished in 0.38s"
+      ]
+    },
+    "optional-actions": {
+      "attempt": 1,
+      "report": "optional-actions-attempt1.json",
+      "passed": 12,
+      "summaries": [
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.88s"
+      ]
+    },
+    "compiled-scope-fixtures": {
+      "attempt": 3,
+      "report": "compiled-scope-fixtures-attempt3.json",
+      "passed": 18,
+      "summaries": [
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    "shared-lib-build": {
+      "attempt": 2,
+      "report": "shared-lib-build-attempt2.json",
+      "passed": 0,
+      "summaries": []
+    },
+    "binder-actions": {
+      "attempt": 3,
+      "report": "binder-actions-attempt3.json",
+      "passed": 18,
+      "summaries": [
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 946 filtered out; finished in 0.26s"
+      ]
+    },
+    "drop-regressions": {
+      "attempt": 1,
+      "report": "drop-regressions-attempt1.json",
+      "passed": 7,
+      "summaries": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 957 filtered out; finished in 0.03s"
+      ]
+    },
+    "semantic-machine-compatibility": {
+      "attempt": 1,
+      "report": "semantic-machine-compatibility-attempt1.json",
+      "passed": 14,
+      "summaries": [
+        "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 244 filtered out; finished in 0.41s"
+      ]
+    },
+    "binding-regressions": {
+      "attempt": 1,
+      "report": "binding-regressions-attempt1.json",
+      "passed": 16,
+      "summaries": [
+        "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 948 filtered out; finished in 0.22s"
+      ]
+    },
+    "binder-descriptors": {
+      "attempt": 1,
+      "report": "binder-descriptors-attempt1.json",
+      "passed": 12,
+      "summaries": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    "scope-layout": {
+      "attempt": 1,
+      "report": "scope-layout-attempt1.json",
+      "passed": 8,
+      "summaries": [
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 956 filtered out; finished in 0.03s"
+      ]
+    }
+  },
+  "claims_excluded": [
+    "full field-layout activation14213",
+    "semantic projection generator14211",
+    "complete primary DDL acceptance"
+  ],
+  "resource_limit": {
+    "memory_max": "6G",
+    "memory_swap_max": 0,
+    "cargo_jobs": 1
+  },
+  "invariant_map": "formal/rocq/rewrite_extension/contracts/IndexedScopeConsumers.json"
+}

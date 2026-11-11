@@ -99,12 +99,19 @@ pub struct BinderShape {
     /// Term sub-parse, Predicate, BinderListNames). Used to construct the
     /// Cat::Label(...) expression.
     pub action_args: Vec<ActionArgKind>,
+    pub parameter_actions: Vec<ParameterAction>,
     /// Body category (for single-binder rules — None for non-binder).
     pub body_cat: Option<String>,
     /// Param categories in declaration order (for non-binder Simple params).
     // dead_code: populated by production codegen but only read by the `#[cfg(test)]` shape assertions.
     #[cfg_attr(not(test), allow(dead_code))]
     pub param_cats: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParameterAction {
+    pub name: String,
+    pub path: Vec<usize>,
 }
 
 /// A single position in a multi-step rule's syntax pattern.

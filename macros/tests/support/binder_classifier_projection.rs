@@ -122,19 +122,21 @@ fn shape(positions: Vec<BinderPosition>, action_args: Vec<ActionArgKind>) -> Bin
         has_binder: false,
         action_arity: u8::try_from(action_args.len()).expect("small baseline action arity"),
         action_args,
+        parameter_actions: Vec::new(),
         body_cat: None,
         param_cats: Vec::new(),
     }
 }
 
 fn assert_shape(rule: &GrammarRule, expected: BinderShape) {
-    let actual =
+    let mut actual =
         classify_binder_in(rule, &language()).expect("original classifier accepts fixture");
-    // The descriptor has a stack-safe Debug implementation, but no PartialEq.
-    // Compare complete descriptors: every field and nested sequence is pinned.
-    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-    let owned = owned_binder_reuse::classify_owned(rule, &language())
+    let mut owned = owned_binder_reuse::classify_owned(rule, &language())
         .expect("owned classifier accepts the same fixture");
+    assert_eq!(actual.parameter_actions, owned.parameter_actions);
+    actual.parameter_actions.clear();
+    owned.parameter_actions.clear();
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     assert_eq!(format!("{owned:?}"), format!("{expected:?}"));
 }
 

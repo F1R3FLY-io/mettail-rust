@@ -20,6 +20,7 @@ use super::term_param::{
 };
 use super::{
     ActionArgKind, BinderNumericError, BinderPosition, BinderShape, CollectionSepInfo, ParamKind,
+    ParameterAction,
 };
 use mettail_ast::types::CollectionType;
 
@@ -396,6 +397,10 @@ where
     // iteration.
     let mut positions = Vec::new();
     let mut action_args = Vec::new();
+    let mut parameter_actions = Vec::new();
+    if let BinderSyntaxObservation::Param(name) = reader.at(sp, 0).expect("dispatch anchor") {
+        parameter_actions.push(ParameterAction { name: name.to_string(), path: vec![0] });
+    }
     if let Some(cat) = &leading_category {
         action_args.push(ActionArgKind::Term(cat.clone()));
     }
@@ -478,6 +483,10 @@ where
                 let Some(kind) = param_map.get(&n) else {
                     return Ok(None);
                 };
+                parameter_actions.push(ParameterAction {
+                    name: n.clone(),
+                    path: vec![action_args.len()],
+                });
                 match kind {
                     ParamKind::Binder => {
                         // Phase 3.B.3 (2026-05-11): unify single-binder
@@ -550,6 +559,10 @@ where
                     let Some(kind) = param_map.get(&n) else {
                         return Ok(None);
                     };
+                    parameter_actions.push(ParameterAction {
+                        name: collection.to_string(),
+                        path: vec![action_args.len()],
+                    });
                     match kind {
                         ParamKind::BinderList => {
                             // Find the next Literal in syntax_pattern — that's
@@ -786,6 +799,14 @@ where
                     // then binder list — matches the order of the term_context
                     // entries (ns:Vec(Name), ^[xs].p) so the action body's
                     // field order is correct without extra reordering.
+                    parameter_actions.push(ParameterAction {
+                        name: zip_left.to_string(),
+                        path: vec![action_args.len()],
+                    });
+                    parameter_actions.push(ParameterAction {
+                        name: zip_right.to_string(),
+                        path: vec![action_args.len() + 1],
+                    });
                     action_args.push(ActionArgKind::CollectionDrain {
                         elem_cat: collection_elem_cat.clone(),
                         coll_kind: CollectionType::Vec,
@@ -800,7 +821,7 @@ where
                     next_optional_group_idx = next_optional_group_idx
                         .checked_add(1)
                         .ok_or(BinderNumericError::MainOptionalGroup)?;
-                    let Some((inner_positions, inner_action_args)) = try_classify_optional_body(
+                    let Some(inner_body) = try_classify_optional_body(
                         reader,
                         inner,
                         &param_map,
@@ -812,6 +833,15 @@ where
                     else {
                         return Ok(None);
                     };
+                    let super::optional::OptionalBody {
+                        positions: inner_positions,
+                        action_args: inner_action_args,
+                        parameter_actions: inner_sources,
+                    } = inner_body;
+                    for mut source in inner_sources {
+                        source.path.insert(0, action_args.len());
+                        parameter_actions.push(source);
+                    }
                     if inner_positions.is_empty() {
                         return Ok(None);
                     }
@@ -879,6 +909,7 @@ where
         has_binder,
         action_arity,
         action_args,
+        parameter_actions,
         body_cat,
         param_cats,
     }))

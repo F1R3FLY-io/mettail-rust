@@ -28,6 +28,7 @@ fn shape(positions: Vec<BinderPosition>) -> BinderShape {
         has_binder: false,
         action_arity: 0,
         action_args: vec![],
+        parameter_actions: Vec::new(),
         body_cat: None,
         param_cats: vec![],
     }

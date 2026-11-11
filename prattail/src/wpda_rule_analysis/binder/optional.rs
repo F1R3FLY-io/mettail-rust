@@ -5,7 +5,10 @@
 //! supplies validated immutable handles. Helpers run only at their original
 //! field sites, including on paths that later refuse classification.
 
-use super::{ActionArgKind, BinderNumericError, BinderPosition, CollectionSepInfo, ParamKind};
+use super::{
+    ActionArgKind, BinderNumericError, BinderPosition, CollectionSepInfo, ParamKind,
+    ParameterAction,
+};
 use mettail_ast::grammar::DelimitedRegionKind;
 use mettail_ast::types::CollectionType;
 use std::collections::HashMap;
@@ -82,6 +85,13 @@ pub fn optional_first_token_set(positions: &[BinderPosition]) -> Vec<String> {
     }
 }
 
+#[derive(Debug)]
+pub struct OptionalBody {
+    pub positions: Vec<BinderPosition>,
+    pub action_args: Vec<ActionArgKind>,
+    pub parameter_actions: Vec<ParameterAction>,
+}
+
 /// Compile a syntax-pattern optional body into recursive binder/action models
 /// without recursing on the native stack.
 ///
@@ -96,7 +106,7 @@ pub fn classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
     collection_slots_so_far: &mut u8,
     guest_nested_open_kinds: impl FnMut(&str) -> Vec<String>,
     kv_sep_for: impl FnMut(&CollectionType) -> Option<String>,
-) -> Option<(Vec<BinderPosition>, Vec<ActionArgKind>)> {
+) -> Option<OptionalBody> {
     try_classify_optional_body(
         reader,
         root,
@@ -124,7 +134,7 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
     collection_slots_so_far: &mut u8,
     mut guest_nested_open_kinds: impl FnMut(&str) -> Vec<String>,
     mut kv_sep_for: impl FnMut(&CollectionType) -> Option<String>,
-) -> Result<Option<(Vec<BinderPosition>, Vec<ActionArgKind>)>, BinderNumericError> {
+) -> Result<Option<OptionalBody>, BinderNumericError> {
     struct Frame<S> {
         items: S,
         next: usize,
@@ -141,6 +151,8 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
         group_idx: None,
     }];
 
+    let mut parameter_actions = Vec::new();
+    let mut path = Vec::new();
     loop {
         let finished = frames
             .last()
@@ -150,6 +162,7 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
                 return Ok(None);
             };
             if let Some(parent) = frames.last_mut() {
+                path.pop();
                 let Some(group_idx) = completed.group_idx else {
                     return Ok(None);
                 };
@@ -165,7 +178,11 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
                 parent.args.push(ActionArgKind::Optional(completed.args));
                 continue;
             }
-            return Ok(Some((completed.positions, completed.args)));
+            return Ok(Some(OptionalBody {
+                positions: completed.positions,
+                action_args: completed.args,
+                parameter_actions,
+            }));
         }
 
         let Some(frame) = frames.last_mut() else {
@@ -210,6 +227,12 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
                 let Some(kind) = param_map.get(&param_name) else {
                     return Ok(None);
                 };
+                let mut action_path = path.clone();
+                action_path.push(frame.args.len());
+                parameter_actions.push(ParameterAction {
+                    name: param_name.clone(),
+                    path: action_path,
+                });
                 match kind {
                     ParamKind::Binder => {
                         frame.positions.push(BinderPosition::BinderListLoop {
@@ -252,6 +275,7 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
                     *next_group_idx = next_group_idx
                         .checked_add(1)
                         .ok_or(BinderNumericError::OptionalGroup)?;
+                    path.push(frame.args.len());
                     frames.push(Frame {
                         items: inner,
                         next: 0,
@@ -269,6 +293,12 @@ pub fn try_classify_optional_body<'syntax, R: BinderSyntaxReader<'syntax>>(
                     let Some(kind) = param_map.get(&collection.to_string()) else {
                         return Ok(None);
                     };
+                    let mut action_path = path.clone();
+                    action_path.push(frame.args.len());
+                    parameter_actions.push(ParameterAction {
+                        name: collection.to_string(),
+                        path: action_path,
+                    });
                     match kind {
                         ParamKind::BinderList => {
                             frame.positions.push(BinderPosition::BinderListLoop {
