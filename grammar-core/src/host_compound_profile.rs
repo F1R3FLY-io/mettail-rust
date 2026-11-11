@@ -183,7 +183,8 @@ impl ProjectionHostCompoundCodecDescriptorV2 {
                     | SemanticFieldSchemaV1::Variable { category } => Some(*category),
                     SemanticFieldSchemaV1::Sequence { element }
                     | SemanticFieldSchemaV1::OptionalSequence { element } => Some(*element),
-                    SemanticFieldSchemaV1::Scope { domain, body, .. } => {
+                    SemanticFieldSchemaV1::Scope { domain, body, .. }
+                    | SemanticFieldSchemaV1::OptionalScope { domain, body, .. } => {
                         if !categories.contains(domain) || !categories.contains(body) {
                             return Err(Error::InvalidDescriptor("scope child outside fragment"));
                         }
@@ -621,5 +622,30 @@ mod tests {
                 "sequence Nil/Cons signatures"
             ))
         );
+    }
+    #[test]
+    fn optional_scope_categories_must_belong_to_the_host_fragment() {
+        let mut descriptor = fixture().codec.descriptor;
+        descriptor.operators[0].fields = vec![SemanticFieldSchemaV1::OptionalScope {
+            domain: CategoryId(0),
+            body: CategoryId(1),
+            minimum_arity: 0,
+            maximum_arity: None,
+        }];
+        assert!(descriptor.validate([1; 32]).is_ok());
+        for (domain, body) in [(CategoryId(3), CategoryId(1)), (CategoryId(0), CategoryId(3))] {
+            descriptor.operators[0].fields[0] = SemanticFieldSchemaV1::OptionalScope {
+                domain,
+                body,
+                minimum_arity: 0,
+                maximum_arity: None,
+            };
+            assert_eq!(
+                descriptor.validate([1; 32]),
+                Err(ProjectionHostCompoundProfileErrorV2::InvalidDescriptor(
+                    "scope child outside fragment"
+                ))
+            );
+        }
     }
 }

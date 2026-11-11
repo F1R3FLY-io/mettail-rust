@@ -104,6 +104,12 @@ pub enum SemanticFieldSchemaV1 {
     /// carrier admits every octet sequence and never performs UTF-8
     /// validation or normalization.
     Bytes,
+    OptionalScope {
+        domain: CategoryId,
+        body: CategoryId,
+        minimum_arity: u32,
+        maximum_arity: Option<u32>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -452,6 +458,12 @@ fn validate_field_schema(
             body,
             minimum_arity,
             maximum_arity,
+        }
+        | SemanticFieldSchemaV1::OptionalScope {
+            domain,
+            body,
+            minimum_arity,
+            maximum_arity,
         } => {
             validate_category(*domain, signature.category_count)?;
             validate_category(*body, signature.category_count)?;
@@ -544,6 +556,7 @@ pub enum SemanticFieldV1 {
         entries: Vec<SemanticPathMapEntryV1>,
     },
     Bytes(Vec<u8>),
+    OptionalScope(Option<(CategoryId, u32, u32)>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1072,6 +1085,15 @@ impl AdmissionState {
                     arity,
                     body: target,
                 },
+            )
+            | (
+                SemanticFieldSchemaV1::OptionalScope {
+                    domain,
+                    body,
+                    minimum_arity,
+                    maximum_arity,
+                },
+                SemanticFieldV1::OptionalScope(Some((actual_domain, arity, target))),
             ) => {
                 if domain != actual_domain
                     || *arity < *minimum_arity
@@ -1081,6 +1103,8 @@ impl AdmissionState {
                     return Err(SemanticTermImageError::ScopeArity { node, field: field_index });
                 }
                 self.validate_reference(signature, nodes, location, *target, *body)?;
+            },
+            (SemanticFieldSchemaV1::OptionalScope { .. }, SemanticFieldV1::OptionalScope(None)) => {
             },
             (
                 SemanticFieldSchemaV1::Variable { .. },
@@ -1218,7 +1242,9 @@ fn field_references(field: &SemanticFieldV1, output: &mut Vec<u32>) {
         SemanticFieldV1::OptionalSequence(Some(targets)) => {
             output.extend(targets.iter().copied());
         },
-        SemanticFieldV1::Scope { body, .. } => output.push(*body),
+        SemanticFieldV1::Scope { body, .. }
+        | SemanticFieldV1::OptionalScope(Some((_, _, body))) => output.push(*body),
+        SemanticFieldV1::OptionalScope(None) => {},
         SemanticFieldV1::Optional(None)
         | SemanticFieldV1::OptionalSequence(None)
         | SemanticFieldV1::OptionalTokenText(_)
@@ -1306,6 +1332,10 @@ fn validate_scope_uses(
                 (
                     SemanticFieldSchemaV1::Scope { .. },
                     SemanticFieldV1::Scope { domain, arity, body },
+                )
+                | (
+                    SemanticFieldSchemaV1::OptionalScope { .. },
+                    SemanticFieldV1::OptionalScope(Some((domain, arity, body))),
                 ) => {
                     let depth = environment.map_or(1, |index| frames[index].depth + 1);
                     enforce_limit(depth, limits.max_scope_depth, "scope depth")?;
@@ -1366,6 +1396,7 @@ fn push_non_scope_references(
             pending.extend(targets.iter().map(|target| (*target, environment)));
         },
         SemanticFieldV1::Scope { .. }
+        | SemanticFieldV1::OptionalScope(_)
         | SemanticFieldV1::Optional(None)
         | SemanticFieldV1::OptionalSequence(None)
         | SemanticFieldV1::OptionalTokenText(_)
@@ -1590,6 +1621,8 @@ fn encoded_field_len(field: &SemanticFieldV1) -> Result<usize, SemanticTermImage
             .checked_add(text.len())
             .ok_or(SemanticTermImageError::LengthOverflow),
         SemanticFieldV1::Scope { .. } => Ok(1 + 4 + 4 + 4),
+        SemanticFieldV1::OptionalScope(None) => Ok(2),
+        SemanticFieldV1::OptionalScope(Some(_)) => Ok(14),
         SemanticFieldV1::Variable(SemanticVariableV1::Bound { .. }) => Ok(1 + 1 + 4 + 4),
         SemanticFieldV1::Variable(SemanticVariableV1::Free { identity }) => 6usize
             .checked_add(identity.len())
@@ -1663,6 +1696,18 @@ fn encode_field(
                 Some(target) => {
                     output.push(1);
                     write_u32(output, *target);
+                },
+            }
+        },
+        SemanticFieldV1::OptionalScope(scope) => {
+            output.push(14);
+            match scope {
+                None => output.push(0),
+                Some((domain, arity, body)) => {
+                    output.push(1);
+                    write_u32(output, domain.0);
+                    write_u32(output, *arity);
+                    write_u32(output, *body);
                 },
             }
         },
@@ -1902,6 +1947,22 @@ fn decode_reference(
     Ok(target)
 }
 
+fn decode_scope(
+    input: &mut ImageReader<'_>,
+    node: u32,
+    field: u32,
+    counts: &mut AdmissionCounts,
+    limits: SemanticTermAdmissionLimits,
+) -> Result<(CategoryId, u32, u32), SemanticTermImageError> {
+    let domain = CategoryId(input.read_u32()?);
+    let arity = input.read_u32()?;
+    if arity > limits.max_scope_arity {
+        return Err(SemanticTermImageError::ScopeArity { node, field });
+    }
+    let body = decode_reference(input, node, field, counts, limits)?;
+    Ok((domain, arity, body))
+}
+
 fn decode_field(
     input: &mut ImageReader<'_>,
     node: u32,
@@ -1945,13 +2006,15 @@ fn decode_field(
             tag => Err(SemanticTermImageError::InvalidTag(tag)),
         },
         4 => {
-            let domain = CategoryId(input.read_u32()?);
-            let arity = input.read_u32()?;
-            if arity > limits.max_scope_arity {
-                return Err(SemanticTermImageError::ScopeArity { node, field });
-            }
-            let body = decode_reference(input, node, field, counts, limits)?;
+            let (domain, arity, body) = decode_scope(input, node, field, counts, limits)?;
             Ok(SemanticFieldV1::Scope { domain, arity, body })
+        },
+        14 => match input.read_u8()? {
+            0 => Ok(SemanticFieldV1::OptionalScope(None)),
+            1 => Ok(SemanticFieldV1::OptionalScope(Some(decode_scope(
+                input, node, field, counts, limits,
+            )?))),
+            tag => Err(SemanticTermImageError::InvalidTag(tag)),
         },
         5 => match input.read_u8()? {
             0 => {
@@ -2085,7 +2148,7 @@ mod tests {
         });
     }
 
-    fn fixture() -> (GrammarCoreV1, SemanticSignatureV1) {
+    pub(super) fn fixture() -> (GrammarCoreV1, SemanticSignatureV1) {
         let mut grammar = GrammarCoreV1::new("SemanticImageFixture");
         grammar.categories.push(Category {
             id: CategoryId(0),
@@ -2217,7 +2280,7 @@ mod tests {
         }
     }
 
-    fn leaf(value: i128) -> SemanticNodeV1 {
+    pub(super) fn leaf(value: i128) -> SemanticNodeV1 {
         SemanticNodeV1 {
             operator: SemanticOperatorId(0),
             payload: Some(integer_atom(value)),
@@ -2225,7 +2288,7 @@ mod tests {
         }
     }
 
-    fn image(
+    pub(super) fn image(
         signature: &SemanticSignatureV1,
         nodes: Vec<SemanticNodeV1>,
         roots: Vec<u32>,
@@ -3142,3 +3205,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "semantic_term/optional_scope_tests.rs"]
+mod optional_scope_tests;

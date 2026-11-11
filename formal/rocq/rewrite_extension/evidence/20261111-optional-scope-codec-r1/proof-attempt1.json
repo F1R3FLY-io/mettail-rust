@@ -1,0 +1,16 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-optional-scope-codec",
+    "IndexedScope",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-optional-scope-codec/RewriteOptionalScopeCodec.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteOptionalScopeCodec.v"
+  ],
+  "exit_code": 0,
+  "seconds": 0.366,
+  "source_sha256": "845837e2e6bf9ece8ef04d33e3f37ec3061dfca3dbdd385611a2de1d91d66402",
+  "log": "proof-attempt1.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

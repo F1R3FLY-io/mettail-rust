@@ -1,0 +1,24 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T18:26:45Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteOptionalScopeCodec.v",
+  "source_sha256": "845837e2e6bf9ece8ef04d33e3f37ec3061dfca3dbdd385611a2de1d91d66402",
+  "object_sha256": "0cac1965465bafa15f2f70fad409cc15dfe20db3ffe98fa26e78dc029a903d53",
+  "declarations": [
+    "presence_framing_preserves_the_existing_payload_round_trip",
+    "present_and_absent_bytes_are_distinct",
+    "appended_tag_preserves_every_legacy_field_tag",
+    "invalid_presence_cannot_produce_a_scope",
+    "absent_payload_rejects_trailing_bytes",
+    "framing_has_the_exact_source_lengths",
+    "absence_has_no_reference_or_frame",
+    "presence_retains_exact_payload_and_adds_one_frame",
+    "remapping_changes_only_the_present_body",
+    "projection_preserves_presence_and_order",
+    "projection_recovers_every_admitted_same_domain_scope"
+  ],
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "baseline": "b911e8b45bc83e8efa3801eefe9834eb29d49bc2"
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-optional-scope-codec",
+    "IndexedScope",
+    "-silent",
+    "-o",
+    "-norec",
+    "IndexedScope.RewriteOptionalScopeCodec"
+  ],
+  "exit_code": 0,
+  "seconds": 0.256,
+  "source_sha256": "845837e2e6bf9ece8ef04d33e3f37ec3061dfca3dbdd385611a2de1d91d66402",
+  "log": "kernel-attempt1.log",
+  "log_sha256": "9a5b7192b458e11990223bf2e443726d2b7ea3c2013e437b58c9020d0efaf05a"
+}

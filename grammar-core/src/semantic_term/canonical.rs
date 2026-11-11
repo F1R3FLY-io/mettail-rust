@@ -147,7 +147,9 @@ fn for_each_reference(
                 visit(*target)?;
             }
         },
-        SemanticFieldV1::Scope { body, .. } => visit(*body)?,
+        SemanticFieldV1::Scope { body, .. }
+        | SemanticFieldV1::OptionalScope(Some((_, _, body))) => visit(*body)?,
+        SemanticFieldV1::OptionalScope(None) => {},
         SemanticFieldV1::Optional(None)
         | SemanticFieldV1::OptionalSequence(None)
         | SemanticFieldV1::OptionalTokenText(_)
@@ -225,6 +227,14 @@ fn canonicalize_field(
             arity: *arity,
             body: mapped_reference(remap, *body, node, field_index)?,
         },
+        SemanticFieldV1::OptionalScope(scope) => SemanticFieldV1::OptionalScope(
+            scope
+                .map(|(domain, arity, body)| {
+                    mapped_reference(remap, body, node, field_index)
+                        .map(|body| (domain, arity, body))
+                })
+                .transpose()?,
+        ),
         SemanticFieldV1::Variable(variable) => SemanticFieldV1::Variable(variable.clone()),
         SemanticFieldV1::Atom(atom) => SemanticFieldV1::Atom(atom.clone()),
         SemanticFieldV1::TokenText(text) => SemanticFieldV1::TokenText(text.clone()),

@@ -124,6 +124,10 @@ pub enum MachineFieldProjectionV1 {
     Bytes {
         leaf: MachineOperatorTemplateV1,
     },
+    OptionalScope {
+        none: MachineOperatorTemplateV1,
+        arity: MachineOperatorTemplateV1,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -299,6 +303,7 @@ enum AuxiliaryRole {
     OptionalSequence(CategoryId),
     OptionalTokenText,
     Scope(CategoryId, CategoryId),
+    OptionalScope(CategoryId, CategoryId),
     Variable(CategoryId),
     Atom(u32),
     TokenText,
@@ -657,6 +662,18 @@ impl MachineValidation<'_> {
                 }
                 self.validate_auxiliary(none, AuxiliaryRole::OptionalTokenText)?;
                 self.validate_auxiliary(leaf, AuxiliaryRole::TokenText)
+            },
+            (
+                MachineFieldProjectionV1::OptionalScope { none, arity },
+                SemanticFieldSchemaV1::OptionalScope { domain, body, .. },
+            ) => {
+                if none.stable_discriminant == arity.stable_discriminant {
+                    return Err(SemanticMachineImageError::IncompatibleTemplateReuse(
+                        none.stable_discriminant,
+                    ));
+                }
+                self.validate_auxiliary(none, AuxiliaryRole::OptionalScope(*domain, *body))?;
+                self.validate_auxiliary(arity, AuxiliaryRole::Scope(*domain, *body))
             },
             (
                 MachineFieldProjectionV1::Scope { arity },
@@ -1108,6 +1125,11 @@ fn project_field(
             MachineFieldProjectionV1::Scope { arity: arity_template },
             SemanticFieldSchemaV1::Scope { domain, .. },
             SemanticFieldV1::Scope { domain: actual_domain, arity, body },
+        )
+        | (
+            MachineFieldProjectionV1::OptionalScope { arity: arity_template, .. },
+            SemanticFieldSchemaV1::OptionalScope { domain, .. },
+            SemanticFieldV1::OptionalScope(Some((actual_domain, arity, body))),
         ) if domain == actual_domain => {
             let arity_root = builder.push(
                 arity_template,
@@ -1118,6 +1140,16 @@ fn project_field(
             parent_children.push(arity_root);
             parent_children.push(resolve_machine_reference(source_roots, *body)?);
         },
+        (
+            MachineFieldProjectionV1::OptionalScope { none, .. },
+            SemanticFieldSchemaV1::OptionalScope { .. },
+            SemanticFieldV1::OptionalScope(None),
+        ) => parent_children.push(builder.push(
+            none,
+            Vec::new(),
+            Vec::new(),
+            MachineChildOrderV1::Ordered,
+        )?),
         (
             MachineFieldProjectionV1::Variable { leaf },
             SemanticFieldSchemaV1::Variable { .. },
@@ -1456,7 +1488,8 @@ fn encoded_field_projection_len(
             machine_checked_add(&mut total, encoded_template_len(spine)?)?;
             Ok(total)
         },
-        MachineFieldProjectionV1::OptionalTokenText { none, leaf } => {
+        MachineFieldProjectionV1::OptionalTokenText { none, leaf }
+        | MachineFieldProjectionV1::OptionalScope { none, arity: leaf } => {
             let mut total = 1usize;
             machine_checked_add(&mut total, encoded_template_len(none)?)?;
             machine_checked_add(&mut total, encoded_template_len(leaf)?)?;
@@ -1576,6 +1609,11 @@ fn encode_field_projection(
             output.push(16);
             encode_template(leaf, output)?;
         },
+        MachineFieldProjectionV1::OptionalScope { none, arity } => {
+            output.push(17);
+            encode_template(none, output)?;
+            encode_template(arity, output)?;
+        },
     }
     Ok(())
 }
@@ -1688,6 +1726,10 @@ fn decode_field_projection(
         },
         16 => MachineFieldProjectionV1::Bytes {
             leaf: decode_template(input, counts, limits)?,
+        },
+        17 => MachineFieldProjectionV1::OptionalScope {
+            none: decode_template(input, counts, limits)?,
+            arity: decode_template(input, counts, limits)?,
         },
         tag => return Err(SemanticMachineImageError::InvalidTag(tag)),
     })
@@ -1991,7 +2033,7 @@ mod tests {
         (grammar, signature, image)
     }
 
-    fn fixture() -> (GrammarCoreV1, SemanticSignatureV1, SemanticMachineImageV1) {
+    pub(super) fn fixture() -> (GrammarCoreV1, SemanticSignatureV1, SemanticMachineImageV1) {
         fixture_with_collection_kind(CollectionKind::Map)
     }
 
@@ -2692,3 +2734,7 @@ mod tests {
         assert_eq!(machine.roots, vec![20_000]);
     }
 }
+
+#[cfg(test)]
+#[path = "semantic_machine_optional_scope_tests.rs"]
+mod optional_scope_tests;
