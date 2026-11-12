@@ -1,0 +1,428 @@
+{
+  "task": 8538,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/LeadingCategoryContinuation.v",
+  "model_sha256": "3bbc4e95f280155eaf7d29feabdb92b77022a13fdf37d52ddc6b50e9a7366859",
+  "declarations": [
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_rule_weight_once",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.append_rule_factor_keeps_order",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_open_retains_any_caller",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_child_has_real_receiver",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_child_context_is_local_rule_with_inherited_boundaries",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.zero_slot_is_not_a_receiver",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_route_consumes_no_token",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.weighted_call_records_exactly_one_rule_in_order",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.shared_callers_preserve_each_predecessor",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.replay_new_caller_after_pop",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.legacy_direct_drops_category_entry",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.category_entry_call_restores_pratt_continuation",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.legacy_direct_cannot_dispatch_later_infix",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_complete_restores_exact_caller",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.direct_replace_discards_infix_caller",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_route_preserves_arbitrary_tail",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.labelled_live_call_and_return",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.call_preserves_caller_position_and_admission",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.returned_child_has_exactly_one_span",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.action_precedes_restored_caller",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.factor_is_applied_once_in_order",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.empty_root_fast_path_observational_equivalence",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.old_return_overwrite_counterexample",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Counterexamples and conditional summary laws retain their stated premises. This mapping does not claim global first-parent coherence."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.old_category_entry_overwrite_counterexample",
+      "tests": [
+        "leading_route_is_frame_structural_and_preserves_authored_weight",
+        "leading_call_walker_restores_caller_span_and_one_factor"
+      ],
+      "status": "passed",
+      "boundary": "Counterexamples and conditional summary laws retain their stated premises. This mapping does not claim global first-parent coherence."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.pop_returns_to_every_caller",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.create_after_pop_replays_each_prior_pop",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.replay_keeps_new_edge_identity",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.duplicate_edge_has_no_replay",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.fresh_edge_replays_all_prior_pops",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.rule_one_summary_is_local_and_inherits_boundaries",
+      "tests": [
+        "leading_call_walker_restores_caller_span_and_one_factor",
+        "typed_unary_publication_replay_preserves_valid_siblings"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.first_parent_summary_needs_coherence",
+      "tests": [
+        "leading_call_walker_restores_caller_span_and_one_factor",
+        "typed_unary_publication_replay_preserves_valid_siblings"
+      ],
+      "status": "passed",
+      "boundary": "Counterexamples and conditional summary laws retain their stated premises. This mapping does not claim global first-parent coherence."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.divergent_first_parent_summary_counterexample",
+      "tests": [
+        "leading_call_walker_restores_caller_span_and_one_factor",
+        "typed_unary_publication_replay_preserves_valid_siblings"
+      ],
+      "status": "passed",
+      "boundary": "Counterexamples and conditional summary laws retain their stated premises. This mapping does not claim global first-parent coherence."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_preserves_source",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_requires_its_declared_category",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_preserves_control",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_goal_admission_is_exact",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_goal_refuses_unreachable_results",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_goal_retains_reachable_results",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.unrestricted_entry_admission_is_unchanged",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    },
+    {
+      "declaration": "LeadingOperandGoal.unrestricted_child_can_leave_its_declared_category",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_route_is_frame_structural_and_preserves_authored_weight"
+      ],
+      "status": "passed",
+      "boundary": "Shared transition and its original walker consumers."
+    }
+  ],
+  "additional_tests": [
+    "leading_child_epsilon_state_has_distinct_identity_and_exact_floor",
+    "leading_call_walker_enforces_exact_resource_caps",
+    "leading_call_walker_runs_deep_pairs_on_small_native_stack"
+  ],
+  "reused_resource_model": "formal/rocq/prattail_wpda_runtime/theories/InstalledWalkerResources.v",
+  "status": "passed",
+  "source_inventory": [
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd",
+      "symbols": [
+        "EnterLeadingChild"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+      "symbols": [
+        "singleton_leading_category_with_floor",
+        "leading_category_branch_with_weight",
+        "push_leading_category_with_floor",
+        "enter_leading_child"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "sha256": "f577e3debec8d01cd4a74b8f28c87b7e92cc056c40d3fb35c7f27188af434451",
+      "symbols": [
+        "leading_category_branch_with_weight"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+      "symbols": [
+        "EnterLeadingChild",
+        "enter_leading_child"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_walker.rs",
+      "sha256": "71cc11ba69e7f82d5df38d65c45a6384d4fe108a68229150b01e9031a4733aca",
+      "symbols": [
+        "state_binding_power_floor",
+        "cgll_pure_state_slot_ident",
+        "cgll_pure_repair_state_at",
+        "try_cgll_pure_descend"
+      ]
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "sha256": "4be2bb53d07e5faa5f0e6c4a4bc90c90355be857694923faa256100ad4a252a4",
+      "symbols": [
+        "singleton_leading_category_with_floor"
+      ]
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/engine_impl.rs",
+      "sha256": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+      "symbols": [
+        "EnterLeadingChild",
+        "enter_leading_child"
+      ]
+    }
+  ],
+  "source_inventory_note": "Plan 28244 records the exhaustive state and consumer review. Trace uses derived Debug. The position-free epsilon state uses existing recovery and descriptor/forest limits. This component does not change the shared graph or claim global summary coherence.",
+  "result": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json"
+}

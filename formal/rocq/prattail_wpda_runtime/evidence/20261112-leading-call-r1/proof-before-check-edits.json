@@ -1,0 +1,42 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T17:08:27Z",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/LeadingCategoryContinuation.v",
+  "source_sha256": "3bbc4e95f280155eaf7d29feabdb92b77022a13fdf37d52ddc6b50e9a7366859",
+  "object_sha256": "5712dfbe5b2e711badac681eecc976181e3e37f5cb9a920df3602439c7c02d8d",
+  "closed_assumptions": 32,
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/leading-call-proof",
+        "PrattailWpdaRuntime",
+        "-o",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/leading-call-proof/LeadingCategoryContinuation.vo",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/LeadingCategoryContinuation.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.722,
+      "log": "proof.log",
+      "sha256": "0bfb182c70b745fdbce2d5654a12d22b7e7fd7b5e9d72c76ff5ddd15c623bcfe"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/leading-call-proof",
+        "PrattailWpdaRuntime",
+        "-silent",
+        "-o",
+        "-norec",
+        "PrattailWpdaRuntime.LeadingCategoryContinuation"
+      ],
+      "exit_code": 0,
+      "seconds": 0.352,
+      "log": "kernel.log",
+      "sha256": "3356f5dce051a5daa3762b32b846c9c55500e38976275a1f478770a98817c92b"
+    }
+  ],
+  "reused": true
+}

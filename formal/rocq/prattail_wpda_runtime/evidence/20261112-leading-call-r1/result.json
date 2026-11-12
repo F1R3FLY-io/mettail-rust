@@ -1,0 +1,220 @@
+{
+  "task": 8538,
+  "status": "passed",
+  "proof_receipt": "proof-before-check-edits.json",
+  "proof_source_unchanged": true,
+  "new_theorems": 0,
+  "mapped_declarations": 40,
+  "closed_assumption_queries": 32,
+  "tests_passed": 19,
+  "tests": [
+    "gss::tests::test_canonical_gll_create_after_pop_replay",
+    "gss::tests::test_canonical_gll_create_idempotent_dedup",
+    "gss::tests::test_canonical_gll_edge_label_roundtrip",
+    "gss::tests::test_canonical_gll_pop_duplicate_same_identity_oplus_merges",
+    "gss::tests::test_canonical_gll_pop_enumerates_all_predecessors",
+    "gss::tests::test_canonical_gll_pop_records_action_weight_first_wins",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_explicit_floor_preserves_position_rule_and_caller",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_operand_goal_preserves_exact_reachable_extensions",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_route_is_frame_structural_and_preserves_authored_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_zero_floor_is_exact_legacy_action_and_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::nested_leading_rule_pushes_the_real_continuation_before_its_child",
+    "wpda_walker::tests::installed_descriptor_limits_stop_before_callbacks_and_refuse_publication",
+    "wpda_walker::tests::installed_forest_limit_propagates_before_next_engine_call_or_link",
+    "wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges",
+    "wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps",
+    "wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor",
+    "wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack",
+    "wpda_walker::tests::leading_child_epsilon_state_has_distinct_identity_and_exact_floor",
+    "wpda_walker::typed_unary_publication_tests::typed_unary_publication_replay_preserves_valid_siblings"
+  ],
+  "reports": [
+    {
+      "file": "leading-forest-controls-attempt1.json",
+      "sha256": "406f13fb96d13835cf7a72aa4189318783e78239b34bd348800f38762bbf8772",
+      "passed": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "installed_forest_limit",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-replay-controls-attempt1.json",
+      "sha256": "cf664fec4c8458f7b84f461543a4342aed28fb616697c6b6cd854edb637f118e",
+      "passed": 6,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "test_canonical_gll_",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-resource-controls-attempt1.json",
+      "sha256": "2e1e920034ce4845ec0a5c857dce5a97dccac3afcc3cace9cd40fa00167a530a",
+      "passed": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "installed_descriptor_limits",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-state-attempt1.json",
+      "sha256": "eea48d75f87bc0d05f46c4c9196c67d56051fd4b3f77b639607807dfdd9a28e0",
+      "passed": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "leading_child_epsilon_state",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-summary-controls-attempt1.json",
+      "sha256": "625cf3a7f28327aa4b461f6fac00d8083e1508a71f3788940efaae535d9a9452",
+      "passed": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "typed_unary_publication_replay_preserves_valid_siblings",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-transitions-attempt1.json",
+      "sha256": "6225615cc302e4edd0c694dbd23745ff20d40cf2776d97c24da268d21ca1317e",
+      "passed": 5,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "explicit_floor_tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "file": "leading-walker-attempt1.json",
+      "sha256": "b73d42c2a1d363e8e55afbc3184eb55b0f26e7de872ad913a56c6ec559a6e47a",
+      "passed": 4,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "-p",
+        "prattail",
+        "--lib",
+        "leading_call_",
+        "--",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "source_inventory": [
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd",
+      "symbols": [
+        "EnterLeadingChild"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+      "symbols": [
+        "singleton_leading_category_with_floor",
+        "leading_category_branch_with_weight",
+        "push_leading_category_with_floor",
+        "enter_leading_child"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "sha256": "f577e3debec8d01cd4a74b8f28c87b7e92cc056c40d3fb35c7f27188af434451",
+      "symbols": [
+        "leading_category_branch_with_weight"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+      "symbols": [
+        "EnterLeadingChild",
+        "enter_leading_child"
+      ]
+    },
+    {
+      "path": "prattail/src/wpda_walker.rs",
+      "sha256": "71cc11ba69e7f82d5df38d65c45a6384d4fe108a68229150b01e9031a4733aca",
+      "symbols": [
+        "state_binding_power_floor",
+        "cgll_pure_state_slot_ident",
+        "cgll_pure_repair_state_at",
+        "try_cgll_pure_descend"
+      ]
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "sha256": "4be2bb53d07e5faa5f0e6c4a4bc90c90355be857694923faa256100ad4a252a4",
+      "symbols": [
+        "singleton_leading_category_with_floor"
+      ]
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/engine_impl.rs",
+      "sha256": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+      "symbols": [
+        "EnterLeadingChild",
+        "enter_leading_child"
+      ]
+    }
+  ],
+  "scope": "Shared leading-call component. This result excludes activation task 14213 and the broader generated-parser gate 8539.",
+  "build_notes": "The shared build first found test-source signature, type, and borrow errors. Those were corrected without weakening assertions. All seven scoped leading-call runs then passed."
+}

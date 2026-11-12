@@ -1014,7 +1014,7 @@ The properties execute the production transitions and the existing infix, postfi
 |---|---|
 | `leading_entry_preserves_source` | `leading_route_is_frame_structural_and_preserves_authored_weight` compares every entry field after removing the goal |
 | `leading_entry_requires_its_declared_category` | The same property checks the nested, singleton, and fork child goals |
-| `leading_entry_preserves_control` | The same property varies positions, both binding powers, rule/category indices, and seven caller kinds |
+| `leading_entry_preserves_control` | The same property varies positions, both binding powers, rule/category indices, and nine caller kinds |
 | `leading_goal_admission_is_exact` | `leading_operand_goal_preserves_exact_reachable_extensions` checks the actual dispatcher against arbitrary reachability results |
 | `leading_goal_refuses_unreachable_results` | Each case rejects an unreachable result in all three operator paths |
 | `leading_goal_retains_reachable_results` | Each case retains a reachable foreign result in all three operator paths |
@@ -2613,3 +2613,36 @@ The census rejects any unclassified file, missing declared file, invalid entry p
 
 These additions extend the existing acceptance instrument.
 They do not change the generated workers or their established formal contracts and property tests.
+
+
+#### Leading-call component checks
+
+Task 8538 uses the existing shared category-leading transition.
+Only an empty caller stack uses the direct replacement route.
+Every live caller uses a weighted continuation push followed by a unit child-entry push.
+The second transition consumes no token.
+Generated and owned engines call the same transition helpers.
+
+The frame property includes Return, RuleAt, CategoryEntry, grouping, collection, mixfix, infix continuation, optional-group, and binder-loop frames.
+It varies RuleAt slots, category indices, token positions, and both binding powers.
+The walker property checks the actual two-step descent and return.
+It checks caller identity, child span, the source goal, and one retained rule factor.
+The shared graph property varies caller count, replay order, and duplicate edge insertion.
+
+The state property checks exact source and floor identity, equality/hash consistency, trace payload, and repair preservation.
+The resource control checks exact capacity and refusal one unit below that capacity.
+A failed walker cannot invoke another callback or publish a provisional result.
+The depth control executes 2,048 leading-call pairs on a 256 KiB native stack.
+
+The unchanged `LeadingCategoryContinuation.v` module passed compiler and kernel checks before these test edits.
+Its 32 existing assumption queries are closed.
+The mapping includes all 40 declared laws and examples.
+The formal counterexamples and conditional summary laws retain their premises.
+These local results do not establish global first-parent coherence or complete generated-parser acceptance.
+Task 8539 owns the broader generated-parser regression gate.
+
+The property map is `formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json`.
+The retained proof result is `formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/proof-before-check-edits.json`.
+All 19 scoped Rust checks passed.
+The result is `formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json`.
+The shared build used one Cargo job, a 6 GiB memory cap, and no swap.

@@ -184,16 +184,18 @@ mod explicit_floor_tests {
         fn leading_route_is_frame_structural_and_preserves_authored_weight(
             outer_bp in any::<u8>(), inner_bp in any::<u8>(), pos in 0usize..1000,
             category in 0u16..100, rule in 0u16..100, source in 0u16..100,
-            caller in 0u8..7,
+            caller in 0u8..9, caller_slot in any::<u8>(),
         ) {
             let kind = match caller {
                 0 => SymbolKind::Return,
-                1 => SymbolKind::RuleAt(1),
+                1 => SymbolKind::RuleAt(caller_slot),
                 2 => SymbolKind::GroupingMarker,
                 3 => SymbolKind::CollectionMarker,
                 4 => SymbolKind::MixfixMarker,
                 5 => SymbolKind::InfixContinuation,
-                _ => SymbolKind::CategoryEntry,
+                6 => SymbolKind::CategoryEntry,
+                7 => SymbolKind::OptionalGroupAt,
+                _ => SymbolKind::BinderListLoopAt,
             };
             let singleton = singleton_leading_category_with_floor(
                 outer_bp, &pos, category, rule, source, inner_bp, Some(kind), lex_w,

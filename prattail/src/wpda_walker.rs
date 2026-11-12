@@ -25063,10 +25063,10 @@ where
         let Some(actual) = self.sppf_symbol_category(descriptor.w) else {
             return false;
         };
-        let Some(signature) = self.engine.action_signature(
-            symbol.category_src_idx,
-            symbol.rule_index_in_category,
-        ) else {
+        let Some(signature) = self
+            .engine
+            .action_signature(symbol.category_src_idx, symbol.rule_index_in_category)
+        else {
             return false;
         };
         matches!(signature.expected_input_cats, [expected]
@@ -26043,26 +26043,254 @@ mod tests {
         assert_eq!(TestWalker::cgll_pure_resume_floor(&structural, Some(9)), 9);
     }
 
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+        #[test]
+        fn leading_child_epsilon_state_has_distinct_identity_and_exact_floor(
+            source in proptest::prelude::any::<u16>(),
+            floor in proptest::prelude::any::<u8>(),
+            position in proptest::prelude::any::<usize>(),
+        ) {
+            use proptest::prelude::*;
+            type TestWalker = WpdaWalker<LexicographicWeight, ScriptedEngine>;
+            let state = WpdaState::EnterLeadingChild { source_src_idx: source, inner_bp: floor };
+            prop_assert_eq!(TestWalker::state_binding_power_floor(&state), Some(floor));
+            prop_assert_ne!(TestWalker::cgll_pure_state_slot_ident(&state),
+                TestWalker::cgll_pure_state_slot_ident(&WpdaState::EnterLeadingChild {
+                    source_src_idx: source.wrapping_add(1), inner_bp: floor,
+                }));
+            prop_assert_ne!(TestWalker::cgll_pure_state_slot_ident(&state),
+                TestWalker::cgll_pure_state_slot_ident(&WpdaState::EnterLeadingChild {
+                    source_src_idx: source, inner_bp: floor.wrapping_add(1),
+                }));
+            let repaired = TestWalker::cgll_pure_repair_state_at(&state, position);
+            prop_assert_eq!(&repaired, &state);
+            prop_assert_eq!(TestWalker::cgll_pure_hash_of(&repaired), TestWalker::cgll_pure_hash_of(&state));
+            prop_assert_eq!(format!("{state:?}"), format!("EnterLeadingChild {{ source_src_idx: {source}, inner_bp: {floor} }}"));
+        }
+
+        #[test]
+        fn leading_call_walker_restores_caller_span_and_one_factor(
+            caller_kind in 0u8..9, caller_slot in proptest::prelude::any::<u8>(),
+            outer in proptest::prelude::any::<u8>(), inner in proptest::prelude::any::<u8>(),
+            lo in 0usize..4, width in 0usize..6,
+        ) {
+            use proptest::prelude::*;
+            type Walker = WpdaWalker<LexicographicWeight, ScriptedEngine>;
+            let hi = lo + width;
+            let mut walker = Walker::new(ScriptedEngine::new(vec![]), 0);
+            walker.cgll_pure_virtual_base = hi + 1;
+            walker.cgll_pure_pos_key = (0..=hi).map(|pos| pos as u32).collect();
+            let mut symbol = StackSymbolV2::rule_at(17, 99, caller_slot, Some(outer));
+            symbol.kind = match caller_kind {
+                0 => SymbolKind::Return, 1 => SymbolKind::RuleAt(caller_slot),
+                2 => SymbolKind::GroupingMarker, 3 => SymbolKind::CollectionMarker,
+                4 => SymbolKind::MixfixMarker, 5 => SymbolKind::InfixContinuation,
+                6 => SymbolKind::CategoryEntry, 7 => SymbolKind::OptionalGroupAt,
+                _ => SymbolKind::BinderListLoopAt,
+            };
+            let u = walker.gss.get_or_create_node(WpdaGssNode { pos: lo, symbol });
+            let caller = CgllPureDescriptor {
+                state: WpdaState::PrefixDispatch { pos: lo, cur_bp: outer },
+                cur_sym: symbol, frame_class: CgllFrameClass::D1,
+                ret_slot: Walker::cgll_pure_seed_slot(&symbol), u, pos: lo,
+                w: crate::sppf::SPPF_ID_NONE,
+            };
+            let mut run = CgllPureRun::default();
+            run.v_slot.insert(u, caller.ret_slot);
+            let kinds = vec![TokenKind::Ident; hi];
+            let tokens = crate::wpda_runtime::SliceTokenSource::new(&kinds);
+            let factor = lex(0.25, 10, 1);
+            let action = crate::wpda_transitions::prefix::singleton_leading_category_with_floor(
+                outer, &lo, 10, 1, 11, inner, Some(symbol.kind), |_, _, _| factor,
+            );
+            walker.try_cgll_pure_dispatch_action(&mut run, &caller, action, &tokens).unwrap();
+            let continuation = run.worklist.pop_front().unwrap();
+            prop_assert!(run.worklist.is_empty());
+            prop_assert_eq!(continuation.cur_sym, StackSymbolV2::rule_at(10, 1, 1, Some(outer)));
+            prop_assert_eq!(continuation.pos, lo);
+            prop_assert_eq!(&continuation.state, &WpdaState::EnterLeadingChild { source_src_idx: 11, inner_bp: inner });
+            prop_assert_eq!(run.v_parent[&continuation.u].caller_sym, symbol);
+            let enter = crate::wpda_transitions::prefix::enter_leading_child(11, inner, lo, crate::wpda_runtime::lex_one);
+            walker.try_cgll_pure_dispatch_action(&mut run, &continuation, enter, &tokens).unwrap();
+            let mut child = run.worklist.pop_front().unwrap();
+            prop_assert_eq!(child.pos, lo);
+            prop_assert_eq!(child.cur_sym, StackSymbolV2::category_entry_goal(11));
+            prop_assert_eq!(&child.state, &WpdaState::PrefixDispatch { pos: lo, cur_bp: inner });
+            prop_assert_eq!(run.v_parent[&child.u].caller_sym, continuation.cur_sym);
+            let body = walker.sppf.intern_symbol(CGLL_BIN_TAG | 11, lo as u32, hi as u32);
+            let packing = walker.sppf.intern_packing(11u32 << 16, vec![], LexicographicWeight::one());
+            walker.sppf.link_packing_to_symbol(body, packing);
+            child.w = body;
+            child.pos = hi;
+            walker.try_cgll_pure_reduce(&mut run, &child, hi, &LexicographicWeight::one(),
+                &WpdaState::InfixLoop { cur_bp: outer }, &tokens).unwrap();
+            let resumed = run.worklist.pop_front().unwrap();
+            prop_assert_eq!(resumed.cur_sym, continuation.cur_sym);
+            prop_assert_eq!(resumed.pos, hi);
+            walker.try_cgll_pure_reduce(&mut run, &resumed, hi, &LexicographicWeight::one(),
+                &WpdaState::InfixLoop { cur_bp: outer }, &tokens).unwrap();
+            let returned = run.worklist.pop_front().unwrap();
+            prop_assert_eq!(returned.cur_sym, symbol);
+            prop_assert_eq!(returned.u, caller.u);
+            prop_assert_eq!(returned.pos, hi);
+            prop_assert_eq!(walker.sppf.span_lo(returned.w), Some(lo as u32));
+            prop_assert_eq!(walker.sppf.span_hi(returned.w), Some(hi as u32));
+            prop_assert_eq!(walker.sppf_symbol_category(returned.w), Some(10));
+            let mut work = vec![returned.w];
+            let mut factors = Vec::new();
+            let mut reached_body = false;
+            while let Some(node) = work.pop() {
+                reached_body |= node == body;
+                match walker.sppf.node(node).unwrap() {
+                    crate::sppf::SppfNode::Packing { children, weight, .. } => {
+                        if *weight != LexicographicWeight::one() { factors.push(*weight); }
+                        work.extend(children.iter().copied());
+                    },
+                    _ => work.extend(walker.sppf.packings_of(node).iter().copied()),
+                }
+            }
+            prop_assert!(reached_body);
+            prop_assert_eq!(factors, vec![factor]);
+        }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+        #[test]
+        fn leading_call_gss_preserves_each_caller_and_replays_only_new_edges(
+            count in 1u16..12, position in 0usize..20, width in 0usize..10,
+            pop_first in proptest::prelude::any::<bool>(), repeats in 1usize..5,
+        ) {
+            use proptest::prelude::*;
+            let mut gss: WpdaGss<LexicographicWeight> = WpdaGss::new();
+            let slot = StackSymbolV2::rule_at(30, 42, 1, Some(7));
+            let callers: Vec<_> = (0..count).map(|category| {
+                let caller = gss.get_or_create_node(WpdaGssNode { pos: position,
+                    symbol: StackSymbolV2::category_entry(category) });
+                (caller, 100 + u32::from(category))
+            }).collect();
+            let (node, initial) = gss.gll_create(callers[0].0, slot, position, callers[0].1, crate::path_tree_arena::STACK_ID_ROOT, crate::path_tree_arena::STACK_ID_ROOT);
+            prop_assert!(initial.is_empty());
+            let mut observed = Vec::new();
+            if pop_first { observed.extend(gss.gll_pop(node, position + width, 7, u32::MAX, &LexicographicWeight::one())); }
+            for &(caller, operand) in &callers {
+                for duplicate in 0..repeats {
+                    let (same, replay) = gss.gll_create(caller, slot, position, operand, crate::path_tree_arena::STACK_ID_ROOT, crate::path_tree_arena::STACK_ID_ROOT);
+                    prop_assert_eq!(same, node);
+                    if duplicate > 0 || caller == callers[0].0 { prop_assert!(replay.is_empty()); }
+                    observed.extend(replay);
+                }
+            }
+            if !pop_first { observed.extend(gss.gll_pop(node, position + width, 7, u32::MAX, &LexicographicWeight::one())); }
+            observed.sort_by_key(|returned| returned.caller);
+            let mut expected = callers.clone();
+            expected.sort_by_key(|&(caller, _)| caller);
+            prop_assert_eq!(observed.len(), expected.len());
+            for (returned, &(caller, operand)) in observed.iter().zip(&expected) {
+                prop_assert_eq!((returned.caller, returned.operand_w, returned.result_w, returned.at_pos, returned.slot),
+                    (caller, operand, 7, position + width, slot));
+            }
+            prop_assert_eq!(gss.gll_edges(node).len(), usize::from(count));
+            prop_assert_eq!(gss.gll_recorded_pops(node).len(), 1);
+        }
+    }
+
+    fn leading_call_script(depth: u16) -> Vec<WpdaStepAction<LexicographicWeight>> {
+        let mut actions = Vec::new();
+        for rule in 0..depth {
+            actions.push(crate::wpda_transitions::prefix::singleton_leading_category_with_floor(
+                3,
+                &0,
+                0,
+                rule,
+                0,
+                7,
+                Some(SymbolKind::CategoryEntry),
+                |_, cat, rule| lex(0.25, cat, rule),
+            ));
+            actions.push(crate::wpda_transitions::prefix::enter_leading_child(
+                0,
+                7,
+                0,
+                crate::wpda_runtime::lex_one,
+            ));
+        }
+        actions.push(WpdaStepAction::Idle);
+        actions.reverse();
+        actions
+    }
+
     #[test]
-    fn leading_child_epsilon_state_has_distinct_identity_and_exact_floor() {
-        type TestWalker = WpdaWalker<LexicographicWeight, ScriptedEngine>;
-        let state = WpdaState::EnterLeadingChild { source_src_idx: 3, inner_bp: 7 };
-        assert_eq!(TestWalker::state_binding_power_floor(&state), Some(7));
-        assert_ne!(
-            TestWalker::cgll_pure_state_slot_ident(&state),
-            TestWalker::cgll_pure_state_slot_ident(&WpdaState::EnterLeadingChild {
-                source_src_idx: 4,
-                inner_bp: 7,
-            }),
-        );
-        assert_ne!(
-            TestWalker::cgll_pure_state_slot_ident(&state),
-            TestWalker::cgll_pure_state_slot_ident(&WpdaState::EnterLeadingChild {
-                source_src_idx: 3,
-                inner_bp: 8,
-            }),
-        );
-        assert_eq!(TestWalker::cgll_pure_repair_state_at(&state, 91), state);
+    fn leading_call_walker_enforces_exact_resource_caps() {
+        let source = crate::wpda_runtime::SliceTokenSource::new(&[]);
+        let run = |limits| {
+            let mut walker = WpdaWalker::new_for_category_with_limits(
+                ScriptedEngine::new(leading_call_script(2)),
+                0,
+                0,
+                limits,
+            );
+            let result = walker.run_to_end_of_input_limited(&source);
+            (walker, result)
+        };
+        let (reference, result) = run(WalkerResourceLimits { parse_items: 100, forest_nodes: 100 });
+        assert_eq!(result, Ok(()));
+        assert!(reference.engine.script.borrow().is_empty());
+        assert_eq!(reference.resource_items_used, 5);
+        let exact = WalkerResourceLimits {
+            parse_items: reference.resource_items_used,
+            forest_nodes: reference.sppf.len(),
+        };
+        assert!(exact.forest_nodes > 0);
+        assert_eq!(run(exact).1, Ok(()));
+        for limits in [
+            WalkerResourceLimits {
+                parse_items: exact.parse_items - 1,
+                ..exact
+            },
+            WalkerResourceLimits {
+                forest_nodes: exact.forest_nodes - 1,
+                ..exact
+            },
+        ] {
+            let (mut walker, result) = run(limits);
+            let error = result.expect_err("one missing resource refuses the request");
+            let remaining = walker.engine.script.borrow().len();
+            assert!(remaining > 0);
+            let nodes = walker.sppf.len();
+            let links = walker.sppf.link_count();
+            assert_eq!(walker.run_to_end_of_input_limited(&source), Err(error.clone()));
+            assert_eq!(walker.engine.script.borrow().len(), remaining);
+            assert_eq!((walker.sppf.len(), walker.sppf.link_count()), (nodes, links));
+            assert!(matches!(walker.resolve_at_end_of_input(&source),
+                WpdaResolveResult::RealizationFailed { error: RealizationError::Resource(actual), .. } if actual == error));
+        }
+    }
+
+    #[test]
+    fn leading_call_walker_runs_deep_pairs_on_small_native_stack() {
+        std::thread::Builder::new()
+            .stack_size(256 * 1024)
+            .spawn(|| {
+                let depth = 2048;
+                let source = crate::wpda_runtime::SliceTokenSource::new(&[]);
+                let mut walker = WpdaWalker::new_for_category_with_limits(
+                    ScriptedEngine::new(leading_call_script(depth)),
+                    0,
+                    0,
+                    WalkerResourceLimits {
+                        parse_items: 2 * usize::from(depth) + 1,
+                        forest_nodes: 16 * usize::from(depth),
+                    },
+                );
+                walker.run_to_end_of_input_limited(&source).unwrap();
+                assert!(walker.engine.script.borrow().is_empty());
+                assert_eq!(walker.resource_items_used, 2 * usize::from(depth) + 1);
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 
     #[test]
