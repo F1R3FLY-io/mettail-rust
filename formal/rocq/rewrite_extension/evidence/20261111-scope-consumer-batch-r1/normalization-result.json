@@ -1,0 +1,297 @@
+{
+  "task": 14209,
+  "public_id": "mettail-m1-scope-field-normalization",
+  "result": "pass",
+  "component": "Normalize indexed scope fields through existing work stacks.",
+  "implementation_commit": "e7f2257cb305f39dee7ba77d88aad2698518a87d",
+  "completion_record": "This record completes the component acceptance evidence for the shared implementation commit.",
+  "shared_result": "result.json",
+  "shared_result_sha256": "addd86886311d6085f0de88288f90d30793b4d96f5f99cac92cd81b6f6fd9606",
+  "proof_receipt": "../20261111-indexed-scope-normalization-r1/reused-proof-before-rust.json",
+  "proof_receipt_sha256": "c9ecebeec9aa196539df7a4a8f6f443c20ddf636ae63790e44478a7566fd69ef",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "indexed_scope_events_keep_existing_forward_field_order",
+      "properties": [
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_required_identity_matches_existing_scope_operations"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "normalization_retains_pattern_without_equating_fresh_readback_identity",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "absent_scope_retains_original_field_index",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "scope_segment_counts_are_distinct",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_string_required_fields_keep_arity_and_body_category",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "multi_one_and_absent_have_different_segment_counts",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "optional_scope_reuses_exact_reference_and_frame",
+      "properties": [
+        "indexed_semantic_readback_retains_bound_coordinates",
+        "indexed_normalization_retains_bound_coordinates"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "exact_interval",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "every_field_starts_after_the_complete_previous_segments",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "cursors_advance_by_segment_width_not_logical_index",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "full_segments_consume_exactly_their_suffix",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "fused_results_use_the_existing_exact_frame_interval",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "shared_assembly_reuses_exact_suffix_and_prefix",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "absent_scope_has_no_body_work",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "present_scope_retains_exact_coordinates_pattern_and_policy",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "absent_scope_never_reads_a_body_slot",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "present_scope_rebuilds_the_saved_pattern_from_its_slot_once",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "other_slots_cannot_change_scope_reconstruction",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "sibling_scopes_use_the_same_parent_operation",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "planned_body_slots_are_exact_and_consecutive",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "planned_body_slots_cannot_alias",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "ScopeBindingReservation.raw_reconstruction_preserves_both_parts",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+      "law": "ScopeBindingReservation.raw_reconstruction_has_no_closing_dispatch",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_normalization_retains_bound_coordinates",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    }
+  ],
+  "properties": [
+    "indexed_identity_and_normalization_preserve_exact_fields",
+    "indexed_normalization_retains_bound_coordinates",
+    "indexed_optional_normalization_uses_exact_distinct_slots",
+    "indexed_required_identity_matches_existing_scope_operations",
+    "indexed_required_normalization_preserves_patterns_and_result_intervals",
+    "indexed_scope_sequence_offsets_follow_expanded_prefix",
+    "indexed_semantic_readback_retains_bound_coordinates",
+    "indexed_semantic_round_trip_keeps_scope_segments",
+    "indexed_semantic_sequence_neighbors_keep_their_positions",
+    "indexed_string_lowering_keeps_physical_segments",
+    "indexed_string_required_fields_keep_arity_and_body_category"
+  ],
+  "checks": [
+    {
+      "receipt": "normalization-regressions-attempt1.json",
+      "sha256": "712b60c55538802bb12e846703f91685115fa97e329bdc4cb57eb0e4920f23f5"
+    },
+    {
+      "receipt": "compiled-consumer-fixture-attempt3.json",
+      "sha256": "47ea63a42dcaf7d3027fe1d727c3173fdb8c852dc7adb965d807e3267152ce09"
+    }
+  ],
+  "coverage": [
+    "Ordinary, tagged, shared, and fused paths retain exact patterns and binding coordinates.",
+    "Absent fields allocate no result slot.",
+    "Present body slots remain distinct.",
+    "Sequence offsets include expanded prefix widths."
+  ],
+  "documentation": "../../docs/IndexedScopeConsumers.md",
+  "scope_limits": [
+    "Complete constructor activation remains task14213.",
+    "Primary DDL and public node acceptance remain open.",
+    "Final completion audits remain deferred."
+  ]
+}
