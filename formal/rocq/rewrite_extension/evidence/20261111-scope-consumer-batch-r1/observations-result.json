@@ -1,0 +1,129 @@
+{
+  "task": 14206,
+  "public_id": "mettail-m1-scope-field-observations",
+  "result": "pass",
+  "component": "Traverse scope fields in generated structural observations.",
+  "implementation_commit": "e7f2257cb305f39dee7ba77d88aad2698518a87d",
+  "completion_record": "This record completes the component acceptance evidence for the shared implementation commit.",
+  "shared_result": "result.json",
+  "shared_result_sha256": "addd86886311d6085f0de88288f90d30793b4d96f5f99cac92cd81b6f6fd9606",
+  "proof_receipt": "../20261111-indexed-scope-observations-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "20f54ec6dee1555d984aba311565027c8284c79aa3862e7b933062a54006c1e7",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "absent_scope_has_no_observation_body",
+      "properties": [
+        "indexed_observations_visit_only_present_bodies",
+        "indexed_source_fields_preserve_roles_charges_and_refusal"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "present_scope_uses_original_ordinal_category_role_and_depth",
+      "properties": [
+        "indexed_required_observations_keep_body_distance_and_pattern",
+        "indexed_source_fields_preserve_roles_charges_and_refusal"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "pattern_identity_cannot_change_body_observations",
+      "properties": [
+        "indexed_required_observations_keep_body_distance_and_pattern"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "optional_debug_wraps_exactly_the_existing_scope",
+      "properties": [
+        "indexed_observations_visit_only_present_bodies"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "indexed_debug_groups_keep_forward_field_order",
+      "properties": [
+        "indexed_observations_visit_only_present_bodies"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "checked_source_requests_are_exact_role_presence_projection_and_job",
+      "properties": [
+        "indexed_source_fields_preserve_roles_charges_and_refusal"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "checked_source_refusal_prevents_body_queue",
+      "properties": [
+        "indexed_source_fields_preserve_roles_charges_and_refusal"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "law": "successful_checked_source_keeps_the_ordinary_observation",
+      "properties": [
+        "indexed_source_fields_preserve_roles_charges_and_refusal",
+        "indexed_source_occurrences_follow_field_order"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    }
+  ],
+  "properties": [
+    "indexed_observations_visit_only_present_bodies",
+    "indexed_required_observations_keep_body_distance_and_pattern",
+    "indexed_source_fields_preserve_roles_charges_and_refusal",
+    "indexed_source_occurrences_follow_field_order"
+  ],
+  "checks": [
+    {
+      "receipt": "debug-regressions-attempt1.json",
+      "sha256": "30adfd3714c0c41b5123d9e124eeb84574e91ae01d089e210c8ffe46c2c91014"
+    },
+    {
+      "receipt": "depth-regressions-attempt1.json",
+      "sha256": "42224da04096ef095591fd68f8322248b5382a2bd14dc6b5f43d97d3f3de7c32"
+    },
+    {
+      "receipt": "ground-regressions-attempt1.json",
+      "sha256": "4951804aa705b81f6c09dfdb8cedd7b362a2a599b611fff49cfcfc279b92e727"
+    },
+    {
+      "receipt": "source-regressions-attempt1.json",
+      "sha256": "5d90b7e6c204b99cdfda955c21f463a97277323fd2fce2bdafd8a49feadfb3ac"
+    },
+    {
+      "receipt": "compiled-consumer-fixture-attempt3.json",
+      "sha256": "47ea63a42dcaf7d3027fe1d727c3173fdb8c852dc7adb965d807e3267152ce09"
+    }
+  ],
+  "coverage": [
+    "Absent fields publish no body task.",
+    "Depth uses the constructor edge distance.",
+    "Source inspection retains the original field ordinal, category, and body reference.",
+    "Every refused reservation prevents the corresponding body queue."
+  ],
+  "documentation": "../../docs/IndexedScopeConsumers.md",
+  "scope_limits": [
+    "Complete constructor activation remains task14213.",
+    "Primary DDL and public node acceptance remain open.",
+    "Final completion audits remain deferred."
+  ]
+}
