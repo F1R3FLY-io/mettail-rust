@@ -1,0 +1,5 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v", line 180, characters 11-17:
+Error: Cannot infer the implicit parameter A of length whose type is 
+"Type" in environment:
+sources : list Segment
+

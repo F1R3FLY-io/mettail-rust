@@ -1,0 +1,39 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T22:14:34Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+  "source_sha256": "8df720a06cfeded2a0bd7678d08316623ab3087ab670057231be4fc513ead67d",
+  "object_sha256": "02090316e9ebf49426ba6b779c041eb990153c54db90cb386733f828aef91cb7",
+  "declarations": [
+    "absent_scope_has_no_observation_body",
+    "present_scope_uses_original_ordinal_category_role_and_depth",
+    "pattern_identity_cannot_change_body_observations",
+    "optional_debug_wraps_exactly_the_existing_scope",
+    "indexed_debug_groups_keep_forward_field_order",
+    "checked_source_requests_are_exact_role_presence_projection_and_job",
+    "checked_source_refusal_prevents_body_queue",
+    "successful_checked_source_keeps_the_ordinary_observation"
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedHashScheduling.v",
+      "source_sha256": "40a56b211c46697920b8a7d9629c299265256688e8837ce478197208f904ff49",
+      "object_sha256": "abb9c7901f8c662cdbb794cb5e42e61f6fcc12cd9b5402a9d8e48f233632f655"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/GeneratedHashHandlerControl.v",
+      "source_sha256": "d84262878f1a60e494007f34223636e22b06aab0eae630b6b9fbd65487fadf74",
+      "object_sha256": "7f2ac921f9b0fb4105f672784158ced1f08d8d07f72f69b9e36b96339b3ad315"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedComparisonScheduling.v",
+      "source_sha256": "7f618d7c9116263cf13971ac4325490be847cb6b93030aa6e6d7c702620560ad",
+      "object_sha256": "de9fa58c713fbbd2f70038698c0a919a73c2519af89519ca9dcad6082e940fb7"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/GeneratedComparisonFieldResults.v",
+      "source_sha256": "a49943e14aaefd3b1ed99810b1f9dd19ebb4bfbb8e32431a253f3af9e6c289bd",
+      "object_sha256": "0d2532fbf8d13b4c3299bd7148fd6213b484c743c7b603bb7a8e9522a69678c8"
+    }
+  ]
+}

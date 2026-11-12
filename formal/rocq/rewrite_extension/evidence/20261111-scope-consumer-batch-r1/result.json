@@ -1,0 +1,166 @@
+{
+  "result": "pass",
+  "tasks": [
+    14205,
+    14206,
+    14209,
+    14211
+  ],
+  "distinct_tests": 126,
+  "generated_behavior_tests": 24,
+  "property_tests": 22,
+  "cases_per_property": 128,
+  "mapped_declarations": 49,
+  "local_declarations": 39,
+  "reused_normalization_declarations": 10,
+  "checks": [
+    {
+      "receipt": "shared-consumer-build-attempt1.json",
+      "sha256": "aa086c714fd5c888e41bd870491650429eca0780ebcbbf99d8a196cb3c9769df",
+      "passed": 0
+    },
+    {
+      "receipt": "consumer-emitters-attempt4.json",
+      "sha256": "c14b623c8a4175d8046f4703f01107f86e592d6e3d00ce9f1c845a382eca9b00",
+      "passed": 1
+    },
+    {
+      "receipt": "compiled-consumer-fixture-attempt3.json",
+      "sha256": "47ea63a42dcaf7d3027fe1d727c3173fdb8c852dc7adb965d807e3267152ce09",
+      "passed": 24
+    },
+    {
+      "receipt": "comparison-regressions-attempt2.json",
+      "sha256": "eb5b119dec8cac7f940fe665d699d9e67ea9d5817b9096022e440f8c7b07f922",
+      "passed": 33
+    },
+    {
+      "receipt": "hash-regressions-attempt1.json",
+      "sha256": "bc8c2bd2f5ace66dcf48334de2f8bafed5d681bed568fc7feeb05634acf54130",
+      "passed": 11
+    },
+    {
+      "receipt": "semantic-hash-regressions-attempt1.json",
+      "sha256": "e5ca491f1e3e882bfc0e9300721a7e015f8af61151a3c2b6e8336a57821d6b68",
+      "passed": 8
+    },
+    {
+      "receipt": "depth-regressions-attempt1.json",
+      "sha256": "42224da04096ef095591fd68f8322248b5382a2bd14dc6b5f43d97d3f3de7c32",
+      "passed": 4
+    },
+    {
+      "receipt": "ground-regressions-attempt1.json",
+      "sha256": "4951804aa705b81f6c09dfdb8cedd7b362a2a599b611fff49cfcfc279b92e727",
+      "passed": 6
+    },
+    {
+      "receipt": "debug-regressions-attempt1.json",
+      "sha256": "30adfd3714c0c41b5123d9e124eeb84574e91ae01d089e210c8ffe46c2c91014",
+      "passed": 2
+    },
+    {
+      "receipt": "source-regressions-attempt1.json",
+      "sha256": "5d90b7e6c204b99cdfda955c21f463a97277323fd2fce2bdafd8a49feadfb3ac",
+      "passed": 2
+    },
+    {
+      "receipt": "normalization-regressions-attempt1.json",
+      "sha256": "712b60c55538802bb12e846703f91685115fa97e329bdc4cb57eb0e4920f23f5",
+      "passed": 14
+    },
+    {
+      "receipt": "semantic-layout-regressions-attempt1.json",
+      "sha256": "ae9a8db7c35e1db71c6f79b0cc8d79a17e55e5944d7806203db25674533978b1",
+      "passed": 11
+    },
+    {
+      "receipt": "semantic-lowering-regressions-attempt1.json",
+      "sha256": "a94aafa5b81bd283e167dd56ba376a584be841bf3d9c4c6751a27eda0a9f82eb",
+      "passed": 2
+    },
+    {
+      "receipt": "semantic-reconstruction-regressions-attempt2.json",
+      "sha256": "017917a1f68d62ec66e87e9c8663093299e4943d0cfd0497e393b4e6e4824b69",
+      "passed": 8
+    }
+  ],
+  "invariant_map": "formal/rocq/rewrite_extension/property-maps/IndexedScopeConsumerOperations.json",
+  "invariant_map_sha256": "57c309d6d6a26afe0a81a4e00a66df172e3afd23e24f39091f5eae48c1b8847e",
+  "source_hashes": {
+    "formal/rocq/rewrite_extension/docs/IndexedScopeConsumers.md": "b6e67a15048f75fa0c5ebb1f5a1d5c9ad192ff1fe477b6d1db1926e754b95bab",
+    "formal/rocq/rewrite_extension/property-maps/IndexedScopeConsumerOperations.json": "57c309d6d6a26afe0a81a4e00a66df172e3afd23e24f39091f5eae48c1b8847e",
+    "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284",
+    "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v": "8df720a06cfeded2a0bd7678d08316623ab3087ab670057231be4fc513ead67d",
+    "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+    "macros/tests/fixtures/indexed_scope_consumers.rs": "efd3c8f1a8cba3eecc67ea18a77804f48187ac8a9843090026175c511e945e4a",
+    "macros/tests/fixtures/indexed_scope_identity.rs": "ab427c1e4713251847abf087e1abd8611ea14901492d33e6b84e8704309bf116",
+    "macros/tests/fixtures/indexed_scope_normalization.rs": "c0baa2dffe2e9be0a63b06f902efcf8d6da0d0a10e0881fd203b16ad0af3f9f2",
+    "macros/tests/fixtures/indexed_scope_observations.rs": "d421926949b7e149c218ed36eea1c14e5ce75733ec4d81c003bc5e1a276776f5",
+    "macros/tests/fixtures/indexed_scope_semantic.rs": "c4f2da840c40883b9a08330ba9b074e231aae2bab5f002a9b9bd9ef8c741c13c",
+    "macros/tests/fixtures/indexed_scope_string.rs": "bbf9b4811019a5102faaa248e6e45ee95a61e23941efecdcfaf57e0331c7d618",
+    "macros/tests/support/indexed_scope_consumers.rs": "cd63fa9237a83ac82d68f56e6c15f744f5edbbb3bbbcca7bd0826380f3b5438d",
+    "scripts/verify-indexed-scope-consumer-proof.py": "3c62ee7d4efce678a49e8bb3dcaea1751b658c8c1ac9cef552d0e7cd8c612491",
+    "scripts/verify-indexed-scope-segments-proof.py": "13b6c399ce7054df2a073fe9b862fbbafa84da43bfd2224b20f2d3f01b3f0c98",
+    "scripts/verify-scope-consumer-batch.py": "e1d07a47654118718ad8a9362a8cdb2fb79bdefe94b4938a30d4fca241edd999",
+    "macros/src/gen/runtime/dovetail_report.rs": "f2aa47d337c6e57a69a9e61f61504c457f968cc385931ef8e051f3be576dc58b",
+    "macros/src/gen/runtime/dovetail_report/reconstruct.rs": "8f06ce4c19ff81651416d5a9b96ecbef40a497a78d773509c18da060ad8cd217",
+    "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs": "aadc3a97ee139b725e825de66b32cc843360ea98ac71bf09db499441cc59c30d",
+    "macros/src/gen/runtime/dovetail_report/typed_lowering.rs": "ad6bd501100419d52ac153127a9b4d0581606a67de91fc826d420bdaa2ec547a",
+    "macros/src/gen/syntax/debug.rs": "3014ca319744472ad45f3441321b2fd969789ad0e8fb5a5b00e59c91b9fe1217",
+    "macros/src/gen/term_ops/checked_source.rs": "7c9b2891ebaccaafccf45efa9d47451e6f59e8e89efb0111404eb9683fdf5442",
+    "macros/src/gen/term_ops/collection_walk.rs": "bebf7c2fae280bc14cb37f43d8a15c2af0bcf1d7c76daa3639ab6628f9fb5ba7",
+    "macros/src/gen/term_ops/depth.rs": "d51030af6387d70d41abc148fd8c4769808c41fa5271da4ce0f0d1b3ba72041b",
+    "macros/src/gen/term_ops/ground.rs": "12fbadd7c5e88098a4b575a1ef7ac803e8130345cf2a236b914905b0457493e5",
+    "macros/src/gen/term_ops/iterative_cmp.rs": "2fa0427f6de3276f80f0c23d0650173ca60f251f2aafd49490dd7ea98e820a0d",
+    "macros/src/gen/term_ops/iterative_cmp_census_tests.rs": "913ea0b6a7ed03619352e0a822dbd3b501e4b9da18923ffc66b098ed2cc5b9c3",
+    "macros/src/gen/term_ops/iterative_hash.rs": "5b3dc1dc9b676ed0b210a2deb2d53867c9440eba510274b954542467d5a15472",
+    "macros/src/gen/term_ops/mod.rs": "2e4fced78e494a59d10c13bb805cfb72fd2560a4dab137ec198390951c808a81",
+    "macros/src/gen/term_ops/normalize.rs": "7712e5581e4d61c54f170881f3bd4ae57f76cd58e0eb8b608525d0c922dbcfc9",
+    "macros/src/gen/term_ops/semantic_hash.rs": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341",
+    "macros/src/gen/term_ops/source_profile_tests.rs": "4d2d26c1e279e50f05584d9bb7e0f2ce16e53de72a7beabe58bb4a55b2812675"
+  },
+  "behavior_receipt_continuity": {
+    "result": "pass",
+    "method": "All macro source hashes match the passing behavior receipt after reversal of only the two reviewed test assertions.",
+    "changed_test_files": [
+      "macros/src/gen/term_ops/iterative_cmp_census_tests.rs",
+      "macros/src/gen/runtime/dovetail_report/reconstruct.rs"
+    ]
+  },
+  "assertion_corrections": {
+    "constructor_count": {
+      "old": 2324,
+      "new": 2329,
+      "additions": {
+        "2cd289f4": [
+          "DdlCarrierStr"
+        ],
+        "d13497df": [
+          "DdlTheoryRewritesNamed",
+          "DdlTheoryRewritesNamedImplicit",
+          "DdlEquationTypedDirect",
+          "DdlEquationTypedConditional"
+        ]
+      },
+      "plan_note": 28162
+    },
+    "reconstruction": "Measure physical segments, reject an incomplete child cursor, then assemble with the measured value count.",
+    "plan_notes": [
+      28162,
+      28163
+    ]
+  },
+  "limits": {
+    "cargo_jobs": 1,
+    "memory_bytes": 6442450944,
+    "swap_bytes": 0,
+    "temporary_directory": "target/tmp"
+  },
+  "scope_limits": [
+    "Complete constructor producer activation remains task14213.",
+    "Direct rule-pattern scope expansion remains with12355 and12356.",
+    "Primary F1r3lang DDL and public node acceptance remain open.",
+    "Final completion audits remain deferred."
+  ]
+}

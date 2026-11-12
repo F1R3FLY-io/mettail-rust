@@ -730,7 +730,7 @@ fn checked_cmp_fields_supported(fields: &[FieldInfo], language: &LanguageDef) ->
                         | Some(crate::gen::term_ops::subst::OpaqueLeafKind::GuestBody)
                 )
         },
-        FieldCarrier::Child | FieldCarrier::OptionalChild => {
+        FieldCarrier::Child | FieldCarrier::OptionalChild | FieldCarrier::Scope { .. } => {
             language.types.iter().any(|ty| ty.name == field.category)
         },
         FieldCarrier::Collection { coll_type } | FieldCarrier::OptionalCollection { coll_type } => {
@@ -1887,6 +1887,50 @@ fn generate_eq_variant_arm(
         },
     }
 }
+fn eq_scope_stmts(
+    body_cat: &Ident,
+    left: &Ident,
+    right: &Ident,
+    emission: &CmpEmissionNames,
+) -> TokenStream {
+    let task_enum = &emission.task_enum;
+    let body_task = format_ident!("Cmp{}", body_cat);
+    let native_guard = emission.native_ne_guard(quote! { l_pat }, quote! { r_pat });
+    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
+    quote! {{
+        let l_pat = &#left.inner().unsafe_pattern;
+        let r_pat = &#right.inner().unsafe_pattern;
+        #native_guard
+        let l_body: *const #body_cat = &*#left.inner().unsafe_body;
+        let r_body: *const #body_cat = &*#right.inner().unsafe_body;
+        #push_body;
+    }}
+}
+
+fn cmp_scope_pushes(
+    body_cat: &Ident,
+    left: &Ident,
+    right: &Ident,
+    multiple: bool,
+    emission: &CmpEmissionNames,
+) -> TokenStream {
+    let task_enum = &emission.task_enum;
+    let body_task = format_ident!("Cmp{}", body_cat);
+    let pattern_order = emission.pattern_order(quote! { l_pats }, quote! { r_pats }, multiple);
+    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
+    let push_pattern = emission.push_verdict(quote! { pat_ord });
+    quote! {{
+        let l_scope = #left.inner();
+        let r_scope = #right.inner();
+        let l_pats = &l_scope.unsafe_pattern;
+        let r_pats = &r_scope.unsafe_pattern;
+        #pattern_order
+        let l_body: *const #body_cat = &*l_scope.unsafe_body;
+        let r_body: *const #body_cat = &*r_scope.unsafe_body;
+        #push_body;
+        #push_pattern;
+    }}
+}
 
 /// ★ #197 — the ONE construction of an `eq` arm body, shared by `Regular`,
 /// `Binder` and `MultiBinder`.
@@ -1934,6 +1978,25 @@ fn eq_arm_stmts(
             // capture is the identical direct-Eq with no `CmpTask` descent. All
             // three are also correct under an `Option`, because `Option<T>: PartialEq`
             // whenever `T` is — which is why the carrier absorbs optionality.
+            FieldCarrier::Scope { optional, .. } => {
+                if optional {
+                    let inner = eq_scope_stmts(
+                        &field.category,
+                        &format_ident!("__left_scope"),
+                        &format_ident!("__right_scope"),
+                        emission,
+                    );
+                    quote! {
+                        match (#lname.as_ref(), #rname.as_ref()) {
+                            (None, None) => {},
+                            (Some(__left_scope), Some(__right_scope)) => { #inner },
+                            _ => return #false_value,
+                        }
+                    }
+                } else {
+                    eq_scope_stmts(&field.category, lname, rname, emission)
+                }
+            },
             FieldCarrier::Leaf => emission.native_ne_guard(quote! { #lname }, quote! { #rname }),
 
             // Optional-Collection: compare the option tag, then route
@@ -2049,7 +2112,6 @@ fn generate_eq_binder_arm(
     language: &LanguageDef,
     emission: &CmpEmissionNames,
 ) -> TokenStream {
-    let task_enum = &emission.task_enum;
     let total_fields = pre_scope_fields.len() + 1; // pre-scope fields + scope
     let left_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("l{}", i)).collect();
     let right_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("r{}", i)).collect();
@@ -2058,23 +2120,10 @@ fn generate_eq_binder_arm(
     let scope_right = &right_names[total_fields - 1];
 
     // Compare scope: compare pattern directly, push body comparison task
-    let body_task = format_ident!("Cmp{}", body_cat);
     let routing = emission.routing();
     let contribution = emission.inspect_contribution(1, 0);
-    let routing = quote! { #routing #contribution };
-    let native_guard = emission.native_ne_guard(quote! { l_pat }, quote! { r_pat });
-    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
-    let scope_stmts = quote! {
-        {
-            #routing
-            let l_pat = &#scope_left.inner().unsafe_pattern;
-            let r_pat = &#scope_right.inner().unsafe_pattern;
-            #native_guard
-            let l_body: *const #body_cat = &*#scope_left.inner().unsafe_body;
-            let r_body: *const #body_cat = &*#scope_right.inner().unsafe_body;
-            #push_body;
-        }
-    };
+    let scope = eq_scope_stmts(body_cat, scope_left, scope_right, emission);
+    let scope_stmts = quote! {{ #routing #contribution #scope }};
 
     // ★ #197 — the pre-scope fields go through the SHARED builder. This loop used
     // to be a hand-copy that tested `is_predicate` and `is_collection` and nothing
@@ -2104,7 +2153,6 @@ fn generate_eq_multi_binder_arm(
     language: &LanguageDef,
     emission: &CmpEmissionNames,
 ) -> TokenStream {
-    let task_enum = &emission.task_enum;
     let total_fields = pre_scope_fields.len() + 1;
     let left_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("l{}", i)).collect();
     let right_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("r{}", i)).collect();
@@ -2112,23 +2160,10 @@ fn generate_eq_multi_binder_arm(
     let scope_left = &left_names[total_fields - 1];
     let scope_right = &right_names[total_fields - 1];
 
-    let body_task = format_ident!("Cmp{}", body_cat);
     let routing = emission.routing();
     let contribution = emission.inspect_contribution(1, 0);
-    let routing = quote! { #routing #contribution };
-    let native_guard = emission.native_ne_guard(quote! { l_pat }, quote! { r_pat });
-    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
-    let scope_stmts = quote! {
-        {
-            #routing
-            let l_pat = &#scope_left.inner().unsafe_pattern;
-            let r_pat = &#scope_right.inner().unsafe_pattern;
-            #native_guard
-            let l_body: *const #body_cat = &*#scope_left.inner().unsafe_body;
-            let r_body: *const #body_cat = &*#scope_right.inner().unsafe_body;
-            #push_body;
-        }
-    };
+    let scope = eq_scope_stmts(body_cat, scope_left, scope_right, emission);
+    let scope_stmts = quote! {{ #routing #contribution #scope }};
 
     // ★ #197 — the SHARED builder. This is the arm that went RED: `class3opt`'s
     // `PInputsOptTagged . ns:Vec(Name), *opt(qs:Vec(Proc)), ^[xs].p:[Name* -> Proc]`
@@ -2723,7 +2758,7 @@ fn cmp_arm_stmts(
             // A leaf is not a category, so no `Cmp<Cat>` task can carry it.
             FieldCarrier::Leaf => false,
             // A boxed category child, optional or not.
-            FieldCarrier::Child | FieldCarrier::OptionalChild => true,
+            FieldCarrier::Child | FieldCarrier::OptionalChild | FieldCarrier::Scope { .. } => true,
             // The option tag is explicit; `Some`/`Some` delegates to the
             // inner-container plan.
             FieldCarrier::OptionalCollection { coll_type } => matches!(
@@ -2784,6 +2819,27 @@ fn cmp_arm_stmts(
             // A leaf inside the pushed segment: its verdict is computed now and
             // consulted in position order. This is the case the eager prefix
             // could not express, and the reason it had to swallow collections.
+            FieldCarrier::Scope { multiple, optional } => {
+                if optional {
+                    let inner = cmp_scope_pushes(
+                        &field.category,
+                        &format_ident!("__left_scope"),
+                        &format_ident!("__right_scope"),
+                        multiple,
+                        emission,
+                    );
+                    quote! {
+                        match (#lname.as_ref(), #rname.as_ref()) {
+                            (None, None) => {},
+                            (None, Some(_)) => { #push_less; },
+                            (Some(_), None) => { #push_greater; },
+                            (Some(__left_scope), Some(__right_scope)) => { #inner },
+                        }
+                    }
+                } else {
+                    cmp_scope_pushes(&field.category, lname, rname, multiple, emission)
+                }
+            },
             FieldCarrier::Leaf => emission.native_cmp_verdict(quote! { #lname }, quote! { #rname }),
 
             // `Option<Container>: Ord` uses `None < Some`; `Some`/`Some` then
@@ -2903,41 +2959,16 @@ fn generate_cmp_binder_arm(
     language: &LanguageDef,
     emission: &CmpEmissionNames,
 ) -> TokenStream {
-    let task_enum = &emission.task_enum;
     let total_fields = pre_scope_fields.len() + 1;
     let left_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("l{}", i)).collect();
     let right_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("r{}", i)).collect();
 
     let scope_left = &left_names[total_fields - 1];
     let scope_right = &right_names[total_fields - 1];
-    let body_task = format_ident!("Cmp{}", body_cat);
     let routing = emission.routing();
     let contribution = emission.inspect_contribution(1, 0);
-    let routing = quote! { #routing #contribution };
-    let pattern_order = emission.pattern_order(
-        quote! { &l_scope.unsafe_pattern },
-        quote! { &r_scope.unsafe_pattern },
-        false,
-    );
-    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
-    let push_pattern = emission.push_verdict(quote! { pat_ord });
-
-    // Pop order within the group must be pattern-then-body, so the pushes are
-    // body-then-pattern. Unchanged from the pre-#162 arm in WHAT it compares —
-    // only the body descent's ordering relative to the pre-scope fields moves,
-    // and it moves to the position the field order says it should have.
-    let scope_pushes = quote! {
-        {
-            #routing
-            let l_scope = #scope_left.inner();
-            let r_scope = #scope_right.inner();
-            #pattern_order
-            let l_body: *const #body_cat = &*l_scope.unsafe_body;
-            let r_body: *const #body_cat = &*r_scope.unsafe_body;
-            #push_body;
-            #push_pattern;
-        }
-    };
+    let scope = cmp_scope_pushes(body_cat, scope_left, scope_right, false, emission);
+    let scope_pushes = quote! {{ #routing #contribution #scope }};
 
     let stmts = cmp_arm_stmts(
         pre_scope_fields,
@@ -2969,35 +3000,16 @@ fn generate_cmp_multi_binder_arm(
     language: &LanguageDef,
     emission: &CmpEmissionNames,
 ) -> TokenStream {
-    let task_enum = &emission.task_enum;
     let total_fields = pre_scope_fields.len() + 1;
     let left_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("l{}", i)).collect();
     let right_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("r{}", i)).collect();
 
     let scope_left = &left_names[total_fields - 1];
     let scope_right = &right_names[total_fields - 1];
-    let body_task = format_ident!("Cmp{}", body_cat);
     let routing = emission.routing();
     let contribution = emission.inspect_contribution(1, 0);
-    let routing = quote! { #routing #contribution };
-    let pattern_order = emission.pattern_order(quote! { l_pats }, quote! { r_pats }, true);
-    let push_body = emission.push_task(quote! { #task_enum::#body_task(l_body, r_body) });
-    let push_pattern = emission.push_verdict(quote! { pat_ord });
-
-    let scope_pushes = quote! {
-        {
-            #routing
-            let l_scope = #scope_left.inner();
-            let r_scope = #scope_right.inner();
-            let l_pats = &l_scope.unsafe_pattern;
-            let r_pats = &r_scope.unsafe_pattern;
-            #pattern_order
-            let l_body: *const #body_cat = &*l_scope.unsafe_body;
-            let r_body: *const #body_cat = &*r_scope.unsafe_body;
-            #push_body;
-            #push_pattern;
-        }
-    };
+    let scope = cmp_scope_pushes(body_cat, scope_left, scope_right, true, emission);
+    let scope_pushes = quote! {{ #routing #contribution #scope }};
 
     let stmts = cmp_arm_stmts(
         pre_scope_fields,
@@ -3675,4 +3687,71 @@ mod carrier_cell_census {
             );
         }
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_comparison_fixture(language: &LanguageDef) -> TokenStream {
+    let mut functions = Vec::new();
+    for (multiple, carrier, suffix) in
+        [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+    {
+        let fields = [super::subst::indexed_scope_binding::scope_field(multiple, false)];
+        for checked in [false, true] {
+            let emission = if checked {
+                CmpEmissionNames::checked()
+            } else {
+                CmpEmissionNames::ordinary()
+            };
+            let generics = emission.generics();
+            let parameters = emission.parameters();
+            let arguments = emission.arguments();
+            for equality in [false, true] {
+                let name = format_ident!(
+                    "{}_{}_required_{}",
+                    if checked { "checked" } else { "ordinary" },
+                    if equality { "eq" } else { "cmp" },
+                    suffix
+                );
+                let value = if equality {
+                    quote! { bool }
+                } else {
+                    quote! { std::cmp::Ordering }
+                };
+                let result = emission.result_type(value);
+                let driver = if equality {
+                    &emission.eq_driver
+                } else {
+                    &emission.cmp_driver
+                };
+                let statements = if equality {
+                    eq_arm_stmts(
+                        &fields,
+                        &[format_ident!("left")],
+                        &[format_ident!("right")],
+                        None,
+                        language,
+                        &emission,
+                    )
+                } else {
+                    cmp_arm_stmts(
+                        &fields,
+                        &[format_ident!("left")],
+                        &[format_ident!("right")],
+                        None,
+                        language,
+                        &emission,
+                    )
+                };
+                functions.push(quote! {
+                    fn #name #generics(left: &#carrier, right: &#carrier #parameters) -> #result {
+                        let mut tasks = Vec::new();
+                        let stack = &mut tasks;
+                        #(#statements)*
+                        #driver(stack #arguments)
+                    }
+                });
+            }
+        }
+    }
+    quote! { #(#functions)* }
 }

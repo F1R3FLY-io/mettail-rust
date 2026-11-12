@@ -417,6 +417,19 @@ fn field_depth_pushes(
     child_dist: &TokenStream,
     language: &LanguageDef,
 ) -> TokenStream {
+    if field.scope.is_some() {
+        let task = format_ident!("Depth{}", field.category);
+        if field.is_optional {
+            return quote! {
+                if let Some(__scope) = #name.as_ref() {
+                    stack.push(DepthTask::#task(__scope.inner().unsafe_body.as_ref() as *const _, #child_dist));
+                }
+            };
+        }
+        return quote! {
+            stack.push(DepthTask::#task(#name.inner().unsafe_body.as_ref() as *const _, #child_dist));
+        };
+    }
     if field.is_predicate || field.is_opaque_leaf() {
         return quote! {};
     }
@@ -641,4 +654,29 @@ mod tests {
              which does not exist"
         );
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_depth_fixture(language: &LanguageDef) -> TokenStream {
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+        .into_iter()
+        .map(|(multiple, carrier, suffix)| {
+            let field = super::subst::indexed_scope_binding::scope_field(multiple, false);
+            let name = format_ident!("depth_required_{}", suffix);
+            let visit = field_depth_pushes(
+                &field,
+                &format_ident!("source"),
+                &quote! { distance },
+                language,
+            );
+            quote! {
+                fn #name(source: &#carrier, distance: u32) -> u32 {
+                    let mut tasks = Vec::new();
+                    let stack = &mut tasks;
+                    #visit
+                    depth_iterative(stack)
+                }
+            }
+        });
+    quote! { #(#functions)* }
 }

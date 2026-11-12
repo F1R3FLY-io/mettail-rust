@@ -1011,6 +1011,7 @@ fn checked_hash_collection_supported(
 fn checked_hash_fields_supported(fields: &[FieldInfo], language: &LanguageDef) -> bool {
     fields.iter().all(|field| {
         !field.is_predicate
+            && (field.scope.is_none() || language.types.iter().any(|ty| ty.name == field.category))
             && (!field.is_collection
                 || checked_hash_collection_supported(
                     &field.category,
@@ -1315,6 +1316,19 @@ fn hash_field_eagerly(
 /// ★ #162 — the ONE construction of a hash arm body, shared by `Regular`,
 /// `Binder` and `MultiBinder`. See [`generate_hash_regular_arm`] for the scheme
 /// and for the `HASH_ORDER_RESIDUE` fallback.
+fn hash_scope_pushes(body_cat: &Ident, scope: &Ident, emission: &HashEmissionNames) -> TokenStream {
+    let task_enum = &emission.task_enum;
+    let body_task = format_ident!("Hash{}", body_cat);
+    let push_body = emission.push_task(quote! { #task_enum::#body_task(body_ptr) });
+    let push_pattern =
+        emission.push_task(emission.opaque_task(quote! { &#scope.inner().unsafe_pattern }));
+    quote! {{
+        let body_ptr: *const #body_cat = &*#scope.inner().unsafe_body;
+        #push_body;
+        #push_pattern;
+    }}
+}
+
 fn hash_arm_stmts(
     fields: &[FieldInfo],
     field_names: &[Ident],
@@ -1347,6 +1361,22 @@ fn hash_arm_stmts(
         let field_control = emission.inspect_contribution(1 + usize::from(field.is_optional), 0);
         let child_control = emission.inspect_contribution(1, 0);
         let body = match crate::gen::term_ops::collection_walk::field_carrier(field) {
+            crate::gen::term_ops::collection_walk::FieldCarrier::Scope { optional, .. } => {
+                let scope_access = emission.inspect_contribution(2, 0);
+                if optional {
+                    let inner =
+                        hash_scope_pushes(&field.category, &format_ident!("__scope"), emission);
+                    quote! {
+                        match #name.as_ref() {
+                            None => #push_none,
+                            Some(__scope) => { #scope_access #inner #push_some; },
+                        }
+                    }
+                } else {
+                    let inner = hash_scope_pushes(&field.category, name, emission);
+                    quote! { #scope_access #inner }
+                }
+            },
             crate::gen::term_ops::collection_walk::FieldCarrier::Leaf if field.is_optional => {
                 let push = emission.push_task(emission.opaque_task(quote! { __leaf }));
                 quote! {
@@ -1470,25 +1500,13 @@ fn generate_hash_scoped_arm(
     language: &LanguageDef,
     emission: &HashEmissionNames,
 ) -> TokenStream {
-    let task_enum = &emission.task_enum;
     let total_fields = pre_scope_fields.len() + 1;
     let field_names: Vec<Ident> = (0..total_fields).map(|i| format_ident!("f{}", i)).collect();
     let scope_name = &field_names[total_fields - 1];
 
-    let body_task = format_ident!("Hash{}", body_cat);
-    let push_body = emission.push_task(quote! { #task_enum::#body_task(body_ptr) });
-    let push_pattern = emission.push_task(emission.opaque_task(quote! {
-        &#scope_name.inner().unsafe_pattern
-    }));
-    let scope_control = emission.inspect_contribution(3, 0);
-    let scope_pushes = quote! {
-        {
-            #scope_control
-            let body_ptr: *const #body_cat = &*#scope_name.inner().unsafe_body;
-            #push_body;
-            #push_pattern;
-        }
-    };
+    let field_control = emission.inspect_contribution(3, 0);
+    let scope = hash_scope_pushes(body_cat, scope_name, emission);
+    let scope_pushes = quote! {{ #field_control #scope }};
     let hash_stmts =
         hash_arm_stmts(pre_scope_fields, &field_names, Some(scope_pushes), language, emission);
 
@@ -1873,4 +1891,81 @@ mod tests {
             "the None/Some discriminant scheme must be kept: {arm}",
         );
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_checked_fixture(language: &LanguageDef) -> TokenStream {
+    let emission = HashEmissionNames::checked();
+    let tasks = generate_hash_task_enum(language, &emission);
+    let engine = generate_hash_engine(language, &emission);
+    let interfaces = generate_hash_impls(language, &emission);
+    quote! { #tasks #engine #interfaces }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_hash_fixture(language: &LanguageDef) -> TokenStream {
+    let inspection = generate_hash_contribution_inspection(language);
+    let mut functions = Vec::new();
+    for (multiple, carrier, suffix) in
+        [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+    {
+        for optional in [false, true] {
+            let fields = [super::subst::indexed_scope_binding::scope_field(multiple, optional)];
+            let ty = if optional {
+                quote! { Option<#carrier> }
+            } else {
+                carrier.clone()
+            };
+            for emission in [
+                HashEmissionNames::ordinary(),
+                HashEmissionNames::checked(),
+                HashEmissionNames::inspect_contributions(),
+            ] {
+                let mode = if emission.inspecting() {
+                    "controls"
+                } else if emission.admitted() {
+                    "checked"
+                } else {
+                    "ordinary"
+                };
+                let name = format_ident!(
+                    "hash_{}_{}_{}",
+                    mode,
+                    if optional { "optional" } else { "required" },
+                    suffix
+                );
+                let statements =
+                    hash_arm_stmts(&fields, &[format_ident!("source")], None, language, &emission);
+                if emission.inspecting() {
+                    functions.push(quote! {
+                        fn #name<E>(source: &#ty, reserve: &mut impl FnMut(usize, usize) -> Result<(), E>)
+                            -> Result<mettail_runtime::binding_receipt::BindingCharge, mettail_runtime::KeyHashFailure<E>> {
+                            let mut tasks = Vec::new();
+                            let stack = &mut tasks;
+                            let mut contribution = mettail_runtime::binding_receipt::BindingCharge::ZERO;
+                            let state = &mut contribution;
+                            #(#statements)*
+                            Ok(contribution)
+                        }
+                    });
+                } else {
+                    let generics = emission.generics();
+                    let state = emission.state_type();
+                    let parameters = emission.parameters();
+                    let arguments = emission.arguments();
+                    let result = emission.result_type();
+                    let driver = &emission.driver;
+                    functions.push(quote! {
+                        fn #name #generics(source: &#ty, state: &mut #state, #parameters) #result {
+                            let mut tasks = Vec::new();
+                            let stack = &mut tasks;
+                            #(#statements)*
+                            #driver(stack, state #arguments)
+                        }
+                    });
+                }
+            }
+        }
+    }
+    quote! { #inspection #(#functions)* }
 }

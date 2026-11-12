@@ -1,0 +1,27 @@
+{
+  "result": "pass",
+  "checks": [
+    {
+      "command": [
+        "rustfmt",
+        "--edition",
+        "2021",
+        "--check",
+        "macros/src/gen/term_ops/iterative_cmp_census_tests.rs",
+        "macros/src/gen/runtime/dovetail_report/reconstruct.rs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "log_sha256": "8e90b1353dbd931c6023bf0ce5b6ae98dc6c9bba11ae384c2fd9d829d2f35ab7"
+}

@@ -1,0 +1,162 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling indexed-scope-consumer-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/indexed-scope-consumer-fixture)
+warning: unused imports: `CheckedIterativeComparison` and `CheckedIterativeHash`
+  --> src/lib.rs:11:52
+   |
+11 |     Binder, BoundVar, FreeVar, OrdVar, Scope, Var, CheckedIterativeComparison,
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     CheckedIterativeHash,
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_required_identity`
+     --> src/lib.rs:29023:14
+      |
+29023 | macro_rules! check_required_identity {
+      |              ^^^^^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_scope_source`
+     --> src/lib.rs:29940:14
+      |
+29940 | macro_rules! check_scope_source {
+      |              ^^^^^^^^^^^^^^^^^^
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:17:10
+   |
+17 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Term`
+18 | pub enum Term {
+   |          ---- `Term` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: `#[warn(non_local_definitions)]` on by default
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:45:10
+   |
+45 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Case`
+46 | pub enum Case {
+   |          ---- `Case` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `indexed-scope-consumer-fixture` (lib) generated 5 warnings (run `cargo fix --lib -p indexed-scope-consumer-fixture` to apply 1 suggestion)
+warning: `indexed-scope-consumer-fixture` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.16s
+     Running unittests src/lib.rs (target/debug/build/indexed-scope-consumer-fixture/3260f0d31ec05fe7/out/indexed_scope_consumer_fixture-3260f0d31ec05fe7)
+
+running 24 tests
+test indexed_hash_controls_distinguish_presence_from_scope_access ... ok
+test indexed_identity_and_normalization_preserve_exact_fields ... ok
+test indexed_normalization_retains_bound_coordinates ... ok
+test indexed_observations_visit_only_present_bodies ... ok
+test indexed_optional_normalization_uses_exact_distinct_slots ... ok
+test indexed_required_identity_matches_existing_scope_operations ... ok
+test indexed_required_normalization_preserves_patterns_and_result_intervals ... ok
+test indexed_required_observations_keep_body_distance_and_pattern ... ok
+test indexed_required_semantic_stream_is_arity_then_body ... ok
+test indexed_scope_sequence_offsets_follow_expanded_prefix ... ok
+test indexed_selected_scope_keeps_pattern_mode_and_prefix_order ... ok
+test indexed_semantic_identity_ignores_patterns_but_keeps_presence_and_arity ... ok
+test indexed_source_fields_preserve_roles_charges_and_refusal ... ok
+test indexed_source_occurrences_follow_field_order ... ok
+test indexed_source_refusal_does_not_visit_scope_body ... ok
+test string_semantic::indexed_string_lowering_keeps_physical_segments ... ok
+test string_semantic::indexed_string_required_fields_keep_arity_and_body_category ... ok
+test string_semantic::indexed_string_selected_body_uses_declared_category ... ok
+test typed_semantic::indexed_required_semantic_segments_preserve_body_and_declared_mode ... ok
+test typed_semantic::indexed_semantic_inverse_rejects_malformed_scope_segments ... ok
+test typed_semantic::indexed_semantic_prefixes_keep_selected_scope_mode ... ok
+test typed_semantic::indexed_semantic_readback_retains_bound_coordinates ... ok
+test typed_semantic::indexed_semantic_round_trip_keeps_scope_segments ... ok
+test typed_semantic::indexed_semantic_sequence_neighbors_keep_their_positions ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Doc-tests indexed_scope_consumer_fixture
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

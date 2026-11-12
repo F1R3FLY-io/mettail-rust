@@ -237,7 +237,7 @@ impl SemanticTaskUsage {
             | FieldCarrier::OptionalCollection { coll_type } => {
                 self.record_collection(&field.category, &coll_type);
             },
-            FieldCarrier::Child | FieldCarrier::OptionalChild => {},
+            FieldCarrier::Child | FieldCarrier::OptionalChild | FieldCarrier::Scope { .. } => {},
         }
     }
 }
@@ -1287,8 +1287,39 @@ fn semantic_hash_pathmap(pathmap: &TokenStream, schedule: &TokenStream) -> Token
 /// Push one field's complete semantic-hash contribution onto the generated
 /// work stack. Callers visit fields in reverse so the LIFO engine observes the
 /// original field order.
+fn semantic_hash_scope_tasks(body_cat: &Ident, scope: &Ident, multiple: bool) -> TokenStream {
+    let body_task = format_ident!("SemHash{}", body_cat);
+    let arity = if multiple {
+        quote! { #scope.inner().unsafe_pattern.len() }
+    } else {
+        quote! { 1usize }
+    };
+    quote! {{
+        let body_ptr: *const #body_cat = &*#scope.inner().unsafe_body;
+        stack.push(SemanticHashTask::#body_task { value: body_ptr, target, cacheable });
+        stack.push(SemanticHashTask::AbsorbUsize { value: #arity, target });
+    }}
+}
+
 fn semantic_hash_field_tasks(field: &FieldInfo, name: &Ident) -> TokenStream {
     match field_carrier(field) {
+        FieldCarrier::Scope { multiple, optional } => {
+            if optional {
+                let inner =
+                    semantic_hash_scope_tasks(&field.category, &format_ident!("__scope"), multiple);
+                quote! {
+                    match #name.as_ref() {
+                        None => stack.push(SemanticHashTask::AbsorbU8 { value: 0u8, target }),
+                        Some(__scope) => {
+                            #inner
+                            stack.push(SemanticHashTask::AbsorbU8 { value: 1u8, target });
+                        },
+                    }
+                }
+            } else {
+                semantic_hash_scope_tasks(&field.category, name, multiple)
+            }
+        },
         FieldCarrier::Leaf if field.is_optional => quote! {
             match #name.as_ref() {
                 None => stack.push(SemanticHashTask::AbsorbU8 {
@@ -2221,26 +2252,12 @@ fn generate_semantic_scoped_arm(
         .rev()
         .map(|(field, name)| semantic_hash_field_tasks(field, name))
         .collect();
-    let body_task = format_ident!("SemHash{}", body_cat);
-    let arity = if is_multi {
-        quote! { #scope_name.inner().unsafe_pattern.len() }
-    } else {
-        quote! { 1usize }
-    };
+    let scope = semantic_hash_scope_tasks(body_cat, scope_name, is_multi);
 
     quote! {
         #category::#label(#(ref #field_names),*) => {
             state.write_u8(#variant_idx);
-            let body_ptr: *const #body_cat = &*#scope_name.inner().unsafe_body;
-            stack.push(SemanticHashTask::#body_task {
-                value: body_ptr,
-                target,
-                cacheable,
-            });
-            stack.push(SemanticHashTask::AbsorbUsize {
-                value: #arity,
-                target,
-            });
+            #scope
             #(#pre_scope_pushes)*
         }
     }
@@ -2737,4 +2754,26 @@ mod residual_11_1_send_fold_tests {
         assert!(ts.contains("Widget :: EmitMulti"), "reconstructs the synthetic canonical: {ts}");
         assert!(ts.contains("Chan :: Wrap"), "lifts the synthetic channel wrap: {ts}");
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_semantic_hash_fixture() -> TokenStream {
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+        .into_iter()
+        .map(|(multiple, carrier, suffix)| {
+            let field = super::subst::indexed_scope_binding::scope_field(multiple, false);
+            let name = format_ident!("semantic_required_{}", suffix);
+            let visit = semantic_hash_field_tasks(&field, &format_ident!("source"));
+            quote! {
+                fn #name<H: Hasher>(source: &#carrier, state: &mut H) {
+                    let target = SemanticHashTarget::Root;
+                    let cacheable = false;
+                    let mut tasks = Vec::new();
+                    let stack = &mut tasks;
+                    #visit
+                    semantic_hash_iterative(stack, &mut __MettailFlatSemanticSink(state));
+                }
+            }
+        });
+    quote! { #(#functions)* }
 }

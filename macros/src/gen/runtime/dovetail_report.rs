@@ -1280,6 +1280,39 @@ fn field_child_expr(
     quote! { #child_fn(eg, #field_var.as_ref()) }
 }
 
+fn append_field_children(
+    language: &LanguageDef,
+    owner: &str,
+    index: usize,
+    field: &FieldInfo,
+    source: &Ident,
+) -> TokenStream {
+    let Some(scope) = &field.scope else {
+        let child = field_child_expr(language, owner, index, field, source);
+        return quote! { __children.push(#child); };
+    };
+    let binder_label = lit(&format!("{owner}::binder"));
+    let none_label = lit(&format!("{owner}::field{index}::None"));
+    let body = category_lowering_fn(&field.category);
+    let arity = if scope.multiple {
+        quote! { __scope.inner().unsafe_pattern.len() }
+    } else {
+        quote! { 1usize }
+    };
+    let present = quote! {
+        __children.push(eg.add(::dovetail::egraph::ENode::leaf(format!("{}::arity::{}", #binder_label, #arity))));
+        __children.push(#body(eg, __scope.inner().unsafe_body.as_ref()));
+    };
+    if field.is_optional {
+        quote! {
+            if let Some(__scope) = #source.as_ref() { #present }
+            else { __children.push(eg.add(::dovetail::egraph::ENode::leaf(#none_label.to_string()))); }
+        }
+    } else {
+        quote! { { let __scope = #source; #present } }
+    }
+}
+
 fn regular_arm(
     language: &LanguageDef,
     category: &Ident,
@@ -1295,11 +1328,12 @@ fn regular_arm(
         .iter()
         .zip(field_vars.iter())
         .enumerate()
-        .map(|(i, (field, var))| field_child_expr(language, &owner, i, field, var))
+        .map(|(i, (field, var))| append_field_children(language, &owner, i, field, var))
         .collect();
     quote! {
         #category::#label(#(#field_vars),*) => {
-            let __children = vec![#(#child_exprs),*];
+            let mut __children = Vec::new();
+            #(#child_exprs)*
             eg.add(::dovetail::egraph::ENode::new(#owner_lit.to_string(), __children))
         }
     }
@@ -1308,6 +1342,7 @@ fn regular_arm(
 fn binder_arm(
     language: &LanguageDef,
     category: &Ident,
+    body_category: &Ident,
     label: &Ident,
     pre_scope_fields: &[FieldInfo],
     multi: bool,
@@ -1323,9 +1358,9 @@ fn binder_arm(
         .iter()
         .zip(pre_vars.iter())
         .enumerate()
-        .map(|(i, (field, var))| field_child_expr(language, &owner, i, field, var))
+        .map(|(i, (field, var))| append_field_children(language, &owner, i, field, var))
         .collect();
-    let body_fn = category_lowering_fn(category);
+    let body_fn = category_lowering_fn(body_category);
     // (FIX-A) The binder position is lowered to an ANONYMOUS, arity-only marker
     // — never the binder's `FreeVar` identity. moniker `Binder`'s `Debug`/`Hash`
     // expose the `FreeVar`'s `unique_id` (a process-global counter freshened by
@@ -1355,7 +1390,10 @@ fn binder_arm(
         #category::#label(#(#pre_vars,)* #scope_var) => {
             let __binder = #binder_child;
             let __body = #body_fn(eg, #scope_var.unsafe_body().as_ref());
-            let __children = vec![#(#pre_child_exprs,)* __binder, __body];
+            let mut __children = Vec::new();
+            #(#pre_child_exprs)*
+            __children.push(__binder);
+            __children.push(__body);
             eg.add(::dovetail::egraph::ENode::new(#owner_lit.to_string(), __children))
         }
     }
@@ -1430,11 +1468,11 @@ fn category_lowering(language: &LanguageDef, category: &Ident) -> TokenStream {
                     }
                 }
             },
-            VariantKind::Binder { label, pre_scope_fields, .. } => {
-                binder_arm(language, category, &label, &pre_scope_fields, false)
+            VariantKind::Binder { label, pre_scope_fields, body_cat, .. } => {
+                binder_arm(language, category, &body_cat, &label, &pre_scope_fields, false)
             },
-            VariantKind::MultiBinder { label, pre_scope_fields, .. } => {
-                binder_arm(language, category, &label, &pre_scope_fields, true)
+            VariantKind::MultiBinder { label, pre_scope_fields, body_cat, .. } => {
+                binder_arm(language, category, &body_cat, &label, &pre_scope_fields, true)
             },
         })
         .collect();
@@ -3566,4 +3604,30 @@ mod tests {
             "the bare scope-variable spelling is unchanged"
         );
     }
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_string_fixture(language: &LanguageDef) -> TokenStream {
+    let lowerers = language
+        .types
+        .iter()
+        .map(|ty| category_lowering(language, &ty.name));
+    quote! { #(#lowerers)* }
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_string_fields_fixture(language: &LanguageDef) -> TokenStream {
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")].into_iter().map(|(multiple, carrier, suffix)| {
+        let field = crate::gen::term_ops::subst::indexed_scope_binding::scope_field(multiple, false);
+        let append = append_field_children(language, "ScopeConsumers::Case::Fields", 2, &field, &format_ident!("source"));
+        let name = format_ident!("string_required_{}", suffix);
+        quote! {
+            fn #name(eg: &mut dovetail::egraph::EGraph<String>, source: &#carrier) -> Vec<dovetail::egraph::EClassId> {
+                let mut __children = Vec::new();
+                #append
+                __children
+            }
+        }
+    });
+    quote! { #(#functions)* }
 }

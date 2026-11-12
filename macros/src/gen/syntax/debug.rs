@@ -120,7 +120,10 @@ fn record_debug_field_collection_uses(
             | FieldCarrier::OptionalCollection { coll_type } => {
                 record_debug_collection_use(uses, field.category.clone(), coll_type, language)
             },
-            FieldCarrier::Leaf | FieldCarrier::Child | FieldCarrier::OptionalChild => {},
+            FieldCarrier::Leaf
+            | FieldCarrier::Child
+            | FieldCarrier::OptionalChild
+            | FieldCarrier::Scope { .. } => {},
         }
     }
 }
@@ -1038,6 +1041,35 @@ fn generate_debug_regular_arm(
     }
 }
 
+fn debug_scope_tasks(body_cat: &Ident, scope: &Ident, depth: &TokenStream) -> TokenStream {
+    let task = format_ident!("Debug{}", body_cat);
+    quote! {{
+        let inner = #scope.inner();
+        if f.alternate() {
+            stack.push(DebugTask::WriteStr("}"));
+            stack.push(DebugTask::Indent(#depth));
+            stack.push(DebugTask::WriteStr(",\n"));
+            stack.push(DebugTask::#task {
+                value: &*inner.unsafe_body as *const _,
+                depth: #depth + 1,
+            });
+            stack.push(DebugTask::WriteStr("body: "));
+            stack.push(DebugTask::Indent(#depth + 1));
+            stack.push(DebugTask::WriteStr(",\n"));
+            stack.push(debug_opaque_task(&inner.unsafe_pattern, #depth + 1));
+            stack.push(DebugTask::WriteStr("pattern: "));
+            stack.push(DebugTask::Indent(#depth + 1));
+            stack.push(DebugTask::WriteStr("Scope {\n"));
+        } else {
+            stack.push(DebugTask::WriteStr(" }"));
+            stack.push(DebugTask::#task { value: &*inner.unsafe_body as *const _, depth: #depth });
+            stack.push(DebugTask::WriteStr(", body: "));
+            stack.push(debug_opaque_task(&inner.unsafe_pattern, #depth));
+            stack.push(DebugTask::WriteStr("Scope { pattern: "));
+        }
+    }}
+}
+
 fn debug_field_tasks(
     field: &FieldInfo,
     name: &Ident,
@@ -1045,6 +1077,37 @@ fn debug_field_tasks(
     depth: &TokenStream,
 ) -> TokenStream {
     match field_carrier(field) {
+        FieldCarrier::Scope { optional, .. } => {
+            if optional {
+                let compact = debug_scope_tasks(&field.category, &format_ident!("__scope"), depth);
+                let alternate = debug_scope_tasks(
+                    &field.category,
+                    &format_ident!("__scope"),
+                    &quote! { #depth + 1 },
+                );
+                quote! {
+                    match #name.as_ref() {
+                        None => stack.push(DebugTask::WriteStr("None")),
+                        Some(__scope) => {
+                            if f.alternate() {
+                                stack.push(DebugTask::WriteStr(")"));
+                                stack.push(DebugTask::Indent(#depth));
+                                stack.push(DebugTask::WriteStr(",\n"));
+                                #alternate
+                                stack.push(DebugTask::Indent(#depth + 1));
+                                stack.push(DebugTask::WriteStr("Some(\n"));
+                            } else {
+                                stack.push(DebugTask::WriteStr(")"));
+                                #compact
+                                stack.push(DebugTask::WriteStr("Some("));
+                            }
+                        },
+                    }
+                }
+            } else {
+                debug_scope_tasks(&field.category, name, depth)
+            }
+        },
         FieldCarrier::Leaf => quote! {
             stack.push(debug_opaque_task(#name, #depth));
         },
@@ -1271,12 +1334,12 @@ fn generate_debug_binder_arm(
         })
         .collect();
 
-    let body_task_variant = format_ident!("Debug{}", body_cat);
+    let compact_scope = debug_scope_tasks(body_cat, scope_name, &quote! { depth });
+    let alternate_scope = debug_scope_tasks(body_cat, scope_name, &quote! { depth + 1 });
 
     quote! {
         #category::#label(#(#field_names),*) => {
             f.write_str(#label_str)?;
-            let inner = #scope_name.inner();
             if f.alternate() {
                 f.write_str("(\n")?;
 
@@ -1284,34 +1347,14 @@ fn generate_debug_binder_arm(
                 stack.push(DebugTask::Indent(depth));
                 stack.push(DebugTask::WriteStr(",\n"));
 
-                stack.push(DebugTask::WriteStr("}"));
-                stack.push(DebugTask::Indent(depth + 1));
-                stack.push(DebugTask::WriteStr(",\n"));
-                stack.push(DebugTask::#body_task_variant {
-                    value: &*inner.unsafe_body as *const _,
-                    depth: depth + 2,
-                });
-                stack.push(DebugTask::WriteStr("body: "));
-                stack.push(DebugTask::Indent(depth + 2));
-                stack.push(DebugTask::WriteStr(",\n"));
-                stack.push(debug_opaque_task(&inner.unsafe_pattern, depth + 2));
-                stack.push(DebugTask::WriteStr("pattern: "));
-                stack.push(DebugTask::Indent(depth + 2));
-                stack.push(DebugTask::WriteStr("Scope {\n"));
+                #alternate_scope
                 stack.push(DebugTask::Indent(depth + 1));
 
                 #(#alternate_pre_scope_pushes)*
             } else {
                 f.write_str("(")?;
                 stack.push(DebugTask::WriteStr(")"));
-                stack.push(DebugTask::WriteStr(" }"));
-                stack.push(DebugTask::#body_task_variant {
-                    value: &*inner.unsafe_body as *const _,
-                    depth,
-                });
-                stack.push(DebugTask::WriteStr(", body: "));
-                stack.push(debug_opaque_task(&inner.unsafe_pattern, depth));
-                stack.push(DebugTask::WriteStr("Scope { pattern: "));
+                #compact_scope
                 #(#compact_pre_scope_pushes)*
             }
         }
@@ -1404,4 +1447,33 @@ mod tests {
             "a collection-free language must not pay to compile unused helpers: {generated}",
         );
     }
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_debug_fixture(language: &LanguageDef) -> TokenStream {
+    let wrappers = [
+        (false, quote! { Single }, "RequiredSingleDebug"),
+        (true, quote! { Multiple }, "RequiredMultipleDebug"),
+    ]
+    .into_iter()
+    .map(|(multiple, carrier, name)| {
+        let field =
+            crate::gen::term_ops::subst::indexed_scope_binding::scope_field(multiple, false);
+        let wrapper = format_ident!("{}", name);
+        let visit =
+            debug_field_tasks(&field, &format_ident!("source"), language, &quote! { 0usize });
+        quote! {
+            struct #wrapper<'a>(&'a #carrier);
+            impl std::fmt::Debug for #wrapper<'_> {
+                fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    let source = self.0;
+                    let mut tasks = Vec::new();
+                    let stack = &mut tasks;
+                    #visit
+                    debug_iterative(stack, f)
+                }
+            }
+        }
+    });
+    quote! { #(#wrappers)* }
 }

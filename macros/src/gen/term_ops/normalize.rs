@@ -673,6 +673,114 @@ fn optional_collection_field_type(field: &FieldInfo) -> TokenStream {
     }
 }
 
+#[cfg(test)]
+fn scope_field_pattern_type(field: &FieldInfo) -> TokenStream {
+    let pattern = if field.scope.as_ref().expect("scope field").multiple {
+        quote! { Vec<mettail_runtime::Binder<String>> }
+    } else {
+        quote! { mettail_runtime::Binder<String> }
+    };
+    if field.is_optional {
+        quote! { Option<#pattern> }
+    } else {
+        pattern
+    }
+}
+
+fn emit_scope_field_visit(
+    i: usize,
+    prefix: &str,
+    field: &FieldInfo,
+    source: &Ident,
+) -> (TokenStream, TokenStream, TokenStream) {
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let visit = format_ident!("Visit{}", field.category);
+    if field.is_optional {
+        (
+            quote! {
+                let #slot = results.len();
+                let #pattern = #source.as_ref().map(|scope| scope.inner().unsafe_pattern.clone());
+                if #pattern.is_some() { results.push(None); }
+            },
+            quote! {
+                if let Some(scope) = #source.as_ref() {
+                    stack.push(NormTask::#visit {
+                        src: scope.inner().unsafe_body.as_ref() as *const _,
+                        slot: #slot,
+                    });
+                }
+            },
+            quote! { #slot, #pattern },
+        )
+    } else {
+        (
+            quote! {
+                let #slot = results.len();
+                let #pattern = #source.inner().unsafe_pattern.clone();
+                results.push(None);
+            },
+            quote! {
+                stack.push(NormTask::#visit {
+                    src: #source.inner().unsafe_body.as_ref() as *const _,
+                    slot: #slot,
+                });
+            },
+            quote! { #slot, #pattern },
+        )
+    }
+}
+
+fn emit_scope_field_frame(
+    i: usize,
+    prefix: &str,
+    field: &FieldInfo,
+    source: &Ident,
+) -> TokenStream {
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let (saved, present) = if field.is_optional {
+        (
+            quote! { #source.as_ref().map(|scope| scope.inner().unsafe_pattern.clone()) },
+            quote! { usize::from(#pattern.is_some()) },
+        )
+    } else {
+        (quote! { #source.inner().unsafe_pattern.clone() }, quote! { 1usize })
+    };
+    quote! {
+        let #slot = __value_cursor;
+        let #pattern = #saved;
+        __value_cursor = __value_cursor.checked_add(#present)
+            .expect("normalize: scope field interval overflow");
+    }
+}
+
+fn emit_scope_field_extract(
+    i: usize,
+    prefix: &str,
+    result: &Ident,
+    field: &FieldInfo,
+) -> TokenStream {
+    let slot = format_ident!("{}{}_slot", prefix, i);
+    let pattern = format_ident!("{}{}_pattern", prefix, i);
+    let take = crate::gen::runtime::dovetail_report::reconstruct::rebuild_value_take_method(
+        &field.category,
+    );
+    let build = quote! {
+        mettail_runtime::Scope::from_parts_unsafe(
+            pattern,
+            std::sync::Arc::new(results[#slot].take()
+                .expect("normalize: missing scope body")
+                .#take().expect("normalize: wrong category in scope body slot")),
+        )
+    };
+    if field.is_optional {
+        quote! { let #result = #pattern.map(|pattern| #build); }
+    } else {
+        quote! { let #result = { let pattern = #pattern; #build }; }
+    }
+}
+
 /// Regular-field slot declaration (single slot, or collection range tuple).
 ///
 /// **Cross-cat native fields** are stored as a cloned owned value in the
@@ -681,6 +789,12 @@ fn optional_collection_field_type(field: &FieldInfo) -> TokenStream {
 /// rather than pushing a Visit task.
 #[cfg(test)]
 fn emit_reg_field_decl(i: usize, field: &FieldInfo, language: &LanguageDef) -> TokenStream {
+    if field.scope.is_some() {
+        let slot = format_ident!("f{}_slot", i);
+        let pattern = format_ident!("f{}_pattern", i);
+        let ty = scope_field_pattern_type(field);
+        return quote! { #slot: usize, #pattern: #ty };
+    }
     if field.is_semantic_boundary(language) {
         let carrier = format_ident!("f{}_data", i);
         let ty = field.semantic_boundary_carrier_type();
@@ -754,6 +868,12 @@ fn emit_pre_field_decl_list(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                let slot = format_ident!("pf{}_slot", i);
+                let pattern = format_ident!("pf{}_pattern", i);
+                let ty = scope_field_pattern_type(field);
+                return quote! { #slot: usize, #pattern: #ty };
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 let ty = field.semantic_boundary_carrier_type();
@@ -1303,6 +1423,11 @@ fn emit_fused_field_visit_parts(
     let count = format_ident!("__fused_field_{}_count", field_index);
 
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let (allocation, visit, _) =
+                emit_scope_field_visit(field_index, "__fused", layout.field(), source);
+            (allocation, visit)
+        },
         SemanticFieldProjection::Child => (
             quote! {
                 let #slot = results.len();
@@ -1543,24 +1668,43 @@ fn generate_fused_binder_visit_arm(
     }
 }
 
-/// Schedule one exact invertible field as a producer for the shared typed
-/// assembly stack.  Each logical field publishes exactly one coproduct value;
-/// ordered sequences normalize their children first and are then packed into
-/// one typed sequence value.  Optional absence remains an indexed structural
-/// value, never an omitted slot.
 fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
     let field_index = layout.index();
     let absent_index = field_index as u32;
     let category = &layout.field().category;
     let visit = format_ident!("Visit{}", category);
     let slot = format_ident!("__shared_field_{}_slot", field_index);
-    let sequence_base = quote! {
-        value_base
-            .checked_add(#field_index)
-            .expect("normalize: shared field base overflow")
-    };
+    let sequence_base = format_ident!("__shared_field_{}_base", field_index);
 
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let pattern = if layout.field().scope.as_ref().expect("scope field").multiple {
+                format_ident!("MultiBinders")
+            } else {
+                format_ident!("SingleBinder")
+            };
+            let present = quote! {
+                let #slot = results.len();
+                results.push(None);
+                stack.push(NormTask::PushSharedValue(__MettailDovetailRebuildValue::#pattern(
+                    __scope.inner().unsafe_pattern.clone(),
+                )));
+                stack.push(NormTask::MoveResultToShared { slot: #slot, repeat: 1usize });
+                stack.push(NormTask::#visit {
+                    src: __scope.inner().unsafe_body.as_ref() as *const _, slot: #slot,
+                });
+            };
+            if layout.field().is_optional {
+                quote! {
+                    if let Some(__scope) = #source.as_ref() { #present }
+                    else { stack.push(NormTask::PushSharedValue(
+                        __MettailDovetailRebuildValue::FieldAbsent(#absent_index),
+                    )); }
+                }
+            } else {
+                quote! { { let __scope = #source; #present } }
+            }
+        },
         SemanticFieldProjection::Child => quote! {
             let #slot = results.len();
             results.push(None);
@@ -1671,6 +1815,26 @@ fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> T
     }
 }
 
+fn emit_shared_field_ranges(
+    variant: &SemanticVariantLayout,
+    sources: &[Ident],
+    initial: usize,
+) -> TokenStream {
+    let fields = variant.fields().iter().zip(sources).map(|(layout, source)| {
+        let base = format_ident!("__shared_field_{}_base", layout.index());
+        let width = match layout.projection() {
+            SemanticFieldProjection::Scope => quote! { 2usize },
+            SemanticFieldProjection::OptionalScope => quote! { 1usize + usize::from(#source.is_some()) },
+            _ => quote! { 1usize },
+        };
+        quote! {
+            let #base = value_base.checked_add(__shared_count).expect("normalize: shared field base overflow");
+            __shared_count = __shared_count.checked_add(#width).expect("normalize: shared field count overflow");
+        }
+    });
+    quote! { let mut __shared_count = #initial; #(#fields)* }
+}
+
 fn generate_shared_regular_visit_arm(
     cat: &Ident,
     label: &Ident,
@@ -1692,16 +1856,17 @@ fn generate_shared_regular_visit_arm(
         .collect();
     let assemble = format_ident!("AssembleShared{}", cat);
     let constructor = variant.constructor_tag();
-    let value_count = fields.len();
+    let ranges = emit_shared_field_ranges(variant, &field_names, 0);
 
     quote! {
         #cat::#label(#(ref #field_names),*) => {
             let value_base = values.len();
+            #ranges
             stack.push(NormTask::#assemble {
                 constructor: #constructor,
                 slot,
                 value_base,
-                value_count: #value_count,
+                value_count: __shared_count,
             });
             #(#schedules)*
         }
@@ -1818,7 +1983,7 @@ fn generate_shared_binder_visit_arm(
     let assemble = format_ident!("AssembleShared{}", cat);
     let body_visit = format_ident!("Visit{}", body_cat);
     let constructor = variant.constructor_tag();
-    let value_count = pre_scope_fields.len() + 2;
+    let ranges = emit_shared_field_ranges(variant, &field_names, 2);
     let binder_value = if multi {
         quote! {
             __MettailDovetailRebuildValue::MultiBinders(
@@ -1836,13 +2001,14 @@ fn generate_shared_binder_visit_arm(
     quote! {
         #cat::#label(#(ref #field_names),*) => {
             let value_base = values.len();
+            #ranges
             let body_slot = results.len();
             results.push(None);
             stack.push(NormTask::#assemble {
                 constructor: #constructor,
                 slot,
                 value_base,
-                value_count: #value_count,
+                value_count: __shared_count,
             });
             #(#schedules)*
             stack.push(NormTask::PushSharedValue(#binder_value));
@@ -1906,6 +2072,14 @@ fn emit_reg_field_visit_alloc(
 
     for (i, field) in fields.iter().enumerate() {
         let name = &field_names[i];
+
+        if field.scope.is_some() {
+            let (allocation, visit, frame) = emit_scope_field_visit(i, "f", field, name);
+            alloc_stmts.push(allocation);
+            push_stmts.push(visit);
+            assemble_fields.push(frame);
+            continue;
+        }
 
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("f{}_data", i);
@@ -2319,6 +2493,14 @@ fn emit_pre_field_visit_alloc(
 
     for (i, field) in pre_scope_fields.iter().enumerate() {
         let name = &field_names[i];
+
+        if field.scope.is_some() {
+            let (allocation, visit, frame) = emit_scope_field_visit(i, "pf", field, name);
+            alloc_stmts.push(allocation);
+            push_stmts.push(visit);
+            assemble_refs.push(frame);
+            continue;
+        }
 
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("pf{}_data", i);
@@ -2760,6 +2942,26 @@ fn emit_fused_field_materialization(layout: &SemanticFieldLayout, source: &Ident
     let absent_index = field_index as u32;
     let category = &layout.field().category;
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let pattern = if layout.field().scope.as_ref().expect("scope field").multiple {
+                format_ident!("MultiBinders")
+            } else {
+                format_ident!("SingleBinder")
+            };
+            let present = quote! {
+                values.push(results[__result_cursor].take().expect("normalize: fused scope body missing"));
+                __result_cursor = __result_cursor.checked_add(1usize).expect("normalize: fused scope cursor overflow");
+                values.push(__MettailDovetailRebuildValue::#pattern(__scope.inner().unsafe_pattern.clone()));
+            };
+            if layout.field().is_optional {
+                quote! {
+                    if let Some(__scope) = #source.as_ref() { #present }
+                    else { values.push(__MettailDovetailRebuildValue::FieldAbsent(#absent_index)); }
+                }
+            } else {
+                quote! { { let __scope = #source; #present } }
+            }
+        },
         SemanticFieldProjection::Child => quote! {
             values.push(
                 results[__result_cursor]
@@ -2879,12 +3081,13 @@ fn generate_fused_regular_assemble_case(
         .zip(&field_names)
         .map(|(layout, source)| emit_fused_field_materialization(layout, source))
         .collect();
-    let shared_count = fields.len();
+    let ranges = emit_shared_field_ranges(variant, &field_names, 0);
     let assemble_shared = format_ident!("norm_assemble_shared_{}", cat.to_string().to_lowercase());
 
     Some(quote! {
         (#constructor, #cat::#label(#(ref #field_names),*)) => {
             let __shared_value_base = values.len();
+            #ranges
             let mut __result_cursor = value_base;
             #(#materialize)*
             assert_eq!(
@@ -2898,7 +3101,7 @@ fn generate_fused_regular_assemble_case(
                 #constructor,
                 slot,
                 __shared_value_base,
-                #shared_count,
+                __shared_count,
             );
         },
     })
@@ -3026,26 +3229,22 @@ fn generate_fused_binder_assemble_case(
         }
     };
     let constructor = variant.constructor_tag();
-    let shared_count = pre_scope_fields.len() + 2;
+    let ranges = emit_shared_field_ranges(variant, &field_names, 2);
     let assemble_shared = format_ident!("norm_assemble_shared_{}", cat.to_string().to_lowercase());
 
     quote! {
         (#constructor, #cat::#label(#(ref #field_names),*)) => {
             let __shared_value_base = values.len();
+            #ranges
+            let __body_slot = value_end.checked_sub(1usize).filter(|slot| *slot >= value_base)
+                .expect("normalize: fused binder body interval missing");
+            values.push(results[__body_slot].take().expect("normalize: fused binder body missing"));
+            values.push(#binder);
             let mut __result_cursor = value_base;
             #(#materialize)*
-            values.push(
-                results[__result_cursor]
-                    .take()
-                    .expect("normalize: fused binder body missing"),
-            );
-            __result_cursor = __result_cursor
-                .checked_add(1usize)
-                .expect("normalize: fused binder body cursor overflow");
-            values.push(#binder);
             assert_eq!(
                 __result_cursor,
-                value_end,
+                __body_slot,
                 "normalize: fused binder result-count mismatch",
             );
             #assemble_shared(
@@ -3054,7 +3253,7 @@ fn generate_fused_binder_assemble_case(
                 #constructor,
                 slot,
                 __shared_value_base,
-                #shared_count,
+                __shared_count,
             );
         },
     }
@@ -3136,6 +3335,9 @@ fn emit_tagged_regular_frame_bindings(
         .enumerate()
         .map(|(i, field)| {
             let source = &field_names[i];
+            if field.scope.is_some() {
+                return emit_scope_field_frame(i, "f", field, source);
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("f{}_data", i);
                 return quote! { let #carrier = (*#source).clone(); };
@@ -3383,6 +3585,9 @@ fn emit_tagged_pre_field_frame_bindings(
         .enumerate()
         .map(|(i, field)| {
             let source = &field_names[i];
+            if field.scope.is_some() {
+                return emit_scope_field_frame(i, "pf", field, source);
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { let #carrier = (*#source).clone(); };
@@ -3594,6 +3799,15 @@ fn generate_regular_assemble_arm(
     let mut decl_flat: Vec<TokenStream> = Vec::new();
     let mut call_flat: Vec<TokenStream> = Vec::new();
     for (i, field) in fields.iter().enumerate() {
+        if field.scope.is_some() {
+            let slot = format_ident!("f{}_slot", i);
+            let pattern = format_ident!("f{}_pattern", i);
+            let ty = scope_field_pattern_type(field);
+            pat_flat.extend([quote! { #slot }, quote! { #pattern }]);
+            decl_flat.extend([quote! { #slot: usize }, quote! { #pattern: #ty }]);
+            call_flat.extend([quote! { #slot }, quote! { #pattern }]);
+            continue;
+        }
         if field.is_semantic_boundary(language) {
             let carrier = format_ident!("f{}_data", i);
             let ty = field.semantic_boundary_carrier_type();
@@ -3726,6 +3940,9 @@ fn generate_regular_assemble_arm(
 }
 
 fn emit_reg_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -> TokenStream {
+    if field.scope.is_some() {
+        return emit_scope_field_extract(i, "f", &format_ident!("field_{}", i), field);
+    }
     if field.is_predicate || field.is_opaque_leaf() || field.is_semantic_boundary(language) {
         // Already in scope as f{i}_pred / f{i}_text — nothing to extract.
         return quote! {};
@@ -3850,6 +4067,10 @@ fn emit_reg_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -
 }
 
 fn emit_reg_field_construct(i: usize, field: &FieldInfo, language: &LanguageDef) -> TokenStream {
+    if field.scope.is_some() {
+        let result = format_ident!("field_{}", i);
+        return quote! { #result };
+    }
     if field.is_semantic_boundary(language) {
         let carrier = format_ident!("f{}_data", i);
         return quote! { #carrier };
@@ -4132,6 +4353,11 @@ fn emit_pre_field_slot_pattern(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                let slot = format_ident!("pf{}_slot", i);
+                let pattern = format_ident!("pf{}_pattern", i);
+                return quote! { #slot, #pattern };
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { #carrier };
@@ -4171,6 +4397,9 @@ fn emit_pre_field_extracts(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                return emit_scope_field_extract(i, "pf", &format_ident!("pre_field_{}", i), field);
+            }
             if field.is_semantic_boundary(language) {
                 return quote! {};
             }
@@ -4256,6 +4485,10 @@ fn emit_pre_field_constructs(
         .iter()
         .enumerate()
         .map(|(i, field)| {
+            if field.scope.is_some() {
+                let result = format_ident!("pre_field_{}", i);
+                return quote! { #result, };
+            }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { #carrier, };
@@ -5177,5 +5410,96 @@ mod tests {
         );
         assert!(!generate_beta_apply_assemble_arm(&cat, "Proc", &domains).is_empty());
         assert!(!generate_beta_mapply_assemble_arm(&cat, "Proc", &domains).is_empty());
+    }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_normalization_fixture(language: &LanguageDef) -> TokenStream {
+    let mut functions = Vec::new();
+    for (multiple, carrier, suffix) in
+        [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+    {
+        let layout =
+            crate::gen::runtime::dovetail_report::semantic_adapter::indexed_scope_required_layout(
+                language, multiple,
+            );
+        let field = layout.field();
+        let source = format_ident!("source");
+        let (allocate, visit, _) = emit_scope_field_visit(0, "f", field, &source);
+        let ordinary_extract = emit_scope_field_extract(0, "f", &format_ident!("value"), field);
+        let frame = emit_scope_field_frame(0, "t", field, &source);
+        let tagged_extract = emit_scope_field_extract(0, "t", &format_ident!("value"), field);
+        let shared = emit_shared_field_schedule(&layout, &source);
+        let fused = emit_fused_field_materialization(&layout, &source);
+        let pop =
+            crate::gen::runtime::dovetail_report::reconstruct::indexed_scope_pop_fixture(&layout);
+        for (mode, prepare, finish) in [
+            (
+                "ordinary",
+                quote! { #allocate #visit },
+                quote! { #ordinary_extract Some(value) },
+            ),
+            (
+                "tagged",
+                quote! { #allocate let mut __value_cursor = offset; #frame assert_eq!(__value_cursor, offset + 1); #visit },
+                quote! { #tagged_extract Some(value) },
+            ),
+            (
+                "shared",
+                shared,
+                quote! { assert_eq!(values.len(), 2); let __values = &mut values; let value = #pop; assert!(__values.is_empty()); Some(value) },
+            ),
+            (
+                "fused",
+                quote! { #allocate #visit },
+                quote! { let mut __result_cursor = offset; #fused assert_eq!(__result_cursor, offset + 1); assert_eq!(values.len(), 2); let __values = &mut values; let value = #pop; assert!(__values.is_empty()); Some(value) },
+            ),
+        ] {
+            let name = format_ident!("normalize_{}_required_{}", mode, suffix);
+            functions.push(quote! {
+                fn #name(source: &#carrier, offset: usize) -> Option<#carrier> {
+                    let mut tasks = Vec::new();
+                    let stack = &mut tasks;
+                    let mut results: Vec<Option<__MettailDovetailRebuildValue>> = (0..offset).map(|_| None).collect();
+                    let mut values = Vec::new();
+                    let mut sources = Vec::new();
+                    #prepare
+                    assert_eq!(results.len(), offset + 1);
+                    normalize_iterative(stack, &mut results, &mut values, &mut sources);
+                    assert!(results[..offset].iter().all(Option::is_none));
+                    #finish
+                }
+            });
+        }
+    }
+    quote! { #(#functions)* }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_optional_normalization_fixture() -> TokenStream {
+    let first = super::subst::indexed_scope_binding::scope_field(false, true);
+    let last = super::subst::indexed_scope_binding::scope_field(true, true);
+    let (allocate_first, visit_first, _) =
+        emit_scope_field_visit(0, "f", &first, &format_ident!("first"));
+    let (allocate_last, visit_last, _) =
+        emit_scope_field_visit(1, "f", &last, &format_ident!("last"));
+    let extract_first = emit_scope_field_extract(0, "f", &format_ident!("new_first"), &first);
+    let extract_last = emit_scope_field_extract(1, "f", &format_ident!("new_last"), &last);
+    quote! {
+        fn normalize_optional_pair(first: &Option<Single>, last: &Option<Multiple>, offset: usize)
+            -> (Option<Single>, Option<Multiple>, usize, usize) {
+            let mut tasks = Vec::new();
+            let stack = &mut tasks;
+            let mut results: Vec<Option<__MettailDovetailRebuildValue>> = (0..offset).map(|_| None).collect();
+            let mut values = Vec::new();
+            let mut sources = Vec::new();
+            #allocate_first #allocate_last #visit_last #visit_first
+            let slots = results.len() - offset;
+            let tasks = stack.len();
+            normalize_iterative(stack, &mut results, &mut values, &mut sources);
+            #extract_first #extract_last
+            assert!(results.iter().all(Option::is_none));
+            (new_first, new_last, slots, tasks)
+        }
     }
 }

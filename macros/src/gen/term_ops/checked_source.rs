@@ -235,13 +235,12 @@ fn collection_supported(collection: &CollectionType) -> bool {
 fn field_supported(field: &FieldInfo, language: &LanguageDef) -> bool {
     match field_carrier(field) {
         FieldCarrier::Leaf => true,
-        FieldCarrier::Child => names_a_category(&field.category, language),
+        FieldCarrier::Child | FieldCarrier::Scope { .. } => {
+            names_a_category(&field.category, language)
+        },
         FieldCarrier::Collection { coll_type } => {
             names_a_category(&field.category, language) && collection_supported(&coll_type)
         },
-        // No optional field is in the required source profile. Refuse the
-        // whole constructor before projecting any sibling rather than invent
-        // an unreviewed carrier recipe here.
         FieldCarrier::OptionalChild | FieldCarrier::OptionalCollection { .. } => false,
     }
 }
@@ -330,6 +329,17 @@ fn field_children(field: &FieldInfo, index: usize, source: &Ident) -> TokenStrea
     let role = select_role(index);
     let category = &field.category;
     let children = match field_carrier(field) {
+        FieldCarrier::Scope { optional, .. } => {
+            if optional {
+                let body = push_child(category, quote! { __scope.inner().unsafe_body.as_ref() });
+                quote! {
+                    mettail_runtime::reserve_binding_parts(1, 0, 0, reserve)?;
+                    if let Some(__scope) = #source.as_ref() { #body }
+                }
+            } else {
+                push_child(category, quote! { #source.inner().unsafe_body.as_ref() })
+            }
+        },
         FieldCarrier::Child => push_child(category, quote! { #source.as_ref() }),
         FieldCarrier::Collection { coll_type } => {
             let entries = collection_children(category, &coll_type, source);
@@ -443,3 +453,41 @@ fn generate_arm(category: &Ident, kind: &VariantKind, language: &LanguageDef) ->
 #[cfg(test)]
 #[path = "checked_source_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+pub(super) fn indexed_scope_source_fixture() -> TokenStream {
+    let mut functions = Vec::new();
+    for (multiple, carrier, suffix) in
+        [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+    {
+        for optional in [false, true] {
+            let field = super::subst::indexed_scope_binding::scope_field(multiple, optional);
+            let carrier = if optional {
+                quote! { Option<#carrier> }
+            } else {
+                carrier.clone()
+            };
+            let name = format_ident!(
+                "source_{}_{}",
+                if optional { "optional" } else { "required" },
+                suffix
+            );
+            let visit = field_children(&field, 1, &format_ident!("source"));
+            functions.push(quote! {
+                fn #name<'a, E>(
+                    stack: &mut Vec<SourceTask<'a, usize>>, source: &'a #carrier,
+                    reserve: &mut impl FnMut(usize, usize) -> Result<(), E>,
+                ) -> Result<(), SourceProfileError<E, usize>> {
+                    let role = 11usize;
+                    let ordinal = 7usize;
+                    let constructor = SourceConstructor::Case(source_constructor::Case::Fields);
+                    let fields: &'static [Option<fn(usize) -> usize>] =
+                        &[Some(|r| r + 1), Some(|r| r + 7), Some(|r| r + 3)];
+                    #visit
+                    Ok(())
+                }
+            });
+        }
+    }
+    quote! { #(#functions)* }
+}

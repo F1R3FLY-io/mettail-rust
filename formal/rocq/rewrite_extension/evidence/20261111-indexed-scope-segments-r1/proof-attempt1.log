@@ -1,0 +1,4 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v", line 119, characters 4-69:
+Error: Found no subterm matching
+"skipn (length prefix) (prefix ++ selected ++ suffix)" in the current goal.
+

@@ -78,6 +78,22 @@ fn classified_field(field: &FieldInfo) -> (String, bool) {
             let ty = syn::parse2(field.opaque_leaf_type()).expect("opaque field Rust type");
             (shape(&ty), false)
         },
+        FieldCarrier::Scope { multiple, optional } => {
+            let pattern = if multiple {
+                "Vec<Binder<String>>"
+            } else {
+                "Binder<String>"
+            };
+            let scope = format!("Scope<{pattern},Arc<{}>>", field.category);
+            (
+                if optional {
+                    format!("Option<{scope}>")
+                } else {
+                    scope
+                },
+                true,
+            )
+        },
         FieldCarrier::Child => (format!("Arc<{}>", field.category), true),
         FieldCarrier::Collection { coll_type } => {
             (collection_shape(coll_type, &field.category.to_string()), true)

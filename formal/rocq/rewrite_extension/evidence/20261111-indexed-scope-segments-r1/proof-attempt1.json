@@ -1,0 +1,19 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/RuntimeGrammar",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope",
+    "IndexedScope",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope/RewriteIndexedScopeSegments.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v"
+  ],
+  "exit_code": 1,
+  "seconds": 0.304,
+  "source_sha256": "f76b753d2cd651f55d34cf4656296a4e041bde9ad629a25bb8604426b88a95a4",
+  "log": "proof-attempt1.log",
+  "log_sha256": "75afbe1d7763b33292969038d6b81b694a09d4b302173682d17e5379054f49ed"
+}

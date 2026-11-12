@@ -410,6 +410,19 @@ fn collection_element_pushes(
 /// unconditional field contributes nothing at all rather than a literal `true` that
 /// would then have to be `&&`-joined with its siblings. See the module header.
 fn field_ground_pushes(field: &FieldInfo, name: &Ident, language: &LanguageDef) -> TokenStream {
+    if field.scope.is_some() {
+        let task = format_ident!("Ground{}", field.category);
+        if field.is_optional {
+            return quote! {
+                if let Some(__scope) = #name.as_ref() {
+                    stack.push(GroundTask::#task(__scope.inner().unsafe_body.as_ref() as *const _));
+                }
+            };
+        }
+        return quote! {
+            stack.push(GroundTask::#task(#name.inner().unsafe_body.as_ref() as *const _));
+        };
+    }
     if field.is_predicate || field.is_opaque_leaf() {
         return quote! {};
     }
@@ -662,4 +675,24 @@ mod tests {
              so its arm must not answer `false`: {nullary_arm}"
         );
     }
+}
+
+#[cfg(test)]
+pub(super) fn indexed_scope_ground_fixture(language: &LanguageDef) -> TokenStream {
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")]
+        .into_iter()
+        .map(|(multiple, carrier, suffix)| {
+            let field = super::subst::indexed_scope_binding::scope_field(multiple, false);
+            let name = format_ident!("ground_required_{}", suffix);
+            let visit = field_ground_pushes(&field, &format_ident!("source"), language);
+            quote! {
+                fn #name(source: &#carrier) -> bool {
+                    let mut tasks = Vec::new();
+                    let stack = &mut tasks;
+                    #visit
+                    ground_iterative(stack)
+                }
+            }
+        });
+    quote! { #(#functions)* }
 }

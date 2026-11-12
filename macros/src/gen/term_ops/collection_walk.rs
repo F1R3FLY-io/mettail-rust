@@ -137,34 +137,6 @@ use syn::Ident;
 /// precedent — **consumers match without a wildcard**, so a sixth carrier is a
 /// compile error at every site rather than a silent fall-through at some of them.
 ///
-/// ## The five carriers, and why exactly five
-///
-/// The classification is derived from `FieldInfo`'s flags, not enumerated by
-/// hand. `is_predicate`/`is_opaque_leaf()` collapse to one carrier because their
-/// EMISSION is identical everywhere (a bare `Eq`/`Ord` on a value with no
-/// sub-terms), and both absorb `is_optional` because `Option<T>` is itself
-/// `Eq`/`Ord`/`Hash` whenever `T` is. That leaves the free product of the two
-/// remaining independent bits, `is_collection × is_optional`:
-///
-/// | `is_collection` | `is_optional` | carrier | runtime type |
-/// |---|---|---|---|
-/// | — | — | [`Leaf`](FieldCarrier::Leaf) (predicate / capture) | `BehavioralPred`, `String`, `Arc<FltNode>`, or their `Option`s |
-/// | `false` | `false` | [`Child`](FieldCarrier::Child) | `Box<Cat>` |
-/// | `false` | `true` | [`OptionalChild`](FieldCarrier::OptionalChild) | `Option<Box<Cat>>` / `Option<Scope<…>>` |
-/// | `true` | `false` | [`Collection`](FieldCarrier::Collection) | `Vec<E>`, `HashBag<E>`, `HashSetLit<E>`, `HashMapLit<K,V>`, `PathMapLit<K,V>` |
-/// | `true` | `true` | [`OptionalCollection`](FieldCarrier::OptionalCollection) | `Option<` any of the above `>` |
-///
-/// ⇒ `1 + 2 × 2 = 5`. Exhaustive by construction.
-///
-/// ★ Every one of these five is expressible by the DSL in EVERY field position —
-/// `Regular` fields, `Binder` pre-scope and `MultiBinder` pre-scope all build
-/// their `Vec<FieldInfo>` through the same
-/// [`field_infos_from_term_param`](super::subst::field_infos_from_term_param)
-/// call with `in_optional: false`, and `TermParam::Optional` flips the flag for
-/// everything nested inside it. So a position that no bundled grammar happens to
-/// exercise is VACUOUS BY CORPUS, never vacuous by construction, and an emitter
-/// that handles only the shapes today's grammars reach is wrong for a shape the
-/// DSL admits. That is why the repair is in the emitter and never in a fixture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum FieldCarrier {
     /// A semantic-predicate slot (`?g:Guard` → `BehavioralPred`) or an opaque
@@ -175,21 +147,29 @@ pub(crate) enum FieldCarrier {
     /// A `Box<Cat>` category child — the descent every work-stack driver exists
     /// to express as a task.
     Child,
-    /// An `Option<Box<Cat>>` / `Option<Scope<…>>` child (Opt-Group). Still one
+    /// An `Option<Box<Cat>>` child (Opt-Group). Still one
     /// descent, but guarded by a `Some`/`None` discriminant that the emitter has
     /// to compare BEFORE it can push.
     OptionalChild,
+    Scope {
+        multiple: bool,
+        optional: bool,
+    },
     /// A container OF SUB-TERMS. `coll_type` selects the iteration shape; pass it
     /// with the element category to [`plan_for`] to learn whether the elements
     /// may be walked or the container must go whole.
-    Collection { coll_type: CollectionType },
+    Collection {
+        coll_type: CollectionType,
+    },
     /// An `Option<Container>`. ⚠ The container's elements are NOT reachable by the
     /// same walk: `Option` has no public `len`, its `iter()` yields the CONTAINER
     /// (not its elements), and there is no per-element task to push until the
     /// `Option` has been destructured. Emitters either destructure it first (the
     /// `semantic_hash` and `iterative_hash` form) or compare/hash the whole
     /// `Option<Container>` through its own derived impl (the `Ord`/`Eq` form).
-    OptionalCollection { coll_type: CollectionType },
+    OptionalCollection {
+        coll_type: CollectionType,
+    },
 }
 
 /// Project a [`FieldInfo`]'s flags onto its [`FieldCarrier`]. TOTAL: every
@@ -204,10 +184,12 @@ pub(crate) enum FieldCarrier {
 /// always record a `coll_type` for a collection field — and it is centralised
 /// here so the default cannot differ between two emitters.
 pub(crate) fn field_carrier(field: &FieldInfo) -> FieldCarrier {
-    // ★ Leaf FIRST, and it absorbs `is_optional`. A leaf's `category` is a
-    // PLACEHOLDER ident (`Guard`, `String`, `FltNode`) that names no category, so
-    // any later branch that reads `category` would build a task variant that does
-    // not exist. Every correct emitter in the tree tests these two flags first.
+    if let Some(scope) = &field.scope {
+        return FieldCarrier::Scope {
+            multiple: scope.multiple,
+            optional: field.is_optional,
+        };
+    }
     if field.is_predicate || field.is_opaque_leaf() {
         return FieldCarrier::Leaf;
     }
@@ -677,7 +659,7 @@ mod tests {
     /// blind to it. Only the deciding function can be asked. This walks the FULL
     /// flag product — every combination of `is_collection`, `is_optional`,
     /// `is_predicate` and `opaque_leaf` — and asserts [`field_carrier`] is TOTAL
-    /// (every input has a carrier) and DISCRIMINATING (each of the five is
+    /// (every input has a carrier) and DISCRIMINATING (each carrier is
     /// actually produced by some input, so a classifier that collapsed to a single
     /// constant would fail).
     #[test]
@@ -718,6 +700,7 @@ mod tests {
                                 FieldCarrier::Leaf => "Leaf",
                                 FieldCarrier::Child => "Child",
                                 FieldCarrier::OptionalChild => "OptionalChild",
+                                FieldCarrier::Scope { .. } => "Scope",
                                 FieldCarrier::Collection { .. } => "Collection",
                                 FieldCarrier::OptionalCollection { .. } => "OptionalCollection",
                             });
@@ -727,12 +710,25 @@ mod tests {
             }
         }
 
-        assert_eq!(cells, 2 * 2 * 2 * 3 * 6, "the flag product must be walked in full");
+        for multiple in [false, true] {
+            for optional in [false, true] {
+                let field =
+                    super::super::subst::indexed_scope_binding::scope_field(multiple, optional);
+                assert_eq!(field_carrier(&field), FieldCarrier::Scope { multiple, optional });
+                produced.insert("Scope");
+                cells += 1;
+            }
+        }
+        assert_eq!(
+            cells,
+            2 * 2 * 2 * 3 * 6 + 4,
+            "the flag product and scope modes must be walked in full"
+        );
         let mut got: Vec<&str> = produced.into_iter().collect();
         got.sort_unstable();
         assert_eq!(
             got,
-            vec!["Child", "Collection", "Leaf", "OptionalChild", "OptionalCollection"],
+            vec!["Child", "Collection", "Leaf", "OptionalChild", "OptionalCollection", "Scope"],
             "every carrier must be REACHABLE from some flag combination. A carrier that no \
              input produces is dead, and — worse — a classifier that produced only ONE carrier \
              would satisfy a totality check while classifying nothing."

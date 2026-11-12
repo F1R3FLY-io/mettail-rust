@@ -1,0 +1,2 @@
+["rustfmt", "--edition", "2021", "--check", "macros/src/gen/term_ops/iterative_cmp_census_tests.rs", "macros/src/gen/runtime/dovetail_report/reconstruct.rs"]
+["git", "-c", "core.fsmonitor=false", "diff", "--check"]

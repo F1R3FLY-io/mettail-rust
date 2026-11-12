@@ -1,0 +1,102 @@
+{
+  "task": 14205,
+  "public_id": "mettail-m1-scope-field-identity",
+  "result": "pass",
+  "component": "Generated indexed-scope comparison, ordering, exact hashing, and semantic hashing.",
+  "shared_result": "result.json",
+  "shared_result_sha256": "addd86886311d6085f0de88288f90d30793b4d96f5f99cac92cd81b6f6fd9606",
+  "proof_receipt": "../20261111-indexed-scope-identity-r1/proof-before-rust.json",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "optional_absence_has_only_its_presence_event",
+      "properties": [
+        "indexed_semantic_identity_ignores_patterns_but_keeps_presence_and_arity"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "present_exact_scope_keeps_its_pattern_then_body",
+      "properties": [
+        "indexed_required_identity_matches_existing_scope_operations"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "semantic_scope_retains_arity_and_body_without_pattern_identity",
+      "properties": [
+        "indexed_required_semantic_stream_is_arity_then_body",
+        "indexed_semantic_identity_ignores_patterns_but_keeps_presence_and_arity"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "empty_multiple_scope_still_observes_its_body",
+      "properties": [
+        "indexed_required_semantic_stream_is_arity_then_body"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "a_single_scope_observes_one_binder",
+      "properties": [
+        "indexed_required_semantic_stream_is_arity_then_body"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "optional_presence_cannot_equal_absence",
+      "properties": [
+        "indexed_semantic_identity_ignores_patterns_but_keeps_presence_and_arity"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "indexed_scope_events_keep_existing_forward_field_order",
+      "properties": [
+        "indexed_identity_and_normalization_preserve_exact_fields",
+        "indexed_required_identity_matches_existing_scope_operations"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "indexed_scope_controls_reuse_exact_required_and_optional_charges",
+      "properties": [
+        "indexed_hash_controls_distinguish_presence_from_scope_access"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "law": "absent_scope_controls_have_no_scope_access",
+      "properties": [
+        "indexed_hash_controls_distinguish_presence_from_scope_access"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    }
+  ],
+  "checks": [
+    "comparison-regressions-attempt2.json",
+    "hash-regressions-attempt1.json",
+    "semantic-hash-regressions-attempt1.json",
+    "compiled-consumer-fixture-attempt3.json"
+  ],
+  "documentation": "../../docs/IndexedScopeConsumers.md",
+  "scope_limit": "Complete producer activation remains task14213."
+}

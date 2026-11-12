@@ -50,10 +50,11 @@ fn assert_original_bag_factory(source: &str, left: &str, right: &str, category: 
 // Runtime support and eligibility for the existing formal Row vocabulary are
 // independent. A Bag-bearing row has no BaseField constructor in that model.
 fn formal_projection_eligible(kind: &VariantKind) -> bool {
-    let has_bag = |field: &FieldInfo| {
+    let has_unmodeled_field = |field: &FieldInfo| {
         matches!(
             field_carrier(field),
-            FieldCarrier::Collection { coll_type: CollectionType::HashBag }
+            FieldCarrier::Scope { .. }
+                | FieldCarrier::Collection { coll_type: CollectionType::HashBag }
                 | FieldCarrier::OptionalCollection { coll_type: CollectionType::HashBag }
         )
     };
@@ -62,10 +63,10 @@ fn formal_projection_eligible(kind: &VariantKind) -> bool {
         | VariantKind::CollectionLiteral { coll_type, .. } => {
             !matches!(coll_type, CollectionType::HashBag)
         },
-        VariantKind::Regular { fields, .. } => !fields.iter().any(has_bag),
+        VariantKind::Regular { fields, .. } => !fields.iter().any(has_unmodeled_field),
         VariantKind::Binder { pre_scope_fields, .. }
         | VariantKind::MultiBinder { pre_scope_fields, .. } => {
-            !pre_scope_fields.iter().any(has_bag)
+            !pre_scope_fields.iter().any(has_unmodeled_field)
         },
         _ => true,
     }
@@ -254,6 +255,14 @@ fn check_supported_field(field: &FieldInfo, actual: &syn::Type) {
             Some(OpaqueLeafKind::TokenText) => "String".to_owned(),
             Some(OpaqueLeafKind::GuestBody) => "Arc<FltNode>".to_owned(),
             None => panic!("supported opaque comparison field lacks a closed leaf kind"),
+        },
+        FieldCarrier::Scope { multiple, .. } => {
+            let pattern = if multiple {
+                "Vec<Binder<String>>"
+            } else {
+                "Binder<String>"
+            };
+            format!("Scope<{pattern},Arc<{category}>>")
         },
         FieldCarrier::Child | FieldCarrier::OptionalChild => format!("Arc<{category}>"),
         FieldCarrier::Collection { coll_type } | FieldCarrier::OptionalCollection { coll_type } => {
@@ -549,6 +558,9 @@ fn inspect_variant(
             }
             if projection_eligible {
                 let (base, selector) = match field_carrier(field) {
+                    FieldCarrier::Scope { .. } => {
+                        unreachable!("indexed scope has no BaseField in the existing census model")
+                    },
                     FieldCarrier::Leaf => match field.opaque_leaf {
                         Some(OpaqueLeafKind::TokenText) => ("Native Bytes".to_owned(), "borrow"),
                         Some(OpaqueLeafKind::GuestBody) => {
@@ -812,7 +824,7 @@ fn actual_rholang_comparison_census_matches_enum_indices_and_carriers() {
             }
         }
     }
-    assert_eq!(rows.len(), 2324, "bounded actual Rholang constructor snapshot");
+    assert_eq!(rows.len(), 2329, "bounded actual Rholang constructor snapshot");
     assert_eq!(
         capture
             .lines()

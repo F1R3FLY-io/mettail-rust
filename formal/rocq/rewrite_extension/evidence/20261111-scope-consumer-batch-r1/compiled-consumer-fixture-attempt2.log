@@ -1,0 +1,166 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling indexed-scope-consumer-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/indexed-scope-consumer-fixture)
+warning: unused imports: `CheckedIterativeComparison` and `CheckedIterativeHash`
+  --> src/lib.rs:11:52
+   |
+11 |     Binder, BoundVar, FreeVar, OrdVar, Scope, Var, CheckedIterativeComparison,
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     CheckedIterativeHash,
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_required_identity`
+     --> src/lib.rs:29023:14
+      |
+29023 | macro_rules! check_required_identity {
+      |              ^^^^^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_scope_source`
+     --> src/lib.rs:29864:14
+      |
+29864 | macro_rules! check_scope_source {
+      |              ^^^^^^^^^^^^^^^^^^
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:17:10
+   |
+17 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Term`
+18 | pub enum Term {
+   |          ---- `Term` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: `#[warn(non_local_definitions)]` on by default
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:45:10
+   |
+45 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Case`
+46 | pub enum Case {
+   |          ---- `Case` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `indexed-scope-consumer-fixture` (lib) generated 5 warnings (run `cargo fix --lib -p indexed-scope-consumer-fixture` to apply 1 suggestion)
+error[E0716]: temporary value dropped while borrowed
+     --> src/lib.rs:29686:21
+      |
+29686 |     prop_assert_eq!(normalize(& single, offset).as_ref(), Some(& single)); } let multiple
+      |     ----------------^^^^^^^^^^^^^^^^^^^^^^^^^^^--------------------------
+      |     |               |
+      |     |               creates a temporary value which is freed while still in use
+      |     temporary value is freed at the end of this statement
+      |     borrow later used here
+      |
+      = note: consider using a `let` binding to create a longer lived value
+
+error[E0716]: temporary value dropped while borrowed
+     --> src/lib.rs:29690:21
+      |
+29690 |     prop_assert_eq!(normalize(& multiple, offset).as_ref(), Some(& multiple)); } }
+      |     ----------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------------------------
+      |     |               |
+      |     |               creates a temporary value which is freed while still in use
+      |     temporary value is freed at the end of this statement
+      |     borrow later used here
+      |
+      = note: consider using a `let` binding to create a longer lived value
+
+error[E0716]: temporary value dropped while borrowed
+     --> src/lib.rs:29698:58
+      |
+29698 |       normalize_fused_required_multiple] { prop_assert_eq!(normalize(& source, 3).as_ref(),
+      |                                            -               ^^^^^^^^^^^^^^^^^^^^^^ creates a temporary value which is freed while still in use
+      |  __________________________________________|
+      | |
+29699 | |     Some(& source)); } let value = Case::Fields(Some(single(bound_term(outer, 0))),
+      | |                   -
+      | |                   |
+      | |___________________temporary value is freed at the end of this statement
+      |                     borrow later used here
+      |
+      = note: consider using a `let` binding to create a longer lived value
+
+For more information about this error, try `rustc --explain E0716`.
+error: could not compile `indexed-scope-consumer-fixture` (lib test) due to 3 previous errors

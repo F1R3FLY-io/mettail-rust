@@ -179,7 +179,9 @@ mod carrier_handle {
                 let v = field_seq_variant_ident(element_cat);
                 ResolvedCarrier::OrderedSeq(SeqLeafOp(quote! { #enum_id::#v }))
             },
-            SemanticFieldProjection::Child
+            SemanticFieldProjection::Scope
+            | SemanticFieldProjection::OptionalScope
+            | SemanticFieldProjection::Child
             | SemanticFieldProjection::OptionalChild
             | SemanticFieldProjection::Withheld
             | SemanticFieldProjection::TokenText
@@ -547,6 +549,34 @@ fn field_child_expr_typed(
     let field = layout.field();
     let child_task = format_ident!("Visit{}", field.category);
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let multiple = field
+                .scope
+                .as_ref()
+                .expect("scope field descriptor")
+                .multiple;
+            let arity = if multiple {
+                quote! { u32::try_from(__scope.inner().unsafe_pattern.len())
+                .expect("scope arity exceeds semantic representation") }
+            } else {
+                quote! { 1u32 }
+            };
+            let present = quote! {
+                __tasks.push(__MettailDovetailLowerTask::#child_task(
+                    __scope.inner().unsafe_body.as_ref() as *const _,
+                ));
+                __tasks.push(__MettailDovetailLowerTask::Leaf(#enum_id::BinderArity(#arity)));
+            };
+            if field.is_optional {
+                let none = field_none_typed(enum_id, field_index);
+                quote! {
+                    if let Some(__scope) = #field_var.as_ref() { #present }
+                    else { __tasks.push(__MettailDovetailLowerTask::Leaf(#none)); }
+                }
+            } else {
+                quote! { { let __scope = #field_var; #present } }
+            }
+        },
         SemanticFieldProjection::Opaque => {
             let leaf = opaque_leaf_typed(enum_id, quote! { #field_var });
             quote! { __tasks.push(__MettailDovetailLowerTask::Leaf(#leaf)); }
@@ -647,7 +677,7 @@ fn regular_arm_typed(
         .rev()
         .map(|(i, (_field, var))| field_child_expr_typed(enum_id, &layout.fields()[i], var))
         .collect();
-    let child_count = fields.len();
+    let child_count = physical_field_count(layout, &field_vars, 0);
     quote! {
         #category::#label(#(#field_vars),*) => {
             __tasks.push(__MettailDovetailLowerTask::Assemble {
@@ -692,7 +722,7 @@ fn binder_arm_typed(
     } else {
         quote! { #enum_id::BinderArity(1u32) }
     };
-    let child_count = pre_scope_fields.len() + 2;
+    let child_count = physical_field_count(layout, &pre_vars, 2);
     quote! {
         #category::#label(#(#pre_vars,)* #scope_var) => {
             __tasks.push(__MettailDovetailLowerTask::Assemble {
@@ -707,6 +737,24 @@ fn binder_arm_typed(
             #(#pre_child_tasks)*
         }
     }
+}
+
+fn physical_field_count(
+    layout: &SemanticVariantLayout,
+    sources: &[Ident],
+    initial: usize,
+) -> TokenStream {
+    let additions = layout.fields().iter().zip(sources).map(|(field, source)| {
+        let width = match field.projection() {
+            SemanticFieldProjection::Scope => quote! { 2usize },
+            SemanticFieldProjection::OptionalScope => {
+                quote! { 1usize + usize::from(#source.is_some()) }
+            },
+            _ => quote! { 1usize },
+        };
+        quote! { __count = __count.checked_add(#width).expect("semantic child count overflow"); }
+    });
+    quote! { { let mut __count = #initial; #(#additions)* __count } }
 }
 
 fn lower_task_variant(category: &Ident) -> Ident {
@@ -1120,4 +1168,32 @@ mod structural_collection_literal_tests {
             "cross-category Wrap body was routed through Wrapper: {wrap_arm}",
         );
     }
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_lower_fixture(language: &LanguageDef) -> TokenStream {
+    let enum_id = format_ident!("ScopeConsumersDovetailOp");
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")].into_iter().map(|(multiple, carrier, suffix)| {
+        let layout = super::semantic_adapter::indexed_scope_required_layout(language, multiple);
+        let visits = field_child_expr_typed(&enum_id, &layout, &format_ident!("source"));
+        let name = format_ident!("lower_required_{}", suffix);
+        quote! {
+            fn #name(source: &#carrier) -> Vec<std::rc::Rc<__MettailDovetailDerivation>> {
+                let mut __tasks = Vec::new();
+                #visits
+                let mut graph = dovetail::egraph::EGraph::new();
+                let mut children = Vec::new();
+                while let Some(seed) = __tasks.pop() {
+                    let root = __mettail_dovetail_lower_run(&mut graph, seed);
+                    let mut extractor = dovetail::extract::Extractor::new(&graph, |_| rigail::TropicalWeight::one());
+                    let mut stream = extractor.derivations(root);
+                    let dovetail::extract::ExtractionStep::Item(value) = stream.next_checked() else { panic!("scope child derivation") };
+                    children.push(value);
+                    assert!(matches!(stream.next_checked(), dovetail::extract::ExtractionStep::Done(dovetail::extract::ExtractionCompleteness::Complete)));
+                }
+                children
+            }
+        }
+    });
+    quote! { #(#functions)* }
 }

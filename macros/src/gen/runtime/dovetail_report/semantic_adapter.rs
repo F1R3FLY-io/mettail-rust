@@ -39,6 +39,8 @@ use crate::gen::term_ops::subst::{
 /// A checked field projection in the generated typed-AST adapter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum SemanticFieldProjection {
+    Scope,
+    OptionalScope,
     /// A normal category field lowered as a child e-class.
     Child,
     /// An optional category child; absence is an indexed `FieldNone` leaf.
@@ -68,6 +70,8 @@ impl SemanticFieldProjection {
         matches!(
             self,
             Self::Child
+                | Self::Scope
+                | Self::OptionalScope
                 | Self::OptionalChild
                 | Self::Withheld
                 | Self::TokenText
@@ -700,7 +704,8 @@ impl<'src> SemanticAdapterLayout<'src> {
                 variant.fields.iter().any(|field| {
                     matches!(
                         field.projection,
-                        SemanticFieldProjection::OptionalChild
+                        SemanticFieldProjection::OptionalScope
+                            | SemanticFieldProjection::OptionalChild
                             | SemanticFieldProjection::OptionalTokenText
                             | SemanticFieldProjection::OptionalOrderedSequence
                     )
@@ -1727,6 +1732,7 @@ pub(crate) fn derive_variant_artifact_fields(
                 body_cat,
                 1,
                 Some(1),
+                None,
                 &mut schemas,
                 &mut projections,
             )?;
@@ -1745,6 +1751,7 @@ pub(crate) fn derive_variant_artifact_fields(
                 binder_cat,
                 body_cat,
                 0,
+                None,
                 None,
                 &mut schemas,
                 &mut projections,
@@ -1773,6 +1780,26 @@ fn append_regular_artifact_fields(
         let field_index = u32::try_from(field.index())
             .map_err(|_| SemanticAdapterLayoutError::OperatorDiscriminantOverflow)?;
         match field.projection() {
+            SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+                let scope = field
+                    .field()
+                    .scope
+                    .as_ref()
+                    .expect("scope field descriptor");
+                let minimum = if scope.multiple { 0 } else { 1 };
+                let maximum = if scope.multiple { None } else { Some(1) };
+                append_scope_artifact_field(
+                    layout,
+                    categories,
+                    &scope.domain,
+                    &field.field().category,
+                    minimum,
+                    maximum,
+                    field.field().is_optional.then_some(field_index),
+                    schemas,
+                    projections,
+                )?;
+            },
             SemanticFieldProjection::Child => {
                 schemas.push(core::SemanticFieldSchemaV1::Child { category: category()? });
                 projections.push(core::MachineFieldProjectionV1::Child);
@@ -1838,6 +1865,7 @@ fn append_scope_artifact_field(
     body: &Ident,
     minimum_arity: u32,
     maximum_arity: Option<u32>,
+    optional_index: Option<u32>,
     schemas: &mut Vec<core::SemanticFieldSchemaV1>,
     projections: &mut Vec<core::MachineFieldProjectionV1>,
 ) -> Result<(), SemanticAdapterLayoutError> {
@@ -1852,15 +1880,35 @@ fn append_scope_artifact_field(
         |identity| matches!(identity, SemanticSentinelIdentity::BinderArity),
         "binder-arity",
     )?;
-    schemas.push(core::SemanticFieldSchemaV1::Scope {
-        domain: category(domain)?,
-        body: category(body)?,
-        minimum_arity,
-        maximum_arity,
-    });
-    projections.push(core::MachineFieldProjectionV1::Scope {
-        arity: sentinel_template(sentinel, Vec::new()),
-    });
+    let domain = category(domain)?;
+    let body = category(body)?;
+    let arity = sentinel_template(sentinel, Vec::new());
+    let (schema, projection) = if let Some(index) = optional_index {
+        (
+            core::SemanticFieldSchemaV1::OptionalScope {
+                domain,
+                body,
+                minimum_arity,
+                maximum_arity,
+            },
+            core::MachineFieldProjectionV1::OptionalScope {
+                none: field_none_template(layout, index)?,
+                arity,
+            },
+        )
+    } else {
+        (
+            core::SemanticFieldSchemaV1::Scope {
+                domain,
+                body,
+                minimum_arity,
+                maximum_arity,
+            },
+            core::MachineFieldProjectionV1::Scope { arity },
+        )
+    };
+    schemas.push(schema);
+    projections.push(projection);
     Ok(())
 }
 
@@ -2082,6 +2130,13 @@ fn derive_field_projection(
     ordered_sequence_elements: &[Ident],
     withholding: &WithholdingSet,
 ) -> SemanticFieldProjection {
+    if field.scope.is_some() {
+        return if field.is_optional {
+            SemanticFieldProjection::OptionalScope
+        } else {
+            SemanticFieldProjection::Scope
+        };
+    }
     if field.is_semantic_boundary(language) {
         return SemanticFieldProjection::Opaque;
     }
@@ -2742,3 +2797,33 @@ mod tests {
 #[cfg(test)]
 #[path = "../../../../tests/support/field_provenance.rs"]
 mod field_provenance;
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_required_layout(
+    language: &LanguageDef,
+    multiple: bool,
+) -> SemanticFieldLayout<'_> {
+    let label = if multiple { "MultiPrefix" } else { "Prefix" };
+    let rule = language
+        .terms
+        .iter()
+        .find(|rule| rule.label == label)
+        .unwrap();
+    let context = rule.term_context.as_ref().unwrap();
+    let param = context.last().unwrap();
+    assert!(matches!(
+        (multiple, param),
+        (false, mettail_ast::grammar::TermParam::Abstraction { .. })
+            | (true, mettail_ast::grammar::TermParam::MultiAbstraction { .. })
+    ));
+    SemanticFieldLayout {
+        index: 2,
+        field: crate::gen::term_ops::subst::indexed_scope_binding::scope_field(multiple, false),
+        projection: SemanticFieldProjection::Scope,
+        source: FieldSource::Authored {
+            slot: crate::gen::capture::FieldSlotSource::Param(param),
+            argument: Some(context.len() - 1),
+            optional: false,
+        },
+    }
+}

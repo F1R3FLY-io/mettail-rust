@@ -1,0 +1,115 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T22:48:27Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+  "source_sha256": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+  "object_sha256": "21c0c2429072f1c3735a2b2d0e51bd1c72dac2b25904e305dcf170b9b849e457",
+  "declarations": [
+    "required_absence_cannot_be_admitted",
+    "present_scope_uses_exact_source_coordinates",
+    "normalization_retains_pattern_without_equating_fresh_readback_identity",
+    "admitted_scope_reuses_existing_marker_and_body_checks",
+    "an_admitted_single_scope_has_exactly_one_binder",
+    "existing_local_checks_refuse_malformed_scope_segments",
+    "declared_multiple_one_remains_multiple",
+    "declared_mode_keeps_the_existing_scope_round_trip",
+    "absent_scope_retains_original_field_index",
+    "scope_segment_counts_are_distinct",
+    "optional_scope_reuses_exact_reference_and_frame",
+    "exact_interval",
+    "every_field_starts_after_the_complete_previous_segments",
+    "cursors_advance_by_segment_width_not_logical_index",
+    "full_segments_consume_exactly_their_suffix",
+    "a_complete_cursor_rejects_surplus_or_missing_children",
+    "fused_results_use_the_existing_exact_frame_interval",
+    "shared_assembly_reuses_exact_suffix_and_prefix",
+    "selected_scope_keeps_body_pattern_before_prefix_values",
+    "selected_fused_body_is_after_prefix_results",
+    "selected_scope_shifts_prefix_sequence_base_by_two",
+    "multi_one_and_absent_have_different_segment_counts"
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/runtime_grammar/theories/TaggedReconstructionMachine.v",
+      "source_sha256": "94688414a0b323dd1cb64b4016052f4aa30d6d89f0cde3d2f36d92e71ac7566a",
+      "object_sha256": "a8f6c8360cdbccc627f52b08d55746f9452b9039f03dfcdfa04f503e78fd4b32"
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/TaggedNormalizationMachine.v",
+      "source_sha256": "77454960e18d92f567a7cfcd70fe0a23d6c38e3a5c37951d8bb491923818225c",
+      "object_sha256": "415dc58cb44699d76172f9b8e82b2e18af2629b8fd9bb29ac2fa3c965e446866"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteOptionalScopeCodec.v",
+      "source_sha256": "845837e2e6bf9ece8ef04d33e3f37ec3061dfca3dbdd385611a2de1d91d66402",
+      "object_sha256": "0cac1965465bafa15f2f70fad409cc15dfe20db3ffe98fa26e78dc029a903d53"
+    }
+  ],
+  "operations": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/RuntimeGrammar",
+        "RuntimeGrammar",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope",
+        "IndexedScope",
+        "-o",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope/RewriteIndexedScopeSegments.vo",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.406,
+      "source_sha256": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+      "log": "proof-attempt3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/RuntimeGrammar",
+        "RuntimeGrammar",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope",
+        "IndexedScope",
+        "-o",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope/IndexedScopeSegmentsAssumptions.vo",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-segments-r1/IndexedScopeSegmentsAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.263,
+      "source_sha256": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+      "log": "assumptions-attempt3.log",
+      "log_sha256": "e8fca100abe95acad7da13731efe1fbbee3e6d6a7fba9a6c14123d47fbab3700"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/RuntimeGrammar",
+        "RuntimeGrammar",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope",
+        "IndexedScope",
+        "-silent",
+        "-o",
+        "IndexedScope.RewriteIndexedScopeSegments"
+      ],
+      "exit_code": 0,
+      "seconds": 12.65,
+      "source_sha256": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+      "log": "kernel-attempt3.log",
+      "log_sha256": "263ae57ce30ab0954cf7211712e543a9280fe82738ec570e04d44859c5405ad3"
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/m1-indexed-scope-segments-20261111-r3.scope",
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "kernel_dependency_check": "recursive",
+  "baseline": "a97d541a85ac592f792268cbe8c6dc1eeb0d42f7"
+}

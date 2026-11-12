@@ -1,0 +1,6 @@
+{
+  "memory.max": "6442450944",
+  "memory.swap.max": "0",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/m1-indexed-scope-segments-20261111-r3.scope",
+  "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+}

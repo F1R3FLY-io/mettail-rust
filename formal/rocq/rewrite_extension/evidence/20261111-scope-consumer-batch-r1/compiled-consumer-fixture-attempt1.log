@@ -1,0 +1,770 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling dovetail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail)
+   Compiling indexed-scope-consumer-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/indexed-scope-consumer-fixture)
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31038:14
+      |
+31038 |         Leaf(ScopeConsumersDovetailOp),
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31040:17
+      |
+31040 |             op: ScopeConsumersDovetailOp,
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31044:31
+      |
+31044 |         AssemblePathMap { op: ScopeConsumersDovetailOp, child_count: usize },
+      |                               ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31045:37
+      |
+31045 |         AssembleNativePathMap { op: ScopeConsumersDovetailOp, entry_count: usize },
+      |                                     ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31056:45
+      |
+31056 |         eg: &mut ::dovetail::egraph::EGraph<ScopeConsumersDovetailOp>,
+      |                                             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+31055 |     fn __mettail_dovetail_lower_run<ScopeConsumersDovetailOp>(
+      |                                    ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31444:45
+      |
+31444 |         eg: &mut ::dovetail::egraph::EGraph<ScopeConsumersDovetailOp>,
+      |                                             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+31443 |     pub(super) fn __mettail_dovetail_add_term<ScopeConsumersDovetailOp>(
+      |                                              ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32044:45
+      |
+32044 |         eg: &mut ::dovetail::egraph::EGraph<ScopeConsumersDovetailOp>,
+      |                                             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+32043 |     pub(super) fn __mettail_dovetail_add_case<ScopeConsumersDovetailOp>(
+      |                                              ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32053:9
+      |
+32053 |         ScopeConsumersDovetailOp,
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+32052 |     type __MettailDovetailDerivation<ScopeConsumersDovetailOp> = ::dovetail::extract::Derivation<
+      |                                     ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33109:13
+      |
+33109 |             ScopeConsumersDovetailOp,
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+33107 |     pub(super) fn __mettail_dovetail_build_seq_term_d<ScopeConsumersDovetailOp>(
+      |                                                      ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33125:13
+      |
+33125 |             ScopeConsumersDovetailOp,
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+33123 |     pub(super) fn __mettail_dovetail_build_seq_case_d<ScopeConsumersDovetailOp>(
+      |                                                      ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33298:9
+      |
+33298 |         ScopeConsumersDovetailOp,
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+      |
+help: you might be missing a type parameter
+      |
+33297 |     type Node<ScopeConsumersDovetailOp> = dovetail::extract::Derivation<
+      |              ++++++++++++++++++++++++++
+
+error[E0425]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33320:13
+      |
+33320 |         op: ScopeConsumersDovetailOp,
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unused imports: `CheckedIterativeComparison` and `CheckedIterativeHash`
+  --> src/lib.rs:11:52
+   |
+11 |     Binder, BoundVar, FreeVar, OrdVar, Scope, Var, CheckedIterativeComparison,
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     CheckedIterativeHash,
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_required_identity`
+     --> src/lib.rs:29023:14
+      |
+29023 | macro_rules! check_required_identity {
+      |              ^^^^^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `check_scope_source`
+     --> src/lib.rs:29863:14
+      |
+29863 | macro_rules! check_scope_source {
+      |              ^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:30794:11
+      |
+30794 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+      = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:30804:11
+      |
+30804 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:30825:11
+      |
+30825 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:30921:11
+      |
+30921 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:30958:11
+      |
+30958 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+     --> src/lib.rs:31004:11
+      |
+31004 |     #[cfg(feature = "dovetail-codegen")]
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+      |
+      = note: no expected values for `feature`
+      = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+      = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+error[E0063]: missing field `pretty_name` in initializer of `BoundVar<_>`
+     --> src/lib.rs:29847:24
+      |
+29847 |             Var::Bound(BoundVar {
+      |                        ^^^^^^^^ missing `pretty_name`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31197:29
+      |
+31197 | ...                   ScopeConsumersDovetailOp::Term_Z,
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31204:29
+      |
+31204 |                         op: ScopeConsumersDovetailOp::Term_S,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31225:29
+      |
+31225 | ...                   ScopeConsumersDovetailOp::Term_TVar(value.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31232:29
+      |
+31232 |                         op: ScopeConsumersDovetailOp::Term_LamTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31248:29
+      |
+31248 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31255:29
+      |
+31255 |                         op: ScopeConsumersDovetailOp::Term_MLamTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31271:29
+      |
+31271 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31280:29
+      |
+31280 |                         op: ScopeConsumersDovetailOp::Term_ApplyTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31309:29
+      |
+31309 |                         op: ScopeConsumersDovetailOp::Term_MApplyTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31325:29
+      |
+31325 | ...                   ScopeConsumersDovetailOp::FieldSeqTerm(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31338:29
+      |
+31338 |                         op: ScopeConsumersDovetailOp::Term_LamCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31354:29
+      |
+31354 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31361:29
+      |
+31361 |                         op: ScopeConsumersDovetailOp::Term_MLamCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31377:29
+      |
+31377 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31386:29
+      |
+31386 |                         op: ScopeConsumersDovetailOp::Term_ApplyCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31415:29
+      |
+31415 |                         op: ScopeConsumersDovetailOp::Term_MApplyCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31431:29
+      |
+31431 | ...                   ScopeConsumersDovetailOp::FieldSeqCase(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31461:29
+      |
+31461 | ...                   ScopeConsumersDovetailOp::Case_Empty,
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31468:29
+      |
+31468 |                         op: ScopeConsumersDovetailOp::Case_Sequence,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31484:29
+      |
+31484 | ...                   ScopeConsumersDovetailOp::FieldSeqTerm(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31497:33
+      |
+31497 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31504:33
+      |
+31504 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31512:29
+      |
+31512 |                         op: ScopeConsumersDovetailOp::Case_ScopeSequence,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31534:29
+      |
+31534 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31540:29
+      |
+31540 | ...                   ScopeConsumersDovetailOp::FieldSeqTerm(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31553:33
+      |
+31553 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31560:33
+      |
+31560 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31568:29
+      |
+31568 |                         op: ScopeConsumersDovetailOp::Case_Maybe,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31588:33
+      |
+31588 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31595:33
+      |
+31595 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31603:29
+      |
+31603 |                         op: ScopeConsumersDovetailOp::Case_Fields,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31629:33
+      |
+31629 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31639:33
+      |
+31639 | ...                   ScopeConsumersDovetailOp::FieldNone(2u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31659:33
+      |
+31659 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31666:33
+      |
+31666 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31674:29
+      |
+31674 |                         op: ScopeConsumersDovetailOp::Case_Prefix,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31696:29
+      |
+31696 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31709:33
+      |
+31709 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31719:33
+      |
+31719 | ...                   ScopeConsumersDovetailOp::FieldNone(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31733:33
+      |
+31733 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31740:33
+      |
+31740 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31748:29
+      |
+31748 |                         op: ScopeConsumersDovetailOp::Case_MultiPrefix,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31770:29
+      |
+31770 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31785:33
+      |
+31785 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31795:33
+      |
+31795 | ...                   ScopeConsumersDovetailOp::FieldNone(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31809:33
+      |
+31809 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31816:33
+      |
+31816 | ...                   ScopeConsumersDovetailOp::FieldNone(0u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31825:29
+      |
+31825 | ...                   ScopeConsumersDovetailOp::Case_CVar(value.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31832:29
+      |
+31832 |                         op: ScopeConsumersDovetailOp::Case_LamTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31848:29
+      |
+31848 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31855:29
+      |
+31855 |                         op: ScopeConsumersDovetailOp::Case_MLamTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31871:29
+      |
+31871 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31880:29
+      |
+31880 |                         op: ScopeConsumersDovetailOp::Case_ApplyTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31909:29
+      |
+31909 |                         op: ScopeConsumersDovetailOp::Case_MApplyTerm,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31925:29
+      |
+31925 | ...                   ScopeConsumersDovetailOp::FieldSeqTerm(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31938:29
+      |
+31938 |                         op: ScopeConsumersDovetailOp::Case_LamCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31954:29
+      |
+31954 | ...                   ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31961:29
+      |
+31961 |                         op: ScopeConsumersDovetailOp::Case_MLamCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31977:29
+      |
+31977 | ...                   ScopeConsumersDovetailOp::BinderArity(
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:31986:29
+      |
+31986 |                         op: ScopeConsumersDovetailOp::Case_ApplyCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32015:29
+      |
+32015 |                         op: ScopeConsumersDovetailOp::Case_MApplyCase,
+      |                             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32031:29
+      |
+32031 | ...                   ScopeConsumersDovetailOp::FieldSeqCase(field_1.clone()),
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33233:25
+      |
+33233 |                         ScopeConsumersDovetailOp::BinderArity(1u32),
+      |                         ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33271:25
+      |
+33271 |                         ScopeConsumersDovetailOp::BinderArity(
+      |                         ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32479:17
+      |
+32479 |                 ScopeConsumersDovetailOp::BinderArity(
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32474:17
+      |
+32474 |                 ScopeConsumersDovetailOp::FieldNone(
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33130:13
+      |
+33130 |             ScopeConsumersDovetailOp::FieldSeqCase(
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33114:13
+      |
+33114 |             ScopeConsumersDovetailOp::FieldSeqTerm(
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33082:13
+      |
+33082 |             ScopeConsumersDovetailOp::Case_CVar(__payload) => {
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33074:14
+      |
+33074 |             &ScopeConsumersDovetailOp::Case_Empty => {
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33044:13
+      |
+33044 |             ScopeConsumersDovetailOp::Term_TVar(__payload) => {
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:33037:14
+      |
+33037 |             &ScopeConsumersDovetailOp::Term_Z => {
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32895:21
+      |
+32895 |                     ScopeConsumersDovetailOp::BinderArity(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32852:21
+      |
+32852 |                     ScopeConsumersDovetailOp::BinderArity(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32699:21
+      |
+32699 |                     ScopeConsumersDovetailOp::FieldNone(_) => {
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32693:21
+      |
+32693 |                     ScopeConsumersDovetailOp::FieldNone(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32679:21
+      |
+32679 |                     ScopeConsumersDovetailOp::FieldNone(_) => {
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32673:21
+      |
+32673 |                     ScopeConsumersDovetailOp::FieldNone(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32659:21
+      |
+32659 |                     ScopeConsumersDovetailOp::FieldNone(_) => {
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32653:21
+      |
+32653 |                     ScopeConsumersDovetailOp::FieldNone(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32605:21
+      |
+32605 |                     ScopeConsumersDovetailOp::BinderArity(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32598:21
+      |
+32598 |                     ScopeConsumersDovetailOp::FieldNone(
+      |                     ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32513:17
+      |
+32513 |                 ScopeConsumersDovetailOp::FieldNone(_) => return None,
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+error[E0433]: cannot find type `ScopeConsumersDovetailOp` in this scope
+     --> src/lib.rs:32510:17
+      |
+32510 |                 ScopeConsumersDovetailOp::FieldNone(
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeConsumersDovetailOp`
+
+Some errors have detailed explanations: E0063, E0425, E0433.
+For more information about an error, try `rustc --explain E0063`.
+warning: `indexed-scope-consumer-fixture` (lib) generated 9 warnings
+error: could not compile `indexed-scope-consumer-fixture` (lib) due to 97 previous errors; 9 warnings emitted

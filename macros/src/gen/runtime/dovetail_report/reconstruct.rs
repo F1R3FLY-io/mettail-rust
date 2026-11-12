@@ -129,17 +129,47 @@ pub(crate) fn ordered_seq_build_fn(element_cat: &Ident) -> Ident {
 fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> TokenStream {
     let i = layout.index();
     let field = layout.field();
-    match layout.projection() {
+    let expression = match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let multiple = field.scope.as_ref().expect("scope field").multiple;
+            let build = build_fn(&field.category);
+            let pattern = if multiple {
+                quote! { (0..__arity).map(|_| ::mettail_runtime::Binder(::mettail_runtime::FreeVar::fresh_unnamed())).collect::<Vec<_>>() }
+            } else {
+                quote! { ::mettail_runtime::Binder(::mettail_runtime::FreeVar::fresh_unnamed()) }
+            };
+            let present = quote! { {
+                let __marker = __d.children.get(__child_index)?;
+                let __arity = match &__marker.op {
+                    #enum_id::BinderArity(__arity) if __marker.children.is_empty() && (#multiple || *__arity == 1u32) => *__arity as usize,
+                    _ => return None,
+                };
+                let __body = #build(__d.children.get(__child_index.checked_add(1usize)?)?)?;
+                ::mettail_runtime::Scope::from_parts_unsafe(#pattern, ::std::sync::Arc::new(__body))
+            } };
+            if field.is_optional {
+                let index = i as u32;
+                quote! {
+                    match __d.children.get(__child_index)? {
+                        __child if matches!(&__child.op, #enum_id::FieldNone(__index) if *__index == #index) && __child.children.is_empty() => None,
+                        __child if matches!(&__child.op, #enum_id::FieldNone(_)) => return None,
+                        _ => Some(#present),
+                    }
+                }
+            } else {
+                present
+            }
+        },
         SemanticFieldProjection::Child => {
             let child_build = build_fn(&field.category);
             quote! {
-                ::std::sync::Arc::new(#child_build(__d.children.get(#i)?)?)
+                ::std::sync::Arc::new(#child_build(__d.children.get(__child_index)?)?)
             }
         },
         SemanticFieldProjection::TokenText => {
             let text_build = token_text_build_fn();
             quote! {
-                #text_build(__d.children.get(#i)?)?
+                #text_build(__d.children.get(__child_index)?)?
             }
         },
         // (#101) A `Vec<Elem>` field: UNWRAPPED, like the token-text arm — the constructor
@@ -148,7 +178,7 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
         SemanticFieldProjection::OrderedSequence => {
             let seq_build = ordered_seq_build_fn(&field.category);
             quote! {
-                #seq_build(__d.children.get(#i)?)?
+                #seq_build(__d.children.get(__child_index)?)?
             }
         },
         // ★★★ (#195) A SEVERED position: the leaf payload IS the `Arc<Cat>` the
@@ -156,7 +186,7 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
         SemanticFieldProjection::Withheld => {
             let withheld_build = withheld_build_fn(&field.category);
             quote! {
-                #withheld_build(__d.children.get(#i)?)?
+                #withheld_build(__d.children.get(__child_index)?)?
             }
         },
         // ★ #141 G9. The gate is `all_fields_invertible`, checked by the CALLER;
@@ -166,7 +196,7 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
             let child_build = build_fn(&field.category);
             let absent_index = i as u32;
             quote! {
-                match __d.children.get(#i)? {
+                match __d.children.get(__child_index)? {
                     __child if matches!(
                         &__child.op,
                         #enum_id::FieldNone(__index) if *__index == #absent_index
@@ -174,7 +204,7 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
                     __child if matches!(&__child.op, #enum_id::FieldNone(_)) =>
                         return ::core::option::Option::None,
                     _ => Some(::std::sync::Arc::new(
-                        #child_build(__d.children.get(#i)?)?
+                        #child_build(__d.children.get(__child_index)?)?
                     )),
                 }
             }
@@ -183,14 +213,14 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
             let text_build = token_text_build_fn();
             let absent_index = i as u32;
             quote! {
-                match __d.children.get(#i)? {
+                match __d.children.get(__child_index)? {
                     __child if matches!(
                         &__child.op,
                         #enum_id::FieldNone(__index) if *__index == #absent_index
                     ) && __child.children.is_empty() => None,
                     __child if matches!(&__child.op, #enum_id::FieldNone(_)) =>
                         return ::core::option::Option::None,
-                    _ => Some(#text_build(__d.children.get(#i)?)?),
+                    _ => Some(#text_build(__d.children.get(__child_index)?)?),
                 }
             }
         },
@@ -198,14 +228,14 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
             let seq_build = ordered_seq_build_fn(&field.category);
             let absent_index = i as u32;
             quote! {
-                match __d.children.get(#i)? {
+                match __d.children.get(__child_index)? {
                     __child if matches!(
                         &__child.op,
                         #enum_id::FieldNone(__index) if *__index == #absent_index
                     ) && __child.children.is_empty() => None,
                     __child if matches!(&__child.op, #enum_id::FieldNone(_)) =>
                         return ::core::option::Option::None,
-                    _ => Some(#seq_build(__d.children.get(#i)?)?),
+                    _ => Some(#seq_build(__d.children.get(__child_index)?)?),
                 }
             }
         },
@@ -220,7 +250,21 @@ fn reconstruct_child_expr(enum_id: &Ident, layout: &SemanticFieldLayout) -> Toke
             );
             quote! { compile_error!(#message) }
         },
-    }
+    };
+    let width = if field.scope.is_some() {
+        if field.is_optional {
+            quote! { if matches!(&__d.children.get(__child_index)?.op, #enum_id::FieldNone(_)) { 1usize } else { 2usize } }
+        } else {
+            quote! { 2usize }
+        }
+    } else {
+        quote! { 1usize }
+    };
+    quote! { {
+        let __child_index = __physical_cursor;
+        __physical_cursor = __physical_cursor.checked_add(#width)?;
+        #expression
+    } }
 }
 
 /// (A4) Generate `__mettail_dovetail_build_token_text_d` — the inverse of
@@ -685,96 +729,6 @@ fn structural_collection_literal_assemble_arm(
 
 /// Schedule one derivation child in the shared reconstruction PDA. Every task carries a raw
 /// pointer into the root-owned `Rc<Derivation>` tree and is consumed synchronously.
-fn reconstruct_child_task(enum_id: &Ident, layout: &SemanticFieldLayout) -> TokenStream {
-    let i = layout.index();
-    let field = layout.field();
-    match layout.projection() {
-        SemanticFieldProjection::Child => {
-            let category_tag = rebuild_category_tag_const(&field.category);
-            quote! {
-                __tasks.push(__MettailDovetailRebuildTask::Visit {
-                    category: #category_tag,
-                    node: __d.children[#i].as_ref() as *const _,
-                });
-            }
-        },
-        SemanticFieldProjection::TokenText => quote! {
-            __tasks.push(__MettailDovetailRebuildTask::BuildTokenText(
-                __d.children[#i].as_ref() as *const _,
-            ));
-        },
-        SemanticFieldProjection::OrderedSequence => {
-            let task = rebuild_seq_task_variant(&field.category);
-            quote! {
-                __tasks.push(__MettailDovetailRebuildTask::#task(
-                    __d.children[#i].as_ref() as *const _,
-                ));
-            }
-        },
-        SemanticFieldProjection::Withheld => {
-            let task = rebuild_withheld_task_variant(&field.category);
-            quote! {
-                __tasks.push(__MettailDovetailRebuildTask::#task(
-                    __d.children[#i].as_ref() as *const _,
-                ));
-            }
-        },
-        SemanticFieldProjection::OptionalChild
-        | SemanticFieldProjection::OptionalTokenText
-        | SemanticFieldProjection::OptionalOrderedSequence => {
-            let absent_index = i as u32;
-            let present_task = match layout.projection() {
-                SemanticFieldProjection::OptionalChild => {
-                    let category_tag = rebuild_category_tag_const(&field.category);
-                    quote! {
-                        __tasks.push(__MettailDovetailRebuildTask::Visit {
-                            category: #category_tag,
-                            node: __child.as_ref() as *const _,
-                        });
-                    }
-                },
-                SemanticFieldProjection::OptionalTokenText => quote! {
-                    __tasks.push(__MettailDovetailRebuildTask::BuildTokenText(
-                        __child.as_ref() as *const _,
-                    ));
-                },
-                SemanticFieldProjection::OptionalOrderedSequence => {
-                    let task = rebuild_seq_task_variant(&field.category);
-                    quote! {
-                        __tasks.push(__MettailDovetailRebuildTask::#task(
-                            __child.as_ref() as *const _,
-                        ));
-                    }
-                },
-                _ => quote! {
-                    compile_error!("mettail internal error: non-optional field reached optional reconstruction scheduling");
-                },
-            };
-            quote! {
-                let __child = &__d.children[#i];
-                match &__child.op {
-                    #enum_id::FieldNone(__index)
-                        if *__index == #absent_index && __child.children.is_empty() =>
-                    {
-                        __tasks.push(
-                            __MettailDovetailRebuildTask::EmitFieldAbsent(#absent_index),
-                        );
-                    },
-                    #enum_id::FieldNone(_) => return ::core::option::Option::None,
-                    _ => { #present_task },
-                }
-            }
-        },
-        SemanticFieldProjection::Opaque | SemanticFieldProjection::OptionalOpaque => {
-            let message = format!(
-                "mettail internal error: reconstruction PDA scheduled non-invertible field `{}`",
-                field.category,
-            );
-            quote! { compile_error!(#message); }
-        },
-    }
-}
-
 /// Closed generated descriptor for one fixed-position field action. Category
 /// references use the same dense tag constants as `Visit`; leaf projections
 /// retain their exact typed decoder task.
@@ -782,6 +736,13 @@ fn rebuild_field_action_descriptor(layout: &SemanticFieldLayout) -> TokenStream 
     let index = layout.index() as u32;
     let category = rebuild_category_tag_const(&layout.field().category);
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let multi = layout.field().scope.as_ref().expect("scope field").multiple;
+            let optional = layout.field().is_optional;
+            quote! { __MettailDovetailRebuildFieldAction::Scope {
+                category: #category, multi: #multi, optional: #optional, index: #index,
+            } }
+        },
         SemanticFieldProjection::Child => {
             quote! { __MettailDovetailRebuildFieldAction::Visit(#category) }
         },
@@ -819,6 +780,30 @@ fn reconstructed_field_pop(layout: &SemanticFieldLayout) -> TokenStream {
     let field_index = layout.index() as u32;
     let field = layout.field();
     match layout.projection() {
+        SemanticFieldProjection::Scope | SemanticFieldProjection::OptionalScope => {
+            let take = rebuild_value_take_method(&field.category);
+            let pattern = if field.scope.as_ref().expect("scope field").multiple {
+                format_ident!("__mettail_dovetail_take_multi_binders")
+            } else {
+                format_ident!("__mettail_dovetail_take_single_binder")
+            };
+            let present = quote! {
+                ::mettail_runtime::Scope::from_parts_unsafe(
+                    __pattern.#pattern()?, ::std::sync::Arc::new(__values.pop()?.#take()?),
+                )
+            };
+            if field.is_optional {
+                quote! { {
+                    match __values.pop()? {
+                        __MettailDovetailRebuildValue::FieldAbsent(__index) if __index == #field_index => None,
+                        __MettailDovetailRebuildValue::FieldAbsent(_) => return None,
+                        __pattern => Some(#present),
+                    }
+                } }
+            } else {
+                quote! { { let __pattern = __values.pop()?; #present } }
+            }
+        },
         SemanticFieldProjection::Child => {
             let take = rebuild_value_take_method(&field.category);
             quote! {
@@ -1872,13 +1857,28 @@ fn reconstruction_pda_support_mode(
     });
     let has_single_binder = layout.categories().iter().any(|category_layout| {
         category_layout.variants().iter().any(|variant| {
-            matches!(variant.kind(), VariantKind::Binder { .. }) && variant.all_fields_invertible()
+            variant.all_fields_invertible()
+                && (matches!(variant.kind(), VariantKind::Binder { .. })
+                    || variant.fields().iter().any(|field| {
+                        field
+                            .field()
+                            .scope
+                            .as_ref()
+                            .is_some_and(|scope| !scope.multiple)
+                    }))
         })
     });
     let has_multi_binder = layout.categories().iter().any(|category_layout| {
         category_layout.variants().iter().any(|variant| {
-            matches!(variant.kind(), VariantKind::MultiBinder { .. })
-                && variant.all_fields_invertible()
+            variant.all_fields_invertible()
+                && (matches!(variant.kind(), VariantKind::MultiBinder { .. })
+                    || variant.fields().iter().any(|field| {
+                        field
+                            .field()
+                            .scope
+                            .as_ref()
+                            .is_some_and(|scope| scope.multiple)
+                    }))
         })
     });
     let single_binder_eliminator = has_single_binder.then(|| {
@@ -2208,6 +2208,7 @@ fn reconstruction_pda_support_mode(
 
         #[derive(::core::clone::Clone, ::core::marker::Copy)]
         enum __MettailDovetailRebuildFieldAction {
+            Scope { category: u32, multi: bool, optional: bool, index: u32 },
             Visit(u32),
             TokenText,
             OrderedSequence(u32),
@@ -2286,34 +2287,67 @@ fn reconstruction_pda_support_mode(
         #[inline]
         fn __mettail_dovetail_rebuild_validate_field(
             __action: __MettailDovetailRebuildFieldAction,
-            __child: &__MettailDovetailDerivation,
-        ) -> ::core::option::Option<()> {
+            __children: &[::std::rc::Rc<__MettailDovetailDerivation>],
+        ) -> ::core::option::Option<(usize, usize)> {
+            let __child = __children.first()?;
+            if let __MettailDovetailRebuildFieldAction::Scope { category, multi, optional, index } = __action {
+                let __arity = match &__child.op {
+                    #enum_id::FieldNone(__actual) if optional && *__actual == index && __child.children.is_empty() => return Some((1usize, 1usize)),
+                    #enum_id::BinderArity(__arity) if __child.children.is_empty() => *__arity as usize,
+                    _ => return None,
+                };
+                if !multi && __arity != 1usize { return None; }
+                let __body = __children.get(1usize)?;
+                let __descriptor = __METTAIL_DOVETAIL_REBUILD_DESCRIPTORS.get(__body.op.#discriminant_method() as usize)?;
+                if __descriptor.expected_category != category { return None; }
+                return Some((2usize, 2usize));
+            }
             let __expected_absence = match __action {
                 __MettailDovetailRebuildFieldAction::OptionalVisit { index, .. }
                 | __MettailDovetailRebuildFieldAction::OptionalTokenText(index)
-                | __MettailDovetailRebuildFieldAction::OptionalOrderedSequence {
-                    index,
-                    ..
-                } => ::core::option::Option::Some(index),
-                __MettailDovetailRebuildFieldAction::Refuse => {
-                    return ::core::option::Option::None;
-                },
-                __MettailDovetailRebuildFieldAction::Visit(_)
-                | __MettailDovetailRebuildFieldAction::TokenText
-                | __MettailDovetailRebuildFieldAction::OrderedSequence(_)
-                | __MettailDovetailRebuildFieldAction::Withheld(_) => {
-                    ::core::option::Option::None
-                },
+                | __MettailDovetailRebuildFieldAction::OptionalOrderedSequence { index, .. } => Some(index),
+                __MettailDovetailRebuildFieldAction::Refuse => return None,
+                _ => None,
             };
-            if let ::core::option::Option::Some(__expected) = __expected_absence {
+            if let Some(__expected) = __expected_absence {
                 match &__child.op {
-                    #enum_id::FieldNone(__index)
-                        if *__index == __expected && __child.children.is_empty() => {},
-                    #enum_id::FieldNone(_) => return ::core::option::Option::None,
+                    #enum_id::FieldNone(__index) if *__index == __expected && __child.children.is_empty() => {},
+                    #enum_id::FieldNone(_) => return None,
                     _ => {},
                 }
             }
-            ::core::option::Option::Some(())
+            Some((1usize, 1usize))
+        }
+
+        fn __mettail_dovetail_rebuild_measure_fields(
+            __fields: &[__MettailDovetailRebuildFieldAction],
+            __children: &[::std::rc::Rc<__MettailDovetailDerivation>],
+        ) -> ::core::option::Option<(usize, usize)> {
+            let mut __cursor = 0usize;
+            let mut __count = 0usize;
+            for __action in __fields.iter().copied() {
+                let (__width, __values) = __mettail_dovetail_rebuild_validate_field(__action, __children.get(__cursor..)?)?;
+                __cursor = __cursor.checked_add(__width)?;
+                __count = __count.checked_add(__values)?;
+            }
+            Some((__cursor, __count))
+        }
+
+        fn __mettail_dovetail_rebuild_schedule_fields(
+            __fields: &[__MettailDovetailRebuildFieldAction],
+            __children: &[::std::rc::Rc<__MettailDovetailDerivation>],
+            __tasks: &mut ::std::vec::Vec<__MettailDovetailRebuildTask>,
+        ) -> ::core::option::Option<()> {
+            let __base = __tasks.len();
+            let mut __cursor = 0usize;
+            for __action in __fields.iter().copied() {
+                let __suffix = __children.get(__cursor..)?;
+                let (__width, _) = __mettail_dovetail_rebuild_validate_field(__action, __suffix)?;
+                __mettail_dovetail_rebuild_schedule_field(__action, __suffix, __tasks)?;
+                __cursor = __cursor.checked_add(__width)?;
+            }
+            __tasks[__base..].reverse();
+            Some(())
         }
 
         #[inline]
@@ -2343,11 +2377,27 @@ fn reconstruction_pda_support_mode(
         #[inline]
         fn __mettail_dovetail_rebuild_schedule_field(
             __action: __MettailDovetailRebuildFieldAction,
-            __child: &__MettailDovetailDerivation,
+            __children: &[::std::rc::Rc<__MettailDovetailDerivation>],
             __tasks: &mut ::std::vec::Vec<__MettailDovetailRebuildTask>,
         ) -> ::core::option::Option<()> {
+            let __child = __children.first()?.as_ref();
             let __node = __child as *const _;
             match __action {
+                __MettailDovetailRebuildFieldAction::Scope { category, multi, optional, index } => {
+                    match &__child.op {
+                        #enum_id::FieldNone(__actual) if optional && *__actual == index && __child.children.is_empty() => {
+                            __tasks.push(__MettailDovetailRebuildTask::EmitFieldAbsent(index));
+                        },
+                        #enum_id::BinderArity(__arity) if __child.children.is_empty() && (multi || *__arity == 1) => {
+                            __tasks.push(__MettailDovetailRebuildTask::Visit {
+                                category, node: __children.get(1usize)?.as_ref() as *const _,
+                            });
+                            __tasks.push(if multi { __MettailDovetailRebuildTask::MakeMultiBinders(*__arity as usize) }
+                                else { __MettailDovetailRebuildTask::MakeSingleBinder });
+                        },
+                        _ => return None,
+                    }
+                },
                 __MettailDovetailRebuildFieldAction::Visit(__category) => {
                     __tasks.push(__MettailDovetailRebuildTask::Visit {
                         category: __category,
@@ -2435,28 +2485,15 @@ fn reconstruction_pda_support_mode(
                     )
                 },
                 __MettailDovetailRebuildShape::Fixed(__fields) => {
-                    if __d.children.len() != __fields.len() {
-                        return ::core::option::Option::None;
-                    }
-                    for (__action, __child) in __fields.iter().copied().zip(&__d.children) {
-                        __mettail_dovetail_rebuild_validate_field(__action, __child)?;
-                    }
+                    let (__cursor, __count) = __mettail_dovetail_rebuild_measure_fields(__fields, &__d.children)?;
+                    if __cursor != __d.children.len() { return None; }
                     __tasks.push(__MettailDovetailRebuildTask::Assemble {
                         category: __category,
                         constructor: __descriptor.constructor,
                         value_base: __values.len(),
-                        value_count: __fields.len(),
+                        value_count: __count,
                     });
-                    for (__action, __child) in
-                        __fields.iter().copied().zip(&__d.children).rev()
-                    {
-                        __mettail_dovetail_rebuild_schedule_field(
-                            __action,
-                            __child,
-                            __tasks,
-                        )?;
-                    }
-                    ::core::option::Option::Some(())
+                    __mettail_dovetail_rebuild_schedule_fields(__fields, &__d.children, __tasks)
                 },
                 __MettailDovetailRebuildShape::Required(__categories) => {
                     if __d.children.len() != __categories.len() {
@@ -2571,13 +2608,10 @@ fn reconstruction_pda_support_mode(
                     body_category: __body_category,
                     multi: __multi,
                 } => {
-                    let __arity_index = __fields.len();
+                    let (__arity_index, __prefix_count) = __mettail_dovetail_rebuild_measure_fields(__fields, &__d.children)?;
                     let __body_index = __arity_index.checked_add(1usize)?;
                     if __d.children.len() != __body_index.checked_add(1usize)? {
                         return ::core::option::Option::None;
-                    }
-                    for (__action, __child) in __fields.iter().copied().zip(&__d.children) {
-                        __mettail_dovetail_rebuild_validate_field(__action, __child)?;
                     }
                     let __arity_node = &__d.children[__arity_index];
                     let __arity = match &__arity_node.op {
@@ -2593,17 +2627,9 @@ fn reconstruction_pda_support_mode(
                         category: __category,
                         constructor: __descriptor.constructor,
                         value_base: __values.len(),
-                        value_count: __fields.len().checked_add(2usize)?,
+                        value_count: __prefix_count.checked_add(2usize)?,
                     });
-                    for (__action, __child) in
-                        __fields.iter().copied().zip(&__d.children).rev()
-                    {
-                        __mettail_dovetail_rebuild_schedule_field(
-                            __action,
-                            __child,
-                            __tasks,
-                        )?;
-                    }
+                    __mettail_dovetail_rebuild_schedule_fields(__fields, &__d.children[..__arity_index], __tasks)?;
                     if __multi {
                         __tasks.push(
                             __MettailDovetailRebuildTask::MakeMultiBinders(__arity),
@@ -3093,37 +3119,6 @@ pub(crate) fn category_reconstruct(
                     },
                 });
             },
-            VariantKind::Regular { label, fields }
-                if !fields.is_empty() && variant_layout.all_fields_invertible() =>
-            {
-                debug_assert_eq!(fields.len(), variant_layout.fields().len());
-                let op = op_variant_ident(category, &label);
-                let assemble_tag = rebuild_assemble_tag(variant_layout);
-                let child_count = fields.len();
-                let child_tasks: Vec<TokenStream> = fields
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .map(|(i, _field)| {
-                        reconstruct_child_task(&enum_id, &variant_layout.fields()[i])
-                    })
-                    .collect();
-                arms.push(quote! {
-                    &#enum_id::#op => {
-                        if __d.children.len() != #child_count {
-                            return ::core::option::Option::None;
-                        }
-                        __tasks.push(__MettailDovetailRebuildTask::Assemble {
-                            category: #category_tag,
-                            constructor: #assemble_tag,
-                            value_base: __values.len(),
-                            value_count: #child_count,
-                        });
-                        #(#child_tasks)*
-                        ::core::option::Option::Some(())
-                    },
-                });
-            },
             VariantKind::Collection { label, element_cat, .. } => {
                 let op = op_variant_ident(category, &label);
                 let assemble_tag = rebuild_assemble_tag(variant_layout);
@@ -3176,96 +3171,6 @@ pub(crate) fn category_reconstruct(
                     },
                     SemanticCollectionProjection::Opaque => {},
                 }
-            },
-            VariantKind::Binder { label, pre_scope_fields, body_cat, .. }
-                if variant_layout.all_fields_invertible() =>
-            {
-                debug_assert_eq!(pre_scope_fields.len(), variant_layout.fields().len());
-                let op = op_variant_ident(category, &label);
-                let assemble_tag = rebuild_assemble_tag(variant_layout);
-                let body_category_tag = rebuild_category_tag_const(&body_cat);
-                let arity_idx = pre_scope_fields.len();
-                let body_idx = arity_idx + 1;
-                let pre_tasks: Vec<TokenStream> = pre_scope_fields
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .map(|(i, _field)| {
-                        reconstruct_child_task(&enum_id, &variant_layout.fields()[i])
-                    })
-                    .collect();
-                arms.push(quote! {
-                    &#enum_id::#op => {
-                        if __d.children.len() != #body_idx + 1usize {
-                            return ::core::option::Option::None;
-                        }
-                        let __arity_node = __d.children.get(#arity_idx)?;
-                        match &__arity_node.op {
-                            #enum_id::BinderArity(1u32)
-                                if __arity_node.children.is_empty() => {},
-                            _ => return ::core::option::Option::None,
-                        }
-                        let __body = __d.children.get(#body_idx)?;
-                        __tasks.push(__MettailDovetailRebuildTask::Assemble {
-                            category: #category_tag,
-                            constructor: #assemble_tag,
-                            value_base: __values.len(),
-                            value_count: #body_idx + 1usize,
-                        });
-                        #(#pre_tasks)*
-                        __tasks.push(__MettailDovetailRebuildTask::MakeSingleBinder);
-                        __tasks.push(__MettailDovetailRebuildTask::Visit {
-                            category: #body_category_tag,
-                            node: __body.as_ref() as *const _,
-                        });
-                        ::core::option::Option::Some(())
-                    },
-                });
-            },
-            VariantKind::MultiBinder { label, pre_scope_fields, body_cat, .. }
-                if variant_layout.all_fields_invertible() =>
-            {
-                debug_assert_eq!(pre_scope_fields.len(), variant_layout.fields().len());
-                let op = op_variant_ident(category, &label);
-                let assemble_tag = rebuild_assemble_tag(variant_layout);
-                let body_category_tag = rebuild_category_tag_const(&body_cat);
-                let arity_idx = pre_scope_fields.len();
-                let body_idx = arity_idx + 1;
-                let pre_tasks: Vec<TokenStream> = pre_scope_fields
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .map(|(i, _field)| {
-                        reconstruct_child_task(&enum_id, &variant_layout.fields()[i])
-                    })
-                    .collect();
-                arms.push(quote! {
-                    &#enum_id::#op => {
-                        if __d.children.len() != #body_idx + 1usize {
-                            return ::core::option::Option::None;
-                        }
-                        let __arity_node = __d.children.get(#arity_idx)?;
-                        let __arity = match &__arity_node.op {
-                            #enum_id::BinderArity(__n)
-                                if __arity_node.children.is_empty() => *__n as usize,
-                            _ => return ::core::option::Option::None,
-                        };
-                        let __body = __d.children.get(#body_idx)?;
-                        __tasks.push(__MettailDovetailRebuildTask::Assemble {
-                            category: #category_tag,
-                            constructor: #assemble_tag,
-                            value_base: __values.len(),
-                            value_count: #body_idx + 1usize,
-                        });
-                        #(#pre_tasks)*
-                        __tasks.push(__MettailDovetailRebuildTask::MakeMultiBinders(__arity));
-                        __tasks.push(__MettailDovetailRebuildTask::Visit {
-                            category: #body_category_tag,
-                            node: __body.as_ref() as *const _,
-                        });
-                        ::core::option::Option::Some(())
-                    },
-                });
             },
             _ => {},
         }
@@ -3558,15 +3463,12 @@ fn category_reconstruct_recursive_reference(
                         reconstruct_child_expr(&enum_id, &variant_layout.fields()[i])
                     })
                     .collect();
-                let child_count = fields.len();
                 arms.push(quote! {
                     &#enum_id::#v => {
-                        if __d.children.len() != #child_count {
-                            return ::core::option::Option::None;
-                        }
-                        ::core::option::Option::Some(
-                            #category::#label(#(#child_exprs),*)
-                        )
+                        let mut __physical_cursor = 0usize;
+                        let __result = #category::#label(#(#child_exprs),*);
+                        if __physical_cursor != __d.children.len() { return None; }
+                        Some(__result)
                     },
                 });
             },
@@ -3664,21 +3566,26 @@ fn category_reconstruct_recursive_reference(
                         reconstruct_child_expr(&enum_id, &variant_layout.fields()[i])
                     })
                     .collect();
-                let arity_idx = pre_scope_fields.len();
-                let body_idx = pre_scope_fields.len() + 1;
+                let pre_names: Vec<_> = (0..pre_exprs.len())
+                    .map(|i| format_ident!("__pre_{i}"))
+                    .collect();
                 arms.push(quote! {
                     &#enum_id::#v => {
-                        if __d.children.len() != #body_idx + 1usize {
+                        let mut __physical_cursor = 0usize;
+                        #(let #pre_names = #pre_exprs;)*
+                        let __arity_index = __physical_cursor;
+                        let __body_index = __arity_index.checked_add(1usize)?;
+                        if __d.children.len() != __body_index.checked_add(1usize)? {
                             return ::core::option::Option::None;
                         }
                         // Verify the FIX-A anonymous binder-arity marker (arity 1).
-                        let __arity_node = __d.children.get(#arity_idx)?;
+                        let __arity_node = __d.children.get(__arity_index)?;
                         match &__arity_node.op {
                             #enum_id::BinderArity(1u32)
                                 if __arity_node.children.is_empty() => {},
                             _ => return ::core::option::Option::None,
                         }
-                        let __body = #body_build(__d.children.get(#body_idx)?)?;
+                        let __body = #body_build(__d.children.get(__body_index)?)?;
                         let __binder = ::mettail_runtime::Binder(
                             ::mettail_runtime::FreeVar::fresh_unnamed(),
                         );
@@ -3687,7 +3594,7 @@ fn category_reconstruct_recursive_reference(
                             ::std::sync::Arc::new(__body),
                         );
                         ::core::option::Option::Some(
-                            #category::#label(#(#pre_exprs,)* __scope)
+                            #category::#label(#(#pre_names,)* __scope)
                         )
                     },
                 });
@@ -3711,22 +3618,27 @@ fn category_reconstruct_recursive_reference(
                         reconstruct_child_expr(&enum_id, &variant_layout.fields()[i])
                     })
                     .collect();
-                let arity_idx = pre_scope_fields.len();
-                let body_idx = pre_scope_fields.len() + 1;
+                let pre_names: Vec<_> = (0..pre_exprs.len())
+                    .map(|i| format_ident!("__pre_{i}"))
+                    .collect();
                 arms.push(quote! {
                     &#enum_id::#v => {
-                        if __d.children.len() != #body_idx + 1usize {
+                        let mut __physical_cursor = 0usize;
+                        #(let #pre_names = #pre_exprs;)*
+                        let __arity_index = __physical_cursor;
+                        let __body_index = __arity_index.checked_add(1usize)?;
+                        if __d.children.len() != __body_index.checked_add(1usize)? {
                             return ::core::option::Option::None;
                         }
                         // Read the FIX-A anonymous arity-only marker; synthesize that many fresh
                         // binders. (`BinderArity(0)` is degenerate but reconstructs faithfully.)
-                        let __arity_node = __d.children.get(#arity_idx)?;
+                        let __arity_node = __d.children.get(__arity_index)?;
                         let __arity = match &__arity_node.op {
                             #enum_id::BinderArity(__n)
                                 if __arity_node.children.is_empty() => *__n as usize,
                             _ => return ::core::option::Option::None,
                         };
-                        let __body = #body_build(__d.children.get(#body_idx)?)?;
+                        let __body = #body_build(__d.children.get(__body_index)?)?;
                         let mut __binders: ::std::vec::Vec<::mettail_runtime::Binder<String>> =
                             ::std::vec::Vec::with_capacity(__arity);
                         for _ in 0..__arity {
@@ -3739,7 +3651,7 @@ fn category_reconstruct_recursive_reference(
                             ::std::sync::Arc::new(__body),
                         );
                         ::core::option::Option::Some(
-                            #category::#label(#(#pre_exprs,)* __scope)
+                            #category::#label(#(#pre_names,)* __scope)
                         )
                     },
                 });
@@ -4030,7 +3942,10 @@ mod factored_assembly_tests {
             "OptionalVisit{category:__METTAIL_DOVETAIL_REBUILD_CATEGORY_50_72_6F_63,index:1u32"
         ));
         assert!(!handler.contains("__values.push(__MettailDovetailRebuildValue::FieldAbsent",));
-        assert!(support.contains("if__d.children.len()!=__fields.len()"));
+        assert!(support.contains(
+            "let(__cursor,__count)=__mettail_dovetail_rebuild_measure_fields(__fields,&__d.children)?;if__cursor!=__d.children.len(){returnNone;}"
+        ));
+        assert!(support.contains("value_count:__count"));
         assert!(support.contains("fn__mettail_dovetail_take_optional_category_50_72_6f_63("));
         assert!(support.contains(".__mettail_dovetail_take_optional_category_50_72_6f_63(0u32)?"));
         assert!(support.contains(".__mettail_dovetail_take_optional_category_50_72_6f_63(1u32)?"));
@@ -4084,4 +3999,36 @@ mod factored_assembly_tests {
         );
         assert!(failed.is_empty(), "{failed:#?}");
     }
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_pop_fixture(layout: &SemanticFieldLayout) -> TokenStream {
+    reconstructed_field_pop(layout)
+}
+
+#[cfg(test)]
+pub(crate) fn indexed_scope_inverse_fixture(language: &LanguageDef) -> TokenStream {
+    let functions = [(false, quote! { Single }, "single"), (true, quote! { Multiple }, "multiple")].into_iter().map(|(multiple, carrier, suffix)| {
+        let layout = super::semantic_adapter::indexed_scope_required_layout(language, multiple);
+        let action = rebuild_field_action_descriptor(&layout);
+        let pop = reconstructed_field_pop(&layout);
+        let name = format_ident!("inverse_required_{}", suffix);
+        quote! {
+            fn #name(children: &[std::rc::Rc<__MettailDovetailDerivation>]) -> Option<#carrier> {
+                let action = #action;
+                let (width, count) = __mettail_dovetail_rebuild_validate_field(action, children)?;
+                if width != children.len() { return None; }
+                let mut tasks = Vec::new();
+                __mettail_dovetail_rebuild_schedule_field(action, children, &mut tasks)?;
+                let mut values = Vec::new();
+                for seed in tasks { values.push(__mettail_dovetail_rebuild_run(seed)?); }
+                if values.len() != count { return None; }
+                let __values = &mut values;
+                let value = #pop;
+                if !__values.is_empty() { return None; }
+                Some(value)
+            }
+        }
+    });
+    quote! { #(#functions)* }
 }

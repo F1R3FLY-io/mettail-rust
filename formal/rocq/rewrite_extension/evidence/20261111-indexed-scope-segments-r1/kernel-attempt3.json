@@ -1,0 +1,19 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/RuntimeGrammar",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-segments/IndexedScope",
+    "IndexedScope",
+    "-silent",
+    "-o",
+    "IndexedScope.RewriteIndexedScopeSegments"
+  ],
+  "exit_code": 0,
+  "seconds": 12.65,
+  "source_sha256": "42a981aa96f4e75ec2f0612f111263d187a8051f3b669538f5dd2c44a6a09054",
+  "log": "kernel-attempt3.log",
+  "log_sha256": "263ae57ce30ab0954cf7211712e543a9280fe82738ec570e04d44859c5405ad3"
+}

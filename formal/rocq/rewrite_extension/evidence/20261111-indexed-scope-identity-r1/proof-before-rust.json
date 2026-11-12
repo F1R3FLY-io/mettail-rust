@@ -1,0 +1,40 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-11T21:26:11Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+  "source_sha256": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284",
+  "object_sha256": "8cf379fc4f8df4552ea4ed3d5bbc54b9083d08fa25f68377e319b15b0e2371ea",
+  "declarations": [
+    "optional_absence_has_only_its_presence_event",
+    "present_exact_scope_keeps_its_pattern_then_body",
+    "semantic_scope_retains_arity_and_body_without_pattern_identity",
+    "empty_multiple_scope_still_observes_its_body",
+    "a_single_scope_observes_one_binder",
+    "optional_presence_cannot_equal_absence",
+    "indexed_scope_events_keep_existing_forward_field_order",
+    "indexed_scope_controls_reuse_exact_required_and_optional_charges",
+    "absent_scope_controls_have_no_scope_access"
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedHashScheduling.v",
+      "source_sha256": "40a56b211c46697920b8a7d9629c299265256688e8837ce478197208f904ff49",
+      "object_sha256": "abb9c7901f8c662cdbb794cb5e42e61f6fcc12cd9b5402a9d8e48f233632f655"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/GeneratedHashHandlerControl.v",
+      "source_sha256": "d84262878f1a60e494007f34223636e22b06aab0eae630b6b9fbd65487fadf74",
+      "object_sha256": "7f2ac921f9b0fb4105f672784158ced1f08d8d07f72f69b9e36b96339b3ad315"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedComparisonScheduling.v",
+      "source_sha256": "7f618d7c9116263cf13971ac4325490be847cb6b93030aa6e6d7c702620560ad",
+      "object_sha256": "de9fa58c713fbbd2f70038698c0a919a73c2519af89519ca9dcad6082e940fb7"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/GeneratedComparisonFieldResults.v",
+      "source_sha256": "a49943e14aaefd3b1ed99810b1f9dd19ebb4bfbb8e32431a253f3af9e6c289bd",
+      "object_sha256": "0d2532fbf8d13b4c3299bd7148fd6213b484c743c7b603bb7a8e9522a69678c8"
+    }
+  ]
+}

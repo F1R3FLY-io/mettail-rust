@@ -33,3 +33,7 @@ pub mod semantic_hash;
 #[cfg(test)]
 mod source_profile;
 pub mod subst;
+
+#[cfg(test)]
+#[path = "../../../tests/support/indexed_scope_consumers.rs"]
+pub(crate) mod indexed_scope_consumers;

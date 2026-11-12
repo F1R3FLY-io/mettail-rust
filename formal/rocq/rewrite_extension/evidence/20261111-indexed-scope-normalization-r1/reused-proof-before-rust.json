@@ -1,0 +1,28 @@
+{
+  "result": "reused_checked_laws",
+  "checked_at": "2026-11-11T22:43:32Z",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-binding-r1/proof-before-rust.json",
+  "receipt_sha256": "bac6607b54ef9412f4fb94b993ec1719f88276341a27548d3cbd4a2f386b86ad",
+  "scope": "Ordinary/tagged field preparation and raw scope assembly only. Fused/shared segment changes wait for RewriteIndexedScopeSegments.",
+  "instantiation": {
+    "enter_scope": "Keep the existing normalization operation and body coordinates.",
+    "rebuild_scope": "Existing raw Scope::from_parts_unsafe with saved pattern and normalized body.",
+    "field_index": "Original FieldInfo ordinal.",
+    "body_category": "FieldInfo.category.",
+    "body_slot": "Current results length, incremented only for a present scope."
+  },
+  "laws": [
+    "absent_scope_has_no_body_work",
+    "present_scope_retains_exact_coordinates_pattern_and_policy",
+    "absent_scope_never_reads_a_body_slot",
+    "present_scope_rebuilds_the_saved_pattern_from_its_slot_once",
+    "other_slots_cannot_change_scope_reconstruction",
+    "sibling_scopes_use_the_same_parent_operation",
+    "planned_body_slots_are_exact_and_consecutive",
+    "planned_body_slots_cannot_alias"
+  ],
+  "other_reused_laws": [
+    "ScopeBindingReservation.raw_reconstruction_preserves_both_parts",
+    "ScopeBindingReservation.raw_reconstruction_has_no_closing_dispatch"
+  ]
+}
