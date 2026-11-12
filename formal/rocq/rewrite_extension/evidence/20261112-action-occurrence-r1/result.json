@@ -1,0 +1,54 @@
+{
+  "result": "pass",
+  "task": 14212,
+  "scope": "Repeated ordinary parameter action association. Existing scope association and action construction controls also passed. Full activation remains task14213.",
+  "proof": "proof-before-rust.json",
+  "declarations": [
+    "selection_retains_exact_named_occurrence_and_unique_path",
+    "missing_occurrence_is_refused",
+    "reused_path_is_refused",
+    "optional_prefix_retains_occurrence_coordinate",
+    "distinct_occurrences_have_distinct_paths_when_roster_is_unique"
+  ],
+  "checks": [
+    {
+      "kind": "source",
+      "receipt": "activation-actions-attempt2.json",
+      "log": "activation-actions-attempt2.log",
+      "scoped_tests": [
+        "gen::runtime::wpda_codegen::binder::indexed_scope_actions::indexed_action_occurrences_keep_exact_order_paths_and_scope",
+        "gen::runtime::wpda_codegen::binder::indexed_scope_actions::indexed_scope_actions_emit_executable_fixture",
+        "gen::runtime::wpda_codegen::binder::indexed_scope_actions::indexed_scope_actions_retain_exact_parameter_paths_and_reject_ambiguous_sources"
+      ],
+      "scoped_passed": 3,
+      "full_run_passed": 3
+    },
+    {
+      "kind": "generated",
+      "receipt": "compiled-scope-fixtures-attempt5.json",
+      "log": "compiled-scope-fixtures-attempt5.log",
+      "scoped_tests": [
+        "actions::malformed_present_scope_arguments_never_publish_a_constructor",
+        "actions::nested_optional_scope_retains_capture_and_guard",
+        "actions::repeated_action_occurrences_publish_distinct_values_and_preserve_scope",
+        "actions::scope_actions_keep_reverse_collection_drain_and_source_field_order",
+        "actions::scope_actions_preserve_source_pairing_and_arbitrary_storage_order",
+        "actions::scope_actions_require_equal_presence_across_independent_optional_groups"
+      ],
+      "scoped_passed": 6,
+      "full_run_passed": 19
+    }
+  ],
+  "scoped_passed": 9,
+  "source_hashes": {
+    "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs": "99b8173a3dcc76354917772226a60fb14ce3333e0dde1e92c913286abd1e0944",
+    "macros/tests/support/indexed_scope_actions.rs": "4407ee3c0509ba41ed0fdfd5d91fcbe755a6d320b342cbb133e08877ac9eebe6",
+    "macros/tests/fixtures/indexed_scope_actions.rs": "dafc7faf46fc8b05649dacfe495c6c029019c9ad06127f8c3b324182b7c6eab6",
+    "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+    "formal/rocq/rewrite_extension/property-maps/ActionOccurrenceSelection.json": "458939135935de84221c6fcb4da5973366f97aef2553e1578575e0e4ed004361",
+    "formal/rocq/rewrite_extension/docs/ScopeFieldMetadata.md": "943520ef384b465a18713eb9c4127791a86b9d7735ab231d92e44b80d39da639",
+    "scripts/verify-scope-action-association-proof.py": "2544fc3aee149426a0e893e82118e021c9402d404c848009119a0e24441cf22f"
+  },
+  "generated_action_sha256": "ab5a1405b7a3dc6bca2254e0bb6ef5855524d4329d029778eb3b913edf5f122b",
+  "worktree_context": "Scoped checks ran with the pending activation edits present. The parser-action fixture supplies its explicit indexed-scope input layout and does not require activation for that contract."
+}

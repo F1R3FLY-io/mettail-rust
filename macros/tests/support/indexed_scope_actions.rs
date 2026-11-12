@@ -1,6 +1,7 @@
 use super::*;
 use crate::gen::capture::{FieldLayout, FieldSlot, FieldSlotSource};
 use crate::gen::term_param_walk::TermParamLeaves;
+use proptest::prelude::*;
 
 fn name(value: &str) -> Ident {
     format_ident!("{}", value)
@@ -154,6 +155,28 @@ fn fixture_language() -> LanguageDef {
         }),
     ]);
     rules.push(split);
+    let mut repeated = rules[0].clone();
+    repeated.label = name("Repeated");
+    repeated.term_context = Some(vec![
+        TermParam::Optional { params: vec![simple("a")] },
+        simple("b"),
+        scope("r", "repeated_body", false),
+    ]);
+    let occurrence = || {
+        SyntaxExpr::Op(PatternOp::Opt {
+            inner: vec![SyntaxExpr::Op(PatternOp::Opt { inner: vec![param("a")] })],
+        })
+    };
+    repeated.syntax_pattern = Some(vec![
+        literal("repeated"),
+        occurrence(),
+        param("b"),
+        occurrence(),
+        param("r"),
+        literal("."),
+        param("repeated_body"),
+    ]);
+    rules.push(repeated);
     language.terms = rules;
     language
 }
@@ -171,23 +194,39 @@ fn layout(rule: &GrammarRule, index: usize) -> FieldLayout<'_> {
             }],
         };
     }
-    if index >= 2 {
-        let mut layout = crate::gen::capture::field_layout(
+    if index == 2 {
+        let leaves =
+            TermParamLeaves::new(rule.term_context.as_deref().unwrap(), false).collect::<Vec<_>>();
+        let SyntaxExpr::TokenKind { name: kind, bind: Some(bind) } =
+            &rule.syntax_pattern.as_ref().unwrap()[1]
+        else {
+            panic!("capture fixture")
+        };
+        return FieldLayout {
+            slots: vec![
+                FieldSlot {
+                    name: bind.to_string(),
+                    source: FieldSlotSource::TokenText { kind },
+                    optional: false,
+                },
+                FieldSlot {
+                    name: "guard".into(),
+                    source: FieldSlotSource::Param(leaves[0].kind.param()),
+                    optional: false,
+                },
+                FieldSlot {
+                    name: "z".into(),
+                    source: FieldSlotSource::Param(leaves[1].kind.param()),
+                    optional: true,
+                },
+            ],
+        };
+    }
+    if index >= 3 {
+        return crate::gen::capture::field_layout(
             rule.term_context.as_deref().unwrap(),
             rule.syntax_pattern.as_deref(),
         );
-        if index == 2 {
-            let leaf = TermParamLeaves::new(rule.term_context.as_deref().unwrap(), false)
-                .nth(1)
-                .unwrap();
-            assert!(leaf.is_optional);
-            layout.slots.push(FieldSlot {
-                name: "z".into(),
-                source: FieldSlotSource::Param(leaf.kind.param()),
-                optional: true,
-            });
-        }
-        return layout;
     }
     let leaves: Vec<_> =
         TermParamLeaves::new(rule.term_context.as_deref().unwrap(), false).collect();
@@ -325,6 +364,7 @@ fn indexed_scope_actions_emit_executable_fixture() {
             Nested(String, mettail_runtime::BehavioralPred, Option<Single>),
             Collections(Vec<Term>, Vec<Term>, Single),
             Split(Option<Single>),
+            Repeated(Option<Arc<Term>>, Arc<Term>, Option<Arc<Term>>, Single),
         }
         fn entry(index: u16) -> &'static ActionEntry { match (1u16, index) { #(#entries)* _ => None }.unwrap() }
         #behavior
@@ -333,5 +373,56 @@ fn indexed_scope_actions_emit_executable_fixture() {
         let destination = std::path::PathBuf::from(destination);
         std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
         std::fs::write(destination, prettyplease::unparse(&fixture)).unwrap();
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(128))]
+    #[test]
+    fn indexed_action_occurrences_keep_exact_order_paths_and_scope(
+        count in 1usize..9, depth in 0usize..5, sibling in 0usize..9,
+    ) {
+        use crate::gen::runtime::wpda_codegen::binder_action_fields::{select_fields, SelectedField};
+        let mut language = fixture_language();
+        let rule = &mut language.terms[0];
+        let sibling = sibling % (count + 1);
+        let mut context = vec![simple("a"), simple("b")];
+        let mut syntax = (0..count).map(|_| param("a")).collect::<Vec<_>>();
+        syntax.insert(sibling, param("b"));
+        for _ in 0..depth {
+            context = vec![TermParam::Optional { params: context }];
+            syntax = vec![SyntaxExpr::Op(PatternOp::Opt { inner: syntax })];
+        }
+        context.push(scope("x", "body", false));
+        rule.term_context = Some(context);
+        syntax.insert(0, literal("occurrences"));
+        syntax.extend([param("x"), literal("."), param("body")]);
+        rule.syntax_pattern = Some(syntax);
+        let rule = &language.terms[0];
+        let shape = classify_binder_in(rule, &language).unwrap();
+        let layout = crate::gen::capture::field_layout(rule.term_context.as_deref().unwrap(), rule.syntax_pattern.as_deref());
+        let selected = select_fields(rule, &layout, &shape).unwrap();
+        prop_assert_eq!(selected.len(), count + 2);
+        for (index, field) in selected[..count + 1].iter().enumerate() {
+            let SelectedField::Value { path, shape } = field else { panic!("ordinary field") };
+            let mut expected = vec![0; depth]; expected.push(index);
+            prop_assert_eq!(path, &expected);
+            prop_assert_eq!(shape.optional, depth > 0);
+        }
+        let SelectedField::Scope { binder, body, multiple, optional } = &selected[count + 1] else { panic!("scope field") };
+        let scope_start = if depth == 0 { count + 1 } else { 1 };
+        prop_assert_eq!(binder, &vec![scope_start]);
+        prop_assert_eq!(body, &vec![scope_start + 1]);
+        prop_assert!(!multiple && !optional);
+        let mut missing = shape.clone();
+        let last = missing.parameter_actions.iter().rposition(|entry| entry.name == "a").unwrap();
+        missing.parameter_actions.remove(last);
+        prop_assert!(select_fields(rule, &layout, &missing).is_err());
+        let mut reused = shape.clone();
+        reused.parameter_actions.push(reused.parameter_actions.iter().find(|entry| entry.name == "a").unwrap().clone());
+        prop_assert!(select_fields(rule, &layout, &reused).is_err());
+        let mut scope_ambiguous = shape.clone();
+        scope_ambiguous.parameter_actions.push(scope_ambiguous.parameter_actions.iter().find(|entry| entry.name == "body").unwrap().clone());
+        prop_assert!(select_fields(rule, &layout, &scope_ambiguous).is_err());
     }
 }

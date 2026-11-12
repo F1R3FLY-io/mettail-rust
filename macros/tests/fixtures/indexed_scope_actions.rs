@@ -195,3 +195,21 @@ fn malformed_present_scope_arguments_never_publish_a_constructor() {
     ];
     assert!(invoke(2, args, vec![]).is_none());
 }
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(128))]
+    #[test]
+    fn repeated_action_occurrences_publish_distinct_values_and_preserve_scope(
+        first in any::<bool>(), second in any::<bool>(), tag in 0u32..1000,
+    ) {
+        let optional = |present: bool, value: u32| ActionArg::Optional(Some(vec![ActionArg::Optional(present.then(|| vec![term(Term::Tag(value))]))]));
+        let names = vec!["r".to_owned()];
+        let value = invoke(5, vec![optional(first, tag), term(Term::Tag(tag + 1)), optional(second, tag + 2),
+            binder_arg(names.clone()), term(body(tag + 3, &names))], vec![]).unwrap();
+        let Case::Repeated(a, b, c, scope) = value else { panic!("repeated constructor") };
+        prop_assert_eq!(a.as_deref().cloned(), first.then_some(Term::Tag(tag)));
+        prop_assert_eq!(b.as_ref(), &Term::Tag(tag + 1));
+        prop_assert_eq!(c.as_deref().cloned(), second.then_some(Term::Tag(tag + 2)));
+        closed_body(scope.unsafe_body(), tag + 3, 1);
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-action-occurrence",
+    "ActionOccurrence",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-scope-action-association",
+    "IndexedScope",
+    "-silent",
+    "-o",
+    "-norec",
+    "ActionOccurrence.RewriteActionOccurrenceSelection"
+  ],
+  "exit_code": 0,
+  "seconds": 0.288,
+  "source_sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+  "log": "kernel-attempt1.log",
+  "log_sha256": "9a5b7192b458e11990223bf2e443726d2b7ea3c2013e437b58c9020d0efaf05a"
+}

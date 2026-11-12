@@ -116,7 +116,8 @@ pub(super) fn select_fields(
         }
     }
     let leaves = action_leaves(&shape.action_args);
-    let parameter_path = |name: &str, param: &TermParam| -> Result<Vec<usize>, String> {
+    let mut occurrences = HashMap::<String, usize>::new();
+    let mut parameter_path = |name: &str, param: &TermParam| -> Result<Vec<usize>, String> {
         let owner = owners
             .get(name)
             .filter(|owners| owners.len() == 1)
@@ -129,12 +130,22 @@ pub(super) fn select_fields(
             .parameter_actions
             .iter()
             .filter(|source| source.name == name);
-        let source = sources
-            .next()
-            .ok_or_else(|| format!("missing action source `{name}`"))?;
-        if sources.next().is_some() {
-            return Err(format!("ambiguous action source `{name}`"));
-        }
+        let source = if matches!(param, TermParam::Simple { .. } | TermParam::GuardBody { .. }) {
+            let occurrence = occurrences.entry(name.to_owned()).or_default();
+            let source = sources
+                .nth(*occurrence)
+                .ok_or_else(|| format!("missing action occurrence {} for `{name}`", *occurrence))?;
+            *occurrence += 1;
+            source
+        } else {
+            let source = sources
+                .next()
+                .ok_or_else(|| format!("missing action source `{name}`"))?;
+            if sources.next().is_some() {
+                return Err(format!("ambiguous action source `{name}`"));
+            }
+            source
+        };
         if shape
             .parameter_actions
             .iter()

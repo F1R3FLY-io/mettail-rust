@@ -1,0 +1,77 @@
+{
+  "task": 14212,
+  "model": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+  "implementation": "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs::select_fields",
+  "mapping": [
+    {
+      "law": "selection_retains_exact_named_occurrence_and_unique_path",
+      "tests": [
+        {
+          "file": "macros/tests/support/indexed_scope_actions.rs",
+          "test": "indexed_action_occurrences_keep_exact_order_paths_and_scope"
+        },
+        {
+          "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+          "test": "repeated_action_occurrences_publish_distinct_values_and_preserve_scope"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "law": "missing_occurrence_is_refused",
+      "tests": [
+        {
+          "file": "macros/tests/support/indexed_scope_actions.rs",
+          "test": "indexed_action_occurrences_keep_exact_order_paths_and_scope"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "law": "reused_path_is_refused",
+      "tests": [
+        {
+          "file": "macros/tests/support/indexed_scope_actions.rs",
+          "test": "indexed_action_occurrences_keep_exact_order_paths_and_scope"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "law": "optional_prefix_retains_occurrence_coordinate",
+      "tests": [
+        {
+          "file": "macros/tests/support/indexed_scope_actions.rs",
+          "test": "indexed_action_occurrences_keep_exact_order_paths_and_scope"
+        },
+        {
+          "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+          "test": "repeated_action_occurrences_publish_distinct_values_and_preserve_scope"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "law": "distinct_occurrences_have_distinct_paths_when_roster_is_unique",
+      "tests": [
+        {
+          "file": "macros/tests/support/indexed_scope_actions.rs",
+          "test": "indexed_action_occurrences_keep_exact_order_paths_and_scope"
+        },
+        {
+          "file": "macros/tests/fixtures/indexed_scope_actions.rs",
+          "test": "repeated_action_occurrences_publish_distinct_values_and_preserve_scope"
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "reused_contract": "formal/rocq/rewrite_extension/contracts/IndexedScopeConsumers.json",
+  "scope": "Ordinary parameter occurrence selection. Scope binder/body selection and assembly retain their existing contracts. Roster uniqueness is a sufficient theorem premise, not an additional admission check.",
+  "status": "passed",
+  "evidence": [
+    "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/activation-actions-attempt2.json",
+    "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/compiled-scope-fixtures-attempt5.json"
+  ]
+}

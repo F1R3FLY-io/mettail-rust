@@ -1,0 +1,18 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T21:00:11Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+  "source_sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+  "object_sha256": "ff58ef1acdb4c6e6a2f24097dcc084baee81f3bc3713f06c1ae0d1ee3ef014a2",
+  "declarations": [
+    "selection_retains_exact_named_occurrence_and_unique_path",
+    "missing_occurrence_is_refused",
+    "reused_path_is_refused",
+    "optional_prefix_retains_occurrence_coordinate",
+    "distinct_occurrences_have_distinct_paths_when_roster_is_unique"
+  ],
+  "reused_source_object_pairs": 151,
+  "reused_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+  "reused_receipt_sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181",
+  "baseline": "5b5affab6ae32cfe7e8df37c1029cc6d45cb0261"
+}

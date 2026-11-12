@@ -176,7 +176,7 @@ The constructor selects fields in the supplied `FieldLayout` order.
 For each parameter, the constructor checks the name against the exact original declaration.
 A scope selects its own binder and body paths.
 An ordinary field with the same body category cannot supply that scope body.
-Missing or ambiguous associations stop generation.
+Missing values, reused action paths, and ambiguous declarations stop generation.
 
 At execution, an absent optional group produces absent fields.
 A present group must contain every required payload with the correct kind.
@@ -189,6 +189,47 @@ Parser construction calls the existing `Scope::new` operation once for each pres
 This operation closes the parsed body over its selected pattern.
 Collection extraction retains the existing reverse drain order and source field order.
 The existing action invocation boundary prevents publication after refusal.
+
+### Repeated parameter occurrences
+
+Each ordinary parameter occurrence selects a separate action path in encounter order.
+The selector first checks the original declaration identity.
+It then advances that parameter's occurrence counter once for each physical field.
+Scope binder and body references still require exactly one matching action each.
+
+For example, a surface with the parameter sequence `a, b, a` has three physical value fields.
+The two `a` fields can contain different values.
+
+| Physical field | Source parameter | Selected action path |
+|---|---|---|
+| First | `a` | `[0]` |
+| Second | `b` | `[1]` |
+| Third | `a` | `[2]` |
+
+Optional groups prepend their argument indices to each contained path.
+The selector preserves those indices and the existing presence checks.
+A selected path must occur exactly once in the parameter action roster.
+An unrelated unused duplicate does not create a new whole-roster admission requirement.
+
+The ordinary-field selection procedure is:
+
+```text
+Check that the parameter has one exact original declaration.
+Read the next occurrence index for that parameter.
+Select that indexed entry from its ordered action entries.
+Reject a missing entry or a selected path that occurs more than once.
+Retain the selected path for construction in physical field order.
+```
+
+The [occurrence refinement](../theories/RewriteActionOccurrenceSelection.v) adds only the missing indexed selection connection.
+The existing scope construction and assembly laws remain unchanged.
+The [invariant map](../property-maps/ActionOccurrenceSelection.json) connects all five new laws to implementation properties.
+Its distinct-path theorem uses a unique roster as a sufficient premise.
+The separate selected-path law captures the implementation's narrower uniqueness check.
+
+The [occurrence results](../evidence/20261112-action-occurrence-r1/result.json) record three passing source checks and six passing generated action tests.
+All five local laws passed kernel and assumption checks before the Rust change.
+These results establish this action component, not complete field-layout activation.
 
 ### Shared checks
 
