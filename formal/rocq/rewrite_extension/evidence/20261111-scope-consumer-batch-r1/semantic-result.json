@@ -1,0 +1,284 @@
+{
+  "task": 14211,
+  "public_id": "mettail-m1-scope-field-semantic",
+  "result": "pass",
+  "component": "Project and reconstruct generated scope fields.",
+  "implementation_commit": "e7f2257cb305f39dee7ba77d88aad2698518a87d",
+  "completion_record": "This record completes the component acceptance evidence for the shared implementation commit.",
+  "shared_result": "result.json",
+  "shared_result_sha256": "addd86886311d6085f0de88288f90d30793b4d96f5f99cac92cd81b6f6fd9606",
+  "proof_receipt": "../20261111-indexed-scope-segments-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "adf16e73ca9228196e3be731de108908f277c200c44e108c3beb85716cc55773",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "required_absence_cannot_be_admitted",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "present_scope_uses_exact_source_coordinates",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode",
+        "indexed_string_required_fields_keep_arity_and_body_category"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "admitted_scope_reuses_existing_marker_and_body_checks",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "an_admitted_single_scope_has_exactly_one_binder",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "declared_multiple_one_remains_multiple",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "declared_mode_keeps_the_existing_scope_round_trip",
+      "properties": [
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "normalization_retains_pattern_without_equating_fresh_readback_identity",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "existing_local_checks_refuse_malformed_scope_segments",
+      "properties": [
+        "indexed_semantic_inverse_rejects_malformed_scope_segments",
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "a_complete_cursor_rejects_surplus_or_missing_children",
+      "properties": [
+        "indexed_semantic_inverse_rejects_malformed_scope_segments",
+        "indexed_required_semantic_segments_preserve_body_and_declared_mode"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "absent_scope_retains_original_field_index",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "scope_segment_counts_are_distinct",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_string_required_fields_keep_arity_and_body_category",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "multi_one_and_absent_have_different_segment_counts",
+      "properties": [
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_string_lowering_keeps_physical_segments",
+        "indexed_optional_normalization_uses_exact_distinct_slots"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "optional_scope_reuses_exact_reference_and_frame",
+      "properties": [
+        "indexed_semantic_readback_retains_bound_coordinates",
+        "indexed_normalization_retains_bound_coordinates"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "exact_interval",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "every_field_starts_after_the_complete_previous_segments",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "cursors_advance_by_segment_width_not_logical_index",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "full_segments_consume_exactly_their_suffix",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_semantic_round_trip_keeps_scope_segments",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "fused_results_use_the_existing_exact_frame_interval",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "shared_assembly_reuses_exact_suffix_and_prefix",
+      "properties": [
+        "indexed_required_normalization_preserves_patterns_and_result_intervals",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "selected_scope_keeps_body_pattern_before_prefix_values",
+      "properties": [
+        "indexed_selected_scope_keeps_pattern_mode_and_prefix_order",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "selected_fused_body_is_after_prefix_results",
+      "properties": [
+        "indexed_selected_scope_keeps_pattern_mode_and_prefix_order",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeSegments.v",
+      "law": "selected_scope_shifts_prefix_sequence_base_by_two",
+      "properties": [
+        "indexed_selected_scope_keeps_pattern_mode_and_prefix_order",
+        "indexed_scope_sequence_offsets_follow_expanded_prefix",
+        "indexed_semantic_sequence_neighbors_keep_their_positions"
+      ],
+      "status": "passed",
+      "result": "formal/rocq/rewrite_extension/evidence/20261111-scope-consumer-batch-r1/compiled-consumer-fixture-attempt3.json"
+    }
+  ],
+  "properties": [
+    "indexed_normalization_retains_bound_coordinates",
+    "indexed_optional_normalization_uses_exact_distinct_slots",
+    "indexed_required_normalization_preserves_patterns_and_result_intervals",
+    "indexed_required_semantic_segments_preserve_body_and_declared_mode",
+    "indexed_scope_sequence_offsets_follow_expanded_prefix",
+    "indexed_selected_scope_keeps_pattern_mode_and_prefix_order",
+    "indexed_semantic_inverse_rejects_malformed_scope_segments",
+    "indexed_semantic_readback_retains_bound_coordinates",
+    "indexed_semantic_round_trip_keeps_scope_segments",
+    "indexed_semantic_sequence_neighbors_keep_their_positions",
+    "indexed_string_lowering_keeps_physical_segments",
+    "indexed_string_required_fields_keep_arity_and_body_category"
+  ],
+  "checks": [
+    {
+      "receipt": "semantic-layout-regressions-attempt1.json",
+      "sha256": "ae9a8db7c35e1db71c6f79b0cc8d79a17e55e5944d7806203db25674533978b1"
+    },
+    {
+      "receipt": "semantic-lowering-regressions-attempt1.json",
+      "sha256": "a94aafa5b81bd283e167dd56ba376a584be841bf3d9c4c6751a27eda0a9f82eb"
+    },
+    {
+      "receipt": "semantic-reconstruction-regressions-attempt2.json",
+      "sha256": "017917a1f68d62ec66e87e9c8663093299e4943d0cfd0497e393b4e6e4824b69"
+    },
+    {
+      "receipt": "compiled-consumer-fixture-attempt3.json",
+      "sha256": "47ea63a42dcaf7d3027fe1d727c3173fdb8c852dc7adb965d807e3267152ce09"
+    }
+  ],
+  "coverage": [
+    "Typed and String lowering retain declared body categories.",
+    "Physical segments preserve binder arity and optional presence.",
+    "Reconstruction rejects malformed markers, categories, missing bodies, and extra children.",
+    "Shared reconstruction retains multiple mode and bound coordinates."
+  ],
+  "documentation": "../../docs/IndexedScopeConsumers.md",
+  "scope_limits": [
+    "Complete constructor activation remains task14213.",
+    "Primary DDL and public node acceptance remain open.",
+    "Final completion audits remain deferred."
+  ]
+}
