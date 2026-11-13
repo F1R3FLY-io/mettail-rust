@@ -1,0 +1,18 @@
+{
+  "task": 13967,
+  "plan": [
+    28833,
+    28844
+  ],
+  "proof": "formal/rocq/runtime_grammar/theories/SemanticReplyCompletion.v",
+  "source_sha256": "92c233efd862bac6a5460ac9c9649d5c43155d9432dd15ecfea22024eed316eb",
+  "reused_record": "docs/design/audits/installed-projection-adapter-proof-property-map.json",
+  "record_sha256": "d6a9d344b82d94f02fd0ae42cd032755eb6552e0baf9f0b068220f73f92daecb",
+  "run": "m1-projection-final-formal",
+  "independent_kernel_exit": 0,
+  "global_axioms": [],
+  "pre_implementation_sha256": "a8c3c16506f93dcb1d08739a0248083733cfffb30587dd4652ff87c6a457bffa",
+  "boundary": "Existing completion laws preserve exact reply shells and accounting. The finite diagnostic code policy is checked by the Rust property.",
+  "property": "restore_diagnostics_preserve_existing_codes_and_graph_membership",
+  "result": "reused_pass"
+}

@@ -1,0 +1,31 @@
+{
+  "task": 13967,
+  "result": "pass",
+  "scope": "Restore diagnostic mappings for direct and projected GraphMembership errors",
+  "reused_original_component_evidence": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/default-selection-boundary.json",
+  "proof_before_implementation": "proof-reuse-before-rust.json",
+  "build": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/shared-build-attempt4.json",
+  "checks": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/mettail_rholang_runtime-restore_diagnostics_preserve_existing_codes_and_graph_membership-attempt1.json",
+      "sha256": "d391f30b2eeeb10967dcc504c1cfb2c43e7ff854ea6637abaff500b37a3125a2",
+      "tests": [
+        "semantic_service::wire::tests::restore_diagnostics_preserve_existing_codes_and_graph_membership"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/mettail_rholang_runtime-generated_versioned_completion_preserves_shell_usage_and_cancellation-attempt1.json",
+      "sha256": "b5fe20c2a9c5b409f5321d2de21e4f2b3450b20e992055371a77359e34e53b73",
+      "tests": [
+        "semantic_wire::completion::tests::generated_versioned_completion_preserves_shell_usage_and_cancellation"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "rholang-runtime/src/semantic_service/wire.rs": "50201ecf443e9b7c22a631f127c2bca966c3509dd0358de1851c93c8804077b3",
+    "rholang-runtime/src/semantic_service/wire/tests.rs": "27cd57e9436e33ca272da4d26ff289d187fb91ea4b4bedea53d3ef49a4e1737e",
+    "grammar-core/docs/graph-default-selection.md": "4900b78eefe03950bf8bd2c7ed88487ffedcd174c8347532f765c07afd8e2854"
+  },
+  "compatibility": "Restore codes0 through4 are unchanged. Both graph-membership paths use code5.",
+  "final_audit": "deferred until all campaign tasks are claimed_done"
+}

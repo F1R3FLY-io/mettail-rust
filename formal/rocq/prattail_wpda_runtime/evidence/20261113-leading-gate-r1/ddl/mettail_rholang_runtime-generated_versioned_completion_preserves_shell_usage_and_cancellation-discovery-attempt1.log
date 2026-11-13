@@ -1,0 +1,3 @@
+semantic_wire::completion::tests::generated_versioned_completion_preserves_shell_usage_and_cancellation: test
+
+1 test, 0 benchmarks

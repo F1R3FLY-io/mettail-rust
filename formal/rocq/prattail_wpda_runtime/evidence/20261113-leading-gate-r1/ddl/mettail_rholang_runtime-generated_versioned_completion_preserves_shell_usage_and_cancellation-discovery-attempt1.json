@@ -1,0 +1,56 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "generated_versioned_completion_preserves_shell_usage_and_cancellation",
+    "--list"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "bfcd311090c3b05f051fa527987e349a362ee74ba617118d07762746c187a46e",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p3938488-i87743545.scope",
+    "requested_memory_gib": 6,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "exit_code": 0,
+  "tests": [
+    "semantic_wire::completion::tests::generated_versioned_completion_preserves_shell_usage_and_cancellation"
+  ],
+  "log": "mettail_rholang_runtime-generated_versioned_completion_preserves_shell_usage_and_cancellation-discovery-attempt1.log",
+  "log_sha256": "b9e80c633216888484c4d9c1d841fc3ba6a0d150347e4e83af22282adcfc69fb"
+}

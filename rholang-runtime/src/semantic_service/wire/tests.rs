@@ -646,3 +646,40 @@ async fn semantic_service_wire_inline_module_qualified_flt_and_matched_reply() {
     assert_ne!(commitments[0].2, commitments[2].2, "semantic image changes");
     assert_ne!(commitments[0].3, commitments[2].3, "actual kernel output changes");
 }
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn restore_diagnostics_preserve_existing_codes_and_graph_membership(
+        owner in proptest::prelude::any::<usize>(),
+        target in proptest::prelude::any::<usize>(),
+        payload in ".{0,32}",
+    ) {
+        use proptest::prelude::*;
+        use dovetail::set_automaton::FlatAutomatonRestoreError;
+        use mettail_dovetail_runtime::ProjectedMatcherRestoreError;
+        let cases = [
+            (TheoryPatternRestoreError::IdentifierOverflow, 0),
+            (TheoryPatternRestoreError::Automaton(FlatAutomatonRestoreError::StateReference { owner, target }), 1),
+            (TheoryPatternRestoreError::Allocation, 2),
+            (TheoryPatternRestoreError::GraphMembership, 5),
+        ];
+        for (error, expected_code) in cases {
+            for error in [
+                InstalledSemanticError::Restore(error.clone()),
+                InstalledSemanticError::ProjectedRestore(ProjectedMatcherRestoreError::Pattern(error)),
+            ] {
+                prop_assert!(matches!(service_diagnostic(error),
+                    ReplyBody::Error(DiagnosticDomain::Restore, code) if code == expected_code));
+            }
+        }
+        for (error, expected_code) in [
+            (ProjectedMatcherRestoreError::InvalidImage, 3),
+            (ProjectedMatcherRestoreError::Fingerprint(mettail_grammar_core::TheoryImageError::Fingerprint(payload)), 4),
+        ] {
+            prop_assert!(matches!(service_diagnostic(InstalledSemanticError::ProjectedRestore(error)),
+                ReplyBody::Error(DiagnosticDomain::Restore, code) if code == expected_code));
+        }
+    }
+}

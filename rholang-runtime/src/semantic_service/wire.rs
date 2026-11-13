@@ -533,6 +533,7 @@ fn service_diagnostic(error: InstalledSemanticError) -> ReplyBody {
                 TheoryPatternRestoreError::IdentifierOverflow => 0,
                 TheoryPatternRestoreError::Automaton(_) => 1,
                 TheoryPatternRestoreError::Allocation => 2,
+                TheoryPatternRestoreError::GraphMembership => 5,
             };
             return ReplyBody::Error(DiagnosticDomain::Restore, code);
         },
@@ -545,6 +546,7 @@ fn service_diagnostic(error: InstalledSemanticError) -> ReplyBody {
                         TheoryPatternRestoreError::IdentifierOverflow => 0,
                         TheoryPatternRestoreError::Automaton(_) => 1,
                         TheoryPatternRestoreError::Allocation => 2,
+                        TheoryPatternRestoreError::GraphMembership => 5,
                     }
                 },
             };
