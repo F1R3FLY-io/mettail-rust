@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+    "--list"
+  ],
+  "exit_code": 0,
+  "tests": [
+    "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable"
+  ],
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "75bf0ab96f73f718ae0bdfdd7b5f6fe002417768c543d0bbf12ed0fc020caafd",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "log": "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable-discovery-attempt1.log",
+  "log_sha256": "4bac9d4451968241e59096271899f6b55a995a499f82583cb7eaacb0dfc35d01"
+}

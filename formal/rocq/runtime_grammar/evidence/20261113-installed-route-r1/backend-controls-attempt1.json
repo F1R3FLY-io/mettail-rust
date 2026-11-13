@@ -1,0 +1,36 @@
+{
+  "task": 12013,
+  "revision": "f92b3121740f457ccca404eacefe14a405fb9eb2",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "grammar-core",
+    "--lib",
+    "installed::tests::runtime_backend",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 0.321,
+  "tests": [],
+  "summaries": [],
+  "source_unchanged": true,
+  "sources": {
+    "grammar-core/src/installed.rs": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+    "grammar-core/src/installed/tests/runtime_backend.rs": "6018c6041ac8455f327d85dd1c272c0c082ff12fb098b9fd19d3a402b102abc4",
+    "prattail/src/wpda_owned/backend.rs": "7862dd8ef8a6d91ccaccd255feec332e3aee62a4b981d009c85976dedaa96bed",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "rholang-runtime/src/language_install.rs": "13b8ef71711624d0287a1a6052412ea0c0e0a35978b16763ae771cf5fdf8b3c8",
+    "rholang-runtime/src/language_install/tests/regex_quantifiers.rs": "1a34b8d469bf2d2ad3a74e60de37bc0cfb1d288c52eafafc38b80ae5748d4332"
+  },
+  "resource": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "memory.peak": "124919808",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "log": "backend-controls-attempt1.log",
+  "log_sha256": "881f191d2cca0340a687d95bc29ad79d15fb926179f2e6bfe2a0ae368f6c6bf8"
+}

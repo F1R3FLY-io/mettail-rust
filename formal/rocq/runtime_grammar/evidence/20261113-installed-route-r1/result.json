@@ -1,0 +1,82 @@
+{
+  "task": 12013,
+  "result": "pass",
+  "checks": 22,
+  "selections": 5,
+  "implementation_revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "tested_revision": "f92b3121740f457ccca404eacefe14a405fb9eb2",
+  "reports": [
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/backend-controls-attempt2.json",
+      "sha256": "cbfc1fb5466aa1b2cbe151800ae4a9f50e023658f1a8293f83ea7809add92dde",
+      "checks": 11,
+      "tests": [
+        "installed::tests::runtime_backend::absent_factory_refuses_runtime_installation_without_publication",
+        "installed::tests::runtime_backend::authority_checks_bracket_backend_execution",
+        "installed::tests::runtime_backend::backend_errors_are_not_cached_or_converted_to_no_parse",
+        "installed::tests::runtime_backend::direct_factory_admission_preserves_exact_borrows_and_limits",
+        "installed::tests::runtime_backend::direct_factory_admission_refuses_stale_malformed_abi_and_over_limit_inputs",
+        "installed::tests::runtime_backend::engine_epoch_is_part_of_installation_and_template_identity",
+        "installed::tests::runtime_backend::installed_admission_reuse_preserves_request_checks",
+        "installed::tests::runtime_backend::invalid_category_and_input_budget_refuse_before_backend_invocation",
+        "installed::tests::runtime_backend::late_backend_preparation_failure_drops_unpublished_prefix",
+        "installed::tests::runtime_backend::lexical_session_admission_preserves_exact_grammar_borrow",
+        "installed::tests::runtime_backend::runtime_sessions_reuse_prepared_backend_and_preserve_weight_and_holes"
+      ]
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/wpda_owned-actions-tests-attempt1.json",
+      "sha256": "1ed15bb7b46dc6fab6be2a652dda4aaf821e6ce1e95105f37a6714d63949dec3",
+      "checks": 8,
+      "tests": [
+        "wpda_owned::actions::tests::grouping_boundary_clears_only_production_top",
+        "wpda_owned::actions::tests::native_failure_and_revalidation_failure_survive_existing_invocation_boundary",
+        "wpda_owned::actions::tests::native_variable_action_reuses_original_identity_and_argument_projection",
+        "wpda_owned::actions::tests::owned_walker_publishes_native_failure_and_capability_revocation_as_errors",
+        "wpda_owned::actions::tests::reduction_apply_failure_skips_native_and_is_not_an_empty_action",
+        "wpda_owned::actions::tests::reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
+        "wpda_owned::actions::tests::structural_hole_is_preserved_without_decoding_in_non_native_reduction",
+        "wpda_owned::actions::tests::token_decodes_once_and_category_comes_from_payload_not_debug_tag"
+      ]
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/practical_regex_gslt_application_limits_refuse_without_partial_results-attempt1.json",
+      "sha256": "d85f0ad8babd77a833dd9566eadb689d591061d82a8310b450d55a4c97464e95",
+      "checks": 1,
+      "tests": [
+        "language_install::tests::regex_gslt::practical_regex_gslt_application_limits_refuse_without_partial_results"
+      ]
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable-attempt1.json",
+      "sha256": "007412992059e7fc7e7e4d0747f3097b51e7387ee415f0f15fdefd49f40a1a84",
+      "checks": 1,
+      "tests": [
+        "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable"
+      ]
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe-attempt1.json",
+      "sha256": "5299446a7f782199a222cec6b05a5110cd24ef731911cd18909f67d7f2fc4dc2",
+      "checks": 1,
+      "tests": [
+        "language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe"
+      ]
+    }
+  ],
+  "reused_gate": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/result.json",
+    "sha256": "e0862cc2b956f3211d25c93a7ad9edd8fa3d576f1b0cbb90710c784e2de0e14d",
+    "checks": 1159,
+    "selections": 173
+  },
+  "actual_installed_route": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/mettail_rholang_runtime-practical_regex_ddl_drives_original_wpda_with_complete_owned_metadata-attempt1.json",
+    "sha256": "997a0e02d357b3637dceda4c42991a09b7f19a54526c7975e7adb7ec7ceb3e41"
+  },
+  "source_correspondence": {
+    "path": "formal/rocq/runtime_grammar/property-maps/InstalledSharedRoute.json",
+    "sha256": "8dd59a9f7a44fec6f6e6453c43f6822a2378af39668b867e0027f7314d763c3d"
+  },
+  "scope": "Installed runtime dispatch and its finite existing route corpus; public-node execution remains12014"
+}

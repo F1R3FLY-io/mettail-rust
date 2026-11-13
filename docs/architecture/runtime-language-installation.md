@@ -141,6 +141,46 @@ capacity and success-only publication. They do not prove the complete parser
 algorithm, universal grammar equivalence, physical memory bounds or public-node
 execution. Source correspondence and actual consumer tests remain necessary.
 
+## Installed route correspondence
+
+Both installed runtime entrypoints use the prepared shared backend.
+Text input enters through `lexical_session`.
+Template input enters through `lexical_template_session`, then checks the returned hole categories.
+Neither runtime branch calls the standalone recognizer.
+
+The backend constructs `OwnedTokenSource`, `OwnedActionProvider`, and `OwnedWpdaEngine`.
+The original `WpdaWalker` performs recognition and complete weighted realization.
+Both service constructors inject `SharedWpdaRuntimeFactory`.
+The table checks the same handle and required rights before execution and before publication.
+
+The [source correspondence](../../formal/rocq/runtime_grammar/property-maps/InstalledSharedRoute.json)
+records the source hashes, call routes, reused laws, and implementation checks.
+The [retained results](../../formal/rocq/runtime_grammar/evidence/20261113-installed-route-r1/result.json)
+link the passing checks and the existing generated/owned parser corpus.
+
+| Boundary | Evidence |
+|---|---|
+| Admission, preparation, request identity, backend epoch, weights, and authority | Eleven backend controls, including the 64-case admission-reuse property |
+| Constructors, precedence, complete families, structural holes, and resource limits | Actual installed Regex parsing through the original walker |
+| Native failures and capability revocation during callbacks | Eight owned-action checks, including actual walker error publication |
+| Semantic cancellation and exact work boundaries | Installed FullMatch, Search, and ReplaceAll refusal checks |
+| Conversion limits and cancellation | Cumulative budget checks at every observed callback position |
+| Successful and failed deep conversion cleanup | A 2,048-level installed Regex round trip on a 256 KiB stack |
+
+The recording backend tests establish dispatch behavior.
+The actual walker tests establish execution through the production parser.
+The source correspondence reuses existing verified models without adding parser behavior or new theorems.
+
+Runtime image admission does not establish support for every owned action form.
+`OwnedWpdaEngine` retains explicit action-domain refusals.
+A required positive case that reaches a refusal requires a repair in the existing implementation.
+An admission restriction or another parser cannot substitute for that repair.
+
+Cancellation checks cover the outer semantic and conversion operations.
+`RuntimeParserBackend::parse` has no cancellation parameter.
+These checks do not establish cancellation polling inside the walker.
+Public-node execution requires its separate integration checks.
+
 ## Reuse of admitted parser images
 
 An installed entry owns an immutable grammar and parser image.

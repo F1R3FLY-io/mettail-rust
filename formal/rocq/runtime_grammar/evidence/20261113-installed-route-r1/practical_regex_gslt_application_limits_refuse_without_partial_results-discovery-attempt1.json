@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "practical_regex_gslt_application_limits_refuse_without_partial_results",
+    "--list"
+  ],
+  "exit_code": 0,
+  "tests": [
+    "language_install::tests::regex_gslt::practical_regex_gslt_application_limits_refuse_without_partial_results"
+  ],
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "75bf0ab96f73f718ae0bdfdd7b5f6fe002417768c543d0bbf12ed0fc020caafd",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "log": "practical_regex_gslt_application_limits_refuse_without_partial_results-discovery-attempt1.log",
+  "log_sha256": "c672ca478965a012bd5000e45165725211c7fcf1759a27093be0399f8a2ca35a"
+}

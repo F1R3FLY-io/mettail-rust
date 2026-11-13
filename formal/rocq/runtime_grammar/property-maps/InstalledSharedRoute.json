@@ -1,0 +1,225 @@
+{
+  "task": 12013,
+  "plan_notes": [
+    28985,
+    28986,
+    29030
+  ],
+  "implementation_revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "tested_revision": "f92b3121740f457ccca404eacefe14a405fb9eb2",
+  "production_changes": [],
+  "new_theorems": 0,
+  "routes": [
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+      "symbol": "InstalledLanguage::parse",
+      "route": "Runtime lexical_session -> prepared backend.parse"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+      "symbol": "InstalledLanguage::parse_template_uncached",
+      "route": "Runtime lexical_template_session -> prepared backend.parse -> consistent_template_parses"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+      "symbol": "InstalledLanguageTable::parse and parse_template",
+      "route": "Authorize before execution and reauthorize the same sealed handle and rights before publication"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+      "symbol": "install_runtime_language_batch_with_host",
+      "route": "Prepare all backends before commit_batch; missing factory refuses publication"
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "sha256": "13b8ef71711624d0287a1a6052412ea0c0e0a35978b16763ae771cf5fdf8b3c8",
+      "symbol": "LanguageInstallService::new and new_with_funding_verifier_v2",
+      "route": "Inject SharedWpdaRuntimeFactory in both production service constructors"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "sha256": "7862dd8ef8a6d91ccaccd255feec332e3aee62a4b981d009c85976dedaa96bed",
+      "symbol": "PreparedBackend::parse",
+      "route": "OwnedTokenSource -> OwnedActionProvider -> OwnedWpdaEngine -> WpdaWalker -> complete weighted realization"
+    }
+  ],
+  "models": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedBackendPreparation.v",
+      "sha256": "7f65f9b11b0be1912894d40d7902ea106d0587e6a57f825c502f85f51cd0b07e",
+      "reused_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/InstalledWalkerResources.v",
+      "sha256": "d4bf57698ee18b0ac73c3eaa9a82be9ddd7b6b4cd42273ed10890636558b5d24",
+      "reused_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "reused_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/RealizationFailureBoundary.v",
+      "sha256": "df9d3dff4a02368bdaa9740a24ef87a6557c69f0006bd3b945d43b14a396915d",
+      "reused_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/InstalledRuntimeBackend.v",
+      "sha256": "3c6d1b6f13c1c3bf011ccbe74850d9e2895be75808a187d4979a0532ffc89f7f",
+      "prior_base_verification": {
+        "pgmcp_progress": 14844,
+        "checks": 22,
+        "tools": [
+          "coqc",
+          "coqchk"
+        ],
+        "raw_logs_retained": false
+      },
+      "admission_reuse_mapping": "docs/architecture/runtime-language-installation.md#reuse-of-admitted-parser-images"
+    }
+  ],
+  "correspondence": [
+    {
+      "boundary": "Exact prepared request, backend epoch, lexical borrow and unchanged invocation",
+      "models": [
+        "InstalledRuntimeBackend.prepared_backend_retains_exact_request",
+        "InstalledRuntimeBackend.prepared_backend_retains_factory_epoch",
+        "InstalledRuntimeBackend.invocation_uses_prepared_backend_and_unchanged_session"
+      ],
+      "tests": [
+        "direct_factory_admission_preserves_exact_borrows_and_limits",
+        "lexical_session_admission_preserves_exact_grammar_borrow",
+        "runtime_sessions_reuse_prepared_backend_and_preserve_weight_and_holes"
+      ]
+    },
+    {
+      "boundary": "Admission and atomic backend preparation",
+      "models": [
+        "InstalledRuntimeBackend.missing_factory_is_explicit",
+        "InstalledRuntimeBackend.rejected_image_cannot_prepare_a_backend",
+        "InstalledRuntimeBackend.preparation_failure_publishes_no_prefix",
+        "InstalledRuntimeBackend.successful_preparation_publishes_exact_complete_suffix",
+        "OwnedBackendPreparation.complete_batch_failure_publishes_nothing"
+      ],
+      "tests": [
+        "absent_factory_refuses_runtime_installation_without_publication",
+        "direct_factory_admission_refuses_stale_malformed_abi_and_over_limit_inputs",
+        "late_backend_preparation_failure_drops_unpublished_prefix"
+      ]
+    },
+    {
+      "boundary": "Original result payload, production, ordered family and complete weights",
+      "models": [
+        "InstalledRuntimeBackend.wrapping_preserves_payload_and_production",
+        "InstalledRuntimeBackend.wrapping_preserves_roster_length",
+        "InstalledRuntimeBackend.wrapping_preserves_weight_roster_in_order",
+        "InstalledWalkerResources.complete_admitted_output_is_not_reordered"
+      ],
+      "tests": [
+        "runtime_sessions_reuse_prepared_backend_and_preserve_weight_and_holes",
+        "practical_regex_ddl_drives_original_wpda_with_complete_owned_metadata"
+      ],
+      "reuse": "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json"
+    },
+    {
+      "boundary": "Same admitted bundle with every current request check",
+      "models": [
+        "InstalledRuntimeBackend.receipt_retains_checked_bundle",
+        "InstalledRuntimeBackend.reused_request_equals_fresh_request",
+        "InstalledRuntimeBackend.reused_request_preserves_refusal",
+        "InstalledRuntimeBackend.reused_request_preserves_complete_result",
+        "InstalledRuntimeBackend.repeated_requests_equal_fresh_requests"
+      ],
+      "property": "installed_admission_reuse_preserves_request_checks",
+      "generated_cases": 64,
+      "tests": [
+        "invalid_category_and_input_budget_refuse_before_backend_invocation"
+      ]
+    },
+    {
+      "boundary": "Authority, backend identity and failure publication",
+      "models": [
+        "InstalledRuntimeBackend.revoked_backend_completion_cannot_publish",
+        "InstalledRuntimeBackend.sound_backend_cache_hit_is_same_backend_parse",
+        "InstalledRuntimeBackend.different_backend_epoch_cannot_hit"
+      ],
+      "tests": [
+        "authority_checks_bracket_backend_execution",
+        "engine_epoch_is_part_of_installation_and_template_identity",
+        "backend_errors_are_not_cached_or_converted_to_no_parse"
+      ]
+    },
+    {
+      "boundary": "Original owned action composition and native effects",
+      "models": [
+        "OwnedActionAdapter.owned_reduction_calls_the_original_composition",
+        "OwnedActionAdapter.native_receives_values_once_after_both_applications",
+        "OwnedActionAdapter.failure_remains_failure_with_no_carrier",
+        "OwnedActionAdapter.successful_decode_is_one_call_and_both_projections",
+        "OwnedActionAdapter.structural_hole_never_invokes_text_decoder"
+      ],
+      "tests": [
+        "token_decodes_once_and_category_comes_from_payload_not_debug_tag",
+        "reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
+        "structural_hole_is_preserved_without_decoding_in_non_native_reduction",
+        "reduction_apply_failure_skips_native_and_is_not_an_empty_action",
+        "native_failure_and_revalidation_failure_survive_existing_invocation_boundary"
+      ]
+    },
+    {
+      "boundary": "Actual walker native failure and post-callback capability revocation",
+      "models": [
+        "RealizationFailureBoundary.failure_publishes_no_candidate_prefix",
+        "RealizationFailureBoundary.facade_retains_the_exact_failure"
+      ],
+      "tests": [
+        "owned_walker_publishes_native_failure_and_capability_revocation_as_errors"
+      ]
+    },
+    {
+      "boundary": "Bounded complete actual installed recognition with typed holes and precedence",
+      "models": [
+        "InstalledWalkerResources.prior_failure_discards_all_provisional_candidates",
+        "InstalledWalkerResources.truncation_cannot_publish_a_complete_prefix",
+        "InstalledWalkerResources.pending_demand_cannot_publish_complete",
+        "InstalledWalkerResources.successful_complete_publication_requires_all_observations",
+        "InstalledWalkerResources.resource_and_original_errors_remain_distinct"
+      ],
+      "tests": [
+        "practical_regex_ddl_drives_original_wpda_with_complete_owned_metadata"
+      ],
+      "reuse": "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json"
+    },
+    {
+      "boundary": "Outer semantic cancellation and exact work refusal without partial results",
+      "tests": [
+        "practical_regex_gslt_application_limits_refuse_without_partial_results"
+      ],
+      "scope": "Semantic service cancellation; RuntimeParserBackend::parse has no cancellation parameter"
+    },
+    {
+      "boundary": "Cumulative conversion, cancellation at observed callback positions and deep cleanup",
+      "tests": [
+        "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+        "installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe"
+      ],
+      "scope": "Installed parsing followed by reflection/conversion and scope-exit cleanup; 2048 levels on a 256 KiB stack"
+    }
+  ],
+  "reused_maps": [
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json"
+  ],
+  "limits": [
+    "The runtime branch never calls standalone RuntimeParser recognition or ForestBuilder. StaticParserAdapter remains a separate declared compile-time route.",
+    "These interface proofs and finite route tests do not prove universal grammar support, the full parser algorithm, physical memory bounds, or node execution.",
+    "OwnedWpdaEngine retains explicit action-domain refusals. Runtime image admission does not establish support for every authored action form.",
+    "The actual installed Regex corpus does not reach the recorded unsupported action domains. Required positive support cannot be replaced with a new admission refusal.",
+    "Outer semantic and conversion cancellation checks do not prove walker cancellation polling.",
+    "Public-node revision pairing and public execution remain task12014."
+  ]
+}

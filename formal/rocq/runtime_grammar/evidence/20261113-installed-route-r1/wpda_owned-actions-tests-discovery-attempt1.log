@@ -1,0 +1,10 @@
+wpda_owned::actions::tests::grouping_boundary_clears_only_production_top: test
+wpda_owned::actions::tests::native_failure_and_revalidation_failure_survive_existing_invocation_boundary: test
+wpda_owned::actions::tests::native_variable_action_reuses_original_identity_and_argument_projection: test
+wpda_owned::actions::tests::owned_walker_publishes_native_failure_and_capability_revocation_as_errors: test
+wpda_owned::actions::tests::reduction_apply_failure_skips_native_and_is_not_an_empty_action: test
+wpda_owned::actions::tests::reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation: test
+wpda_owned::actions::tests::structural_hole_is_preserved_without_decoding_in_non_native_reduction: test
+wpda_owned::actions::tests::token_decodes_once_and_category_comes_from_payload_not_debug_tag: test
+
+8 tests, 0 benchmarks

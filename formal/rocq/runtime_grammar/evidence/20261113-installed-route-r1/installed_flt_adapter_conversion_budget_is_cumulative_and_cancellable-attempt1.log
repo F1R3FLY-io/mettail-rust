@@ -1,0 +1,6 @@
+
+running 1 test
+test language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 777 filtered out; finished in 2.25s
+

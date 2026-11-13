@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe",
+    "--list"
+  ],
+  "exit_code": 0,
+  "tests": [
+    "language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe"
+  ],
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "75bf0ab96f73f718ae0bdfdd7b5f6fe002417768c543d0bbf12ed0fc020caafd",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "log": "installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe-discovery-attempt1.log",
+  "log_sha256": "8b59f99d8e6f77bc3cfd53667e5adc0e8ba5b7ed2056e9cf7bdb87ada4e19730"
+}

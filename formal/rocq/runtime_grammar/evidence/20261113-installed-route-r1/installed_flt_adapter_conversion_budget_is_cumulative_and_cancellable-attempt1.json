@@ -1,0 +1,70 @@
+{
+  "task": 12013,
+  "revision": "f92b3121740f457ccca404eacefe14a405fb9eb2",
+  "implementation_revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "75bf0ab96f73f718ae0bdfdd7b5f6fe002417768c543d0bbf12ed0fc020caafd",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "discovered": [
+    "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable"
+  ],
+  "tests": [
+    "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable"
+  ],
+  "exit_code": 0,
+  "seconds": 2.364,
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 777 filtered out; finished in 2.25s"
+  ],
+  "source_unchanged": true,
+  "sources": {
+    "grammar-core/src/installed.rs": "d5b0156a6d4d62ce296284b073ae0831f7135e36007159d82d930dd481e3ec72",
+    "grammar-core/src/installed/tests/runtime_backend.rs": "6018c6041ac8455f327d85dd1c272c0c082ff12fb098b9fd19d3a402b102abc4",
+    "prattail/src/wpda_owned/backend.rs": "7862dd8ef8a6d91ccaccd255feec332e3aee62a4b981d009c85976dedaa96bed",
+    "prattail/src/wpda_owned/actions.rs": "7443a485a2a09c400353ca9ca2b863f22cb3168b0b37d65bf5f7ca3e92954051",
+    "prattail/src/wpda_owned/actions/tests.rs": "ccc84b82c990f8077e255a2227382189b764538d2a299a8618b2ce7b19a93c8b",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "rholang-runtime/src/language_install.rs": "13b8ef71711624d0287a1a6052412ea0c0e0a35978b16763ae771cf5fdf8b3c8",
+    "rholang-runtime/src/language_install/tests/regex_gslt.rs": "aaa81b1edadea147ba07f01b50d7024948e4deb9ca1af197a77523269a7e2f3d",
+    "rholang-runtime/src/language_install/tests/regex_quantifiers.rs": "1a34b8d469bf2d2ad3a74e60de37bc0cfb1d288c52eafafc38b80ae5748d4332"
+  },
+  "resource": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "memory.peak": "2415554560",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "log": "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable-attempt1.log",
+  "log_sha256": "fdb8ef4d38e64abe0022cb74b115b76964ac9230a4dbce2a6fdce6645cfa391a",
+  "discovery": "installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable-discovery-attempt1.json",
+  "runtime_library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps",
+  "result": "pass"
+}

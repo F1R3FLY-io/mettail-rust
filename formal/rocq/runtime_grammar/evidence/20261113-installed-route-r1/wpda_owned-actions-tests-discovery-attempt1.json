@@ -1,0 +1,46 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "wpda_owned::actions::tests",
+    "--list"
+  ],
+  "exit_code": 0,
+  "tests": [
+    "wpda_owned::actions::tests::grouping_boundary_clears_only_production_top",
+    "wpda_owned::actions::tests::native_failure_and_revalidation_failure_survive_existing_invocation_boundary",
+    "wpda_owned::actions::tests::native_variable_action_reuses_original_identity_and_argument_projection",
+    "wpda_owned::actions::tests::owned_walker_publishes_native_failure_and_capability_revocation_as_errors",
+    "wpda_owned::actions::tests::reduction_apply_failure_skips_native_and_is_not_an_empty_action",
+    "wpda_owned::actions::tests::reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
+    "wpda_owned::actions::tests::structural_hole_is_preserved_without_decoding_in_non_native_reduction",
+    "wpda_owned::actions::tests::token_decodes_once_and_category_comes_from_payload_not_debug_tag"
+  ],
+  "executable": {
+    "path": "target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "sha256": "69187dfb5b5c3bc5986acb8158920773c3fb43e49260c258fd57fa7283a1d63f",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
+    "shard": "focused",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "-p",
+      "prattail",
+      "--lib",
+      "--test",
+      "owned_engine_parity",
+      "--test",
+      "prefix_opener_union",
+      "--test",
+      "prefix_postfix_operand",
+      "--test",
+      "cross_category_prefix_frame",
+      "--test",
+      "cross_category_prefix_display"
+    ]
+  },
+  "log": "wpda_owned-actions-tests-discovery-attempt1.log",
+  "log_sha256": "7a980db0af7bd13ad7146fb26c0c2583c0fe7ebcccb82b61ca47213790e06777"
+}
