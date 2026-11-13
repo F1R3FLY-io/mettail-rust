@@ -1,0 +1,79 @@
+{
+  "task": 14213,
+  "public_id": "mettail-m1-scope-field-activation",
+  "result": "pass",
+  "implementation_commit": "04b12443e300e68129d285832a8a1df6597c2472",
+  "source_hashes": {
+    "macros/src/gen/capture.rs": "8d5f78611deee974af41c01a20d118041d4563c53ef85bd17d7ca715bb64a359",
+    "macros/src/gen/native/eval.rs": "8d2162a5b0367871137d416d3852d08627b838346f18da9ec29ec7ceaa38f6c5",
+    "macros/src/gen/syntax/display.rs": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+    "macros/src/gen/syntax/parser/prattail_bridge.rs": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4",
+    "macros/src/gen/term_ops/subst.rs": "2272d92ccfeed99e56b3d56e725416873bf16b8d67a7c1bb73a3b0441e88afd2"
+  },
+  "generated_behavior_properties": [
+    "activated_binder_substitution_retains_opaque_payloads",
+    "activated_environment_cast_skips_repeated_and_capture_fields",
+    "activated_exact_capture_and_binder_spacing",
+    "activated_native_eval_uses_storage_order_and_optional_values",
+    "activated_nested_optional_capture_keeps_independent_presence",
+    "activated_operand_precedence_follows_occurrences",
+    "activated_optional_guest_and_guard_render_exact_payload",
+    "activated_optional_scopes_preserve_presence_and_empty_binders",
+    "activated_scope_display_uses_each_physical_body",
+    "activated_scope_storage_preserves_outer_depth_and_free_identity",
+    "activated_surface_keeps_permutations_repeats_and_capture_identity"
+  ],
+  "property_cases_each": 128,
+  "scoped_regressions": [
+    {
+      "group": "activation-bridge",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-bridge-attempt3.json",
+      "receipt_sha256": "b245a4fd163bacc5edc3ec6f78b9307485e30ba7626d6ee0b5e31aff25df3896",
+      "passed": 4
+    },
+    {
+      "group": "activation-display",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-display-attempt4.json",
+      "receipt_sha256": "7bd495240744743299f212826dcbd9ca6e7a6103b583a9350ce68ebb92903da1",
+      "passed": 13
+    },
+    {
+      "group": "activation-eval",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-eval-attempt4.json",
+      "receipt_sha256": "61c03ac2b569b999f2009259d1e4ae992f568be3d5b907a38ef205800d2ce244",
+      "passed": 8
+    },
+    {
+      "group": "activation-layout",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-layout-attempt4.json",
+      "receipt_sha256": "734f533b0b8b6787d08ee919aadb55db3c7dda209a6901c5d178be1810ce80fd",
+      "passed": 19
+    },
+    {
+      "group": "activation-metadata",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-metadata-attempt4.json",
+      "receipt_sha256": "dde682a414ba9a97d4a63f6f571340d61ef7d6cce901de8a5f50629551bbfa3b",
+      "passed": 6
+    }
+  ],
+  "shared_fixture": {
+    "group": "compiled-activation-fixture",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/compiled-activation-fixture-attempt6.json",
+    "receipt_sha256": "337ed8579e93482a1437c57021b2c3268e1ca27580cd4257ac8342bd99423a5a",
+    "passed": 20
+  },
+  "batch_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json",
+  "batch_receipt_sha256": "1dfbaf1e74970ab3ee35802c5f54a16680ecca0717f0634cccb9f1af9c0c2994",
+  "property_maps": [
+    "formal/rocq/rewrite_extension/property-maps/ScopeLayoutActivation.json"
+  ],
+  "documentation": [
+    "formal/rocq/rewrite_extension/docs/ScopeLayoutActivation.md"
+  ],
+  "completion_boundary": "This component record follows the atomic shared implementation commit. It supports claimed_done. It is not a final campaign audit.",
+  "known_external_failure": {
+    "task": 11003,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-generatability-attempt1.json",
+    "scope": "Preexisting bundled-language census baseline mismatch. Current term-generator totals and all intersections match the retained November5 baseline. One UnitTest CollectionElementSetup delta remains for the existing baseline-manifest task. No baseline assertion was changed."
+  }
+}
