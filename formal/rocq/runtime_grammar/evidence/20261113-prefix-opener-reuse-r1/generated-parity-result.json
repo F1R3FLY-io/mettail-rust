@@ -1,0 +1,139 @@
+{
+  "task": 9984,
+  "result": "pass",
+  "proof_receipt": "proof-reuse.json",
+  "invariant_map": "docs/design/test-framework.md#prefix-route-union",
+  "checks": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/prefix_opener_union-attempt4.json",
+      "sha256": "d12b0b9770a95d4d4e64929335818249e7747bad7af04e135e01bd09fa31a032",
+      "tests": [
+        "collection_projection_specialization_requires_a_result_collection",
+        "conventional_compound_and_mixed_pairs_keep_collection_and_ordinary_routes",
+        "mixed_projection_bag_preserves_generated_owned_parity",
+        "owned_and_generated_wpdas_preserve_the_same_weighted_collision_readings",
+        "owned_collection_actions_preserve_weighted_readings",
+        "owned_prefix_capacity_refuses_each_incomplete_census",
+        "secondary_collection_opener_consumes_its_own_edge",
+        "separator_evidence_disambiguates_shared_openers_without_losing_either_route",
+        "square_opener_keeps_two_collections_and_the_ordinary_constructor",
+        "synthetic_collection_openers_require_the_parenthesis",
+        "unique_collection_route_is_stack_safe_under_deep_nesting"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection-attempt3.json",
+      "sha256": "eeb4e8a9c16a970127ef3c1a8f80a2f39cdac0b391085c0796489516da1240e3",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-collection_open_collision_emits_fork_else_bare_consume_and_push-attempt3.json",
+      "sha256": "ad77c47bcac4247b8089bdc6206003232eb55820ba057932c991883f0b5bc054",
+      "tests": [
+        "gen::runtime::wpda_codegen::collection::tests::collection_open_collision_emits_fork_else_bare_consume_and_push"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-cross_category_paren_dispatch_preserves_source_rules-attempt3.json",
+      "sha256": "a45853b96cdc95c5e7659c85272b163bfdcb36cd1e4581b3aa5ebcf7d9337c4c",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::cross_category_paren_dispatch_preserves_source_rules"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule-attempt3.json",
+      "sha256": "b182928c3f38593963fba471c0615c41cdd93124e321b206e3ece77e6756ffa3",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_includes_the_unified_nullary_bucket-attempt3.json",
+      "sha256": "ed7cc564688d55414cd854f1764b9110a60abb05cdff34f591c0ffe0a85572a4",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_includes_the_unified_nullary_bucket"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket-attempt3.json",
+      "sha256": "7485c2b6c5c5f0212a04e6d0a537093388ab37fdcc31ac8a7a99a086ff34c041",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-split_keyword_and_open_paren_retains_its_second_token_state-attempt3.json",
+      "sha256": "58f45df4a2276c51e5ef3587791560fdd64a25a027ce2419ed2bdf0f705ebb00",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::split_keyword_and_open_paren_retains_its_second_token_state"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-two_collections_with_one_opener_are_both_emitted-attempt3.json",
+      "sha256": "1a9422d41aa830fa71c53b4464af028a638e88622eed87d68a63533f15f194e4",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::two_collections_with_one_opener_are_both_emitted"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/rholang_tests-bitnot_grouped_send_payload_preserves_declared_combinations-attempt1.json",
+      "sha256": "fb91e87e6b0bf10d64bb408e3fc4bf8937a1e1bf730b544cbdfad6d0986c2be3",
+      "tests": [
+        "flip_blocker_prefix_grouped_send::bitnot_grouped_send_payload_preserves_declared_combinations"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/rholang_tests-bitnot_nested_grouped_send_preserves_each_name_form-attempt1.json",
+      "sha256": "6251accd8180899b23b633d69ea92d61a55c3abcd57da80ef885a64887ced808",
+      "tests": [
+        "flip_blocker_prefix_grouped_send::bitnot_nested_grouped_send_preserves_each_name_form"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/rholang_tests-grouped_send_constructor_combinations_match_the_grammar-attempt1.json",
+      "sha256": "4c08d39606c4f908de36a41f3bf8f016ad6d07d6aad79012a15afbf4138c0745",
+      "tests": [
+        "flip_blocker_prefix_grouped_send::grouped_send_constructor_combinations_match_the_grammar"
+      ]
+    }
+  ],
+  "tests": 22,
+  "additional_depth_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-leading_call_-attempt5.json",
+    "sha256": "1ec32a7481ffff264b98781ad9c68428c41104c404aaa6c631fd9e7d24ec1972",
+    "tests": [
+      "wpda_walker::tests::leading_call_collection_repair_charges_one_pop",
+      "wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit",
+      "wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges",
+      "wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families",
+      "wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors",
+      "wpda_walker::tests::leading_call_repair_attachment_refusal_never_resumes",
+      "wpda_walker::tests::leading_call_repair_event_failure_is_atomic_at_public_resolution",
+      "wpda_walker::tests::leading_call_repair_event_indices_preserve_earlier_events_and_reset",
+      "wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps",
+      "wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor",
+      "wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack"
+    ]
+  },
+  "additional_depth_test": "wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack",
+  "coverage": [
+    "simple, compound, and mixed openers",
+    "arbitrary independent delimiter spellings",
+    "repeated and colliding collections",
+    "split keyword plus opener",
+    "generated and owned weighted reading parity",
+    "nested opener stack safety",
+    "three Rholang grouped-send controls"
+  ],
+  "source_files": {
+    "macros/tests/prefix_opener_union.rs": "93c555a33dda72cbbdd0bb0dce5ee9f421eb3affd177d1c4026308e4703ef27b",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "macros/src/gen/runtime/wpda_codegen/collection.rs": "a9be3df8fe3368a77bdae83925fbc8c13312ec725894c788dfa1f2332c356acc"
+  },
+  "new_theorems": 0,
+  "production_changes": false,
+  "remaining_other_component": "Task8539 retains its remaining generated language corpus.",
+  "final_audit": "deferred until all campaign tasks are claimed_done"
+}
