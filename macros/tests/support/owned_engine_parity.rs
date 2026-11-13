@@ -1097,3 +1097,182 @@ proptest::proptest! {
         }
     }
 }
+
+fn leading_route_rows(
+    action: &mettail_prattail::wpda_walker::WpdaStepAction<
+        mettail_prattail::automata::lex_weight::LexicographicWeight,
+    >,
+) -> Vec<(
+    mettail_prattail::wpda_runtime::StackSymbolV2,
+    Option<mettail_prattail::wpda_runtime::StackSymbolV2>,
+    mettail_prattail::automata::lex_weight::LexicographicWeight,
+    mettail_prattail::wpda_runtime::WpdaState,
+)> {
+    use mettail_prattail::wpda_runtime::{SymbolKind, WpdaState};
+    use mettail_prattail::wpda_walker::{ForkActionKind, WpdaStepAction};
+    let mut rows = Vec::new();
+    match action {
+        WpdaStepAction::ReplaceAndPush {
+            replace_symbol,
+            push_symbol,
+            weight,
+            new_state,
+        } if replace_symbol.kind == SymbolKind::RuleAt(1)
+            && push_symbol.kind == SymbolKind::CategoryEntry =>
+        {
+            rows.push((*replace_symbol, Some(*push_symbol), weight.clone(), new_state.clone()));
+        },
+        WpdaStepAction::Fork { branches, .. } => {
+            for branch in branches {
+                match &branch.action_kind {
+                    ForkActionKind::Push
+                        if matches!(branch.new_state, WpdaState::EnterLeadingChild { .. }) =>
+                    {
+                        rows.push((
+                            branch.symbol,
+                            None,
+                            branch.weight.clone(),
+                            branch.new_state.clone(),
+                        ));
+                    },
+                    ForkActionKind::ReplaceAndPush { replace_symbol }
+                        if replace_symbol.kind == SymbolKind::RuleAt(1)
+                            && branch.symbol.kind == SymbolKind::CategoryEntry =>
+                    {
+                        rows.push((
+                            *replace_symbol,
+                            Some(branch.symbol),
+                            branch.weight.clone(),
+                            branch.new_state.clone(),
+                        ));
+                    },
+                    _ => {},
+                }
+            }
+        },
+        _ => {},
+    }
+    rows
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+
+    #[test]
+    fn leading_routes_match_generated_and_owned_frame_contracts(
+        caller_floor in proptest::prelude::any::<u8>(),
+        slot in proptest::prelude::any::<u8>(),
+        text in "[a-z]",
+    ) {
+        use mettail_prattail::gss::{WpdaGss, WpdaGssNode};
+        use mettail_prattail::wpda_rule_analysis::authored_synthesis::AuthoredRuleOrigin;
+        use mettail_prattail::wpda_runtime::{lex_one, lex_w, FrameCtx, SliceTokenSource, StackSymbolV2, SymbolKind, WpdaState, WpdaTokenSource};
+        use mettail_prattail::wpda_walker::{WpdaEngine, WpdaStepAction};
+        use proptest::prelude::*;
+
+        let metadata = native_scalar_fixture::GeneratedNativeScalarLanguage.metadata();
+        let artifacts = metadata.generated_semantic_artifacts_v1().unwrap();
+        let original: core::GrammarCoreV1 = postcard::from_bytes(artifacts.grammar_core_postcard).unwrap();
+        for ranked in [false, true] {
+            let mut grammar = original.clone();
+            if ranked {
+                for production in &mut grammar.productions {
+                    let power = match production.label.as_str() {
+                        "PAlt" => Some(10), "PConcat" => Some(20), "PStar" => Some(30), _ => None,
+                    };
+                    if let Some(power) = power {
+                        production.precedence.binding_power = Some(power);
+                        production.precedence.associativity = core::Associativity::Left;
+                    }
+                }
+            }
+            let occurrences: Vec<_> = grammar.wpda_original_occurrences.as_ref().unwrap()
+                .iter().map(|id| id.0 as usize).collect();
+            let synthesis = derive_authored_rules(&grammar, &occurrences, |_| Ok::<_, Infallible>(())).unwrap();
+            let descriptors = derive_authored_descriptors(&grammar, &occurrences, synthesis,
+                DescriptorOptions {
+                    crosscat_lex_compat_gate: true, prefix_factoring: false, mixfix_factoring: false,
+                    accept_continue: false, recovery_base: 0xFE00, max_mixfix_slice: usize::MAX,
+                }, |_, _, _, _| Ok::<_, Infallible>(()), |_, _| Ok::<_, Infallible>(false)).unwrap();
+            let owner = descriptors.synthesis.categories.iter().position(|name| name == "Pattern").unwrap() as u16;
+            let rule = descriptors.synthesis.per_category[usize::from(owner)].iter().position(|row| {
+                matches!(row.origin, AuthoredRuleOrigin::User { production_index, .. }
+                    if grammar.productions[production_index].label == "PConcat")
+            }).unwrap() as u16;
+            let powers = descriptors.leading_binding_powers.get(&(owner, rule));
+            prop_assert_eq!(powers.is_some(), ranked);
+            let floors = powers.map_or_else(|| vec![caller_floor], |p| vec![p.entry - 1, p.entry, p.entry + 1]);
+            let absorption = derive_absorption_rows(&grammar, &descriptors).unwrap();
+            let image = compile_parser_image(&grammar).unwrap();
+            let host = FixtureHost(grammar.fingerprint().unwrap());
+            let parser = core::RuntimeParser::new(&grammar, &image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI, &host).unwrap();
+            let session = parser.lexical_session(&text).unwrap();
+            let source = OwnedTokenSource::from_admitted_session(&session,
+                SourceAdapterLimits { nodes: 1024, edges: 4096, text_bytes: 65536 }).unwrap();
+            let actions = OwnedActionProvider::new(&source, &descriptors, |_| Ok(())).unwrap();
+            let owned = OwnedWpdaEngine::new(&descriptors, &actions, owner, &[], &absorption, |_| Ok(()), |_| Ok(())).unwrap();
+            let generated = native_scalar_fixture::GeneratedNativeScalarWpdaEngine;
+            let kinds = [source.peek_kind(0).unwrap()];
+            let texts = [source.peek_text(0).unwrap()];
+            let ordinary = SliceTokenSource::with_texts(&kinds, &texts);
+            let gss = WpdaGss::new();
+            let callers = [None, Some(SymbolKind::Return), Some(SymbolKind::RuleAt(slot)),
+                Some(SymbolKind::GroupingMarker), Some(SymbolKind::CollectionMarker),
+                Some(SymbolKind::MixfixMarker), Some(SymbolKind::InfixContinuation),
+                Some(SymbolKind::CategoryEntry), Some(SymbolKind::OptionalGroupAt),
+                Some(SymbolKind::BinderListLoopAt)];
+            for tokens in [&source as &dyn WpdaTokenSource, &ordinary as &dyn WpdaTokenSource] {
+                for &floor in &floors {
+                    let admitted = powers.is_none_or(|p| floor <= p.entry);
+                    let inner_bp = powers.map_or(0, |p| p.left);
+                    for kind in callers {
+                        let top = kind.map(|kind| {
+                            let mut symbol = StackSymbolV2::category_entry(owner);
+                            symbol.kind = kind;
+                            symbol.bp = Some(floor);
+                            WpdaGssNode { pos: 0, symbol }
+                        });
+                        let state = WpdaState::PrefixDispatch { pos: 0, cur_bp: floor };
+                        let action = owned.step(&state, &gss, top.as_ref(), 0, tokens, FrameCtx::EMPTY);
+                        if !ranked {
+                            let expected = generated.step(&state, &gss, top.as_ref(), 0, tokens, FrameCtx::EMPTY);
+                            prop_assert_eq!(format!("{action:?}"), format!("{expected:?}"));
+                        }
+                        let rows: Vec<_> = leading_route_rows(&action).into_iter()
+                            .filter(|row| row.0.category_src_idx == owner && row.0.rule_index_in_category == rule).collect();
+                        prop_assert_eq!(rows.len(), usize::from(admitted));
+                        if !admitted {
+                            let WpdaStepAction::Fork { branches, .. } = &action else {
+                                return Err(TestCaseError::fail("unrelated native alternatives must survive"));
+                            };
+                            prop_assert!(!branches.is_empty());
+                        }
+                        for (continuation, child, weight, next_state) in rows {
+                            prop_assert_eq!(continuation, StackSymbolV2::rule_at(owner, rule, 1, Some(floor)));
+                            prop_assert_eq!(weight, lex_w(0.0, owner, rule));
+                            if let Some(child) = child {
+                                prop_assert!(kind.is_none());
+                                prop_assert_eq!(child, StackSymbolV2::category_entry_goal(owner));
+                                prop_assert_eq!(next_state, WpdaState::PrefixDispatch { pos: 0, cur_bp: inner_bp });
+                            } else {
+                                prop_assert!(kind.is_some());
+                                prop_assert_eq!(&next_state, &WpdaState::EnterLeadingChild { source_src_idx: owner, inner_bp });
+                                let caller = WpdaGssNode { pos: 0, symbol: continuation };
+                                let child_action = owned.step(&next_state, &gss, Some(&caller), 0, tokens, FrameCtx::EMPTY);
+                                if !ranked {
+                                    prop_assert_eq!(format!("{child_action:?}"), format!("{:?}", generated.step(&next_state, &gss, Some(&caller), 0, tokens, FrameCtx::EMPTY)));
+                                }
+                                let WpdaStepAction::Push { symbol, weight, new_state } = child_action else {
+                                    return Err(TestCaseError::fail("leading child requires a second push"));
+                                };
+                                prop_assert_eq!(symbol, StackSymbolV2::category_entry_goal(owner));
+                                prop_assert_eq!(weight, lex_one());
+                                prop_assert_eq!(new_state, WpdaState::PrefixDispatch { pos: 0, cur_bp: inner_bp });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

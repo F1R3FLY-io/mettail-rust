@@ -1328,6 +1328,115 @@ mod tests {
         }
     }
 
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        #[test]
+        fn leading_routes_lexical_preserve_callers_and_survivors(
+            owner in 0u16..64, bp in any::<u8>(), inner_bp in any::<u8>(),
+            start in 0usize..100, slot in any::<u8>(),
+            primary in prop::collection::vec((0u16..8, 0u16..8), 0..8),
+            secondary in prop::collection::vec((0u16..8, 0u16..8), 0..8),
+            refuse_zero in any::<bool>(),
+        ) {
+            let source = Source {
+                start, primary: "primary".into(), primary_target: start + 3,
+                alternatives: vec![LexAlternative {
+                    kind: TokenKind::Fixed("secondary".into()), text: "secondary".into(),
+                    end_byte: start + 5, weight: TropicalWeight::new(99.0),
+                }],
+            };
+            let callers = [None, Some(SymbolKind::Return), Some(SymbolKind::RuleAt(slot)),
+                Some(SymbolKind::GroupingMarker), Some(SymbolKind::CollectionMarker),
+                Some(SymbolKind::MixfixMarker), Some(SymbolKind::InfixContinuation),
+                Some(SymbolKind::CategoryEntry), Some(SymbolKind::OptionalGroupAt),
+                Some(SymbolKind::BinderListLoopAt)];
+            for (primary, secondary) in [
+                (primary.as_slice(), secondary.as_slice()),
+                (&[(1, 2)][..], &[][..]),
+                (&[][..], &[(1, 2)][..]),
+                (&[(1, 2), (1, 2)][..], &[(1, 2), (2, 2), (1, 3)][..]),
+            ] {
+                let mut expected = Vec::new();
+                for &row in primary.iter().chain(secondary.iter()) {
+                    if !(refuse_zero && row.0 == 0) && !expected.contains(&row) {
+                        expected.push(row);
+                    }
+                }
+                let primary_survives = primary.iter().any(|row| !(refuse_zero && row.0 == 0));
+                let falls_through = expected.is_empty() || (expected.len() == 1 && primary_survives);
+                for kind in callers {
+                    let top = kind.map(|kind| {
+                        let mut symbol = StackSymbolV2::category_entry(owner);
+                        symbol.kind = kind;
+                        WpdaGssNode { pos: start.saturating_sub(1), symbol }
+                    });
+                    let mut weights = Vec::new();
+                    let action = prefix(
+                        if top.is_some() { owner + 1 } else { owner },
+                        &start, &bp, top.as_ref(), &source, FrameCtx::EMPTY,
+                        |_, _, _| None,
+                        |category, token| {
+                            assert_eq!(category, owner);
+                            let rows = match token {
+                                TokenKind::Fixed(text) if text == "primary" => primary,
+                                TokenKind::Fixed(text) if text == "secondary" => secondary,
+                                _ => &[],
+                            };
+                            rows.iter().map(|&(rule_idx, source_src_idx)| LexAltRuleInfo {
+                                rule_idx, kind: LexAltRuleKind::LeadingCategory { source_src_idx },
+                            }).collect()
+                        },
+                        |category, rule, caller| {
+                            assert_eq!((category, caller), (owner, bp));
+                            (!(refuse_zero && rule == 0)).then_some(inner_bp)
+                        },
+                        |_, _, _| false, || (), |_, _, _, _, _| true,
+                        |_, _, _, _, _| true, |_, _| false, |_, _| false,
+                        || false, |_, _| false, |_, _, _| false,
+                        |_, _, _, _, _, _| true,
+                        || TropicalWeight::new(0.0),
+                        |bias, category, rule| {
+                            assert_eq!((bias, category), (0.0, owner));
+                            weights.push(rule);
+                            TropicalWeight::new(f64::from(rule) + 1.0)
+                        },
+                        |_, _, _, _| panic!("leading calls have no consumed token length"),
+                        |_, _, _, _, _| panic!("leading calls have no lexical alternative stamp"),
+                        |_, _, _| panic!("leading calls are not prefix operators"),
+                        |_, _, _, _| panic!("leading calls are not prefix operators"),
+                    );
+                    prop_assert_eq!(weights, expected.iter().map(|row| row.0).collect::<Vec<_>>());
+                    prop_assert_eq!(action.is_none(), falls_through);
+                    if falls_through { continue; }
+                    let Some(WpdaStepAction::Fork { branches, consume_trigger }) = action else {
+                        return Err(TestCaseError::fail("surviving lexical routes require a fork"));
+                    };
+                    prop_assert!(!consume_trigger);
+                    prop_assert_eq!(branches.len(), expected.len());
+                    for (branch, &(rule, child)) in branches.iter().zip(&expected) {
+                        let continuation = StackSymbolV2::rule_at(owner, rule, 1, Some(bp));
+                        prop_assert_eq!(branch.weight, TropicalWeight::new(f64::from(rule) + 1.0));
+                        if kind.is_some() {
+                            prop_assert_eq!(branch.symbol, continuation);
+                            prop_assert_eq!(&branch.new_state, &WpdaState::EnterLeadingChild {
+                                source_src_idx: child, inner_bp,
+                            });
+                            prop_assert!(matches!(branch.action_kind, ForkActionKind::Push));
+                        } else {
+                            prop_assert_eq!(branch.symbol, StackSymbolV2::category_entry_goal(child));
+                            prop_assert_eq!(&branch.new_state, &WpdaState::PrefixDispatch { pos: start, cur_bp: inner_bp });
+                            let ForkActionKind::ReplaceAndPush { replace_symbol } = &branch.action_kind else {
+                                return Err(TestCaseError::fail("empty top retains the direct route"));
+                            };
+                            prop_assert_eq!(*replace_symbol, continuation);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fn dispatch(
         source: &Source,
         owner: u16,

@@ -1,0 +1,8 @@
+{
+  "status": "interrupted",
+  "scope": "run-p780166-i72041347.scope",
+  "exit_code": 143,
+  "reason": "Cargo target selection changed between build and execution and caused redundant compilation. The generator and lexical properties passed. The remaining integration run uses the exact successful shared-build executable with source and executable hashes.",
+  "log": "owned-engine-parity-attempt1.log",
+  "sha256": "6840913cb2acc86075af6193d530ab294f2c9bb07bc6da32de1211e0fe52a0cc"
+}

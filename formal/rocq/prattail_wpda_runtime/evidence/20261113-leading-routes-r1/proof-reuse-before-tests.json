@@ -1,0 +1,15 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-13T01:47:06.261184+00:00",
+  "tasks": [
+    12015,
+    12016
+  ],
+  "reused_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/proof-before-check-edits.json",
+  "receipt_sha256": "e07a0029f8ccf7267d4d14080928be9da5d9dc856c132e0d62e10f76bc462952",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/LeadingCategoryContinuation.v",
+  "source_sha256": "3bbc4e95f280155eaf7d29feabdb92b77022a13fdf37d52ddc6b50e9a7366859",
+  "object_sha256": "5712dfbe5b2e711badac681eecc976181e3e37f5cb9a920df3602439c7c02d8d",
+  "closed_assumptions": 32,
+  "production_changes": false
+}

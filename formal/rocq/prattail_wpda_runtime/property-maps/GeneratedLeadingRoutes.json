@@ -1,0 +1,135 @@
+{
+  "task": 12015,
+  "status": "passed",
+  "new_theorems": 0,
+  "reused_complete_map": "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json",
+  "reused_result": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json",
+  "declarations": [
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_rule_weight_once",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_open_retains_any_caller",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_child_has_real_receiver",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.nested_route_consumes_no_token",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingCategoryContinuationLaws.category_entry_call_restores_pratt_continuation",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.call_preserves_caller_position_and_admission",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.factor_is_applied_once_in_order",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LabelledLeadingCategoryCall.empty_root_fast_path_observational_equivalence",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_preserves_source",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_requires_its_declared_category",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    },
+    {
+      "declaration": "LeadingOperandGoal.leading_entry_preserves_control",
+      "tests": [
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "status": "passed",
+      "boundary": "Consumer argument and transition checks. Reachable caller restoration remains covered by the reused walker properties."
+    }
+  ],
+  "additional_tests": [
+    "leading_routes_generated_forward_exact_frame_and_rule_arguments",
+    "leading_routes_lexical_preserve_callers_and_survivors",
+    "leading_routes_match_generated_and_owned_frame_contracts"
+  ],
+  "integration_controls": [
+    "generated_native_scalar_preserves_original_semantic_equivalence",
+    "owned_and_generated_engines_drive_the_same_walker_to_real_terms"
+  ],
+  "limits": [
+    "The native fixture exercises complete fork profiles, with all siblings retained.",
+    "Singleton coverage combines actual emitted arguments and the existing shared transition properties.",
+    "Raw frame-kind controls test step inputs. Existing walker properties establish reachable-stack behavior.",
+    "Primary-only SliceTokenSource controls do not claim lexical-session or semantic-action equivalence."
+  ],
+  "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-routes-r1/result.json"
+}

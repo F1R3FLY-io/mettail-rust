@@ -1,0 +1,37 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "-p",
+    "prattail",
+    "--lib",
+    "leading_routes_",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 65.33,
+  "tests": [
+    "gen::runtime::wpda_codegen::prefix::tests::leading_routes_generated_forward_exact_frame_and_rule_arguments",
+    "wpda_transitions::lexical_fork::tests::leading_routes_lexical_preserve_callers_and_survivors"
+  ],
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 978 filtered out; finished in 0.05s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4014 filtered out; finished in 0.02s"
+  ],
+  "log": "route-library-properties-attempt1.log",
+  "log_sha256": "e1d8950af5605fab6a730b9fe93b05d8f53f40482ce92866b43ab146fd6b6ce5",
+  "sources": {
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c",
+    "macros/tests/support/owned_engine_parity.rs": "50234c4cbcc55975e5d61ea9182fca2c8832546dfc9aead9718fc120f64600d5",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3"
+  }
+}

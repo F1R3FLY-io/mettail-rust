@@ -1,0 +1,44 @@
+{
+  "result": "pass",
+  "source": "formal/rocq/runtime_grammar/theories/OwnedExplicitPrattLevels.v",
+  "source_sha256": "508f5596d8b18b57ce02bdb6e98af5174d66d55b8eec3bdcf15bfa4fcf5c84c3",
+  "object_sha256": "e8c3033757d8bb99e91533fd4548ecbcb6586af5e1238c5fff7f94f50a6b0b40",
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "formal/rocq/runtime_grammar/theories",
+        "RuntimeGrammar",
+        "-Q",
+        "formal/rocq/prattail_wpda_runtime/theories",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/OwnedExplicitPrattLevels.v"
+      ],
+      "exit_code": 0,
+      "seconds": 2.16,
+      "log": "owned-floor-proof.log",
+      "sha256": "24a0e07d63a209d3a7b7190c70a0f0ae46af870e300637c534e9708f66cd5ff0"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "formal/rocq/runtime_grammar/theories",
+        "RuntimeGrammar",
+        "-Q",
+        "formal/rocq/prattail_wpda_runtime/theories",
+        "PrattailWpdaRuntime",
+        "-silent",
+        "-norec",
+        "RuntimeGrammar.OwnedExplicitPrattLevels"
+      ],
+      "exit_code": 0,
+      "seconds": 0.503,
+      "log": "owned-floor-kernel.log",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ],
+  "new_theorems": 0,
+  "closed_assumptions": 18
+}

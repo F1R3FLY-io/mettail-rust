@@ -3879,6 +3879,53 @@ mod tests {
         assert!(s.contains("2u16"));
     }
 
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        #[test]
+        fn leading_routes_generated_forward_exact_frame_and_rule_arguments(
+            owner in any::<u16>(), child in any::<u16>(),
+            rules in prop::collection::btree_set(any::<u16>(), 1..6),
+        ) {
+            let rules: Vec<_> = rules.into_iter().collect();
+            for selected in [&rules[..1], rules.as_slice()] {
+                for force_fork in [false, true] {
+                    let bucket = UnifiedBucket {
+                        pat: quote! { Some(TokenKind::Ident) }, extra_guard: None,
+                        descs: selected.iter().map(|&rule_idx| UnifiedDescriptor::LeadingCategory {
+                            rule_idx, source_src_idx: child,
+                        }).collect(),
+                    };
+                    let (_, body) = emit_unified_arm(
+                        owner, &bucket, &Default::default(), &Default::default(),
+                        &mut super::super::fork_emission::ForkEmissionOrdinalModel::new(),
+                        force_fork, 0,
+                    );
+                    let emitted = body.to_string();
+                    for &rule in selected {
+                        let expected = if selected.len() == 1 && !force_fork {
+                            quote! {
+                                singleton_leading_category_with_floor(
+                                    _outer_bp, pos, #owner, #rule, #child, 0,
+                                    frontier_top.map(|node| node.symbol.kind), lex_w,
+                                )
+                            }
+                        } else {
+                            quote! {
+                                push_leading_category_with_floor(
+                                    __pd_branches, _outer_bp, pos, #owner, #rule, #child, 0,
+                                    frontier_top.map(|node| node.symbol.kind), lex_w,
+                                )
+                            }
+                        }.to_string();
+                        prop_assert!(emitted.contains(&expected), "missing emitted call: {expected}\n{emitted}");
+                    }
+                    prop_assert_eq!(emitted.matches("frontier_top . map").count(), selected.len());
+                }
+            }
+        }
+    }
+
     #[test]
     fn same_category_led_rule_is_excluded_from_prefix_dispatch() {
         let atom = terminal_rule("Atom", "Expr", "a");

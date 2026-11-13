@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/macros/ba934f54bf859888/out/owned_engine_parity-ba934f54bf859888",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
+  "executable": {
+    "path": "target/debug/build/macros/ba934f54bf859888/out/owned_engine_parity-ba934f54bf859888",
+    "sha256": "eed0a182b957d10166ada97d120bba6a4834d08f8b11996a0fc1d43c3c48a75a",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros"
+  },
+  "exit_code": 0,
+  "seconds": 16.975,
+  "tests": [
+    "parity::generated_exact_keys_are_independent_of_cache_capacity",
+    "parity::generated_native_scalar_preserves_original_semantic_equivalence",
+    "parity::generated_postfix_facade_parses_a_and_a_star",
+    "parity::leading_routes_match_generated_and_owned_frame_contracts",
+    "parity::owned_and_generated_engines_drive_the_same_walker_to_real_terms",
+    "parity::owned_grouping_boundary_admits_grouped_nonassociative_postfix",
+    "parity::typed_unary_publication_generated_and_owned_input_contract"
+  ],
+  "summaries": [
+    "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.97s"
+  ],
+  "log": "owned-engine-parity-attempt2.log",
+  "log_sha256": "3f34b4a5e866af56eb33134c2826e088480e9aefafa792636edafdee924c96a3",
+  "sources": {
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c",
+    "macros/tests/support/owned_engine_parity.rs": "50234c4cbcc55975e5d61ea9182fca2c8832546dfc9aead9718fc120f64600d5",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "tasks": [
+    12015,
+    12016
+  ],
+  "status": "passed",
+  "checked_at": "2026-11-13T02:18:57.314961+00:00",
+  "tests_passed": 9,
+  "tests": [
+    "gen::runtime::wpda_codegen::prefix::tests::leading_routes_generated_forward_exact_frame_and_rule_arguments",
+    "parity::generated_exact_keys_are_independent_of_cache_capacity",
+    "parity::generated_native_scalar_preserves_original_semantic_equivalence",
+    "parity::generated_postfix_facade_parses_a_and_a_star",
+    "parity::leading_routes_match_generated_and_owned_frame_contracts",
+    "parity::owned_and_generated_engines_drive_the_same_walker_to_real_terms",
+    "parity::owned_grouping_boundary_admits_grouped_nonassociative_postfix",
+    "parity::typed_unary_publication_generated_and_owned_input_contract",
+    "wpda_transitions::lexical_fork::tests::leading_routes_lexical_preserve_callers_and_survivors"
+  ],
+  "new_property_cases": 128,
+  "new_properties": 3,
+  "production_changes": false,
+  "new_theorems": 0,
+  "proof_reuse": [
+    "proof-reuse-before-tests.json",
+    "owned-floor-proof-reuse.json"
+  ],
+  "reused_task_8538_result": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json",
+  "reports": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-routes-r1/route-library-properties-attempt1.json",
+      "sha256": "ad74458d3d12454e89f9578c21c3efc0544cb9b2d9f6abd446f6ae134f5c29e7",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::leading_routes_generated_forward_exact_frame_and_rule_arguments",
+        "wpda_transitions::lexical_fork::tests::leading_routes_lexical_preserve_callers_and_survivors"
+      ],
+      "seconds": 65.33
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-routes-r1/owned-engine-parity-attempt2.json",
+      "sha256": "7215d6fee39d0e7f2eeb9a284c9de78497639b6595be59d427c299132d20b894",
+      "tests": [
+        "parity::generated_exact_keys_are_independent_of_cache_capacity",
+        "parity::generated_native_scalar_preserves_original_semantic_equivalence",
+        "parity::generated_postfix_facade_parses_a_and_a_star",
+        "parity::leading_routes_match_generated_and_owned_frame_contracts",
+        "parity::owned_and_generated_engines_drive_the_same_walker_to_real_terms",
+        "parity::owned_grouping_boundary_admits_grouped_nonassociative_postfix",
+        "parity::typed_unary_publication_generated_and_owned_input_contract"
+      ],
+      "seconds": 16.975
+    }
+  ],
+  "production_regions": [
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "unchanged": true,
+      "production_region_sha256": "f95c82ce365d73a299176217c56ae29724d677957f504b9ec05f4444ea824848"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "unchanged": true,
+      "production_region_sha256": "1201fd9e42528b820b96c97f75c81c9191aa37a583fb1175d544dd9ada9ae5ca"
+    }
+  ],
+  "obsolete_scan": {
+    "command": [
+      "rg",
+      "-n",
+      "NestedLeadingCategory|RuleAt0",
+      "prattail/src",
+      "macros/src",
+      "formal/rocq/prattail_wpda_runtime/theories",
+      "formal/rocq/runtime_grammar/theories"
+    ],
+    "exit_code": 1,
+    "matches": 0
+  },
+  "routes": [
+    {
+      "consumer": "generated-singleton",
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "caller": "emit_unified_arm",
+      "callee": "singleton_leading_category_with_floor",
+      "policy": "zero",
+      "sha256": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c"
+    },
+    {
+      "consumer": "generated-fork",
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "caller": "emit_unified_arm",
+      "callee": "push_leading_category_with_floor",
+      "policy": "zero",
+      "sha256": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c"
+    },
+    {
+      "consumer": "generated-lexical",
+      "path": "macros/src/gen/runtime/wpda_codegen/forks.rs",
+      "caller": "emit_lex_fork_at_prefix_dispatch",
+      "callee": "lexical_fork::prefix",
+      "policy": "Some(0)",
+      "sha256": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108"
+    },
+    {
+      "consumer": "lexical-primary-and-secondary",
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "caller": "prefix",
+      "callee": "leading_category_branch_with_weight",
+      "policy": "leading_category_floor",
+      "sha256": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791"
+    },
+    {
+      "consumer": "generated-dispatch",
+      "path": "macros/src/gen/runtime/wpda_codegen/engine_impl.rs",
+      "caller": "emit_engine_impl_full / step_prefix_dispatch",
+      "callee": "prefix_dispatch",
+      "policy": "same frontier_top",
+      "sha256": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3"
+    },
+    {
+      "consumer": "owned-dispatch",
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "caller": "step",
+      "callee": "prefix_lex and prefix_route",
+      "policy": "same top",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1"
+    },
+    {
+      "consumer": "owned-singleton",
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "caller": "prefix_route",
+      "callee": "singleton_leading_category_with_floor",
+      "policy": "leading_floor",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1"
+    },
+    {
+      "consumer": "owned-fork-and-structural-overlap",
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "caller": "push_ordinary_prefix_branch",
+      "callee": "push_leading_category_with_floor",
+      "policy": "leading_floor",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1"
+    },
+    {
+      "consumer": "owned-structural-hole",
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "caller": "structural_hole_prefix_route",
+      "callee": "push_leading_category_with_floor",
+      "policy": "leading_floor",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1"
+    },
+    {
+      "consumer": "owned-lexical",
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "caller": "prefix_lex",
+      "callee": "lexical_fork::prefix",
+      "policy": "leading_floor",
+      "sha256": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1"
+    },
+    {
+      "consumer": "shared-child-entry",
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "caller": "enter_leading_child",
+      "callee": "WpdaStepAction::Push",
+      "policy": "supplied inner_bp",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "consumer": "shared-frontier-dispatch",
+      "path": "prattail/src/wpda_transitions/prefix_dispatch.rs",
+      "caller": "prefix_dispatch",
+      "callee": "dispatch",
+      "policy": "same cur_bp",
+      "sha256": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4"
+    },
+    {
+      "consumer": "shared-singleton-wrapper",
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "caller": "singleton_leading_category",
+      "callee": "singleton_leading_category_with_floor",
+      "policy": "zero floor and absent top",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "consumer": "shared-fork-wrapper",
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "caller": "push_leading_category",
+      "callee": "push_leading_category_with_floor",
+      "policy": "zero floor and absent top",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "consumer": "shared-singleton",
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "caller": "singleton_leading_category_with_floor",
+      "callee": "leading_category_branch_with_weight",
+      "policy": "preserve supplied floor and live top",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "consumer": "shared-fork",
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "caller": "push_leading_category_with_floor",
+      "callee": "leading_category_branch_with_weight",
+      "policy": "preserve supplied floor and live top",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    }
+  ],
+  "runner": {
+    "path": "scripts/verify-leading-route-batch.py",
+    "sha256": "e2427536452ddaeb42a53f7ca833b59085091cf40c23dc9ee984cf13a0a2a21b"
+  },
+  "limits": [
+    "The native integration fixture supplies complete fork profiles. Singleton coverage uses actual generated emission and the reused shared helper properties.",
+    "Raw frame-kind controls establish step-boundary behavior. Existing walker properties establish reachable-stack restoration.",
+    "Explicit owned precedence is tested separately from generated zero-floor behavior.",
+    "This batch does not close the complete caller-preservation regression gate8539 or public-node application acceptance."
+  ]
+}
