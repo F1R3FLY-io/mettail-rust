@@ -713,6 +713,9 @@ These exhaustive checks cover both fixture grammars.
 
 The existing nesting witness now compares both engines at depth 256.
 Collection properties also vary the opener, separator, element count, and compound element form.
+The code-generation property samples nonempty word and visible ASCII token strings with independently selected closing delimiters.
+It checks both ordered rule identities and their exact collection descriptor keys, openers, and closers.
+This property checks the source plan and emitted routes, not acceptance of every string under a complete lexer configuration.
 Each accepted root must produce results, and bounded enumeration must finish below its result limit.
 This prevents empty or truncated result sets from passing the parity comparison.
 
@@ -736,6 +739,10 @@ Five proof-local lemmas support these invariants.
 `filter_keeps_relative_order` supports ordinary route order.
 `numbered_routes_preserve_originals` and `numbered_routes_preserve_position` support flat fork conservation and branch positions.
 The separate grouped-send obligations retain their mapping below.
+
+The [retained model check](../../formal/rocq/runtime_grammar/evidence/20261113-prefix-opener-reuse-r1/proof-reuse.json) binds the unchanged source to its checked object.
+The source compilation and kernel check passed under a 1 GiB limit.
+The check adds no theorem.
 
 Static branch positions and election ordinals serve different purposes.
 The census records actual branch positions for diagnostics.

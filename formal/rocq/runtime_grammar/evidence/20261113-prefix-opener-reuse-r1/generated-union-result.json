@@ -1,0 +1,80 @@
+{
+  "task": 9983,
+  "result": "pass",
+  "plan_notes": [
+    28759,
+    28768
+  ],
+  "new_theorems": 0,
+  "production_changes": false,
+  "production_prefix_sha256": "36847a31e1b73d39e7656d57d242ddda87cfd4f65ce9dc1d0628f2871dcb1686",
+  "implementation": [
+    "special_opener_plans",
+    "emit_special_opener_dispatch_arms",
+    "emit_prefix_arms_for_category",
+    "collection_open_collision_projections"
+  ],
+  "invariant_map": "docs/design/test-framework.md#prefix-route-union",
+  "formal_receipt": "proof-reuse.json",
+  "integration_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/prefix_opener_union-attempt2.json",
+  "checks": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-cross_category_paren_dispatch_preserves_source_rules-attempt1.json",
+      "sha256": "2b73039a1fbe8f49b796e1546fb961f5e2cdbeb57e274b095803bfdad16fbde2",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::cross_category_paren_dispatch_preserves_source_rules"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_includes_the_unified_nullary_bucket-attempt1.json",
+      "sha256": "1bde8338c26fb488cfcf39f112749948021e7983c8eef2accd6cc106d5e6c5b0",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_includes_the_unified_nullary_bucket"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket-attempt1.json",
+      "sha256": "256e21ce23340a08c9976e5c49410df02524a9d7e64d7f48e2935e905b28c892",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule-attempt1.json",
+      "sha256": "2effdf35cfa68c8b9abf71e21c9debc9deabf335f3562429ec5ba9eba3e1bcdc",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-two_collections_with_one_opener_are_both_emitted-attempt1.json",
+      "sha256": "6593aff252549bb218d15e8c0be123b1260036c948c7bce8a05cd61fc75265ed",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::two_collections_with_one_opener_are_both_emitted"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection-attempt1.json",
+      "sha256": "65f277e753ede34e4720cc3b717c76ff22cbc95d71d8e4fd90447a6841597db4",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-split_keyword_and_open_paren_retains_its_second_token_state-attempt1.json",
+      "sha256": "2a44c221c8144c4612071ceba2ae187c0cbcffcc096210747833f89f23d9e2e0",
+      "tests": [
+        "gen::runtime::wpda_codegen::prefix::tests::split_keyword_and_open_paren_retains_its_second_token_state"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-collection_open_collision_emits_fork_else_bare_consume_and_push-attempt1.json",
+      "sha256": "589eed8ac94ee130840ed7368c7c158c37b916a09f6a43048469203b3ce13c38",
+      "tests": [
+        "gen::runtime::wpda_codegen::collection::tests::collection_open_collision_emits_fork_else_bare_consume_and_push"
+      ]
+    }
+  ],
+  "remaining_other_component": "Task9984 retains its grouped-send corpus checks. Task8539 retains its repaired-weight and full generated corpus checks.",
+  "final_completion_audit": "deferred until all campaign tasks are claimed_done"
+}

@@ -3555,10 +3555,12 @@ mod tests {
     proptest! {
         #[test]
         fn arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection(
-            open in proptest::string::string_regex("[a-z]{1,6}").unwrap(),
+            open in prop_oneof!["[a-z]{1,6}", "[!-~]{1,6}"],
+            close_first in prop_oneof!["[a-z]{1,6}", "[!-~]{1,6}"],
+            close_second in prop_oneof!["[a-z]{1,6}", "[!-~]{1,6}"],
         ) {
-            let first = collection_rule("First", "Expr", &open, "end");
-            let second = collection_rule("Second", "Expr", &open, "end");
+            let first = collection_rule("First", "Expr", &open, &close_first);
+            let second = collection_rule("Second", "Expr", &open, &close_second);
             let mut lang = empty_lang();
             lang.types.push(LangType {
                 name: Ident::new("Expr", Span::call_site()),
@@ -3571,7 +3573,20 @@ mod tests {
             let categories = vec!["Expr".to_owned()];
             let per_cat = vec![vec![first, second]];
             let plans = special_opener_plans(&categories, &lang, &per_cat);
-            prop_assert_eq!(plans[0][open.as_str()].collections.len(), 2);
+            prop_assert_eq!(
+                plans[0][open.as_str()].collections.iter().map(|row| row.rule_idx).collect::<Vec<_>>(),
+                vec![0, 1],
+            );
+            let descriptors = super::super::collection::original_collection_descriptors_for_test(
+                &lang, &categories, &per_cat,
+            );
+            prop_assert_eq!(descriptors.len(), 2);
+            prop_assert_eq!(descriptors[0].key, (0, 0, 0));
+            prop_assert_eq!(descriptors[1].key, (0, 1, 0));
+            prop_assert_eq!(descriptors[0].spec.open.as_str(), open.as_str());
+            prop_assert_eq!(descriptors[1].spec.open.as_str(), open.as_str());
+            prop_assert_eq!(descriptors[0].spec.close.as_str(), close_first.as_str());
+            prop_assert_eq!(descriptors[1].spec.close.as_str(), close_second.as_str());
             let emitted = emit_special_opener_dispatch_arms(
                 &categories,
                 &plans,
