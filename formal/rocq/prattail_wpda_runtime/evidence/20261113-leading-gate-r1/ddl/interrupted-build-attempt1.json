@@ -1,0 +1,14 @@
+{
+  "session": 72490,
+  "exit_code": 143,
+  "result": "oom-kill",
+  "scope": "run-p3175975-i74409771.scope",
+  "memory_max": 6442450944,
+  "swap_max": 0,
+  "log": "shared-build-attempt1.log",
+  "log_sha256": "1dcda19651ba62763560d25d8cf4f8df46e71598dc017814a8af8b7a165f6cd2",
+  "journal": "interrupted-build-attempt1-journal.log",
+  "tests_executed": 0,
+  "remaining_cargo_processes": 0,
+  "remaining_rustc_processes": 0
+}

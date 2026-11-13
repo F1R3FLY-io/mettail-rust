@@ -1,0 +1,7 @@
+wpda_transitions::prefix::explicit_floor_tests::leading_explicit_floor_preserves_position_rule_and_caller: test
+wpda_transitions::prefix::explicit_floor_tests::leading_operand_goal_preserves_exact_reachable_extensions: test
+wpda_transitions::prefix::explicit_floor_tests::leading_route_is_frame_structural_and_preserves_authored_weight: test
+wpda_transitions::prefix::explicit_floor_tests::leading_zero_floor_is_exact_legacy_action_and_weight: test
+wpda_transitions::prefix::explicit_floor_tests::nested_leading_rule_pushes_the_real_continuation_before_its_child: test
+
+5 tests, 0 benchmarks

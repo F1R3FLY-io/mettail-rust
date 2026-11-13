@@ -104,3 +104,131 @@ The complete owned-engine integration harness passed seven tests in 16.975 secon
 The test runner retains the shared build executables and their hashes.
 It runs each harness from its package directory without another Cargo build.
 The production regions of the edited Rust files remain unchanged.
+
+## Complete regression families
+
+Task #8539 uses source-derived families to check the complete parser results.
+Agreement between two engines remains an additional check.
+
+The native fixture admits variables.
+Lexical selection retains the longest match for each token kind.
+A two-letter identifier survives beside the first one-letter scalar.
+A shorter identifier prefix does not survive.
+The exact semantic key combines a direct variable and its transparent projection into one class.
+
+The native inputs `a|aa` and `a|ab` each have ten expected classes.
+The native input `aa|a` has six expected classes.
+Let `V` denote a variable and `L` denote a literal projection.
+The classes include whole identifiers and the operator nestings admitted by the existing Pratt policy.
+For `aa|a`, concatenation opens its second operand at floor zero.
+The admitted alternation operator consumes the suffix before concatenation returns.
+Thus `Alt(Concat(L(a), V(a)), V(a))` and its three literal variants are excluded.
+
+The [reviewed constructor table](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/oracle-correction-review.txt) records the exact six classes and the source policy.
+The existing [return law](../../../formal/rocq/prattail_wpda_runtime/theories/LexicalInfixReturn.v) proves that an admitted primary operator prevents this early return.
+Projection counts zero through three have multiplicities 1, 3, 4, and 2 for the ten-class inputs.
+For `aa|a`, those multiplicities are 1, 2, 2, and 1.
+The expected weights use the existing semiring multiplication and the declared projection cost.
+
+Complete extraction multiplies semantic-child factors before local packing factors.
+The nullable and cyclic checks retain this order, including full provenance coordinates.
+The repaired-child check also retains leading-carrier then repair-marker order on the structural spine.
+The existing `kbest_ambiguous_intermediate_spine_fragment_entries` check establishes the relevant extraction order.
+The local leading-call proof establishes factor insertion and does not establish complete extraction order.
+
+The ranked primary DDL fixture admits no variables.
+Its declared precedence permits one tree per input.
+Alternation contains concatenation in each tree.
+The assertions check the complete value, syntax, weight, nested spans, and constructor arities.
+
+Eight collection-opener inputs also have independent complete constructor families.
+These checks reject extra constructors as well as missing constructors.
+
+The [regression map](../../../formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json) separates passing reused evidence from untested edits and remaining gaps.
+The gate remains incomplete until its required executable checks pass.
+
+The DDL retry requests a 12 GiB memory cap after the recorded 6 GiB and 8 GiB builds exhausted their cgroup limits.
+Other regression shards retain the 6 GiB cap.
+All shards use zero swap and one Cargo job.
+The runner checks the live cgroup limit against `--memory-gib` and retains the policy in each attempt receipt.
+
+The DDL batch also compiles the existing Rholang grouped-send controls for the opener tasks.
+These controls use the same Rholang features and require no walker-trace feature.
+Cargo also builds the languages library harness because both packages select `--lib`.
+The executable manifest records that harness without selecting unrelated tests from it.
+
+
+## Recovery marker weights
+
+A recovery marker records an insert, substitution, skip, swap, or sequence operation.
+The parser stores its weight in a packing that reaches result extraction.
+Previously, an empty prefix passed the marker through the ordinary binary fold.
+That fold returns its first child directly, so it did not store the repair factor.
+The retained leading-call test exposed a weight of `0.375` where the complete factors require `0.875`.
+
+The repair changes only marker attachment in `try_cgll_pure_reseed_repair`.
+An empty prefix uses the existing `try_cgll_pure_weight_carrier` helper.
+A nonempty prefix retains the existing binary fold.
+Both paths retain the same marker and its payload.
+The wrapper uses the existing reserved slot namespace and fallible forest admission.
+
+| Prefix | Marker weight | Attachment |
+|---|---|---|
+| Empty | Unit with empty rank | Original marker |
+| Empty | Nonunit | Existing unary weighted wrapper |
+| Nonempty | Any | Existing binary prefix-and-marker packing |
+
+Weighted flattening visits each packing before its children.
+The binary attachment therefore contributes the repair factor before the prefix factors.
+The model retains that order without assuming commutative multiplication.
+For collection-close recovery, the marker weight remains unit.
+The existing pop receives the repair weight exactly once, including a unit-weight pop request.
+
+[RecoveryMarkerAttachment.v](../../../formal/rocq/prattail_wpda_runtime/theories/RecoveryMarkerAttachment.v) checks these local branches before the Rust change.
+Its factor words track nonunit factor occurrences.
+The model does not establish new algebraic laws for weight provenance metadata.
+Its refusal law preserves the attachment error and prevents descriptor resumption.
+It makes no rollback claim for diagnostic logs or admitted forest nodes.
+Existing extraction and forest proofs retain their original scope.
+
+The [property map](../../../formal/rocq/prattail_wpda_runtime/property-maps/RecoveryMarkerAttachment.json) assigns every local theorem to an implementation property.
+The properties vary weight provenance, marker text, prefix presence, and unit weights.
+They exercise all five non-pop repair families and actual collection-close recovery.
+Forest limits separately refuse marker, wrapper, and packing allocation before the exact-capacity success case.
+The original full-family assertion retains its independent expected weight.
+All recovery properties and the corrected collection control passed in the 74-check focused batch.
+
+
+## Recovery event references
+
+The parser stores each recovery event in its existing round log.
+The reserved marker serial is the log length immediately before that event is appended.
+The marker therefore identifies the complete event within the current parse.
+Later appends preserve that association, including multiple repairs at the same source position.
+Reset clears the round log and its parse-local associations.
+
+Root diagnostics use the existing marker traversal and retrieve each event by serial.
+They retain action kind, source position, cost bits, token kind, text, and alternative index.
+This preserves custom token kinds and swap or composite events without decoding an incomplete marker payload.
+Events retain the existing stable source-position sort.
+The change does not alter forest traversal, deduplication, or election policy.
+
+The early input-coverage fence tests marker presence only.
+Event reconstruction occurs inside the existing atomic realization boundary.
+A malformed serial or missing event records `ReconstructionFailure::MissingLeafValue` at that marker.
+The decoder returns no event prefix, and the public boundary returns `RealizationFailed` instead of provisional terms.
+The existing total-failure path still drains attempted events into failure diagnostics.
+
+[RecoveryEventIndex.v](../../../formal/rocq/prattail_wpda_runtime/theories/RecoveryEventIndex.v) establishes exact lookup, append stability, distinct consecutive serials, and reset behavior.
+The proof compiler and independent kernel checker passed before the Rust change.
+The [property map](../../../formal/rocq/prattail_wpda_runtime/property-maps/RecoveryEventIndex.json) connects all four laws to implementation checks.
+Existing `RealizationFailureBoundary` laws supply first-failure retention and atomic publication.
+No new publication mechanism is required.
+
+Properties vary event fields and token kinds across all five non-pop repair families.
+Repeated same-position repairs test serial uniqueness and preservation of earlier events.
+Malformed-reference controls exercise public full resolution and the binarized prefix path, with valid controls for both.
+The earlier `Accepted`-state prefix helper remains outside this diagnostic change and its test claims.
+
+The [focused result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json) records 74 passing checks across 27 selections.
+The primary DDL and remaining generated language corpus still require execution before task #8539 closes.

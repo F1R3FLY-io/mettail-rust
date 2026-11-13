@@ -1,0 +1,37 @@
+Reviewed expected-family correction
+
+Task: #8539
+Plan-agent review: pgmcp note 28718
+
+The earlier native aa|a table included four parenthesizations that the existing Pratt policy excludes.
+PConcat opens its second operand at floor zero.
+PAlt is admitted at that floor and consumes the trailing alternation before concatenation returns.
+LexicalInfixReturn.admitted_primary_keeps_precedence proves the applicable return restriction.
+OwnedExplicitPrattLevels.none_retains_complete_original_callback preserves the default policy.
+
+The exact aa|a classes are:
+- Alt(V(aa), V(a))
+- Alt(V(aa), L(a))
+- Concat(L(a), Alt(V(a), V(a)))
+- Concat(L(a), Alt(V(a), L(a)))
+- Concat(L(a), Alt(L(a), V(a)))
+- Concat(L(a), Alt(L(a), L(a)))
+
+V denotes a variable. L denotes a literal projection.
+The projection counts are 0, 1, 1, 2, 2, and 3.
+The native a|aa and a|ab tables each retain ten classes.
+The separate ranked primary DDL table retains one tree per input.
+
+The complete extraction contract multiplies semantic-child factors before local packing factors.
+Nullable extraction therefore expects A * L.
+Cyclic-exit extraction expects E * O.
+For repaired extraction, the leading carrier precedes the repair marker on the structural spine.
+The exact expression is A * (one * (L * R)).
+A is the semantic-child factor. L is the leading-call factor.
+E is the exit factor. O is the outer-call factor. R is the repair factor.
+The identity one and multiplication use the existing weight semiring.
+
+LeadingCategoryContinuation proves local factor insertion, not the complete extraction order.
+The existing kbest_ambiguous_intermediate_spine_fragment_entries check establishes the relevant child and packing order.
+No production defect is established by these three failed assertions.
+Preserve the original failed logs and the original plan as diagnostic evidence.

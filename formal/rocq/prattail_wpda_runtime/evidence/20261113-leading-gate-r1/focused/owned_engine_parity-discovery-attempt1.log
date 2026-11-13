@@ -1,0 +1,9 @@
+parity::generated_exact_keys_are_independent_of_cache_capacity: test
+parity::generated_native_scalar_preserves_original_semantic_equivalence: test
+parity::generated_postfix_facade_parses_a_and_a_star: test
+parity::leading_routes_match_generated_and_owned_frame_contracts: test
+parity::owned_and_generated_engines_drive_the_same_walker_to_real_terms: test
+parity::owned_grouping_boundary_admits_grouped_nonassociative_postfix: test
+parity::typed_unary_publication_generated_and_owned_input_contract: test
+
+7 tests, 0 benchmarks

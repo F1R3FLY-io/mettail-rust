@@ -1,0 +1,18 @@
+{
+  "session": 79081,
+  "exit_code": 143,
+  "result": "oom-kill",
+  "scope": "run-p4103366-i75324322.scope",
+  "resource_policy": {
+    "memory.max": "8589934592",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p4103366-i75324322.scope",
+    "requested_memory_gib": 8,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "log": "shared-build-attempt2.log",
+  "log_sha256": "8d305d8a6f6915f997c6677af403f9e1480eb6851789480b83f565a8bf608418",
+  "journal": "interrupted-build-attempt2-journal.log",
+  "tests_executed": 0
+}

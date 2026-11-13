@@ -6589,6 +6589,7 @@ where
         self.step_counter = 0;
         // Stage 3.20 / L12 (Commit 4, 2026-05-06): clear recovery trace.
         self.recovery_events.clear();
+        self.cgll_pure_round_log.clear();
         // Stage 3.20 / L12 (Commit A, 2026-05-06): clear the mutable
         // token source slot defensively — the source from the prior
         // parse may be dropped by the time reset() is called.
@@ -16161,19 +16162,36 @@ where
         (first.unwrap_or(0), diverged)
     }
 
-    /// R3 (Pocket-F): reconstruct the ELECTED reading's `RecoveryEvent`s
-    /// from the repair markers in a root's FIRST flat (winner-only —
-    /// classic's commit semantics; the facade builds `RecoveryAttempt`s
-    /// from `recovery_trace()` right after `resolve_at_end_of_input`
-    /// returns, so population happens AT ELECTION — the AV7 ordering).
-    /// Event shapes follow the classic conventions: insert/substitute
-    /// events carry the token kind/text with cost 0.0; skip/delete events
-    /// carry `total_cost_tropical` (parsed back from the marker payload
-    /// `at->target:cost`). Green readings contain no markers ⇒ no events.
     fn cgll_repair_events_from_root(&self, root: crate::sppf::SppfId) -> Vec<RecoveryEvent> {
-        let mut events: Vec<RecoveryEvent> = Vec::new();
+        let mut events = Vec::new();
+        for id in self.cgll_repair_marker_ids(root) {
+            let event = match self.sppf.node(id) {
+                Some(crate::sppf::SppfNode::TriggerTerminal {
+                    token_kind: TokenKind::Fixed(tag),
+                    ..
+                }) => tag
+                    .split_once(CGLL_REPAIR_PAYLOAD_SEP)
+                    .and_then(|(_, serial)| serial.parse::<usize>().ok())
+                    .and_then(|serial| self.cgll_pure_round_log.get(serial)),
+                _ => None,
+            };
+            let Some(event) = event else {
+                self.record_realization_error(RealizationError::Reconstruction {
+                    node: id,
+                    cause: crate::wpda_runtime::ReconstructionFailure::MissingLeafValue,
+                });
+                return Vec::new();
+            };
+            events.push(event.clone());
+        }
+        events.sort_by_key(|event| event.pos);
+        events
+    }
+
+    fn cgll_repair_marker_ids(&self, root: crate::sppf::SppfId) -> Vec<crate::sppf::SppfId> {
+        let mut markers = Vec::new();
         if root == crate::sppf::SPPF_ID_NONE {
-            return events;
+            return markers;
         }
         let flats = self.cgll_flatten_ids(root);
         #[cfg(feature = "walker-trace")]
@@ -16185,7 +16203,7 @@ where
             );
         }
         let Some(flat) = flats.first() else {
-            return events;
+            return markers;
         };
         // The flat is the TOP spine only; markers fold into the spine of
         // the frame that parked them, which may be nested — walk the first
@@ -16200,50 +16218,8 @@ where
                 Some(crate::sppf::SppfNode::TriggerTerminal {
                     owner_cat: u16::MAX,
                     owner_rule_idx,
-                    token_kind,
-                    text_handle,
-                    pos,
                     ..
-                }) if *owner_rule_idx == u16::MAX - 2 => {
-                    let at = match pos {
-                        crate::sppf::PosOrSynth::Real(p)
-                        | crate::sppf::PosOrSynth::Synthesized(p) => *p as usize,
-                    };
-                    let payload = self.sppf.text(*text_handle).to_string();
-                    let tag = match token_kind {
-                        TokenKind::Fixed(t) => {
-                            t.split(CGLL_REPAIR_PAYLOAD_SEP).next().unwrap_or("")
-                        },
-                        _ => "",
-                    };
-                    events.push(match tag {
-                        "\u{27c2}ins" => RecoveryEvent {
-                            action_kind: 2,
-                            pos: at,
-                            cost_tropical: 0.0,
-                            kind: Some(TokenKind::Fixed(payload.clone())),
-                            text: Some(payload),
-                            alt_idx: None,
-                        },
-                        "\u{27c2}sub" => RecoveryEvent {
-                            action_kind: 3,
-                            pos: at,
-                            cost_tropical: 0.0,
-                            kind: Some(TokenKind::Fixed(payload.clone())),
-                            text: Some(payload),
-                            alt_idx: None,
-                        },
-                        // "⟂skip" — payload `at->target:cost`.
-                        _ => {
-                            let cost = payload
-                                .rsplit(':')
-                                .next()
-                                .and_then(|c| c.parse::<f64>().ok())
-                                .unwrap_or(0.0);
-                            RecoveryEvent::from_action_kind(0, at, cost)
-                        },
-                    });
-                },
+                }) if *owner_rule_idx == u16::MAX - 2 => markers.push(id),
                 Some(crate::sppf::SppfNode::Symbol { .. })
                 | Some(crate::sppf::SppfNode::Intermediate { .. }) => {
                     // Descend via the packing DAG (`cgll_flatten_ids` stops
@@ -16270,9 +16246,7 @@ where
                 _ => {},
             }
         }
-        // Source order (the facade surfaces attempts in trace order).
-        events.sort_by_key(|e| e.pos);
-        events
+        markers
     }
 
     /// R1 amendment 2 (Pocket-F): recognize the reserved REPAIR marker
@@ -17725,13 +17699,11 @@ where
         // intern to ONE node and the second event vanished (receipt:
         // CGLL-RESEED serial=0/1 both → marker=27). The payload stays
         // purely semantic (event text / skip cost).
-        let serial = run.stats.repair_reseeded;
+        let serial = self.cgll_pure_round_log.len();
         let payload = match &kind {
             CgllRepairKind::PopInsert { text, .. }
             | CgllRepairKind::VirtualInsert { text, .. }
             | CgllRepairKind::VirtualSubstitute { text, .. } => text.clone(),
-            // Skip markers carry `at->target:cost` (the event
-            // reconstruction parses the tropical cost back out).
             CgllRepairKind::PosOnly { target_pos, cost } => {
                 format!("{at_pos}->{target_pos}:{cost}")
             },
@@ -17829,7 +17801,11 @@ where
         } else {
             br_weight.clone()
         };
-        let w = self.try_cgll_pure_fold(slot, d.w, marker, at_pos, marker_weight)?;
+        let w = if d.w == crate::sppf::SPPF_ID_NONE {
+            self.try_cgll_pure_weight_carrier(run, slot, marker, at_pos, &marker_weight)?
+        } else {
+            self.try_cgll_pure_fold(slot, d.w, marker, at_pos, marker_weight)?
+        };
         run.stats.repair_reseeded += 1;
         match kind {
             CgllRepairKind::PopInsert { .. } => {
@@ -19918,7 +19894,7 @@ where
                 if run.stats.repair_parked == 0 {
                     return true;
                 }
-                if self.cgll_repair_events_from_root(root).is_empty() {
+                if self.cgll_repair_marker_ids(root).is_empty() {
                     return true; // no repair in this reading
                 }
                 if self.accept_root_covers_input_start(root, tokens) {
@@ -26221,6 +26197,680 @@ mod tests {
         actions
     }
 
+    fn leading_call_probe(
+        category: u16,
+        length: usize,
+    ) -> (KbestWalker, CgllPureRun, CgllPureDescriptor) {
+        let mut walker = kbest_walker(true);
+        walker.cgll_pure_virtual_base = length + 1;
+        walker.cgll_pure_pos_key = (0..=length).map(|pos| pos as u32).collect();
+        let symbol = StackSymbolV2::category_entry_goal(category);
+        let u = walker
+            .gss
+            .get_or_create_node(WpdaGssNode { pos: 0, symbol });
+        let caller = CgllPureDescriptor {
+            state: WpdaState::PrefixDispatch { pos: 0, cur_bp: 7 },
+            cur_sym: symbol,
+            frame_class: CgllFrameClass::D1,
+            ret_slot: KbestWalker::cgll_pure_seed_slot(&symbol),
+            u,
+            pos: 0,
+            w: crate::sppf::SPPF_ID_NONE,
+        };
+        let mut run = CgllPureRun::default();
+        run.v_slot.insert(u, caller.ret_slot);
+        (walker, run, caller)
+    }
+
+    fn leading_call_probe_child(
+        walker: &mut KbestWalker,
+        run: &mut CgllPureRun,
+        caller: &CgllPureDescriptor,
+        rule: (u16, u16),
+        source: u16,
+        factor: LexicographicWeight,
+        tokens: &dyn WpdaTokenSource,
+    ) -> CgllPureDescriptor {
+        let floor = KbestWalker::state_binding_power_floor(&caller.state).unwrap();
+        let action = crate::wpda_transitions::prefix::singleton_leading_category_with_floor(
+            floor,
+            &caller.pos,
+            rule.0,
+            rule.1,
+            source,
+            0,
+            Some(caller.cur_sym.kind),
+            |_, _, _| factor,
+        );
+        walker
+            .try_cgll_pure_dispatch_action(run, caller, action, tokens)
+            .unwrap();
+        let continuation = run.worklist.pop_front().unwrap();
+        assert!(run.worklist.is_empty());
+        assert_eq!(continuation.cur_sym, StackSymbolV2::rule_at(rule.0, rule.1, 1, Some(floor)));
+        assert_eq!(run.v_parent[&continuation.u].caller_sym, caller.cur_sym);
+        let enter = crate::wpda_transitions::prefix::enter_leading_child(
+            source,
+            0,
+            caller.pos,
+            crate::wpda_runtime::lex_one,
+        );
+        walker
+            .try_cgll_pure_dispatch_action(run, &continuation, enter, tokens)
+            .unwrap();
+        let child = run.worklist.pop_front().unwrap();
+        assert!(run.worklist.is_empty());
+        assert_eq!(child.pos, caller.pos);
+        assert_eq!(child.cur_sym, StackSymbolV2::category_entry_goal(source));
+        child
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+
+        #[test]
+        fn leading_call_repair_attachment_preserves_marker_and_ordered_factors(
+            repair_units in 1u16..64,
+            prefix_units in 1u16..64,
+            rule in proptest::prelude::any::<u16>(),
+            text in "[a-z]{1,12}",
+            token_family in 0u8..3,
+        ) {
+            use proptest::prelude::*;
+            use crate::sppf::{PosOrSynth, SppfNode};
+            let kinds = [TokenKind::Fixed("x".into()), TokenKind::Fixed("y".into()), TokenKind::Eof];
+            let texts = ["x", "y", ""];
+            let tokens = crate::wpda_runtime::SliceTokenSource::with_texts(&kinds, &texts);
+            let cost = f64::from(repair_units) / 8.0;
+            let token_kind = match token_family {
+                0 => TokenKind::Fixed(text.clone()),
+                1 => TokenKind::Ident,
+                _ => TokenKind::Custom(text.clone()),
+            };
+            for nonempty in [false, true] {
+                for unit in [false, true] {
+                    for family in 0..5 {
+                        let (mut walker, mut run, mut d) = leading_call_probe(0, tokens.len());
+                        let prefix_weight = lex(f64::from(prefix_units) / 8.0, 11, 12);
+                        let repair_weight = if unit { LexicographicWeight::one() } else { lex(cost, 23, rule) };
+                        let mut prefix_ids = Vec::new();
+                        if nonempty {
+                            let leaf = walker.sppf.intern_trigger_terminal(
+                                TokenKind::Fixed("before".into()), PosOrSynth::Synthesized(0),
+                                Some("before"), 11, 12,
+                            );
+                            let prefix = walker.sppf.intern_intermediate(9, 0, 0);
+                            let packing = walker.sppf.intern_packing(9, vec![leaf], prefix_weight);
+                            walker.sppf.link_packing_to_symbol(prefix, packing);
+                            d.w = prefix;
+                            prefix_ids.push(leaf);
+                        }
+                        let (kind, tag, payload, event_kind, event_cost) = match family {
+                            0 => (CgllRepairKind::VirtualInsert { kind: token_kind.clone(), text: text.clone() }, "⟂ins", text.clone(), 2, 0.0),
+                            1 => (CgllRepairKind::VirtualSubstitute { kind: token_kind.clone(), text: text.clone() }, "⟂sub", text.clone(), 3, 0.0),
+                            2 => (CgllRepairKind::PosOnly { target_pos: 1, cost }, "⟂skip", format!("0->1:{cost}"), 0, cost),
+                            3 => (CgllRepairKind::SwapAdjacent { first_pos: 0, second_pos: 1, cost }, "⟂swap", "y<>x".into(), 4, cost),
+                            _ => (CgllRepairKind::MutatingSequence {
+                                actions: Arc::from(vec![ResolvedRepairAction::SubstituteToken {
+                                    kind: token_kind.clone(), text: text.clone(),
+                                }]), base_pos: 0, target_pos: 1, cost,
+                            }, "⟂seq", format!("0->1:{cost}"), 5, cost),
+                        };
+                        let parked = CgllParkedRepair {
+                            br_state: d.state.clone(), d, kind, br_weight: repair_weight,
+                            br_symbol: None, at_pos: 0,
+                        };
+                        let mut virtuals = Vec::new();
+                        walker.try_cgll_pure_reseed_repair(&mut run, parked, &tokens, &mut virtuals).unwrap();
+                        let resumed = run.worklist.pop_front().unwrap();
+                        prop_assert!(run.worklist.is_empty());
+                        prop_assert_eq!(run.stats.repair_reseeded, 1);
+                        let flats = walker.cgll_flatten_ids_weighted(resumed.w).unwrap();
+                        prop_assert_eq!(flats.len(), 1);
+                        let (ids, weight) = &flats[0];
+                        prop_assert_eq!(ids.len(), prefix_ids.len() + 1);
+                        prop_assert_eq!(&ids[..prefix_ids.len()], prefix_ids.as_slice());
+                        let marker = *ids.last().unwrap();
+                        match walker.sppf.node(marker).unwrap() {
+                            SppfNode::TriggerTerminal { token_kind, text_handle, pos, owner_cat, owner_rule_idx } => {
+                                prop_assert_eq!(token_kind, &TokenKind::Fixed(format!("{tag}{CGLL_REPAIR_PAYLOAD_SEP}0")));
+                                prop_assert_eq!(walker.sppf.text(*text_handle), payload.as_str());
+                                prop_assert_eq!(*pos, PosOrSynth::Synthesized(0));
+                                prop_assert_eq!((*owner_cat, *owner_rule_idx), (u16::MAX, u16::MAX - 2));
+                            },
+                            other => prop_assert!(false, "unexpected repair marker: {other:?}"),
+                        }
+                        let before_weight = if nonempty { prefix_weight } else { LexicographicWeight::one() };
+                        prop_assert_eq!(*weight, repair_weight.times(&before_weight));
+                        prop_assert_eq!(walker.cgll_flatten_ids(resumed.w), vec![ids.clone()]);
+                        if !nonempty && unit {
+                            prop_assert_eq!(resumed.w, marker);
+                        }
+                        for events in [walker.cgll_pure_round_log.clone(), walker.cgll_repair_events_from_root(resumed.w)] {
+                            prop_assert_eq!(events.len(), 1);
+                            prop_assert_eq!(events[0].action_kind, event_kind);
+                            prop_assert_eq!(events[0].pos, 0);
+                            prop_assert_eq!(events[0].cost_tropical.to_bits(), event_cost.to_bits());
+                            prop_assert_eq!(&events[0].kind, &if family < 2 { Some(token_kind.clone()) } else { None });
+                            prop_assert_eq!(&events[0].text, &if family < 2 { Some(text.clone()) } else { None });
+                            prop_assert_eq!(events[0].alt_idx, None);
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn leading_call_repair_event_indices_preserve_earlier_events_and_reset(
+            count in 2usize..8,
+            text in "[a-z]{1,12}",
+        ) {
+            use proptest::prelude::*;
+            let kinds = [TokenKind::Eof];
+            let tokens = crate::wpda_runtime::SliceTokenSource::new(&kinds);
+            let (mut walker, mut run, d) = leading_call_probe(0, tokens.len());
+            let mut virtuals = Vec::new();
+            let mut expected = Vec::new();
+            for index in 0..count {
+                let kind = match index % 3 {
+                    0 => TokenKind::Fixed(text.clone()),
+                    1 => TokenKind::Ident,
+                    _ => TokenKind::Custom(text.clone()),
+                };
+                walker.try_cgll_pure_reseed_repair(&mut run, CgllParkedRepair {
+                    br_state: d.state.clone(), d: d.clone(),
+                    kind: CgllRepairKind::VirtualInsert { kind: kind.clone(), text: text.clone() },
+                    br_weight: LexicographicWeight::one(), br_symbol: None, at_pos: 0,
+                }, &tokens, &mut virtuals).unwrap();
+                let root = run.worklist.pop_front().unwrap().w;
+                prop_assert!(run.worklist.is_empty());
+                prop_assert!(!expected.iter().any(|(previous, _)| *previous == root));
+                expected.push((root, kind));
+                prop_assert_eq!(walker.cgll_pure_round_log.len(), index + 1);
+                for (serial, (root, kind)) in expected.iter().enumerate() {
+                    match walker.sppf.node(*root).unwrap() {
+                        crate::sppf::SppfNode::TriggerTerminal { token_kind, .. } =>
+                            prop_assert_eq!(token_kind, &TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}{serial}"))),
+                        other => prop_assert!(false, "expected unit marker, got {other:?}"),
+                    }
+                    let events = walker.cgll_repair_events_from_root(*root);
+                    prop_assert_eq!(events.len(), 1);
+                    let event = &events[0];
+                    prop_assert_eq!(event.action_kind, 2);
+                    prop_assert_eq!(event.pos, 0);
+                    prop_assert_eq!(event.cost_tropical.to_bits(), 0.0f64.to_bits());
+                    prop_assert_eq!(&event.kind, &Some(kind.clone()));
+                    prop_assert_eq!(&event.text, &Some(text.clone()));
+                    prop_assert_eq!(event.alt_idx, None);
+                }
+            }
+            walker.recovery_events.extend(walker.cgll_pure_round_log.clone());
+            walker.reset(0);
+            prop_assert!(walker.cgll_pure_round_log.is_empty());
+            prop_assert!(walker.recovery_trace().is_empty());
+        }
+
+        #[test]
+        fn leading_call_repair_event_failure_is_atomic_at_public_resolution(
+            missing_index in 1usize..32,
+            text in "[a-z]{1,12}",
+            cost in 1u16..64,
+            alt_idx in proptest::prelude::any::<u16>(),
+        ) {
+            use proptest::prelude::*;
+            use crate::sppf::{PosOrSynth, SppfNode};
+            use crate::wpda_runtime::ReconstructionFailure;
+            let serials = [
+                TokenKind::Fixed("⟂ins".into()),
+                TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}")),
+                TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}invalid")),
+                TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}{}0", usize::MAX)),
+                TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}{missing_index}")),
+                TokenKind::Ident,
+                TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}0")),
+            ];
+            for trailing in [false, true] {
+                for (case, token_kind) in serials.iter().enumerate() {
+                    let mut walker = kbest_walker(true);
+                    let event = RecoveryEvent {
+                        action_kind: 3, pos: 0, cost_tropical: f64::from(cost) / 8.0,
+                        kind: Some(TokenKind::Custom(text.clone())), text: Some(text.clone()),
+                        alt_idx: Some(alt_idx),
+                    };
+                    walker.cgll_pure_round_log.push(event.clone());
+                    let marker = walker.sppf.intern_trigger_terminal(token_kind.clone(),
+                        PosOrSynth::Synthesized(0), Some("independent marker payload"), u16::MAX, u16::MAX - 2);
+                    let valid = case == serials.len() - 1;
+                    let mut children = vec![marker];
+                    if !valid {
+                        let good = walker.sppf.intern_trigger_terminal(
+                            TokenKind::Fixed(format!("⟂ins{CGLL_REPAIR_PAYLOAD_SEP}0")),
+                            PosOrSynth::Synthesized(0), Some("valid"), u16::MAX, u16::MAX - 2);
+                        children.push(good);
+                    }
+                    let root = walker.sppf.intern_symbol(CGLL_BIN_TAG, 0, 0);
+                    let packing = walker.sppf.intern_packing(kbest_rule(0, 0), children, LexicographicWeight::one());
+                    walker.sppf.link_packing_to_symbol(root, packing);
+                    prop_assert!(matches!(walker.sppf.node(marker), Some(SppfNode::TriggerTerminal { .. })), "marker must remain a trigger terminal");
+                    prop_assert!(!walker.cgll_repair_marker_ids(root).is_empty());
+                    prop_assert!(!walker.realization_failed());
+                    let mut cursor = BranchCursor::seed_from_live(crate::gss::GSS_NODE_NONE, 0,
+                        LexicographicWeight::one(), WpdaState::InfixLoop { cur_bp: 0 });
+                    cursor.sppf_stack_id = walker.sppf_stack_arena.intern_push(cursor.sppf_stack_id, root);
+                    walker.branch_cursors = vec![crate::cohort_lazy::Frame::Concrete(cursor)];
+                    walker.deterministic = false;
+                    let kinds = if trailing { vec![TokenKind::Fixed("tail".into()), TokenKind::Eof] } else { vec![TokenKind::Eof] };
+                    let tokens = crate::wpda_runtime::SliceTokenSource::new(&kinds);
+                    let result = walker.resolve_at_end_of_input(&tokens);
+                    if valid {
+                        let terms = match (trailing, result) {
+                            (false, WpdaResolveResult::Accepted { terms, .. }) => terms,
+                            (true, WpdaResolveResult::AcceptedWithTrailing { terms, position: 0, .. }) => terms,
+                            _ => return Err(TestCaseError::fail("valid event reference did not publish its term")),
+                        };
+                        prop_assert_eq!(terms.len(), 1);
+                        prop_assert_eq!(terms[0].downcast_ref::<i64>(), Some(&1));
+                        let trace = walker.recovery_trace();
+                        prop_assert_eq!(trace.len(), 1);
+                        prop_assert_eq!(trace[0].action_kind, event.action_kind);
+                        prop_assert_eq!(trace[0].pos, event.pos);
+                        prop_assert_eq!(trace[0].cost_tropical.to_bits(), event.cost_tropical.to_bits());
+                        prop_assert_eq!(&trace[0].kind, &event.kind);
+                        prop_assert_eq!(&trace[0].text, &event.text);
+                        prop_assert_eq!(trace[0].alt_idx, event.alt_idx);
+                    } else {
+                        match result {
+                            WpdaResolveResult::RealizationFailed { error, position: 0 } =>
+                                prop_assert_eq!(error, RealizationError::Reconstruction {
+                                    node: marker, cause: ReconstructionFailure::MissingLeafValue,
+                                }),
+                            _ => return Err(TestCaseError::fail("invalid event reference published a non-failure result")),
+                        }
+                        prop_assert!(walker.recovery_trace().is_empty());
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn leading_call_repair_attachment_refusal_never_resumes(
+            cost in 1u16..64,
+            rule in proptest::prelude::any::<u16>(),
+        ) {
+            use proptest::prelude::*;
+            let kinds = [TokenKind::Eof];
+            let tokens = crate::wpda_runtime::SliceTokenSource::new(&kinds);
+            for additional_nodes in 0..=3 {
+                let (mut walker, mut run, d) = leading_call_probe(0, tokens.len());
+                let limit = walker.sppf.node_count_diag() + additional_nodes;
+                walker.resource_limits = Some(WalkerResourceLimits { parse_items: 16, forest_nodes: limit });
+                let parked = CgllParkedRepair {
+                    br_state: d.state.clone(), d,
+                    kind: CgllRepairKind::PosOnly { target_pos: 0, cost: f64::from(cost) / 8.0 },
+                    br_weight: lex(f64::from(cost) / 8.0, 23, rule), br_symbol: None, at_pos: 0,
+                };
+                let mut virtuals = Vec::new();
+                let result = walker.try_cgll_pure_reseed_repair(&mut run, parked, &tokens, &mut virtuals);
+                if additional_nodes < 3 {
+                    prop_assert_eq!(result, Err(WalkerResourceError::ForestNodeLimit { limit, position: 0 }));
+                    prop_assert!(run.worklist.is_empty());
+                    prop_assert_eq!(run.stats.repair_reseeded, 0);
+                } else {
+                    prop_assert_eq!(result, Ok(()));
+                    prop_assert_eq!(run.worklist.len(), 1);
+                    prop_assert_eq!(run.stats.repair_reseeded, 1);
+                }
+                prop_assert!(walker.sppf.node_count_diag() <= limit);
+                prop_assert!(run.accepting.is_empty());
+                prop_assert!(virtuals.is_empty());
+            }
+        }
+
+        #[test]
+        fn leading_call_collection_repair_charges_one_pop(
+            cost in 1u16..64,
+            rule in proptest::prelude::any::<u16>(),
+        ) {
+            use proptest::prelude::*;
+            let kinds = [TokenKind::Eof];
+            let tokens = crate::wpda_runtime::SliceTokenSource::new(&kinds);
+            for nonempty in [false, true] {
+                for unit in [false, true] {
+                    let (mut walker, mut run, caller) = leading_call_probe(1, tokens.len());
+                    walker.try_cgll_pure_dispatch_action(&mut run, &caller, WpdaStepAction::Push {
+                        symbol: StackSymbolV2::collection_marker(1, 5, 0, 0),
+                        weight: LexicographicWeight::one(), new_state: WpdaState::Unwinding,
+                    }, &tokens).unwrap();
+                    let mut child = run.worklist.pop_front().unwrap();
+                    let item_weight = lex(0.125, 0, 0);
+                    if nonempty {
+                        let item = walker.sppf.intern_symbol(CGLL_BIN_TAG, 0, 0);
+                        let packing = walker.sppf.intern_packing(kbest_rule(0, 0), Vec::new(), item_weight);
+                        walker.sppf.link_packing_to_symbol(item, packing);
+                        child.w = item;
+                    }
+                    let repair_weight = if unit { LexicographicWeight::one() } else { lex(f64::from(cost) / 8.0, 23, rule) };
+                    let parked = CgllParkedRepair {
+                        d: child, kind: CgllRepairKind::PopInsert { kind: TokenKind::Fixed(")".into()), text: ")".into() },
+                        br_weight: repair_weight, br_state: WpdaState::Unwinding, br_symbol: None, at_pos: 0,
+                    };
+                    let mut virtuals = Vec::new();
+                    walker.try_cgll_pure_reseed_repair(&mut run, parked, &tokens, &mut virtuals).unwrap();
+                    prop_assert_eq!(run.stats.gll_pops, 1);
+                    prop_assert_eq!(run.stats.repair_reseeded, 1);
+                    prop_assert!(virtuals.is_empty());
+                    let resumed = run.worklist.pop_front().unwrap();
+                    prop_assert!(run.worklist.is_empty());
+                    walker.try_cgll_pure_reduce(&mut run, &resumed, 0, &LexicographicWeight::one(), &WpdaState::Unwinding, &tokens).unwrap();
+                    prop_assert_eq!(run.accepting.len(), 1);
+                    let expected_weight = if nonempty { item_weight.times(&repair_weight) } else { repair_weight };
+                    let expected = vec![(500 + i64::from(nonempty), expected_weight)];
+                    let root = run.accepting[0].0;
+                    for mode in [KbestOrderKey::Election, KbestOrderKey::Weight, KbestOrderKey::FirstRaw] {
+                        prop_assert_eq!(kbest_extract_i64(&walker, root, mode, 2).0, expected.clone());
+                    }
+                    let complete: Vec<_> = walker.realize_root_complete_with_weights(root, 2).unwrap()
+                        .into_iter().map(|(value, weight)| (*value.downcast_ref::<i64>().unwrap(), weight)).collect();
+                    prop_assert_eq!(complete, expected);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn leading_call_nullable_and_repaired_children_preserve_exact_families() {
+        for repair in [false, true] {
+            let kinds = if repair {
+                vec![TokenKind::Fixed("?".into()), TokenKind::Eof]
+            } else {
+                vec![TokenKind::Eof]
+            };
+            let texts = if repair { vec!["?", ""] } else { vec![""] };
+            let real = crate::wpda_runtime::SliceTokenSource::with_texts(&kinds, &texts);
+            let real_len = real.len();
+            let finish = real.eof_node();
+            let (mut walker, mut run, caller) = leading_call_probe(1, real_len);
+            let leading_weight = lex(0.25, 1, 0);
+            let repair_weight = lex(0.5, 0, 7);
+            let mut child = leading_call_probe_child(
+                &mut walker,
+                &mut run,
+                &caller,
+                (1, 0),
+                0,
+                leading_weight,
+                &real,
+            );
+            let mut virtuals = Vec::new();
+            if repair {
+                let effect = BuilderDelta::SubstituteToken {
+                    pos: 0,
+                    kind: TokenKind::Fixed("a".into()),
+                    text: "a".into(),
+                };
+                walker.cgll_pure_park_repair(
+                    &mut run,
+                    &child,
+                    &effect,
+                    &repair_weight,
+                    &child.state,
+                    None,
+                    child.pos,
+                    false,
+                );
+                assert_eq!(walker.cgll_pure_parked.len(), 1);
+                let parked = walker.cgll_pure_parked.pop().unwrap();
+                walker
+                    .try_cgll_pure_reseed_repair(&mut run, parked, &real, &mut virtuals)
+                    .unwrap();
+                child = run.worklist.pop_front().unwrap();
+                assert!(run.worklist.is_empty());
+                assert_eq!(child.pos, walker.cgll_pure_virtual_base);
+                assert_eq!(virtuals.len(), 1);
+                assert_eq!(virtuals[0].at_real, 0);
+                assert_eq!(virtuals[0].resume_pos, finish);
+                assert_eq!(virtuals[0].kind, TokenKind::Fixed("a".into()));
+                assert_eq!(virtuals[0].text, "a");
+            }
+            let source = CgllRepairSource {
+                inner: &real,
+                base: walker.cgll_pure_virtual_base,
+                virtuals: &virtuals,
+            };
+            assert_eq!(source.len(), real_len);
+            assert_eq!(source.eof_node(), finish);
+            assert!(source.peek_alternatives(child.pos).is_empty());
+            let rows = if repair {
+                vec![(0, lex(0.125, 0, 0))]
+            } else {
+                vec![(0, lex(0.125, 0, 0)), (1, lex(0.25, 0, 1))]
+            };
+            let mut leaves = Vec::new();
+            for (rule, weight) in rows {
+                let symbol = StackSymbolV2::rule_at(0, rule, 0, Some(0)).with_kind_return();
+                let new_state = WpdaState::Unwinding;
+                let action = if repair {
+                    WpdaStepAction::ConsumeAndPush {
+                        symbol,
+                        weight: LexicographicWeight::one(),
+                        new_state,
+                        trigger_mode: TriggerMode::ConsumeAsTriggerOnly,
+                    }
+                } else {
+                    WpdaStepAction::Push {
+                        symbol,
+                        weight: LexicographicWeight::one(),
+                        new_state,
+                    }
+                };
+                walker
+                    .try_cgll_pure_dispatch_action(&mut run, &child, action, &source)
+                    .unwrap();
+                let leaf = run.worklist.pop_front().unwrap();
+                assert!(run.worklist.is_empty());
+                assert_eq!(leaf.pos, finish);
+                leaves.push((leaf, weight));
+            }
+            for (leaf, weight) in leaves {
+                walker
+                    .try_cgll_pure_reduce(
+                        &mut run,
+                        &leaf,
+                        leaf.pos,
+                        &weight,
+                        &WpdaState::InfixLoop { cur_bp: 0 },
+                        &source,
+                    )
+                    .unwrap();
+            }
+            let mut roots = std::collections::BTreeSet::new();
+            let mut steps = 0;
+            while let Some(d) = run.worklist.pop_front() {
+                steps += 1;
+                assert!(steps <= 32, "finite nullable return roster");
+                assert_eq!(d.pos, finish);
+                if d.u == caller.u && d.cur_sym == caller.cur_sym {
+                    assert_eq!(d.ret_slot, caller.ret_slot);
+                    assert_eq!(d.state, WpdaState::InfixLoop { cur_bp: 7 });
+                    roots.insert(d.w);
+                } else {
+                    let new_state = match d.cur_sym.kind {
+                        SymbolKind::Return | SymbolKind::RuleAt(_) => WpdaState::InfixLoop {
+                            cur_bp: d.cur_sym.bp.expect("saved caller floor"),
+                        },
+                        SymbolKind::CategoryEntry => WpdaState::Unwinding,
+                        other => panic!("unexpected nullable return frame: {other:?}"),
+                    };
+                    walker
+                        .try_cgll_pure_reduce(
+                            &mut run,
+                            &d,
+                            d.pos,
+                            &LexicographicWeight::one(),
+                            &new_state,
+                            &source,
+                        )
+                        .unwrap();
+                }
+            }
+            assert_eq!(roots.len(), 1);
+            let root = *roots.first().unwrap();
+            assert_eq!(walker.sppf.span_lo(root).map(|pos| walker.cgll_pk(pos)), Some(0));
+            assert_eq!(
+                walker.sppf.span_hi(root).map(|pos| walker.cgll_pk(pos)),
+                Some(finish as u32)
+            );
+            let mut expected = if repair {
+                vec![(
+                    1,
+                    lex(0.125, 0, 0).times(
+                        &LexicographicWeight::one().times(&leading_weight.times(&repair_weight)),
+                    ),
+                )]
+            } else {
+                vec![
+                    (1, lex(0.125, 0, 0).times(&leading_weight)),
+                    (2, lex(0.25, 0, 1).times(&leading_weight)),
+                ]
+            };
+            expected.sort();
+            let mut family = kbest_family_i64(&walker, root);
+            family.sort();
+            assert_eq!(family, expected);
+            let mut extracted = kbest_extract_i64(&walker, root, KbestOrderKey::Weight, 4).0;
+            extracted.sort();
+            assert_eq!(extracted, expected);
+            let events = walker.cgll_repair_events_from_root(root);
+            for events in [&events, &walker.cgll_pure_round_log] {
+                assert_eq!(events.len(), usize::from(repair));
+                if repair {
+                    let event = &events[0];
+                    assert_eq!(event.action_kind, 3);
+                    assert_eq!(event.pos, 0);
+                    assert_eq!(event.kind, Some(TokenKind::Fixed("a".into())));
+                    assert_eq!(event.text.as_deref(), Some("a"));
+                    assert_eq!(event.cost_tropical, 0.0);
+                    assert_eq!(event.alt_idx, None);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit() {
+        let tokens = crate::wpda_runtime::SliceTokenSource::new(&[]);
+        let (mut walker, mut run, caller) = leading_call_probe(5, 0);
+        let outer_weight = lex(0.25, 5, 9);
+        let cycle_weight = lex(0.125, 1, 0);
+        let exit_weight = lex(0.25, 1, 7);
+        let outer = leading_call_probe_child(
+            &mut walker,
+            &mut run,
+            &caller,
+            (5, 9),
+            1,
+            outer_weight,
+            &tokens,
+        );
+        let recursive = leading_call_probe_child(
+            &mut walker,
+            &mut run,
+            &outer,
+            (1, 0),
+            1,
+            cycle_weight,
+            &tokens,
+        );
+        let repeated = leading_call_probe_child(
+            &mut walker,
+            &mut run,
+            &recursive,
+            (1, 0),
+            1,
+            cycle_weight,
+            &tokens,
+        );
+        assert_eq!(KbestWalker::cgll_pure_key(&recursive), KbestWalker::cgll_pure_key(&repeated));
+        assert_eq!(recursive.u, repeated.u);
+        let child_edges = walker.gss.gll_edges(recursive.u);
+        assert_eq!(child_edges.len(), 1);
+        let continuation = child_edges[0].target;
+        let callers: std::collections::BTreeSet<_> = walker
+            .gss
+            .gll_edges(continuation)
+            .iter()
+            .map(|edge| edge.target)
+            .collect();
+        assert_eq!(callers, [outer.u, recursive.u].into_iter().collect());
+        walker
+            .try_cgll_pure_dispatch_action(
+                &mut run,
+                &recursive,
+                WpdaStepAction::Push {
+                    symbol: StackSymbolV2::rule_at(1, 7, 0, Some(0)).with_kind_return(),
+                    weight: LexicographicWeight::one(),
+                    new_state: WpdaState::Unwinding,
+                },
+                &tokens,
+            )
+            .unwrap();
+        let exit = run.worklist.pop_front().unwrap();
+        assert!(run.worklist.is_empty());
+        walker
+            .try_cgll_pure_reduce(
+                &mut run,
+                &exit,
+                0,
+                &exit_weight,
+                &WpdaState::InfixLoop { cur_bp: 0 },
+                &tokens,
+            )
+            .unwrap();
+        let mut seen = std::collections::HashSet::new();
+        let mut roots = std::collections::BTreeSet::new();
+        let mut steps = 0;
+        while let Some(d) = run.worklist.pop_front() {
+            steps += 1;
+            assert!(steps <= 64, "finite cyclic return replay");
+            if !seen.insert(KbestWalker::cgll_pure_key(&d)) {
+                continue;
+            }
+            assert_eq!(d.pos, 0);
+            if d.u == caller.u && d.cur_sym == caller.cur_sym {
+                roots.insert(d.w);
+            } else {
+                let new_state = match d.cur_sym.kind {
+                    SymbolKind::Return | SymbolKind::RuleAt(_) => WpdaState::InfixLoop {
+                        cur_bp: d.cur_sym.bp.expect("saved caller floor"),
+                    },
+                    SymbolKind::CategoryEntry => WpdaState::Unwinding,
+                    other => panic!("unexpected cyclic return frame: {other:?}"),
+                };
+                walker
+                    .try_cgll_pure_reduce(
+                        &mut run,
+                        &d,
+                        0,
+                        &LexicographicWeight::one(),
+                        &new_state,
+                        &tokens,
+                    )
+                    .unwrap();
+            }
+        }
+        assert_eq!(roots.len(), 1);
+        let root = *roots.first().unwrap();
+        assert_eq!(walker.sppf.span_lo(root).map(|pos| walker.cgll_pk(pos)), Some(0));
+        assert_eq!(walker.sppf.span_hi(root), Some(0));
+        let expected = vec![(3, exit_weight.times(&outer_weight))];
+        assert_eq!(kbest_family_i64(&walker, root), expected);
+        for order in [KbestOrderKey::Election, KbestOrderKey::Weight] {
+            assert_eq!(kbest_extract_i64(&walker, root, order, 4).0, expected);
+        }
+        assert!(walker.cgll_pure_round_log.is_empty());
+        assert!(walker.cgll_repair_events_from_root(root).is_empty());
+    }
+
     #[test]
     fn leading_call_walker_enforces_exact_resource_caps() {
         let source = crate::wpda_runtime::SliceTokenSource::new(&[]);
@@ -26273,7 +26923,7 @@ mod tests {
         std::thread::Builder::new()
             .stack_size(256 * 1024)
             .spawn(|| {
-                let depth = 2048;
+                let depth = 10_001;
                 let source = crate::wpda_runtime::SliceTokenSource::new(&[]);
                 let mut walker = WpdaWalker::new_for_category_with_limits(
                     ScriptedEngine::new(leading_call_script(depth)),

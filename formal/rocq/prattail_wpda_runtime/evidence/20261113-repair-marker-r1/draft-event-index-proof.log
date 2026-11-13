@@ -1,0 +1,5 @@
+File "./theories/RecoveryEventIndex.v", line 21, characters 2-11:
+Error: Cannot infer the implicit parameter A of nth_error whose type is
+"Type" in environment:
+Event : Type
+

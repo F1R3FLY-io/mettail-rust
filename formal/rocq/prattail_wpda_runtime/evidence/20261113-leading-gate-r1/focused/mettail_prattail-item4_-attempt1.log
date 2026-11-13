@@ -1,0 +1,9 @@
+
+running 5 tests
+test wpda_walker::tests::item4_lower_repair_chain_anchors_each_entry_at_its_filled_slot ... ok
+test wpda_walker::tests::item4_mutating_sequence_decodes_and_lowers_the_served_window ... ok
+test wpda_walker::tests::item4_pos_only_sequence_stays_pos_only_classified ... ok
+test wpda_walker::tests::item4_strict_k0_parks_but_never_reseeds ... ok
+test wpda_walker::tests::item4_swap_tokens_decodes_and_lowers_to_a_two_token_chain ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 4015 filtered out; finished in 0.00s

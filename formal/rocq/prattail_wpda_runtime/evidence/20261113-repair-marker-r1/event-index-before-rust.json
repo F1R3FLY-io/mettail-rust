@@ -1,0 +1,43 @@
+{
+  "task": 8539,
+  "plan": 28881,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/RecoveryEventIndex.v",
+  "source_sha256": "72e25c79aa276363a43272dc019dfcd602342d3cace1f0849416c61ff09b1600",
+  "pre_implementation_rust_sha256": "e5c3ef1d9cdd9e8a8643300a507eeb58fe70b988a2842f6170e8937acc299bef",
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "theories",
+        "PrattailWpdaRuntime",
+        "theories/RecoveryEventIndex.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.864,
+      "log": "event-index-proof.log",
+      "sha256": "e5e90846951fe058d5419f423592b4c0b3327064a7af3e0700d6155d43a0bf77"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "theories",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.RecoveryEventIndex"
+      ],
+      "exit_code": 0,
+      "seconds": 13.848,
+      "log": "event-index-kernel.log",
+      "sha256": "ab744e559e4383987c337914175cd45ddd84c1c17c0e3f2f4778d8cbc88c9afe"
+    }
+  ],
+  "resource": {
+    "memory.max": "1073741824",
+    "memory.swap.max": "0",
+    "memory.peak": "413392896",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "result": "pass",
+  "object_sha256": "270e5427673a24b365a855884143819ca6766aa590ff21420ed26681ee7bf579"
+}

@@ -1,0 +1,45 @@
+
+running 9 tests
+test wpda_walker::tests::leading_call_collection_repair_charges_one_pop ... FAILED
+test wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit ... ok
+test wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges ... ok
+test wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families ... ok
+test wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors ... FAILED
+test wpda_walker::tests::leading_call_repair_attachment_refusal_never_resumes ... ok
+test wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps ... ok
+test wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor ... ok
+test wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack ... ok
+
+failures:
+
+---- wpda_walker::tests::leading_call_collection_repair_charges_one_pop stdout ----
+
+thread 'wpda_walker::tests::leading_call_collection_repair_charges_one_pop' (853124) panicked at prattail/src/wpda_walker.rs:26296:5:
+Test failed: assertion failed: `(left == right)`
+  left: `[(501, LexWeight(open_len=0, primary=TropicalWeight(0.1), lex_alt=0, src=23, rule=0))]`,
+ right: `[(501, LexWeight(open_len=0, primary=TropicalWeight(0.2), lex_alt=0, src=0, rule=0))]` at prattail/src/wpda_walker.rs:26456.
+minimal failing input: cost = 1, rule = 0
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors stdout ----
+
+thread 'wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors' (853133) panicked at prattail/src/wpda_walker.rs:26296:5:
+Test failed: assertion failed: `(left == right)`
+  left: `0`,
+ right: `4` at prattail/src/wpda_walker.rs:26373.
+minimal failing input: repair_units = 1, prefix_units = 1, rule = 0, text = "a"
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    wpda_walker::tests::leading_call_collection_repair_charges_one_pop
+    wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 4011 filtered out; finished in 0.22s

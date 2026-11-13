@@ -1,0 +1,29 @@
+{
+  "task": 8539,
+  "plan_note": 28747,
+  "recorded_at": "2026-11-13T04:52:11.334637+00:00",
+  "production_changes": false,
+  "new_theorems": 0,
+  "reason": "The slice token source requires a final EOF sentinel. Its canonical finish is len minus one. The repair source preserves that finish.",
+  "sources": {
+    "prattail/src/wpda_runtime.rs": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd"
+  },
+  "walker_before_sha256": "1dc2e65a93f657fc7020ae5afc154f932c509da92ce46a21e411e27f949de8c5",
+  "walker_after_sha256": "c48bb7a9503fd0f468e582676d0ac65cafb202336ed3afab605c24e7e0a08991",
+  "retained_failure": "focused/mettail_prattail-leading_call_-attempt2.log",
+  "nullable_tokens": [
+    "Eof"
+  ],
+  "repaired_tokens": [
+    "Fixed(?)",
+    "Eof"
+  ],
+  "unchanged_obligations": [
+    "exact values",
+    "full weights",
+    "repair events",
+    "caller identity",
+    "caller floor",
+    "root spans"
+  ]
+}

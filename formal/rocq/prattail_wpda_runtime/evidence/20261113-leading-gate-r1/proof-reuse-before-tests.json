@@ -1,0 +1,12 @@
+{
+  "task": 8539,
+  "result": "pass",
+  "checked_at": "2026-11-13T02:49:09.401090+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/LeadingCategoryContinuation.v",
+  "source_sha256": "3bbc4e95f280155eaf7d29feabdb92b77022a13fdf37d52ddc6b50e9a7366859",
+  "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/proof-before-check-edits.json",
+  "receipt_sha256": "e07a0029f8ccf7267d4d14080928be9da5d9dc856c132e0d62e10f76bc462952",
+  "plan": 28627,
+  "new_theorems": 0,
+  "scope": "The existing arbitrary-depth caller and resource laws remain unchanged. Extend only the existing depth fixture to the explicit10000+ threshold."
+}

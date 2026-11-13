@@ -1,0 +1,29 @@
+{
+  "task": 8539,
+  "plan": 28881,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/RecoveryEventIndex.v",
+  "source_sha256": "8ad05f94021513c54d79bce69787386d221241617a8b6e6cbef4bdb8e3d69cbb",
+  "pre_implementation_rust_sha256": "e5c3ef1d9cdd9e8a8643300a507eeb58fe70b988a2842f6170e8937acc299bef",
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "theories",
+        "PrattailWpdaRuntime",
+        "theories/RecoveryEventIndex.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.35,
+      "log": "event-index-proof.log",
+      "sha256": "c0f0d7304c159f4697f91d7a1f958db9c9b60f1e0d6c49aace28fc02e7967557"
+    }
+  ],
+  "resource": {
+    "memory.max": "1073741824",
+    "memory.swap.max": "0",
+    "memory.peak": "274178048",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "result": "fail"
+}

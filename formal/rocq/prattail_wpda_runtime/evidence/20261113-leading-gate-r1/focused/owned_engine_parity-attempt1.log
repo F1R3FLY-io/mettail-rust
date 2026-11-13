@@ -1,0 +1,25 @@
+
+running 7 tests
+test parity::generated_exact_keys_are_independent_of_cache_capacity ... ok
+test parity::generated_native_scalar_preserves_original_semantic_equivalence ... FAILED
+test parity::generated_postfix_facade_parses_a_and_a_star ... ok
+test parity::leading_routes_match_generated_and_owned_frame_contracts ... ok
+test parity::owned_and_generated_engines_drive_the_same_walker_to_real_terms ... ok
+test parity::owned_grouping_boundary_admits_grouped_nonassociative_postfix ... ok
+test parity::typed_unary_publication_generated_and_owned_input_contract ... ok
+
+failures:
+
+---- parity::generated_native_scalar_preserves_original_semantic_equivalence stdout ----
+
+thread 'parity::generated_native_scalar_preserves_original_semantic_equivalence' (3108187) panicked at macros/tests/support/owned_engine_parity.rs:396:17:
+assertion `left == right` failed: source-derived complete generated family for "aa|a"
+  left: [([2, 0, 0, 1, 1, 1, 251, 1, 0, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 97, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 251, 1, 0, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 97, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=65535, src=65535, rule=65535)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=0, src=0, rule=0))]
+ right: [([2, 0, 0, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 251, 1, 0, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 97, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 1, 1, 251, 1, 0, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 97, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=65535, src=65535, rule=65535)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.1), lex_alt=0, src=0, rule=0)), ([2, 0, 0, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 1, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255, 1, 251, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 97, 1, 255], LexWeight(open_len=2, primary=TropicalWeight(0.0), lex_alt=0, src=0, rule=0))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    parity::generated_native_scalar_preserves_original_semantic_equivalence
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.99s

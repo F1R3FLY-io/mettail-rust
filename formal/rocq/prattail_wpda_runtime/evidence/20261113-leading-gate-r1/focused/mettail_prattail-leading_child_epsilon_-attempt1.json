@@ -1,0 +1,74 @@
+{
+  "revision": "844251441f7f00ceb6ececf2332ebbf94485f2f9",
+  "source_unchanged": true,
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "leading_child_epsilon_",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
+  "executable": {
+    "path": "target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "sha256": "6a65552ef9eb0cc6a4ead0d5608dc9e72d602ea20084c992963ac799f67ce946",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
+    "shard": "focused",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "-p",
+      "prattail",
+      "--lib",
+      "--test",
+      "owned_engine_parity",
+      "--test",
+      "prefix_opener_union",
+      "--test",
+      "prefix_postfix_operand",
+      "--test",
+      "cross_category_prefix_frame",
+      "--test",
+      "cross_category_prefix_display"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "discovered": [
+    "wpda_walker::tests::leading_child_epsilon_state_has_distinct_identity_and_exact_floor"
+  ],
+  "exit_code": 0,
+  "seconds": 0.033,
+  "tests": [
+    "wpda_walker::tests::leading_child_epsilon_state_has_distinct_identity_and_exact_floor"
+  ],
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4016 filtered out; finished in 0.00s"
+  ],
+  "log": "mettail_prattail-leading_child_epsilon_-attempt1.log",
+  "log_sha256": "41d15ec824a4242590fc09d00102927f38f3fbed4a6d76d98dc494972db3f845",
+  "sources": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json": "f2c40010df9b557a184aa675895e6dacfc4c107d22a5328abf9f430342931a97",
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c",
+    "macros/tests/prefix_opener_union.rs": "93c555a33dda72cbbdd0bb0dce5ee9f421eb3affd177d1c4026308e4703ef27b",
+    "macros/tests/support/owned_engine_parity.rs": "642f80db0238bfbcc915219f519c5da798fb9fa8f070ab35b1933c733f65a115",
+    "prattail/docs/design/category-leading-caller-preservation.md": "3d90d3c27d429853b02a982cca31ea83c9786336e991a67475dd31af644f88fa",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "prattail/src/wpda_walker.rs": "3c575e5814327617eaf58f63fcec7462eb11a8130dc5adb196b5982cb67bc0ce",
+    "rholang-runtime/src/language_install/tests/regex_gslt.rs": "aaa81b1edadea147ba07f01b50d7024948e4deb9ca1af197a77523269a7e2f3d",
+    "scripts/verify-leading-route-batch.py": "145c93d711eaa84a2c316a0f06e8994d7d7ebe0f16e985bcadf12125b30946f5"
+  }
+}

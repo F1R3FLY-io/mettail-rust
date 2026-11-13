@@ -1,0 +1,791 @@
+{
+  "task": 8539,
+  "status": "focused_pass_corpus_pending",
+  "plan": 28627,
+  "reused_maps": [
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json",
+    "formal/rocq/prattail_wpda_runtime/property-maps/GeneratedLeadingRoutes.json",
+    "formal/rocq/prattail_wpda_runtime/property-maps/OwnedLeadingRoutes.json",
+    "formal/rocq/prattail_wpda_runtime/property-maps/RecoveryMarkerAttachment.json",
+    "formal/rocq/prattail_wpda_runtime/property-maps/RecoveryEventIndex.json"
+  ],
+  "reused_results": [
+    "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-routes-r1/result.json"
+  ],
+  "rows": [
+    {
+      "id": "callers",
+      "requirement": "Return, RuleAt, grouping, collection, mixfix, category-entry, optional and binder-list caller preservation",
+      "tests": [
+        "leading_call_walker_restores_caller_span_and_one_factor",
+        "leading_routes_match_generated_and_owned_frame_contracts"
+      ],
+      "expected": "Exact caller identity, saved floor, token position, child span and one authored factor.",
+      "status": "reused_pass"
+    },
+    {
+      "id": "shared-callers",
+      "requirement": "Shared category-entry callers and create-after-pop replay",
+      "tests": [
+        "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
+      ],
+      "expected": "Every distinct predecessor returns once. Duplicate edges do not replay.",
+      "status": "reused_pass"
+    },
+    {
+      "id": "lexical",
+      "requirement": "Primary, secondary-only, mixed and duplicate lexical leading routes",
+      "tests": [
+        "leading_routes_lexical_preserve_callers_and_survivors",
+        "leading_routes_generated_forward_exact_frame_and_rule_arguments"
+      ],
+      "expected": "Exact ordered distinct rule/source roster. Primary-only fallthrough and secondary-only retention. No lexical stamp on a non-consuming call.",
+      "status": "reused_pass"
+    },
+    {
+      "id": "full-families",
+      "requirement": "Independent complete ranked and unranked families for a|aa, a|ab and aa|a",
+      "tests": [
+        "generated_native_scalar_preserves_original_semantic_equivalence",
+        "practical_regex_search_alt_concat_template_parses"
+      ],
+      "expected": "The independent finite constructor and full-weight roster must include lexical identifier alternatives and exact variable/projection equivalence.",
+      "status": "corrected_not_rerun",
+      "gap": "The native exact families pass for all three inputs and cache capacities zero, one, and64. Primary DDL compilation has not completed.",
+      "native": {
+        "inputs": [
+          "a|aa",
+          "a|ab",
+          "aa|a"
+        ],
+        "classes_per_input": {
+          "a|aa": 10,
+          "a|ab": 10,
+          "aa|a": 6
+        },
+        "weight_multiplicities": {
+          "a|aa": [
+            1,
+            3,
+            4,
+            2
+          ],
+          "a|ab": [
+            1,
+            3,
+            4,
+            2
+          ],
+          "aa|a": [
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        "open_len": 2,
+        "projection_coordinate": [
+          0,
+          0
+        ],
+        "cache_capacities": [
+          0,
+          1,
+          64
+        ]
+      },
+      "ranked_ddl": {
+        "inputs": [
+          "a|aa",
+          "a|ab",
+          "aa|a"
+        ],
+        "classes_per_input": 1,
+        "literal_projections": 3,
+        "open_len": 1,
+        "projection_coordinate": [
+          0,
+          3
+        ],
+        "exact_nested_spans": true
+      }
+    },
+    {
+      "id": "composition",
+      "requirement": "Cross-category projection/LHS, grouping, binders and separated collections",
+      "tests": [
+        "owned_and_generated_wpdas_preserve_the_same_weighted_collision_readings",
+        "mixed_projection_bag_preserves_generated_owned_parity",
+        "owned_collection_actions_preserve_weighted_readings",
+        "square_opener_keeps_two_collections_and_the_ordinary_constructor",
+        "conventional_compound_and_mixed_pairs_keep_collection_and_ordinary_routes",
+        "secondary_collection_opener_consumes_its_own_edge"
+      ],
+      "expected": "Complete declared reading and full-weight families, exact spans and arities, with no extra or missing constructor.",
+      "status": "evidence_gap",
+      "gap": "All eleven exact opener checks and the focused weighted parity and enclosing-prefix controls passed. Generated binder and collection corpus checks remain required.",
+      "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
+    },
+    {
+      "id": "recovery",
+      "requirement": "Leading-call recovery replay",
+      "tests": [
+        "item4_swap_tokens_decodes_and_lowers_to_a_two_token_chain",
+        "parse_recovering_composite_sequence_materializes_a_chain",
+        "leading_call_nullable_and_repaired_children_preserve_exact_families"
+      ],
+      "expected": "Exact repaired token positions and repair sequence, restored caller, complete resulting family and recovery cost.",
+      "status": "repair_implemented_not_tested",
+      "gap": "The nullable and cyclic controls pass. The repaired branch exposed a missing marker factor. The checked local repair and three properties require execution.",
+      "expected_family": [
+        [
+          1,
+          0.875
+        ]
+      ],
+      "expected_event": {
+        "kind": 3,
+        "pos": 0,
+        "text": "a",
+        "diagnostic_cost": 0.0,
+        "branch_cost": 0.5
+      },
+      "weight_expression": "A * (one * (L * R))"
+    },
+    {
+      "id": "nullable-cyclic",
+      "requirement": "Nullable and cyclic leading dispatch",
+      "tests": [
+        "kbest_u4_on_stack_rule_cyclic_forest_terminates",
+        "kbest_shared_nullable_occurrences_keep_the_complete_cartesian_square",
+        "leading_call_nullable_and_repaired_children_preserve_exact_families",
+        "leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit"
+      ],
+      "expected": "Finite declared extraction family and termination through actual leading dispatch.",
+      "status": "repair_implemented_not_tested",
+      "gap": "The nullable and cyclic controls pass. The repaired branch exposed a missing marker factor. The checked local repair and three properties require execution.",
+      "expected_families": {
+        "nullable": [
+          [
+            1,
+            0.375
+          ],
+          [
+            2,
+            0.5
+          ]
+        ],
+        "cyclic": [
+          [
+            3,
+            0.5
+          ]
+        ]
+      },
+      "weight_expressions": {
+        "nullable": "A * L",
+        "cyclic": "E * O"
+      }
+    },
+    {
+      "id": "refusals",
+      "requirement": "Strict goal/floor refusal, malformed roots and typed resource exhaustion",
+      "tests": [
+        "leading_operand_goal_preserves_exact_reachable_extensions",
+        "leading_routes_match_generated_and_owned_frame_contracts",
+        "leading_call_walker_enforces_exact_resource_caps",
+        "kbest_invalid_leaf_handle_cannot_publish_provisional_results",
+        "kbest_protocol_fault_dominates_a_callback_without_result",
+        "complete_realization_keeps_weights_and_rejects_overflow_without_a_prefix"
+      ],
+      "expected": "Exact refusal, no unsupported callback or provisional publication, and preservation of unrelated admitted alternatives.",
+      "status": "pass_focused_batch",
+      "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
+    },
+    {
+      "id": "deep",
+      "requirement": "At least10000 leading-call pairs on a small native stack",
+      "tests": [
+        "leading_call_walker_runs_deep_pairs_on_small_native_stack"
+      ],
+      "expected": {
+        "depth": 10001,
+        "native_stack_bytes": 262144,
+        "parse_items": 20003,
+        "forest_node_limit": 160016,
+        "remaining_script_actions": 0
+      },
+      "status": "pass_focused_batch",
+      "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
+    },
+    {
+      "id": "generated-corpus",
+      "requirement": "Current generated parser unit and property corpus",
+      "expected": "Every selected parser and roundtrip test executes and passes under the recorded feature shard. Artifact-only inspection is insufficient.",
+      "status": "evidence_gap",
+      "gap": "Enumerate executable selectors from the designated source hosts and retain current bounded results."
+    }
+  ],
+  "generated_hosts": [
+    {
+      "target": "gen_ambient_prop",
+      "path": "languages/tests/gen_ambient_prop.rs",
+      "sha256": "de9a75cfce62c671848361fd1be58beafa22868582880eae176857321ab4615d",
+      "wrapper_lines": [
+        "mettail_languages::ambient_generated_tests!(section prop, mettail_languages::ambient);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_ambient_unit",
+      "path": "languages/tests/gen_ambient_unit.rs",
+      "sha256": "990a248fed17071231f77189606b842a6a917dc3ff6b34628bfd5f0b02fb761a",
+      "wrapper_lines": [
+        "mettail_languages::ambient_generated_tests!(section unit, mettail_languages::ambient);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_basemath_prop",
+      "path": "languages/tests/gen_basemath_prop.rs",
+      "sha256": "2a08179891fbd76514fb27649bc1294b153f5542e8f1f571a12c7ec42b6f1731",
+      "wrapper_lines": [
+        "mettail_languages::basemath_generated_tests!(section prop, mettail_languages::basemath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_basemath_unit",
+      "path": "languages/tests/gen_basemath_unit.rs",
+      "sha256": "770e83657fee6b47c91c7a06e8be672484c575dbf3de5c82170dd32166253344",
+      "wrapper_lines": [
+        "mettail_languages::basemath_generated_tests!(section unit, mettail_languages::basemath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_calculator_prop",
+      "path": "languages/tests/gen_calculator_prop.rs",
+      "sha256": "95592936d807017557a69b9e187ade16d912c46c46a701d7958fd4d764d2a475",
+      "wrapper_lines": [
+        "mettail_languages::calculator_generated_tests!(section prop, mettail_languages::calculator);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_calculator_unit",
+      "path": "languages/tests/gen_calculator_unit.rs",
+      "sha256": "c5e0e106f2e6a9c51c22f64ce7e0e2abc6e1744bb529d586d5163d2cae50baa9",
+      "wrapper_lines": [
+        "mettail_languages::calculator_generated_tests!(section unit, mettail_languages::calculator);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_extmath_prop",
+      "path": "languages/tests/gen_extmath_prop.rs",
+      "sha256": "49179f9a2b1945acffaffa6cd3ca92942d6f1bdebe09dc1ac3382005ddee3eff",
+      "wrapper_lines": [
+        "mettail_languages::extmath_generated_tests!(section prop, mettail_languages::extmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_extmath_unit",
+      "path": "languages/tests/gen_extmath_unit.rs",
+      "sha256": "6e5fc9e6a218ff8e2a373e6ec109f651f15e8ee9a997fcbcc4ee421ac41bf62f",
+      "wrapper_lines": [
+        "mettail_languages::extmath_generated_tests!(section unit, mettail_languages::extmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_fortran_model_prop",
+      "path": "languages/tests/gen_fortran_model_prop.rs",
+      "sha256": "a596cc49ad1ca635e17b7bc07be5b1641965ed8d142f079ae6b4528d072998d0",
+      "wrapper_lines": [
+        "// `fortran_model_generated_tests!` wrapper \u2014 the generated suite stays single-instanced."
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_importedmath_prop",
+      "path": "languages/tests/gen_importedmath_prop.rs",
+      "sha256": "c91424f5adb33f55e4fd3794aa9c44bf2e9b7b027d7a8c33ba9e1fb85733b64f",
+      "wrapper_lines": [
+        "mettail_languages::importedmath_generated_tests!(section prop, mettail_languages::importedmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_importedmath_unit",
+      "path": "languages/tests/gen_importedmath_unit.rs",
+      "sha256": "65d2516da961ddb777706e1f8bf13821380bf9fbaabb566836a80a5f2affb4dd",
+      "wrapper_lines": [
+        "mettail_languages::importedmath_generated_tests!(section unit, mettail_languages::importedmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_lambda_prop",
+      "path": "languages/tests/gen_lambda_prop.rs",
+      "sha256": "7970949767210fcda64974b032e2223d1b27b2c0d765ae5392e2378c338d37d7",
+      "wrapper_lines": [
+        "mettail_languages::lambda_generated_tests!(section prop, mettail_languages::lambda);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_lambda_unit",
+      "path": "languages/tests/gen_lambda_unit.rs",
+      "sha256": "f6683052813551bb8c7706a3a499a07f19554bd62485109d1c1dce4d5ea72763",
+      "wrapper_lines": [
+        "mettail_languages::lambda_generated_tests!(section unit, mettail_languages::lambda);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_mixedmath_prop",
+      "path": "languages/tests/gen_mixedmath_prop.rs",
+      "sha256": "bb78ce86d9a9849643af368dd29339bb629bf026ecdadd40216ca5dc5c3d6cfe",
+      "wrapper_lines": [
+        "mettail_languages::mixedmath_generated_tests!(section prop, mettail_languages::mixedmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_mixedmath_unit",
+      "path": "languages/tests/gen_mixedmath_unit.rs",
+      "sha256": "96c447d12ab0853bf9dab772a271a335f94c20596aa525974864c1fe634d0188",
+      "wrapper_lines": [
+        "mettail_languages::mixedmath_generated_tests!(section unit, mettail_languages::mixedmath);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_rholang_prop",
+      "path": "languages/tests/gen_rholang_prop.rs",
+      "sha256": "6a45cc6fa40ac4c009f8979c93ce83f20c717ee05498f39c071bd6ed7ced1433",
+      "wrapper_lines": [
+        "mettail_languages::rholang_generated_tests!(section prop, mettail_languages::rholang);"
+      ],
+      "status": "not_run"
+    },
+    {
+      "target": "gen_rholang_unit",
+      "path": "languages/tests/gen_rholang_unit.rs",
+      "sha256": "5fb522848823e0a43ea26a8d9e24dcd0afed455d29f94d3626f02b4aa21c51b6",
+      "wrapper_lines": [
+        "mettail_languages::rholang_generated_tests!(section unit, mettail_languages::rholang);"
+      ],
+      "status": "not_run"
+    }
+  ],
+  "known_failure_owners": [
+    {
+      "task": 13973,
+      "subject": "Captured postfix sigil/display discrepancy"
+    },
+    {
+      "task": 8395,
+      "subject": "Constructor census mismatch"
+    },
+    {
+      "task": 11003,
+      "subject": "Finite macro failure inventory"
+    },
+    {
+      "task": 12079,
+      "subject": "HOL capability oracle"
+    }
+  ],
+  "execution_policy": {
+    "memory_bytes": 6442450944,
+    "swap_bytes": 0,
+    "cargo_jobs": 1,
+    "tmpdir": "target/tmp",
+    "batch_independent_edits": true,
+    "reuse_exact_built_harnesses": true,
+    "ddl_memory_bytes": 12884901888,
+    "ddl_cap_plan": 28762
+  },
+  "production_changes": true,
+  "new_theorems": 14,
+  "expected_family_plan": 28657,
+  "expected_family_source": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/expected-families-plan.txt",
+  "corpus_limits": [
+    "Generated unit tests and strong-roundtrip properties can skip initial parse errors. Their success alone does not prove parse acceptance.",
+    "The generated display_parse_roundtrip property rejects parse errors in its admitted lexical contexts, subject to its existing 500-byte bound.",
+    "The gen_fortran_model_prop target is an authored reservation fixture, not a generated wrapper.",
+    "Generated parse_determinism permits two equal failures. It does not replace strict acceptance checks."
+  ],
+  "composition_plan": 28666,
+  "runner": {
+    "path": "scripts/verify-leading-route-batch.py",
+    "gate_flag": "--gate",
+    "shards": [
+      "focused",
+      "languages",
+      "rholang",
+      "dovetail",
+      "ddl"
+    ],
+    "stages": [
+      "build",
+      "tests"
+    ],
+    "executable_discovery": true,
+    "zero_match_refused": true,
+    "ddl_grouped_send_target": "rholang_tests",
+    "ddl_features": "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+    "ddl_unselected_library": "mettail_languages"
+  },
+  "additional_hosts": [
+    {
+      "target": "acbagdemo",
+      "path": "languages/tests/acbagdemo.rs",
+      "sha256": "43fabc66a0f386afbb5f2991f70d9ac3af37eafa2a1d3805c616bb37776701f4",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/acbagdemo.rs",
+          "sha256": "8cb3bec58bd75276789af99a600f8ab62f603f689f12683717367252c620f38e"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "acdemo_ac_firing_report",
+      "path": "languages/tests/acdemo_ac_firing_report.rs",
+      "sha256": "f3c95becfcfc21cc6fb75edfca628d9ea4a039f85b46adf3ec1f6648654f9d09",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/acdemo.rs",
+          "sha256": "2ad5eb091ba531641a662e2f2af2e0d6825ee762952267d46e91cdd2750e0b71"
+        }
+      ],
+      "shard": "dovetail",
+      "status": "not_run"
+    },
+    {
+      "target": "ambdemo",
+      "path": "languages/tests/ambdemo.rs",
+      "sha256": "e63435c3977b405e109ada94bdf6e0baf56fac109985a9561faccd6b369957c7",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/ambdemo.rs",
+          "sha256": "1367b5ae1098b9ab7d21a4720ecb64128e8e2f0431a0a7035431a007b87681ac"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "ambnewdemo",
+      "path": "languages/tests/ambnewdemo.rs",
+      "sha256": "b909a1b6f513798fd7a442e89fc3d6c12bc7be8a7b06afe0dfaac88afba8d8cb",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/ambnewdemo.rs",
+          "sha256": "8b1c7fca68d071339df543f153531ba2cf9325836d447d96beb7b741a1b4637a"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "bicongdemo",
+      "path": "languages/tests/bicongdemo.rs",
+      "sha256": "30f2fc22cc463955cdd3d915b5fef85c5f4f8d91f8f21bf5df4806712714d6f6",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/bicongdemo.rs",
+          "sha256": "1465b27061aac2c84733ae52e218e0b1395d586e5b8da5775333b3175b36790a"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class2_binder_with_collection_smoke",
+      "path": "languages/tests/class2_binder_with_collection_smoke.rs",
+      "sha256": "7d8a979c42a5cc00fce7cac5f3ad125e0c97b8a193038709eaee9f044c0a0c5e",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class2smoke.rs",
+          "sha256": "16d6842a6e94b59620a248af26af3bf3da2d08220e220d3fd6fbf0f84de14186"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class2_multi_collection_smoke",
+      "path": "languages/tests/class2_multi_collection_smoke.rs",
+      "sha256": "4f919d7bae3792d9a456791a205554535fef1998b45459e6e1d56161dd7095f1",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class2multi.rs",
+          "sha256": "1cf101231b2953a45dacb8b15ace9b9c7e55e37907a04a1244d4962f15c71ff9"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class2_opt_collection_smoke",
+      "path": "languages/tests/class2_opt_collection_smoke.rs",
+      "sha256": "f75aed668e55584030e749e550bd2bce06d8f716cbc2c44bc46060ffd1b6bd95",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class2optsmoke.rs",
+          "sha256": "57b21884420ec24d1a663445f48ec0c9bd12e95e992c432e18dbe8bb591483fc"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class2hashmapsmoke",
+      "path": "languages/tests/class2hashmapsmoke.rs",
+      "sha256": "9e8a64481e662dfb322ebe8501f63cc1fadcdcab6b09041560a047e810c2ec32",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class2hashmapsmoke.rs",
+          "sha256": "4d519f0752d17ecc78e677ec84300b002da90e6d3cb5abbb4995ed8d065bc815"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class3_multi_collection_smoke",
+      "path": "languages/tests/class3_multi_collection_smoke.rs",
+      "sha256": "85b54efa98ab7844feea5bc1790d5ebbe68fd6fb51cd3648ed5b364e3884016c",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class3multi.rs",
+          "sha256": "5fd79273fed84c44d4bd9fa6fc77859f0a2e99ef7c46e5645b08ea1dbf04fc7f"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "class3_opt_smoke",
+      "path": "languages/tests/class3_opt_smoke.rs",
+      "sha256": "fb64468e0e0c65933f6256681892e14034477f96be7829a1cce4d6caed2dd39c",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/class3opt.rs",
+          "sha256": "6c0f4b731a8da34356b41f33d290fa25b11dbb48ef660bc7176688fc9c330522"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "commdemo",
+      "path": "languages/tests/commdemo.rs",
+      "sha256": "19bf762d9b84393a494c1b0ec383c64af86c41b28a186f2f4f9a25c49f383a58",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/commdemo.rs",
+          "sha256": "212470b0e94e95e045befdc57ec5b69f1c6372a466b661f49a52449a3851b392"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "ctxdemo",
+      "path": "languages/tests/ctxdemo.rs",
+      "sha256": "c58372652dbb801fc34f5e6addfc723d993f73c345b0d0588f4420693d36c672",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/ctxdemo.rs",
+          "sha256": "3e725a49a8c748056681578ac98f1c54caa8130dc5d9d2018a4bcad8567e553c"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "guarded_rho_tests",
+      "path": "languages/tests/guarded_rho_tests.rs",
+      "sha256": "0d7a3d8d4a5b599cd7cae571f714d1cb999b2b465d6c504ec44debf53ec4715b",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/guarded_rho.rs",
+          "sha256": "e559cf092ef7bc422dd5c4eae3b179fe60ba286cf9eedfc819d8bf6b18e165dc"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "guardopt_smoke",
+      "path": "languages/tests/guardopt_smoke.rs",
+      "sha256": "24295314d91feae0d27e12f42552edc5e6e73108f6eeb4058e7b53e81464590f",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/guardoptsmoke.rs",
+          "sha256": "d9e8af42e44ad5995bbc9e3a758e579cf460240200d398a837872bbb5854f255"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "inout_dovetail_report",
+      "path": "languages/tests/inout_dovetail_report.rs",
+      "sha256": "ffe918ee33d0cfda8fe2309bd0386a4f7307bd1f28c4d65fa82abc9985fad7b9",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/inoutdemo.rs",
+          "sha256": "3cc44a92f76475d847884b96e0669ccf178b8b5e1c8b7ee1adb06866a8e4ffe0"
+        }
+      ],
+      "shard": "dovetail",
+      "status": "not_run"
+    },
+    {
+      "target": "lambda_dovetail_synthetic",
+      "path": "languages/tests/lambda_dovetail_synthetic.rs",
+      "sha256": "66bd7d5ffcdc8234b99f561bc5fad0ba2278a1f8a66587c7c257dddab5a74bdd",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/appsubst.rs",
+          "sha256": "bde0936eb4eb8703bc4810b3b7c01626f50b5c8f93c51f5c5546658b5bfa5f32"
+        }
+      ],
+      "shard": "dovetail",
+      "status": "not_run"
+    },
+    {
+      "target": "lambdademo",
+      "path": "languages/tests/lambdademo.rs",
+      "sha256": "e60874cbddffc1a9c55735c2dd0f8d84ccc40970072da90ea49e3006af3dad94",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/lambdademo.rs",
+          "sha256": "9113228867df8d6e8771d36249695c3a51b94649faf741bb77064c9791e33d57"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "led_delegation_tests",
+      "path": "languages/tests/led_delegation_tests.rs",
+      "sha256": "15bde7923d1e335f62ec6a967e9b3ec5b8e240d7fa11df0cdb1fa0d151f728ff",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/led_test.rs",
+          "sha256": "0844aa0a207106242b99bf4e6d62396084267caa486e37af7bf9ea8a341dbd6f"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "nativedemo",
+      "path": "languages/tests/nativedemo.rs",
+      "sha256": "431500dd6bd1132e70c546ef2a7f620a90b7c90ece1892e590032926dd728e2f",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/nativedemo.rs",
+          "sha256": "aacfe699faaf75fb02a00c8ba6f3cf3f87904834493adbffb6074263d3d2acd5"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "nativefolddemo",
+      "path": "languages/tests/nativefolddemo.rs",
+      "sha256": "cd87cdd23d39e1dcf492a49aeb6e5a225172ff339b01750f30fe01cdcb6ba9f3",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/nativefolddemo.rs",
+          "sha256": "db017cfa5c279736504571e57996dfa76af29e11d6a3851b44c3ae6fb368003d"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "nlacdemo",
+      "path": "languages/tests/nlacdemo.rs",
+      "sha256": "3ebe2c5111b8a22c98ca7567850676210dd281cb17bb882a45a87bd40f9ddf6b",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/nlacdemo.rs",
+          "sha256": "e63e84d0cf88a5e6b7843bb53f661db56726267bf478f5d26b93dcd5d04f0229"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "optsmoke",
+      "path": "languages/tests/optsmoke.rs",
+      "sha256": "3a282ce519a5cf2e73429465a0d6c4d71a96a162d05e50a33147229b25dc4d3c",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/optsmoke.rs",
+          "sha256": "dc8b28f883926d6019bc5062b6be1c9a90c807fd75dfe5a55b4300f383a8df44"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "refinement_smoke",
+      "path": "languages/tests/refinement_smoke.rs",
+      "sha256": "e836fefa018ed3bd03f751c011a80eb5ded6b6bf6f71a11415f92254b83f5b1b",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/refinementsmoke.rs",
+          "sha256": "7108b451ed80d25cb1a99a5914e16ec7faa5e5b5f0fc3b693b2bfd73419814ce"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    },
+    {
+      "target": "swapdemo",
+      "path": "languages/tests/swapdemo.rs",
+      "sha256": "5d0faf8e2f63b123a1de063bd6f66ce3e057211418a0af71f99199026b7891f1",
+      "definitions": [
+        {
+          "path": "languages/tests/definitions/swapdemo.rs",
+          "sha256": "7c30d6aead45af02bf7b00156f7a87726a820f2f8c94bb39b8cdf3f33c49c0a5"
+        }
+      ],
+      "shard": "languages",
+      "status": "not_run"
+    }
+  ],
+  "corpus_plan": 28680,
+  "oracle_correction_plan": 28718,
+  "oracle_correction_source": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/oracle-correction-review.json",
+  "last_focused_result": {
+    "tests": 74,
+    "failures": 0,
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+  },
+  "batched_opener_tasks": [
+    9982,
+    9983,
+    9984
+  ],
+  "opener_plan_notes": [
+    28758,
+    28759,
+    28760,
+    28768,
+    28769
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/macros/48cc824810e74bbb/out/mettail_macros-48cc824810e74bbb",
+    "arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection",
+    "--list"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
+  "executable": {
+    "path": "target/debug/build/macros/48cc824810e74bbb/out/mettail_macros-48cc824810e74bbb",
+    "sha256": "d0bf442be753042c2307374e76326445a25378b06db6e1222f7cb52404a73ac0",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
+    "shard": "focused",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "-p",
+      "prattail",
+      "--lib",
+      "--test",
+      "owned_engine_parity",
+      "--test",
+      "prefix_opener_union",
+      "--test",
+      "prefix_postfix_operand",
+      "--test",
+      "cross_category_prefix_frame",
+      "--test",
+      "cross_category_prefix_display"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/macros/48cc824810e74bbb/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/macros/48cc824810e74bbb/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p849145-i76273324.scope",
+    "requested_memory_gib": 6,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "exit_code": 0,
+  "tests": [
+    "gen::runtime::wpda_codegen::prefix::tests::arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection"
+  ],
+  "log": "mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection-discovery-attempt2.log",
+  "log_sha256": "072ceaa8ff5140b2b9442cea840a6bd8e84a6519037272afdfcf98f6e116179f"
+}

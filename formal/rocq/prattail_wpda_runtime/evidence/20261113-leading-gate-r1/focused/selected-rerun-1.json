@@ -1,0 +1,137 @@
+[
+  {
+    "case": "mettail_macros-cross_category_paren_dispatch_preserves_source_rules",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-cross_category_paren_dispatch_preserves_source_rules"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-paren_dispatch_includes_the_unified_nullary_bucket",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-paren_dispatch_includes_the_unified_nullary_bucket"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-two_collections_with_one_opener_are_both_emitted",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-two_collections_with_one_opener_are_both_emitted"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-split_keyword_and_open_paren_retains_its_second_token_state",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-split_keyword_and_open_paren_retains_its_second_token_state"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_macros-collection_open_collision_emits_fork_else_bare_consume_and_push",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_macros-collection_open_collision_emits_fork_else_bare_consume_and_push"
+    ],
+    "exit_code": 0
+  },
+  {
+    "case": "mettail_prattail-leading_call_",
+    "command": [
+      "python3",
+      "scripts/verify-leading-route-batch.py",
+      "--gate",
+      "--shard",
+      "focused",
+      "--stage",
+      "tests",
+      "--case",
+      "mettail_prattail-leading_call_"
+    ],
+    "exit_code": 101
+  }
+]

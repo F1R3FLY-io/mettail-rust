@@ -1,0 +1,90 @@
+{
+  "revision": "844251441f7f00ceb6ececf2332ebbf94485f2f9",
+  "source_unchanged": true,
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p4093548-i75323825.scope",
+    "requested_memory_gib": 6,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "explicit_floor_tests::",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
+  "executable": {
+    "path": "target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
+    "sha256": "e00e034fd2108099cbcd0f51e048f8d88bc20f3d1b0d1c32c4e63459a35c01f5",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
+    "shard": "focused",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "-p",
+      "prattail",
+      "--lib",
+      "--test",
+      "owned_engine_parity",
+      "--test",
+      "prefix_opener_union",
+      "--test",
+      "prefix_postfix_operand",
+      "--test",
+      "cross_category_prefix_frame",
+      "--test",
+      "cross_category_prefix_display"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/prattail/9315fc32641b6c89/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "discovered": [
+    "wpda_transitions::prefix::explicit_floor_tests::leading_explicit_floor_preserves_position_rule_and_caller",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_operand_goal_preserves_exact_reachable_extensions",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_route_is_frame_structural_and_preserves_authored_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_zero_floor_is_exact_legacy_action_and_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::nested_leading_rule_pushes_the_real_continuation_before_its_child"
+  ],
+  "exit_code": 0,
+  "seconds": 0.028,
+  "tests": [
+    "wpda_transitions::prefix::explicit_floor_tests::leading_explicit_floor_preserves_position_rule_and_caller",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_operand_goal_preserves_exact_reachable_extensions",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_route_is_frame_structural_and_preserves_authored_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::leading_zero_floor_is_exact_legacy_action_and_weight",
+    "wpda_transitions::prefix::explicit_floor_tests::nested_leading_rule_pushes_the_real_continuation_before_its_child"
+  ],
+  "summaries": [
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 4012 filtered out; finished in 0.02s"
+  ],
+  "log": "mettail_prattail-explicit_floor_tests_-attempt2.log",
+  "log_sha256": "cf2376de580b6aa00c42c6eefe15e1de79b66ee0609315f6e29ab7c3d23c58ef",
+  "sources": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json": "977ef7efd8bc5cda4ea5176552264979f49a9bae60935944a76e412073e14c37",
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "ed662b655b98c39165f6fdc786788f174d0e8c57c3c09c98b5c4a92e9c68f16c",
+    "macros/tests/prefix_opener_union.rs": "93c555a33dda72cbbdd0bb0dce5ee9f421eb3affd177d1c4026308e4703ef27b",
+    "macros/tests/support/owned_engine_parity.rs": "cad51976464de993c07c69f9309e26c451cba3d15d5ab51dad70c2744d02b02f",
+    "prattail/docs/design/category-leading-caller-preservation.md": "1d847cadfc5026e12c658303522a6a3a2a2bb077ce8a44451fcb6c78d39f2868",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "prattail/src/wpda_walker.rs": "1dc2e65a93f657fc7020ae5afc154f932c509da92ce46a21e411e27f949de8c5",
+    "rholang-runtime/src/language_install/tests/regex_gslt.rs": "aaa81b1edadea147ba07f01b50d7024948e4deb9ca1af197a77523269a7e2f3d",
+    "scripts/verify-leading-route-batch.py": "eb3cf465cb7f7fcf774a5125537eb0b130a08223cfc3c4b8dac3f8c1cc118de4"
+  }
+}

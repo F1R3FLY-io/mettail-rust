@@ -1,0 +1,97 @@
+{
+  "task": 8539,
+  "plan": [
+    28806,
+    28823,
+    28831
+  ],
+  "model": "formal/rocq/prattail_wpda_runtime/theories/RecoveryMarkerAttachment.v",
+  "model_sha256": "866d1ec9f47454cc63ed409d7c678c988d71facfd1a7c9f2d56e9fe8b845dd76",
+  "proof_before_implementation": "formal/rocq/prattail_wpda_runtime/evidence/20261113-repair-marker-r1/proof-before-rust.json",
+  "status": "implemented_focused_pass",
+  "invariants": [
+    {
+      "theorem": "exact_marker_projection",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "ordered_factor_retention",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "empty_nonunit_retains_factor",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "nonempty_branch_unchanged",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "unit_attachment_preserves_factors",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "ordinary_repair_has_one_attachment_and_no_pop",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "family_b_preserves_attachment_and_charges_pop_once",
+      "property": "leading_call_collection_repair_charges_one_pop"
+    },
+    {
+      "theorem": "family_b_unit_still_requests_one_pop",
+      "property": "leading_call_collection_repair_charges_one_pop"
+    },
+    {
+      "theorem": "old_empty_fold_loses_nonunit_factor",
+      "property": "leading_call_repair_attachment_preserves_marker_and_ordered_factors"
+    },
+    {
+      "theorem": "attachment_refusal_prevents_publication",
+      "property": "leading_call_repair_attachment_refusal_never_resumes"
+    }
+  ],
+  "examples": [
+    "leading_call_nullable_and_repaired_children_preserve_exact_families",
+    "kbest_carrier_weight_byte_parity",
+    "kbest_ambiguous_intermediate_spine_fragment_entries"
+  ],
+  "source": "prattail/src/wpda_walker.rs",
+  "boundary": [
+    "The model tracks ordered nonunit factor occurrences. It does not establish new algebraic laws for weight provenance metadata.",
+    "Bare-marker unit bypass assumes an empty rank. The existing helper derives an empty rank for the tested unit weight.",
+    "The model does not reprove extraction, allocator success, forest acyclicity, or rollback.",
+    "Attachment errors return before descriptor resumption. Existing diagnostic logging and admitted partial forest nodes are not rolled back."
+  ],
+  "domain": {
+    "cases_per_property": 128,
+    "repair_families": [
+      "VirtualInsert",
+      "VirtualSubstitute",
+      "PosOnly",
+      "SwapAdjacent",
+      "MutatingSequence"
+    ],
+    "prefix": [
+      "empty",
+      "nonempty"
+    ],
+    "factor": [
+      "unit",
+      "nonunit"
+    ],
+    "collection_pop": [
+      "empty collection",
+      "one item",
+      "unit charge",
+      "nonunit charge"
+    ],
+    "forest_capacity": [
+      "marker refusal",
+      "wrapper refusal",
+      "packing refusal",
+      "exact success"
+    ]
+  },
+  "behavior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+}

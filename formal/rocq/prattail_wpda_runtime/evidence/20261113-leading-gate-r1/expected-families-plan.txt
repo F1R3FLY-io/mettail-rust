@@ -1,0 +1,65 @@
+Pgmcp plan 28657
+
+Expected-family refinement for #8539. This table comes from the existing source grammars, lexical selection, Pratt floors, and weight constructors. It does not use observed parser output or generated/owned agreement.
+
+Notation: V(s) = Pattern::PVar(OrdVar(Var::Free(core::native_variable::get_or_create_var(s)))). L(s) = Pattern::PLiteral(Arc::new(Scalar::StringLit(s.into()))). A(x,y) = Pattern::PAlt(Arc::new(x),Arc::new(y)). C(x,y) = Pattern::PConcat(Arc::new(x),Arc::new(y)). The existing exact semantic key identifies V(s) with PLiteral(SVar(s)). Count that equivalence class once. Do not demand one raw constructor representative when both represent the same semantic class.
+
+Source constraints:
+- macros/tests/support/owned_engine_parity.rs::native_scalar_fixture has Pattern then Scalar. Pattern local rows are PLiteral0, PAlt1, PConcat2, PStar3, PVar4. Scalar has StringLit0 and SVar1.
+- Scalar matches exactly one alphanumeric character. Identifier matches the whole word.
+- grammar-core/src/lexical_selection.rs::visit_lexical_survivors retains the longest edge per token definition. Its distinct_kinds_retain_their_own_endpoints_and_exact_payloads test gives the exact ab example. Thus aa/ab has one whole Identifier edge and one first-character Scalar edge. A shorter first-character Identifier does not survive.
+- PAlt has the existing default infix powers (2,3). PConcat has no explicit entry powers. Both original category-leading operands use floor0. Thus both binary associations listed below are admitted. The generated source target/generated/generatednativescalar/wpda.rs confirms these producer observations, but the assertions must derive expectations from the source and shared policy, not freeze disposable generated output.
+
+Native complete family for a|uv, where uv is aa or ab:
+1. A(V(a), V(uv)) -> W0.
+2. A(L(a), V(uv)) -> W1.
+3. A(V(a), C(L(u), V(v))) -> W1.
+4. A(V(a), C(L(u), L(v))) -> W2.
+5. A(L(a), C(L(u), V(v))) -> W2.
+6. A(L(a), C(L(u), L(v))) -> W3.
+7. C(A(V(a), L(u)), V(v)) -> W1.
+8. C(A(V(a), L(u)), L(v)) -> W2.
+9. C(A(L(a), L(u)), V(v)) -> W2.
+10. C(A(L(a), L(u)), L(v)) -> W3.
+Instantiate (u,v)=(a,a) for a|aa and (a,b) for a|ab. This is ten exact semantic classes, not an unrestricted eight-choice atom product.
+
+Native complete family for aa|a:
+1. A(V(aa), V(a)) -> W0.
+2. A(V(aa), L(a)) -> W1.
+3. A(C(L(a), V(a)), V(a)) -> W1.
+4. A(C(L(a), V(a)), L(a)) -> W2.
+5. A(C(L(a), L(a)), V(a)) -> W2.
+6. A(C(L(a), L(a)), L(a)) -> W3.
+7. C(L(a), A(V(a), V(a))) -> W1.
+8. C(L(a), A(V(a), L(a))) -> W2.
+9. C(L(a), A(L(a), V(a))) -> W2.
+10. C(L(a), A(L(a), L(a))) -> W3.
+Each input therefore has weight multiplicities W0:1, W1:3, W2:4, W3:2.
+
+Full native weight construction:
+Let c = BP_TIER_CROSSCAT_PROJECTION, currently0.025. Let p = wpda_runtime::lex_w(c,0,0). Let W0 = wpda_runtime::lex_one().with_open_len(2), and Wk = W0.times(&p) repeated k times, for k1..3. Use the existing Semiring::times operation. Do not replace its floating-point addition with an independently rounded decimal product.
+For k>0, all five components are open_len2, primary equal to the repeated sum of c, lex_alt_idx0, src_idx0, rule_idx0. W0 has primary0 and all three ordinal fields u16::MAX.
+Reasons: each retained literal has one Scalar-to-Pattern projection factor. Direct Pattern variables cost zero and beat the equivalent projected variable path. PAlt and PConcat have zero tier cost. OwnedTokenSource retains zero scalar lexical cost. At the double-letter position, the native primary Identifier edge has length2 and supplies the shared PLiteral delegate before the secondary Scalar edge. lexical_fork::prefix deduplicates that delegate by (rule,source). Its open_len2 survives through LexicographicWeight::times by maximum. Other ordinal fields come from the first positive projection factor. The pure reducer adds the existing unit pop factor, so an all-zero derivation retains canonical unit ordinals. The complete bounded semantic enumeration chooses minimum full weight per semantic class.
+
+Ranked primary DDL fixture:
+Use the existing ACTION_SOURCE in regex_gslt.rs, from tests/fixtures/regex_gslt_with_actions.rho. Pattern and Scalar are noadmit. PAlt is left prefix10, PConcat is left prefix20. Only these singleton families are admitted:
+- a|aa: A(L(a), C(L(a), L(a))).
+- a|ab: A(L(a), C(L(a), L(b))).
+- aa|a: A(C(L(a), L(a)), L(a)).
+There are no whole-word variables and no alternative association. schema.rs always emits Identifier token0, but noadmit categories supply no corresponding variable action. The actual Scalar edge is one byte. The surviving secondary projection and atomic routes retain open_len1. Pattern is source category0, and PLiteral is its local rule3 after PFail, PEpsilon, PAny. Construct p = lex_w(c,0,3), and W = lex_one().with_open_len(1).times(&p).times(&p).times(&p). Thus open_len1, three summed projection costs, lex_alt_idx0, src_idx0, rule_idx3. Read this through WeightedParse.weight.shared_wpda(). The original forest uses ParseWeight::Exact with a different rank representation. Do not equate those two weight variants.
+
+Exact spans and arities for the ranked rows:
+- Every root spans0..4 and has arity2.
+- a|aa and a|ab: root left literal0..1. Right concat2..4, with literals2..3 and3..4.
+- aa|a: left concat0..2, with literals0..1 and1..2. Root right literal3..4.
+- Each PLiteral has arity1 and exactly DynamicValue::Text with the indicated character.
+Native lexical manifests retain the same byte endpoints. Their extra association has concat0..4 and inner Alt0..3 for a|uv, or concat0..4 and inner Alt1..4 for aa|a. The whole-word variable spans2..4 or0..2 respectively.
+
+Existing helper APIs:
+- Build native expected terms directly with these original enum constructors and Arc. Reuse GeneratedNativeScalarWpdaEngine::semantic_content_key plus ContentKeyCache. Sort exact (key.as_bytes().to_vec(),weight) pairs and compare the whole family.
+- Reuse native_variable::get_or_create_var. Do not hash variable spelling with another identity scheme.
+- For DDL, reuse the constructor lookup pattern in regex_quantifiers.rs::term and the existing DynamicTerm/DynamicValue types. Obtain constructor/category IDs from the original core by label, then set the explicit SourceSpan. Build the exact nested value. Do not derive a desired tree by parsing the same input.
+- Reuse wpda_runtime::{lex_one,lex_w}, rigail::Semiring::times, and BP_TIER_CROSSCAT_PROJECTION. Assert the fixed source category/local-row coordinates against original descriptors before using the table.
+- Keep existing forest and generated/owned comparisons as additional checks. They are not the independent oracle.
+
+No parser, evaluator, codec, production change, or new proof is proposed. If a run contradicts this source-derived roster or full weight, retain that contradiction and inspect the existing route/packing source. Do not replace the expected table with the observed output.

@@ -1,0 +1,59 @@
+{
+  "task": 8539,
+  "plan_note": 28718,
+  "recorded_at": "2026-11-13T04:26:09.682735+00:00",
+  "kind": "reviewed_test_oracle_correction",
+  "new_theorems": 0,
+  "production_changes": false,
+  "sources": {
+    "formal/rocq/prattail_wpda_runtime/theories/LexicalInfixReturn.v": "d017570d247d81c9104a1447f58204453b290e6ea5d47945d8e645f08f9c0fee",
+    "formal/rocq/runtime_grammar/theories/OwnedExplicitPrattLevels.v": "508f5596d8b18b57ce02bdb6e98af5174d66d55b8eec3bdcf15bfa4fcf5c84c3",
+    "macros/src/gen/runtime/wpda_codegen/binder.rs": "75d76ced0cc12cd38a74027341cf6c70223fc274fd9052828a2c9ba141dc8d8e",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/infix.rs": "d51820c6056f5b1641b613d3ef8ac7b45712210c7288dffae6ce7bea648ccfd5",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "prattail/src/wpda_walker.rs": "3c575e5814327617eaf58f63fcec7462eb11a8130dc5adb196b5982cb67bc0ce",
+    "rigail/src/lex_weight.rs": "8c010bea77b251bc85c54684e020503a656dbf31bb44d208de2790b2e1011c04"
+  },
+  "native_classes": {
+    "a|aa": 10,
+    "a|ab": 10,
+    "aa|a": 6
+  },
+  "native_weight_multiplicities": {
+    "a|aa": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "a|ab": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "aa|a": [
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  "precedence_basis": [
+    "LexicalInfixReturn.admitted_primary_keeps_precedence",
+    "LexicalInfixReturn.return_branch_is_exact",
+    "OwnedExplicitPrattLevels.none_retains_complete_original_callback"
+  ],
+  "weight_basis": "Semantic child factors precede local packing factors. Structural carrier factors retain their existing traversal order.",
+  "expected_weights": {
+    "nullable": "A * L",
+    "cyclic_exit": "E * O",
+    "repaired_child": "A * (one * (L * R))"
+  },
+  "retained_failures": [
+    "focused/owned_engine_parity-attempt1.log",
+    "focused/mettail_prattail-leading_call_-attempt1.log"
+  ],
+  "implementation_status": "reviewed_before_test_corrections"
+}

@@ -1,0 +1,24 @@
+
+running 6 tests
+test wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit ... ok
+test wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges ... ok
+test wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families ... FAILED
+test wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps ... ok
+test wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor ... ok
+test wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack ... ok
+
+failures:
+
+---- wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families stdout ----
+
+thread 'wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families' (4095873) panicked at prattail/src/wpda_walker.rs:26351:13:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 4011 filtered out; finished in 0.19s

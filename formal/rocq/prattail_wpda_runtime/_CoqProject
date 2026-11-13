@@ -12,6 +12,8 @@ theories/CastLookaheadHostSynthesis.v
 theories/CastRehostOutputProjection.v
 theories/RecoveryBound.v
 theories/RecoverySignature.v
+theories/RecoveryMarkerAttachment.v
+theories/RecoveryEventIndex.v
 theories/FiniteHarness.v
 theories/CohortQuotient.v
 theories/ChainAbsorb.v

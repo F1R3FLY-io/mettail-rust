@@ -1,0 +1,10 @@
+
+running 6 tests
+test gss::tests::test_canonical_gll_create_after_pop_replay ... ok
+test gss::tests::test_canonical_gll_create_idempotent_dedup ... ok
+test gss::tests::test_canonical_gll_edge_label_roundtrip ... ok
+test gss::tests::test_canonical_gll_pop_duplicate_same_identity_oplus_merges ... ok
+test gss::tests::test_canonical_gll_pop_enumerates_all_predecessors ... ok
+test gss::tests::test_canonical_gll_pop_records_action_weight_first_wins ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4011 filtered out; finished in 0.00s

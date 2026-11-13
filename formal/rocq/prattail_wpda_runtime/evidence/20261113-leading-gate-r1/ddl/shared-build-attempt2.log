@@ -1,0 +1,1858 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+warning: `prattail` (lib) generated 1 warning (1 duplicate)
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+warning: unused import: `mettail_ast::types::TypeExpr`
+  --> macros/src/gen/capture.rs:73:5
+   |
+73 | use mettail_ast::types::TypeExpr;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CollectionSepInfo`
+   --> macros/src/gen/runtime/wpda_codegen/binder.rs:173:49
+    |
+173 |     ActionArgKind, BinderPosition, BinderShape, CollectionSepInfo,
+    |                                                 ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `PatternOp` and `SyntaxExpr`
+  --> macros/src/gen/runtime/wpda_codegen/collection.rs:15:41
+   |
+15 | use mettail_ast::grammar::{GrammarRule, PatternOp, SyntaxExpr, TermParam};
+   |                                         ^^^^^^^^^  ^^^^^^^^^^
+
+warning: enum `Generator` is never used
+  --> macros/src/gen/generatability.rs:86:17
+   |
+86 | pub(crate) enum Generator {
+   |                 ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `ALL` and `as_str` are never used
+   --> macros/src/gen/generatability.rs:99:22
+    |
+ 97 | impl Generator {
+    | -------------- associated items in this implementation
+ 98 |     /// Every generator, so the census cannot range over a subset by omission.
+ 99 |     pub(crate) const ALL: [Generator; 4] =
+    |                      ^^^
+...
+103 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: variants `NoStaticLeafForField`, `CollectionElementSetup`, and `MultiBinderVecBinder` are never constructed
+   --> macros/src/gen/generatability.rs:142:5
+    |
+119 | pub(crate) enum GeneratorGap {
+    |                 ------------ variants in this enum
+...
+142 |     NoStaticLeafForField,
+    |     ^^^^^^^^^^^^^^^^^^^^
+...
+145 |     CollectionElementSetup,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+...
+148 |     MultiBinderVecBinder,
+    |     ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `GeneratorGap` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `as_str` is never used
+   --> macros/src/gen/generatability.rs:173:25
+    |
+171 | impl GeneratorGap {
+    | ----------------- method in this implementation
+172 |     /// The stable, assertable spelling.
+173 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: enum `Generatability` is never used
+   --> macros/src/gen/generatability.rs:198:17
+    |
+198 | pub(crate) enum Generatability {
+    |                 ^^^^^^^^^^^^^^
+
+warning: method `gap` is never used
+   --> macros/src/gen/generatability.rs:207:25
+    |
+205 | impl Generatability {
+    | ------------------- method in this implementation
+206 |     /// The gap, when refused.
+207 |     pub(crate) const fn gap(self) -> Option<GeneratorGap> {
+    |                         ^^^
+
+warning: function `generatability` is never used
+   --> macros/src/gen/generatability.rs:224:15
+    |
+224 | pub(crate) fn generatability(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `unit_variant_gap` is never used
+   --> macros/src/gen/generatability.rs:386:15
+    |
+386 | pub(crate) fn unit_variant_gap(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:496:16
+    |
+484 | pub(crate) struct CommRewrite {
+    |                   ----------- field in this struct
+...
+496 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `CommRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:811:16
+    |
+801 | pub(crate) struct StructuralAcRewrite {
+    |                   ------------------- field in this struct
+...
+811 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `StructuralAcRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `source` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:102:5
+    |
+ 98 | pub(crate) struct SemanticFieldLayout<'src> {
+    |                   ------------------- field in this struct
+...
+102 |     source: FieldSource<'src>,
+    |     ^^^^^^
+    |
+    = note: `SemanticFieldLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `source` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:118:19
+    |
+105 | impl<'src> SemanticFieldLayout<'src> {
+    | ------------------------------------ method in this implementation
+...
+118 |     pub(crate) fn source(&self) -> FieldSource<'src> {
+    |                   ^^^^^^
+
+warning: field `provenance` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:131:5
+    |
+125 | pub(crate) struct SemanticVariantLayout<'src> {
+    |                   --------------------- field in this struct
+...
+131 |     provenance: VariantProvenance<'src>,
+    |     ^^^^^^^^^^
+    |
+    = note: `SemanticVariantLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `provenance` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:139:19
+    |
+134 | impl<'src> SemanticVariantLayout<'src> {
+    | -------------------------------------- method in this implementation
+...
+139 |     pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+    |                   ^^^^^^^^^^
+
+warning: methods `position`, `positions`, `refusals`, and `refusal_errors` are never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- methods in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn positions(&self) -> &[WithheldPosition] {
+    |                   ^^^^^^^^^
+...
+165 |     pub(crate) fn refusals(&self) -> &[WithholdingRefusal] {
+    |                   ^^^^^^^^
+...
+199 |     pub(crate) fn refusal_errors(&self) -> Vec<proc_macro2::TokenStream> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `emit_action_for_body` is never used
+   --> macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:131:8
+    |
+131 | pub fn emit_action_for_body(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1671:4
+     |
+1671 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1838:4
+     |
+1838 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1876:4
+     |
+1876 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1955:4
+     |
+1955 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `slot`, `argument`, and `optional` are never read
+    --> macros/src/gen/term_ops/subst.rs:3741:9
+     |
+3740 |     Authored {
+     |     -------- fields in this variant
+3741 |         slot: crate::gen::capture::FieldSlotSource<'a>,
+     |         ^^^^
+3742 |         argument: Option<usize>,
+     |         ^^^^^^^^
+3743 |         optional: bool,
+     |         ^^^^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `index` and `item` are never read
+    --> macros/src/gen/term_ops/subst.rs:3746:9
+     |
+3745 |     Item {
+     |     ---- fields in this variant
+3746 |         index: usize,
+     |         ^^^^^
+3747 |         item: &'a GrammarItem,
+     |         ^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `binder_index`, `body_index`, and `items` are never read
+    --> macros/src/gen/term_ops/subst.rs:3750:9
+     |
+3749 |     ItemScope {
+     |     --------- fields in this variant
+3750 |         binder_index: usize,
+     |         ^^^^^^^^^^^^
+3751 |         body_index: usize,
+     |         ^^^^^^^^^^
+3752 |         items: &'a [GrammarItem],
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `index` is never read
+    --> macros/src/gen/term_ops/subst.rs:3755:9
+     |
+3754 |     Generated {
+     |     --------- field in this variant
+3755 |         index: usize,
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `rule` and `generated_ordinal` are never read
+    --> macros/src/gen/term_ops/subst.rs:3792:16
+     |
+3791 | pub(crate) struct VariantProvenance<'a> {
+     |                   ----------------- fields in this struct
+3792 |     pub(crate) rule: Option<&'a GrammarRule>,
+     |                ^^^^
+3793 |     pub(crate) generated_ordinal: Option<usize>,
+     |                ^^^^^^^^^^^^^^^^^
+     |
+     = note: `VariantProvenance` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `variant_kind_from_term_context` is never used
+    --> macros/src/gen/term_ops/subst.rs:4076:15
+     |
+4076 | pub(crate) fn variant_kind_from_term_context(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `variant_kind_from_items` is never used
+    --> macros/src/gen/term_ops/subst.rs:4216:15
+     |
+4216 | pub(crate) fn variant_kind_from_items(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib) generated 34 warnings (run `cargo fix --lib -p macros` to apply 3 suggestions)
+   Compiling simulation v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/simulation)
+   Compiling dovetail-runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime)
+warning: unused variable: `rest`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+   Compiling languages v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages)
+  linting grammar `Rholang`
+warning[D02] (Rholang): 28 unresolvable ambiguity in 8 categories
+  CostSig: unresolvable ambiguity at [LParen] between CostSigGroup and CostSigGround — no finite lookahead can disambiguate
+  DdlCatDecl: unresolvable ambiguity at [Kw_6e_6f_61_64_6d_69_74] between DdlCategoryNoAdmit and DdlCategoryNoAdmitCarrier — no finite lookahead can disambiguate
+  DdlImport: unresolvable ambiguity at [Kw_69_6d_70_6f_72_74] between DdlImportModuleAs and DdlImportFromModule — no finite lookahead can disambiguate
+  DdlRewrite: unresolvable ambiguity at [Kw_70_72_6f_6a_65_63_74_69_6f_6e] between DdlRewriteProjection and DdlRewriteCarrierProjection — no finite lookahead can disambiguate
+  DdlRuleAst[1]: unresolvable ambiguity at [Ident] between DdlRuleAstBoolean and DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat and DdlRuleAstFixed and DdlRuleAstBytes and DdlRuleAstFloat — no finite lookahead can disambiguate
+  DdlRuleAst[2]: unresolvable ambiguity at [LParen] between DdlRuleAstSubst and DdlRuleAstBoolean and DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat and DdlRuleAstFixed and DdlRuleAstBytes and DdlRuleAstFloat — no finite lookahead can disambiguate
+  DdlRuleAst[3]: unresolvable ambiguity at [Minus] between DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat — no finite lookahead can disambiguate
+  ForRow[1]: unresolvable ambiguity at [At, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[2]: unresolvable ambiguity at [Ident, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[3]: unresolvable ambiguity at [LArrow, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[4]: unresolvable ambiguity at [LParen, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[5]: unresolvable ambiguity at [LtEq, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  InputBind[1]: unresolvable ambiguity at [At, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[2]: unresolvable ambiguity at [At, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  InputBind[3]: unresolvable ambiguity at [Ident, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[4]: unresolvable ambiguity at [Ident, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  InputBind[5]: unresolvable ambiguity at [LArrow] between InputBindEmptyQuery and InputBindEmpty and InputBindCostSignedEmpty — no finite lookahead can disambiguate
+  InputBind[6]: unresolvable ambiguity at [LParen, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[7]: unresolvable ambiguity at [LParen, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  Proc[1]: unresolvable ambiguity at [At, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[2]: unresolvable ambiguity at [At, Kw_4e_69_6c, Bang, LParen] between POutputNil and POutputNilEmpty and POutputNil2Plus — no finite lookahead can disambiguate
+  Proc[3]: unresolvable ambiguity at [At, Kw_4e_69_6c, LParen] between PPersistOutputNil and PPersistOutputNilEmpty and PPersistOutputNil2Plus — no finite lookahead can disambiguate
+  Proc[4]: unresolvable ambiguity at [Ident, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[5]: unresolvable ambiguity at [Integer] between CastInt and CastUInt32 — no finite lookahead can disambiguate
+  Proc[6]: unresolvable ambiguity at [Kw_66_6f_72, LParen] between PForUser and PForCostSigned — no finite lookahead can disambiguate
+  Proc[7]: unresolvable ambiguity at [Kw_6e_65_77] between PNew and PNewUris — no finite lookahead can disambiguate
+  Proc[8]: unresolvable ambiguity at [LParen, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[9]: unresolvable ambiguity at [Minus] between CastBigRat and CastInt and CastBigInt — no finite lookahead can disambiguate
+  = hint: this is an inherent grammar conflict; consider adding a distinguishing terminal or factoring the grammar
+warning[D03] (Rholang): 4 unreachable trie rule(s) in 3 categories
+  DdlRuleAstRemainderTail: rule DdlRuleAstTailRemainder is unreachable in trie dispatch — shadowed by higher-priority paths
+  InputBind: rule InputBindCostSigned is unreachable in trie dispatch — shadowed by higher-priority paths
+  Proc[1]: rule PDrop is unreachable in trie dispatch — shadowed by higher-priority paths
+  Proc[2]: rule PCostSignedTerm is unreachable in trie dispatch — shadowed by higher-priority paths
+  = hint: check for duplicate prefix patterns or conflicting priorities
+warning[G01] (Rholang): left-recursive rule `CostStackPar` in category `CostStack` (first item is NonTerminal of same category)
+  --> <macro>:748:8
+  = in category `CostStack`, rule `CostStackPar`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `MethodCall` in category `Proc` (first item is NonTerminal of same category)
+  --> <macro>:2581:8
+  = in category `Proc`, rule `MethodCall`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryTypes` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2704:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryTypes`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryExports` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2706:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryExports`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryReplacements` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2708:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryReplacements`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryTerms` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2710:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryTerms`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryEquations` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2712:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryEquations`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryRewritesNamed` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2714:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryRewritesNamed`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryRewrites` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2716:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryRewrites`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryOptions` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2718:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryOptions`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `DdlTheoryData` in category `DdlTheoryExpr` (first item is NonTerminal of same category)
+  --> <macro>:2720:8
+  = in category `DdlTheoryExpr`, rule `DdlTheoryData`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `PLookahead` in category `Proc` (first item is NonTerminal of same category)
+  --> <macro>:3003:8
+  = in category `Proc`, rule `PLookahead`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G01] (Rholang): left-recursive rule `PLookaheadAll` in category `Proc` (first item is NonTerminal of same category)
+  --> <macro>:3004:8
+  = in category `Proc`, rule `PLookaheadAll`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[G03] (Rholang): 15 ambiguous prefix dispatch in 10 categories
+  CostStackChain: ambiguous prefix dispatch for token `(` in category `CostStackChain`: rules [CostStackChainEmpty, CostStackChainGroup] all match
+  DdlCatDecl: ambiguous prefix dispatch for token `noadmit` in category `DdlCatDecl`: rules [DdlCategoryNoAdmit, DdlCategoryNoAdmitCarrier] all match
+  DdlImport: ambiguous prefix dispatch for token `import` in category `DdlImport`: rules [DdlImportModuleAs, DdlImportFromModule] all match
+  DdlPremise: ambiguous prefix dispatch for token `if` in category `DdlPremise`: rules [DdlPremise, DdlIntrinsicPremise] all match
+  DdlRewrite: ambiguous prefix dispatch for token `projection` in category `DdlRewrite`: rules [DdlRewriteProjection, DdlRewriteCarrierProjection] all match
+  DdlRuleAst[1]: ambiguous prefix dispatch for token `{` in category `DdlRuleAst`: rules [DdlRuleAstCollectionEmpty, DdlRuleAstCollection, DdlRuleAstRemainderOnly, DdlRuleAstCollectionRemainder, DdlRuleAstTypedCollectionEmpty, DdlRuleAstTypedCollection, DdlRuleAstTypedRemainderOnly, DdlRuleAstTypedCollectionRemainder] all match
+  DdlRuleAst[2]: ambiguous prefix dispatch for token `(` in category `DdlRuleAst`: rules [DdlRuleAstSubst, DdlRuleAstHostSExp, DdlRuleAstSExp] all match
+  DdlTheoryExpr: ambiguous prefix dispatch for token `Rewrites` in category `DdlTheoryExpr`: rules [DdlTheoryRewritesNamedImplicit, DdlTheoryRewritesImplicit] all match
+  InputBind[1]: ambiguous prefix dispatch for token `<-` in category `InputBind`: rules [InputBindEmptyQuery, InputBindEmpty] all match
+  InputBind[2]: ambiguous prefix dispatch for token `{%` in category `InputBind`: rules [InputBindCostSigned, InputBindCostSignedEmpty] all match
+  InputBind[3]: ambiguous prefix dispatch for token `@` in category `InputBind`: rules [InputBindQuotedQuery, InputBindQuoted, InputBindQuotedPersistent] all match
+  Name: ambiguous prefix dispatch for token `@` in category `Name`: rules [NQuote, NQuoteNil, NQuoteShort] all match
+  Proc[1]: ambiguous prefix dispatch for token `@` in category `Proc`: rules [POutputNil, PPersistOutputNil, POutputQuoted, POutputShort, PPersistOutputShort, POutputNilEmpty, PPersistOutputNilEmpty, POutputQuotedEmpty, POutputShortEmpty, PPersistOutputShortEmpty, POutputNil2Plus, PPersistOutputNil2Plus, POutputQuoted2Plus, POutputShort2Plus, PPersistOutputShort2Plus] all match
+  Proc[2]: ambiguous prefix dispatch for token `for` in category `Proc`: rules [PForUser, PForCostSigned] all match
+  Proc[3]: ambiguous prefix dispatch for token `new` in category `Proc`: rules [PNew, PNewUris] all match
+  = hint: add unique dispatch tokens to disambiguate; WFST auto-assigns weights by declaration order when prefixes overlap
+warning[W01] (Rholang): 4 rules are unreachable (dead code)
+  DdlEquation: DdlEquationConditional
+  DdlFreshnesses: DdlFreshnessMore
+  DdlPremises: DdlPremiseMore
+  Proc: PPersistOutputEmpty
+  = hint: remove the rule or add a unique dispatch token
+warning[W05] (Rholang): 33 ambiguities resolved by tropical shortest path
+  BigRat: BigRat→BigRatLit, BigRat→BigRatLit; BigRat→BigRatLit, BigRat→BigRatLit
+  DdlCatDecl: Kw_6e_6f_61_64_6d_69_74→DdlCategoryNoAdmit (vs VarDdlCatDecl wt 11.00)
+  DdlFreshnesses: Kw_69_66→DdlFreshnessOne (vs DdlFreshnessMore wt 0.67)
+  DdlModuleItem: Kw_53_65_74→DdlModuleProcItem (vs VarDdlModuleItem wt 11.00); Kw_50_50_61_72→DdlModuleProcItem (vs VarDdlModuleItem wt 11.00); Kw_4d_6f_64_75_6c_65→DdlModuleProcItem (vs VarDdlModuleItem wt 11.00); Kw_54_68_65_6f_72_79→DdlModuleProcItem (vs VarDdlModuleItem wt 11.00); Kw_69_6d_70_6f_72_74→DdlModuleProcItem (vs VarDdlModuleItem wt 11.00); Kw_74_68_65_6f_72_79→DdlModuleTheoryItem (vs VarDdlModuleItem wt 11.00)
+  DdlPremises: Kw_69_66→DdlPremiseOne (vs DdlPremiseMore wt 0.67)
+  DdlSort: Kw_53_65_74→DdlSortSet (vs VarDdlSort wt 11.00); Kw_4c_69_73_74→DdlSortList (vs VarDdlSort wt 11.00); Kw_48_61_73_68_42_61_67→DdlSortHashBag (vs VarDdlSort wt 11.00)
+  DdlTermRule: Kw_74_6f_6b_65_6e→DdlToken (vs VarDdlTermRule wt 11.00)
+  DdlTheoryExpr: Kw_6c_65_74→DdlTheoryLet (vs VarDdlTheoryExpr wt 11.00); Kw_44_61_74_61→DdlTheoryDataImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_66_72_65_65→DdlTheoryFree (vs VarDdlTheoryExpr wt 11.00); Kw_45_6d_70_74_79→DdlTheoryEmpty (vs VarDdlTheoryExpr wt 11.00); Kw_54_65_72_6d_73→DdlTheoryTermsImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_54_79_70_65_73→DdlTheoryTypesImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_45_78_70_6f_72_74_73→DdlTheoryExportsImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_4f_70_74_69_6f_6e_73→DdlTheoryOptionsImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_52_65_77_72_69_74_65_73→DdlTheoryRewritesNamedImplicit (vs DdlTheoryRewritesImplicit wt 0.50, VarDdlTheoryExpr wt 11.00); Kw_45_71_75_61_74_69_6f_6e_73→DdlTheoryEquationsImplicit (vs VarDdlTheoryExpr wt 11.00); Kw_52_65_70_6c_61_63_65_6d_65_6e_74_73→DdlTheoryReplacementsImplicit (vs VarDdlTheoryExpr wt 11.00)
+  Fixed: Fixed→FixedLit, Fixed→FixedLit
+  Proc: Kw_53_65_74→CastSet (vs VarProc wt 11.00); Kw_50_50_61_72→SpatialPPar (vs VarProc wt 11.00); Kw_4d_6f_64_75_6c_65→DdlModule (vs VarProc wt 11.00); Kw_54_68_65_6f_72_79→DdlTheory (vs VarProc wt 11.00); Kw_69_6d_70_6f_72_74→DdlModuleImported (vs VarProc wt 11.00)
+  Set: Kw_53_65_74→SetLit (vs VarSet wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[V03] (Rholang): term pattern `Fixed` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `Float` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `Bool` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `Str` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `Bytes` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `ReadZipper` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[V03] (Rholang): term pattern `WriteZipper` not in regular tree language
+  = hint: add a rule or transition to recognize this term pattern
+warning[N01] (Rholang): Petri net coverability detects potential deadlock (64 places, 2 transitions)
+  = hint: review parallel composition operators for potential blocking patterns
+warning[N02] (Rholang): 64 places with unbounded token capacity: [CostSig, Name, Proc, CostStackChain, CostStack, InputBind, Uri, BigRat, Fixed, Float, Int, BigInt, UInt32, Bool, Str, Bytes, List, Bag, Map, Set, Pathmap, ReadZipper, WriteZipper, DdlTheoryExpr, DdlPath, DdlImport, DdlImports, DdlCarrier, DdlTermRule, DdlTermAttr, DdlRewriteContextType, DdlFreshness, DdlFreshnesses, DdlRuleAst, DdlSort, DdlPremise, DdlPremises, DdlProjectionDirection, DdlProjectionCarrierMode, DdlProjectionRowHead, DdlProjectionPremises, DdlRuleAstItems, DdlRuleAstRemainderName, DdlRuleAstRemainderTail, ForRow, DdlModuleItem, DdlParam, DdlCatDecl, DdlOptionSection, DdlLimitEntry, DdlExport, DdlReplacement, DdlRegPiece, DdlRegClassPiece, DdlBinding, DdlSyntaxItem, DdlEquation, DdlRewrite, DdlProjectionRule, DdlProjectionBinding, DdlProjectionPremise, DdlPremiseInput, DdlRewriteBinding, DdlRewriteContextBinding]
+  = hint: consider adding a capacity bound to prevent resource exhaustion
+warning[N05] (Rholang): 1995 category pairs are not bisimilar: (Proc,Name); (Proc,InputBind); (Proc,ForRow); (Proc,CostSig); (Proc,CostStack); (Proc,CostStackChain); (Proc,Int); (Proc,UInt32); (Proc,BigInt); (Proc,BigRat); (Proc,Fixed); (Proc,Float); (Proc,Bool); (Proc,Str); (Proc,Uri); (Proc,Bytes); (Proc,List); (Proc,Bag); (Proc,Map); (Proc,Set); (Proc,Pathmap); (Proc,DdlImports); (Proc,DdlImport); (Proc,DdlModuleItem); (Proc,DdlParam); (Proc,DdlPath); (Proc,DdlTheoryExpr); (Proc,DdlCatDecl); (Proc,DdlCarrier); (Proc,DdlOptionSection); (Proc,DdlLimitEntry); (Proc,DdlExport); (Proc,DdlReplacement); (Proc,DdlTermRule); (Proc,DdlTermAttr); (Proc,DdlRegPiece); (Proc,DdlRegClassPiece); (Proc,DdlBinding); (Proc,DdlSort); (Proc,DdlSyntaxItem); (Proc,DdlEquation); (Proc,DdlFreshnesses); (Proc,DdlFreshness); (Proc,DdlRewrite); (Proc,DdlProjectionDirection); (Proc,DdlProjectionRule); (Proc,DdlProjectionCarrierMode); (Proc,DdlProjectionRowHead); (Proc,DdlProjectionBinding); (Proc,DdlProjectionPremises); (Proc,DdlProjectionPremise); (Proc,DdlPremises); (Proc,DdlPremise); (Proc,DdlPremiseInput); (Proc,DdlRewriteBinding); (Proc,DdlRewriteContextBinding); (Proc,DdlRewriteContextType); (Proc,DdlRuleAstItems); (Proc,DdlRuleAstRemainderTail); (Proc,DdlRuleAstRemainderName); (Proc,DdlRuleAst); (Proc,ReadZipper); (Proc,WriteZipper); (Name,InputBind); (Name,ForRow); (Name,CostSig); (Name,CostStack); (Name,CostStackChain); (Name,Int); (Name,UInt32); (Name,BigInt); (Name,BigRat); (Name,Fixed); (Name,Float); (Name,Bool); (Name,Str); (Name,Uri); (Name,Bytes); (Name,List); (Name,Bag); (Name,Map); (Name,Set); (Name,Pathmap); (Name,DdlImports); (Name,DdlImport); (Name,DdlModuleItem); (Name,DdlParam); (Name,DdlPath); (Name,DdlTheoryExpr); (Name,DdlCatDecl); (Name,DdlCarrier); (Name,DdlOptionSection); (Name,DdlLimitEntry); (Name,DdlExport); (Name,DdlReplacement); (Name,DdlTermRule); (Name,DdlTermAttr); (Name,DdlRegPiece); (Name,DdlRegClassPiece); (Name,DdlBinding); (Name,DdlSort); (Name,DdlSyntaxItem); (Name,DdlEquation); (Name,DdlFreshnesses); (Name,DdlFreshness); (Name,DdlRewrite); (Name,DdlProjectionDirection); (Name,DdlProjectionRule); (Name,DdlProjectionCarrierMode); (Name,DdlProjectionRowHead); (Name,DdlProjectionBinding); (Name,DdlProjectionPremises); (Name,DdlProjectionPremise); (Name,DdlPremises); (Name,DdlPremise); (Name,DdlPremiseInput); (Name,DdlRewriteBinding); (Name,DdlRewriteContextBinding); (Name,DdlRewriteContextType); (Name,DdlRuleAstItems); (Name,DdlRuleAstRemainderTail); (Name,DdlRuleAstRemainderName); (Name,DdlRuleAst); (Name,ReadZipper); (Name,WriteZipper); (InputBind,ForRow); (InputBind,CostSig); (InputBind,CostStack); (InputBind,CostStackChain); (InputBind,Int); (InputBind,UInt32); (InputBind,BigInt); (InputBind,BigRat); (InputBind,Fixed); (InputBind,Float); (InputBind,Bool); (InputBind,Str); (InputBind,Uri); (InputBind,Bytes); (InputBind,List); (InputBind,Bag); (InputBind,Map); (InputBind,Set); (InputBind,Pathmap); (InputBind,DdlImports); (InputBind,DdlImport); (InputBind,DdlModuleItem); (InputBind,DdlParam); (InputBind,DdlPath); (InputBind,DdlTheoryExpr); (InputBind,DdlCatDecl); (InputBind,DdlCarrier); (InputBind,DdlOptionSection); (InputBind,DdlLimitEntry); (InputBind,DdlExport); (InputBind,DdlReplacement); (InputBind,DdlTermRule); (InputBind,DdlTermAttr); (InputBind,DdlRegPiece); (InputBind,DdlRegClassPiece); (InputBind,DdlBinding); (InputBind,DdlSort); (InputBind,DdlSyntaxItem); (InputBind,DdlEquation); (InputBind,DdlFreshnesses); (InputBind,DdlFreshness); (InputBind,DdlRewrite); (InputBind,DdlProjectionDirection); (InputBind,DdlProjectionRule); (InputBind,DdlProjectionCarrierMode); (InputBind,DdlProjectionRowHead); (InputBind,DdlProjectionBinding); (InputBind,DdlProjectionPremises); (InputBind,DdlProjectionPremise); (InputBind,DdlPremises); (InputBind,DdlPremise); (InputBind,DdlPremiseInput); (InputBind,DdlRewriteBinding); (InputBind,DdlRewriteContextBinding); (InputBind,DdlRewriteContextType); (InputBind,DdlRuleAstItems); (InputBind,DdlRuleAstRemainderTail); (InputBind,DdlRuleAstRemainderName); (InputBind,DdlRuleAst); (InputBind,ReadZipper); (InputBind,WriteZipper); (ForRow,CostSig); (ForRow,CostStack); (ForRow,CostStackChain); (ForRow,Int); (ForRow,UInt32); (ForRow,BigInt); (ForRow,BigRat); (ForRow,Fixed); (ForRow,Float); (ForRow,Bool); (ForRow,Str); (ForRow,Uri); (ForRow,Bytes); (ForRow,List); (ForRow,Bag); (ForRow,Map); (ForRow,Set); (ForRow,Pathmap); (ForRow,DdlImports); (ForRow,DdlImport); (ForRow,DdlModuleItem); (ForRow,DdlParam); (ForRow,DdlPath); (ForRow,DdlTheoryExpr); (ForRow,DdlCatDecl); (ForRow,DdlCarrier); (ForRow,DdlOptionSection); (ForRow,DdlLimitEntry); (ForRow,DdlExport); (ForRow,DdlReplacement); (ForRow,DdlTermRule); (ForRow,DdlTermAttr); (ForRow,DdlRegPiece); (ForRow,DdlRegClassPiece); (ForRow,DdlBinding); (ForRow,DdlSort); (ForRow,DdlSyntaxItem); (ForRow,DdlEquation); (ForRow,DdlFreshnesses); (ForRow,DdlFreshness); (ForRow,DdlRewrite); (ForRow,DdlProjectionDirection); (ForRow,DdlProjectionRule); (ForRow,DdlProjectionCarrierMode); (ForRow,DdlProjectionRowHead); (ForRow,DdlProjectionBinding); (ForRow,DdlProjectionPremises); (ForRow,DdlProjectionPremise); (ForRow,DdlPremises); (ForRow,DdlPremise); (ForRow,DdlPremiseInput); (ForRow,DdlRewriteBinding); (ForRow,DdlRewriteContextBinding); (ForRow,DdlRewriteContextType); (ForRow,DdlRuleAstItems); (ForRow,DdlRuleAstRemainderTail); (ForRow,DdlRuleAstRemainderName); (ForRow,DdlRuleAst); (ForRow,ReadZipper); (ForRow,WriteZipper); (CostSig,CostStack); (CostSig,CostStackChain); (CostSig,Int); (CostSig,UInt32); (CostSig,BigInt); (CostSig,BigRat); (CostSig,Fixed); (CostSig,Float); (CostSig,Bool); (CostSig,Str); (CostSig,Uri); (CostSig,Bytes); (CostSig,List); (CostSig,Bag); (CostSig,Map); (CostSig,Set); (CostSig,Pathmap); (CostSig,DdlImports); (CostSig,DdlImport); (CostSig,DdlModuleItem); (CostSig,DdlParam); (CostSig,DdlPath); (CostSig,DdlTheoryExpr); (CostSig,DdlCatDecl); (CostSig,DdlCarrier); (CostSig,DdlOptionSection); (CostSig,DdlLimitEntry); (CostSig,DdlExport); (CostSig,DdlReplacement); (CostSig,DdlTermRule); (CostSig,DdlTermAttr); (CostSig,DdlRegPiece); (CostSig,DdlRegClassPiece); (CostSig,DdlBinding); (CostSig,DdlSort); (CostSig,DdlSyntaxItem); (CostSig,DdlEquation); (CostSig,DdlFreshnesses); (CostSig,DdlFreshness); (CostSig,DdlRewrite); (CostSig,DdlProjectionDirection); (CostSig,DdlProjectionRule); (CostSig,DdlProjectionCarrierMode); (CostSig,DdlProjectionRowHead); (CostSig,DdlProjectionBinding); (CostSig,DdlProjectionPremises); (CostSig,DdlProjectionPremise); (CostSig,DdlPremises); (CostSig,DdlPremise); (CostSig,DdlPremiseInput); (CostSig,DdlRewriteBinding); (CostSig,DdlRewriteContextBinding); (CostSig,DdlRewriteContextType); (CostSig,DdlRuleAstItems); (CostSig,DdlRuleAstRemainderTail); (CostSig,DdlRuleAstRemainderName); (CostSig,DdlRuleAst); (CostSig,ReadZipper); (CostSig,WriteZipper); (CostStack,CostStackChain); (CostStack,Int); (CostStack,UInt32); (CostStack,BigInt); (CostStack,BigRat); (CostStack,Fixed); (CostStack,Float); (CostStack,Bool); (CostStack,Str); (CostStack,Uri); (CostStack,Bytes); (CostStack,List); (CostStack,Bag); (CostStack,Map); (CostStack,Set); (CostStack,Pathmap); (CostStack,DdlImports); (CostStack,DdlImport); (CostStack,DdlModuleItem); (CostStack,DdlParam); (CostStack,DdlPath); (CostStack,DdlTheoryExpr); (CostStack,DdlCatDecl); (CostStack,DdlCarrier); (CostStack,DdlOptionSection); (CostStack,DdlLimitEntry); (CostStack,DdlExport); (CostStack,DdlReplacement); (CostStack,DdlTermRule); (CostStack,DdlTermAttr); (CostStack,DdlRegPiece); (CostStack,DdlRegClassPiece); (CostStack,DdlBinding); (CostStack,DdlSort); (CostStack,DdlSyntaxItem); (CostStack,DdlEquation); (CostStack,DdlFreshnesses); (CostStack,DdlFreshness); (CostStack,DdlRewrite); (CostStack,DdlProjectionDirection); (CostStack,DdlProjectionRule); (CostStack,DdlProjectionCarrierMode); (CostStack,DdlProjectionRowHead); (CostStack,DdlProjectionBinding); (CostStack,DdlProjectionPremises); (CostStack,DdlProjectionPremise); (CostStack,DdlPremises); (CostStack,DdlPremise); (CostStack,DdlPremiseInput); (CostStack,DdlRewriteBinding); (CostStack,DdlRewriteContextBinding); (CostStack,DdlRewriteContextType); (CostStack,DdlRuleAstItems); (CostStack,DdlRuleAstRemainderTail); (CostStack,DdlRuleAstRemainderName); (CostStack,DdlRuleAst); (CostStack,ReadZipper); (CostStack,WriteZipper); (CostStackChain,Int); (CostStackChain,UInt32); (CostStackChain,BigInt); (CostStackChain,BigRat); (CostStackChain,Fixed); (CostStackChain,Float); (CostStackChain,Bool); (CostStackChain,Str); (CostStackChain,Uri); (CostStackChain,Bytes); (CostStackChain,List); (CostStackChain,Bag); (CostStackChain,Map); (CostStackChain,Set); (CostStackChain,Pathmap); (CostStackChain,DdlImports); (CostStackChain,DdlImport); (CostStackChain,DdlModuleItem); (CostStackChain,DdlParam); (CostStackChain,DdlPath); (CostStackChain,DdlTheoryExpr); (CostStackChain,DdlCatDecl); (CostStackChain,DdlCarrier); (CostStackChain,DdlOptionSection); (CostStackChain,DdlLimitEntry); (CostStackChain,DdlExport); (CostStackChain,DdlReplacement); (CostStackChain,DdlTermRule); (CostStackChain,DdlTermAttr); (CostStackChain,DdlRegPiece); (CostStackChain,DdlRegClassPiece); (CostStackChain,DdlBinding); (CostStackChain,DdlSort); (CostStackChain,DdlSyntaxItem); (CostStackChain,DdlEquation); (CostStackChain,DdlFreshnesses); (CostStackChain,DdlFreshness); (CostStackChain,DdlRewrite); (CostStackChain,DdlProjectionDirection); (CostStackChain,DdlProjectionRule); (CostStackChain,DdlProjectionCarrierMode); (CostStackChain,DdlProjectionRowHead); (CostStackChain,DdlProjectionBinding); (CostStackChain,DdlProjectionPremises); (CostStackChain,DdlProjectionPremise); (CostStackChain,DdlPremises); (CostStackChain,DdlPremise); (CostStackChain,DdlPremiseInput); (CostStackChain,DdlRewriteBinding); (CostStackChain,DdlRewriteContextBinding); (CostStackChain,DdlRewriteContextType); (CostStackChain,DdlRuleAstItems); (CostStackChain,DdlRuleAstRemainderTail); (CostStackChain,DdlRuleAstRemainderName); (CostStackChain,DdlRuleAst); (CostStackChain,ReadZipper); (CostStackChain,WriteZipper); (Int,UInt32); (Int,BigInt); (Int,BigRat); (Int,Fixed); (Int,Float); (Int,Bool); (Int,Str); (Int,Uri); (Int,Bytes); (Int,List); (Int,Bag); (Int,Map); (Int,Set); (Int,Pathmap); (Int,DdlImports); (Int,DdlImport); (Int,DdlModuleItem); (Int,DdlParam); (Int,DdlPath); (Int,DdlTheoryExpr); (Int,DdlCatDecl); (Int,DdlCarrier); (Int,DdlOptionSection); (Int,DdlLimitEntry); (Int,DdlExport); (Int,DdlReplacement); (Int,DdlTermRule); (Int,DdlTermAttr); (Int,DdlRegPiece); (Int,DdlRegClassPiece); (Int,DdlBinding); (Int,DdlSort); (Int,DdlSyntaxItem); (Int,DdlEquation); (Int,DdlFreshnesses); (Int,DdlFreshness); (Int,DdlRewrite); (Int,DdlProjectionDirection); (Int,DdlProjectionRule); (Int,DdlProjectionCarrierMode); (Int,DdlProjectionRowHead); (Int,DdlProjectionBinding); (Int,DdlProjectionPremises); (Int,DdlProjectionPremise); (Int,DdlPremises); (Int,DdlPremise); (Int,DdlPremiseInput); (Int,DdlRewriteBinding); (Int,DdlRewriteContextBinding); (Int,DdlRewriteContextType); (Int,DdlRuleAstItems); (Int,DdlRuleAstRemainderTail); (Int,DdlRuleAstRemainderName); (Int,DdlRuleAst); (Int,ReadZipper); (Int,WriteZipper); (UInt32,BigInt); (UInt32,BigRat); (UInt32,Fixed); (UInt32,Float); (UInt32,Bool); (UInt32,Str); (UInt32,Uri); (UInt32,Bytes); (UInt32,List); (UInt32,Bag); (UInt32,Map); (UInt32,Set); (UInt32,Pathmap); (UInt32,DdlImports); (UInt32,DdlImport); (UInt32,DdlModuleItem); (UInt32,DdlParam); (UInt32,DdlPath); (UInt32,DdlTheoryExpr); (UInt32,DdlCatDecl); (UInt32,DdlCarrier); (UInt32,DdlOptionSection); (UInt32,DdlLimitEntry); (UInt32,DdlExport); (UInt32,DdlReplacement); (UInt32,DdlTermRule); (UInt32,DdlTermAttr); (UInt32,DdlRegPiece); (UInt32,DdlRegClassPiece); (UInt32,DdlBinding); (UInt32,DdlSort); (UInt32,DdlSyntaxItem); (UInt32,DdlEquation); (UInt32,DdlFreshnesses); (UInt32,DdlFreshness); (UInt32,DdlRewrite); (UInt32,DdlProjectionDirection); (UInt32,DdlProjectionRule); (UInt32,DdlProjectionCarrierMode); (UInt32,DdlProjectionRowHead); (UInt32,DdlProjectionBinding); (UInt32,DdlProjectionPremises); (UInt32,DdlProjectionPremise); (UInt32,DdlPremises); (UInt32,DdlPremise); (UInt32,DdlPremiseInput); (UInt32,DdlRewriteBinding); (UInt32,DdlRewriteContextBinding); (UInt32,DdlRewriteContextType); (UInt32,DdlRuleAstItems); (UInt32,DdlRuleAstRemainderTail); (UInt32,DdlRuleAstRemainderName); (UInt32,DdlRuleAst); (UInt32,ReadZipper); (UInt32,WriteZipper); (BigInt,BigRat); (BigInt,Fixed); (BigInt,Float); (BigInt,Bool); (BigInt,Str); (BigInt,Uri); (BigInt,Bytes); (BigInt,List); (BigInt,Bag); (BigInt,Map); (BigInt,Set); (BigInt,Pathmap); (BigInt,DdlImports); (BigInt,DdlImport); (BigInt,DdlModuleItem); (BigInt,DdlParam); (BigInt,DdlPath); (BigInt,DdlTheoryExpr); (BigInt,DdlCatDecl); (BigInt,DdlCarrier); (BigInt,DdlOptionSection); (BigInt,DdlLimitEntry); (BigInt,DdlExport); (BigInt,DdlReplacement); (BigInt,DdlTermRule); (BigInt,DdlTermAttr); (BigInt,DdlRegPiece); (BigInt,DdlRegClassPiece); (BigInt,DdlBinding); (BigInt,DdlSort); (BigInt,DdlSyntaxItem); (BigInt,DdlEquation); (BigInt,DdlFreshnesses); (BigInt,DdlFreshness); (BigInt,DdlRewrite); (BigInt,DdlProjectionDirection); (BigInt,DdlProjectionRule); (BigInt,DdlProjectionCarrierMode); (BigInt,DdlProjectionRowHead); (BigInt,DdlProjectionBinding); (BigInt,DdlProjectionPremises); (BigInt,DdlProjectionPremise); (BigInt,DdlPremises); (BigInt,DdlPremise); (BigInt,DdlPremiseInput); (BigInt,DdlRewriteBinding); (BigInt,DdlRewriteContextBinding); (BigInt,DdlRewriteContextType); (BigInt,DdlRuleAstItems); (BigInt,DdlRuleAstRemainderTail); (BigInt,DdlRuleAstRemainderName); (BigInt,DdlRuleAst); (BigInt,ReadZipper); (BigInt,WriteZipper); (BigRat,Fixed); (BigRat,Float); (BigRat,Bool); (BigRat,Str); (BigRat,Uri); (BigRat,Bytes); (BigRat,List); (BigRat,Bag); (BigRat,Map); (BigRat,Set); (BigRat,Pathmap); (BigRat,DdlImports); (BigRat,DdlImport); (BigRat,DdlModuleItem); (BigRat,DdlParam); (BigRat,DdlPath); (BigRat,DdlTheoryExpr); (BigRat,DdlCatDecl); (BigRat,DdlCarrier); (BigRat,DdlOptionSection); (BigRat,DdlLimitEntry); (BigRat,DdlExport); (BigRat,DdlReplacement); (BigRat,DdlTermRule); (BigRat,DdlTermAttr); (BigRat,DdlRegPiece); (BigRat,DdlRegClassPiece); (BigRat,DdlBinding); (BigRat,DdlSort); (BigRat,DdlSyntaxItem); (BigRat,DdlEquation); (BigRat,DdlFreshnesses); (BigRat,DdlFreshness); (BigRat,DdlRewrite); (BigRat,DdlProjectionDirection); (BigRat,DdlProjectionRule); (BigRat,DdlProjectionCarrierMode); (BigRat,DdlProjectionRowHead); (BigRat,DdlProjectionBinding); (BigRat,DdlProjectionPremises); (BigRat,DdlProjectionPremise); (BigRat,DdlPremises); (BigRat,DdlPremise); (BigRat,DdlPremiseInput); (BigRat,DdlRewriteBinding); (BigRat,DdlRewriteContextBinding); (BigRat,DdlRewriteContextType); (BigRat,DdlRuleAstItems); (BigRat,DdlRuleAstRemainderTail); (BigRat,DdlRuleAstRemainderName); (BigRat,DdlRuleAst); (BigRat,ReadZipper); (BigRat,WriteZipper); (Fixed,Uri); (Fixed,List); (Fixed,Bag); (Fixed,Map); (Fixed,Set); (Fixed,Pathmap); (Fixed,DdlImports); (Fixed,DdlImport); (Fixed,DdlModuleItem); (Fixed,DdlParam); (Fixed,DdlPath); (Fixed,DdlTheoryExpr); (Fixed,DdlCatDecl); (Fixed,DdlCarrier); (Fixed,DdlOptionSection); (Fixed,DdlLimitEntry); (Fixed,DdlExport); (Fixed,DdlReplacement); (Fixed,DdlTermRule); (Fixed,DdlTermAttr); (Fixed,DdlRegPiece); (Fixed,DdlRegClassPiece); (Fixed,DdlBinding); (Fixed,DdlSort); (Fixed,DdlSyntaxItem); (Fixed,DdlEquation); (Fixed,DdlFreshnesses); (Fixed,DdlFreshness); (Fixed,DdlRewrite); (Fixed,DdlProjectionDirection); (Fixed,DdlProjectionRule); (Fixed,DdlProjectionCarrierMode); (Fixed,DdlProjectionRowHead); (Fixed,DdlProjectionBinding); (Fixed,DdlProjectionPremises); (Fixed,DdlProjectionPremise); (Fixed,DdlPremises); (Fixed,DdlPremise); (Fixed,DdlPremiseInput); (Fixed,DdlRewriteBinding); (Fixed,DdlRewriteContextBinding); (Fixed,DdlRewriteContextType); (Fixed,DdlRuleAstItems); (Fixed,DdlRuleAstRemainderTail); (Fixed,DdlRuleAstRemainderName); (Fixed,DdlRuleAst); (Float,Uri); (Float,List); (Float,Bag); (Float,Map); (Float,Set); (Float,Pathmap); (Float,DdlImports); (Float,DdlImport); (Float,DdlModuleItem); (Float,DdlParam); (Float,DdlPath); (Float,DdlTheoryExpr); (Float,DdlCatDecl); (Float,DdlCarrier); (Float,DdlOptionSection); (Float,DdlLimitEntry); (Float,DdlExport); (Float,DdlReplacement); (Float,DdlTermRule); (Float,DdlTermAttr); (Float,DdlRegPiece); (Float,DdlRegClassPiece); (Float,DdlBinding); (Float,DdlSort); (Float,DdlSyntaxItem); (Float,DdlEquation); (Float,DdlFreshnesses); (Float,DdlFreshness); (Float,DdlRewrite); (Float,DdlProjectionDirection); (Float,DdlProjectionRule); (Float,DdlProjectionCarrierMode); (Float,DdlProjectionRowHead); (Float,DdlProjectionBinding); (Float,DdlProjectionPremises); (Float,DdlProjectionPremise); (Float,DdlPremises); (Float,DdlPremise); (Float,DdlPremiseInput); (Float,DdlRewriteBinding); (Float,DdlRewriteContextBinding); (Float,DdlRewriteContextType); (Float,DdlRuleAstItems); (Float,DdlRuleAstRemainderTail); (Float,DdlRuleAstRemainderName); (Float,DdlRuleAst); (Bool,Uri); (Bool,List); (Bool,Bag); (Bool,Map); (Bool,Set); (Bool,Pathmap); (Bool,DdlImports); (Bool,DdlImport); (Bool,DdlModuleItem); (Bool,DdlParam); (Bool,DdlPath); (Bool,DdlTheoryExpr); (Bool,DdlCatDecl); (Bool,DdlCarrier); (Bool,DdlOptionSection); (Bool,DdlLimitEntry); (Bool,DdlExport); (Bool,DdlReplacement); (Bool,DdlTermRule); (Bool,DdlTermAttr); (Bool,DdlRegPiece); (Bool,DdlRegClassPiece); (Bool,DdlBinding); (Bool,DdlSort); (Bool,DdlSyntaxItem); (Bool,DdlEquation); (Bool,DdlFreshnesses); (Bool,DdlFreshness); (Bool,DdlRewrite); (Bool,DdlProjectionDirection); (Bool,DdlProjectionRule); (Bool,DdlProjectionCarrierMode); (Bool,DdlProjectionRowHead); (Bool,DdlProjectionBinding); (Bool,DdlProjectionPremises); (Bool,DdlProjectionPremise); (Bool,DdlPremises); (Bool,DdlPremise); (Bool,DdlPremiseInput); (Bool,DdlRewriteBinding); (Bool,DdlRewriteContextBinding); (Bool,DdlRewriteContextType); (Bool,DdlRuleAstItems); (Bool,DdlRuleAstRemainderTail); (Bool,DdlRuleAstRemainderName); (Bool,DdlRuleAst); (Str,Uri); (Str,List); (Str,Bag); (Str,Map); (Str,Set); (Str,Pathmap); (Str,DdlImports); (Str,DdlImport); (Str,DdlModuleItem); (Str,DdlParam); (Str,DdlPath); (Str,DdlTheoryExpr); (Str,DdlCatDecl); (Str,DdlCarrier); (Str,DdlOptionSection); (Str,DdlLimitEntry); (Str,DdlExport); (Str,DdlReplacement); (Str,DdlTermRule); (Str,DdlTermAttr); (Str,DdlRegPiece); (Str,DdlRegClassPiece); (Str,DdlBinding); (Str,DdlSort); (Str,DdlSyntaxItem); (Str,DdlEquation); (Str,DdlFreshnesses); (Str,DdlFreshness); (Str,DdlRewrite); (Str,DdlProjectionDirection); (Str,DdlProjectionRule); (Str,DdlProjectionCarrierMode); (Str,DdlProjectionRowHead); (Str,DdlProjectionBinding); (Str,DdlProjectionPremises); (Str,DdlProjectionPremise); (Str,DdlPremises); (Str,DdlPremise); (Str,DdlPremiseInput); (Str,DdlRewriteBinding); (Str,DdlRewriteContextBinding); (Str,DdlRewriteContextType); (Str,DdlRuleAstItems); (Str,DdlRuleAstRemainderTail); (Str,DdlRuleAstRemainderName); (Str,DdlRuleAst); (Uri,Bytes); (Uri,List); (Uri,Bag); (Uri,Map); (Uri,Set); (Uri,Pathmap); (Uri,DdlImports); (Uri,DdlImport); (Uri,DdlModuleItem); (Uri,DdlParam); (Uri,DdlPath); (Uri,DdlTheoryExpr); (Uri,DdlCatDecl); (Uri,DdlCarrier); (Uri,DdlOptionSection); (Uri,DdlLimitEntry); (Uri,DdlExport); (Uri,DdlReplacement); (Uri,DdlTermRule); (Uri,DdlTermAttr); (Uri,DdlRegPiece); (Uri,DdlRegClassPiece); (Uri,DdlBinding); (Uri,DdlSort); (Uri,DdlSyntaxItem); (Uri,DdlEquation); (Uri,DdlFreshnesses); (Uri,DdlFreshness); (Uri,DdlRewrite); (Uri,DdlProjectionDirection); (Uri,DdlProjectionRule); (Uri,DdlProjectionCarrierMode); (Uri,DdlProjectionRowHead); (Uri,DdlProjectionBinding); (Uri,DdlProjectionPremises); (Uri,DdlProjectionPremise); (Uri,DdlPremises); (Uri,DdlPremise); (Uri,DdlPremiseInput); (Uri,DdlRewriteBinding); (Uri,DdlRewriteContextBinding); (Uri,DdlRewriteContextType); (Uri,DdlRuleAstItems); (Uri,DdlRuleAstRemainderTail); (Uri,DdlRuleAstRemainderName); (Uri,DdlRuleAst); (Uri,ReadZipper); (Uri,WriteZipper); (Bytes,List); (Bytes,Bag); (Bytes,Map); (Bytes,Set); (Bytes,Pathmap); (Bytes,DdlImports); (Bytes,DdlImport); (Bytes,DdlModuleItem); (Bytes,DdlParam); (Bytes,DdlPath); (Bytes,DdlTheoryExpr); (Bytes,DdlCatDecl); (Bytes,DdlCarrier); (Bytes,DdlOptionSection); (Bytes,DdlLimitEntry); (Bytes,DdlExport); (Bytes,DdlReplacement); (Bytes,DdlTermRule); (Bytes,DdlTermAttr); (Bytes,DdlRegPiece); (Bytes,DdlRegClassPiece); (Bytes,DdlBinding); (Bytes,DdlSort); (Bytes,DdlSyntaxItem); (Bytes,DdlEquation); (Bytes,DdlFreshnesses); (Bytes,DdlFreshness); (Bytes,DdlRewrite); (Bytes,DdlProjectionDirection); (Bytes,DdlProjectionRule); (Bytes,DdlProjectionCarrierMode); (Bytes,DdlProjectionRowHead); (Bytes,DdlProjectionBinding); (Bytes,DdlProjectionPremises); (Bytes,DdlProjectionPremise); (Bytes,DdlPremises); (Bytes,DdlPremise); (Bytes,DdlPremiseInput); (Bytes,DdlRewriteBinding); (Bytes,DdlRewriteContextBinding); (Bytes,DdlRewriteContextType); (Bytes,DdlRuleAstItems); (Bytes,DdlRuleAstRemainderTail); (Bytes,DdlRuleAstRemainderName); (Bytes,DdlRuleAst); (List,Bag); (List,Map); (List,Set); (List,Pathmap); (List,DdlImports); (List,DdlImport); (List,DdlModuleItem); (List,DdlParam); (List,DdlPath); (List,DdlTheoryExpr); (List,DdlCatDecl); (List,DdlCarrier); (List,DdlOptionSection); (List,DdlLimitEntry); (List,DdlExport); (List,DdlReplacement); (List,DdlTermRule); (List,DdlTermAttr); (List,DdlRegPiece); (List,DdlRegClassPiece); (List,DdlBinding); (List,DdlSort); (List,DdlSyntaxItem); (List,DdlEquation); (List,DdlFreshnesses); (List,DdlFreshness); (List,DdlRewrite); (List,DdlProjectionDirection); (List,DdlProjectionRule); (List,DdlProjectionCarrierMode); (List,DdlProjectionRowHead); (List,DdlProjectionBinding); (List,DdlProjectionPremises); (List,DdlProjectionPremise); (List,DdlPremises); (List,DdlPremise); (List,DdlPremiseInput); (List,DdlRewriteBinding); (List,DdlRewriteContextBinding); (List,DdlRewriteContextType); (List,DdlRuleAstItems); (List,DdlRuleAstRemainderTail); (List,DdlRuleAstRemainderName); (List,DdlRuleAst); (List,ReadZipper); (List,WriteZipper); (Bag,Map); (Bag,Set); (Bag,Pathmap); (Bag,DdlImports); (Bag,DdlImport); (Bag,DdlModuleItem); (Bag,DdlParam); (Bag,DdlPath); (Bag,DdlTheoryExpr); (Bag,DdlCatDecl); (Bag,DdlCarrier); (Bag,DdlOptionSection); (Bag,DdlLimitEntry); (Bag,DdlExport); (Bag,DdlReplacement); (Bag,DdlTermRule); (Bag,DdlTermAttr); (Bag,DdlRegPiece); (Bag,DdlRegClassPiece); (Bag,DdlBinding); (Bag,DdlSort); (Bag,DdlSyntaxItem); (Bag,DdlEquation); (Bag,DdlFreshnesses); (Bag,DdlFreshness); (Bag,DdlRewrite); (Bag,DdlProjectionDirection); (Bag,DdlProjectionRule); (Bag,DdlProjectionCarrierMode); (Bag,DdlProjectionRowHead); (Bag,DdlProjectionBinding); (Bag,DdlProjectionPremises); (Bag,DdlProjectionPremise); (Bag,DdlPremises); (Bag,DdlPremise); (Bag,DdlPremiseInput); (Bag,DdlRewriteBinding); (Bag,DdlRewriteContextBinding); (Bag,DdlRewriteContextType); (Bag,DdlRuleAstItems); (Bag,DdlRuleAstRemainderTail); (Bag,DdlRuleAstRemainderName); (Bag,DdlRuleAst); (Bag,ReadZipper); (Bag,WriteZipper); (Map,Set); (Map,Pathmap); (Map,DdlImports); (Map,DdlImport); (Map,DdlModuleItem); (Map,DdlParam); (Map,DdlPath); (Map,DdlTheoryExpr); (Map,DdlCatDecl); (Map,DdlCarrier); (Map,DdlOptionSection); (Map,DdlLimitEntry); (Map,DdlExport); (Map,DdlReplacement); (Map,DdlTermRule); (Map,DdlTermAttr); (Map,DdlRegPiece); (Map,DdlRegClassPiece); (Map,DdlBinding); (Map,DdlSort); (Map,DdlSyntaxItem); (Map,DdlEquation); (Map,DdlFreshnesses); (Map,DdlFreshness); (Map,DdlRewrite); (Map,DdlProjectionDirection); (Map,DdlProjectionRule); (Map,DdlProjectionCarrierMode); (Map,DdlProjectionRowHead); (Map,DdlProjectionBinding); (Map,DdlProjectionPremises); (Map,DdlProjectionPremise); (Map,DdlPremises); (Map,DdlPremise); (Map,DdlPremiseInput); (Map,DdlRewriteBinding); (Map,DdlRewriteContextBinding); (Map,DdlRewriteContextType); (Map,DdlRuleAstItems); (Map,DdlRuleAstRemainderTail); (Map,DdlRuleAstRemainderName); (Map,DdlRuleAst); (Map,ReadZipper); (Map,WriteZipper); (Set,Pathmap); (Set,DdlImports); (Set,DdlImport); (Set,DdlModuleItem); (Set,DdlParam); (Set,DdlPath); (Set,DdlTheoryExpr); (Set,DdlCatDecl); (Set,DdlCarrier); (Set,DdlOptionSection); (Set,DdlLimitEntry); (Set,DdlExport); (Set,DdlReplacement); (Set,DdlTermRule); (Set,DdlTermAttr); (Set,DdlRegPiece); (Set,DdlRegClassPiece); (Set,DdlBinding); (Set,DdlSort); (Set,DdlSyntaxItem); (Set,DdlEquation); (Set,DdlFreshnesses); (Set,DdlFreshness); (Set,DdlRewrite); (Set,DdlProjectionDirection); (Set,DdlProjectionRule); (Set,DdlProjectionCarrierMode); (Set,DdlProjectionRowHead); (Set,DdlProjectionBinding); (Set,DdlProjectionPremises); (Set,DdlProjectionPremise); (Set,DdlPremises); (Set,DdlPremise); (Set,DdlPremiseInput); (Set,DdlRewriteBinding); (Set,DdlRewriteContextBinding); (Set,DdlRewriteContextType); (Set,DdlRuleAstItems); (Set,DdlRuleAstRemainderTail); (Set,DdlRuleAstRemainderName); (Set,DdlRuleAst); (Set,ReadZipper); (Set,WriteZipper); (Pathmap,DdlImports); (Pathmap,DdlImport); (Pathmap,DdlModuleItem); (Pathmap,DdlParam); (Pathmap,DdlPath); (Pathmap,DdlTheoryExpr); (Pathmap,DdlCatDecl); (Pathmap,DdlCarrier); (Pathmap,DdlOptionSection); (Pathmap,DdlLimitEntry); (Pathmap,DdlExport); (Pathmap,DdlReplacement); (Pathmap,DdlTermRule); (Pathmap,DdlTermAttr); (Pathmap,DdlRegPiece); (Pathmap,DdlRegClassPiece); (Pathmap,DdlBinding); (Pathmap,DdlSort); (Pathmap,DdlSyntaxItem); (Pathmap,DdlEquation); (Pathmap,DdlFreshnesses); (Pathmap,DdlFreshness); (Pathmap,DdlRewrite); (Pathmap,DdlProjectionDirection); (Pathmap,DdlProjectionRule); (Pathmap,DdlProjectionCarrierMode); (Pathmap,DdlProjectionRowHead); (Pathmap,DdlProjectionBinding); (Pathmap,DdlProjectionPremises); (Pathmap,DdlProjectionPremise); (Pathmap,DdlPremises); (Pathmap,DdlPremise); (Pathmap,DdlPremiseInput); (Pathmap,DdlRewriteBinding); (Pathmap,DdlRewriteContextBinding); (Pathmap,DdlRewriteContextType); (Pathmap,DdlRuleAstItems); (Pathmap,DdlRuleAstRemainderTail); (Pathmap,DdlRuleAstRemainderName); (Pathmap,DdlRuleAst); (Pathmap,ReadZipper); (Pathmap,WriteZipper); (DdlImports,DdlImport); (DdlImports,DdlModuleItem); (DdlImports,DdlParam); (DdlImports,DdlPath); (DdlImports,DdlTheoryExpr); (DdlImports,DdlCatDecl); (DdlImports,DdlCarrier); (DdlImports,DdlOptionSection); (DdlImports,DdlLimitEntry); (DdlImports,DdlExport); (DdlImports,DdlReplacement); (DdlImports,DdlTermRule); (DdlImports,DdlTermAttr); (DdlImports,DdlRegPiece); (DdlImports,DdlRegClassPiece); (DdlImports,DdlBinding); (DdlImports,DdlSort); (DdlImports,DdlSyntaxItem); (DdlImports,DdlEquation); (DdlImports,DdlFreshnesses); (DdlImports,DdlFreshness); (DdlImports,DdlRewrite); (DdlImports,DdlProjectionDirection); (DdlImports,DdlProjectionRule); (DdlImports,DdlProjectionCarrierMode); (DdlImports,DdlProjectionRowHead); (DdlImports,DdlProjectionBinding); (DdlImports,DdlProjectionPremises); (DdlImports,DdlProjectionPremise); (DdlImports,DdlPremises); (DdlImports,DdlPremise); (DdlImports,DdlPremiseInput); (DdlImports,DdlRewriteBinding); (DdlImports,DdlRewriteContextBinding); (DdlImports,DdlRewriteContextType); (DdlImports,DdlRuleAstItems); (DdlImports,DdlRuleAstRemainderTail); (DdlImports,DdlRuleAstRemainderName); (DdlImports,DdlRuleAst); (DdlImports,ReadZipper); (DdlImports,WriteZipper); (DdlImport,DdlModuleItem); (DdlImport,DdlParam); (DdlImport,DdlPath); (DdlImport,DdlTheoryExpr); (DdlImport,DdlCatDecl); (DdlImport,DdlCarrier); (DdlImport,DdlOptionSection); (DdlImport,DdlLimitEntry); (DdlImport,DdlExport); (DdlImport,DdlReplacement); (DdlImport,DdlTermRule); (DdlImport,DdlTermAttr); (DdlImport,DdlRegPiece); (DdlImport,DdlRegClassPiece); (DdlImport,DdlBinding); (DdlImport,DdlSort); (DdlImport,DdlSyntaxItem); (DdlImport,DdlEquation); (DdlImport,DdlFreshnesses); (DdlImport,DdlFreshness); (DdlImport,DdlRewrite); (DdlImport,DdlProjectionDirection); (DdlImport,DdlProjectionRule); (DdlImport,DdlProjectionCarrierMode); (DdlImport,DdlProjectionRowHead); (DdlImport,DdlProjectionBinding); (DdlImport,DdlProjectionPremises); (DdlImport,DdlProjectionPremise); (DdlImport,DdlPremises); (DdlImport,DdlPremise); (DdlImport,DdlPremiseInput); (DdlImport,DdlRewriteBinding); (DdlImport,DdlRewriteContextBinding); (DdlImport,DdlRewriteContextType); (DdlImport,DdlRuleAstItems); (DdlImport,DdlRuleAstRemainderTail); (DdlImport,DdlRuleAstRemainderName); (DdlImport,DdlRuleAst); (DdlImport,ReadZipper); (DdlImport,WriteZipper); (DdlModuleItem,DdlParam); (DdlModuleItem,DdlPath); (DdlModuleItem,DdlTheoryExpr); (DdlModuleItem,DdlCatDecl); (DdlModuleItem,DdlCarrier); (DdlModuleItem,DdlOptionSection); (DdlModuleItem,DdlLimitEntry); (DdlModuleItem,DdlExport); (DdlModuleItem,DdlReplacement); (DdlModuleItem,DdlTermRule); (DdlModuleItem,DdlTermAttr); (DdlModuleItem,DdlRegPiece); (DdlModuleItem,DdlRegClassPiece); (DdlModuleItem,DdlBinding); (DdlModuleItem,DdlSort); (DdlModuleItem,DdlSyntaxItem); (DdlModuleItem,DdlEquation); (DdlModuleItem,DdlFreshnesses); (DdlModuleItem,DdlFreshness); (DdlModuleItem,DdlRewrite); (DdlModuleItem,DdlProjectionDirection); (DdlModuleItem,DdlProjectionRule); (DdlModuleItem,DdlProjectionCarrierMode); (DdlModuleItem,DdlProjectionRowHead); (DdlModuleItem,DdlProjectionBinding); (DdlModuleItem,DdlProjectionPremises); (DdlModuleItem,DdlProjectionPremise); (DdlModuleItem,DdlPremises); (DdlModuleItem,DdlPremise); (DdlModuleItem,DdlPremiseInput); (DdlModuleItem,DdlRewriteBinding); (DdlModuleItem,DdlRewriteContextBinding); (DdlModuleItem,DdlRewriteContextType); (DdlModuleItem,DdlRuleAstItems); (DdlModuleItem,DdlRuleAstRemainderTail); (DdlModuleItem,DdlRuleAstRemainderName); (DdlModuleItem,DdlRuleAst); (DdlModuleItem,ReadZipper); (DdlModuleItem,WriteZipper); (DdlParam,DdlPath); (DdlParam,DdlTheoryExpr); (DdlParam,DdlCatDecl); (DdlParam,DdlCarrier); (DdlParam,DdlOptionSection); (DdlParam,DdlLimitEntry); (DdlParam,DdlExport); (DdlParam,DdlReplacement); (DdlParam,DdlTermRule); (DdlParam,DdlTermAttr); (DdlParam,DdlRegPiece); (DdlParam,DdlRegClassPiece); (DdlParam,DdlBinding); (DdlParam,DdlSort); (DdlParam,DdlSyntaxItem); (DdlParam,DdlEquation); (DdlParam,DdlFreshnesses); (DdlParam,DdlFreshness); (DdlParam,DdlRewrite); (DdlParam,DdlProjectionDirection); (DdlParam,DdlProjectionRule); (DdlParam,DdlProjectionCarrierMode); (DdlParam,DdlProjectionRowHead); (DdlParam,DdlProjectionBinding); (DdlParam,DdlProjectionPremises); (DdlParam,DdlProjectionPremise); (DdlParam,DdlPremises); (DdlParam,DdlPremise); (DdlParam,DdlPremiseInput); (DdlParam,DdlRewriteBinding); (DdlParam,DdlRewriteContextBinding); (DdlParam,DdlRewriteContextType); (DdlParam,DdlRuleAstItems); (DdlParam,DdlRuleAstRemainderTail); (DdlParam,DdlRuleAstRemainderName); (DdlParam,DdlRuleAst); (DdlParam,ReadZipper); (DdlParam,WriteZipper); (DdlPath,DdlTheoryExpr); (DdlPath,DdlCatDecl); (DdlPath,DdlCarrier); (DdlPath,DdlOptionSection); (DdlPath,DdlLimitEntry); (DdlPath,DdlExport); (DdlPath,DdlReplacement); (DdlPath,DdlTermRule); (DdlPath,DdlTermAttr); (DdlPath,DdlRegPiece); (DdlPath,DdlRegClassPiece); (DdlPath,DdlBinding); (DdlPath,DdlSort); (DdlPath,DdlSyntaxItem); (DdlPath,DdlEquation); (DdlPath,DdlFreshnesses); (DdlPath,DdlFreshness); (DdlPath,DdlRewrite); (DdlPath,DdlProjectionDirection); (DdlPath,DdlProjectionRule); (DdlPath,DdlProjectionCarrierMode); (DdlPath,DdlProjectionRowHead); (DdlPath,DdlProjectionBinding); (DdlPath,DdlProjectionPremises); (DdlPath,DdlProjectionPremise); (DdlPath,DdlPremises); (DdlPath,DdlPremise); (DdlPath,DdlPremiseInput); (DdlPath,DdlRewriteBinding); (DdlPath,DdlRewriteContextBinding); (DdlPath,DdlRewriteContextType); (DdlPath,DdlRuleAstItems); (DdlPath,DdlRuleAstRemainderTail); (DdlPath,DdlRuleAstRemainderName); (DdlPath,DdlRuleAst); (DdlPath,ReadZipper); (DdlPath,WriteZipper); (DdlTheoryExpr,DdlCatDecl); (DdlTheoryExpr,DdlCarrier); (DdlTheoryExpr,DdlOptionSection); (DdlTheoryExpr,DdlLimitEntry); (DdlTheoryExpr,DdlExport); (DdlTheoryExpr,DdlReplacement); (DdlTheoryExpr,DdlTermRule); (DdlTheoryExpr,DdlTermAttr); (DdlTheoryExpr,DdlRegPiece); (DdlTheoryExpr,DdlRegClassPiece); (DdlTheoryExpr,DdlBinding); (DdlTheoryExpr,DdlSort); (DdlTheoryExpr,DdlSyntaxItem); (DdlTheoryExpr,DdlEquation); (DdlTheoryExpr,DdlFreshnesses); (DdlTheoryExpr,DdlFreshness); (DdlTheoryExpr,DdlRewrite); (DdlTheoryExpr,DdlProjectionDirection); (DdlTheoryExpr,DdlProjectionRule); (DdlTheoryExpr,DdlProjectionCarrierMode); (DdlTheoryExpr,DdlProjectionRowHead); (DdlTheoryExpr,DdlProjectionBinding); (DdlTheoryExpr,DdlProjectionPremises); (DdlTheoryExpr,DdlProjectionPremise); (DdlTheoryExpr,DdlPremises); (DdlTheoryExpr,DdlPremise); (DdlTheoryExpr,DdlPremiseInput); (DdlTheoryExpr,DdlRewriteBinding); (DdlTheoryExpr,DdlRewriteContextBinding); (DdlTheoryExpr,DdlRewriteContextType); (DdlTheoryExpr,DdlRuleAstItems); (DdlTheoryExpr,DdlRuleAstRemainderTail); (DdlTheoryExpr,DdlRuleAstRemainderName); (DdlTheoryExpr,DdlRuleAst); (DdlTheoryExpr,ReadZipper); (DdlTheoryExpr,WriteZipper); (DdlCatDecl,DdlCarrier); (DdlCatDecl,DdlOptionSection); (DdlCatDecl,DdlLimitEntry); (DdlCatDecl,DdlExport); (DdlCatDecl,DdlReplacement); (DdlCatDecl,DdlTermRule); (DdlCatDecl,DdlTermAttr); (DdlCatDecl,DdlRegPiece); (DdlCatDecl,DdlRegClassPiece); (DdlCatDecl,DdlBinding); (DdlCatDecl,DdlSort); (DdlCatDecl,DdlSyntaxItem); (DdlCatDecl,DdlEquation); (DdlCatDecl,DdlFreshnesses); (DdlCatDecl,DdlFreshness); (DdlCatDecl,DdlRewrite); (DdlCatDecl,DdlProjectionDirection); (DdlCatDecl,DdlProjectionRule); (DdlCatDecl,DdlProjectionCarrierMode); (DdlCatDecl,DdlProjectionRowHead); (DdlCatDecl,DdlProjectionBinding); (DdlCatDecl,DdlProjectionPremises); (DdlCatDecl,DdlProjectionPremise); (DdlCatDecl,DdlPremises); (DdlCatDecl,DdlPremise); (DdlCatDecl,DdlPremiseInput); (DdlCatDecl,DdlRewriteBinding); (DdlCatDecl,DdlRewriteContextBinding); (DdlCatDecl,DdlRewriteContextType); (DdlCatDecl,DdlRuleAstItems); (DdlCatDecl,DdlRuleAstRemainderTail); (DdlCatDecl,DdlRuleAstRemainderName); (DdlCatDecl,DdlRuleAst); (DdlCatDecl,ReadZipper); (DdlCatDecl,WriteZipper); (DdlCarrier,DdlOptionSection); (DdlCarrier,DdlLimitEntry); (DdlCarrier,DdlExport); (DdlCarrier,DdlReplacement); (DdlCarrier,DdlTermRule); (DdlCarrier,DdlTermAttr); (DdlCarrier,DdlRegPiece); (DdlCarrier,DdlRegClassPiece); (DdlCarrier,DdlBinding); (DdlCarrier,DdlSort); (DdlCarrier,DdlSyntaxItem); (DdlCarrier,DdlEquation); (DdlCarrier,DdlFreshnesses); (DdlCarrier,DdlFreshness); (DdlCarrier,DdlRewrite); (DdlCarrier,DdlProjectionDirection); (DdlCarrier,DdlProjectionRule); (DdlCarrier,DdlProjectionCarrierMode); (DdlCarrier,DdlProjectionRowHead); (DdlCarrier,DdlProjectionBinding); (DdlCarrier,DdlProjectionPremises); (DdlCarrier,DdlProjectionPremise); (DdlCarrier,DdlPremises); (DdlCarrier,DdlPremise); (DdlCarrier,DdlPremiseInput); (DdlCarrier,DdlRewriteBinding); (DdlCarrier,DdlRewriteContextBinding); (DdlCarrier,DdlRewriteContextType); (DdlCarrier,DdlRuleAstItems); (DdlCarrier,DdlRuleAstRemainderTail); (DdlCarrier,DdlRuleAstRemainderName); (DdlCarrier,DdlRuleAst); (DdlCarrier,ReadZipper); (DdlCarrier,WriteZipper); (DdlOptionSection,DdlLimitEntry); (DdlOptionSection,DdlExport); (DdlOptionSection,DdlReplacement); (DdlOptionSection,DdlTermRule); (DdlOptionSection,DdlTermAttr); (DdlOptionSection,DdlRegPiece); (DdlOptionSection,DdlRegClassPiece); (DdlOptionSection,DdlBinding); (DdlOptionSection,DdlSort); (DdlOptionSection,DdlSyntaxItem); (DdlOptionSection,DdlEquation); (DdlOptionSection,DdlFreshnesses); (DdlOptionSection,DdlFreshness); (DdlOptionSection,DdlRewrite); (DdlOptionSection,DdlProjectionDirection); (DdlOptionSection,DdlProjectionRule); (DdlOptionSection,DdlProjectionCarrierMode); (DdlOptionSection,DdlProjectionRowHead); (DdlOptionSection,DdlProjectionBinding); (DdlOptionSection,DdlProjectionPremises); (DdlOptionSection,DdlProjectionPremise); (DdlOptionSection,DdlPremises); (DdlOptionSection,DdlPremise); (DdlOptionSection,DdlPremiseInput); (DdlOptionSection,DdlRewriteBinding); (DdlOptionSection,DdlRewriteContextBinding); (DdlOptionSection,DdlRewriteContextType); (DdlOptionSection,DdlRuleAstItems); (DdlOptionSection,DdlRuleAstRemainderTail); (DdlOptionSection,DdlRuleAstRemainderName); (DdlOptionSection,DdlRuleAst); (DdlOptionSection,ReadZipper); (DdlOptionSection,WriteZipper); (DdlLimitEntry,DdlExport); (DdlLimitEntry,DdlReplacement); (DdlLimitEntry,DdlTermRule); (DdlLimitEntry,DdlTermAttr); (DdlLimitEntry,DdlRegPiece); (DdlLimitEntry,DdlRegClassPiece); (DdlLimitEntry,DdlBinding); (DdlLimitEntry,DdlSort); (DdlLimitEntry,DdlSyntaxItem); (DdlLimitEntry,DdlEquation); (DdlLimitEntry,DdlFreshnesses); (DdlLimitEntry,DdlFreshness); (DdlLimitEntry,DdlRewrite); (DdlLimitEntry,DdlProjectionDirection); (DdlLimitEntry,DdlProjectionRule); (DdlLimitEntry,DdlProjectionCarrierMode); (DdlLimitEntry,DdlProjectionRowHead); (DdlLimitEntry,DdlProjectionBinding); (DdlLimitEntry,DdlProjectionPremises); (DdlLimitEntry,DdlProjectionPremise); (DdlLimitEntry,DdlPremises); (DdlLimitEntry,DdlPremise); (DdlLimitEntry,DdlPremiseInput); (DdlLimitEntry,DdlRewriteBinding); (DdlLimitEntry,DdlRewriteContextBinding); (DdlLimitEntry,DdlRewriteContextType); (DdlLimitEntry,DdlRuleAstItems); (DdlLimitEntry,DdlRuleAstRemainderTail); (DdlLimitEntry,DdlRuleAstRemainderName); (DdlLimitEntry,DdlRuleAst); (DdlLimitEntry,ReadZipper); (DdlLimitEntry,WriteZipper); (DdlExport,DdlReplacement); (DdlExport,DdlTermRule); (DdlExport,DdlTermAttr); (DdlExport,DdlRegPiece); (DdlExport,DdlRegClassPiece); (DdlExport,DdlBinding); (DdlExport,DdlSort); (DdlExport,DdlSyntaxItem); (DdlExport,DdlEquation); (DdlExport,DdlFreshnesses); (DdlExport,DdlFreshness); (DdlExport,DdlRewrite); (DdlExport,DdlProjectionDirection); (DdlExport,DdlProjectionRule); (DdlExport,DdlProjectionCarrierMode); (DdlExport,DdlProjectionRowHead); (DdlExport,DdlProjectionBinding); (DdlExport,DdlProjectionPremises); (DdlExport,DdlProjectionPremise); (DdlExport,DdlPremises); (DdlExport,DdlPremise); (DdlExport,DdlPremiseInput); (DdlExport,DdlRewriteBinding); (DdlExport,DdlRewriteContextBinding); (DdlExport,DdlRewriteContextType); (DdlExport,DdlRuleAstItems); (DdlExport,DdlRuleAstRemainderTail); (DdlExport,DdlRuleAstRemainderName); (DdlExport,DdlRuleAst); (DdlExport,ReadZipper); (DdlExport,WriteZipper); (DdlReplacement,DdlTermRule); (DdlReplacement,DdlTermAttr); (DdlReplacement,DdlRegPiece); (DdlReplacement,DdlRegClassPiece); (DdlReplacement,DdlBinding); (DdlReplacement,DdlSort); (DdlReplacement,DdlSyntaxItem); (DdlReplacement,DdlEquation); (DdlReplacement,DdlFreshnesses); (DdlReplacement,DdlFreshness); (DdlReplacement,DdlRewrite); (DdlReplacement,DdlProjectionDirection); (DdlReplacement,DdlProjectionRule); (DdlReplacement,DdlProjectionCarrierMode); (DdlReplacement,DdlProjectionRowHead); (DdlReplacement,DdlProjectionBinding); (DdlReplacement,DdlProjectionPremises); (DdlReplacement,DdlProjectionPremise); (DdlReplacement,DdlPremises); (DdlReplacement,DdlPremise); (DdlReplacement,DdlPremiseInput); (DdlReplacement,DdlRewriteBinding); (DdlReplacement,DdlRewriteContextBinding); (DdlReplacement,DdlRewriteContextType); (DdlReplacement,DdlRuleAstItems); (DdlReplacement,DdlRuleAstRemainderTail); (DdlReplacement,DdlRuleAstRemainderName); (DdlReplacement,DdlRuleAst); (DdlReplacement,ReadZipper); (DdlReplacement,WriteZipper); (DdlTermRule,DdlTermAttr); (DdlTermRule,DdlRegPiece); (DdlTermRule,DdlRegClassPiece); (DdlTermRule,DdlBinding); (DdlTermRule,DdlSort); (DdlTermRule,DdlSyntaxItem); (DdlTermRule,DdlEquation); (DdlTermRule,DdlFreshnesses); (DdlTermRule,DdlFreshness); (DdlTermRule,DdlRewrite); (DdlTermRule,DdlProjectionDirection); (DdlTermRule,DdlProjectionRule); (DdlTermRule,DdlProjectionCarrierMode); (DdlTermRule,DdlProjectionRowHead); (DdlTermRule,DdlProjectionBinding); (DdlTermRule,DdlProjectionPremises); (DdlTermRule,DdlProjectionPremise); (DdlTermRule,DdlPremises); (DdlTermRule,DdlPremise); (DdlTermRule,DdlPremiseInput); (DdlTermRule,DdlRewriteBinding); (DdlTermRule,DdlRewriteContextBinding); (DdlTermRule,DdlRewriteContextType); (DdlTermRule,DdlRuleAstItems); (DdlTermRule,DdlRuleAstRemainderTail); (DdlTermRule,DdlRuleAstRemainderName); (DdlTermRule,DdlRuleAst); (DdlTermRule,ReadZipper); (DdlTermRule,WriteZipper); (DdlTermAttr,DdlRegPiece); (DdlTermAttr,DdlRegClassPiece); (DdlTermAttr,DdlBinding); (DdlTermAttr,DdlSort); (DdlTermAttr,DdlSyntaxItem); (DdlTermAttr,DdlEquation); (DdlTermAttr,DdlFreshnesses); (DdlTermAttr,DdlFreshness); (DdlTermAttr,DdlRewrite); (DdlTermAttr,DdlProjectionDirection); (DdlTermAttr,DdlProjectionRule); (DdlTermAttr,DdlProjectionCarrierMode); (DdlTermAttr,DdlProjectionRowHead); (DdlTermAttr,DdlProjectionBinding); (DdlTermAttr,DdlProjectionPremises); (DdlTermAttr,DdlProjectionPremise); (DdlTermAttr,DdlPremises); (DdlTermAttr,DdlPremise); (DdlTermAttr,DdlPremiseInput); (DdlTermAttr,DdlRewriteBinding); (DdlTermAttr,DdlRewriteContextBinding); (DdlTermAttr,DdlRewriteContextType); (DdlTermAttr,DdlRuleAstItems); (DdlTermAttr,DdlRuleAstRemainderTail); (DdlTermAttr,DdlRuleAstRemainderName); (DdlTermAttr,DdlRuleAst); (DdlTermAttr,ReadZipper); (DdlTermAttr,WriteZipper); (DdlRegPiece,DdlRegClassPiece); (DdlRegPiece,DdlBinding); (DdlRegPiece,DdlSort); (DdlRegPiece,DdlSyntaxItem); (DdlRegPiece,DdlEquation); (DdlRegPiece,DdlFreshnesses); (DdlRegPiece,DdlFreshness); (DdlRegPiece,DdlRewrite); (DdlRegPiece,DdlProjectionDirection); (DdlRegPiece,DdlProjectionRule); (DdlRegPiece,DdlProjectionCarrierMode); (DdlRegPiece,DdlProjectionRowHead); (DdlRegPiece,DdlProjectionBinding); (DdlRegPiece,DdlProjectionPremises); (DdlRegPiece,DdlProjectionPremise); (DdlRegPiece,DdlPremises); (DdlRegPiece,DdlPremise); (DdlRegPiece,DdlPremiseInput); (DdlRegPiece,DdlRewriteBinding); (DdlRegPiece,DdlRewriteContextBinding); (DdlRegPiece,DdlRewriteContextType); (DdlRegPiece,DdlRuleAstItems); (DdlRegPiece,DdlRuleAstRemainderTail); (DdlRegPiece,DdlRuleAstRemainderName); (DdlRegPiece,DdlRuleAst); (DdlRegPiece,ReadZipper); (DdlRegPiece,WriteZipper); (DdlRegClassPiece,DdlBinding); (DdlRegClassPiece,DdlSort); (DdlRegClassPiece,DdlSyntaxItem); (DdlRegClassPiece,DdlEquation); (DdlRegClassPiece,DdlFreshnesses); (DdlRegClassPiece,DdlFreshness); (DdlRegClassPiece,DdlRewrite); (DdlRegClassPiece,DdlProjectionDirection); (DdlRegClassPiece,DdlProjectionRule); (DdlRegClassPiece,DdlProjectionCarrierMode); (DdlRegClassPiece,DdlProjectionRowHead); (DdlRegClassPiece,DdlProjectionBinding); (DdlRegClassPiece,DdlProjectionPremises); (DdlRegClassPiece,DdlProjectionPremise); (DdlRegClassPiece,DdlPremises); (DdlRegClassPiece,DdlPremise); (DdlRegClassPiece,DdlPremiseInput); (DdlRegClassPiece,DdlRewriteBinding); (DdlRegClassPiece,DdlRewriteContextBinding); (DdlRegClassPiece,DdlRewriteContextType); (DdlRegClassPiece,DdlRuleAstItems); (DdlRegClassPiece,DdlRuleAstRemainderTail); (DdlRegClassPiece,DdlRuleAstRemainderName); (DdlRegClassPiece,DdlRuleAst); (DdlRegClassPiece,ReadZipper); (DdlRegClassPiece,WriteZipper); (DdlBinding,DdlSort); (DdlBinding,DdlSyntaxItem); (DdlBinding,DdlEquation); (DdlBinding,DdlFreshnesses); (DdlBinding,DdlFreshness); (DdlBinding,DdlRewrite); (DdlBinding,DdlProjectionDirection); (DdlBinding,DdlProjectionRule); (DdlBinding,DdlProjectionCarrierMode); (DdlBinding,DdlProjectionRowHead); (DdlBinding,DdlProjectionBinding); (DdlBinding,DdlProjectionPremises); (DdlBinding,DdlProjectionPremise); (DdlBinding,DdlPremises); (DdlBinding,DdlPremise); (DdlBinding,DdlPremiseInput); (DdlBinding,DdlRewriteBinding); (DdlBinding,DdlRewriteContextBinding); (DdlBinding,DdlRewriteContextType); (DdlBinding,DdlRuleAstItems); (DdlBinding,DdlRuleAstRemainderTail); (DdlBinding,DdlRuleAstRemainderName); (DdlBinding,DdlRuleAst); (DdlBinding,ReadZipper); (DdlBinding,WriteZipper); (DdlSort,DdlSyntaxItem); (DdlSort,DdlEquation); (DdlSort,DdlFreshnesses); (DdlSort,DdlFreshness); (DdlSort,DdlRewrite); (DdlSort,DdlProjectionDirection); (DdlSort,DdlProjectionRule); (DdlSort,DdlProjectionCarrierMode); (DdlSort,DdlProjectionRowHead); (DdlSort,DdlProjectionBinding); (DdlSort,DdlProjectionPremises); (DdlSort,DdlProjectionPremise); (DdlSort,DdlPremises); (DdlSort,DdlPremise); (DdlSort,DdlPremiseInput); (DdlSort,DdlRewriteBinding); (DdlSort,DdlRewriteContextBinding); (DdlSort,DdlRewriteContextType); (DdlSort,DdlRuleAstItems); (DdlSort,DdlRuleAstRemainderTail); (DdlSort,DdlRuleAstRemainderName); (DdlSort,DdlRuleAst); (DdlSort,ReadZipper); (DdlSort,WriteZipper); (DdlSyntaxItem,DdlEquation); (DdlSyntaxItem,DdlFreshnesses); (DdlSyntaxItem,DdlFreshness); (DdlSyntaxItem,DdlRewrite); (DdlSyntaxItem,DdlProjectionDirection); (DdlSyntaxItem,DdlProjectionRule); (DdlSyntaxItem,DdlProjectionCarrierMode); (DdlSyntaxItem,DdlProjectionRowHead); (DdlSyntaxItem,DdlProjectionBinding); (DdlSyntaxItem,DdlProjectionPremises); (DdlSyntaxItem,DdlProjectionPremise); (DdlSyntaxItem,DdlPremises); (DdlSyntaxItem,DdlPremise); (DdlSyntaxItem,DdlPremiseInput); (DdlSyntaxItem,DdlRewriteBinding); (DdlSyntaxItem,DdlRewriteContextBinding); (DdlSyntaxItem,DdlRewriteContextType); (DdlSyntaxItem,DdlRuleAstItems); (DdlSyntaxItem,DdlRuleAstRemainderTail); (DdlSyntaxItem,DdlRuleAstRemainderName); (DdlSyntaxItem,DdlRuleAst); (DdlSyntaxItem,ReadZipper); (DdlSyntaxItem,WriteZipper); (DdlEquation,DdlFreshnesses); (DdlEquation,DdlFreshness); (DdlEquation,DdlRewrite); (DdlEquation,DdlProjectionDirection); (DdlEquation,DdlProjectionRule); (DdlEquation,DdlProjectionCarrierMode); (DdlEquation,DdlProjectionRowHead); (DdlEquation,DdlProjectionBinding); (DdlEquation,DdlProjectionPremises); (DdlEquation,DdlProjectionPremise); (DdlEquation,DdlPremises); (DdlEquation,DdlPremise); (DdlEquation,DdlPremiseInput); (DdlEquation,DdlRewriteBinding); (DdlEquation,DdlRewriteContextBinding); (DdlEquation,DdlRewriteContextType); (DdlEquation,DdlRuleAstItems); (DdlEquation,DdlRuleAstRemainderTail); (DdlEquation,DdlRuleAstRemainderName); (DdlEquation,DdlRuleAst); (DdlEquation,ReadZipper); (DdlEquation,WriteZipper); (DdlFreshnesses,DdlFreshness); (DdlFreshnesses,DdlRewrite); (DdlFreshnesses,DdlProjectionDirection); (DdlFreshnesses,DdlProjectionRule); (DdlFreshnesses,DdlProjectionCarrierMode); (DdlFreshnesses,DdlProjectionRowHead); (DdlFreshnesses,DdlProjectionBinding); (DdlFreshnesses,DdlProjectionPremises); (DdlFreshnesses,DdlProjectionPremise); (DdlFreshnesses,DdlPremises); (DdlFreshnesses,DdlPremise); (DdlFreshnesses,DdlPremiseInput); (DdlFreshnesses,DdlRewriteBinding); (DdlFreshnesses,DdlRewriteContextBinding); (DdlFreshnesses,DdlRewriteContextType); (DdlFreshnesses,DdlRuleAstItems); (DdlFreshnesses,DdlRuleAstRemainderTail); (DdlFreshnesses,DdlRuleAstRemainderName); (DdlFreshnesses,DdlRuleAst); (DdlFreshnesses,ReadZipper); (DdlFreshnesses,WriteZipper); (DdlFreshness,DdlRewrite); (DdlFreshness,DdlProjectionDirection); (DdlFreshness,DdlProjectionRule); (DdlFreshness,DdlProjectionCarrierMode); (DdlFreshness,DdlProjectionRowHead); (DdlFreshness,DdlProjectionBinding); (DdlFreshness,DdlProjectionPremises); (DdlFreshness,DdlProjectionPremise); (DdlFreshness,DdlPremises); (DdlFreshness,DdlPremise); (DdlFreshness,DdlPremiseInput); (DdlFreshness,DdlRewriteBinding); (DdlFreshness,DdlRewriteContextBinding); (DdlFreshness,DdlRewriteContextType); (DdlFreshness,DdlRuleAstItems); (DdlFreshness,DdlRuleAstRemainderTail); (DdlFreshness,DdlRuleAstRemainderName); (DdlFreshness,DdlRuleAst); (DdlFreshness,ReadZipper); (DdlFreshness,WriteZipper); (DdlRewrite,DdlProjectionDirection); (DdlRewrite,DdlProjectionRule); (DdlRewrite,DdlProjectionCarrierMode); (DdlRewrite,DdlProjectionRowHead); (DdlRewrite,DdlProjectionBinding); (DdlRewrite,DdlProjectionPremises); (DdlRewrite,DdlProjectionPremise); (DdlRewrite,DdlPremises); (DdlRewrite,DdlPremise); (DdlRewrite,DdlPremiseInput); (DdlRewrite,DdlRewriteBinding); (DdlRewrite,DdlRewriteContextBinding); (DdlRewrite,DdlRewriteContextType); (DdlRewrite,DdlRuleAstItems); (DdlRewrite,DdlRuleAstRemainderTail); (DdlRewrite,DdlRuleAstRemainderName); (DdlRewrite,DdlRuleAst); (DdlRewrite,ReadZipper); (DdlRewrite,WriteZipper); (DdlProjectionDirection,DdlProjectionRule); (DdlProjectionDirection,DdlProjectionCarrierMode); (DdlProjectionDirection,DdlProjectionRowHead); (DdlProjectionDirection,DdlProjectionBinding); (DdlProjectionDirection,DdlProjectionPremises); (DdlProjectionDirection,DdlProjectionPremise); (DdlProjectionDirection,DdlPremises); (DdlProjectionDirection,DdlPremise); (DdlProjectionDirection,DdlPremiseInput); (DdlProjectionDirection,DdlRewriteBinding); (DdlProjectionDirection,DdlRewriteContextBinding); (DdlProjectionDirection,DdlRewriteContextType); (DdlProjectionDirection,DdlRuleAstItems); (DdlProjectionDirection,DdlRuleAstRemainderTail); (DdlProjectionDirection,DdlRuleAstRemainderName); (DdlProjectionDirection,DdlRuleAst); (DdlProjectionDirection,ReadZipper); (DdlProjectionDirection,WriteZipper); (DdlProjectionRule,DdlProjectionCarrierMode); (DdlProjectionRule,DdlProjectionRowHead); (DdlProjectionRule,DdlProjectionBinding); (DdlProjectionRule,DdlProjectionPremises); (DdlProjectionRule,DdlProjectionPremise); (DdlProjectionRule,DdlPremises); (DdlProjectionRule,DdlPremise); (DdlProjectionRule,DdlPremiseInput); (DdlProjectionRule,DdlRewriteBinding); (DdlProjectionRule,DdlRewriteContextBinding); (DdlProjectionRule,DdlRewriteContextType); (DdlProjectionRule,DdlRuleAstItems); (DdlProjectionRule,DdlRuleAstRemainderTail); (DdlProjectionRule,DdlRuleAstRemainderName); (DdlProjectionRule,DdlRuleAst); (DdlProjectionRule,ReadZipper); (DdlProjectionRule,WriteZipper); (DdlProjectionCarrierMode,DdlProjectionRowHead); (DdlProjectionCarrierMode,DdlProjectionBinding); (DdlProjectionCarrierMode,DdlProjectionPremises); (DdlProjectionCarrierMode,DdlProjectionPremise); (DdlProjectionCarrierMode,DdlPremises); (DdlProjectionCarrierMode,DdlPremise); (DdlProjectionCarrierMode,DdlPremiseInput); (DdlProjectionCarrierMode,DdlRewriteBinding); (DdlProjectionCarrierMode,DdlRewriteContextBinding); (DdlProjectionCarrierMode,DdlRewriteContextType); (DdlProjectionCarrierMode,DdlRuleAstItems); (DdlProjectionCarrierMode,DdlRuleAstRemainderTail); (DdlProjectionCarrierMode,DdlRuleAstRemainderName); (DdlProjectionCarrierMode,DdlRuleAst); (DdlProjectionCarrierMode,ReadZipper); (DdlProjectionCarrierMode,WriteZipper); (DdlProjectionRowHead,DdlProjectionBinding); (DdlProjectionRowHead,DdlProjectionPremises); (DdlProjectionRowHead,DdlProjectionPremise); (DdlProjectionRowHead,DdlPremises); (DdlProjectionRowHead,DdlPremise); (DdlProjectionRowHead,DdlPremiseInput); (DdlProjectionRowHead,DdlRewriteBinding); (DdlProjectionRowHead,DdlRewriteContextBinding); (DdlProjectionRowHead,DdlRewriteContextType); (DdlProjectionRowHead,DdlRuleAstItems); (DdlProjectionRowHead,DdlRuleAstRemainderTail); (DdlProjectionRowHead,DdlRuleAstRemainderName); (DdlProjectionRowHead,DdlRuleAst); (DdlProjectionRowHead,ReadZipper); (DdlProjectionRowHead,WriteZipper); (DdlProjectionBinding,DdlProjectionPremises); (DdlProjectionBinding,DdlProjectionPremise); (DdlProjectionBinding,DdlPremises); (DdlProjectionBinding,DdlPremise); (DdlProjectionBinding,DdlPremiseInput); (DdlProjectionBinding,DdlRewriteBinding); (DdlProjectionBinding,DdlRewriteContextBinding); (DdlProjectionBinding,DdlRewriteContextType); (DdlProjectionBinding,DdlRuleAstItems); (DdlProjectionBinding,DdlRuleAstRemainderTail); (DdlProjectionBinding,DdlRuleAstRemainderName); (DdlProjectionBinding,DdlRuleAst); (DdlProjectionBinding,ReadZipper); (DdlProjectionBinding,WriteZipper); (DdlProjectionPremises,DdlProjectionPremise); (DdlProjectionPremises,DdlPremises); (DdlProjectionPremises,DdlPremise); (DdlProjectionPremises,DdlPremiseInput); (DdlProjectionPremises,DdlRewriteBinding); (DdlProjectionPremises,DdlRewriteContextBinding); (DdlProjectionPremises,DdlRewriteContextType); (DdlProjectionPremises,DdlRuleAstItems); (DdlProjectionPremises,DdlRuleAstRemainderTail); (DdlProjectionPremises,DdlRuleAstRemainderName); (DdlProjectionPremises,DdlRuleAst); (DdlProjectionPremises,ReadZipper); (DdlProjectionPremises,WriteZipper); (DdlProjectionPremise,DdlPremises); (DdlProjectionPremise,DdlPremise); (DdlProjectionPremise,DdlPremiseInput); (DdlProjectionPremise,DdlRewriteBinding); (DdlProjectionPremise,DdlRewriteContextBinding); (DdlProjectionPremise,DdlRewriteContextType); (DdlProjectionPremise,DdlRuleAstItems); (DdlProjectionPremise,DdlRuleAstRemainderTail); (DdlProjectionPremise,DdlRuleAstRemainderName); (DdlProjectionPremise,DdlRuleAst); (DdlProjectionPremise,ReadZipper); (DdlProjectionPremise,WriteZipper); (DdlPremises,DdlPremise); (DdlPremises,DdlPremiseInput); (DdlPremises,DdlRewriteBinding); (DdlPremises,DdlRewriteContextBinding); (DdlPremises,DdlRewriteContextType); (DdlPremises,DdlRuleAstItems); (DdlPremises,DdlRuleAstRemainderTail); (DdlPremises,DdlRuleAstRemainderName); (DdlPremises,DdlRuleAst); (DdlPremises,ReadZipper); (DdlPremises,WriteZipper); (DdlPremise,DdlPremiseInput); (DdlPremise,DdlRewriteBinding); (DdlPremise,DdlRewriteContextBinding); (DdlPremise,DdlRewriteContextType); (DdlPremise,DdlRuleAstItems); (DdlPremise,DdlRuleAstRemainderTail); (DdlPremise,DdlRuleAstRemainderName); (DdlPremise,DdlRuleAst); (DdlPremise,ReadZipper); (DdlPremise,WriteZipper); (DdlPremiseInput,DdlRewriteBinding); (DdlPremiseInput,DdlRewriteContextBinding); (DdlPremiseInput,DdlRewriteContextType); (DdlPremiseInput,DdlRuleAstItems); (DdlPremiseInput,DdlRuleAstRemainderTail); (DdlPremiseInput,DdlRuleAstRemainderName); (DdlPremiseInput,DdlRuleAst); (DdlPremiseInput,ReadZipper); (DdlPremiseInput,WriteZipper); (DdlRewriteBinding,DdlRewriteContextBinding); (DdlRewriteBinding,DdlRewriteContextType); (DdlRewriteBinding,DdlRuleAstItems); (DdlRewriteBinding,DdlRuleAstRemainderTail); (DdlRewriteBinding,DdlRuleAstRemainderName); (DdlRewriteBinding,DdlRuleAst); (DdlRewriteBinding,ReadZipper); (DdlRewriteBinding,WriteZipper); (DdlRewriteContextBinding,DdlRewriteContextType); (DdlRewriteContextBinding,DdlRuleAstItems); (DdlRewriteContextBinding,DdlRuleAstRemainderTail); (DdlRewriteContextBinding,DdlRuleAstRemainderName); (DdlRewriteContextBinding,DdlRuleAst); (DdlRewriteContextBinding,ReadZipper); (DdlRewriteContextBinding,WriteZipper); (DdlRewriteContextType,DdlRuleAstItems); (DdlRewriteContextType,DdlRuleAstRemainderTail); (DdlRewriteContextType,DdlRuleAstRemainderName); (DdlRewriteContextType,DdlRuleAst); (DdlRewriteContextType,ReadZipper); (DdlRewriteContextType,WriteZipper); (DdlRuleAstItems,DdlRuleAstRemainderTail); (DdlRuleAstItems,DdlRuleAstRemainderName); (DdlRuleAstItems,DdlRuleAst); (DdlRuleAstItems,ReadZipper); (DdlRuleAstItems,WriteZipper); (DdlRuleAstRemainderTail,DdlRuleAstRemainderName); (DdlRuleAstRemainderTail,DdlRuleAst); (DdlRuleAstRemainderTail,ReadZipper); (DdlRuleAstRemainderTail,WriteZipper); (DdlRuleAstRemainderName,DdlRuleAst); (DdlRuleAstRemainderName,ReadZipper); (DdlRuleAstRemainderName,WriteZipper); (DdlRuleAst,ReadZipper); (DdlRuleAst,WriteZipper)
+  = hint: these categories have structurally different observable behavior
+warning[M01] (Rholang): 3715 theory morphism gap(s) (93 unique): Proc::PCostSignedTerm; Proc::PCostStackCons; Proc::POutput; Proc::PPersistOutput; Proc::POutput2Plus; Proc::PPersistOutput2Plus; Proc::POutputQuoted; Proc::POutputShort; Proc::PPersistOutputShort; Proc::POutputQuoted2Plus; Proc::POutputShort2Plus; Proc::PPersistOutputShort2Plus; Proc::GuardThen; Proc::CommWhere; Proc::IntBinProc; Proc::UIntBinProc; Proc::FloatBinProc; Proc::FixedBinProc; Proc::FractionProc; Proc::PParInfix; Proc::Implies; Proc::Or; Proc::And; Proc::BitOr; Proc::BitAnd; Proc::Matches; Proc::SpatialPPar; Proc::Eq; Proc::Ne; Proc::Gt; Proc::Lt; Proc::GtEq; Proc::LtEq; Proc::Concat; Proc::Add; Proc::Sub; Proc::Mul; Proc::Div; Proc::Mod; Proc::PLookahead; Proc::PZero; Proc::PUnit; Proc::PPar; Proc::POutputNilEmpty; Proc::PPersistOutputNilEmpty; Proc::Err; Proc::MapEmpty; Proc::PathmapEmpty; Proc::PFlt; Proc::PFltFence; Proc::PFltBrace; Proc::DdlModule; Proc::PDrop; Proc::POutputEmpty; Proc::PPersistOutputEmpty; Proc::POutputNil; Proc::PPersistOutputNil; Proc::POutputQuotedEmpty; Proc::POutputShortEmpty; Proc::PPersistOutputShortEmpty; Proc::POutputNil2Plus; Proc::PPersistOutputNil2Plus; Proc::PForUser; Proc::PForCostSigned; Proc::PNew; Proc::PNewUris; Proc::CastBigRat; Proc::CastFixed; Proc::CastFloat; Proc::CastInt; Proc::CastBigInt; Proc::CastUInt32; Proc::CastBool; Proc::CastStr; Proc::CastBytes; Proc::CastList; Proc::CastBag; Proc::CastMap; Proc::CastSet; Proc::CastPathmap; Proc::CastReadZipper; Proc::CastWriteZipper; Proc::BigintCastProc; Proc::BigratCastProc; Proc::BitNot; Proc::NegProc; Proc::MethodCall; Proc::Not; Proc::ToBool; Proc::ToStr; Proc::DdlModuleImported; Proc::DdlTheory; Proc::PLookaheadAll
+  = hint: add a cross-category rule or constructor to complete the morphism [repair: 3715 gap(s) detected — add cross-category rules or constructor mappings to complete the morphism]
+warning[K01] (Rholang): 168 KAT Hoare-triple failures: BigInt→Int; DdlRewriteContextBinding→DdlRewriteContextType; Proc→UInt32; BigRat→Bool; DdlRuleAstRemainderTail→DdlRuleAst; BigRat→Int; CostSig→Name; DdlTermRule→DdlBinding; DdlRuleAst→BigInt; BigInt→UInt32; Proc→Bytes; Int→UInt32; DdlRuleAst→Float; DdlReplacement→DdlTermRule; Proc→DdlTheoryExpr; DdlFreshnesses→DdlFreshness; DdlProjectionRule→DdlProjectionPremises; UInt32→Bool; DdlRewrite→DdlRuleAst; Name→Proc; DdlTheoryExpr→DdlCatDecl; DdlRewrite→DdlProjectionCarrierMode; DdlImports→DdlImport; DdlTheoryExpr→DdlReplacement; InputBind→CostSig; Pathmap→Proc; Proc→ForRow; DdlParam→DdlPath; InputBind→Name; DdlModuleItem→DdlTheoryExpr; Proc→DdlParam; DdlTermAttr→Int; BigRat→BigInt; DdlRuleAstItems→DdlRuleAst; Proc→CostStackChain; Proc→Uri; InputBind→Proc; DdlModuleItem→Proc; BigRat→Float; Proc→Str; Proc→ReadZipper; Proc→DdlImports; DdlTheoryExpr→DdlEquation; ForRow→Proc; CostStack→CostStackChain; BigRat→UInt32; Map→Proc; DdlTermRule→DdlRegPiece; CostSig→Proc; DdlEquation→DdlFreshnesses; DdlTheoryExpr→DdlTermRule; Int→Bool; DdlTermRule→DdlSyntaxItem; DdlRewrite→DdlRewriteContextBinding; DdlRewrite→DdlProjectionRule; DdlPremise→DdlPremiseInput; DdlPremise→DdlRewriteBinding; DdlRuleAst→BigRat; DdlRuleAst→DdlRuleAstRemainderName; Proc→WriteZipper; ForRow→InputBind; DdlCatDecl→DdlCarrier; DdlProjectionRule→DdlRuleAst; DdlTermRule→DdlTermAttr; Proc→Map; DdlRuleAst→Bool; DdlTheoryExpr→DdlOptionSection; DdlRuleAst→Bytes; DdlRuleAst→DdlRuleAstItems; Proc→Name; DdlLimitEntry→Int; DdlTheoryExpr→DdlRewrite; DdlBinding→DdlRewriteContextType; DdlTheoryExpr→DdlPath; Proc→Bag; DdlRewrite→DdlProjectionDirection; Proc→BigInt; Proc→BigRat; DdlRegPiece→DdlRegClassPiece; DdlProjectionRule→DdlProjectionDirection; DdlProjectionPremises→DdlProjectionPremise; Proc→Int; Proc→Pathmap; List→Proc; DdlRewrite→DdlPremises; DdlProjectionRule→DdlProjectionRowHead; BigInt→Bool; DdlEquation→DdlRuleAst; Proc→Set; Proc→Fixed; DdlRuleAst→Int; Bag→Proc; DdlPremises→DdlPremise; DdlRuleAst→Fixed; Proc→CostSig; DdlEquation→DdlRewriteContextBinding; DdlOptionSection→DdlLimitEntry; Set→Proc; DdlTheoryExpr→DdlExport; DdlProjectionRowHead→DdlProjectionBinding; Proc→Float; DdlRewriteBinding→DdlSort; DdlRuleAst→DdlRuleAstRemainderTail; CostStackChain→CostSig; DdlRuleAst→DdlSort; Proc→Bool; BigRat→Fixed; Proc→List; CostStackChain→CostStack; Proc→DdlModuleItem; DdlTheoryExpr→Proc; parse DdlFreshnesses; parse DdlProjectionPremises; parse Map; parse DdlImport; parse DdlRuleAstItems; parse DdlPath; parse Int; parse Pathmap; parse DdlOptionSection; parse DdlFreshness; parse DdlReplacement; parse Set; parse DdlProjectionRowHead; parse DdlPremise; parse InputBind; parse CostSig; parse BigInt; parse BigRat; parse DdlCarrier; parse CostStack; parse Bag; parse DdlRewriteContextType; parse DdlProjectionCarrierMode; parse DdlProjectionRule; parse DdlRuleAstRemainderTail; parse DdlImports; parse DdlPremises; parse Name; parse DdlRuleAstRemainderName; parse DdlLimitEntry; parse Proc; parse DdlRegPiece; parse DdlSort; parse DdlModuleItem; parse DdlEquation; parse List; parse CostStackChain; parse DdlParam; parse DdlProjectionPremise; parse DdlSyntaxItem; parse ForRow; parse DdlTermRule; parse DdlPremiseInput; parse DdlTheoryExpr; parse DdlRegClassPiece; parse DdlRewrite; parse DdlRewriteContextBinding; parse DdlTermAttr; parse DdlExport; parse UInt32; parse Uri; parse DdlBinding; parse DdlProjectionDirection; parse DdlRewriteBinding; parse DdlRuleAst; parse DdlProjectionBinding; parse DdlCatDecl
+  = hint: p·e·¬q ≠ 0 — the program does not satisfy its specification
+warning[SYM01] (Rholang): guard 'Uri::UriText' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'Proc::PFlt' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'Proc::PFltFence' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'Proc::PFltBrace' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlPath::DdlPathQualified' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlPath::DdlPathName' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlParam::DdlParamDecl' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlCatDecl::DdlCategory' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlCatDecl::DdlCategoryCarrier' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlCarrier::DdlCarrierIdent' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlLimitEntry::DdlLimitAssignment' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlExport::DdlExportDirect' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlExport::DdlExportRename' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlReplacement::DdlReplacementRule' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlTermRule::DdlTerm' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlTermRule::DdlTermAttributed' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegPiece::DdlRegLiteral' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegPiece::DdlRegEscape' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegPiece::DdlRegOperator' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegPiece::DdlRegClass' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegClassPiece::DdlRegClassLiteral' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegClassPiece::DdlRegClassEscape' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegClassPiece::DdlRegClassHyphen' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRegClassPiece::DdlRegClassCaret' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlTermAttr::DdlTermAttrWord' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlTermAttr::DdlTermAttrCall' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlBinding::DdlBindingPlain' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlSort::DdlSortCategory' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlSyntaxItem::DdlSyntaxProjection' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlSyntaxItem::DdlSyntaxTerminal' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlSyntaxItem::DdlSyntaxArgument' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlEquation::DdlEquationTypedDirect' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlEquation::DdlEquationTypedConditional' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlPremiseInput::DdlPremiseInput' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteBinding::DdlRewriteBinding' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextCategory' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextHashBag' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextSet' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextList' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextRewrite' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextMap' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextType::DdlRewriteContextPathMap' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewriteContextBinding::DdlRewriteContextBinding' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewrite::DdlRewriteDirect' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewrite::DdlRewriteConditional' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewrite::DdlRewriteTypedDirect' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRewrite::DdlRewriteTypedConditional' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlProjectionRowHead::DdlProjectionHeadPlain' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlProjectionRowHead::DdlProjectionHeadContext' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlProjectionBinding::DdlProjectionBindingGuest' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlProjectionBinding::DdlProjectionBindingHost' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlProjectionPremise::DdlProjectionPremiseTransition' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRuleAst::DdlRuleAstString' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM01] (Rholang): guard 'DdlRuleAst::DdlRuleAstVar' is unsatisfiable (dead receive)
+  = hint: remove the unreachable guard or relax its predicate
+warning[SYM02] (Rholang): 152 symbolic-automaton guard overlaps across 1 category(ies): (unknown):152
+  = hint: add disambiguation predicates or merge the guards
+warning[N06] (Rholang): alternating automaton has 1995 non-bisimilar pairs across 1368 states — parity game value may not converge quickly
+  = hint: reduce structurally redundant states, memoize repeated transitions, or prioritize the parity-game worklist using a semantics-preserving strategy
+warning[PR01] (Rholang): rule 'Proc::PZero' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PUnit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PCostSignedTerm' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PCostStackCons' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PDrop' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPar' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutput' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutput' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutput2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutput2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputNil' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputNil' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputQuoted' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputShort' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputShort' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputNilEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputNilEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputQuotedEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputShortEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputShortEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputNil2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputNil2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputQuoted2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::POutputShort2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PPersistOutputShort2Plus' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::GuardThen' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CommWhere' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PForUser' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PForCostSigned' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PNew' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PNewUris' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Err' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastFixed' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastFloat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastBigInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastUInt32' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastBool' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastStr' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastBytes' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastList' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastBag' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastMap' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastSet' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastPathmap' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastReadZipper' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::CastWriteZipper' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::IntBinProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::UIntBinProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::FloatBinProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::FixedBinProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::BigintCastProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::BigratCastProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::FractionProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PParInfix' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Implies' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Or' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::And' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::BitOr' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::BitAnd' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::BitNot' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Matches' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::SpatialPPar' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Eq' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Ne' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Gt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Lt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::GtEq' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::LtEq' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Concat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Add' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Sub' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Mul' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Div' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Mod' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::NegProc' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::MapEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PathmapEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::MethodCall' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::Not' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::ToBool' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::ToStr' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PFlt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PFltFence' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PFltBrace' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::DdlModule' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::DdlModuleImported' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::DdlTheory' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PLookahead' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Proc::PLookaheadAll' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostSig::CostSigTransfer' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostSig::CostSigCompound' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostSig::CostSigGround' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostSig::CostSigHash' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostSig::CostSigGroup' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostStack::CostStackLift' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostStack::CostStackPar' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostStackChain::CostStackChainEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostStackChain::CostStackChainCons' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'CostStackChain::CostStackChainGroup' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindQuery' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindEmptyQuery' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindQuotedQuery' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindQuoted' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindPolyadic' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindPersistentPolyadic' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindQuotedPersistent' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBind' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindPersistent' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindEmptyPersistent' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindCostSigned' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'InputBind::InputBindCostSignedEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'ForRow::ForRowWhere' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'ForRow::ForRowNoWhere' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'ForRow::ForRowSingleWhere' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'ForRow::ForRowSingleNoWhere' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Name::NQuote' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Name::NQuoteNil' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Name::NQuoteShort' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Name::NParen' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Int::NegInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Int::BoolToInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Int::UInt32ToInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Uri::UriText' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryDiff' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryJoin' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryMeet' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryTypes' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryExports' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryReplacements' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryTerms' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryEquations' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryRewritesNamed' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryRewrites' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryOptions' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryData' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryFree' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryLet' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryBraceGroup' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryParenGroup' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryApply' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryRef' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryTypesImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryExportsImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryReplacementsImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryTermsImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryEquationsImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryRewritesNamedImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryRewritesImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryOptionsImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTheoryExpr::DdlTheoryDataImplicit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPath::DdlPathQualified' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPath::DdlPathName' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlParam::DdlParamDecl' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlImport::DdlImportModuleAs' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlImport::DdlImportFromModule' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlImports::DdlImportsNonEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlModuleItem::DdlModuleTheoryItem' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlModuleItem::DdlModuleProcItem' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCatDecl::DdlCategory' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCatDecl::DdlCategoryNoAdmit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCatDecl::DdlCategoryCarrier' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCatDecl::DdlCategoryNoAdmitCarrier' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCarrier::DdlCarrierIdent' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCarrier::DdlCarrierBool' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlCarrier::DdlCarrierStr' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlOptionSection::DdlOptionSemanticsLimits' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlLimitEntry::DdlLimitAssignment' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlExport::DdlExportDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlExport::DdlExportRename' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlReplacement::DdlReplacementRule' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTermRule::DdlTerm' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTermRule::DdlTermAttributed' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTermRule::DdlToken' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegPiece::DdlRegLiteral' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegPiece::DdlRegEscape' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegPiece::DdlRegOperator' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegPiece::DdlRegClass' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegClassPiece::DdlRegClassLiteral' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegClassPiece::DdlRegClassEscape' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegClassPiece::DdlRegClassHyphen' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRegClassPiece::DdlRegClassCaret' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTermAttr::DdlTermAttrWord' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlTermAttr::DdlTermAttrCall' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlBinding::DdlBindingPlain' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlBinding::DdlBindingBinder' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSort::DdlSortHashBag' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSort::DdlSortSet' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSort::DdlSortList' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSort::DdlSortCategory' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSyntaxItem::DdlSyntaxProjection' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSyntaxItem::DdlSyntaxTerminal' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlSyntaxItem::DdlSyntaxArgument' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlFreshness::DdlFreshness' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlFreshnesses::DdlFreshnessOne' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlFreshnesses::DdlFreshnessMore' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlEquation::DdlEquationDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlEquation::DdlEquationConditional' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlEquation::DdlEquationTypedDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlEquation::DdlEquationTypedConditional' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPremise::DdlPremise' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPremise::DdlIntrinsicPremise' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPremiseInput::DdlPremiseInput' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteBinding::DdlRewriteBinding' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextCategory' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextArrow' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextMulti' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextHashBag' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextSet' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextList' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextRewrite' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextMap' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextType::DdlRewriteContextPathMap' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewriteContextBinding::DdlRewriteContextBinding' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPremises::DdlPremiseOne' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlPremises::DdlPremiseMore' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteConditional' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteTypedDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteTypedConditional' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteProjection' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRewrite::DdlRewriteCarrierProjection' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionDirection::DdlProjectionForward' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionDirection::DdlProjectionBackward' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionDirection::DdlProjectionBoth' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionCarrierMode::DdlProjectionCarrierOnly' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionRowHead::DdlProjectionHeadPlain' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionRowHead::DdlProjectionHeadContext' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionBinding::DdlProjectionBindingGuest' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionBinding::DdlProjectionBindingHost' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionPremises::DdlProjectionPremisesList' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionPremise::DdlProjectionPremiseCall' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionPremise::DdlProjectionPremiseTransition' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionRule::DdlProjectionRuleDirect' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlProjectionRule::DdlProjectionRuleConditional' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstSubst' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstHostSExp' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstSExp' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstBoolean' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstString' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstInteger' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstBigInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstFixed' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstBytes' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstFloat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstAbs' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstCollectionEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstCollection' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstRemainderOnly' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstCollectionRemainder' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstTypedCollectionEmpty' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstTypedCollection' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstTypedRemainderOnly' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstTypedCollectionRemainder' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAst::DdlRuleAstVar' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAstItems::DdlRuleAstItemOne' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAstItems::DdlRuleAstItemMore' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAstRemainderTail::DdlRuleAstTailRemainder' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAstRemainderTail::DdlRuleAstTailMore' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'DdlRuleAstRemainderName::DdlRuleAstRemainderName' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'UInt32::BoolToUInt32' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigInt::BoolToBigInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigInt::IntToBigInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigInt::UInt32ToBigInt' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::BoolToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::IntToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::UInt32ToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::FloatToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::BigIntToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'BigRat::FixedToBigRat' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'List::ListLit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Bag::BagLit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Map::MapLit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Set::SetLit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[PR01] (Rholang): rule 'Pathmap::PathmapLit' handles <1% of expected inputs
+  = hint: consider removing or specializing this low-frequency rule
+warning[MT01] (Rholang): tapes 5 and 58 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 15 and 54 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 17 and 18 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 17 and 19 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 17 and 21 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 17 and 50 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 18 and 19 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 18 and 21 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 18 and 50 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 19 and 21 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 19 and 50 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 21 and 50 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 25 and 33 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 25 and 55 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 25 and 56 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 33 and 55 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 33 and 56 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 42 and 52 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[MT01] (Rholang): tapes 55 and 56 are constrained to identical patterns (redundant channel)
+  = hint: merge the overlapping tapes into a single tape
+warning[A01] (Rholang): 24 rules have potential unbounded term growth: CostSig(CostSigTransfer, CostSigCompound), DdlTheoryExpr(DdlTheoryDiff, DdlTheoryJoin, DdlTheoryMeet), Proc(PParInfix, Implies, Or, And, BitOr, BitAnd, Matches, Eq, Ne, Gt, Lt, GtEq, LtEq, Concat, Add, Sub, Mul, Div, Mod)
+  = hint: orient the rules around a well-founded decreasing measure, remove redundant growth rules, or isolate the recursive family into an independently measured rewrite stratum
+warning[A04] (Rholang): 16 constructors appear in 3+ equation/rewrite groups (risk of equivalence class explosion): BigInt(BoolToBigInt, IntToBigInt), BigRat(BigIntToBigRat, BoolToBigRat, IntToBigRat, FloatToBigRat, FixedToBigRat), Int(BoolToInt), Name(NQuote), Proc(CastBigInt, CastInt, CastBigRat, CastBool, PDrop, CastUInt32, CastFixed)
+  = hint: these constructors are referenced by many equations/rewrites, which can cause equivalence class explosion in generated matching and rewrite closure; consider reducing the number of equations involving them, or simplifying equational axioms (e.g., removing redundant commutativity/associativity declarations)
+warning[A07] (Rholang): 99 dependency groups with max size 9 — generated rewrite closure may require excessive cross-group propagation
+  = hint: partition independent equations into strata, remove redundant cross-group dependencies, and profile the measured work/RSS of the remaining closure
+warning[A09] (Rholang): estimated ~192 relations and ~562 generated equation/rewrite rules — a large Dovetail/Rho network may slow compilation
+  = hint: consider splitting categories into independent modules or enabling demand-driven population
+warning[PAR01] (Rholang): category `InputBind` has cross-category RD call chain depth 6 (threshold: 5)
+  = in category `InputBind`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[PAR01] (Rholang): category `ForRow` has cross-category RD call chain depth 7 (threshold: 5)
+  = in category `ForRow`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[PAR01] (Rholang): category `DdlModuleItem` has cross-category RD call chain depth 6 (threshold: 5)
+  = in category `DdlModuleItem`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[PAR01] (Rholang): category `DdlEquation` has cross-category RD call chain depth 6 (threshold: 5)
+  = in category `DdlEquation`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[PAR01] (Rholang): category `DdlRewrite` has cross-category RD call chain depth 6 (threshold: 5)
+  = in category `DdlRewrite`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[PAR01] (Rholang): category `DdlProjectionRule` has cross-category RD call chain depth 6 (threshold: 5)
+  = in category `DdlProjectionRule`
+  = hint: deep call chains stress the trampoline stack — consider flattening with cast rules
+warning[DIS05] (Rholang): category `InputBind` has 8 ambiguous dispatch points (threshold: 5) — poor prefix disambiguation
+  = in category `InputBind`
+  = hint: add unique prefix tokens to rules or enable multi-token lookahead (B1)
+warning[DIS05] (Rholang): category `Proc` has 12 ambiguous dispatch points (threshold: 5) — poor prefix disambiguation
+  = in category `Proc`
+  = hint: add unique prefix tokens to rules or enable multi-token lookahead (B1)
+  summary (Rholang): 0 error(s), 398 warning(s), 1645 note(s), 3 info(s) [398 shown, 1648 hidden by PRATTAIL_LINT_LEVEL]
+note[FORK-ORD] (Rholang): 45 multi-bucket-ambiguous rule(s) resolved to the site-2 fallback 0 (zero K-C movement); inventory in WPDA_FORK_EMISSION_ORDINAL's doc comment
+  (Rholang) Generated simulation binary: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/simulate.rs
+warning: overflow evaluating the requirement `rholang::RholangTerm: std::marker::Sync`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/term_wrapper.rs:7242:32
+     |
+7242 | impl mettail_runtime::Term for RholangTerm {
+     |                                ^^^^^^^^^^^
+     |
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: and so on...
+     = help: consider adding a manual `impl` of auto traits like `Send` for intermediate types, if auto traits are involved
+     = help: or consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`mettail_languages`)
+     = note: this lint is attached to the whole crate and can't be disabled on a per-function basis
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #159228 <https://github.com/rust-lang/rust/issues/159228>
+     = note: `#[warn(recursion_depth_exceeding_limit)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: unreachable expression
+      --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/wpda.rs:241190:9
+       |
+241187 |           let __action = match tokens.peek_kind(*pos) {
+       |  ________________________-
+241188 | |             _ => return None,
+241189 | |         };
+       | |_________- any code following this `match` expression is unreachable, as all arms diverge
+241190 |           Some(__action)
+       |           ^^^^^^^^^^^^^^ unreachable expression
+       |
+       = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `d`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/term_generation.rs:571:17
+    |
+571 |             let d = depth - 1;
+    |                 ^ help: if this is intentional, prefix it with an underscore: `_d`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+

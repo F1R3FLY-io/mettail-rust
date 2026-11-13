@@ -1,0 +1,32 @@
+
+running 6 tests
+test wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit ... FAILED
+test wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges ... ok
+test wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families ... FAILED
+test wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps ... ok
+test wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor ... ok
+test wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack ... ok
+
+failures:
+
+---- wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit stdout ----
+
+thread 'wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit' (3125233) panicked at prattail/src/wpda_walker.rs:26576:9:
+assertion `left == right` failed
+  left: [(3, LexWeight(open_len=0, primary=TropicalWeight(0.5), lex_alt=0, src=1, rule=7))]
+ right: [(3, LexWeight(open_len=0, primary=TropicalWeight(0.5), lex_alt=0, src=5, rule=9))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families stdout ----
+
+thread 'wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families' (3125235) panicked at prattail/src/wpda_walker.rs:26449:13:
+assertion `left == right` failed
+  left: [(1, LexWeight(open_len=0, primary=TropicalWeight(0.4), lex_alt=0, src=0, rule=0)), (2, LexWeight(open_len=0, primary=TropicalWeight(0.5), lex_alt=0, src=0, rule=1))]
+ right: [(1, LexWeight(open_len=0, primary=TropicalWeight(0.4), lex_alt=0, src=1, rule=0)), (2, LexWeight(open_len=0, primary=TropicalWeight(0.5), lex_alt=0, src=1, rule=0))]
+
+
+failures:
+    wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit
+    wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 4011 filtered out; finished in 0.19s

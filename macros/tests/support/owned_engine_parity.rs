@@ -68,9 +68,70 @@ mod native_scalar_fixture {
 /// not a rewritten lexer or an assertion of generated-lexer compatibility.
 #[test]
 fn generated_native_scalar_preserves_original_semantic_equivalence() {
+    use mettail_prattail::automata::lex_weight::BP_TIER_CROSSCAT_PROJECTION;
+    use mettail_prattail::automata::semiring::Semiring;
     use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+    use mettail_prattail::wpda_runtime::{lex_one, lex_w};
     use mettail_prattail::wpda_walker::WpdaEngine;
     use native_scalar_fixture::{Pattern, Scalar};
+    use std::sync::Arc;
+
+    let variable = |text: &str| {
+        Pattern::PVar(mettail_runtime::OrdVar(mettail_runtime::Var::Free(
+            core::native_variable::get_or_create_var(text),
+        )))
+    };
+    let literal = |text: &str| Pattern::PLiteral(Arc::new(Scalar::StringLit(text.into())));
+    let alt = |left, right| Pattern::PAlt(Arc::new(left), Arc::new(right));
+    let concat = |left, right| Pattern::PConcat(Arc::new(left), Arc::new(right));
+    let expected_family = |input: &str| {
+        let rows = match input {
+            "a|aa" | "a|ab" => {
+                let whole = &input[2..4];
+                let last = &input[3..4];
+                vec![
+                    (alt(variable("a"), variable(whole)), 0),
+                    (alt(literal("a"), variable(whole)), 1),
+                    (alt(variable("a"), concat(literal("a"), variable(last))), 1),
+                    (alt(variable("a"), concat(literal("a"), literal(last))), 2),
+                    (alt(literal("a"), concat(literal("a"), variable(last))), 2),
+                    (alt(literal("a"), concat(literal("a"), literal(last))), 3),
+                    (concat(alt(variable("a"), literal("a")), variable(last)), 1),
+                    (concat(alt(variable("a"), literal("a")), literal(last)), 2),
+                    (concat(alt(literal("a"), literal("a")), variable(last)), 2),
+                    (concat(alt(literal("a"), literal("a")), literal(last)), 3),
+                ]
+            },
+            "aa|a" => vec![
+                (alt(variable("aa"), variable("a")), 0),
+                (alt(variable("aa"), literal("a")), 1),
+                (concat(literal("a"), alt(variable("a"), variable("a"))), 1),
+                (concat(literal("a"), alt(variable("a"), literal("a"))), 2),
+                (concat(literal("a"), alt(literal("a"), variable("a"))), 2),
+                (concat(literal("a"), alt(literal("a"), literal("a"))), 3),
+            ],
+            _ => return None,
+        };
+        let projection = lex_w(BP_TIER_CROSSCAT_PROJECTION, 0, 0);
+        let mut cache = mettail_runtime::exact_semantic_key::ContentKeyCache::with_max_entries(0);
+        let mut family: Vec<_> = rows
+            .into_iter()
+            .map(|(term, count)| {
+                let term: Arc<dyn std::any::Any + Send + Sync> = Arc::new(term);
+                let key = native_scalar_fixture::GeneratedNativeScalarWpdaEngine
+                    .semantic_content_key(&term, &mut cache)
+                    .expect("source-derived term key")
+                    .expect("Pattern category key");
+                let weight = (0..count)
+                    .fold(lex_one().with_open_len(2), |weight, _| weight.times(&projection));
+                (key.as_bytes().to_vec(), weight)
+            })
+            .collect();
+        family.sort();
+        assert_eq!(family.len(), if input == "aa|a" { 6 } else { 10 });
+        assert!(family.windows(2).all(|pair| pair[0].0 != pair[1].0));
+        Some(family)
+    };
 
     for cache_capacity in [0, 1, 64] {
         let variable = mettail_runtime::OrdVar(mettail_runtime::Var::Free(
@@ -133,6 +194,17 @@ fn generated_native_scalar_preserves_original_semantic_equivalence() {
                 .find(|category| category.name == "Scalar")
                 .expect("captured String-native Scalar declaration")
                 .admits_variables
+        );
+        assert_eq!(grammar.categories[0].name, "Pattern");
+        assert_eq!(grammar.categories[0].id, core::CategoryId(0));
+        assert_eq!(
+            grammar
+                .productions
+                .iter()
+                .filter(|row| row.result == core::CategoryId(0))
+                .position(|row| row.label == "PLiteral"),
+            Some(0),
+            "source-derived projection weight coordinates"
         );
         let image = compile_parser_image(&grammar).expect("existing runtime lexical image");
         let observations = grammar
@@ -316,6 +388,16 @@ fn generated_native_scalar_preserves_original_semantic_equivalence() {
                 owned_family, generated_family,
                 "complete native weighted family for {input:?}"
             );
+            if let Some(expected) = expected_family(input) {
+                assert_eq!(
+                    generated_family, expected,
+                    "source-derived complete generated family for {input:?}"
+                );
+                assert_eq!(
+                    owned_family, expected,
+                    "source-derived complete owned family for {input:?}"
+                );
+            }
             (terms, weights)
         };
         // This macro fixture has no explicit precedence for category-leading

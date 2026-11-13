@@ -1,0 +1,4 @@
+Nov 12 23:04:27 arch-workstation systemd[2047]: Started [systemd-run] /usr/bin/python3 scripts/verify-leading-route-batch.py --gate --shard ddl --stage build.
+Nov 12 23:13:03 arch-workstation systemd[2047]: run-p3175975-i74409771.scope: The kernel OOM killer killed some processes in this unit.
+Nov 12 23:13:04 arch-workstation systemd[2047]: run-p3175975-i74409771.scope: Failed with result 'oom-kill'.
+Nov 12 23:13:04 arch-workstation systemd[2047]: run-p3175975-i74409771.scope: Consumed 9min 3.586s CPU time over 8min 37.306s wall clock time, 6G memory peak.

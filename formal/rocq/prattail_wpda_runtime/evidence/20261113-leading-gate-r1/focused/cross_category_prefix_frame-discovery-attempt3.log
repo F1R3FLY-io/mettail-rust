@@ -1,0 +1,7 @@
+a_literal_primary_does_not_absorb_a_local_postfix_tail: test
+foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor: test
+inactive_floor::inactive_floor_preserves_isolated_operand_selection: test
+isolated_prefix_preserves_floor_payload_and_span: test
+local_prefix_keeps_postfix_outside_its_operand: test
+
+5 tests, 0 benchmarks

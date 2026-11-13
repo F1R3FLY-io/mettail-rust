@@ -1,0 +1,84 @@
+{
+  "task": 8539,
+  "plan": [
+    28881,
+    28893,
+    28906
+  ],
+  "model": "formal/rocq/prattail_wpda_runtime/theories/RecoveryEventIndex.v",
+  "model_sha256": "72e25c79aa276363a43272dc019dfcd602342d3cace1f0849416c61ff09b1600",
+  "proof_before_implementation": "formal/rocq/prattail_wpda_runtime/evidence/20261113-repair-marker-r1/event-index-before-rust.json",
+  "status": "implemented_focused_pass",
+  "invariants": [
+    {
+      "theorem": "recorded_serial_recovers_exact_event",
+      "property": "leading_call_repair_event_indices_preserve_earlier_events_and_reset"
+    },
+    {
+      "theorem": "later_events_preserve_recorded_event",
+      "property": "leading_call_repair_event_indices_preserve_earlier_events_and_reset"
+    },
+    {
+      "theorem": "consecutive_records_have_distinct_serials",
+      "property": "leading_call_repair_event_indices_preserve_earlier_events_and_reset"
+    },
+    {
+      "theorem": "reset_removes_every_event",
+      "property": "leading_call_repair_event_indices_preserve_earlier_events_and_reset"
+    }
+  ],
+  "reused_boundary": {
+    "model": "formal/rocq/prattail_wpda_runtime/theories/RealizationFailureBoundary.v",
+    "laws": [
+      "first_failure_survives_the_remaining_request",
+      "failure_publishes_no_candidate_prefix",
+      "failure_is_not_successful_absence"
+    ],
+    "properties": [
+      "realization_failure_boundary_keeps_first_cause_without_publishing_a_prefix",
+      "leading_call_repair_event_failure_is_atomic_at_public_resolution"
+    ]
+  },
+  "properties": [
+    "leading_call_repair_attachment_preserves_marker_and_ordered_factors",
+    "leading_call_repair_event_indices_preserve_earlier_events_and_reset",
+    "leading_call_repair_event_failure_is_atomic_at_public_resolution"
+  ],
+  "domain": {
+    "cases_per_property": 128,
+    "event_fields": [
+      "action_kind",
+      "pos",
+      "cost_tropical_bits",
+      "kind",
+      "text",
+      "alt_idx"
+    ],
+    "token_kinds": [
+      "Fixed",
+      "Ident",
+      "Custom"
+    ],
+    "invalid_reference": [
+      "missing separator",
+      "empty serial",
+      "nonnumeric serial",
+      "overflow serial",
+      "missing log index",
+      "non-Fixed marker kind"
+    ],
+    "public_resolution": [
+      "full acceptance",
+      "binarized prefix acceptance"
+    ]
+  },
+  "boundary": [
+    "Serials belong to the current parse and append-only round log. Reset clears the association.",
+    "The existing total-failure path drains the round log into attempt diagnostics. It publishes no accepting roots.",
+    "Marker discovery keeps the existing traversal and node deduplication. This change does not establish a new election policy.",
+    "The early input-coverage fence checks marker presence without setting the realization error latch.",
+    "Malformed event references record the existing MissingLeafValue failure. The public barrier discards provisional terms.",
+    "The Accepted-state early prefix helper is unchanged and is not covered by this binarized prefix control."
+  ],
+  "behavior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+}

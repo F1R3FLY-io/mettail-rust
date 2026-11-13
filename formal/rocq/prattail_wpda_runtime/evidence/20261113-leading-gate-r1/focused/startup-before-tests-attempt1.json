@@ -1,0 +1,9 @@
+{
+  "stage": "discovery",
+  "exit_code": 127,
+  "tests_executed": 0,
+  "required_library": "libstd-453218b5e9634890.so",
+  "reason": "The direct runner lacked Cargo runtime library search paths.",
+  "tracker_note": 28678,
+  "review_note": 28680
+}
