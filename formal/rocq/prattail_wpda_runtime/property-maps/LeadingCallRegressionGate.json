@@ -1,6 +1,6 @@
 {
   "task": 8539,
-  "status": "focused_pass_corpus_pending",
+  "status": "focused_and_ddl_pass_other_corpus_pending",
   "plan": 28627,
   "reused_maps": [
     "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json",
@@ -787,5 +787,19 @@
     28760,
     28768,
     28769
+  ],
+  "completed_shards": {
+    "focused": {
+      "tests": 74,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+    },
+    "ddl": {
+      "tests": 385,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json"
+    }
+  },
+  "remaining_shards": [
+    "languages",
+    "dovetail"
   ]
 }

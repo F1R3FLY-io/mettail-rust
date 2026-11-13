@@ -231,4 +231,6 @@ Malformed-reference controls exercise public full resolution and the binarized p
 The earlier `Accepted`-state prefix helper remains outside this diagnostic change and its test claims.
 
 The [focused result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json) records 74 passing checks across 27 selections.
-The primary DDL and remaining generated language corpus still require execution before task #8539 closes.
+The primary DDL and generated Rholang corpus passed all 385 selected checks.
+The [DDL result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json) retains the exact test roster and source-bound reports.
+The other generated-language and Dovetail corpus still require execution before task #8539 closes.

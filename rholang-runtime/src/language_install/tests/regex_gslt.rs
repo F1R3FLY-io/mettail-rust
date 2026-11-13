@@ -266,6 +266,11 @@ fn practical_regex_full_match_input_has_canonical_closed_heads() {
 
 #[test]
 fn practical_regex_search_alt_concat_template_parses() {
+    use mettail_grammar_core::{DynamicTerm, SourceSpan};
+    use mettail_prattail::automata::lex_weight::BP_TIER_CROSSCAT_PROJECTION;
+    use mettail_prattail::automata::semiring::Semiring;
+    use mettail_prattail::wpda_runtime::{lex_one, lex_w};
+
     let runtime = RholangLanguageRuntime::new(Arc::new(LanguageInstallService::new(
         Arc::new(MemoryRegistry::default()),
         LanguageInstallPolicy::default(),
@@ -301,6 +306,38 @@ fn practical_regex_search_alt_concat_template_parses() {
             .find(|production| production.constructor == constructor)
             .map(|production| production.label.as_str())
     };
+    assert_eq!(pattern, mettail_grammar_core::CategoryId(0));
+    assert_eq!(
+        installed
+            .core()
+            .productions
+            .iter()
+            .filter(|row| row.result == pattern)
+            .position(|row| row.label == "PLiteral"),
+        Some(3),
+        "source-derived projection weight coordinates"
+    );
+    let term = |name: &str, start, end, fields| {
+        let production = installed
+            .core()
+            .productions
+            .iter()
+            .find(|row| row.label == name)
+            .expect("declared Pattern constructor");
+        assert_eq!(production.result, pattern);
+        DynamicValue::Term(Box::new(DynamicTerm {
+            category: pattern,
+            constructor: production.constructor,
+            fields,
+            span: SourceSpan { start, end },
+        }))
+    };
+    let literal = |text: &str, start, end| {
+        term("PLiteral", start, end, vec![DynamicValue::Text(text.into())])
+    };
+    let projection = lex_w(BP_TIER_CROSSCAT_PROJECTION, 0, 3);
+    let expected_weight =
+        (0..3).fold(lex_one().with_open_len(1), |weight, _| weight.times(&projection));
     for (source, concat_side, concat_span) in [
         ("a|aa", 1, mettail_grammar_core::SourceSpan { start: 2, end: 4 }),
         ("a|ab", 1, mettail_grammar_core::SourceSpan { start: 2, end: 4 }),
@@ -315,6 +352,34 @@ fn practical_regex_search_alt_concat_template_parses() {
         assert_eq!(forest.len(), 1, "one complete reference reading for {source}");
         assert_eq!(family[0].syntax, forest[0].syntax, "exact constructor family for {source}");
         assert_eq!(family[0].value, forest[0].value, "exact semantic result for {source}");
+        let expected = if concat_side == 1 {
+            term(
+                "PAlt",
+                0,
+                4,
+                vec![
+                    literal("a", 0, 1),
+                    term("PConcat", 2, 4, vec![literal("a", 2, 3), literal(&source[3..4], 3, 4)]),
+                ],
+            )
+        } else {
+            term(
+                "PAlt",
+                0,
+                4,
+                vec![
+                    term("PConcat", 0, 2, vec![literal("a", 0, 1), literal("a", 1, 2)]),
+                    literal("a", 3, 4),
+                ],
+            )
+        };
+        assert_eq!(family[0].syntax, expected, "source-derived complete syntax for {source}");
+        assert_eq!(family[0].value, expected, "source-derived complete value for {source}");
+        assert_eq!(
+            family[0].weight.shared_wpda(),
+            Some(&expected_weight),
+            "complete weight for {source}"
+        );
         let DynamicValue::Term(root) = &family[0].syntax else {
             panic!("alternation must retain its constructor root for {source}")
         };
