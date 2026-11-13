@@ -1,0 +1,34 @@
+{
+  "task": 14206,
+  "public_id": "mettail-m1-scope-field-observations",
+  "result": "pass",
+  "implementation_commit": "04b12443e300e68129d285832a8a1df6597c2472",
+  "source_hashes": {
+    "macros/src/gen/term_ops/parse_alt_filter.rs": "28e8bc20f5cf33ae3328157cd7593e707de562605d7de2db6620e80da08dce96"
+  },
+  "generated_behavior_properties": [
+    "scope_filter_keeps_presence_home_category_and_pattern_independence"
+  ],
+  "property_cases_each": 128,
+  "scoped_regressions": [],
+  "shared_fixture": {
+    "group": "compiled-activation-fixture",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/compiled-activation-fixture-attempt6.json",
+    "receipt_sha256": "337ed8579e93482a1437c57021b2c3268e1ca27580cd4257ac8342bd99423a5a",
+    "passed": 20
+  },
+  "batch_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json",
+  "batch_receipt_sha256": "1dfbaf1e74970ab3ee35802c5f54a16680ecca0717f0634cccb9f1af9c0c2994",
+  "property_maps": [
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutConsumers.json"
+  ],
+  "documentation": [
+    "formal/rocq/rewrite_extension/docs/FieldLayoutConsumers.md"
+  ],
+  "completion_boundary": "This component record follows the atomic shared implementation commit. It supports claimed_done. It is not a final campaign audit.",
+  "known_external_failure": {
+    "task": 11003,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-generatability-attempt1.json",
+    "scope": "Preexisting bundled-language census baseline mismatch. Current term-generator totals and all intersections match the retained November5 baseline. One UnitTest CollectionElementSetup delta remains for the existing baseline-manifest task. No baseline assertion was changed."
+  }
+}
