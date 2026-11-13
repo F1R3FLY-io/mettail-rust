@@ -1,0 +1,41 @@
+{
+  "task": 14420,
+  "public_id": "mettail-m1-field-layout-variable-collection",
+  "result": "pass",
+  "implementation_commit": "04b12443e300e68129d285832a8a1df6597c2472",
+  "source_hashes": {
+    "macros/src/gen/runtime/language.rs": "d9f3c6f97f3f6a81011e9ff5aaeb8851555d411ecda84200f9a61959bb658d34"
+  },
+  "generated_behavior_properties": [
+    "physical_collection_keeps_capture_scope_presence_and_first_seen_order"
+  ],
+  "property_cases_each": 128,
+  "scoped_regressions": [
+    {
+      "group": "activation-collection",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-collection-attempt1.json",
+      "receipt_sha256": "8f64781d63469bad08e1fbf85a1261bcd147ae01ae462f1a156a251b1ee4ec80",
+      "passed": 2
+    }
+  ],
+  "shared_fixture": {
+    "group": "compiled-activation-fixture",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/compiled-activation-fixture-attempt6.json",
+    "receipt_sha256": "337ed8579e93482a1437c57021b2c3268e1ca27580cd4257ac8342bd99423a5a",
+    "passed": 20
+  },
+  "batch_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json",
+  "batch_receipt_sha256": "1dfbaf1e74970ab3ee35802c5f54a16680ecca0717f0634cccb9f1af9c0c2994",
+  "property_maps": [
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutConsumers.json"
+  ],
+  "documentation": [
+    "formal/rocq/rewrite_extension/docs/FieldLayoutConsumers.md"
+  ],
+  "completion_boundary": "This component record follows the atomic shared implementation commit. It supports claimed_done. It is not a final campaign audit.",
+  "known_external_failure": {
+    "task": 11003,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-generatability-attempt1.json",
+    "scope": "Preexisting bundled-language census baseline mismatch. Current term-generator totals and all intersections match the retained November5 baseline. One UnitTest CollectionElementSetup delta remains for the existing baseline-manifest task. No baseline assertion was changed."
+  }
+}
