@@ -1,0 +1,56 @@
+{
+  "tasks": [
+    9982,
+    9983,
+    9984
+  ],
+  "plan_notes": [
+    28758,
+    28759,
+    28760
+  ],
+  "new_theorems": 0,
+  "source": "formal/rocq/runtime_grammar/theories/PrefixOpenerUnion.v",
+  "source_sha256": "0c8d49aadc931489340979668f97407b995e714d00aac1dd71e0f83d273565d8",
+  "object_sha256": "0a14e2e4e8da549681e6d125884d68096f3664d71147a7ddac9cd9c3a390f7d5",
+  "coqc_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1\n",
+  "resource_policy": {
+    "memory.max": "1073741824",
+    "memory.swap.max": "0"
+  },
+  "resource_observed": {
+    "memory.peak": "433840128",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "theories",
+        "RuntimeGrammar",
+        "theories/PrefixOpenerUnion.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.432,
+      "log": "proof.log",
+      "log_sha256": "003974cb4fe114d51c7d2eed462e080514b2036c2028e95effd020fa8e9fb5fb"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "theories",
+        "RuntimeGrammar",
+        "RuntimeGrammar.PrefixOpenerUnion"
+      ],
+      "exit_code": 0,
+      "seconds": 12.784,
+      "log": "kernel.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "result": "pass",
+  "source_unchanged": true
+}

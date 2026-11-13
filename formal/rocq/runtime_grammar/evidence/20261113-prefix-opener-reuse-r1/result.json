@@ -1,0 +1,42 @@
+{
+  "task": 9982,
+  "result": "pass",
+  "new_theorems": 0,
+  "production_changes": false,
+  "model_receipt": "proof-reuse.json",
+  "invariant_map": "docs/design/test-framework.md#prefix-route-union",
+  "scoped_obligations": [
+    "exact category and opener eligibility",
+    "no invented route",
+    "special route preservation",
+    "retained ordinary equivalence",
+    "same-rule specialization only",
+    "declaration order",
+    "flat action, weight, and ordinal preservation"
+  ],
+  "behavior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/prefix_opener_union-attempt2.json",
+  "behavior_receipt_sha256": "aa89ac7a414823ad74ad87260eeb08b64e6cd5e83352f49e1c8062c3a7836935",
+  "behavior_tests": [
+    "collection_projection_specialization_requires_a_result_collection",
+    "conventional_compound_and_mixed_pairs_keep_collection_and_ordinary_routes",
+    "mixed_projection_bag_preserves_generated_owned_parity",
+    "owned_and_generated_wpdas_preserve_the_same_weighted_collision_readings",
+    "owned_collection_actions_preserve_weighted_readings",
+    "owned_prefix_capacity_refuses_each_incomplete_census",
+    "secondary_collection_opener_consumes_its_own_edge",
+    "separator_evidence_disambiguates_shared_openers_without_losing_either_route",
+    "square_opener_keeps_two_collections_and_the_ordinary_constructor",
+    "synthetic_collection_openers_require_the_parenthesis",
+    "unique_collection_route_is_stack_safe_under_deep_nesting"
+  ],
+  "checked_sources": {
+    "formal/rocq/runtime_grammar/theories/PrefixOpenerUnion.v": "0c8d49aadc931489340979668f97407b995e714d00aac1dd71e0f83d273565d8",
+    "macros/tests/prefix_opener_union.rs": "93c555a33dda72cbbdd0bb0dce5ee9f421eb3affd177d1c4026308e4703ef27b",
+    "macros/src/gen/runtime/wpda_codegen/collection.rs": "a9be3df8fe3368a77bdae83925fbc8c13312ec725894c788dfa1f2332c356acc"
+  },
+  "limits": [
+    "The model keeps action and weight identities abstract. The existing invariant map states the implementation correspondence.",
+    "The separate grouped-send parser and arbitrary-delimiter execution obligations remain with task9984."
+  ],
+  "final_completion_audit": "deferred until all campaign tasks are claimed_done"
+}

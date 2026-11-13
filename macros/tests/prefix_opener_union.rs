@@ -25,36 +25,37 @@ fn readings(source: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn assert_has_routes(source: &str, labels: &[&str]) {
+fn assert_routes(source: &str, expected: &[Expr]) {
     let found = readings(source);
-    for label in labels {
-        assert!(
-            found
-                .iter()
-                .any(|reading| reading.split('(').next() == Some(*label)),
-            "{source:?} lost {label}; complete readings: {found:?}"
-        );
-    }
+    let expected: BTreeSet<_> = expected.iter().map(|term| format!("{term:?}")).collect();
+    assert_eq!(found, expected, "complete constructor family for {source:?}");
 }
 
 #[test]
 fn square_opener_keeps_two_collections_and_the_ordinary_constructor() {
-    assert_has_routes("[]", &["SquareComma", "SquareSemicolon", "SquareNullary"]);
+    assert_routes(
+        "[]",
+        &[
+            Expr::SquareComma(Default::default()),
+            Expr::SquareSemicolon(Default::default()),
+            Expr::SquareNullary,
+        ],
+    );
 }
 
 #[test]
 fn conventional_compound_and_mixed_pairs_keep_collection_and_ordinary_routes() {
-    assert_has_routes("()", &["Round", "RoundNullary"]);
-    assert_has_routes("{}", &["Curly", "CurlyNullary"]);
-    assert_has_routes("{||}", &["Compound", "CompoundNullary"]);
-    assert_has_routes("#{}", &["HashOpen", "HashNullary"]);
-    assert_has_routes("Map()", &["MapRound", "MapRoundNullary"]);
-    assert_has_routes("(]", &["Mixed", "MixedNullary"]);
+    assert_routes("()", &[Expr::Round(Default::default()), Expr::RoundNullary]);
+    assert_routes("{}", &[Expr::Curly(Default::default()), Expr::CurlyNullary]);
+    assert_routes("{||}", &[Expr::Compound(Default::default()), Expr::CompoundNullary]);
+    assert_routes("#{}", &[Expr::HashOpen(Default::default()), Expr::HashNullary]);
+    assert_routes("Map()", &[Expr::MapRound(Default::default()), Expr::MapRoundNullary]);
+    assert_routes("(]", &[Expr::Mixed(Default::default()), Expr::MixedNullary]);
 }
 
 #[test]
 fn secondary_collection_opener_consumes_its_own_edge() {
-    assert_has_routes("{|}", &["Curly"]);
+    assert_routes("{|}", &[Expr::Curly([Expr::Pipe].into_iter().collect())]);
 }
 
 #[test]
