@@ -1,0 +1,12 @@
+gen_ambnewdemo_unit::unit_ambnewdemo_auto_name_nvar: test
+gen_ambnewdemo_unit::unit_ambnewdemo_auto_proc_pvar: test
+gen_ambnewdemo_unit::unit_ambnewdemo_name_na: test
+gen_ambnewdemo_unit::unit_ambnewdemo_name_nb: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_pa: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_pamb: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_pb: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_pnew: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_popen: test
+gen_ambnewdemo_unit::unit_ambnewdemo_proc_pzero: test
+
+10 tests, 0 benchmarks

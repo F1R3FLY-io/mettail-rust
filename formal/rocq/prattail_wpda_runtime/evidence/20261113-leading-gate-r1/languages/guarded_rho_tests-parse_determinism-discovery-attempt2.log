@@ -1,0 +1,5 @@
+gen_guardedrho_prop::int_parse_determinism: test
+gen_guardedrho_prop::name_parse_determinism: test
+gen_guardedrho_prop::proc_parse_determinism: test
+
+3 tests, 0 benchmarks

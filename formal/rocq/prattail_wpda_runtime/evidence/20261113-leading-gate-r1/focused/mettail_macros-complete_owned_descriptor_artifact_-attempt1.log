@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_owned_descriptor_artifact_matches_original_macro_workers ... ok
+test gen::runtime::wpda_codegen::prefix::tests::owned_descriptor_reuse::complete_owned_descriptor_artifact_preserves_reordered_duplicate_occurrences ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 978 filtered out; finished in 0.04s

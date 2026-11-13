@@ -1,0 +1,23 @@
+
+running 19 tests
+test gen_ledtest_unit::unit_ledtest_auto_expr_evar ... ok
+test gen_ledtest_unit::unit_ledtest_auto_num_numlit ... ok
+test gen_ledtest_unit::unit_ledtest_auto_num_nvar ... ok
+test gen_ledtest_unit::unit_ledtest_auto_pred_boollit ... ok
+test gen_ledtest_unit::unit_ledtest_auto_pred_pvar ... ok
+test gen_ledtest_unit::unit_ledtest_expr_castnum ... ok
+test gen_ledtest_unit::unit_ledtest_expr_castpred ... ok
+test gen_ledtest_unit::unit_ledtest_expr_epar ... ok
+test gen_ledtest_unit::unit_ledtest_num_addnum ... ok
+test gen_ledtest_unit::unit_ledtest_num_exprtonum ... ok
+test gen_ledtest_unit::unit_ledtest_num_factnum ... ok
+test gen_ledtest_unit::unit_ledtest_num_mulnum ... ok
+test gen_ledtest_unit::unit_ledtest_num_negnum ... ok
+test gen_ledtest_unit::unit_ledtest_num_predtonum ... ok
+test gen_ledtest_unit::unit_ledtest_num_xfirst ... ok
+test gen_ledtest_unit::unit_ledtest_num_xsecond ... ok
+test gen_ledtest_unit::unit_ledtest_pred_andpred ... ok
+test gen_ledtest_unit::unit_ledtest_pred_eqnum ... ok
+test gen_ledtest_unit::unit_ledtest_pred_nenum ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 128 filtered out; finished in 0.03s

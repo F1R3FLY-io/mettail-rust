@@ -1,0 +1,63 @@
+{
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/languages/55a9a3cbcf0bd9d2/out/acdemo_ac_firing_report-55a9a3cbcf0bd9d2",
+    "unit_",
+    "--list"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages",
+  "executable": {
+    "path": "target/debug/build/languages/55a9a3cbcf0bd9d2/out/acdemo_ac_firing_report-55a9a3cbcf0bd9d2",
+    "sha256": "2f136d6240a0b9006274d4d25c81156ceea4679e88cc643a4d074bab2a7b996f",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages",
+    "shard": "dovetail",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "dovetail-codegen",
+      "--test",
+      "acdemo_ac_firing_report",
+      "--test",
+      "inout_dovetail_report",
+      "--test",
+      "lambda_dovetail_synthetic"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/languages/55a9a3cbcf0bd9d2/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/languages/55a9a3cbcf0bd9d2/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p520795-i88521923.scope",
+    "requested_memory_gib": 6,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "exit_code": 0,
+  "tests": [
+    "gen_acdemo_unit::unit_acdemo_auto_bag_baglit",
+    "gen_acdemo_unit::unit_acdemo_auto_bag_bvar",
+    "gen_acdemo_unit::unit_acdemo_auto_map_maplit",
+    "gen_acdemo_unit::unit_acdemo_auto_map_mvar",
+    "gen_acdemo_unit::unit_acdemo_auto_pathmap_pathmaplit",
+    "gen_acdemo_unit::unit_acdemo_auto_pathmap_pvar",
+    "gen_acdemo_unit::unit_acdemo_auto_proc_pvar",
+    "gen_acdemo_unit::unit_acdemo_proc_a",
+    "gen_acdemo_unit::unit_acdemo_proc_b",
+    "gen_acdemo_unit::unit_acdemo_proc_c",
+    "gen_acdemo_unit::unit_acdemo_proc_wrap"
+  ],
+  "log": "acdemo_ac_firing_report-unit_-discovery-attempt1.log",
+  "log_sha256": "53e0e7fc3a6171f1213c3e1ee9b5f12273f4cbaca5117dd6bd1336884027bc9c"
+}

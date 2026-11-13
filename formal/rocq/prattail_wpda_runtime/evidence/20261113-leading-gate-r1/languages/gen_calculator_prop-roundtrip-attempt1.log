@@ -1,0 +1,29 @@
+
+running 25 tests
+test gen_calculator_prop::bag_display_parse_roundtrip ... ok
+test gen_calculator_prop::bag_strong_roundtrip ... ok
+test gen_calculator_prop::bigint_display_parse_roundtrip ... ok
+test gen_calculator_prop::bigint_strong_roundtrip ... ok
+test gen_calculator_prop::bigrat_display_parse_roundtrip ... ok
+test gen_calculator_prop::bigrat_strong_roundtrip ... ok
+test gen_calculator_prop::bool_display_parse_roundtrip ... ok
+test gen_calculator_prop::bool_strong_roundtrip ... ok
+test gen_calculator_prop::fixed_display_parse_roundtrip ... ok
+test gen_calculator_prop::fixed_strong_roundtrip ... ok
+test gen_calculator_prop::float_display_parse_roundtrip ... ok
+test gen_calculator_prop::float_strong_roundtrip ... ok
+test gen_calculator_prop::int_display_parse_roundtrip ... ok
+test gen_calculator_prop::int_strong_roundtrip ... ok
+test gen_calculator_prop::list_display_parse_roundtrip ... ok
+test gen_calculator_prop::list_strong_roundtrip ... ok
+test gen_calculator_prop::map_display_parse_roundtrip ... ok
+test gen_calculator_prop::map_strong_roundtrip ... ok
+test gen_calculator_prop::proc_display_parse_roundtrip ... ok
+test gen_calculator_prop::proc_strong_roundtrip ... ok
+test gen_calculator_prop::sim_calculator_roundtrip_under_rewrite ... ok
+test gen_calculator_prop::str_display_parse_roundtrip ... ok
+test gen_calculator_prop::str_strong_roundtrip ... ok
+test gen_calculator_prop::uint32_display_parse_roundtrip ... ok
+test gen_calculator_prop::uint32_strong_roundtrip ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 52 filtered out; finished in 49.31s

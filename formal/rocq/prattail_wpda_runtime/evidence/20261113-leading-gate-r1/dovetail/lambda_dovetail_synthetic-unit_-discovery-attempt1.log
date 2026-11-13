@@ -1,0 +1,5 @@
+gen_appsubst_unit::unit_appsubst_auto_t_tvar: test
+gen_appsubst_unit::unit_appsubst_t_abs: test
+gen_appsubst_unit::unit_appsubst_t_ap: test
+
+3 tests, 0 benchmarks

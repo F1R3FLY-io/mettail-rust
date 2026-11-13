@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_lambda_unit::unit_lambda_auto_term_tvar ... ok
+test gen_lambda_unit::unit_lambda_term_app ... ok
+test gen_lambda_unit::unit_lambda_term_lam ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s

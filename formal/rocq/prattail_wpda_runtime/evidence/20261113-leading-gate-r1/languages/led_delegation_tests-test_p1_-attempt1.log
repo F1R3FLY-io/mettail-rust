@@ -1,0 +1,21 @@
+
+running 17 tests
+test test_p1_10_parenthesized_sub_expressions ... ok
+test test_p1_11_own_op_wrapping_cross_cat ... ok
+test test_p1_12_unary_prefix_delegation ... ok
+test test_p1_13_unary_prefix_plus_infix ... ok
+test test_p1_14_nested_prefix_plus_infix ... ok
+test test_p1_15_multiple_postfix ... ok
+test test_p1_1_same_cat_infix_delegation ... ok
+test test_p1_2_left_associative_chaining ... ok
+test test_p1_3_precedence_preserved ... ok
+test test_p1_4_precedence_reversed_order ... ok
+test test_p1_5_postfix_delegation ... ok
+test test_p1_6_postfix_plus_infix ... ok
+test test_p1_7_cross_cat_delegation ... ok
+test test_p1_8_cross_cat_ne ... ok
+test test_p1_8b_cross_cat_rhs_projection_continuation ... ok
+test test_p1_8c_postfix_lhs_comparison_continuation ... ok
+test test_p1_9_own_op_plus_delegation ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.11s

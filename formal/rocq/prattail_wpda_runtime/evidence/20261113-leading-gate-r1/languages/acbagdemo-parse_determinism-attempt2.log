@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen_acbagdemo_prop::bag_parse_determinism ... ok
+test gen_acbagdemo_prop::proc_parse_determinism ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.10s

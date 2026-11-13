@@ -1,0 +1,14 @@
+
+running 10 tests
+test guarded_input_body_is_nil ... ok
+test guarded_input_channel_field_is_quoted_int ... ok
+test guarded_input_in_parallel_composition_parses ... ok
+test guarded_input_nullary_predicate_has_zero_args ... ok
+test guarded_input_parse_is_deterministic ... ok
+test guarded_input_predicate_field_is_relation_query ... ok
+test guarded_input_two_arg_predicate_preserves_order ... ok
+test guarded_input_with_nullary_relation_parses ... ok
+test guarded_input_with_relation_args_parses ... ok
+test guarded_input_with_two_arg_relation_parses ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.04s

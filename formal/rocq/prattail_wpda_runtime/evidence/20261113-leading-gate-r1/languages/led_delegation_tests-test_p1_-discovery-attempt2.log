@@ -1,0 +1,19 @@
+test_p1_10_parenthesized_sub_expressions: test
+test_p1_11_own_op_wrapping_cross_cat: test
+test_p1_12_unary_prefix_delegation: test
+test_p1_13_unary_prefix_plus_infix: test
+test_p1_14_nested_prefix_plus_infix: test
+test_p1_15_multiple_postfix: test
+test_p1_1_same_cat_infix_delegation: test
+test_p1_2_left_associative_chaining: test
+test_p1_3_precedence_preserved: test
+test_p1_4_precedence_reversed_order: test
+test_p1_5_postfix_delegation: test
+test_p1_6_postfix_plus_infix: test
+test_p1_7_cross_cat_delegation: test
+test_p1_8_cross_cat_ne: test
+test_p1_8b_cross_cat_rhs_projection_continuation: test
+test_p1_8c_postfix_lhs_comparison_continuation: test
+test_p1_9_own_op_plus_delegation: test
+
+17 tests, 0 benchmarks

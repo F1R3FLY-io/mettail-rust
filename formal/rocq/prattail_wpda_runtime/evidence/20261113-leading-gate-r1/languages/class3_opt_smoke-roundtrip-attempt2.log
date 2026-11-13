@@ -1,0 +1,8 @@
+
+running 4 tests
+test gen_class3opt_prop::name_display_parse_roundtrip ... ok
+test gen_class3opt_prop::name_strong_roundtrip ... ok
+test gen_class3opt_prop::proc_display_parse_roundtrip ... ok
+test gen_class3opt_prop::proc_strong_roundtrip_via_display ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.48s

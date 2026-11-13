@@ -1,0 +1,9 @@
+gen_nlacdemo_unit::unit_nlacdemo_auto_bag_baglit: test
+gen_nlacdemo_unit::unit_nlacdemo_auto_bag_bvar: test
+gen_nlacdemo_unit::unit_nlacdemo_auto_proc_pvar: test
+gen_nlacdemo_unit::unit_nlacdemo_proc_a: test
+gen_nlacdemo_unit::unit_nlacdemo_proc_b: test
+gen_nlacdemo_unit::unit_nlacdemo_proc_c: test
+gen_nlacdemo_unit::unit_nlacdemo_proc_wrap: test
+
+7 tests, 0 benchmarks

@@ -1,0 +1,6 @@
+gen_acdemo_prop::bag_parse_determinism: test
+gen_acdemo_prop::map_parse_determinism: test
+gen_acdemo_prop::pathmap_parse_determinism: test
+gen_acdemo_prop::proc_parse_determinism: test
+
+4 tests, 0 benchmarks

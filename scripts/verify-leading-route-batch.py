@@ -95,13 +95,13 @@ else:
         if not args.gate:
             filters = [''] if name == 'owned-engine-parity' else ['leading_routes_']
         elif name == 'mettail_macros':
-            filters = ['leading_routes_', 'cross_category_paren_dispatch_preserves_source_rules', 'paren_dispatch_includes_the_unified_nullary_bucket', 'paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket', 'every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule', 'two_collections_with_one_opener_are_both_emitted', 'arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection', 'split_keyword_and_open_paren_retains_its_second_token_state', 'collection_open_collision_emits_fork_else_bare_consume_and_push']
+            filters = ['ident_summary_baselines::', 'ident_recursive_oracle::', 'fallible_workers_preserve_outputs_and_stop_at_every_reached_callback', 'complete_owned_descriptor_artifact_', 'complete_descriptor_admission_and_cast_refusals_never_publish_artifacts', 'leading_routes_', 'cross_category_paren_dispatch_preserves_source_rules', 'paren_dispatch_includes_the_unified_nullary_bucket', 'paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket', 'every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule', 'two_collections_with_one_opener_are_both_emitted', 'arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection', 'split_keyword_and_open_paren_retains_its_second_token_state', 'collection_open_collision_emits_fork_else_bare_consume_and_push']
         elif name == 'mettail_prattail':
             filters = ['leading_call_', 'leading_child_epsilon_', 'explicit_floor_tests::', 'test_canonical_gll_', 'kbest_invalid_leaf_handle_cannot_publish_provisional_results', 'kbest_protocol_fault_dominates_a_callback_without_result', 'complete_realization_keeps_weights_and_rejects_overflow_without_a_prefix', 'kbest_u4_on_stack_rule_cyclic_forest_terminates', 'kbest_shared_nullable_occurrences_keep_the_complete_cartesian_square', 'kbest_carrier_weight_byte_parity', 'kbest_ambiguous_intermediate_spine_fragment_entries', 'item4_', 'realization_failure_boundary_keeps_first_cause_without_publishing_a_prefix']
         elif args.shard == 'ddl' and name == 'mettail_languages':
             continue
         elif name == 'mettail_rholang_runtime':
-            filters = ['practical_regex_search_alt_concat_template_parses', 'restore_diagnostics_preserve_existing_codes_and_graph_membership', 'generated_versioned_completion_preserves_shell_usage_and_cancellation']
+            filters = ['practical_regex_ddl_drives_original_wpda_with_complete_owned_metadata', 'practical_regex_search_alt_concat_template_parses', 'restore_diagnostics_preserve_existing_codes_and_graph_membership', 'generated_versioned_completion_preserves_shell_usage_and_cancellation']
         elif name == 'rholang_tests':
             filters = ['bitnot_grouped_send_payload_preserves_declared_combinations', 'bitnot_nested_grouped_send_preserves_each_name_form', 'grouped_send_constructor_combinations_match_the_grammar']
         elif name in additional_targets:

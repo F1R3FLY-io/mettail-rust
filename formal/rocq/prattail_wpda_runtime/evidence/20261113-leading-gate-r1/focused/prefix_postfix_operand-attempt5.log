@@ -1,0 +1,9 @@
+
+running 5 tests
+test enclosing_send_preserves_complete_postfix_trees ... ok
+test parenthesized_quoted_postfix_channel_preserves_enclosing_send ... ok
+test prefix_operands_retain_postfix_tails ... ok
+test prefix_roundtrip_preserves_complete_postfix_trees ... ok
+test quoted_postfix_channel_preserves_enclosing_send ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s

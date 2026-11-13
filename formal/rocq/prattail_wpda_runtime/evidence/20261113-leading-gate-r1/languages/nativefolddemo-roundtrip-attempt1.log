@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen_nativefolddemo_prop::int_display_parse_roundtrip ... ok
+test gen_nativefolddemo_prop::int_strong_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.16s

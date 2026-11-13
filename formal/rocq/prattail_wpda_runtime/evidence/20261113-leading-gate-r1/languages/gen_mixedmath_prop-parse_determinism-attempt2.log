@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen_mixedmath_prop::bool_parse_determinism ... ok
+test gen_mixedmath_prop::int_parse_determinism ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.23s

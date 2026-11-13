@@ -1,0 +1,6 @@
+gen_class3opt_prop::name_display_parse_roundtrip: test
+gen_class3opt_prop::name_strong_roundtrip: test
+gen_class3opt_prop::proc_display_parse_roundtrip: test
+gen_class3opt_prop::proc_strong_roundtrip_via_display: test
+
+4 tests, 0 benchmarks

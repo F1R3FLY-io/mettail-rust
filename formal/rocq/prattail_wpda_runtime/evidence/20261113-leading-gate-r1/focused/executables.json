@@ -1,7 +1,7 @@
 {
   "mettail_macros": {
     "path": "target/debug/build/macros/48cc824810e74bbb/out/mettail_macros-48cc824810e74bbb",
-    "sha256": "d1472a11c0fd3db12bc6acdfb209e52c8b4fc8b210bd68beb2c29cf302204982",
+    "sha256": "f2597fe712ecf18d6681a46403d67d68b590ca9755cc4d580997647caba26b95",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -27,7 +27,7 @@
   },
   "cross_category_prefix_display": {
     "path": "target/debug/build/macros/041d0b6506639bf6/out/cross_category_prefix_display-041d0b6506639bf6",
-    "sha256": "61cb068f0751c4a98037ae4f1e7234f982696410a8d336808926d691ce54cfc9",
+    "sha256": "de907d9fa11e34c62d0d07f393d9e50108f59884d331d6d9c65eca9325a38862",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -53,7 +53,7 @@
   },
   "cross_category_prefix_frame": {
     "path": "target/debug/build/macros/002ece11358a73f7/out/cross_category_prefix_frame-002ece11358a73f7",
-    "sha256": "b16c1721597633256bd00ffc25b8248c673452fac02f4e643157ff6edcea5d24",
+    "sha256": "f9c6fe5388931aace60a692fefaafeb1de3c9f61079dd16cf976c1718d1ee9b0",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -79,7 +79,7 @@
   },
   "owned_engine_parity": {
     "path": "target/debug/build/macros/ba934f54bf859888/out/owned_engine_parity-ba934f54bf859888",
-    "sha256": "41e1f336403f9a323ecbb0129b565d0ae8ebfef01247dc5c3654f80221d9af9b",
+    "sha256": "355e396f7b98d8ba10afcf02abac0ea54df61e1868b15c69bdd0269647b1d870",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -105,7 +105,7 @@
   },
   "prefix_opener_union": {
     "path": "target/debug/build/macros/aa538eff831cf04c/out/prefix_opener_union-aa538eff831cf04c",
-    "sha256": "86714fe1afe2734f5d6dfe9b18d173ab25e8e7742050f483b99e4aa02c9ef445",
+    "sha256": "d69adde7f37ec5c6c632f62b08c477e235558e6e9640bba7c5f18aa0b923f8ce",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -131,7 +131,7 @@
   },
   "prefix_postfix_operand": {
     "path": "target/debug/build/macros/be0a3618a3a2a7f9/out/prefix_postfix_operand-be0a3618a3a2a7f9",
-    "sha256": "f6096f9d13fcdf173ac4e1bb289cf31739ca4760e0b5edcd668a3ae010847b8c",
+    "sha256": "417e67354dd9317f6266bdf3e2af89b86bf4d24848d9cea8437f52e018232163",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros",
     "shard": "focused",
     "cargo": [
@@ -157,7 +157,7 @@
   },
   "mettail_prattail": {
     "path": "target/debug/build/prattail/9315fc32641b6c89/out/mettail_prattail-9315fc32641b6c89",
-    "sha256": "4a434b3c199d19e0e4f72a54938d1547d4aa6669159808168cc9e318fc5b8171",
+    "sha256": "69187dfb5b5c3bc5986acb8158920773c3fb43e49260c258fd57fa7283a1d63f",
     "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail",
     "shard": "focused",
     "cargo": [

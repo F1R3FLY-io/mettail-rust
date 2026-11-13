@@ -1,0 +1,43 @@
+
+running 15 tests
+test test_p2_10_pred_display_groups_transparent_pred_to_num_operand ... ok
+test test_p2_11_num_display_groups_transparent_pred_to_num_operand ... ok
+test test_p2_12_grouped_pred_comparison_accepts_postfix_num_lhs ... ok
+test test_p2_13_explicit_to_num_accepts_expr_operator_body ... ok
+test test_p2_14_grouped_num_source_pred_postfix_comparison ... ok
+test test_p2_15_expr_grouped_num_sources_continue_to_expr_operator ... ok
+test test_p2_16_pred_rhs_num_chain_ending_in_explicit_pred_to_num ... ok
+test test_p2_1_variable_auto_project ... FAILED
+test test_p2_2_variable_cross_cat_auto_project ... FAILED
+test test_p2_4_auto_projection_plus_own_op ... ok
+test test_p2_5_auto_project_postfix ... FAILED
+test test_p2_6_explicit_prefix_cast_keyword ... ok
+test test_p2_7_prefix_cast_cross_category_comparison ... ok
+test test_p2_8_pred_display_nested_num_comparison ... ok
+test test_p2_9_expr_display_groups_transparent_cast_pred_operand ... ok
+
+failures:
+
+---- test_p2_1_variable_auto_project stdout ----
+
+thread 'test_p2_1_variable_auto_project' (442457) panicked at languages/tests/led_delegation_tests.rs:416:13:
+expected NVar (var-aware projection) as left of AddNum, got: AddNum(XFirst, NumLit(1))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- test_p2_2_variable_cross_cat_auto_project stdout ----
+
+thread 'test_p2_2_variable_cross_cat_auto_project' (442458) panicked at languages/tests/led_delegation_tests.rs:437:13:
+expected NVar (var-aware projection) as left of EqNum, got: EqNum(XFirst, NumLit(1))
+
+---- test_p2_5_auto_project_postfix stdout ----
+
+thread 'test_p2_5_auto_project_postfix' (442460) panicked at languages/tests/led_delegation_tests.rs:466:13:
+expected NVar (var-aware projection) inside FactNum, got: FactNum(XFirst)
+
+
+failures:
+    test_p2_1_variable_auto_project
+    test_p2_2_variable_cross_cat_auto_project
+    test_p2_5_auto_project_postfix
+
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 132 filtered out; finished in 0.12s

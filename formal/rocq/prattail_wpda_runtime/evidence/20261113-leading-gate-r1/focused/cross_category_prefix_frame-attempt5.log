@@ -1,0 +1,9 @@
+
+running 5 tests
+test a_literal_primary_does_not_absorb_a_local_postfix_tail ... ok
+test foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor ... ok
+test inactive_floor::inactive_floor_preserves_isolated_operand_selection ... ok
+test isolated_prefix_preserves_floor_payload_and_span ... ok
+test local_prefix_keeps_postfix_outside_its_operand ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s

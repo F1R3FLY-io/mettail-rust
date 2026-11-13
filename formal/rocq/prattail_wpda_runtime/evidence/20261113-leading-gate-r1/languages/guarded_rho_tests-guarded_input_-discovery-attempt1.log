@@ -1,0 +1,12 @@
+guarded_input_body_is_nil: test
+guarded_input_channel_field_is_quoted_int: test
+guarded_input_in_parallel_composition_parses: test
+guarded_input_nullary_predicate_has_zero_args: test
+guarded_input_parse_is_deterministic: test
+guarded_input_predicate_field_is_relation_query: test
+guarded_input_two_arg_predicate_preserves_order: test
+guarded_input_with_nullary_relation_parses: test
+guarded_input_with_relation_args_parses: test
+guarded_input_with_two_arg_relation_parses: test
+
+10 tests, 0 benchmarks

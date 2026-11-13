@@ -1,0 +1,86 @@
+{
+  "task": 8539,
+  "plan": [
+    28991,
+    28992
+  ],
+  "status": "pass_focused_and_language_corpus",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OriginalIdentSummaryProjection.v",
+  "model_sha256": "6c428c1fe97db5a8b7857a8c4d702ae9899d67d773e407150165e38b2dc56273",
+  "proof_before_rust": "formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/proof-before-rust.json",
+  "implementation": "prattail/src/wpda_rule_analysis/prefix.rs::try_source_ident_first_is_var_only",
+  "rows": [
+    {
+      "laws": [
+        "structural_identifier_edge_rejects"
+      ],
+      "properties": [
+        "ident_summary_structural_cycles_preserve_only_real_identifier_routes"
+      ],
+      "expectation": "An Ident-admitting same-category structural rule prevents var-only classification, directly and through pure projection cycles."
+    },
+    {
+      "laws": [
+        "visited_pure_identifier_edge_reuses_frames"
+      ],
+      "properties": [
+        "ident_summary_structural_cycles_preserve_only_real_identifier_routes",
+        "iterative_var_only_analysis_handles_20k_projection_depth_on_a_256k_stack"
+      ],
+      "expectation": "Pure visited self or mutual edges retain the advanced frame stack and visited set, including the observed purity and visited-insert trace."
+    },
+    {
+      "laws": [
+        "non_identifier_edge_keeps_frames"
+      ],
+      "properties": [
+        "ident_summary_structural_cycles_preserve_only_real_identifier_routes"
+      ],
+      "expectation": "A leading category without Ident entry does not reject var-only classification or push a frame, even with a structural tail. No visited-insert event occurs."
+    },
+    {
+      "laws": [
+        "legacy_items_projection",
+        "user_var_projection",
+        "home_variable_source_projection",
+        "seeds_projection",
+        "scan_rule_projection",
+        "scan_rules_projection",
+        "identifier_closure_source_projection",
+        "purity_projection",
+        "group_rules_projection",
+        "examine_projection",
+        "finite_frame_source_projection",
+        "complete_finite_source_substitution",
+        "closure_exhaustion_is_not_a_boolean",
+        "frame_exhaustion_preserves_cursor"
+      ],
+      "properties": [
+        "ident_summary_baseline_home_var_requires_first_declaration_and_any_first_var",
+        "ident_summary_baseline_nonatomic_edge_needs_param_then_legacy_category",
+        "ident_summary_baseline_explicit_var_can_seed_an_undeclared_category",
+        "ident_summary_baseline_var_terminal_and_same_category_skip_entire_suffix",
+        "ident_summary_baseline_pure_cycles_and_structural_tails_have_distinct_results",
+        "ident_summary_baseline_conservative_fallback_accepts_only_present_first_literal",
+        "iterative_var_only_analysis_matches_recursive_equation_and_first_sets_on_corpus",
+        "fallible_workers_preserve_outputs_and_stop_at_every_reached_callback",
+        "complete_owned_descriptor_artifact_matches_original_macro_workers",
+        "complete_owned_descriptor_artifact_preserves_reordered_duplicate_occurrences"
+      ],
+      "expectation": "Reuse the existing source-observation correspondence and failure properties with the corrected category branch. Finite fuel outcomes remain model-level observations, not new runtime limits."
+    }
+  ],
+  "reused_gate_law": {
+    "model": "formal/rocq/prattail_wpda_runtime/theories/CrossCatLexCompatGate.v",
+    "law": "gate_keeps_structural_source_proj"
+  },
+  "integration_controls": [
+    "gen_mixedmath_prop::int_display_parse_roundtrip",
+    "test_p2_1_variable_auto_project",
+    "test_p2_2_variable_cross_cat_auto_project",
+    "test_p2_5_auto_project_postfix"
+  ],
+  "fixture_correction": "The three LED variable probes use an unreserved identifier. Existing literal x family and declaration-rank assertions remain unchanged.",
+  "focused_result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/focused-result.json",
+  "language_result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
+}

@@ -1,0 +1,14 @@
+gen_mixedmath_unit::unit_mixedmath_auto_bool_boollit: test
+gen_mixedmath_unit::unit_mixedmath_auto_bool_bvar: test
+gen_mixedmath_unit::unit_mixedmath_auto_int_ivar: test
+gen_mixedmath_unit::unit_mixedmath_auto_int_numlit: test
+gen_mixedmath_unit::unit_mixedmath_bool_and: test
+gen_mixedmath_unit::unit_mixedmath_bool_not: test
+gen_mixedmath_unit::unit_mixedmath_bool_or: test
+gen_mixedmath_unit::unit_mixedmath_int_addint: test
+gen_mixedmath_unit::unit_mixedmath_int_booltoint: test
+gen_mixedmath_unit::unit_mixedmath_int_mulint: test
+gen_mixedmath_unit::unit_mixedmath_int_neg: test
+gen_mixedmath_unit::unit_mixedmath_int_subint: test
+
+12 tests, 0 benchmarks

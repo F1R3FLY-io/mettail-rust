@@ -1,0 +1,4 @@
+gen_class2hashmapsmoke_prop::proc_display_parse_roundtrip: test
+gen_class2hashmapsmoke_prop::proc_strong_roundtrip: test
+
+2 tests, 0 benchmarks

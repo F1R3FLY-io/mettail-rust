@@ -1,0 +1,4 @@
+gen_optsmoke_prop::bool_parse_determinism: test
+gen_optsmoke_prop::int_parse_determinism: test
+
+2 tests, 0 benchmarks

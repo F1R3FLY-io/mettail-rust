@@ -1,0 +1,8 @@
+
+running 4 tests
+test test_num_level_eval ... ok
+test test_num_level_infix ... ok
+test test_num_level_postfix ... ok
+test test_num_level_unary_prefix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 143 filtered out; finished in 0.01s

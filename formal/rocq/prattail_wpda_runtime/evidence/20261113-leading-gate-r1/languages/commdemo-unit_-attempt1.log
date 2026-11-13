@@ -1,0 +1,13 @@
+
+running 9 tests
+test gen_commdemo_unit::unit_commdemo_auto_name_nvar ... ok
+test gen_commdemo_unit::unit_commdemo_auto_proc_pvar ... ok
+test gen_commdemo_unit::unit_commdemo_name_na ... ok
+test gen_commdemo_unit::unit_commdemo_name_nb ... ok
+test gen_commdemo_unit::unit_commdemo_name_nc ... ok
+test gen_commdemo_unit::unit_commdemo_name_nd ... ok
+test gen_commdemo_unit::unit_commdemo_proc_pfor ... ok
+test gen_commdemo_unit::unit_commdemo_proc_poutput ... ok
+test gen_commdemo_unit::unit_commdemo_proc_pzero ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s

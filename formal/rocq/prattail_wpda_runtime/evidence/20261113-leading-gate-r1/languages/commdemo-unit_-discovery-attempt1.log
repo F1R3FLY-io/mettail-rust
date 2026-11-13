@@ -1,0 +1,11 @@
+gen_commdemo_unit::unit_commdemo_auto_name_nvar: test
+gen_commdemo_unit::unit_commdemo_auto_proc_pvar: test
+gen_commdemo_unit::unit_commdemo_name_na: test
+gen_commdemo_unit::unit_commdemo_name_nb: test
+gen_commdemo_unit::unit_commdemo_name_nc: test
+gen_commdemo_unit::unit_commdemo_name_nd: test
+gen_commdemo_unit::unit_commdemo_proc_pfor: test
+gen_commdemo_unit::unit_commdemo_proc_poutput: test
+gen_commdemo_unit::unit_commdemo_proc_pzero: test
+
+9 tests, 0 benchmarks

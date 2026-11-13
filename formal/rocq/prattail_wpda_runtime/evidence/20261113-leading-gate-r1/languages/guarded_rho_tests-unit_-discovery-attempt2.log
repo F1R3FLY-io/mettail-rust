@@ -1,0 +1,12 @@
+gen_guardedrho_unit::unit_guardedrho_auto_int_ivar: test
+gen_guardedrho_unit::unit_guardedrho_auto_int_numlit: test
+gen_guardedrho_unit::unit_guardedrho_auto_name_nvar: test
+gen_guardedrho_unit::unit_guardedrho_auto_proc_pvar: test
+gen_guardedrho_unit::unit_guardedrho_name_nquote: test
+gen_guardedrho_unit::unit_guardedrho_proc_castint: test
+gen_guardedrho_unit::unit_guardedrho_proc_pdrop: test
+gen_guardedrho_unit::unit_guardedrho_proc_pguardedinput: test
+gen_guardedrho_unit::unit_guardedrho_proc_pnil: test
+gen_guardedrho_unit::unit_guardedrho_proc_poutput: test
+
+10 tests, 0 benchmarks

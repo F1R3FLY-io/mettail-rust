@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_appsubst_unit::unit_appsubst_auto_t_tvar ... ok
+test gen_appsubst_unit::unit_appsubst_t_abs ... ok
+test gen_appsubst_unit::unit_appsubst_t_ap ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.00s

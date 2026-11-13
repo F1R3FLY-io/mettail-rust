@@ -9,3 +9,4 @@ cc 7c310f4aea81c44ae1de305caa4d4952498c5b775d1a521902572e30a0f5341e # shrinks to
 cc d3275d6953e2fb4f4ede533e4a612cacca453e19134401bf79e3984632118db9 # shrinks to term = Not(BoolLit(true))
 cc 79ffe0cbd6058576ad3de297479bec321f14c2f15569c8853c7eea1d92d4d03d # shrinks to term = Neg(NumLit(1280068684))
 cc c241cec83bfc578f43c5ea1d35f50110ca4ee8a8f2985d6d2adae01062a096b1 # shrinks to term = BoolToInt(Or(And(BoolLit(true), BoolLit(false)), And(BoolLit(true), BoolLit(false))))
+cc 4fa5142d8882ec945830c53c7b33ca20d7a5bb40681165842ed2b2d53d915d8c # shrinks to term = BoolToInt(Or(Or(BVar(OrdVar(Free(FreeVar { unique_id: UniqueId(161), pretty_name: Some("a") }))), BVar(OrdVar(Free(FreeVar { unique_id: UniqueId(161), pretty_name: Some("a") })))), BVar(OrdVar(Free(FreeVar { unique_id: UniqueId(161), pretty_name: Some("a") })))))

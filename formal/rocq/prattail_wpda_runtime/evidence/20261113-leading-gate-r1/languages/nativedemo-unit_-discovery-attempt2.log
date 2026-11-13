@@ -1,0 +1,5 @@
+gen_nativedemo_unit::unit_nativedemo_auto_int_ivar: test
+gen_nativedemo_unit::unit_nativedemo_auto_int_numlit: test
+gen_nativedemo_unit::unit_nativedemo_int_powint: test
+
+3 tests, 0 benchmarks

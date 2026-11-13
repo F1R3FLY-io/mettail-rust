@@ -174,3 +174,48 @@ fn ident_summary_baseline_conservative_fallback_accepts_only_present_first_liter
         assert_eq!(source_ident_first_is_var_only("A", &language), expected);
     }
 }
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+
+    #[test]
+    fn ident_summary_structural_cycles_preserve_only_real_identifier_routes(
+        suffix in "[a-z]{1,6}",
+        cycle_len in 1usize..9,
+        structural_at in 0usize..8,
+        open in proptest::bool::ANY,
+        tail_kind in 0usize..3,
+        operator in proptest::sample::select(vec!["+", "!", "combine", "::"]),
+    ) {
+        let names = (0..cycle_len).map(|i| format!("C{i}{suffix}")).collect::<Vec<_>>();
+        let mut language = crate::gen::empty_language_for_tests();
+        language.types = names.iter().enumerate().map(|(i, name)| {
+            category(name, if open && i == 0 { CategoryRole::Object } else { CategoryRole::Data })
+        }).collect();
+        for i in 0..cycle_len {
+            let mut edge = rule(&format!("Edge{i}"), &names[i], vec![
+                nonterminal(&names[(i + 1) % cycle_len], NonTerminalKind::Category),
+            ]);
+            edge.syntax_pattern = Some(vec![SyntaxExpr::Param(ident("operand"))]);
+            language.terms.push(edge);
+        }
+        for name in &names {
+            proptest::prop_assert!(source_ident_first_is_var_only(name, &language));
+            proptest::prop_assert_eq!(ident_first_categories(&language).contains(name), open);
+        }
+        let owner = &names[structural_at % cycle_len];
+        let tail = match tail_kind {
+            0 => GrammarItem::Terminal(operator.into()),
+            1 => nonterminal(owner, NonTerminalKind::Category),
+            _ => nonterminal("Integer", NonTerminalKind::Integer),
+        };
+        let mut structural = rule("Structure", owner, vec![
+            nonterminal(owner, NonTerminalKind::Category), tail,
+        ]);
+        structural.syntax_pattern = Some(vec![SyntaxExpr::Param(ident("operand"))]);
+        language.terms.push(structural);
+        for name in &names {
+            proptest::prop_assert_eq!(source_ident_first_is_var_only(name, &language), !open);
+        }
+    }
+}

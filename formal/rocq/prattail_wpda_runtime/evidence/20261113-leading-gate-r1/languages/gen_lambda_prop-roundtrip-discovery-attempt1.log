@@ -1,0 +1,5 @@
+gen_lambda_prop::sim_lambda_roundtrip_under_rewrite: test
+gen_lambda_prop::term_display_parse_roundtrip: test
+gen_lambda_prop::term_strong_roundtrip_via_display: test
+
+3 tests, 0 benchmarks

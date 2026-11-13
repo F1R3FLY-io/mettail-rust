@@ -913,6 +913,20 @@ test; it is not unrestricted transitive delegation. The
 preserves that existing decision procedure, including its ordered legacy-item
 reads and cycle handling. This is not a new justification for parse pruning.
 
+A same-category leading rule must pass the purity check before cycle handling.
+For example, an identifier-led infix rule has structure beyond its variable operand.
+Its projection remains available when the leading category admits identifiers.
+A pure self projection reuses the visited-category check.
+A category without an identifier entry does not create structural identifier evidence.
+The shared classifier supplies both generated prefix buckets and owned runtime descriptors.
+
+The [structural identifier property map](../../formal/rocq/prattail_wpda_runtime/property-maps/StructuralIdentifierRoutes.json)
+connects three local branch laws to arbitrary-category implementation properties.
+The properties cover pure self and mutual cycles, structural tails, transitive sources, and categories without identifier entries.
+Existing source-projection laws retain ordered observations and failure behavior.
+The [pre-implementation receipt](../../formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/proof-before-rust.json)
+records compilation and the independent kernel check before the Rust change.
+
 The shared [guest-mode worker](../../prattail/src/wpda_rule_analysis/guest.rs)
 selects the first matching opener token, then its pushed mode, then that mode's
 tokens which push the same mode. A missing push on the first matching opener

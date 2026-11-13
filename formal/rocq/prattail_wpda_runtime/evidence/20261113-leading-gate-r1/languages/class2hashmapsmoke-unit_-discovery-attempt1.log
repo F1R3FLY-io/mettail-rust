@@ -1,0 +1,5 @@
+gen_class2hashmapsmoke_unit::unit_class2hashmapsmoke_auto_proc_pvar: test
+gen_class2hashmapsmoke_unit::unit_class2hashmapsmoke_proc_choosemap: test
+gen_class2hashmapsmoke_unit::unit_class2hashmapsmoke_proc_pzero: test
+
+3 tests, 0 benchmarks

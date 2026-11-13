@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_ledtest_prop::expr_parse_determinism ... ok
+test gen_ledtest_prop::num_parse_determinism ... ok
+test gen_ledtest_prop::pred_parse_determinism ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 1.11s

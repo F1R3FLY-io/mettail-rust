@@ -1,0 +1,16 @@
+
+running 12 tests
+test gen_mixedmath_unit::unit_mixedmath_auto_bool_boollit ... ok
+test gen_mixedmath_unit::unit_mixedmath_auto_bool_bvar ... ok
+test gen_mixedmath_unit::unit_mixedmath_auto_int_ivar ... ok
+test gen_mixedmath_unit::unit_mixedmath_auto_int_numlit ... ok
+test gen_mixedmath_unit::unit_mixedmath_bool_and ... ok
+test gen_mixedmath_unit::unit_mixedmath_bool_not ... ok
+test gen_mixedmath_unit::unit_mixedmath_bool_or ... ok
+test gen_mixedmath_unit::unit_mixedmath_int_addint ... ok
+test gen_mixedmath_unit::unit_mixedmath_int_booltoint ... ok
+test gen_mixedmath_unit::unit_mixedmath_int_mulint ... ok
+test gen_mixedmath_unit::unit_mixedmath_int_neg ... ok
+test gen_mixedmath_unit::unit_mixedmath_int_subint ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s

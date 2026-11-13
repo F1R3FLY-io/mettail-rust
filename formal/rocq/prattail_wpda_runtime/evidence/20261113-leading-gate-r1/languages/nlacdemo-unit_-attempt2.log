@@ -1,0 +1,11 @@
+
+running 7 tests
+test gen_nlacdemo_unit::unit_nlacdemo_auto_bag_baglit ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_auto_bag_bvar ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_auto_proc_pvar ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_proc_a ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_proc_b ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_proc_c ... ok
+test gen_nlacdemo_unit::unit_nlacdemo_proc_wrap ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s

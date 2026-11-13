@@ -1,0 +1,4 @@
+gen_nativedemo_prop::int_display_parse_roundtrip: test
+gen_nativedemo_prop::int_strong_roundtrip: test
+
+2 tests, 0 benchmarks

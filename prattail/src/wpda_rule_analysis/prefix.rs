@@ -348,9 +348,6 @@ where
             Some(FirstLegacyItem::Terminal(_)) => continue,
             Some(FirstLegacyItem::NonTerminal { name, kind: NonTerminalKind::Category }) => {
                 let nt_cat = name.to_string();
-                if nt_cat == frame.category {
-                    continue;
-                }
                 let mut structural_item_count: usize = 0;
                 for index in 0..context.try_legacy_len(rule)? {
                     if !matches!(

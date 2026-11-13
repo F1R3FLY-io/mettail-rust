@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_guardedrho_prop::int_parse_determinism ... ok
+test gen_guardedrho_prop::name_parse_determinism ... ok
+test gen_guardedrho_prop::proc_parse_determinism ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 81 filtered out; finished in 0.25s

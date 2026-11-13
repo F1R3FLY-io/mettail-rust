@@ -1,0 +1,68 @@
+{
+  "acdemo_ac_firing_report": {
+    "path": "target/debug/build/languages/55a9a3cbcf0bd9d2/out/acdemo_ac_firing_report-55a9a3cbcf0bd9d2",
+    "sha256": "2f136d6240a0b9006274d4d25c81156ceea4679e88cc643a4d074bab2a7b996f",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages",
+    "shard": "dovetail",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "dovetail-codegen",
+      "--test",
+      "acdemo_ac_firing_report",
+      "--test",
+      "inout_dovetail_report",
+      "--test",
+      "lambda_dovetail_synthetic"
+    ]
+  },
+  "inout_dovetail_report": {
+    "path": "target/debug/build/languages/18549232435c72be/out/inout_dovetail_report-18549232435c72be",
+    "sha256": "b29742ec7651bd334a55b3acbaced817b70b8c0c676813703fadf58d009c3d99",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages",
+    "shard": "dovetail",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "dovetail-codegen",
+      "--test",
+      "acdemo_ac_firing_report",
+      "--test",
+      "inout_dovetail_report",
+      "--test",
+      "lambda_dovetail_synthetic"
+    ]
+  },
+  "lambda_dovetail_synthetic": {
+    "path": "target/debug/build/languages/36ace55d8e6d247b/out/lambda_dovetail_synthetic-36ace55d8e6d247b",
+    "sha256": "0bf1a6bfd839601e9542c652764789ab1cb53c131ed50fbc353f427612db4130",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages",
+    "shard": "dovetail",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "dovetail-codegen",
+      "--test",
+      "acdemo_ac_firing_report",
+      "--test",
+      "inout_dovetail_report",
+      "--test",
+      "lambda_dovetail_synthetic"
+    ]
+  }
+}

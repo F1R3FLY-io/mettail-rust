@@ -1,0 +1,15 @@
+
+running 11 tests
+test wpda_walker::tests::leading_call_collection_repair_charges_one_pop ... ok
+test wpda_walker::tests::leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit ... ok
+test wpda_walker::tests::leading_call_gss_preserves_each_caller_and_replays_only_new_edges ... ok
+test wpda_walker::tests::leading_call_nullable_and_repaired_children_preserve_exact_families ... ok
+test wpda_walker::tests::leading_call_repair_attachment_preserves_marker_and_ordered_factors ... ok
+test wpda_walker::tests::leading_call_repair_attachment_refusal_never_resumes ... ok
+test wpda_walker::tests::leading_call_repair_event_failure_is_atomic_at_public_resolution ... ok
+test wpda_walker::tests::leading_call_repair_event_indices_preserve_earlier_events_and_reset ... ok
+test wpda_walker::tests::leading_call_walker_enforces_exact_resource_caps ... ok
+test wpda_walker::tests::leading_call_walker_restores_caller_span_and_one_factor ... ok
+test wpda_walker::tests::leading_call_walker_runs_deep_pairs_on_small_native_stack ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 4011 filtered out; finished in 0.64s

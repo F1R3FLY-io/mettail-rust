@@ -1,0 +1,1003 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21925:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21925 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+warning: `prattail` (lib) generated 1 warning (1 duplicate)
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+warning: unused import: `mettail_ast::types::TypeExpr`
+  --> macros/src/gen/capture.rs:73:5
+   |
+73 | use mettail_ast::types::TypeExpr;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CollectionSepInfo`
+   --> macros/src/gen/runtime/wpda_codegen/binder.rs:173:49
+    |
+173 |     ActionArgKind, BinderPosition, BinderShape, CollectionSepInfo,
+    |                                                 ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `PatternOp` and `SyntaxExpr`
+  --> macros/src/gen/runtime/wpda_codegen/collection.rs:15:41
+   |
+15 | use mettail_ast::grammar::{GrammarRule, PatternOp, SyntaxExpr, TermParam};
+   |                                         ^^^^^^^^^  ^^^^^^^^^^
+
+warning: enum `Generator` is never used
+  --> macros/src/gen/generatability.rs:86:17
+   |
+86 | pub(crate) enum Generator {
+   |                 ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `ALL` and `as_str` are never used
+   --> macros/src/gen/generatability.rs:99:22
+    |
+ 97 | impl Generator {
+    | -------------- associated items in this implementation
+ 98 |     /// Every generator, so the census cannot range over a subset by omission.
+ 99 |     pub(crate) const ALL: [Generator; 4] =
+    |                      ^^^
+...
+103 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: variants `NoStaticLeafForField`, `CollectionElementSetup`, and `MultiBinderVecBinder` are never constructed
+   --> macros/src/gen/generatability.rs:142:5
+    |
+119 | pub(crate) enum GeneratorGap {
+    |                 ------------ variants in this enum
+...
+142 |     NoStaticLeafForField,
+    |     ^^^^^^^^^^^^^^^^^^^^
+...
+145 |     CollectionElementSetup,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+...
+148 |     MultiBinderVecBinder,
+    |     ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `GeneratorGap` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `as_str` is never used
+   --> macros/src/gen/generatability.rs:173:25
+    |
+171 | impl GeneratorGap {
+    | ----------------- method in this implementation
+172 |     /// The stable, assertable spelling.
+173 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: enum `Generatability` is never used
+   --> macros/src/gen/generatability.rs:198:17
+    |
+198 | pub(crate) enum Generatability {
+    |                 ^^^^^^^^^^^^^^
+
+warning: method `gap` is never used
+   --> macros/src/gen/generatability.rs:207:25
+    |
+205 | impl Generatability {
+    | ------------------- method in this implementation
+206 |     /// The gap, when refused.
+207 |     pub(crate) const fn gap(self) -> Option<GeneratorGap> {
+    |                         ^^^
+
+warning: function `generatability` is never used
+   --> macros/src/gen/generatability.rs:224:15
+    |
+224 | pub(crate) fn generatability(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `unit_variant_gap` is never used
+   --> macros/src/gen/generatability.rs:386:15
+    |
+386 | pub(crate) fn unit_variant_gap(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:496:16
+    |
+484 | pub(crate) struct CommRewrite {
+    |                   ----------- field in this struct
+...
+496 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `CommRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:811:16
+    |
+801 | pub(crate) struct StructuralAcRewrite {
+    |                   ------------------- field in this struct
+...
+811 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `StructuralAcRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `source` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:102:5
+    |
+ 98 | pub(crate) struct SemanticFieldLayout<'src> {
+    |                   ------------------- field in this struct
+...
+102 |     source: FieldSource<'src>,
+    |     ^^^^^^
+    |
+    = note: `SemanticFieldLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `source` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:118:19
+    |
+105 | impl<'src> SemanticFieldLayout<'src> {
+    | ------------------------------------ method in this implementation
+...
+118 |     pub(crate) fn source(&self) -> FieldSource<'src> {
+    |                   ^^^^^^
+
+warning: field `provenance` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:131:5
+    |
+125 | pub(crate) struct SemanticVariantLayout<'src> {
+    |                   --------------------- field in this struct
+...
+131 |     provenance: VariantProvenance<'src>,
+    |     ^^^^^^^^^^
+    |
+    = note: `SemanticVariantLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `provenance` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:139:19
+    |
+134 | impl<'src> SemanticVariantLayout<'src> {
+    | -------------------------------------- method in this implementation
+...
+139 |     pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+    |                   ^^^^^^^^^^
+
+warning: methods `position`, `positions`, `refusals`, and `refusal_errors` are never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- methods in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn positions(&self) -> &[WithheldPosition] {
+    |                   ^^^^^^^^^
+...
+165 |     pub(crate) fn refusals(&self) -> &[WithholdingRefusal] {
+    |                   ^^^^^^^^
+...
+199 |     pub(crate) fn refusal_errors(&self) -> Vec<proc_macro2::TokenStream> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `emit_action_for_body` is never used
+   --> macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:131:8
+    |
+131 | pub fn emit_action_for_body(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1671:4
+     |
+1671 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1838:4
+     |
+1838 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1876:4
+     |
+1876 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1955:4
+     |
+1955 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `slot`, `argument`, and `optional` are never read
+    --> macros/src/gen/term_ops/subst.rs:3741:9
+     |
+3740 |     Authored {
+     |     -------- fields in this variant
+3741 |         slot: crate::gen::capture::FieldSlotSource<'a>,
+     |         ^^^^
+3742 |         argument: Option<usize>,
+     |         ^^^^^^^^
+3743 |         optional: bool,
+     |         ^^^^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `index` and `item` are never read
+    --> macros/src/gen/term_ops/subst.rs:3746:9
+     |
+3745 |     Item {
+     |     ---- fields in this variant
+3746 |         index: usize,
+     |         ^^^^^
+3747 |         item: &'a GrammarItem,
+     |         ^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `binder_index`, `body_index`, and `items` are never read
+    --> macros/src/gen/term_ops/subst.rs:3750:9
+     |
+3749 |     ItemScope {
+     |     --------- fields in this variant
+3750 |         binder_index: usize,
+     |         ^^^^^^^^^^^^
+3751 |         body_index: usize,
+     |         ^^^^^^^^^^
+3752 |         items: &'a [GrammarItem],
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `index` is never read
+    --> macros/src/gen/term_ops/subst.rs:3755:9
+     |
+3754 |     Generated {
+     |     --------- field in this variant
+3755 |         index: usize,
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `rule` and `generated_ordinal` are never read
+    --> macros/src/gen/term_ops/subst.rs:3792:16
+     |
+3791 | pub(crate) struct VariantProvenance<'a> {
+     |                   ----------------- fields in this struct
+3792 |     pub(crate) rule: Option<&'a GrammarRule>,
+     |                ^^^^
+3793 |     pub(crate) generated_ordinal: Option<usize>,
+     |                ^^^^^^^^^^^^^^^^^
+     |
+     = note: `VariantProvenance` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `variant_kind_from_term_context` is never used
+    --> macros/src/gen/term_ops/subst.rs:4076:15
+     |
+4076 | pub(crate) fn variant_kind_from_term_context(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `variant_kind_from_items` is never used
+    --> macros/src/gen/term_ops/subst.rs:4216:15
+     |
+4216 | pub(crate) fn variant_kind_from_items(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib) generated 34 warnings (run `cargo fix --lib -p macros` to apply 3 suggestions)
+   Compiling dovetail-runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime)
+warning: unused variable: `rest`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+   Compiling simulation v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/simulation)
+   Compiling languages v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages)
+   Compiling mettail-elab v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab)
+   Compiling testkit v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/testkit)
+  linting grammar `AppSubst`
+warning[W05] (AppSubst): 2-way ambiguity at DFA state 16: 2 derivations
+  - Token::Kw_61_70 → rule Ap (weight 0.00)
+  - Token::Ident → rule VarT (weight 11.00)
+  Resolved by tropical shortest path → Ap
+  = in category `T`
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[A04] (AppSubst): constructor `Ap` appears in 3 equation/rewrite groups (3 rewrite group(s)) — potential equivalence class explosion in the generated Dovetail/Rho equation and rewrite network
+  --> <macro>:55:8
+  = in category `T`, rule `Ap`
+  = hint: this constructor is referenced by many equations/rewrites, which can cause equivalence class explosion in generated matching and rewrite closure; consider reducing the number of equations involving this constructor, or simplifying equational axioms (e.g., removing redundant commutativity/associativity declarations)
+  summary (AppSubst): 0 error(s), 2 warning(s), 1 note(s), 1 info(s) [2 shown, 2 hidden by PRATTAIL_LINT_LEVEL]
+  (AppSubst) Generated simulation binary: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/appsubst/simulate.rs
+warning: unused variable: `d`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/appsubst/term_generation.rs:77:17
+   |
+77 |             let d = depth - 1;
+   |                 ^ help: if this is intentional, prefix it with an underscore: `_d`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `languages` (test "lambda_dovetail_synthetic") generated 1 warning (run `cargo fix --test "lambda_dovetail_synthetic" -p languages` to apply 1 suggestion)
+  linting grammar `InOutDemo`
+warning[W05] (InOutDemo): 10 ambiguities resolved by tropical shortest path
+  Name: Kw_6e_61→Na (vs VarName wt 11.00); Kw_6e_62→Nb (vs VarName wt 11.00); Kw_6e_63→Nc (vs VarName wt 11.00)
+  Proc: Kw_41→PA (vs VarProc wt 11.00); Kw_42→PB (vs VarProc wt 11.00); Kw_69_6e→PIn (vs VarProc wt 11.00); Kw_6e_61→PAmb (vs VarProc wt 11.00); Kw_6e_62→PAmb (vs VarProc wt 11.00); Kw_6e_63→PAmb (vs VarProc wt 11.00); Kw_6f_75_74→POut (vs VarProc wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+  summary (InOutDemo): 0 error(s), 1 warning(s), 22 note(s), 3 info(s) [1 shown, 25 hidden by PRATTAIL_LINT_LEVEL]
+warning: unreachable pattern
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inoutdemo/parser.rs:736:9
+    |
+736 |         _ => u16::MAX,
+    |         ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inoutdemo/parser.rs:736:9
+    |
+718 |         Token::Comma => 0_u16,
+    |         ------------ matches some of the same values
+719 |         Token::Eof => 1_u16,
+    |         ---------- matches some of the same values
+720 |         Token::Ident(_) => 2_u16,
+    |         --------------- matches some of the same values
+721 |         Token::Kw_30 => 3_u16,
+    |         ------------ matches some of the same values
+...
+736 |         _ => u16::MAX,
+    |         ^ ...and 14 other patterns collectively make this unreachable
+    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: `languages` (test "inout_dovetail_report") generated 1 warning
+  linting grammar `AcDemo`
+warning[G08] (AcDemo): 3 categories have no value-flow path to primary category `Proc`
+  isolated: Bag, Map, Pathmap
+  = hint: add cast/cross-category rules or syntax embeddings from these categories to `Proc` or an intermediate category
+warning[W05] (AcDemo): 5 ambiguities resolved by tropical shortest path
+  Pathmap: Kw_70_61_74_68_6d_61_70→PathmapLit (vs VarPathmap wt 11.00)
+  Proc: Kw_41→A (vs VarProc wt 11.00); Kw_42→B (vs VarProc wt 11.00); Kw_43→C (vs VarProc wt 11.00); Kw_77_72_61_70→Wrap (vs VarProc wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[W13] (AcDemo): rule `BagLit` in category `Bag` is unreachable via WPDS stack-aware analysis
+  witness trace:
+    Bag has no path from any reachable category
+  = in category `Bag`, rule `BagLit`
+  = hint: this rule's category is not reachable from the root via any valid call/return path; consider adding a cross-category reference or removing the rule
+warning[W13] (AcDemo): rule `MapLit` in category `Map` is unreachable via WPDS stack-aware analysis
+  witness trace:
+    Map has no path from any reachable category
+  = in category `Map`, rule `MapLit`
+  = hint: this rule's category is not reachable from the root via any valid call/return path; consider adding a cross-category reference or removing the rule
+warning[W13] (AcDemo): rule `PathmapLit` in category `Pathmap` is unreachable via WPDS stack-aware analysis
+  witness trace:
+    Pathmap has no path from any reachable category
+  = in category `Pathmap`, rule `PathmapLit`
+  = hint: this rule's category is not reachable from the root via any valid call/return path; consider adding a cross-category reference or removing the rule
+warning[N01] (AcDemo): Petri net coverability detects potential deadlock (4 places, 0 transitions)
+  = hint: review parallel composition operators for potential blocking patterns
+warning[N02] (AcDemo): 4 places with unbounded token capacity: [Proc, Bag, Map, Pathmap]
+  = hint: consider adding a capacity bound to prevent resource exhaustion
+warning[M01] (AcDemo): 3 theory morphism gap(s) — missing constructor mapping for `Proc::Wrap`
+  = hint: add a cross-category rule or constructor to complete the morphism [repair: 3 gap(s) detected — add cross-category rules or constructor mappings to complete the morphism]
+warning[K01] (AcDemo): 4 KAT Hoare-triple failures: Pathmap→Proc; Map→Proc; Bag→Proc; parse Proc
+  = hint: p·e·¬q ≠ 0 — the program does not satisfy its specification
+  summary (AcDemo): 0 error(s), 9 warning(s), 36 note(s), 3 info(s) [9 shown, 39 hidden by PRATTAIL_LINT_LEVEL]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 32s
+  Executable tests/acdemo_ac_firing_report.rs (target/debug/build/languages/55a9a3cbcf0bd9d2/out/acdemo_ac_firing_report-55a9a3cbcf0bd9d2)
+  Executable tests/inout_dovetail_report.rs (target/debug/build/languages/18549232435c72be/out/inout_dovetail_report-18549232435c72be)
+  Executable tests/lambda_dovetail_synthetic.rs (target/debug/build/languages/36ace55d8e6d247b/out/lambda_dovetail_synthetic-36ace55d8e6d247b)

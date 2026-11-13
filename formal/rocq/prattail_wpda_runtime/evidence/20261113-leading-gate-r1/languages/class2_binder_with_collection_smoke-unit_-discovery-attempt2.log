@@ -1,0 +1,5 @@
+gen_class2smoke_unit::unit_class2smoke_auto_proc_pvar: test
+gen_class2smoke_unit::unit_class2smoke_proc_choose: test
+gen_class2smoke_unit::unit_class2smoke_proc_pzero: test
+
+3 tests, 0 benchmarks

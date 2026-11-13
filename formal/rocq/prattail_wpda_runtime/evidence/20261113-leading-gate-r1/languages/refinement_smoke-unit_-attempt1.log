@@ -1,0 +1,8 @@
+
+running 4 tests
+test gen_refinementsmoke_unit::unit_refinementsmoke_auto_int_ivar ... ok
+test gen_refinementsmoke_unit::unit_refinementsmoke_auto_int_numlit ... ok
+test gen_refinementsmoke_unit::unit_refinementsmoke_auto_posint_pvar ... ok
+test gen_refinementsmoke_unit::unit_refinementsmoke_posint_inttoposint ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s

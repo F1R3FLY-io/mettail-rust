@@ -1,0 +1,9 @@
+gen_ledtest_prop::expr_display_parse_roundtrip: test
+gen_ledtest_prop::expr_strong_roundtrip: test
+gen_ledtest_prop::num_display_parse_roundtrip: test
+gen_ledtest_prop::num_strong_roundtrip: test
+gen_ledtest_prop::pred_display_parse_roundtrip: test
+gen_ledtest_prop::pred_strong_roundtrip: test
+gen_ledtest_prop::sim_ledtest_roundtrip_under_rewrite: test
+
+7 tests, 0 benchmarks

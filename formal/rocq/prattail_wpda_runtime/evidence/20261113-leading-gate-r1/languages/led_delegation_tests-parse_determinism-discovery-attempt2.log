@@ -1,0 +1,5 @@
+gen_ledtest_prop::expr_parse_determinism: test
+gen_ledtest_prop::num_parse_determinism: test
+gen_ledtest_prop::pred_parse_determinism: test
+
+3 tests, 0 benchmarks

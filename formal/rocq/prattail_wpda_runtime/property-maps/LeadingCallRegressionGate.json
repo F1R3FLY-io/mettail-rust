@@ -1,13 +1,14 @@
 {
   "task": 8539,
-  "status": "focused_and_ddl_pass_other_corpus_pending",
+  "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
   "plan": 28627,
   "reused_maps": [
     "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json",
     "formal/rocq/prattail_wpda_runtime/property-maps/GeneratedLeadingRoutes.json",
     "formal/rocq/prattail_wpda_runtime/property-maps/OwnedLeadingRoutes.json",
     "formal/rocq/prattail_wpda_runtime/property-maps/RecoveryMarkerAttachment.json",
-    "formal/rocq/prattail_wpda_runtime/property-maps/RecoveryEventIndex.json"
+    "formal/rocq/prattail_wpda_runtime/property-maps/RecoveryEventIndex.json",
+    "formal/rocq/prattail_wpda_runtime/property-maps/StructuralIdentifierRoutes.json"
   ],
   "reused_results": [
     "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/result.json",
@@ -51,8 +52,8 @@
         "practical_regex_search_alt_concat_template_parses"
       ],
       "expected": "The independent finite constructor and full-weight roster must include lexical identifier alternatives and exact variable/projection equivalence.",
-      "status": "corrected_not_rerun",
-      "gap": "The native exact families pass for all three inputs and cache capacities zero, one, and64. Primary DDL compilation has not completed.",
+      "status": "native_pass_ddl_refresh_pending",
+      "gap": "Exact native families pass. The primary DDL family passed before the classifier repair and requires current-source refresh.",
       "native": {
         "inputs": [
           "a|aa",
@@ -123,8 +124,8 @@
         "secondary_collection_opener_consumes_its_own_edge"
       ],
       "expected": "Complete declared reading and full-weight families, exact spans and arities, with no extra or missing constructor.",
-      "status": "evidence_gap",
-      "gap": "All eleven exact opener checks and the focused weighted parity and enclosing-prefix controls passed. Generated binder and collection corpus checks remain required.",
+      "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
+      "gap": "The focused and language corpus pass against the classifier repair. DDL and Dovetail consumers require current-source refresh.",
       "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
@@ -136,8 +137,7 @@
         "leading_call_nullable_and_repaired_children_preserve_exact_families"
       ],
       "expected": "Exact repaired token positions and repair sequence, restored caller, complete resulting family and recovery cost.",
-      "status": "repair_implemented_not_tested",
-      "gap": "The nullable and cyclic controls pass. The repaired branch exposed a missing marker factor. The checked local repair and three properties require execution.",
+      "status": "pass_focused_batch",
       "expected_family": [
         [
           1,
@@ -151,7 +151,8 @@
         "diagnostic_cost": 0.0,
         "branch_cost": 0.5
       },
-      "weight_expression": "A * (one * (L * R))"
+      "weight_expression": "A * (one * (L * R))",
+      "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
       "id": "nullable-cyclic",
@@ -163,8 +164,7 @@
         "leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit"
       ],
       "expected": "Finite declared extraction family and termination through actual leading dispatch.",
-      "status": "repair_implemented_not_tested",
-      "gap": "The nullable and cyclic controls pass. The repaired branch exposed a missing marker factor. The checked local repair and three properties require execution.",
+      "status": "pass_focused_batch",
       "expected_families": {
         "nullable": [
           [
@@ -186,7 +186,8 @@
       "weight_expressions": {
         "nullable": "A * L",
         "cyclic": "E * O"
-      }
+      },
+      "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
       "id": "refusals",
@@ -223,8 +224,8 @@
       "id": "generated-corpus",
       "requirement": "Current generated parser unit and property corpus",
       "expected": "Every selected parser and roundtrip test executes and passes under the recorded feature shard. Artifact-only inspection is insufficient.",
-      "status": "evidence_gap",
-      "gap": "Enumerate executable selectors from the designated source hosts and retain current bounded results."
+      "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
+      "gap": "The focused and language corpus pass against the classifier repair. DDL and Dovetail consumers require current-source refresh."
     }
   ],
   "generated_hosts": [
@@ -235,7 +236,8 @@
       "wrapper_lines": [
         "mettail_languages::ambient_generated_tests!(section prop, mettail_languages::ambient);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_ambient_unit",
@@ -244,7 +246,8 @@
       "wrapper_lines": [
         "mettail_languages::ambient_generated_tests!(section unit, mettail_languages::ambient);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_basemath_prop",
@@ -253,7 +256,8 @@
       "wrapper_lines": [
         "mettail_languages::basemath_generated_tests!(section prop, mettail_languages::basemath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_basemath_unit",
@@ -262,7 +266,8 @@
       "wrapper_lines": [
         "mettail_languages::basemath_generated_tests!(section unit, mettail_languages::basemath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_calculator_prop",
@@ -271,7 +276,8 @@
       "wrapper_lines": [
         "mettail_languages::calculator_generated_tests!(section prop, mettail_languages::calculator);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_calculator_unit",
@@ -280,7 +286,8 @@
       "wrapper_lines": [
         "mettail_languages::calculator_generated_tests!(section unit, mettail_languages::calculator);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_extmath_prop",
@@ -289,7 +296,8 @@
       "wrapper_lines": [
         "mettail_languages::extmath_generated_tests!(section prop, mettail_languages::extmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_extmath_unit",
@@ -298,7 +306,8 @@
       "wrapper_lines": [
         "mettail_languages::extmath_generated_tests!(section unit, mettail_languages::extmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_fortran_model_prop",
@@ -307,7 +316,8 @@
       "wrapper_lines": [
         "// `fortran_model_generated_tests!` wrapper \u2014 the generated suite stays single-instanced."
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_importedmath_prop",
@@ -316,7 +326,8 @@
       "wrapper_lines": [
         "mettail_languages::importedmath_generated_tests!(section prop, mettail_languages::importedmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_importedmath_unit",
@@ -325,7 +336,8 @@
       "wrapper_lines": [
         "mettail_languages::importedmath_generated_tests!(section unit, mettail_languages::importedmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_lambda_prop",
@@ -334,7 +346,8 @@
       "wrapper_lines": [
         "mettail_languages::lambda_generated_tests!(section prop, mettail_languages::lambda);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_lambda_unit",
@@ -343,7 +356,8 @@
       "wrapper_lines": [
         "mettail_languages::lambda_generated_tests!(section unit, mettail_languages::lambda);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_mixedmath_prop",
@@ -352,7 +366,8 @@
       "wrapper_lines": [
         "mettail_languages::mixedmath_generated_tests!(section prop, mettail_languages::mixedmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_mixedmath_unit",
@@ -361,7 +376,8 @@
       "wrapper_lines": [
         "mettail_languages::mixedmath_generated_tests!(section unit, mettail_languages::mixedmath);"
       ],
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "gen_rholang_prop",
@@ -370,7 +386,8 @@
       "wrapper_lines": [
         "mettail_languages::rholang_generated_tests!(section prop, mettail_languages::rholang);"
       ],
-      "status": "not_run"
+      "status": "refresh_pending",
+      "result": null
     },
     {
       "target": "gen_rholang_unit",
@@ -379,7 +396,8 @@
       "wrapper_lines": [
         "mettail_languages::rholang_generated_tests!(section unit, mettail_languages::rholang);"
       ],
-      "status": "not_run"
+      "status": "refresh_pending",
+      "result": null
     }
   ],
   "known_failure_owners": [
@@ -411,7 +429,7 @@
     "ddl_cap_plan": 28762
   },
   "production_changes": true,
-  "new_theorems": 14,
+  "new_theorems": 17,
   "expected_family_plan": 28657,
   "expected_family_source": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/expected-families-plan.txt",
   "corpus_limits": [
@@ -453,7 +471,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "acdemo_ac_firing_report",
@@ -466,7 +485,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "not_run"
+      "status": "refresh_pending",
+      "result": null
     },
     {
       "target": "ambdemo",
@@ -479,7 +499,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "ambnewdemo",
@@ -492,7 +513,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "bicongdemo",
@@ -505,7 +527,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class2_binder_with_collection_smoke",
@@ -518,7 +541,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class2_multi_collection_smoke",
@@ -531,7 +555,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class2_opt_collection_smoke",
@@ -544,7 +569,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class2hashmapsmoke",
@@ -557,7 +583,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class3_multi_collection_smoke",
@@ -570,7 +597,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "class3_opt_smoke",
@@ -583,7 +611,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "commdemo",
@@ -596,7 +625,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "ctxdemo",
@@ -609,7 +639,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "guarded_rho_tests",
@@ -622,7 +653,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "guardopt_smoke",
@@ -635,7 +667,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "inout_dovetail_report",
@@ -648,7 +681,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "not_run"
+      "status": "refresh_pending",
+      "result": null
     },
     {
       "target": "lambda_dovetail_synthetic",
@@ -661,7 +695,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "not_run"
+      "status": "refresh_pending",
+      "result": null
     },
     {
       "target": "lambdademo",
@@ -674,12 +709,13 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "led_delegation_tests",
       "path": "languages/tests/led_delegation_tests.rs",
-      "sha256": "15bde7923d1e335f62ec6a967e9b3ec5b8e240d7fa11df0cdb1fa0d151f728ff",
+      "sha256": "7050c484d92b92168aaf4117deaa06691b52653d503d5afe7e3582014d24c79b",
       "definitions": [
         {
           "path": "languages/tests/definitions/led_test.rs",
@@ -687,7 +723,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "nativedemo",
@@ -700,7 +737,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "nativefolddemo",
@@ -713,7 +751,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "nlacdemo",
@@ -726,7 +765,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "optsmoke",
@@ -739,7 +779,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "refinement_smoke",
@@ -752,7 +793,8 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     },
     {
       "target": "swapdemo",
@@ -765,16 +807,17 @@
         }
       ],
       "shard": "languages",
-      "status": "not_run"
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     }
   ],
   "corpus_plan": 28680,
   "oracle_correction_plan": 28718,
   "oracle_correction_source": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/oracle-correction-review.json",
   "last_focused_result": {
-    "tests": 74,
+    "tests": 87,
     "failures": 0,
-    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/focused-result.json"
   },
   "batched_opener_tasks": [
     9982,
@@ -790,16 +833,20 @@
   ],
   "completed_shards": {
     "focused": {
-      "tests": 74,
-      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json"
+      "tests": 87,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/focused-result.json"
     },
-    "ddl": {
-      "tests": 385,
-      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json"
+    "languages": {
+      "tests": 637,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
     }
   },
   "remaining_shards": [
-    "languages",
+    "ddl",
     "dovetail"
+  ],
+  "identifier_repair_plan": [
+    28991,
+    28992
   ]
 }

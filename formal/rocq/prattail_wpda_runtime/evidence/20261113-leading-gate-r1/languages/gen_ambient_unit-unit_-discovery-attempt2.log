@@ -1,0 +1,10 @@
+gen_ambient_unit::unit_ambient_auto_name_nvar: test
+gen_ambient_unit::unit_ambient_auto_proc_pvar: test
+gen_ambient_unit::unit_ambient_proc_pamb: test
+gen_ambient_unit::unit_ambient_proc_pin: test
+gen_ambient_unit::unit_ambient_proc_pnew: test
+gen_ambient_unit::unit_ambient_proc_popen: test
+gen_ambient_unit::unit_ambient_proc_pout: test
+gen_ambient_unit::unit_ambient_proc_pzero: test
+
+8 tests, 0 benchmarks

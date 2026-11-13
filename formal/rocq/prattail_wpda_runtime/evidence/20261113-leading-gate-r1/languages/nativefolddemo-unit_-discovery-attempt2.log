@@ -1,0 +1,5 @@
+gen_nativefolddemo_unit::unit_nativefolddemo_auto_int_ivar: test
+gen_nativefolddemo_unit::unit_nativefolddemo_auto_int_numlit: test
+gen_nativefolddemo_unit::unit_nativefolddemo_int_addint: test
+
+3 tests, 0 benchmarks

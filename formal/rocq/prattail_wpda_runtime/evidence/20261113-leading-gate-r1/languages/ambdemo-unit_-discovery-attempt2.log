@@ -1,0 +1,11 @@
+gen_ambdemo_unit::unit_ambdemo_auto_name_nvar: test
+gen_ambdemo_unit::unit_ambdemo_auto_proc_pvar: test
+gen_ambdemo_unit::unit_ambdemo_name_na: test
+gen_ambdemo_unit::unit_ambdemo_name_nb: test
+gen_ambdemo_unit::unit_ambdemo_proc_pa: test
+gen_ambdemo_unit::unit_ambdemo_proc_pamb: test
+gen_ambdemo_unit::unit_ambdemo_proc_pb: test
+gen_ambdemo_unit::unit_ambdemo_proc_popen: test
+gen_ambdemo_unit::unit_ambdemo_proc_pzero: test
+
+9 tests, 0 benchmarks

@@ -1,0 +1,4 @@
+gen_nlacdemo_prop::bag_parse_determinism: test
+gen_nlacdemo_prop::proc_parse_determinism: test
+
+2 tests, 0 benchmarks

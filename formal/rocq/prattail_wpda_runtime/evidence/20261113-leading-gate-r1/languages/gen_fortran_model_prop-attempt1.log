@@ -1,0 +1,8 @@
+
+running 4 tests
+test ambiguity_set_materialized ... ok
+test contextual_keyword_both_readings ... ok
+test fortran_do_archetype ... ok
+test optout_language_does_not_reserve ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

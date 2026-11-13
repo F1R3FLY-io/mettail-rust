@@ -1,0 +1,8 @@
+gen_optsmoke_unit::unit_optsmoke_auto_bool_boollit: test
+gen_optsmoke_unit::unit_optsmoke_auto_bool_bvar: test
+gen_optsmoke_unit::unit_optsmoke_auto_int_ivar: test
+gen_optsmoke_unit::unit_optsmoke_auto_int_numlit: test
+gen_optsmoke_unit::unit_optsmoke_int_booltoint: test
+gen_optsmoke_unit::unit_optsmoke_int_ifelse: test
+
+6 tests, 0 benchmarks

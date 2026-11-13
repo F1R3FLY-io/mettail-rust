@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_lambdademo_prop::sim_lambdademo_roundtrip_under_rewrite ... ok
+test gen_lambdademo_prop::term_display_parse_roundtrip ... ok
+test gen_lambdademo_prop::term_strong_roundtrip_via_display ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 60 filtered out; finished in 0.20s

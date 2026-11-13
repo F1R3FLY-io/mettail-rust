@@ -1,0 +1,7 @@
+gen_ambnewdemo_prop::name_display_parse_roundtrip: test
+gen_ambnewdemo_prop::name_strong_roundtrip: test
+gen_ambnewdemo_prop::proc_display_parse_roundtrip: test
+gen_ambnewdemo_prop::proc_strong_roundtrip_via_display: test
+gen_ambnewdemo_prop::sim_ambnewdemo_roundtrip_under_rewrite: test
+
+5 tests, 0 benchmarks

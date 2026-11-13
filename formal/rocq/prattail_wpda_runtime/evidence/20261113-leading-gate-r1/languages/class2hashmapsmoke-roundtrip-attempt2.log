@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen_class2hashmapsmoke_prop::proc_display_parse_roundtrip ... ok
+test gen_class2hashmapsmoke_prop::proc_strong_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 0.28s

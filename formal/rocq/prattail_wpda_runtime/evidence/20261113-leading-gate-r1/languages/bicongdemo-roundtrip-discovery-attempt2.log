@@ -1,0 +1,5 @@
+gen_bicongdemo_prop::proc_display_parse_roundtrip: test
+gen_bicongdemo_prop::proc_strong_roundtrip: test
+gen_bicongdemo_prop::sim_bicongdemo_roundtrip_under_rewrite: test
+
+3 tests, 0 benchmarks

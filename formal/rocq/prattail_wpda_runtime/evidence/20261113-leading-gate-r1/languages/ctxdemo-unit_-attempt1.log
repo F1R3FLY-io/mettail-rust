@@ -1,0 +1,10 @@
+
+running 6 tests
+test gen_ctxdemo_unit::unit_ctxdemo_auto_proc_pvar ... ok
+test gen_ctxdemo_unit::unit_ctxdemo_proc_a ... ok
+test gen_ctxdemo_unit::unit_ctxdemo_proc_b ... ok
+test gen_ctxdemo_unit::unit_ctxdemo_proc_pair ... ok
+test gen_ctxdemo_unit::unit_ctxdemo_proc_swap ... ok
+test gen_ctxdemo_unit::unit_ctxdemo_proc_wrap ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s

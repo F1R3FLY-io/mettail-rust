@@ -1,0 +1,12 @@
+
+running 8 tests
+test gen_bicongdemo_unit::unit_bicongdemo_auto_proc_pvar ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_a ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_b ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_c ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_d ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_node ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_pair ... ok
+test gen_bicongdemo_unit::unit_bicongdemo_proc_swap ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s

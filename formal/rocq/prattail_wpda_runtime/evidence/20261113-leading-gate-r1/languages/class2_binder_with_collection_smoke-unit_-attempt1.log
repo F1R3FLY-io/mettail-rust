@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_class2smoke_unit::unit_class2smoke_auto_proc_pvar ... ok
+test gen_class2smoke_unit::unit_class2smoke_proc_choose ... ok
+test gen_class2smoke_unit::unit_class2smoke_proc_pzero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s

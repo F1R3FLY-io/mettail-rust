@@ -1,0 +1,8 @@
+
+running 4 tests
+test parse_recovering_clean_input_yields_no_errors ... ok
+test parse_recovering_composite_sequence_materializes_a_chain ... ok
+test parse_recovering_recovers_via_sync_token ... ok
+test parse_recovering_surfaces_every_round_on_failure ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -1,0 +1,193 @@
+
+running 5 tests
+test gen_mixedmath_prop::bool_display_parse_roundtrip ... ok
+test gen_mixedmath_prop::bool_strong_roundtrip ... ok
+test gen_mixedmath_prop::int_display_parse_roundtrip ... FAILED
+test gen_mixedmath_prop::int_strong_roundtrip ... ok
+test gen_mixedmath_prop::sim_mixedmath_roundtrip_under_rewrite ... ok
+
+failures:
+
+---- gen_mixedmath_prop::int_display_parse_roundtrip stdout ----
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or (a or a)": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or false": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or false": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a and true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or (a or true)": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or true and a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or (false or true)": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or not true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or true and false": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or not true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or not a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or true or true": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or not a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or false or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a and a or a": "1:3: unexpected Fixed(\"and\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a and a or a": "1:3: unexpected Fixed(\"and\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:330:68:
+arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens"
+proptest: Saving this and future failures in /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/languages/tests/gen_mixedmath_prop.proptest-regressions
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file.
+cc 4fa5142d8882ec945830c53c7b33ca20d7a5bb40681165842ed2b2d53d915d8c
+
+thread 'gen_mixedmath_prop::int_display_parse_roundtrip' (441105) panicked at /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/parser-only/languages/mixedmath/tests_prop.rs:291:1:
+Test failed: arb_int produced unparseable surface term "a or a or a": "1:3: unexpected Fixed(\"or\") after parsing\n  = hint: the WPDS parser finished but input remains; check for missing operators or extra tokens".
+minimal failing input: term = BoolToInt(
+    Or(
+        Or(
+            BVar(
+                OrdVar(
+                    Free(
+                        FreeVar {
+                            unique_id: UniqueId(
+                                161,
+                            ),
+                            pretty_name: Some(
+                                "a",
+                            ),
+                        },
+                    ),
+                ),
+            ),
+            BVar(
+                OrdVar(
+                    Free(
+                        FreeVar {
+                            unique_id: UniqueId(
+                                161,
+                            ),
+                            pretty_name: Some(
+                                "a",
+                            ),
+                        },
+                    ),
+                ),
+            ),
+        ),
+        BVar(
+            OrdVar(
+                Free(
+                    FreeVar {
+                        unique_id: UniqueId(
+                            161,
+                        ),
+                        pretty_name: Some(
+                            "a",
+                        ),
+                    },
+                ),
+            ),
+        ),
+    ),
+)
+	successes: 2
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    gen_mixedmath_prop::int_display_parse_roundtrip
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.36s

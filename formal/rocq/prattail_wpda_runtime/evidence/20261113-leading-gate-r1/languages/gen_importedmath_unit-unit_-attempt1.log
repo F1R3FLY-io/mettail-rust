@@ -1,0 +1,9 @@
+
+running 5 tests
+test gen_importedmath_unit::unit_importedmath_auto_num_numlit ... ok
+test gen_importedmath_unit::unit_importedmath_auto_num_nvar ... ok
+test gen_importedmath_unit::unit_importedmath_num_add ... ok
+test gen_importedmath_unit::unit_importedmath_num_div ... ok
+test gen_importedmath_unit::unit_importedmath_num_sub ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s

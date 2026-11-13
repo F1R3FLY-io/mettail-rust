@@ -1,0 +1,10 @@
+
+running 6 tests
+test gen_guardedrho_prop::int_display_parse_roundtrip ... ok
+test gen_guardedrho_prop::int_strong_roundtrip ... ok
+test gen_guardedrho_prop::name_display_parse_roundtrip ... ok
+test gen_guardedrho_prop::name_strong_roundtrip ... ok
+test gen_guardedrho_prop::proc_display_parse_roundtrip ... ok
+test gen_guardedrho_prop::proc_strong_roundtrip_via_display ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.60s

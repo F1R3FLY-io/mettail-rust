@@ -1,0 +1,8 @@
+gen_guardedrho_prop::int_display_parse_roundtrip: test
+gen_guardedrho_prop::int_strong_roundtrip: test
+gen_guardedrho_prop::name_display_parse_roundtrip: test
+gen_guardedrho_prop::name_strong_roundtrip: test
+gen_guardedrho_prop::proc_display_parse_roundtrip: test
+gen_guardedrho_prop::proc_strong_roundtrip_via_display: test
+
+6 tests, 0 benchmarks

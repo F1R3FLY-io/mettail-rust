@@ -1,0 +1,9 @@
+
+running 5 tests
+test gen_mixedmath_prop::bool_display_parse_roundtrip ... ok
+test gen_mixedmath_prop::bool_strong_roundtrip ... ok
+test gen_mixedmath_prop::int_display_parse_roundtrip ... ok
+test gen_mixedmath_prop::int_strong_roundtrip ... ok
+test gen_mixedmath_prop::sim_mixedmath_roundtrip_under_rewrite ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.57s

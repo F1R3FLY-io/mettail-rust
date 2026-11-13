@@ -1,0 +1,5 @@
+gen_lambdademo_prop::sim_lambdademo_roundtrip_under_rewrite: test
+gen_lambdademo_prop::term_display_parse_roundtrip: test
+gen_lambdademo_prop::term_strong_roundtrip_via_display: test
+
+3 tests, 0 benchmarks

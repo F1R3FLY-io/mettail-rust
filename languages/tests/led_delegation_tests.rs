@@ -406,7 +406,7 @@ fn test_p1_15_multiple_postfix() {
 #[test]
 fn test_p2_1_variable_auto_project() {
     mettail_runtime::clear_var_cache();
-    let result = Expr::parse("x + 1").expect("should parse x + 1 via auto-projection");
+    let result = Expr::parse("unbound + 1").expect("should parse unbound + 1 via auto-projection");
     if let Expr::CastNum(inner) = &result {
         if let Num::AddNum(left, _right) = inner.as_ref() {
             // After var-aware Phase 2 coercion, EVar(x) is converted directly
@@ -430,7 +430,8 @@ fn test_p2_1_variable_auto_project() {
 #[test]
 fn test_p2_2_variable_cross_cat_auto_project() {
     mettail_runtime::clear_var_cache();
-    let result = Expr::parse("x == 1").expect("should parse x == 1 via auto-projection");
+    let result =
+        Expr::parse("unbound == 1").expect("should parse unbound == 1 via auto-projection");
     if let Expr::CastPred(inner) = &result {
         if let lt::Pred::EqNum(left, _right) = inner.as_ref() {
             // After var-aware Phase 2 coercion, EVar(x) → NVar(x) directly.
@@ -459,7 +460,7 @@ fn test_p2_4_auto_projection_plus_own_op() {
 #[test]
 fn test_p2_5_auto_project_postfix() {
     mettail_runtime::clear_var_cache();
-    let result = Expr::parse("x!").expect("should parse x! via auto-projection");
+    let result = Expr::parse("unbound!").expect("should parse unbound! via auto-projection");
     if let Expr::CastNum(inner) = &result {
         if let Num::FactNum(arg) = inner.as_ref() {
             // After var-aware Phase 2 coercion, EVar(x) → NVar(x) directly.

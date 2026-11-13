@@ -1,0 +1,5 @@
+
+running 1 test
+test quoted_parallel_output_name_parses_to_eoi ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.00s

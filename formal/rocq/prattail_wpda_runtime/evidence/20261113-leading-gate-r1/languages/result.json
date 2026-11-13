@@ -1,0 +1,619 @@
+{
+  "task": 8539,
+  "result": "pass",
+  "build": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/shared-build-attempt2.json",
+  "selections": 122,
+  "passed": 637,
+  "reports": [
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/acbagdemo-parse_determinism-attempt2.json",
+      "sha256": "ecb472752177b616114ad17ec13bd6533b074dbc1d16bfbb7998bd8f06ae1396",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/acbagdemo-roundtrip-attempt2.json",
+      "sha256": "b5559b14b0681a45e628e9d1493392a464f75b458b589838a4ae8ec2b3b3a1c5",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/acbagdemo-unit_-attempt2.json",
+      "sha256": "295420ba359956d96eb639cbb7f6754996918219a6e9ec47b5a6ba6435c95cb4",
+      "passed": 7
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambdemo-parse_determinism-attempt2.json",
+      "sha256": "26cd7ec1c2572ff40dc71f490280be23cbcc7a00710f15feb148579fe0be23bc",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambdemo-roundtrip-attempt2.json",
+      "sha256": "64444ed7b3b6464f4a9eb1cdbc5d3deabe04f49b3322979f9025d87dcc75ec59",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambdemo-unit_-attempt2.json",
+      "sha256": "886f69f6268b9f82f6acca33e6d39a5c2c83b868a5bcf533c998ead1dd8891a9",
+      "passed": 9
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambnewdemo-parse_determinism-attempt2.json",
+      "sha256": "d9c2547cfb4548aba4c0d3677256c0ed93a9e8593c2659b722cabeb7211db535",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambnewdemo-roundtrip-attempt2.json",
+      "sha256": "68f0fabf3989388db8a1c6d55ecf8f056d237ae639c90d34dde079bb9516cbd6",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ambnewdemo-unit_-attempt2.json",
+      "sha256": "fa422912ed55bf65ebf2bede23dc52c8454586874aab51e9777e06f181ee10a5",
+      "passed": 10
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/bicongdemo-parse_determinism-attempt2.json",
+      "sha256": "22f32a176ae6787db0d754978aed9beb5fb935dc388eeb67637e64c346469dcf",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/bicongdemo-roundtrip-attempt2.json",
+      "sha256": "c8b4af864b92567c0bfa1d6b436b40b7b7dd59748745449e539bcc1dca5a6cfd",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/bicongdemo-unit_-attempt2.json",
+      "sha256": "b77a7ae3e32dda57d158bc75b28ad4653c08c7433ea5e467c17c61ceb1c15902",
+      "passed": 8
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-parse_determinism-attempt2.json",
+      "sha256": "204c4c451339416846c23e045b0e1086a5fc4e2caf2a8fb4de2b010996de3c3b",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-pred1-attempt2.json",
+      "sha256": "514bd725a214c89db3da8f547e6aeafd9fa4d3c8b0696cd88b51f360135e3727",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-pred2-attempt2.json",
+      "sha256": "5a0a36af72cff9ef682559ffb99e5224c36617eb6f1ba349ec4837026e7e26e2",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-pred3-attempt2.json",
+      "sha256": "d57545121c3d757ff4714d053f44cfc87c3ad324c1d3bdcc65651f5a2e304441",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-pred5-attempt2.json",
+      "sha256": "9c080f4cdd394b523f4ecbc338fa4fd95453e0641f0ad5dacc68e4b8263913ae",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-pred6-attempt2.json",
+      "sha256": "ebfaac85e51d2915be1ab489115b8ba86dd774db9af17a1c87d1fddb2cd68f35",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-roundtrip-attempt2.json",
+      "sha256": "132dd727b48f0f7589065ed981b1643418cb76a18dce6e19c11389fd76fef323",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_binder_with_collection_smoke-unit_-attempt2.json",
+      "sha256": "fe63a6268f0d6697954fbd1b53097f53b7cddbedd3ef99f741e201f2439454cc",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-parse_determinism-attempt2.json",
+      "sha256": "cf83d70315ec41caa1aeddab9fb8f691803d2342eb967a98049fc82a25da6f96",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-pred1-attempt2.json",
+      "sha256": "63a76e0155ea5cc781038bf4720ed690a34110b08b32216c7c74a0e3acdb0443",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-pred2-attempt2.json",
+      "sha256": "adcc68ed4c275d736da9e685264f3da4f4f3689f95f11e9fcc5ab3824c69570e",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-pred3-attempt2.json",
+      "sha256": "c95185ac0dfabe2d2435d878008313dc8bef3637b57a744f60ff088b5c753793",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-pred4-attempt2.json",
+      "sha256": "800747f4678a45d4d646ba2a3130b4238b6f5b691f2e1aea27514c51fe42b913",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-roundtrip-attempt2.json",
+      "sha256": "9c5a9e4c0ff44a504bfd7b5b9f1d1d4eab1fa8d8ddbd7284ebce6a3abb917b4a",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_multi_collection_smoke-unit_-attempt2.json",
+      "sha256": "16fc940d75f0d08785cab66f6face40747a91977393a3e25ec499d63ba8dcd69",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_opt_collection_smoke-choosemaybe_parse_none_via_wpda-attempt2.json",
+      "sha256": "6b09d75ce2dcc2facc387f19033a2418a55b8c6c245849ecba9166829b716a1f",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_opt_collection_smoke-choosemaybe_parse_some_via_wpda-attempt2.json",
+      "sha256": "da4ec74edf634919200dfec48b991638e7036cc460cb7fc57ff5bb3629500151",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_opt_collection_smoke-parse_determinism-attempt2.json",
+      "sha256": "a5b0b422d07f35d3486478dd973277a7b9df8e5a7142713c8dba1a53177cc838",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_opt_collection_smoke-roundtrip-attempt2.json",
+      "sha256": "279e685b1a4eef9e4eed26d0b5c54611fb0d5b1cfaee4dbe7d23f1419d8ea36b",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2_opt_collection_smoke-unit_-attempt2.json",
+      "sha256": "2936c8aa76559bc9d627556bfbb31161e31b01a554729f2129028de60a75c58d",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-parse_determinism-attempt2.json",
+      "sha256": "9ce1df2db2dbf187f21ca0966d4ee4421669254f57c0a29ee9a0bfa05b959860",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-pred1-attempt2.json",
+      "sha256": "43307bfed00212987d811377812a283602760002ce49c4c8c7c3eac573d77040",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-pred2-attempt2.json",
+      "sha256": "b349bbdede5e4a2c91daa7688ab4793e7ab6ca458811c2ed6d68f441ab876a46",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-pred3-attempt2.json",
+      "sha256": "fbc2b1e8d27723055f5685e4fc6f27304d47006ec7832596358149d2a20ff907",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-roundtrip-attempt2.json",
+      "sha256": "a2ea4ad8f8246c4a3f631003a7d03d23532b6d2d9eabb0fc2d252efdab0a83e5",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class2hashmapsmoke-unit_-attempt2.json",
+      "sha256": "d74c8560813970c00d15b1c78f13e8ceab04359ac5298d72689ce1a2a1bc5580",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-parse_determinism-attempt2.json",
+      "sha256": "6a2994893e34f502b3d3dd6bccc5a67e989ec0cb0834243276eb83d7ac0a4ad4",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-pred1-attempt2.json",
+      "sha256": "61aa344ec66f40d0b03ce0201d6a662b4983c75e47708f581c1e445988ea072a",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-pred2-attempt2.json",
+      "sha256": "2d1c1afeea1681b564cf255542739b6a911d2e32954d9d67f5a1d307d9f53d3b",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-pred3-attempt2.json",
+      "sha256": "7a66de8d7ce702b70382531906fcffd76db282e4dfd45edc33688d52479b355c",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-pred4-attempt2.json",
+      "sha256": "b7f01ee0ea5a4bb45e99a7f0716d460aab4bf891360bb6d184cb2d8f47f9954d",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-roundtrip-attempt2.json",
+      "sha256": "39c3278c6082a359acbdb45157caaffaa1cc78712b7d3aaaa2a6649fb83aeffd",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_multi_collection_smoke-unit_-attempt2.json",
+      "sha256": "02ad9e7deeb40c4a48594c31f7d75b7358698604c9ecef9f085ec0faf6b8ac8b",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-parse_determinism-attempt2.json",
+      "sha256": "bd95662eb4e416b3a2532c0d2b7836b7e66f3ee43cd10924df4b2d150ab3b5a5",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-pred1-attempt2.json",
+      "sha256": "7d1431c128349710c17f85248db21f0917d7ee23eda2a991f487288ec873ba93",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-pred2-attempt2.json",
+      "sha256": "29a9a4a72e6491601fbe07f5885ee8fc360a6946b161376cba9ac78b2e03581e",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-pred3-attempt2.json",
+      "sha256": "c2dfe5b91cc506703491437841b624f1c9215a6bb8fd34df30470367b3f10c41",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-pred4-attempt2.json",
+      "sha256": "1961542b0d29c896c8d779334d556eca6ed9207e8695cc471b09b46d85c6de73",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-roundtrip-attempt2.json",
+      "sha256": "4c3fcc6db98a7136cadd215bed291c0cb6908dc24cd2463ff679702250e0d8d0",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/class3_opt_smoke-unit_-attempt2.json",
+      "sha256": "3dd4d52b98193e1bd05b8876d0f677d9aaa68f1b49a045df0140d7d5869a3ec2",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/commdemo-parse_determinism-attempt2.json",
+      "sha256": "8d076aaa3af13867c1414cbc0f2f95335704509b04f8345fe5a59f49fbd03078",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/commdemo-roundtrip-attempt2.json",
+      "sha256": "48f4c66a57a4c47ebd3a7f5feb49f70a868cc72f1799d3e879ac745a6444aab9",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/commdemo-unit_-attempt2.json",
+      "sha256": "b75bf13cd41f443e83a263d0ca15ed5b8bc0896a9a7c888079203c6f2cfc6d2f",
+      "passed": 9
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ctxdemo-parse_determinism-attempt2.json",
+      "sha256": "1c68b3440bd8f46514ad1514c8e187651376b61df400abab82fba179e70ceb97",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ctxdemo-roundtrip-attempt2.json",
+      "sha256": "f0de738eb65c67b535d2176d644d70c5cb326c74d60a891640a6a98489588220",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ctxdemo-unit_-attempt2.json",
+      "sha256": "f64a260c5577b9c22de5edca2d2ba14746291bc27d6402b51faec769cade9eb1",
+      "passed": 6
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_ambient_prop-parse_determinism-attempt2.json",
+      "sha256": "4ece922236612fd759adc1f9a738e6717020a18420818ae40fd92f029e284b76",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_ambient_prop-roundtrip-attempt2.json",
+      "sha256": "cb5d2c611613e4a8205654a39370df74f7a2c74b41cda3e4b74bf6b0ee9bab89",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_ambient_unit-unit_-attempt2.json",
+      "sha256": "f05c060dbb67243b938baf307c9811bde5f1f2584ac6bb1e3f477ce85394110d",
+      "passed": 8
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_basemath_prop-parse_determinism-attempt2.json",
+      "sha256": "a9223f9b737167009eabb5bdc8252bd85ed3d71f5bf88576c7e31e2a63c4470d",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_basemath_prop-roundtrip-attempt2.json",
+      "sha256": "8712b3fc6ba3bde4eefbb40a0039d6c6d66cf3f39ff19b127613517e506465f6",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_basemath_unit-unit_-attempt2.json",
+      "sha256": "fc30c271a5bfed7300d38d710673c6112ba17a2d8d44719dfba3b1f1886cd042",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_calculator_prop-parse_determinism-attempt2.json",
+      "sha256": "fd3c3715d51fc308b232a4e58362d86efa77be8bf9063dcd91c98aea93c1de32",
+      "passed": 12
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_calculator_prop-roundtrip-attempt2.json",
+      "sha256": "d9f48d45891845cb1dfb5f4a0a37d48ba4c1adfa98ca3c8f98f965627cfefc7d",
+      "passed": 25
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_calculator_unit-unit_-attempt2.json",
+      "sha256": "4c480876d6c56f568d108144e5623164277787c9265d8f307e296ac785db7ffb",
+      "passed": 178
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_extmath_prop-parse_determinism-attempt2.json",
+      "sha256": "2307bf06ec8eaeaff10937df94e7c191debb0eaf43730b7c00176da8091ac17d",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_extmath_prop-roundtrip-attempt2.json",
+      "sha256": "b0fe12142f4709ce5f52f49c6eda376ae575a6ebbf9526aeea173d74355ae50f",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_extmath_unit-unit_-attempt2.json",
+      "sha256": "086647e0459e0ae6415a1dc7d2970bcdfd11719fc26f458f04c26dd7155321ea",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_fortran_model_prop-attempt2.json",
+      "sha256": "74ec068d8a1a38c17371c6c1aa45cb82408e11f05082f99a9609fcb04e0cdcdc",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_importedmath_prop-parse_determinism-attempt2.json",
+      "sha256": "e5086072e5f91c9fec46da206da5f9474282ae86731c2af294df32550fe98c1a",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_importedmath_prop-roundtrip-attempt2.json",
+      "sha256": "f4c5016e8462863b0feed0baf859d2a2134d4a490a5b60ac80ae405f0f7c71eb",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_importedmath_unit-unit_-attempt2.json",
+      "sha256": "8ceb67afb08436b97c642caafc59e9191592502f6b4d4924d3fab4fb16ac5723",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_lambda_prop-parse_determinism-attempt2.json",
+      "sha256": "6741a6e06476a0bf4386a5733a96943cef83d723da1dfa5e3a524e74b6c8fdcd",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_lambda_prop-roundtrip-attempt2.json",
+      "sha256": "d69de87d86afb364eca9d061f3422c8555139dc9b7a3d1e31f0833bc26811b4f",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_lambda_unit-unit_-attempt2.json",
+      "sha256": "0ae63047eba09321e80dafdfce699c7c1cc77f73845483b1ed7c0316954a7090",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_mixedmath_prop-parse_determinism-attempt2.json",
+      "sha256": "a9d85927fb6cc17a22dcf5f18cefb33588ddbbf6085f49319ff7d519c9a31d23",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_mixedmath_prop-roundtrip-attempt2.json",
+      "sha256": "044806970f84b85a232f6ca515d93af10748bc1587012c237379f1b5f2526d6d",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/gen_mixedmath_unit-unit_-attempt2.json",
+      "sha256": "b463403d981ff2e8f06b9ee439e203280cf71bd251198d872fb1acdc6f2b31a4",
+      "passed": 12
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-guarded_input_-attempt2.json",
+      "sha256": "1931dce03bac2bf253db44ee9760b082acfe48d740cd4e47a49466395bba67be",
+      "passed": 10
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-language_parse_term_-attempt2.json",
+      "sha256": "1a8b857ae0f8fc58e86697403d8963b36b179b3e2dcc084cc76b59ab18dc740d",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-parse_determinism-attempt2.json",
+      "sha256": "9b555b40bb766c60f8e17557f024dea21ef878fe40f0b756dcc3ce57c79c7e89",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-poutput_standalone_parses_at_prefix-attempt2.json",
+      "sha256": "e95b0eb2f5ded0dbb10fb90c0bca20549e9d8af6d5fe60f8365f631568188592",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-quoted_parallel_output_name_parses_to_eoi-attempt2.json",
+      "sha256": "cd8f405305f79f55ad35dc5d193893abae505f6895cfefd465a4fd0a5362ce1e",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-roundtrip-attempt2.json",
+      "sha256": "a7f98ebc3e1ffcef219a00b9f1e2242c59e3ebca8cc57e66042f4a2f57893db3",
+      "passed": 6
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guarded_rho_tests-unit_-attempt2.json",
+      "sha256": "c57cd55fd6e598d6d800850ed5fd855ad060c9d7b7f9baca8e92d870937efdf9",
+      "passed": 10
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guardopt_smoke-guardopt_absent_parses_without_guard-attempt2.json",
+      "sha256": "91c56c83235a45592f87b3513e2363b03567752860e423bdc532f53b69c147e7",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guardopt_smoke-guardopt_present_parses_predicate_in_group-attempt2.json",
+      "sha256": "25190ea56a1e79c6251a34096e3517af01e8a1c6c7d001ea3e29e3325c3976a2",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guardopt_smoke-parse_determinism-attempt2.json",
+      "sha256": "d39deb3ac329bfd744377338cf7c93069a0f3221be3ae2549c23e49ba7466cd5",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guardopt_smoke-roundtrip-attempt2.json",
+      "sha256": "394d9e718a7235fbc17833a7c51af27e36a156c921464cbb0044d57d0b42cfe1",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/guardopt_smoke-unit_-attempt2.json",
+      "sha256": "37cadddb626290ab8e01b399a9c2a92a26c22ab32d2544c7a12cd18ccf024929",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/lambdademo-parse_determinism-attempt2.json",
+      "sha256": "db5417954d9f4fbcf7ac66b4abc8c943381c4cea9700bd02cb65e931eaac9ebc",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/lambdademo-roundtrip-attempt2.json",
+      "sha256": "e758c66f8a232042e4f6433227425ca93cec1665f1032f8eff5cf54fa9971d98",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/lambdademo-unit_-attempt2.json",
+      "sha256": "489e54eca925541390cda10ea0253a2d706e7fba6030677c0ee1b5273379280e",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-parse_determinism-attempt2.json",
+      "sha256": "507761c74c7c122a197a737450adbdef5c31b49cd6dc3662e61d6021e2426656",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-roundtrip-attempt2.json",
+      "sha256": "ab58e26922a7d98e0acd51d2e2bd66ed2abeffb6615c8ff20097e3af1ef234fc",
+      "passed": 7
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-test_e-attempt2.json",
+      "sha256": "1bac293f2f1150e819ec6aeeef03e42b4b16a9c49c74a21ff7c09a62c92a181a",
+      "passed": 14
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-test_num_level_-attempt2.json",
+      "sha256": "0787d493e4df2acc32e2320183308fa2f452eb7b45533fdaac30ff7dff7f096c",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-test_p1_-attempt2.json",
+      "sha256": "a504e5ec27b88b1280701331be5349e28d26e265bc56ef8b1b4ba7de10219d2f",
+      "passed": 17
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-test_p2_-attempt2.json",
+      "sha256": "6943fc21499707190179bfebf0fd18bfe1a2bcdeac6a39f8616ccc3b9a13a334",
+      "passed": 15
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/led_delegation_tests-unit_-attempt2.json",
+      "sha256": "7f2f31baf88c0c00d224dcb3b4764afd9ba567977a87f00fc8dea4ec792094a0",
+      "passed": 19
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativedemo-parse_determinism-attempt2.json",
+      "sha256": "0ca26a37d8e8289e362cc3e8e8aec1b150ad8ede317d59fb79370a7f6e85bd3c",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativedemo-roundtrip-attempt2.json",
+      "sha256": "ac6e35a98a51cf0624bb97186fb237c4d0c51bca7fd928f2c4cef4f854ed91a2",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativedemo-unit_-attempt2.json",
+      "sha256": "eff0e141e1008d414033f44e71cbc88f25f8ab48167b97aa76bf3c038310a6c0",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativefolddemo-parse_determinism-attempt2.json",
+      "sha256": "dd5cc52264c99e404aa1c4b9b9346b74e1387b51e16e4f89fd548f1d5d9dcb63",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativefolddemo-roundtrip-attempt2.json",
+      "sha256": "075e805a3f0b14772c686c3d5eacb21832fc113d310ceaa2da54a646d55cdb3f",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nativefolddemo-unit_-attempt2.json",
+      "sha256": "e810b8bf249cb3cb638a2640f226cfed175e22fee61c027ae00f04eb84a9b98b",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nlacdemo-parse_determinism-attempt2.json",
+      "sha256": "ad535f2444a84bff3377f9494e5ea143d8bc5484d9085ef67c240bcbd8494e7a",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nlacdemo-roundtrip-attempt2.json",
+      "sha256": "5e47fa4625971bf8896bfa7dfe6770843d26dcd92aa302e60993244f5a96a84e",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/nlacdemo-unit_-attempt2.json",
+      "sha256": "b5670e7ce02bd9bd4351813a650a0923f56e7b2d4268b9deca6ab188874609b1",
+      "passed": 7
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/optsmoke-parse_determinism-attempt2.json",
+      "sha256": "6efe410ab16111c56d5f0b8fae431e3021e46b15c66eb42f906eb6bd56f97ebb",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/optsmoke-roundtrip-attempt2.json",
+      "sha256": "767a06686ff3929d379d67c1d99ae58bc930debcba9411cc40eba088f4e01b91",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/optsmoke-unit_-attempt2.json",
+      "sha256": "34cb54638621fabe43f166a29124f8d4667feea3bc21c9c3a45c82ea5a39115d",
+      "passed": 6
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/ranked_prefix_facade-attempt2.json",
+      "sha256": "1534a73822de27d902dc1ebe5b570532ee0efbe69df454cd613fdf38e9060889",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/recovery_accumulation-attempt2.json",
+      "sha256": "67050548a4959c5039d86b76b0fd4f2b96a158d7fdedf7e0faa79dc7ab66f40d",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/refinement_smoke-parse_determinism-attempt2.json",
+      "sha256": "1941b084272498710fa250b31e779e65fef7acb55e9074efa413279e4eec84f4",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/refinement_smoke-roundtrip-attempt2.json",
+      "sha256": "a6c34ec4f7e449932e5cba63be4e44576fe4a68df799f34c0524bd11d471e8c2",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/refinement_smoke-unit_-attempt2.json",
+      "sha256": "d42608e0759b1b300a45c8ab08c64e71f32f7ad86c927981b0476b4a57306fe0",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/swapdemo-parse_determinism-attempt2.json",
+      "sha256": "f1cb00f70332eddc6e4224cf4c4a25fec55b92850679f540619cd8185be46c2d",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/swapdemo-roundtrip-attempt2.json",
+      "sha256": "3896f4bc493ea8f18966d3cfc2589c12836de540b06a06f37a34ebd2f0dd92b5",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/swapdemo-unit_-attempt2.json",
+      "sha256": "7b041bb3b643d958aaa419808f13bb0bb286ab68ece145af71b93754ad6e906d",
+      "passed": 5
+    }
+  ]
+}

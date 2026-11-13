@@ -1,0 +1,6 @@
+gen_refinementsmoke_prop::int_display_parse_roundtrip: test
+gen_refinementsmoke_prop::int_strong_roundtrip: test
+gen_refinementsmoke_prop::posint_display_parse_roundtrip: test
+gen_refinementsmoke_prop::posint_strong_roundtrip: test
+
+4 tests, 0 benchmarks

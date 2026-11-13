@@ -1,0 +1,4 @@
+gen_refinementsmoke_prop::int_parse_determinism: test
+gen_refinementsmoke_prop::posint_parse_determinism: test
+
+2 tests, 0 benchmarks

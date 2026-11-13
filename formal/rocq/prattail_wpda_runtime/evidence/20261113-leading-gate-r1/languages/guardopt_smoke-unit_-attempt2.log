@@ -1,0 +1,9 @@
+
+running 5 tests
+test gen_guardoptsmoke_unit::unit_guardoptsmoke_auto_int_ivar ... ok
+test gen_guardoptsmoke_unit::unit_guardoptsmoke_auto_int_numlit ... ok
+test gen_guardoptsmoke_unit::unit_guardoptsmoke_auto_proc_pvar ... ok
+test gen_guardoptsmoke_unit::unit_guardoptsmoke_int_pcheck ... ok
+test gen_guardoptsmoke_unit::unit_guardoptsmoke_proc_pnil ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s

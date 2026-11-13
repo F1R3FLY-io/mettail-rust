@@ -1,0 +1,10 @@
+
+running 6 tests
+test gen_optsmoke_unit::unit_optsmoke_auto_bool_boollit ... ok
+test gen_optsmoke_unit::unit_optsmoke_auto_bool_bvar ... ok
+test gen_optsmoke_unit::unit_optsmoke_auto_int_ivar ... ok
+test gen_optsmoke_unit::unit_optsmoke_auto_int_numlit ... ok
+test gen_optsmoke_unit::unit_optsmoke_int_booltoint ... ok
+test gen_optsmoke_unit::unit_optsmoke_int_ifelse ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s

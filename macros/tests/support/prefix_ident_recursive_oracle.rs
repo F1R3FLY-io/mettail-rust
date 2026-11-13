@@ -26,9 +26,6 @@ fn recursive_var_only(
             Some(GrammarItem::Terminal(_)) => continue,
             Some(GrammarItem::NonTerminal { ident, kind: NonTerminalKind::Category }) => {
                 let next = ident.to_string();
-                if next == category {
-                    continue;
-                }
                 let structural_items = rule
                     .items
                     .iter()

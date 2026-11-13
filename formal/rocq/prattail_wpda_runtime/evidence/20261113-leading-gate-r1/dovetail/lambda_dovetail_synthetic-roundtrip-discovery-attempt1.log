@@ -1,0 +1,5 @@
+gen_appsubst_prop::sim_appsubst_roundtrip_under_rewrite: test
+gen_appsubst_prop::t_display_parse_roundtrip: test
+gen_appsubst_prop::t_strong_roundtrip_via_display: test
+
+3 tests, 0 benchmarks

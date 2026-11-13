@@ -22,7 +22,8 @@
     Var-only analysis eagerly computes that closure, groups ALL authored rules in
     source order, then uses explicit frames (category,next_rule). The cursor is
     incremented BEFORE inspecting its rule. First legacy Var and Terminal skip;
-    a same-category first Category skips BEFORE purity. Purity runs three passes:
+    every first Category passes through purity, including a same-category edge.
+    Purity runs three passes:
     count non-Terminals, then all(Category|Terminal), then all(!Terminal), with
     exact short-circuiting. This happens even when the target is not Ident-first.
     Only a pure Ident-first edge inserts visited; revisits skip, new edges push.
@@ -234,7 +235,7 @@ Definition frames todo seen events := {| stack := todo; visited := seen; frame_t
 Definition frame_event p e := frames (stack p) (visited p) (List.app (frame_trace p) [e]).
 Inductive FrameStep := Continue (p : Frames) | Reject (p : Frames).
 
-Definition examine mode name rule ident_first p :=
+Definition examine mode (name : string) rule ident_first p :=
   let p := frame_event p (ReadLegacyFirst (F.payload mode rule)) in
   match F.legacy_head mode rule with
   | Some (A.NonTerminal A.VarKind _) => Continue p
@@ -242,7 +243,6 @@ Definition examine mode name rule ident_first p :=
       match F.legacy_head mode rule with
       | Some (A.Terminal _) | Some (A.NonTerminal A.VarKind _) => Continue p
       | Some (A.NonTerminal A.CategoryKind target) =>
-          if String.eqb target name then Continue p else
           let '(pure,events) := purity mode rule in
           let p := frames (stack p) (visited p) (List.app (frame_trace p) events) in
           if member target ident_first then
@@ -260,6 +260,39 @@ Lemma examine_projection : forall name rule ident_first p,
   examine F.Relocated name rule ident_first p = examine F.Original name rule ident_first p.
 Proof. intros; unfold examine; rewrite !F.payload_projection, !F.legacy_head_projection,
   purity_projection, F.syntax_head_projection; reflexivity. Qed.
+
+Theorem structural_identifier_edge_rejects : forall mode name rule ident_first p target events,
+  F.legacy_head mode rule = Some (A.NonTerminal A.CategoryKind target) ->
+  purity mode rule = (false,events) -> member target ident_first = true ->
+  examine mode name rule ident_first p =
+    Reject (frames (stack p) (visited p)
+      (List.app (List.app (List.app (frame_trace p)
+        [ReadLegacyFirst (F.payload mode rule)]) [ReadLegacyFirst (F.payload mode rule)]) events)).
+Proof. intros mode name rule ident_first p target events Hhead Hpure Hident.
+  unfold examine; rewrite Hhead, Hpure, Hident; reflexivity. Qed.
+
+Theorem visited_pure_identifier_edge_reuses_frames : forall mode name rule ident_first p target events,
+  F.legacy_head mode rule = Some (A.NonTerminal A.CategoryKind target) ->
+  purity mode rule = (true,events) -> member target ident_first = true ->
+  member target (visited p) = true ->
+  examine mode name rule ident_first p =
+    Continue (frames (stack p) (visited p)
+      (List.app (List.app (List.app (List.app (frame_trace p)
+        [ReadLegacyFirst (F.payload mode rule)]) [ReadLegacyFirst (F.payload mode rule)]) events)
+        [VisitedInsert target])).
+Proof. intros mode name rule ident_first p target events Hhead Hpure Hident Hvisited.
+  unfold examine; rewrite Hhead, Hpure, Hident.
+  cbn [frame_event frames stack visited frame_trace]; rewrite Hvisited; reflexivity. Qed.
+
+Theorem non_identifier_edge_keeps_frames : forall mode name rule ident_first p target pure events,
+  F.legacy_head mode rule = Some (A.NonTerminal A.CategoryKind target) ->
+  purity mode rule = (pure,events) -> member target ident_first = false ->
+  examine mode name rule ident_first p =
+    Continue (frames (stack p) (visited p)
+      (List.app (List.app (List.app (frame_trace p)
+        [ReadLegacyFirst (F.payload mode rule)]) [ReadLegacyFirst (F.payload mode rule)]) events)).
+Proof. intros mode name rule ident_first p target pure events Hhead Hpure Hident.
+  unfold examine; rewrite Hhead, Hpure, Hident; reflexivity. Qed.
 
 Inductive FramesOutcome := AllVarOnly (p : Frames) | NotVarOnly (p : Frames) | FramesStopped (p : Frames).
 Fixpoint walk_frames mode fuel buckets ident_first p := match stack p with
@@ -319,6 +352,9 @@ Print Assumptions identifier_closure_source_projection.
 Print Assumptions purity_projection.
 Print Assumptions group_rules_projection.
 Print Assumptions examine_projection.
+Print Assumptions structural_identifier_edge_rejects.
+Print Assumptions visited_pure_identifier_edge_reuses_frames.
+Print Assumptions non_identifier_edge_keeps_frames.
 Print Assumptions finite_frame_source_projection.
 Print Assumptions complete_finite_source_substitution.
 Print Assumptions closure_exhaustion_is_not_a_boolean.

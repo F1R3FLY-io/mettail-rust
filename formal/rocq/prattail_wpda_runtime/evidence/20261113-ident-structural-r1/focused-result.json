@@ -1,0 +1,169 @@
+{
+  "task": 8539,
+  "result": "pass",
+  "build": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/shared-build-attempt9.json",
+  "selections": 32,
+  "passed": 87,
+  "reports": [
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/cross_category_prefix_display-attempt5.json",
+      "sha256": "726fa1b3de3ac161d41a1c935e11cb8174ab20f84715455353322ac35eab5fe6",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/cross_category_prefix_frame-attempt5.json",
+      "sha256": "ef2ffa5ef08776895e07e9f1db03314db718ecd37e952d2085f3954da8633bf8",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-arbitrary_fixed_opener_spelling_cannot_shadow_a_second_collection-attempt4.json",
+      "sha256": "47ddbe4fe16f598be44637dcc35af5b016ec8b210c217e8f59391f4e75239970",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-collection_open_collision_emits_fork_else_bare_consume_and_push-attempt4.json",
+      "sha256": "026b17b264412b2716ef084f85867c03f5feb048ad5fdf147ce0a7529279f9f6",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-complete_descriptor_admission_and_cast_refusals_never_publish_artifacts-attempt1.json",
+      "sha256": "8463b77b85f4641e91631758d0daed823ef9cf4aa7fd372ad982ae5ec407883b",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-complete_owned_descriptor_artifact_-attempt1.json",
+      "sha256": "598c4a7b64ea6447d3d387f267a1485924c6268e9ab364023f959cef7356c3b9",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-cross_category_paren_dispatch_preserves_source_rules-attempt4.json",
+      "sha256": "33c4f3e4f00c7026a1ecab282082bffa0abcea63fc1abe817e603a14277e24ac",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-every_declared_collection_opener_shares_one_bucket_with_an_ordinary_rule-attempt4.json",
+      "sha256": "47a487de62a5d2dc2c5ccaa611e9e05599f06a65b1c61941e6a95b3a962fcf02",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-fallible_workers_preserve_outputs_and_stop_at_every_reached_callback-attempt1.json",
+      "sha256": "9203d008f71749e663d8ab023d2ed38b24d10cbfa929c8fb780831cd2effe5ab",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-ident_recursive_oracle_-attempt1.json",
+      "sha256": "11b03c4b37e11b151ffe92b2632224bea15b5e66474cc4b1585d9da6fe4dd009",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-ident_summary_baselines_-attempt1.json",
+      "sha256": "72f047ba900f7b80a49f4b330a5e1e62d3bbb60ddd9caa5bda63d6d8bc5fbb7b",
+      "passed": 7
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-leading_routes_-attempt5.json",
+      "sha256": "8e18967f60f7f3002788845aca3cc23f85167f38535ff0b095777f671a641ba2",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_includes_the_unified_nullary_bucket-attempt4.json",
+      "sha256": "abd58cdde7c0376ab08c95ce42ea3d04f48c99d3aaefd3c923065907901e05f3",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-paren_dispatch_retains_binder_and_nullary_routes_in_one_bucket-attempt4.json",
+      "sha256": "b5ea59c53dbdc35ee25c4c8c571ca478d0fe2455cd74712b212f7cd512fa7605",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-split_keyword_and_open_paren_retains_its_second_token_state-attempt4.json",
+      "sha256": "4d97c5fb8b2e7825e2b93c65dd6ea8522c47c2c7a38850c30535a5e2db6c3657",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_macros-two_collections_with_one_opener_are_both_emitted-attempt4.json",
+      "sha256": "bae0a771c453784a4afd6e1ab12a8f81b0fd85cfe1f0ff337b45515207361d1b",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-complete_realization_keeps_weights_and_rejects_overflow_without_a_prefix-attempt5.json",
+      "sha256": "e891f5bf6d3a5ac4e358341f397da7fbdd452e7b33c7955de78a1a66ec9e4b28",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-explicit_floor_tests_-attempt5.json",
+      "sha256": "54b4980c07f387b0bc4272b16b01cdcd434c119719eba41adc5fc339b67b5af3",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-item4_-attempt3.json",
+      "sha256": "600096c677004b94f74384b6d76809a7bda994aa675c1567a674dd66be3e5aa9",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_ambiguous_intermediate_spine_fragment_entries-attempt3.json",
+      "sha256": "036a1007afde3da8d45e1cf14b7b064da985123ad2d307e6e24edcec03b270b2",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_carrier_weight_byte_parity-attempt3.json",
+      "sha256": "0ee7caa758b1506344487c4aac91f3be05a234c576a5b6701a02d6a3fbd0b97f",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_invalid_leaf_handle_cannot_publish_provisional_results-attempt5.json",
+      "sha256": "c20e634f3d6f67bd64f73073357769707b42cf11f7c0b770d4b20fd21ea1a707",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_protocol_fault_dominates_a_callback_without_result-attempt5.json",
+      "sha256": "2d12c5ea350701f3f1229d504db08cdb6e8529c3fa522fe3a77e4bf11e5362ad",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_shared_nullable_occurrences_keep_the_complete_cartesian_square-attempt5.json",
+      "sha256": "760708d08730f539f9e4febab04bec3e91431842f16967b0e7f844ae669a9917",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-kbest_u4_on_stack_rule_cyclic_forest_terminates-attempt5.json",
+      "sha256": "3fac97723f5e465b52e8b25f597965b38cc6a40d1c9ee83719e992ed4bd6d4c8",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-leading_call_-attempt6.json",
+      "sha256": "2307c350e97d385bba537348db572d44208f2ebbcb866d24fe905af146dbc5e2",
+      "passed": 11
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-leading_child_epsilon_-attempt5.json",
+      "sha256": "6aa8e52353dc8559bdf79aa52419c3adb7fbbc9302c92abce002f8d904870106",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-realization_failure_boundary_keeps_first_cause_without_publishing_a_prefix-attempt2.json",
+      "sha256": "7e91f836d86926659f63cad97907ec55676d750208ee2fe0ed1bf59a898dc0ea",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/mettail_prattail-test_canonical_gll_-attempt5.json",
+      "sha256": "f306416adac02f827411ba944ae5d34d7c802343fb568e019415d5467b6815d5",
+      "passed": 6
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/owned_engine_parity-attempt5.json",
+      "sha256": "728caf8dd936472e040415b5078549698d3f864e861200ebbd083cc3c125c261",
+      "passed": 7
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/prefix_opener_union-attempt5.json",
+      "sha256": "d0a3d9d4c0810bb0152abcc2f06965cf669cdf5da1ba405e0f798012a5d84364",
+      "passed": 11
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/prefix_postfix_operand-attempt5.json",
+      "sha256": "eef42204d13b5718497852752288a2680093944e0381f257ade95cf8b1e13f8e",
+      "passed": 5
+    }
+  ]
+}

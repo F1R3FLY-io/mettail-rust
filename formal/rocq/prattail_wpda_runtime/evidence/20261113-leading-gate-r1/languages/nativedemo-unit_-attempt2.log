@@ -1,0 +1,7 @@
+
+running 3 tests
+test gen_nativedemo_unit::unit_nativedemo_auto_int_ivar ... ok
+test gen_nativedemo_unit::unit_nativedemo_auto_int_numlit ... ok
+test gen_nativedemo_unit::unit_nativedemo_int_powint ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s

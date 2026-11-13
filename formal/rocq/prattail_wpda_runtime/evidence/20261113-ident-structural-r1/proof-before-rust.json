@@ -1,0 +1,46 @@
+{
+  "task": 8539,
+  "plan": [
+    28991,
+    28992
+  ],
+  "source": "formal/rocq/prattail_wpda_runtime/theories/OriginalIdentSummaryProjection.v",
+  "source_sha256": "6c428c1fe97db5a8b7857a8c4d702ae9899d67d773e407150165e38b2dc56273",
+  "pre_implementation_rust_sha256": "86e9ea6666958c808e2145bfa3503c4498417c17eea8a2aa4b87987eb51a6851",
+  "rust_unchanged": true,
+  "checks": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "theories",
+        "PrattailWpdaRuntime",
+        "theories/OriginalIdentSummaryProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.33,
+      "log": "proof.log",
+      "sha256": "50a42f93a901ca30c1167e2e22f36739f962dc64ac817384ead7c2ae5cc11f2f"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "theories",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.OriginalIdentSummaryProjection"
+      ],
+      "exit_code": 0,
+      "seconds": 13.067,
+      "log": "kernel.log",
+      "sha256": "5fba82bed4f959f94d542462e6851401d664325f9ff2268878462ee0c1f553f6"
+    }
+  ],
+  "resource": {
+    "memory.max": "1073741824",
+    "memory.swap.max": "0",
+    "memory.peak": "415223808",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "result": "pass"
+}

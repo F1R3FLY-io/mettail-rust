@@ -1,0 +1,6 @@
+gen_class3multi_unit::unit_class3multi_auto_name_nvar: test
+gen_class3multi_unit::unit_class3multi_auto_proc_pvar: test
+gen_class3multi_unit::unit_class3multi_name_nquote: test
+gen_class3multi_unit::unit_class3multi_proc_pzero: test
+
+4 tests, 0 benchmarks

@@ -1,0 +1,8 @@
+
+running 4 tests
+test gen_basemath_unit::unit_basemath_auto_num_numlit ... ok
+test gen_basemath_unit::unit_basemath_auto_num_nvar ... ok
+test gen_basemath_unit::unit_basemath_num_add ... ok
+test gen_basemath_unit::unit_basemath_num_sub ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s

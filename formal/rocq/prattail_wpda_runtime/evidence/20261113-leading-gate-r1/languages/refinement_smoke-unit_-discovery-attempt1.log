@@ -1,0 +1,6 @@
+gen_refinementsmoke_unit::unit_refinementsmoke_auto_int_ivar: test
+gen_refinementsmoke_unit::unit_refinementsmoke_auto_int_numlit: test
+gen_refinementsmoke_unit::unit_refinementsmoke_auto_posint_pvar: test
+gen_refinementsmoke_unit::unit_refinementsmoke_posint_inttoposint: test
+
+4 tests, 0 benchmarks

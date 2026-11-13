@@ -1,0 +1,12 @@
+
+running 8 tests
+test gen_ambient_unit::unit_ambient_auto_name_nvar ... ok
+test gen_ambient_unit::unit_ambient_auto_proc_pvar ... ok
+test gen_ambient_unit::unit_ambient_proc_pamb ... ok
+test gen_ambient_unit::unit_ambient_proc_pin ... ok
+test gen_ambient_unit::unit_ambient_proc_pnew ... ok
+test gen_ambient_unit::unit_ambient_proc_popen ... ok
+test gen_ambient_unit::unit_ambient_proc_pout ... ok
+test gen_ambient_unit::unit_ambient_proc_pzero ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s

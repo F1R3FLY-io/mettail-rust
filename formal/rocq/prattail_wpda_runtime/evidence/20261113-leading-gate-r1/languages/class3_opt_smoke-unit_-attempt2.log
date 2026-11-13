@@ -1,0 +1,8 @@
+
+running 4 tests
+test gen_class3opt_unit::unit_class3opt_auto_name_nvar ... ok
+test gen_class3opt_unit::unit_class3opt_auto_proc_pvar ... ok
+test gen_class3opt_unit::unit_class3opt_name_nquote ... ok
+test gen_class3opt_unit::unit_class3opt_proc_pzero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s

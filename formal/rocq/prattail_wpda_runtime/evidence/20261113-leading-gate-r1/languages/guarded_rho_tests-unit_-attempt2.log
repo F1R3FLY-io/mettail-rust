@@ -1,0 +1,14 @@
+
+running 10 tests
+test gen_guardedrho_unit::unit_guardedrho_auto_int_ivar ... ok
+test gen_guardedrho_unit::unit_guardedrho_auto_int_numlit ... ok
+test gen_guardedrho_unit::unit_guardedrho_auto_name_nvar ... ok
+test gen_guardedrho_unit::unit_guardedrho_auto_proc_pvar ... ok
+test gen_guardedrho_unit::unit_guardedrho_name_nquote ... ok
+test gen_guardedrho_unit::unit_guardedrho_proc_castint ... ok
+test gen_guardedrho_unit::unit_guardedrho_proc_pdrop ... ok
+test gen_guardedrho_unit::unit_guardedrho_proc_pguardedinput ... ok
+test gen_guardedrho_unit::unit_guardedrho_proc_pnil ... ok
+test gen_guardedrho_unit::unit_guardedrho_proc_poutput ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.01s

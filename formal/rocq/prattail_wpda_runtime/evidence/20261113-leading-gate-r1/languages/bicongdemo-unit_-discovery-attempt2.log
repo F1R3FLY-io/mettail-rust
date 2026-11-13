@@ -1,0 +1,10 @@
+gen_bicongdemo_unit::unit_bicongdemo_auto_proc_pvar: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_a: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_b: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_c: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_d: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_node: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_pair: test
+gen_bicongdemo_unit::unit_bicongdemo_proc_swap: test
+
+8 tests, 0 benchmarks

@@ -1,0 +1,5 @@
+gen_lambda_unit::unit_lambda_auto_term_tvar: test
+gen_lambda_unit::unit_lambda_term_app: test
+gen_lambda_unit::unit_lambda_term_lam: test
+
+3 tests, 0 benchmarks

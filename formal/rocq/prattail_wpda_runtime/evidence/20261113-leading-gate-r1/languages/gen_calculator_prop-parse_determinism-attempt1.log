@@ -1,0 +1,16 @@
+
+running 12 tests
+test gen_calculator_prop::bag_parse_determinism ... ok
+test gen_calculator_prop::bigint_parse_determinism ... ok
+test gen_calculator_prop::bigrat_parse_determinism ... ok
+test gen_calculator_prop::bool_parse_determinism ... ok
+test gen_calculator_prop::fixed_parse_determinism ... ok
+test gen_calculator_prop::float_parse_determinism ... ok
+test gen_calculator_prop::int_parse_determinism ... ok
+test gen_calculator_prop::list_parse_determinism ... ok
+test gen_calculator_prop::map_parse_determinism ... ok
+test gen_calculator_prop::proc_parse_determinism ... ok
+test gen_calculator_prop::str_parse_determinism ... ok
+test gen_calculator_prop::uint32_parse_determinism ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 18.02s

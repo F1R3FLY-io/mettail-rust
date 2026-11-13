@@ -1,0 +1,6 @@
+
+running 2 tests
+test gen::runtime::wpda_codegen::prefix::ident_recursive_oracle::iterative_var_only_analysis_handles_20k_projection_depth_on_a_256k_stack ... ok
+test gen::runtime::wpda_codegen::prefix::ident_recursive_oracle::iterative_var_only_analysis_matches_recursive_equation_and_first_sets_on_corpus ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 978 filtered out; finished in 0.51s

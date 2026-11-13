@@ -1,0 +1,15 @@
+
+running 11 tests
+test collection_projection_specialization_requires_a_result_collection ... ok
+test conventional_compound_and_mixed_pairs_keep_collection_and_ordinary_routes ... ok
+test mixed_projection_bag_preserves_generated_owned_parity ... ok
+test owned_and_generated_wpdas_preserve_the_same_weighted_collision_readings ... ok
+test owned_collection_actions_preserve_weighted_readings ... ok
+test owned_prefix_capacity_refuses_each_incomplete_census ... ok
+test secondary_collection_opener_consumes_its_own_edge ... ok
+test separator_evidence_disambiguates_shared_openers_without_losing_either_route ... ok
+test square_opener_keeps_two_collections_and_the_ordinary_constructor ... ok
+test synthetic_collection_openers_require_the_parenthesis ... ok
+test unique_collection_route_is_stack_safe_under_deep_nesting ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.03s

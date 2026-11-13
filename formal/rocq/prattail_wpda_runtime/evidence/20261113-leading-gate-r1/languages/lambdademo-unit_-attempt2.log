@@ -1,0 +1,9 @@
+
+running 5 tests
+test gen_lambdademo_unit::unit_lambdademo_auto_term_tvar ... ok
+test gen_lambdademo_unit::unit_lambdademo_term_a ... ok
+test gen_lambdademo_unit::unit_lambdademo_term_app ... ok
+test gen_lambdademo_unit::unit_lambdademo_term_f ... ok
+test gen_lambdademo_unit::unit_lambdademo_term_lam ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s

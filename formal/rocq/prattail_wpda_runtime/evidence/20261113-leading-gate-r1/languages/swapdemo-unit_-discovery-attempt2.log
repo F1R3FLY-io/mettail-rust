@@ -1,0 +1,7 @@
+gen_swapdemo_unit::unit_swapdemo_auto_proc_pvar: test
+gen_swapdemo_unit::unit_swapdemo_proc_a: test
+gen_swapdemo_unit::unit_swapdemo_proc_b: test
+gen_swapdemo_unit::unit_swapdemo_proc_pair: test
+gen_swapdemo_unit::unit_swapdemo_proc_swap: test
+
+5 tests, 0 benchmarks

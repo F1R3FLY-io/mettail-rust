@@ -1,0 +1,18 @@
+
+running 14 tests
+test gen_ledtest_prop::sim_ledtest_eval_determinism ... ok
+test gen_ledtest_rewrite::rewrite_ledtest_eparcongl ... ok
+test gen_ledtest_rewrite::rewrite_ledtest_eparcongr ... ok
+test gen_ledtest_rewrite::rewrite_ledtest_eqnumcongl ... ok
+test gen_ledtest_rewrite::rewrite_ledtest_eqnumcongr ... ok
+test gen_ledtest_rewrite::rewrite_ledtest_exprtonumcong ... ok
+test gen_ledtest_unit::unit_ledtest_expr_castnum ... ok
+test gen_ledtest_unit::unit_ledtest_expr_castpred ... ok
+test gen_ledtest_unit::unit_ledtest_expr_epar ... ok
+test test_e1_prefix_only ... ok
+test test_e2_variable_only ... ok
+test test_e3_own_operator_only ... ok
+test test_e4_parenthesized_variable ... ok
+test test_e5_own_op_with_unknown_variants ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.07s

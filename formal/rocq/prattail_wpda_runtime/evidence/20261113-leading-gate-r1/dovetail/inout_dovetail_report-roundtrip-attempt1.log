@@ -1,0 +1,9 @@
+
+running 5 tests
+test gen_inoutdemo_prop::name_display_parse_roundtrip ... ok
+test gen_inoutdemo_prop::name_strong_roundtrip ... ok
+test gen_inoutdemo_prop::proc_display_parse_roundtrip ... ok
+test gen_inoutdemo_prop::proc_strong_roundtrip ... ok
+test gen_inoutdemo_prop::sim_inoutdemo_roundtrip_under_rewrite ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 0.33s

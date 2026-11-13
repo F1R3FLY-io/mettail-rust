@@ -1,0 +1,11 @@
+
+running 7 tests
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_conservative_fallback_accepts_only_present_first_literal ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_explicit_var_can_seed_an_undeclared_category ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_home_var_requires_first_declaration_and_any_first_var ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_nonatomic_edge_needs_param_then_legacy_category ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_pure_cycles_and_structural_tails_have_distinct_results ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_baseline_var_terminal_and_same_category_skip_entire_suffix ... ok
+test gen::runtime::wpda_codegen::prefix::ident_summary_baselines::ident_summary_structural_cycles_preserve_only_real_identifier_routes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.05s
