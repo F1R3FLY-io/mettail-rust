@@ -1,0 +1,75 @@
+{
+  "revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "source_unchanged": true,
+  "resource_policy": {
+    "memory.max": "6442450944",
+    "memory.swap.max": "0",
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1603335-i89570635.scope",
+    "requested_memory_gib": 6,
+    "jobs": 1,
+    "tmpdir": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "command": [
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "practical_regex_search_alt_concat_template_parses",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "75bf0ab96f73f718ae0bdfdd7b5f6fe002417768c543d0bbf12ed0fc020caafd",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime",
+    "shard": "ddl",
+    "cargo": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "languages",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime,rholang-runtime/source-oracle",
+      "--lib",
+      "--test",
+      "rholang_tests",
+      "--test",
+      "gen_rholang_unit",
+      "--test",
+      "gen_rholang_prop"
+    ]
+  },
+  "runtime_environment": {
+    "rustc": "rustc 1.100.0-nightly (2e2b193f8 2026-09-02)\nbinary: rustc\ncommit-hash: 2e2b193f8ada105f27608b7be81c293e0d7292cb\ncommit-date: 2026-09-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1\n",
+    "library_path_additions": [
+      "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out",
+      "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+    ],
+    "library_path": "/home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out:/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/deps"
+  },
+  "discovered": [
+    "language_install::tests::regex_gslt::practical_regex_search_alt_concat_template_parses"
+  ],
+  "exit_code": 0,
+  "seconds": 76.138,
+  "tests": [
+    "language_install::tests::regex_gslt::practical_regex_search_alt_concat_template_parses"
+  ],
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 777 filtered out; finished in 76.00s"
+  ],
+  "log": "mettail_rholang_runtime-practical_regex_search_alt_concat_template_parses-attempt2.log",
+  "log_sha256": "c63211b11d17ce6d65b8070ae14f533b3e490ea58fde7ae6a582eda329b7e370",
+  "sources": {
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "macros/tests/support/owned_engine_parity.rs": "cad51976464de993c07c69f9309e26c451cba3d15d5ab51dad70c2744d02b02f",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "task": 8539,
+  "result": "pass",
+  "implementation_revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "checks": 1159,
+  "selections": 173,
+  "shards": [
+    {
+      "shard": "focused",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-ident-structural-r1/focused-result.json",
+      "sha256": "6ae8fbf8a1fac4816a647cb19f7e842810aafab568b56e842f91c58994794ef7",
+      "passed": 87,
+      "selections": 32
+    },
+    {
+      "shard": "languages",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json",
+      "sha256": "277ede8c26d0f634db906f1f44fa749648921553cf9e509f66cbe55d5eeb2bc2",
+      "passed": 637,
+      "selections": 122
+    },
+    {
+      "shard": "dovetail",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/result.json",
+      "sha256": "2f2010716dcac5d3183f97cc4cd235f67a5d739e8557521ba51d9dc2a71c0ff2",
+      "passed": 49,
+      "selections": 9
+    },
+    {
+      "shard": "ddl",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json",
+      "sha256": "1633c4e6179ebdb5f89f0b6581675e2f365781b0bea92f92b0e07f67118286c2",
+      "passed": 386,
+      "selections": 10
+    }
+  ],
+  "recorded_implementation_sources_match_current": {
+    "formal/rocq/prattail_wpda_runtime/theories/OriginalIdentSummaryProjection.v": "6c428c1fe97db5a8b7857a8c4d702ae9899d67d773e407150165e38b2dc56273",
+    "languages/tests/led_delegation_tests.rs": "7050c484d92b92168aaf4117deaa06691b52653d503d5afe7e3582014d24c79b",
+    "macros/src/gen/runtime/wpda_codegen/engine_impl.rs": "c550af85a295b92102ce3d12010324a1aacc00849178cfd87e85dc75b7129fb3",
+    "macros/src/gen/runtime/wpda_codegen/forks.rs": "6bad2a286bb027d1808f069f4f7b2d44ba3efe0f03c009a70ed137e80168c108",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "macros/tests/support/owned_engine_parity.rs": "cad51976464de993c07c69f9309e26c451cba3d15d5ab51dad70c2744d02b02f",
+    "macros/tests/support/prefix_ident_recursive_oracle.rs": "370442c35a5dbf8afa86726261c474074905bbb02634b3a78a40d66157989c6b",
+    "macros/tests/support/prefix_ident_summary_baselines.rs": "20bcd0d545baddd81345fd7253e995dd89bdbf8376725c414adbded12869ff2b",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_rule_analysis/prefix.rs": "6dea7b9970d79d8707780273393b5d9ac3ec2779fa9b7c52eafdac6184f5f4d2",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4"
+  },
+  "scope": "Finite generated-parser caller-preservation gate. Public-node and Regex operation acceptance remain their existing tasks. Final campaign audits remain deferred."
+}

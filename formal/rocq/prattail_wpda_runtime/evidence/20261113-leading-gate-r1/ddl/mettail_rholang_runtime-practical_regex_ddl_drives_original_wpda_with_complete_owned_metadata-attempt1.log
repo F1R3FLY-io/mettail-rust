@@ -1,0 +1,5 @@
+
+running 1 test
+test language_install::tests::regex_quantifiers::practical_regex_ddl_drives_original_wpda_with_complete_owned_metadata ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 777 filtered out; finished in 78.23s

@@ -1,0 +1,55 @@
+{
+  "task": 8539,
+  "revision": "0fdf4df76b12206aae5f0bb19d22da4542f76f8e",
+  "result": "pass",
+  "build": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/shared-build-attempt2.json",
+  "selections": 9,
+  "passed": 49,
+  "reports": [
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/acdemo_ac_firing_report-parse_determinism-attempt2.json",
+      "sha256": "370ad99b2e8b06d4d1427bca559c26fecc54d81b9da2eb9e4fcb0e75b13e2046",
+      "passed": 4
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/acdemo_ac_firing_report-roundtrip-attempt2.json",
+      "sha256": "2cb3f976534ae8a0b646da0fa0a43be05509eff2592c4d04710dda48836cba80",
+      "passed": 9
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/acdemo_ac_firing_report-unit_-attempt2.json",
+      "sha256": "9616e537801f3333e7bbeeb6ef2c517350d2c409ba99354f4b754de47c60d177",
+      "passed": 11
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/inout_dovetail_report-parse_determinism-attempt2.json",
+      "sha256": "1fd10f6267dc7e925249c5955b6d54657d7a70bfb7a14b7f4f3cf21802ff222c",
+      "passed": 2
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/inout_dovetail_report-roundtrip-attempt2.json",
+      "sha256": "f7b1d1b3eb6eae31feb20e6a992ea875097fb4b6f3b81cd36c05b9d2187c5c28",
+      "passed": 5
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/inout_dovetail_report-unit_-attempt2.json",
+      "sha256": "91f0b54215211ccc9933e88dfc43cfcbc77149980a4c6b39e652cf29d0a6c396",
+      "passed": 11
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/lambda_dovetail_synthetic-parse_determinism-attempt2.json",
+      "sha256": "eb18d764b2b0b9fc96978e1dbbd955b9d868b1b872b95fc7bdad2fba345a7b90",
+      "passed": 1
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/lambda_dovetail_synthetic-roundtrip-attempt2.json",
+      "sha256": "401b93e6af6520b5a699d1cdca44f99cd2fc82cc7d5e72077eaa88c3c73213f2",
+      "passed": 3
+    },
+    {
+      "report": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/lambda_dovetail_synthetic-unit_-attempt2.json",
+      "sha256": "9df4bf6fd92c87bf8a8812033fce462084db6bb30b2775158eebb6b6218c5c3d",
+      "passed": 3
+    }
+  ]
+}

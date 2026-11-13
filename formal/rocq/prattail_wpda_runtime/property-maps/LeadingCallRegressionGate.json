@@ -1,6 +1,6 @@
 {
   "task": 8539,
-  "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
+  "status": "pass",
   "plan": 28627,
   "reused_maps": [
     "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json",
@@ -23,7 +23,7 @@
         "leading_routes_match_generated_and_owned_frame_contracts"
       ],
       "expected": "Exact caller identity, saved floor, token position, child span and one authored factor.",
-      "status": "reused_pass"
+      "status": "pass"
     },
     {
       "id": "shared-callers",
@@ -32,7 +32,7 @@
         "leading_call_gss_preserves_each_caller_and_replays_only_new_edges"
       ],
       "expected": "Every distinct predecessor returns once. Duplicate edges do not replay.",
-      "status": "reused_pass"
+      "status": "pass"
     },
     {
       "id": "lexical",
@@ -42,7 +42,7 @@
         "leading_routes_generated_forward_exact_frame_and_rule_arguments"
       ],
       "expected": "Exact ordered distinct rule/source roster. Primary-only fallthrough and secondary-only retention. No lexical stamp on a non-consuming call.",
-      "status": "reused_pass"
+      "status": "pass"
     },
     {
       "id": "full-families",
@@ -52,8 +52,7 @@
         "practical_regex_search_alt_concat_template_parses"
       ],
       "expected": "The independent finite constructor and full-weight roster must include lexical identifier alternatives and exact variable/projection equivalence.",
-      "status": "native_pass_ddl_refresh_pending",
-      "gap": "Exact native families pass. The primary DDL family passed before the classifier repair and requires current-source refresh.",
+      "status": "pass",
       "native": {
         "inputs": [
           "a|aa",
@@ -124,8 +123,7 @@
         "secondary_collection_opener_consumes_its_own_edge"
       ],
       "expected": "Complete declared reading and full-weight families, exact spans and arities, with no extra or missing constructor.",
-      "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
-      "gap": "The focused and language corpus pass against the classifier repair. DDL and Dovetail consumers require current-source refresh.",
+      "status": "pass",
       "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
@@ -137,7 +135,7 @@
         "leading_call_nullable_and_repaired_children_preserve_exact_families"
       ],
       "expected": "Exact repaired token positions and repair sequence, restored caller, complete resulting family and recovery cost.",
-      "status": "pass_focused_batch",
+      "status": "pass",
       "expected_family": [
         [
           1,
@@ -164,7 +162,7 @@
         "leading_call_cyclic_dispatch_shares_returns_and_retains_nullable_exit"
       ],
       "expected": "Finite declared extraction family and termination through actual leading dispatch.",
-      "status": "pass_focused_batch",
+      "status": "pass",
       "expected_families": {
         "nullable": [
           [
@@ -201,7 +199,7 @@
         "complete_realization_keeps_weights_and_rejects_overflow_without_a_prefix"
       ],
       "expected": "Exact refusal, no unsupported callback or provisional publication, and preservation of unrelated admitted alternatives.",
-      "status": "pass_focused_batch",
+      "status": "pass",
       "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
@@ -217,15 +215,14 @@
         "forest_node_limit": 160016,
         "remaining_script_actions": 0
       },
-      "status": "pass_focused_batch",
+      "status": "pass",
       "evidence_directory": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused"
     },
     {
       "id": "generated-corpus",
       "requirement": "Current generated parser unit and property corpus",
       "expected": "Every selected parser and roundtrip test executes and passes under the recorded feature shard. Artifact-only inspection is insufficient.",
-      "status": "focused_and_languages_pass_ddl_dovetail_refresh_pending",
-      "gap": "The focused and language corpus pass against the classifier repair. DDL and Dovetail consumers require current-source refresh."
+      "status": "pass"
     }
   ],
   "generated_hosts": [
@@ -386,8 +383,8 @@
       "wrapper_lines": [
         "mettail_languages::rholang_generated_tests!(section prop, mettail_languages::rholang);"
       ],
-      "status": "refresh_pending",
-      "result": null
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json"
     },
     {
       "target": "gen_rholang_unit",
@@ -396,8 +393,8 @@
       "wrapper_lines": [
         "mettail_languages::rholang_generated_tests!(section unit, mettail_languages::rholang);"
       ],
-      "status": "refresh_pending",
-      "result": null
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json"
     }
   ],
   "known_failure_owners": [
@@ -485,8 +482,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "refresh_pending",
-      "result": null
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/result.json"
     },
     {
       "target": "ambdemo",
@@ -681,8 +678,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "refresh_pending",
-      "result": null
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/result.json"
     },
     {
       "target": "lambda_dovetail_synthetic",
@@ -695,8 +692,8 @@
         }
       ],
       "shard": "dovetail",
-      "status": "refresh_pending",
-      "result": null
+      "status": "pass",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/result.json"
     },
     {
       "target": "lambdademo",
@@ -839,14 +836,20 @@
     "languages": {
       "tests": 637,
       "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/languages/result.json"
+    },
+    "dovetail": {
+      "tests": 49,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/dovetail/result.json"
+    },
+    "ddl": {
+      "tests": 386,
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json"
     }
   },
-  "remaining_shards": [
-    "ddl",
-    "dovetail"
-  ],
+  "remaining_shards": [],
   "identifier_repair_plan": [
     28991,
     28992
-  ]
+  ],
+  "result": "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/result.json"
 }

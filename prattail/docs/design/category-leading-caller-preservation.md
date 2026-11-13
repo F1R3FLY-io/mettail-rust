@@ -103,7 +103,7 @@ The routing batch passed nine scoped checks, including three properties with 128
 The complete owned-engine integration harness passed seven tests in 16.975 seconds.
 The test runner retains the shared build executables and their hashes.
 It runs each harness from its package directory without another Cargo build.
-The production regions of the edited Rust files remain unchanged.
+That route-test increment did not change production code.
 
 ## Complete regression families
 
@@ -144,8 +144,8 @@ The assertions check the complete value, syntax, weight, nested spans, and const
 Eight collection-opener inputs also have independent complete constructor families.
 These checks reject extra constructors as well as missing constructors.
 
-The [regression map](../../../formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json) separates passing reused evidence from untested edits and remaining gaps.
-The gate remains incomplete until its required executable checks pass.
+The [regression map](../../../formal/rocq/prattail_wpda_runtime/property-maps/LeadingCallRegressionGate.json) connects each requirement to its passing executable checks.
+The [complete result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/result.json) retains the four batch results and their exact report hashes.
 
 The DDL retry requests a 12 GiB memory cap after the recorded 6 GiB and 8 GiB builds exhausted their cgroup limits.
 Other regression shards retain the 6 GiB cap.
@@ -230,7 +230,18 @@ Repeated same-position repairs test serial uniqueness and preservation of earlie
 Malformed-reference controls exercise public full resolution and the binarized prefix path, with valid controls for both.
 The earlier `Accepted`-state prefix helper remains outside this diagnostic change and its test claims.
 
-The [focused result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/recovery-batch-result.json) records 74 passing checks across 27 selections.
-The primary DDL and generated Rholang corpus passed all 385 selected checks.
-The [DDL result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/ddl/result.json) retains the exact test roster and source-bound reports.
-The other generated-language and Dovetail corpus still require execution before task #8539 closes.
+The completed gate records 1,159 passing checks across 173 selections.
+The shared classifier repair also retains structural identifier routes through same-category rules.
+The [identifier property map](../../../formal/rocq/prattail_wpda_runtime/property-maps/StructuralIdentifierRoutes.json) records the checked model and implementation properties.
+
+| Batch | Passing checks | Selections |
+|---|---:|---:|
+| Focused caller, recovery, classifier, and owned parity checks | 87 | 32 |
+| Other generated languages and integration hosts | 637 | 122 |
+| Dovetail hosts | 49 | 9 |
+| Primary DDL, generated Rholang, and runtime controls | 386 | 10 |
+
+The [complete result](../../../formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/result.json) links every batch result and records matching implementation source hashes.
+The DDL batch includes the existing full installed Regex metadata check needed by task #12013.
+This parser gate does not claim public-node execution or completion of the separate Regex operations.
+Final campaign completion audits remain separate.

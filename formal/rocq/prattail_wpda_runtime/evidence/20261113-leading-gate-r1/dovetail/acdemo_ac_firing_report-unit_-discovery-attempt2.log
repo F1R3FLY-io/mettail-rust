@@ -1,0 +1,13 @@
+gen_acdemo_unit::unit_acdemo_auto_bag_baglit: test
+gen_acdemo_unit::unit_acdemo_auto_bag_bvar: test
+gen_acdemo_unit::unit_acdemo_auto_map_maplit: test
+gen_acdemo_unit::unit_acdemo_auto_map_mvar: test
+gen_acdemo_unit::unit_acdemo_auto_pathmap_pathmaplit: test
+gen_acdemo_unit::unit_acdemo_auto_pathmap_pvar: test
+gen_acdemo_unit::unit_acdemo_auto_proc_pvar: test
+gen_acdemo_unit::unit_acdemo_proc_a: test
+gen_acdemo_unit::unit_acdemo_proc_b: test
+gen_acdemo_unit::unit_acdemo_proc_c: test
+gen_acdemo_unit::unit_acdemo_proc_wrap: test
+
+11 tests, 0 benchmarks

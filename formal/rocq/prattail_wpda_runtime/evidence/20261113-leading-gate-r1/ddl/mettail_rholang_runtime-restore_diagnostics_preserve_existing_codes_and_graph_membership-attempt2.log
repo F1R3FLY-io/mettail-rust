@@ -1,0 +1,5 @@
+
+running 1 test
+test semantic_service::wire::tests::restore_diagnostics_preserve_existing_codes_and_graph_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 777 filtered out; finished in 0.01s

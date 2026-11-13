@@ -1,0 +1,13 @@
+gen_inoutdemo_unit::unit_inoutdemo_auto_name_nvar: test
+gen_inoutdemo_unit::unit_inoutdemo_auto_proc_pvar: test
+gen_inoutdemo_unit::unit_inoutdemo_name_na: test
+gen_inoutdemo_unit::unit_inoutdemo_name_nb: test
+gen_inoutdemo_unit::unit_inoutdemo_name_nc: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pa: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pamb: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pb: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pin: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pout: test
+gen_inoutdemo_unit::unit_inoutdemo_proc_pzero: test
+
+11 tests, 0 benchmarks
