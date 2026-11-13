@@ -1,0 +1,18 @@
+{
+  "task": 12016,
+  "status": "claimed_done_support",
+  "supporting_commit": "452c1160850b254c2b07b96f541f1ea06645aa9b",
+  "result": "passed",
+  "new_theorems": 0,
+  "production_changes": false,
+  "tests_passed": 9,
+  "owned_property_cases": 128,
+  "scope": "Complete generated/owned step-action parity for matched unranked source, exact owned entry-floor refusal, all frame kinds and absent top, caller and child transition evidence, and retained native/template integration controls.",
+  "files": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/OwnedLeadingRoutes.json": "4a389557bfdaff5a7df3e8c0e9948441a9a02f31b581c6b158e9fc79c9df60df",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-routes-r1/result.json": "d5b12166a986251026a6242d80b68c8ee328906236160ab27712f56ccd08e852",
+    "macros/tests/support/owned_engine_parity.rs": "50234c4cbcc55975e5d61ea9182fca2c8832546dfc9aead9718fc120f64600d5",
+    "prattail/docs/design/category-leading-caller-preservation.md": "ac47dc0e04b710679674188e63b01475fe4d251e4a8de732e6d52a8fab786fdb"
+  },
+  "final_audit_deferred": true
+}
