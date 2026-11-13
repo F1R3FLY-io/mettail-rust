@@ -1,0 +1,63 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T21:24:44.401648+00:00",
+  "tasks": [
+    14419,
+    14420
+  ],
+  "new_models": 0,
+  "new_proofs": 0,
+  "checked": [
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/TermParamReaderProjection.v",
+      "source_sha256": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389",
+      "object": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/PrattailWpdaRuntime/TermParamReaderProjection.vo",
+      "object_sha256": "86d757f31d40748084acab735d71eab38c70804b9c1331a38d1e82173b03c701",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "object": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteVariantFieldLayout.vo",
+      "object_sha256": "4e89382c0b6f539518539a24abe19dc687b84c0b68339d22aeeabcd111713912",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "source_sha256": "8df720a06cfeded2a0bd7678d08316623ab3087ab670057231be4fc513ead67d",
+      "object": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-observations/RewriteIndexedScopeObservations.vo",
+      "object_sha256": "02090316e9ebf49426ba6b779c041eb990153c54db90cb386733f828aef91cb7",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-observations-r1/proof-before-rust.json"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedHashScheduling.v",
+      "source_sha256": "40a56b211c46697920b8a7d9629c299265256688e8837ce478197208f904ff49",
+      "object": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/AdmittedGeneratedHashScheduling.vo",
+      "object_sha256": "abb9c7901f8c662cdbb794cb5e42e61f6fcc12cd9b5402a9d8e48f233632f655",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-observations-r1/proof-before-rust.json"
+    }
+  ],
+  "laws": {
+    "RewriteVariantFieldLayout": [
+      "complete_metadata_projection_retains_each_exact_slot",
+      "metadata_projection_cannot_reorder_or_deduplicate_sources",
+      "actual_leaf_metadata_cannot_retain_an_optional_group"
+    ],
+    "TermParamReaderProjection": [
+      "nonoptional_yield_retains_origin",
+      "finite_next_preserves_yield_rest_and_trace"
+    ],
+    "RewriteIndexedScopeObservations": [
+      "absent_scope_has_no_observation_body",
+      "present_scope_uses_original_ordinal_category_role_and_depth"
+    ],
+    "AdmittedGeneratedHashScheduling": [
+      "reverse_fields_preserve_field_and_element_order"
+    ]
+  },
+  "boundary": "Existing proofs establish exact source slots, Optional presence, body dispatch, and worklist order. Existing inference and category-local collection operations remain unchanged. Generated implementation properties must check both APIs and collection behavior.",
+  "pre_edit_sources": {
+    "macros/src/gen/syntax/var_inference.rs": "fb03e52f251506e4482f446d4659b7ca97a1893ae1bb2eea4d251aee66a3906f",
+    "macros/src/gen/runtime/language.rs": "03782186593bf6742429516fe47bc83d1e37b91887312668336756a369f79d3a"
+  }
+}

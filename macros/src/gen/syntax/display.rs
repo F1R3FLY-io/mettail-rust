@@ -3221,6 +3221,210 @@ fn generate_engine_syntax_pattern_arm(
     )
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum DisplayFieldSource {
+    Param(*const TermParam),
+    Token(*const syn::Ident),
+    Guest(*const syn::Ident),
+}
+
+impl DisplayFieldSource {
+    fn of(source: FieldSlotSource<'_>) -> Self {
+        match source {
+            FieldSlotSource::Param(param) => Self::Param(param),
+            FieldSlotSource::TokenText { kind } => Self::Token(kind),
+            FieldSlotSource::GuestBody { open, .. } => Self::Guest(open),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DisplayFieldRole {
+    Value,
+    Binder,
+    Body,
+}
+
+#[derive(Clone, Copy)]
+struct DisplayFieldReference {
+    index: usize,
+    role: DisplayFieldRole,
+}
+
+struct DisplayFieldBindings<'a> {
+    context: &'a [TermParam],
+    layout: crate::gen::capture::FieldLayout<'a>,
+    queues: HashMap<DisplayFieldSource, std::collections::VecDeque<usize>>,
+    selected: Option<usize>,
+    used: Vec<usize>,
+    next_optional: usize,
+}
+
+impl<'a> DisplayFieldBindings<'a> {
+    fn new(context: &'a [TermParam], syntax: &'a [SyntaxExpr]) -> Self {
+        let layout = field_layout(context, Some(syntax));
+        let mut queues: HashMap<_, std::collections::VecDeque<_>> = HashMap::new();
+        let selected_param = crate::gen::capture::selected_scope_param(context);
+        let mut selected = None;
+        for (index, slot) in layout.slots.iter().enumerate() {
+            queues
+                .entry(DisplayFieldSource::of(slot.source))
+                .or_default()
+                .push_back(index);
+            if matches!(slot.source, FieldSlotSource::Param(param)
+                if selected_param.is_some_and(|selected| std::ptr::eq(selected, param)))
+            {
+                selected = Some(index);
+            }
+        }
+        Self {
+            context,
+            layout,
+            queues,
+            selected,
+            used: Vec::new(),
+            next_optional: 0,
+        }
+    }
+
+    fn ident(index: usize) -> syn::Ident {
+        format_ident!("__field_{}", index)
+    }
+
+    fn reference(&mut self, id: &syn::Ident, consume: bool) -> syn::Result<DisplayFieldReference> {
+        let mut found = None;
+        for leaf in TermParamLeaves::new(self.context, false) {
+            let role = match leaf.kind.param() {
+                TermParam::Simple { name, .. } | TermParam::GuardBody { name } if name == id => {
+                    Some(DisplayFieldRole::Value)
+                },
+                TermParam::Abstraction { binder, .. }
+                | TermParam::MultiAbstraction { binder, .. }
+                    if binder == id =>
+                {
+                    Some(DisplayFieldRole::Binder)
+                },
+                TermParam::Abstraction { body, .. } | TermParam::MultiAbstraction { body, .. }
+                    if body == id =>
+                {
+                    Some(DisplayFieldRole::Body)
+                },
+                _ => None,
+            };
+            if let Some(role) = role {
+                if found.replace((leaf.kind.param(), role)).is_some() {
+                    return Err(syn::Error::new_spanned(
+                        id,
+                        "ambiguous display parameter reference",
+                    ));
+                }
+            }
+        }
+        let (param, role) = found.ok_or_else(|| {
+            syn::Error::new_spanned(id, "display reference has no declared parameter")
+        })?;
+        let key = DisplayFieldSource::Param(param);
+        if role == DisplayFieldRole::Binder {
+            let mut matches = self
+                .layout
+                .slots
+                .iter()
+                .enumerate()
+                .filter(|(_, slot)| DisplayFieldSource::of(slot.source) == key);
+            let index = matches
+                .next()
+                .map(|(index, _)| index)
+                .ok_or_else(|| syn::Error::new_spanned(id, "display binder has no scope field"))?;
+            if matches.next().is_some() {
+                return Err(syn::Error::new_spanned(
+                    id,
+                    "display binder has ambiguous scope field occurrences",
+                ));
+            }
+            if consume {
+                self.used.push(index);
+            }
+            return Ok(DisplayFieldReference { index, role });
+        }
+        self.take(key, role, consume, id)
+    }
+
+    fn take(
+        &mut self,
+        key: DisplayFieldSource,
+        role: DisplayFieldRole,
+        consume: bool,
+        span: &syn::Ident,
+    ) -> syn::Result<DisplayFieldReference> {
+        let queue = self.queues.get_mut(&key).ok_or_else(|| {
+            syn::Error::new_spanned(span, "display occurrence has no storage field")
+        })?;
+        let index = queue.front().copied().ok_or_else(|| {
+            syn::Error::new_spanned(span, "display occurrence exceeds its storage fields")
+        })?;
+        if consume {
+            if self.selected != Some(index) {
+                queue.pop_front();
+            }
+            self.used.push(index);
+        }
+        Ok(DisplayFieldReference { index, role })
+    }
+
+    fn capture(&mut self, expr: &SyntaxExpr) -> syn::Result<DisplayFieldReference> {
+        match expr {
+            SyntaxExpr::TokenKind { name, .. } => {
+                self.take(DisplayFieldSource::Token(name), DisplayFieldRole::Value, true, name)
+            },
+            SyntaxExpr::GuestBody { open, .. } => {
+                self.take(DisplayFieldSource::Guest(open), DisplayFieldRole::Value, true, open)
+            },
+            _ => unreachable!(),
+        }
+    }
+
+    fn binder_names(&self, reference: DisplayFieldReference) -> TokenStream {
+        let field = Self::ident(reference.index);
+        match self.layout.slots[reference.index].source {
+            FieldSlotSource::Param(TermParam::MultiAbstraction { .. }) => quote! {
+                #field.inner().unsafe_pattern.iter().map(|binder|
+                    binder.0.pretty_name.clone().unwrap_or_else(|| "_".to_owned())
+                ).collect::<Vec<String>>()
+            },
+            FieldSlotSource::Param(TermParam::Abstraction { .. }) => quote! {
+                vec![#field.inner().unsafe_pattern.0.pretty_name.clone().unwrap_or_else(|| "_".to_owned())]
+            },
+            _ => unreachable!(),
+        }
+    }
+
+    fn text(&self, reference: DisplayFieldReference) -> TokenStream {
+        let field = Self::ident(reference.index);
+        match reference.role {
+            DisplayFieldRole::Binder => {
+                let names = self.binder_names(reference);
+                quote! { (#names).join(",") }
+            },
+            DisplayFieldRole::Body => quote! { #field.inner().unsafe_body.to_string() },
+            DisplayFieldRole::Value => match self.layout.slots[reference.index].source {
+                FieldSlotSource::GuestBody { open, close, .. } => {
+                    let (open_delim, close_delim) =
+                        flt_delimiters_for(&open.to_string(), &close.to_string());
+                    quote! {
+                        if !#field.open_src.is_empty() && !#field.close_src.is_empty() {
+                            format!("{}{}{}", #field.open_src, #field.body_src, #field.close_src)
+                        } else {
+                            format!("{}:{}{}{}{}", #field.selector_name, #field.category,
+                                #open_delim, #field.body_src, #close_delim)
+                        }
+                    }
+                },
+                _ => quote! { #field.to_string() },
+            },
+        }
+    }
+}
+
 /// The body of [`generate_engine_syntax_pattern_arm`], with the MATCH-PATTERN variant name
 /// optionally overridden.
 ///
@@ -3356,62 +3560,19 @@ fn generate_engine_syntax_pattern_arm_inner(
         })
     })();
 
-    // Analyze term_context to understand the structure
-    let mut param_names: Vec<String> = Vec::new();
+    let mut fields = DisplayFieldBindings::new(term_context, syntax_pattern);
+    let mut param_names = Vec::new();
     let mut has_abstraction = false;
-    let mut is_multi_binder = false;
-    let mut abstraction_binder: Option<String> = None;
-    let mut abstraction_body: Option<String> = None;
-    // Map from param name -> TypeExpr for looking up category
-    let mut param_types: HashMap<String, &TypeExpr> = HashMap::new();
-    // Task #14 (Option<Guard>): guard slot names. Guards register into
-    // `param_names` but are ABSENT from `param_types` (they have no
-    // TypeExpr) — the same is true of Abstraction binders, so "absent from
-    // param_types" is NOT a usable discriminator; an explicit set is.
-    // Threaded into `generate_engine_pattern_op` so the `#opt(...)` inner
-    // bindings can skip the Arc-deref map for `Option<BehavioralPred>`.
-    let mut guard_params: HashSet<String> = HashSet::new();
-    // Builtin `Ident` parameters are exact token-text leaves backed by
-    // `String`, including inside an optional group.  They have no `Arc`
-    // layer to strip when display borrows the present value.
-    let mut token_text_params: HashSet<String> = HashSet::new();
-
-    // Opt-Group: the shared stack-safe leaf iterator makes inner params
-    // visible with the same declaration order as top-level params. Display
-    // handles Option<T> wrapping when it emits the corresponding syntax block.
+    let mut param_types = HashMap::new();
     for leaf in TermParamLeaves::new(term_context, false) {
         match leaf.kind {
             TermParamLeafKind::Simple { name, ty, .. } => {
                 param_names.push(name.to_string());
                 param_types.insert(name.to_string(), ty);
-                if matches!(
-                    ty,
-                    TypeExpr::Base(ident)
-                        if mettail_ast::grammar::NonTerminalKind::classify(&ident.to_string())
-                            == mettail_ast::grammar::NonTerminalKind::Ident
-                ) {
-                    token_text_params.insert(name.to_string());
-                }
             },
-            TermParamLeafKind::Abstraction { binder, body, .. } => {
-                has_abstraction = true;
-                abstraction_binder = Some(binder.to_string());
-                abstraction_body = Some(body.to_string());
-                let _ = body;
-            },
-            TermParamLeafKind::MultiAbstraction { binder, body, .. } => {
-                has_abstraction = true;
-                is_multi_binder = true;
-                abstraction_binder = Some(binder.to_string());
-                abstraction_body = Some(body.to_string());
-                let _ = body;
-            },
-            TermParamLeafKind::GuardBody { name, .. } => {
-                // Phase 2E: register the guard slot's name so the
-                // syntax pattern's reference resolves and the
-                // per-instance BehavioralPred field is rendered.
-                param_names.push(name.to_string());
-                guard_params.insert(name.to_string());
+            TermParamLeafKind::GuardBody { name, .. } => param_names.push(name.to_string()),
+            TermParamLeafKind::Abstraction { .. } | TermParamLeafKind::MultiAbstraction { .. } => {
+                has_abstraction = true
             },
         }
     }
@@ -3462,87 +3623,55 @@ fn generate_engine_syntax_pattern_arm_inner(
         None
     };
 
-    // Count non-terminal parameters for infix position tracking
-    // For new-style syntax, params appearing in the syntax_pattern as base-category
-    // types are the "operand" nonterminals.
-    let base_cat_params: Vec<String> = param_names
+    let operand_positions: Vec<usize> = syntax_pattern
         .iter()
-        .filter(|name| {
-            if let Some(ty) = param_types.get(name.as_str()) {
-                matches!(ty, TypeExpr::Base(_))
-            } else {
-                false
-            }
-        })
-        .cloned()
-        .collect();
-    let nt_count = base_cat_params.len();
-
-    // Determine body category from the abstraction type for pushing tasks
-    let body_cat_ident = if has_abstraction {
-        // Find the abstraction's type and get the codomain
-        let abs_type = term_context.iter().find_map(|p| match p {
-            TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => Some(ty),
+        .enumerate()
+        .filter_map(|(index, expr)| match expr {
+            SyntaxExpr::Param(name)
+                if matches!(param_types.get(&name.to_string()), Some(TypeExpr::Base(_))) =>
+            {
+                Some(index)
+            },
             _ => None,
-        });
-        if let Some(TypeExpr::Arrow { codomain, .. }) = abs_type {
-            Some(match extract_base_category_ident(codomain) {
-                Ok(category) => category,
-                Err(error) => return error.to_compile_error(),
-            })
-        } else {
-            None
-        }
-    } else {
-        None
-    };
-
-    // Compute a map from param name -> child min_bp for infix/prefix rules
-    let child_bp_map: HashMap<String, u8> = if let Some(info) = infix_info {
+        })
+        .collect();
+    let nt_count = operand_positions.len();
+    let child_bp_map: HashMap<usize, u8> = if let Some(info) = infix_info {
         let mut map = HashMap::new();
         if is_collection_mirror_infix(rule, _language) {
-            // Collection-mirror infix (e.g. `PParInfix` `|` mirrors the `PPar`
-            // bag): the loosest-binding associative combinator. Render its
-            // operands bare (min_bp 0) exactly like the collection twin's
-            // elements — otherwise a cross-category projection operand (e.g.
-            // `CastBigInt`) borrows a projection-surface wrapper in operand
-            // position and `1 | 2` mis-renders as `@Nil!(1) | @Nil!(2)`.
-            for name in &base_cat_params {
-                map.insert(name.clone(), 0u8);
+            for &index in &operand_positions {
+                map.insert(index, 0u8);
             }
         } else if info.is_postfix {
-            // Postfix: single operand gets left_bp
-            if let Some(name) = base_cat_params.first() {
-                map.insert(name.clone(), info.left_bp);
+            if let Some(&index) = operand_positions.first() {
+                map.insert(index, info.left_bp);
             }
         } else if info.is_mixfix {
-            // Mixfix: first operand = left_bp, middle = 0, last = right_bp
-            for (idx, name) in base_cat_params.iter().enumerate() {
-                if idx == 0 {
-                    map.insert(name.clone(), info.left_bp);
-                } else if idx == nt_count - 1 {
-                    map.insert(name.clone(), info.right_bp);
+            for (operand, &index) in operand_positions.iter().enumerate() {
+                let bp = if operand == 0 {
+                    info.left_bp
+                } else if operand == nt_count - 1 {
+                    info.right_bp
                 } else {
-                    map.insert(name.clone(), 0u8);
-                }
+                    0u8
+                };
+                map.insert(index, bp);
             }
         } else {
-            // Regular infix: first param = left_bp, second param = right_bp
-            if let Some(name) = base_cat_params.first() {
-                map.insert(name.clone(), info.left_bp);
+            if let Some(&index) = operand_positions.first() {
+                map.insert(index, info.left_bp);
             }
-            if base_cat_params.len() >= 2 {
-                map.insert(base_cat_params[1].clone(), info.right_bp);
+            if let Some(&index) = operand_positions.get(1) {
+                map.insert(index, info.right_bp);
             }
         }
         map
     } else if let Some(pinfo) = prefix_info {
-        // Unary prefix: single operand gets prefix_bp
-        let mut map = HashMap::new();
-        if let Some(name) = base_cat_params.first() {
-            map.insert(name.clone(), pinfo.prefix_bp);
-        }
-        map
+        operand_positions
+            .first()
+            .map(|&index| (index, pinfo.prefix_bp))
+            .into_iter()
+            .collect()
     } else {
         HashMap::new()
     };
@@ -3622,8 +3751,26 @@ fn generate_engine_syntax_pattern_arm_inner(
                         // Guard the trailing separator on the rest-list being
                         // non-empty. `.iter().next().is_some()` works for every
                         // collection wrapper (Vec / HashBag / HashSet / HashMapLit).
+                        let reference = match fields.reference(&coll_ident, false) {
+                            Ok(reference) => reference,
+                            Err(error) => return error.to_compile_error(),
+                        };
+                        let coll_ident = DisplayFieldBindings::ident(reference.index);
+                        let nonempty = if reference.role == DisplayFieldRole::Binder {
+                            match fields.layout.slots[reference.index].source {
+                                FieldSlotSource::Param(TermParam::MultiAbstraction { .. }) => {
+                                    quote! { !#coll_ident.inner().unsafe_pattern.is_empty() }
+                                },
+                                FieldSlotSource::Param(TermParam::Abstraction { .. }) => {
+                                    quote! { true }
+                                },
+                                _ => unreachable!(),
+                            }
+                        } else {
+                            quote! { #coll_ident.iter().next().is_some() }
+                        };
                         forward_ops.push(quote! {
-                            if #coll_ident.iter().next().is_some() {
+                            if #nonempty {
                                 stack.push(DisplayTask::WriteString(#raw.to_string()));
                             }
                         });
@@ -3638,28 +3785,38 @@ fn generate_engine_syntax_pattern_arm_inner(
             SyntaxExpr::Param(id) => {
                 let name = id.to_string();
 
-                if Some(&name) == abstraction_binder.as_ref() {
-                    // Binder name from scope.unbind()
+                let reference = match fields.reference(id, true) {
+                    Ok(reference) => reference,
+                    Err(error) => return error.to_compile_error(),
+                };
+                let field_ident = DisplayFieldBindings::ident(reference.index);
+                if reference.role == DisplayFieldRole::Binder {
+                    let text = fields.text(reference);
+                    forward_ops.push(quote! { stack.push(DisplayTask::WriteString(#text)); });
+                } else if reference.role == DisplayFieldRole::Body {
+                    let FieldSlotSource::Param(
+                        TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. },
+                    ) = fields.layout.slots[reference.index].source
+                    else {
+                        unreachable!()
+                    };
+                    let TypeExpr::Arrow { codomain, .. } = ty else {
+                        return syn::Error::new_spanned(
+                            id,
+                            "display scope requires a function type",
+                        )
+                        .to_compile_error();
+                    };
+                    let body_category = match extract_base_category_ident(codomain) {
+                        Ok(category) => category,
+                        Err(error) => return error.to_compile_error(),
+                    };
+                    let task = format_ident!("Display{}", body_category);
                     forward_ops.push(quote! {
-                        stack.push(DisplayTask::WriteString(binder_name.to_string()));
+                        stack.push(DisplayTask::#task(&*#field_ident.inner().unsafe_body as *const _, 0));
                     });
-                } else if Some(&name) == abstraction_body.as_ref() {
-                    // Body from scope.inner() — binder body resets precedence
-                    if let Some(ref body_cat) = body_cat_ident {
-                        let task_variant = format_ident!("Display{}", body_cat);
-                        forward_ops.push(quote! {
-                            stack.push(DisplayTask::#task_variant(&*inner.unsafe_body as *const _, 0));
-                        });
-                    } else {
-                        // Fallback: format to string
-                        forward_ops.push(quote! {
-                            stack.push(DisplayTask::WriteString(format!("{}", body)));
-                        });
-                    }
                 } else {
-                    // Simple parameter - determine its category and push task
-                    let field_ident = syn::Ident::new(&name, proc_macro2::Span::call_site());
-                    let child_bp = child_bp_map.get(&name).copied().unwrap_or(0u8);
+                    let child_bp = child_bp_map.get(&i).copied().unwrap_or(0u8);
                     if let Some(ty) = param_types.get(&name) {
                         match ty {
                             // An `m:Ident` param is an OPAQUE STRING LEAF: write its text
@@ -3733,7 +3890,7 @@ fn generate_engine_syntax_pattern_arm_inner(
                                 // operand lose its TAIL to the prefix bp cap?)
                                 // does not cover. Never double-wraps.
                                 let fence_slot_is_bare =
-                                    child_bp_map.get(&name).copied().unwrap_or(0u8) == 0
+                                    child_bp_map.get(&i).copied().unwrap_or(0u8) == 0
                                         && forwards_projection_param.as_deref()
                                             != Some(name.as_str());
                                 let fence_delims = match fence_slot_is_bare {
@@ -3811,35 +3968,13 @@ fn generate_engine_syntax_pattern_arm_inner(
                     }
                 }
             },
-            SyntaxExpr::TokenKind { name, bind } => {
-                let field = bind
-                    .as_ref()
-                    .map(|bound| format_ident!("{}", bound.to_string()))
-                    .unwrap_or_else(|| format_ident!("__tok_{}", name));
-                forward_ops.push(quote! {
-                    stack.push(DisplayTask::WriteString(#field.clone()));
-                });
-            },
-            SyntaxExpr::GuestBody { open, close, bind, .. } => {
-                let field = format_ident!("{}", bind.to_string());
-                let (open_delim, close_delim) =
-                    flt_delimiters_for(&open.to_string(), &close.to_string());
-                forward_ops.push(quote! {
-                    stack.push(DisplayTask::WriteString(if !#field.open_src.is_empty()
-                        && !#field.close_src.is_empty()
-                    {
-                        format!("{}{}{}", #field.open_src, #field.body_src, #field.close_src)
-                    } else {
-                        format!(
-                            "{}:{}{}{}{}",
-                            #field.selector_name,
-                            #field.category,
-                            #open_delim,
-                            #field.body_src,
-                            #close_delim,
-                        )
-                    }));
-                });
+            SyntaxExpr::TokenKind { .. } | SyntaxExpr::GuestBody { .. } => {
+                let reference = match fields.capture(expr) {
+                    Ok(reference) => reference,
+                    Err(error) => return error.to_compile_error(),
+                };
+                let text = fields.text(reference);
+                forward_ops.push(quote! { stack.push(DisplayTask::WriteString(#text)); });
             },
             SyntaxExpr::Op(op) => {
                 // Pattern operations can abut any structural value capture,
@@ -3873,12 +4008,8 @@ fn generate_engine_syntax_pattern_arm_inner(
                 let outer_fence = syntax_fence_after(syntax_pattern, i, rule_is_pratt);
                 let op_code = generate_engine_pattern_op(
                     op,
-                    &abstraction_binder,
-                    &abstraction_body,
-                    &body_cat_ident,
+                    &mut fields,
                     &param_types,
-                    &guard_params,
-                    &token_text_params,
                     prev_outer_emits_value,
                     next_outer_emits_value,
                     outer_fence.as_deref(),
@@ -3888,7 +4019,9 @@ fn generate_engine_syntax_pattern_arm_inner(
                         syntax_pattern.get(i + 1),
                         _language,
                     ),
-                );
+                    None,
+                )
+                .unwrap_or_else(|error| error.to_compile_error());
                 forward_ops.push(op_code);
             },
         }
@@ -3901,15 +4034,8 @@ fn generate_engine_syntax_pattern_arm_inner(
     // generation, actions, matching, and display.  An abstraction occupies
     // one trailing Scope field even though its surface names binder and body
     // separately.
-    let field_idents: Vec<syn::Ident> = field_layout(term_context, Some(syntax_pattern))
-        .slots
-        .iter()
-        .map(|slot| match &slot.source {
-            FieldSlotSource::Param(
-                TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. },
-            ) => syn::Ident::new("scope", proc_macro2::Span::call_site()),
-            _ => syn::Ident::new(&slot.name, proc_macro2::Span::call_site()),
-        })
+    let field_idents: Vec<_> = (0..fields.layout.slots.len())
+        .map(DisplayFieldBindings::ident)
         .collect();
 
     // Determine if we need parenthesization wrapping
@@ -3921,33 +4047,7 @@ fn generate_engine_syntax_pattern_arm_inner(
     } else {
         0
     };
-    if has_abstraction {
-        if is_multi_binder {
-            // Abstraction rules are never infix, no parenthesization needed
-            quote! {
-                #category::#match_label(#(#field_idents),*) => {
-                    let inner = scope.inner();
-                    let binder_names: Vec<String> = inner.unsafe_pattern.iter()
-                        .map(|b| b.0.pretty_name.as_ref().map(|s| s.to_string()).unwrap_or_else(|| "_".to_string()))
-                        .collect();
-                    // For multi-binder, binder_name is the joined list (used by some ops)
-                    let binder_name = binder_names.join(",");
-                    let _ = &binder_name;
-                    #(#forward_ops)*
-                }
-            }
-        } else {
-            // Abstraction rules are never infix, no parenthesization needed
-            quote! {
-                #category::#match_label(#(#field_idents),*) => {
-                    let inner = scope.inner();
-                    let binder_name = inner.unsafe_pattern.0.pretty_name.as_ref().map(|s| s.as_str()).unwrap_or("_");
-                    let _ = binder_name;
-                    #(#forward_ops)*
-                }
-            }
-        }
-    } else if field_idents.is_empty() {
+    if field_idents.is_empty() {
         quote! {
             #category::#match_label => {
                 #(#forward_ops)*
@@ -4026,25 +4126,32 @@ fn generate_engine_syntax_pattern_arm_inner(
 /// set. See the FENCE CAPTURE header of this file.
 fn generate_engine_pattern_op(
     op: &PatternOp,
-    abstraction_binder: &Option<String>,
-    _abstraction_body: &Option<String>,
-    _body_cat_ident: &Option<syn::Ident>,
+    fields: &mut DisplayFieldBindings<'_>,
     param_types: &HashMap<String, &TypeExpr>,
-    guard_params: &HashSet<String>,
-    token_text_params: &HashSet<String>,
     prev_outer_emits_value: bool,
     next_outer_emits_value: bool,
     outer_fence: Option<&str>,
     compact_member_arguments: bool,
     raw_region: bool,
-) -> TokenStream {
+    output: Option<&syn::Ident>,
+) -> syn::Result<TokenStream> {
+    let write = |text: TokenStream| match output {
+        Some(output) => quote! { #output.push_str(&(#text)); },
+        None => quote! { stack.push(DisplayTask::WriteString(#text)); },
+    };
     // Sep / Var ignore the outer flags; their emission already produces
     // self-contained spacing or atomic ident formatting.
     let _ = (prev_outer_emits_value, next_outer_emits_value);
-    match op {
+    Ok(match op {
         PatternOp::Sep { collection, separator, source } => {
             if let Some(chain_source) = source {
-                return generate_engine_chained_sep(chain_source, separator, raw_region);
+                return generate_engine_chained_sep(
+                    chain_source,
+                    separator,
+                    raw_region,
+                    fields,
+                    output,
+                );
             }
             let coll_name = collection.to_string();
             // A repetition owns the separators BETWEEN its elements, but its
@@ -4072,16 +4179,18 @@ fn generate_engine_pattern_op(
                 format!(" {} ", separator)
             };
 
-            if abstraction_binder.as_ref().map(|s| s.as_str()) == Some(&coll_name) {
-                // Iterate binder_names
+            let reference = fields.reference(collection, true)?;
+            let emit = write(quote! { parts.join(#sep_with_spaces) });
+            if reference.role == DisplayFieldRole::Binder {
+                let binder_names = fields.binder_names(reference);
                 quote! {
                     {
                         let mut parts = Vec::new();
-                        for name in &binder_names {
+                        for name in &(#binder_names) {
                             parts.push(name.clone());
                         }
                         #outer_spacing
-                        stack.push(DisplayTask::WriteString(parts.join(#sep_with_spaces)));
+                        #emit
                     }
                 }
             } else {
@@ -4105,7 +4214,7 @@ fn generate_engine_pattern_op(
                         None
                     }
                 });
-                let coll_ident = syn::Ident::new(&coll_name, proc_macro2::Span::call_site());
+                let coll_ident = DisplayFieldBindings::ident(reference.index);
                 // Roundtrip fix — FENCE CAPTURE (separator half 2026-07-24,
                 // loop-terminator half 2026-07-25). The joined text only
                 // re-parses if no ELEMENT carries, at bracket depth 0, either
@@ -4193,339 +4302,155 @@ fn generate_engine_pattern_op(
                         let mut parts = Vec::new();
                         #iter_body
                         #outer_spacing
-                        stack.push(DisplayTask::WriteString(parts.join(#sep_with_spaces)));
+                        #emit
                     }
                 }
             }
         },
         PatternOp::Var(id) => {
-            let ident = syn::Ident::new(&id.to_string(), proc_macro2::Span::call_site());
-            quote! {
-                stack.push(DisplayTask::WriteString(format!("{}", #ident)));
-            }
+            let reference = fields.reference(id, false)?;
+            write(fields.text(reference))
         },
         PatternOp::Opt { inner } => {
-            // Opt-Group: emit the inner segment GATED on the first
-            // Param's `is_some()`. By WPDS Opt-Group invariant, all
-            // inner Param fields share the same Some/None fate (the
-            // walker's optional-scope finalize/skip is atomic). Gating
-            // on the first Param's discriminant suffices.
-            //
-            // Inside the gated block, each inner Param's variant field
-            // is `Option<Box<Cat>>`; rebind to `&Cat` via
-            // `unwrap_or_unchecked`-style on `as_ref().unwrap()` (safe
-            // because the gating ensures Some).
-            // Phase 4 #3 (2026-05-12): gating_ident now also considers
-            // Op(Sep) — its `collection` param is the gating signal
-            // (Option<Vec<T>> / Option<HashBag<T>> / etc.). The first
-            // inner Param OR Sep-collection-param wins.
-            let gating_ident: Option<syn::Ident> = inner.iter().find_map(|expr| match expr {
-                SyntaxExpr::Param(id) => {
-                    Some(syn::Ident::new(&id.to_string(), proc_macro2::Span::call_site()))
-                },
-                SyntaxExpr::Op(PatternOp::Sep { collection, source: None, .. }) => {
-                    Some(syn::Ident::new(&collection.to_string(), proc_macro2::Span::call_site()))
-                },
-                _ => None,
-            });
-            let inner_bindings: Vec<TokenStream> = inner
-                .iter()
-                .filter_map(|expr| {
-                    match expr {
-                        SyntaxExpr::Param(id) => {
-                            let id_ident =
-                                syn::Ident::new(&id.to_string(), proc_macro2::Span::call_site());
-                            let inner_var = quote::format_ident!("__opt_{}", id);
-                            // Task #14 (Option<Guard>): a guard slot's field
-                            // is `Option<BehavioralPred>` — no Arc layer to
-                            // strip, so the `.map(|__b| __b.as_ref())` of the
-                            // term arm is E0599 (`BehavioralPred: !AsRef`).
-                            // Bind `&BehavioralPred` directly; rendering goes
-                            // through BehavioralPred's Display (`Top` renders
-                            // `true()`, display-stable under re-parse).
-                            if guard_params.contains(&id.to_string())
-                                || token_text_params.contains(&id.to_string())
-                            {
-                                Some(quote! {
-                                    let #inner_var: &_ = #id_ident.as_ref()
-                                        .expect("Opt-Group: inner display ran with None");
-                                })
-                            } else {
-                                Some(quote! {
-                                    let #inner_var: &_ = #id_ident.as_ref()
-                                        .map(|__b| __b.as_ref())
-                                        .expect("Opt-Group: inner display ran with None");
-                                })
-                            }
+            let mut parts = Vec::new();
+            let mut bindings = BTreeSet::new();
+            let used_start = fields.used.len();
+            let result = format_ident!("__optional_result_{}", fields.next_optional);
+            fields.next_optional += 1;
+            for (j, expr) in inner.iter().enumerate() {
+                let prev = if j == 0 {
+                    prev_outer_emits_value
+                } else {
+                    matches!(
+                        &inner[j - 1],
+                        SyntaxExpr::Param(_)
+                            | SyntaxExpr::TokenKind { .. }
+                            | SyntaxExpr::GuestBody { .. }
+                            | SyntaxExpr::Op(_)
+                    )
+                };
+                let next = if j + 1 == inner.len() {
+                    next_outer_emits_value
+                } else {
+                    matches!(
+                        &inner[j + 1],
+                        SyntaxExpr::Param(_)
+                            | SyntaxExpr::TokenKind { .. }
+                            | SyntaxExpr::GuestBody { .. }
+                            | SyntaxExpr::Op(_)
+                    )
+                };
+                let inner_fence = if inner[..j]
+                    .iter()
+                    .any(|expr| matches!(expr, SyntaxExpr::Literal(_)))
+                {
+                    match inner.get(j + 1) {
+                        Some(SyntaxExpr::Literal(literal)) if !fence_is_vacuous(literal) => {
+                            Some(literal.as_str())
                         },
-                        // Phase 4 #3 (2026-05-12): bind the Sep collection param
-                        // to a reference of the inner Vec/HashBag/etc. The field
-                        // type is `Option<Container<T>>` (no Box), so as_ref()
-                        // gives &Container<T> directly.
-                        SyntaxExpr::Op(PatternOp::Sep { collection, source: None, .. }) => {
-                            let id_ident = syn::Ident::new(
-                                &collection.to_string(),
-                                proc_macro2::Span::call_site(),
-                            );
-                            let inner_var = quote::format_ident!("__opt_{}", collection);
-                            Some(quote! {
-                                let #inner_var = #id_ident.as_ref()
-                                    .expect("Opt-Group: inner display ran with None");
-                            })
-                        },
+                        None => outer_fence,
                         _ => None,
                     }
-                })
-                .collect();
-            // Stage 3.3 (2026-04-30): mirror the outer SyntaxExpr::Literal
-            // spacing heuristic for inner positions, plus inject leading /
-            // trailing spaces at inner edges when the OUTER neighbour is a
-            // Param. This guarantees the Display→Parse roundtrip for any
-            // optional-group position whose word-literals would otherwise
-            // glom together with adjacent Param-formatted text under the
-            // lexer's maximal-munch keyword recognition.
-            //
-            // Rules (per inner index `j`):
-            //  * `is_word`: same lexer-aligned predicate as the outer arm —
-            //    non-empty, ident-class chars only, non-numeric leading.
-            //  * `inner_3case_force`: when the inner position is between two
-            //    Params, force `(" ", " ")` — matches outer behaviour for
-            //    `["a", "+", "b"]` shapes.
-            //  * Leading-space sources: (a) inner-prev is a Param + is_word;
-            //    (b) is_first AND outer-prev is a Param + is_word;
-            //    (c) inner_3case_force.
-            //  * Trailing-space sources: (a) is_word AND any inner-next exists
-            //    (covers Lit→Lit-word AND Lit→Param);
-            //    (b) is_last AND outer-next is a Param + is_word;
-            //    (c) inner_3case_force.
-            //  * Param at inner-edge with outer-adjacent Param: emit an
-            //    explicit `result.push_str(" ");` because Param widths are
-            //    unbounded and adjacency would re-lex into a single token.
-            //  * Nested Op inside Opt: emit `compile_error!` — the parser side
-            //    rejects this construction at `binder.rs:347`, so the Display
-            //    side must as well, surfaced at language! macro expansion.
-            let inner_parts: Vec<TokenStream> = inner
-                .iter()
-                .enumerate()
-                .map(|(j, expr)| {
-                    let inner_prev_emits_value = j > 0
-                        && matches!(
-                            inner.get(j - 1),
-                            Some(
-                                SyntaxExpr::Param(_)
-                                    | SyntaxExpr::TokenKind { .. }
-                                    | SyntaxExpr::GuestBody { .. }
-                                    | SyntaxExpr::Op(_)
-                            )
-                        );
-                    let inner_next_emits_value = inner.get(j + 1).map(|e| {
-                        matches!(
-                            e,
-                            SyntaxExpr::Param(_)
-                                | SyntaxExpr::TokenKind { .. }
-                                | SyntaxExpr::GuestBody { .. }
-                                | SyntaxExpr::Op(_)
-                        )
-                    });
-                    let is_first = j == 0;
-                    let is_last = j + 1 == inner.len();
-                    // FENCE CAPTURE inside an optional group: the terminator is
-                    // the next INNER literal, or — at the group's last position
-                    // — the literal that follows the group in the outer
-                    // template. Only interior inner positions qualify (a literal
-                    // must precede them inside the group), which is the same
-                    // leading-operand exclusion `syntax_fence_after` applies.
-                    let inner_fence: Option<String> = match inner[..j]
-                        .iter()
-                        .any(|e| matches!(e, SyntaxExpr::Literal(_)))
-                    {
-                        false => None,
-                        true => match inner.get(j + 1) {
-                            Some(SyntaxExpr::Literal(lit)) if !fence_is_vacuous(lit) => {
-                                Some(lit.clone())
-                            },
-                            None => outer_fence.map(|f| f.to_string()),
-                            _ => None,
-                        },
-                    };
-                    match expr {
-                        SyntaxExpr::Literal(s) => {
-                            let is_word = !s.is_empty()
-                                && s.chars().all(|c| c.is_alphanumeric() || c == '_')
-                                && !s.chars().next().unwrap().is_numeric();
-                            let inner_3case_force = inner_prev_emits_value
-                                && inner_next_emits_value.unwrap_or(false);
-                            let need_prefix = (inner_prev_emits_value && is_word)
-                                || (is_first && prev_outer_emits_value && is_word)
-                                || inner_3case_force;
-                            let need_suffix = (is_word && !is_last)
-                                || (is_last && next_outer_emits_value && is_word)
-                                || inner_3case_force;
-                            let prefix = if need_prefix { " " } else { "" };
-                            let suffix = if need_suffix { " " } else { "" };
-                            let raw = format!("{}{}{}", prefix, s, suffix);
-                            quote! { result.push_str(#raw); }
-                        },
-                        SyntaxExpr::Param(id) => {
-                            let inner_var = quote::format_ident!("__opt_{}", id);
-                            let leading = if is_first && prev_outer_emits_value {
-                                quote! { result.push_str(" "); }
-                            } else {
-                                quote! {}
-                            };
-                            let trailing = if is_last && next_outer_emits_value {
-                                quote! { result.push_str(" "); }
-                            } else {
-                                quote! {}
-                            };
-                            let body = match inner_fence
-                                .as_deref()
-                                .and_then(|f| fence_slice_expr(None, Some(f)))
-                            {
-                                Some(delims) => quote! {
-                                    result.push_str(&mettail_runtime::group_if_bare_delims(
-                                        &format!("{}", #inner_var), #delims,
-                                    ));
+                } else {
+                    None
+                };
+                let before = fields.used.len();
+                match expr {
+                    SyntaxExpr::Literal(literal) => {
+                        let word = !literal.is_empty()
+                            && literal.chars().all(|c| c.is_alphanumeric() || c == '_')
+                            && !literal.chars().next().unwrap().is_numeric();
+                        let between = j > 0 && prev && j + 1 < inner.len() && next;
+                        let prefix = if (prev && word) || between { " " } else { "" };
+                        let suffix = if (word && (j + 1 < inner.len() || next)) || between {
+                            " "
+                        } else {
+                            ""
+                        };
+                        let text = format!("{prefix}{literal}{suffix}");
+                        parts.push(quote! { #result.push_str(#text); });
+                    },
+                    SyntaxExpr::Param(_)
+                    | SyntaxExpr::TokenKind { .. }
+                    | SyntaxExpr::GuestBody { .. } => {
+                        let reference = match expr {
+                            SyntaxExpr::Param(id) => fields.reference(id, true)?,
+                            _ => fields.capture(expr)?,
+                        };
+                        let text = fields.text(reference);
+                        let text = if matches!(expr, SyntaxExpr::Param(_)) {
+                            match inner_fence.and_then(|f| fence_slice_expr(None, Some(f))) {
+                                Some(delimiters) => {
+                                    quote! { mettail_runtime::group_if_bare_delims(&(#text), #delimiters) }
                                 },
-                                None => quote! {
-                                    result.push_str(&format!("{}", #inner_var));
-                                },
-                            };
-                            quote! {
-                                #leading
-                                #body
-                                #trailing
+                                None => text,
                             }
-                        },
-                        // L9-3: STAGE 3 renders a captured token's text inside an
-                        // optional group. INERT in STAGE 1 (unconstructable).
-                        SyntaxExpr::TokenKind { .. } | SyntaxExpr::GuestBody { .. } => quote! {},
-                        SyntaxExpr::Op(PatternOp::Sep { collection, separator, source: None }) => {
-                            // Phase 4 #3 (2026-05-12): Sep inside *opt.
-                            // Iterate `__opt_<coll_name>` joining elements
-                            // with the separator. The container's coll_kind
-                            // determines iteration shape: Vec yields bare
-                            // elements; HashBag yields (item, count);
-                            // HashSet yields bare elements (and sorts);
-                            // HashMap yields (k, v) pair-wise.
-                            let inner_var = quote::format_ident!("__opt_{}", collection);
-                            let coll_name = collection.to_string();
-                            let sep_with_spaces = format!(" {} ", separator);
-                            // Phase 4 #5b (2026-05-12): also recognize
-                            // `TypeExpr::Map` (HashMap(K, V) form).
-                            let coll_kind = param_types.get(&coll_name).and_then(|ty| {
-                                if let TypeExpr::Collection { coll_type, .. } = ty {
-                                    Some(coll_type.clone())
-                                } else if let TypeExpr::Map { .. } = ty {
-                                    Some(mettail_ast::types::CollectionType::HashMap)
-                                } else {
-                                    None
-                                }
-                            });
-                            // FENCE CAPTURE — same fence set as a top-level
-                            // repetition: the separator plus the loop's
-                            // terminating literal (inner, or the outer one when
-                            // the list closes the optional group).
-                            let elem_delims =
-                                fence_slice_expr(Some(separator), inner_fence.as_deref())
-                                    .unwrap_or_else(|| quote! { &[] });
-                            let iter_body = match coll_kind {
-                                Some(mettail_ast::types::CollectionType::Vec) => quote! {
-                                    for item in #inner_var.iter() {
-                                        parts.push(mettail_runtime::group_if_bare_delims(&item.to_string(), #elem_delims));
-                                    }
-                                },
-                                Some(mettail_ast::types::CollectionType::HashSet) => quote! {
-                                    for item in #inner_var.iter() {
-                                        parts.push(mettail_runtime::group_if_bare_delims(&item.to_string(), #elem_delims));
-                                    }
-                                    parts.sort();
-                                },
-                                Some(mettail_ast::types::CollectionType::HashMap) => quote! {
-                                    for (k, v) in #inner_var.iter() {
-                                        parts.push(format!("{} : {}", k, v));
-                                    }
-                                    parts.sort();
-                                },
-                                // #74: an `Unset` PathMap entry renders as the
-                                // bare key. (Unreachable for an INLINE binder
-                                // collection — see the sibling arms.)
-                                Some(mettail_ast::types::CollectionType::PathMap) => quote! {
-                                    for entry in #inner_var.iter() {
-                                        parts.push(match entry {
-                                            mettail_runtime::PathMapEntryRef::Set(k) => {
-                                                format!("{}", k)
-                                            }
-                                            mettail_runtime::PathMapEntryRef::Map(k, inner) => {
-                                                format!("{} : {}", k, inner)
-                                            }
-                                        });
-                                    }
-                                    parts.sort();
-                                },
-                                Some(mettail_ast::types::CollectionType::HashBag) | None => {
-                                    quote! {
-                                        for (item, count) in #inner_var.iter() {
-                                            for _ in 0..count {
-                                                parts.push(mettail_runtime::group_if_bare_delims(&item.to_string(), #elem_delims));
-                                            }
-                                        }
-                                        parts.sort();
-                                    }
-                                },
-                            };
-                            quote! {
-                                {
-                                    let mut parts: Vec<String> = Vec::new();
-                                    #iter_body
-                                    result.push_str(&parts.join(#sep_with_spaces));
-                                }
-                            }
-                        },
-                        SyntaxExpr::Op(_inner_op) => {
-                            // Other nested PatternOps (Zip, Map, Var, Opt) inside
-                            // *opt are out of pilot scope. The WPDS binder
-                            // classifier returns None for these.
-                            quote! {
-                                compile_error!(
-                                    "nested non-Sep PatternOp inside #opt(...) is \
-                                     not supported. Rewrite the grammar to \
-                                     flatten the inner ops, or open an issue if \
-                                     your grammar genuinely needs nested \
-                                     optionality with Zip/Map/Var/Opt."
-                                );
-                            }
-                        },
-                    }
-                })
-                .collect();
-            if let Some(gating) = gating_ident {
-                quote! {
-                    {
-                        if #gating.is_some() {
-                            let mut result = String::new();
-                            #(#inner_bindings)*
-                            #(#inner_parts)*
-                            stack.push(DisplayTask::WriteString(result));
-                        }
-                    }
+                        } else {
+                            text
+                        };
+                        let leading = (j == 0 && prev_outer_emits_value)
+                            || (j > 0
+                                && is_direct_surface_capture(inner.get(j - 1))
+                                && is_direct_surface_capture(Some(expr)));
+                        let trailing = j + 1 == inner.len() && next_outer_emits_value;
+                        parts.push(quote! {
+                            if #leading { #result.push(' '); }
+                            #result.push_str(&(#text));
+                            if #trailing { #result.push(' '); }
+                        });
+                    },
+                    SyntaxExpr::Op(operation) => {
+                        parts.push(generate_engine_pattern_op(
+                            operation,
+                            fields,
+                            param_types,
+                            prev,
+                            next,
+                            inner_fence,
+                            compact_member_arguments,
+                            raw_region,
+                            Some(&result),
+                        )?);
+                    },
                 }
-            } else {
-                // No Param inside the optional — emit unconditional
-                // (literal-only optional groups are unusual but valid).
-                quote! {
-                    {
-                        let mut result = String::new();
-                        #(#inner_parts)*
-                        stack.push(DisplayTask::WriteString(result));
-                    }
+                if !matches!(expr, SyntaxExpr::Op(PatternOp::Opt { .. })) {
+                    bindings.extend(
+                        fields.used[before..]
+                            .iter()
+                            .copied()
+                            .filter(|&index| fields.layout.slots[index].optional),
+                    );
                 }
+            }
+            let gating = bindings.iter().next().copied().or_else(|| {
+                fields.used[used_start..]
+                    .iter()
+                    .copied()
+                    .find(|&index| fields.layout.slots[index].optional)
+            });
+            let bindings = bindings.into_iter().map(|index| {
+                let field = DisplayFieldBindings::ident(index);
+                quote! { let #field = #field.as_ref().expect("optional display fields must share presence"); }
+            });
+            let emit = write(quote! { #result });
+            let present = quote! {
+                let mut #result = String::new();
+                #(#bindings)*
+                #(#parts)*
+                #emit
+            };
+            match gating {
+                Some(index) => {
+                    let gating = DisplayFieldBindings::ident(index);
+                    quote! { if #gating.is_some() { #present } }
+                },
+                None => quote! { { #present } },
             }
         },
         PatternOp::Zip { .. } | PatternOp::Map { .. } => {
             quote! { /* zip/map should be chained with #sep */ }
         },
-    }
+    })
 }
 
 /// Generate engine code for chained #zip().#map().#sep() pattern
@@ -4533,11 +4458,21 @@ fn generate_engine_chained_sep(
     source: &PatternOp,
     separator: &str,
     raw_region: bool,
-) -> TokenStream {
+    fields: &mut DisplayFieldBindings<'_>,
+    output: Option<&syn::Ident>,
+) -> syn::Result<TokenStream> {
     if let PatternOp::Map { source: map_source, params, body } = source {
-        if let PatternOp::Zip { left, .. } = map_source.as_ref() {
-            let left_name = left.to_string();
-            let left_ident = syn::Ident::new(&left_name, proc_macro2::Span::call_site());
+        if let PatternOp::Zip { left, right } = map_source.as_ref() {
+            let collection = fields.reference(left, true)?;
+            let binder = fields.reference(right, true)?;
+            if binder.role != DisplayFieldRole::Binder {
+                return Err(syn::Error::new_spanned(
+                    right,
+                    "display zip requires its declared binder scope",
+                ));
+            }
+            let left_ident = DisplayFieldBindings::ident(collection.index);
+            let binder_names = fields.binder_names(binder);
 
             let format_code = generate_engine_map_body_format(params, body);
             let sep_str = if raw_region {
@@ -4546,9 +4481,14 @@ fn generate_engine_chained_sep(
                 format!("{} ", separator)
             };
 
-            return quote! {
+            let emit = match output {
+                Some(output) => quote! { #output.push_str(&parts.join(#sep_str)); },
+                None => quote! { stack.push(DisplayTask::WriteString(parts.join(#sep_str))); },
+            };
+            return Ok(quote! {
                 {
                     let mut parts = Vec::new();
+                    let binder_names = #binder_names;
                     for (i, item) in #left_ident.iter().enumerate() {
                         let binder_name = binder_names.get(i).map(|s| s.as_str()).unwrap_or("_");
                         let mut part = String::new();
@@ -4556,12 +4496,12 @@ fn generate_engine_chained_sep(
                         parts.push(part);
                     }
                     parts.sort();
-                    stack.push(DisplayTask::WriteString(parts.join(#sep_str)));
+                    #emit
                 }
-            };
+            });
         }
     }
-    quote! { /* unhandled chained pattern */ }
+    Ok(quote! {})
 }
 
 /// Generate format code from map body for the engine (builds into `part` String)
@@ -5708,6 +5648,7 @@ mod tests {
                  Local . left:{source}, right:{source} |- left \"local\" right {closing} : {source}; \
                  Foreign . left:{other}, right:{source} |- left \"foreign\" right {closing} : {source}; \
                  Complex . left:{source}, args:Vec({source}) |- left \".\" name@Ident \"(\" args.*sep(\",\") \")\" : {source}; \
+                 Unclassified . left:{source}, *opt(value:{source}) |- left \"[\" *opt(value) \"]\" : {source}; \
                  Quote . value:{source} |- \"@\" value : Quoted prefix(220); \
                  }}, equations {{}}, rewrites {{}},",
             )).expect("tail classification fixture must parse");
@@ -5720,8 +5661,13 @@ mod tests {
                 format!("{source}::Foreign(..)=>true")
             };
             proptest::prop_assert!(emitted.contains(&foreign), "foreign frame policy: {emitted}");
+            let classified = language.terms.iter().find(|rule| rule.label == "Complex").unwrap();
+            proptest::prop_assert!(crate::gen::runtime::wpda_codegen::infix::classify_rule_public(classified).is_some());
+            proptest::prop_assert!(emitted.contains(&format!("{source}::Complex(..)=>true")), "captured mixfix retains its precedence policy");
+            let unclassified = language.terms.iter().find(|rule| rule.label == "Unclassified").unwrap();
+            proptest::prop_assert!(crate::gen::runtime::wpda_codegen::infix::classify_rule_public(unclassified).is_none());
             proptest::prop_assert!(emitted.contains(&format!(
-                "{source}::Complex(__lead,_,_)=>{{!__lead.__renders_sigil_led_primary()}}",
+                "{source}::Unclassified(__lead,_)=>{{!__lead.__renders_sigil_led_primary()}}",
             )), "unclassified frame must retain its existing policy");
         }
 

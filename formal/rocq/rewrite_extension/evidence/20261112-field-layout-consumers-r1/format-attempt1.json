@@ -1,0 +1,19 @@
+{
+  "command": [
+    "rustfmt",
+    "--edition",
+    "2021",
+    "--config",
+    "skip_children=true",
+    "macros/src/gen/syntax/var_inference.rs",
+    "macros/src/gen/runtime/language.rs",
+    "macros/src/gen/term_ops/match_pattern.rs",
+    "macros/tests/support/language_recursion_recursive_oracle.rs",
+    "macros/tests/support/scope_layout_activation.rs",
+    "macros/tests/fixtures/scope_layout_activation.rs"
+  ],
+  "exit_code": 0,
+  "seconds": 0.078,
+  "log": "format-attempt1.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

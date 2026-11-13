@@ -1,0 +1,16 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T19:01:41.057186+00:00",
+  "plan_progress": 28290,
+  "source_hashes": {
+    "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+    "formal/rocq/prattail_wpda_runtime/theories/InfixClassifierProjection.v": "70841d706705563c121df0e5423f93b2ea0bb3cdbd0afae230aa705448a34245",
+    "formal/rocq/prattail_wpda_runtime/theories/BindingPowerAdmission.v": "7706f057cfdcae1ab38d9946c8c690498d3fefbfbf3a511b445715080bddb9cf",
+    "formal/rocq/prattail_wpda_runtime/theories/BindingPowerAdmission.vo": "9748d7559fe292bdce30c09d1a991510e8d859ca560ccb1d1de45dfb54531321",
+    "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+    "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284"
+  },
+  "new_proofs": 0,
+  "boundary": "Existing proofs establish exact coordinates, ordering, binding-power payload preservation, and scope pattern/body identity. Generated behavior tests check display correspondence. This receipt does not prove the entire display emitter or parser.",
+  "binding_power_original_proof_commit": "be47d614052d24206158f4827eb3c9f4d459db52"
+}

@@ -1,0 +1,15 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T20:44:39.992849+00:00",
+  "model": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+  "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+  "laws": [
+    "completion_retains_every_walk_position",
+    "metadata_projection_cannot_reorder_or_deduplicate_sources",
+    "complete_metadata_projection_retains_each_exact_slot",
+    "a_selected_trailing_arrow_scope_preserves_every_prefix_field"
+  ],
+  "new_proofs": 0,
+  "implementation_reuse": "The pre-scope path reuses the unchanged regular opaque carrier branches. The cast shortcut requires exactly one original required parameter slot.",
+  "boundary": "The formal model proves slot and prefix preservation. It does not prove Rust cloning. Generated substitution properties check exact opaque payload preservation."
+}

@@ -1,0 +1,755 @@
+{
+  "task": 14213,
+  "model": "theories/RewriteVariantFieldLayout.v",
+  "model_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+  "reused_contract": "formal/rocq/rewrite_extension/contracts/RewriteVariantFieldLayout.json",
+  "declarations": [
+    {
+      "declaration": "leaf_slot_preserves_original_identity_and_optionality",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "reached_has_an_exact_parameter_occurrence",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "auxiliary_capture_spellings_cannot_hide_a_parameter",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "completion_retains_every_walk_position",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "completion_preserves_every_declared_parameter",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "completion_invents_no_parameter_origin",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "completed_layout_has_both_semantic_storage_associations",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "no_pattern_preserves_the_original_declaration_roster",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "selected_scope_retains_the_entire_prefix",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "no_selected_scope_adds_no_special_trailing_field",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "selected_scope_comes_from_the_original_top_level_roster",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "false_membership_has_no_filtered_occurrence",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "missing_completion_has_no_selected_parameter",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "selected_scope_occurs_once_after_the_complete_prefix",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_lookup_retains_original_parameter_and_declared_optionality",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_source_yield_retains_its_complete_payload",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "actual_parameter_runs_retain_every_source_payload",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_top_level_scope_survives_the_existing_finite_run",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "selected_scope_retains_its_exact_source_observation",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "the_selected_scope_belongs_to_the_same_source_roster",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "exact_walk_insertions_derive_parameter_provenance",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "exact_walk_insertions_exclude_the_selected_scope",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_bound_completion_derives_both_argument_associations",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_bound_completion_appends_the_selected_scope_once",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "complete_metadata_projection_retains_each_exact_slot",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "metadata_projection_cannot_reorder_or_deduplicate_sources",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "optionality_updates_preserve_all_other_field_flags",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "optional_scopes_retain_their_full_domain_and_body",
+      "property_group": "layout-scope-interface",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. The completed indexed consumer tasks supply scope carrier and reconstruction checks.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_nested_optional_capture_keeps_independent_presence"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "optional_multiple_scopes_retain_both_flags",
+      "property_group": "layout-scope-interface",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. The completed indexed consumer tasks supply scope carrier and reconstruction checks.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_nested_optional_capture_keeps_independent_presence"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "scope_fields_cannot_be_represented_as_ordinary_optional_children",
+      "property_group": "layout-scope-interface",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. The completed indexed consumer tasks supply scope carrier and reconstruction checks.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_nested_optional_capture_keeps_independent_presence"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "shared_projection_composes_with_existing_argument_association",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "actual_leaf_metadata_cannot_retain_an_optional_group",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_bound_completed_metadata_has_no_optional_groups",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_bound_completed_projection_joins_the_same_parameter_store",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_scope_in_the_prefix_requires_the_typed_scope_carrier",
+      "property_group": "layout-scope-interface",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. The completed indexed consumer tasks supply scope carrier and reconstruction checks.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_nested_optional_capture_keeps_independent_presence"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "optional_single_collections_remain_regular",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "required_single_collections_keep_the_collection_shape",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "captures_never_select_a_collection_shape",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "joined_source_projection_retains_parameter_and_type_identity",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "classification_retains_the_complete_original_metadata",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "only_the_exact_required_arrow_scope_can_supply_the_trailing_field",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_selected_trailing_arrow_scope_preserves_every_prefix_field",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "no_selected_scope_retains_all_fields_in_the_ordinary_variant",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "declaration_order_remains_exact_through_classification",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_scope_metadata_recovers_its_original_kind_and_type",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "classified_source_binders_use_the_same_parameter_and_arrow_observations",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "shared_metadata_is_compatible_with_an_already_identical_roster",
+      "property_group": "layout-source-metadata",
+      "behavior_contract": "Compare the enum and VariantKind producers on the same generated source. Check exact source/type joins, every FieldInfo flag, storage position, duplicate, and both argument associations. Preserve explicit extraction assumptions.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_scope_display_uses_each_physical_body",
+        "activated_native_eval_uses_storage_order_and_optional_values"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "corrected_fallback_retains_an_omitted_optional_scope",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "an_optional_multiple_scope_does_not_become_the_selected_scope",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "repeated_surface_occurrences_survive_without_extra_fallback_copies",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_capture_with_the_same_spelling_does_not_remove_a_parameter",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "reordered_parameters_keep_distinct_identity_even_with_equal_metadata",
+      "property_group": "layout-identity",
+      "behavior_contract": "Generate layouts with equal names, equal field types, distinct source parameters, token captures, and guest captures. Compare original parameter identity and declared optionality at every storage position.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "non_selected_scope_parameters_remain_before_the_selected_scope",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "the_old_scope_omission_cannot_satisfy_complete_associations",
+      "property_group": "layout-completion",
+      "behavior_contract": "Generate declarations and independent pattern orders. Check both semantic/storage associations, repeated occurrences, omitted declarations, and the unchanged no-pattern roster. Compare full payloads, not field types alone.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_surface_keeps_permutations_repeats_and_capture_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "the_actual_reader_yields_optional_scopes_from_the_same_source",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "source_selection_does_not_promote_an_optional_multiple_scope",
+      "property_group": "layout-scope-selection",
+      "behavior_contract": "Generate top-level and nested optional single/multiple scopes. Select the first top-level multiple scope, otherwise the first single scope. Keep non-selected scopes and append the selected scope exactly once after the unchanged walk prefix.",
+      "tests": [
+        "complete_layout_retains_occurrences_and_original_parameters",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activated_scope_display_uses_each_physical_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "observed_optional_scope_body_keeps_its_declared_value",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "the_same_source_supplies_reader_completion_and_exact_scope_metadata",
+      "property_group": "layout-scope-interface",
+      "behavior_contract": "Inspect scope metadata at every generated layout position. Retain the original type, domain/body, single/multiple flag, and optionality. The completed indexed consumer tasks supply scope carrier and reconstruction checks.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_nested_optional_capture_keeps_independent_presence"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "an_abstraction_leaf_cannot_claim_a_simple_or_optional_source",
+      "property_group": "layout-source-observations",
+      "behavior_contract": "Run the existing TermParamLeaves iterator over generated nested Optional groups. Check every original parameter kind, name, type handle, and ancestry flag against the same source. Reject wrong-kind adapter observations in test controls.",
+      "tests": [
+        "metadata_and_enums_preserve_storage_source_associations",
+        "activated_optional_scopes_preserve_presence_and_empty_binders",
+        "activated_scope_storage_preserves_outer_depth_and_free_identity"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_nonfinal_scope_keeps_no_pattern_declaration_order",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    },
+    {
+      "declaration": "a_non_arrow_scope_does_not_supply_a_legacy_binder",
+      "property_group": "layout-classification",
+      "behavior_contract": "Compare all five VariantKind cases against the actual produced slot roster. A trailing binder needs the exact selected required Arrow scope. Preserve every prefix field and no-pattern declaration order. Keep optional sole collections Regular and required sole collections Collection.",
+      "tests": [
+        "sole_collection_classification_preserves_presence",
+        "no_pattern_layout_keeps_source_order_and_scope_classification",
+        "activation_completion_distinguishes_equal_names_and_nonarrow_scopes"
+      ],
+      "status": "passed"
+    }
+  ],
+  "test_sources": [
+    "macros/tests/support/scope_layout_activation.rs",
+    "macros/tests/fixtures/scope_layout_activation.rs",
+    "macros/tests/support/prattail_bridge_recursive_oracle.rs",
+    "macros/tests/support/scope_field_metadata.rs"
+  ],
+  "additional_behavior_tests": [
+    "activated_optional_guest_and_guard_render_exact_payload",
+    "capture_eval_refuses_ambiguous_authored_bindings",
+    "activated_operand_precedence_follows_occurrences",
+    "activated_exact_capture_and_binder_spacing",
+    "nested_binder_collection_keeps_exact_projection"
+  ],
+  "status": "scoped_checks_passed",
+  "display_proof_reuse": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261111-scope-layout-activation-r1/display-proof-reuse.json",
+    "boundary": "The existing models prove coordinate, ordering, threshold-payload, and scope identity laws. Generated implementation properties check display correspondence.",
+    "properties": [
+      {
+        "models": [
+          "InfixClassifierProjection.syntax_preserves_length_and_every_position",
+          "InfixClassifierProjection.map_nth_exact",
+          "BindingPowerAdmission.assignment_preserves_original_pair_and_payload",
+          "BindingPowerAdmission.successful_publication_is_exact_original_table",
+          "BindingPowerAdmission.same_pair_level_is_associativity_independent",
+          "BindingPowerAdmission.postfix_has_no_right_recursive_slot"
+        ],
+        "tests": [
+          "activated_operand_precedence_follows_occurrences"
+        ]
+      },
+      {
+        "models": [
+          "RewriteScopeActionAssociation.a_selected_action_retains_its_exact_source_name_and_path",
+          "RewriteScopeActionAssociation.present_scope_retains_its_own_pattern_and_body_once",
+          "RewriteScopeActionAssociation.single_binder_requires_exactly_one_name",
+          "RewriteScopeActionAssociation.successful_assembly_preserves_the_supplied_layout_order",
+          "RewriteIndexedScopeIdentity.empty_multiple_scope_still_observes_its_body",
+          "RewriteIndexedScopeIdentity.optional_presence_cannot_equal_absence"
+        ],
+        "tests": [
+          "activated_exact_capture_and_binder_spacing",
+          "activated_optional_scopes_preserve_presence_and_empty_binders",
+          "activated_scope_display_uses_each_physical_body"
+        ]
+      }
+    ],
+    "status": "passed"
+  },
+  "optional_binder_proof_reuse": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261111-scope-layout-activation-r1/optional-binder-proof-reuse.json",
+    "laws": [
+      "TermParamReaderProjection.finite_next_preserves_yield_rest_and_trace",
+      "TermParamReaderProjection.optional_children_before_siblings",
+      "TermParamReaderProjection.optional_child_preorder",
+      "TermParamReaderProjection.nonoptional_yield_retains_origin"
+    ],
+    "tests": [
+      "nested_binder_collection_keeps_exact_projection"
+    ],
+    "status": "passed"
+  },
+  "substitution_proof_reuse": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261111-scope-layout-activation-r1/substitution-proof-reuse.json",
+    "tests": [
+      "activated_cast_shortcut_requires_one_original_storage_slot",
+      "activated_binder_substitution_retains_opaque_payloads",
+      "activated_environment_cast_skips_repeated_and_capture_fields"
+    ],
+    "claim": "Reuse exact slot and prefix laws plus the unchanged Regular opaque-carrier operations. Payload preservation is checked through generated substitution."
+  },
+  "fixture_admission": {
+    "positive": "The surface fixture uses the existing full expand_language entry point with authored token captures.",
+    "negative": "activation_omitted_required_value_retains_layout_and_refuses_parser_action retains omitted-field coverage and checks refusal to invent a required value."
+  },
+  "validation_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json"
+}

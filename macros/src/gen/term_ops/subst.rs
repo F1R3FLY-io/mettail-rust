@@ -1086,6 +1086,11 @@ fn emit_pre_field_decl_list(
                 let ty = field.semantic_boundary_carrier_type();
                 return quote! { #carrier: #ty };
             }
+            if field.is_opaque_leaf() {
+                let carrier = format_ident!("pf{}_text", i);
+                let ty = field.opaque_leaf_type();
+                return quote! { #carrier: #ty };
+            }
             if field.is_predicate {
                 let pred_name = format_ident!("pf{}_pred", i);
                 // Task #14 (Option<Guard>): Option-aware pre-scope decl —
@@ -1674,6 +1679,13 @@ fn generate_var_visit_arm(cat: &Ident, label: &Ident, language: &LanguageDef) ->
         if source_name == cat_name {
             continue;
         }
+        let layout = crate::gen::capture::field_layout(tc, rule.syntax_pattern.as_deref());
+        if !matches!(layout.slots.as_slice(), [crate::gen::capture::FieldSlot {
+            source: crate::gen::capture::FieldSlotSource::Param(param), optional: false, ..
+        }] if std::ptr::eq(*param, &tc[0]))
+        {
+            continue;
+        }
         // Dedup: only the first cast rule per source_cat (source-order).
         if !seen_sources.insert(source_name.clone()) {
             continue;
@@ -2235,6 +2247,13 @@ fn emit_pre_field_visit_alloc(
             alloc_stmts.push(quote! {
                 let #carrier = #name.clone();
             });
+            assemble_refs.push(quote! { #carrier });
+            continue;
+        }
+
+        if field.is_opaque_leaf() {
+            let carrier = format_ident!("pf{}_text", i);
+            alloc_stmts.push(quote! { let #carrier = #name.clone(); });
             assemble_refs.push(quote! { #carrier });
             continue;
         }
@@ -3229,6 +3248,10 @@ fn emit_pre_field_assemble_slot_pattern(
                 let carrier = format_ident!("pf{}_data", i);
                 return quote! { #carrier };
             }
+            if field.is_opaque_leaf() {
+                let carrier = format_ident!("pf{}_text", i);
+                return quote! { #carrier };
+            }
             if field.is_predicate {
                 let pred_name = format_ident!("pf{}_pred", i);
                 return quote! { #pred_name };
@@ -3270,6 +3293,9 @@ fn emit_pre_field_extracts(
                 return scope_field_extract(i, "pf", field, &format_ident!("pre_field_{}", i));
             }
             if field.is_semantic_boundary(language) {
+                return quote! {};
+            }
+            if field.is_opaque_leaf() {
                 return quote! {};
             }
             if field.is_predicate {
@@ -3372,6 +3398,10 @@ fn emit_pre_field_constructs(
             }
             if field.is_semantic_boundary(language) {
                 let carrier = format_ident!("pf{}_data", i);
+                return quote! { #carrier, };
+            }
+            if field.is_opaque_leaf() {
+                let carrier = format_ident!("pf{}_text", i);
                 return quote! { #carrier, };
             }
             if field.is_predicate {
@@ -4024,26 +4054,9 @@ fn rule_to_variant_kind_with_source<'a>(
         return VariantKind::Literal { label };
     }
 
-    // L9-3/L9-4: a capture-bearing rule (`b@Tok` / `*flt(node, open, close)`)
-    // must go through the capture-aware builder so its opaque-leaf field
-    // (token-text `String` / `Arc<FltNode>`) is stamped `opaque_leaf` — checked
-    // FIRST, so it fires whether the term context is empty (`Some([])`), absent
-    // (`None`), or non-empty. `capture_layout` reads only the syntax pattern.
-    // Without this a bare `Label . |- *flt(…) : Cat` (empty/absent context)
-    // falls to `variant_kind_from_items`, which yields a plain NonTerminal
-    // `FieldInfo { category: FltNode, opaque_leaf: None }`; every term-op emitter
-    // that recurses by category — notably the Dovetail e-graph add/build, which
-    // synthesizes `__mettail_dovetail_{add,build}_flt_node…` for a real category
-    // — then fails to resolve, since an opaque leaf has no such recursion fns.
     if let Some(sp) = rule.syntax_pattern.as_deref() {
-        if sp.iter().any(|e| {
-            matches!(
-                e,
-                mettail_ast::grammar::SyntaxExpr::TokenKind { .. }
-                    | mettail_ast::grammar::SyntaxExpr::GuestBody { .. }
-            )
-        }) {
-            let ctx = rule.term_context.as_deref().unwrap_or(&[]);
+        let ctx = rule.term_context.as_deref().unwrap_or(&[]);
+        if crate::gen::capture::capture_layout(ctx, sp).is_some() {
             return variant_kind_from_term_context_with_source(&label, ctx, Some(sp), source);
         }
     }
@@ -4060,14 +4073,6 @@ fn rule_to_variant_kind_with_source<'a>(
     variant_kind_from_items_with_source(&label, &rule.items, &rule.bindings, source)
 }
 
-/// Create VariantKind from new-style term_context.
-///
-/// `syntax_pattern` is threaded so that a rule containing one or more `v@Tok`
-/// captures (L9-3) builds its `FieldInfo` list from the SAME
-/// `capture_layout` sp-walk that `gen/types/enums.rs` uses for the variant
-/// definition — keeping the term-op patterns positionally aligned with the
-/// generated enum. Capture-free rules skip that branch and keep the
-/// byte-identical term_context walk below.
 pub(crate) fn variant_kind_from_term_context(
     label: &Ident,
     ctx: &[TermParam],
@@ -4117,190 +4122,79 @@ fn try_variant_kind_from_term_context<'a>(
             ));
         }
     }
-    if let Some(sp) = syntax_pattern {
-        if let Some(layout) = crate::gen::capture::capture_layout(ctx, sp) {
-            let pre_scope_fields: Vec<FieldInfo> = layout
-                .non_scope
-                .iter()
-                .map(|f| {
-                    let mut info = match &f.kind {
-                        crate::gen::capture::CaptureFieldKind::TokenText => {
-                            field_info_for_token_capture()
-                        },
-                        crate::gen::capture::CaptureFieldKind::GuestBody { kind, .. } => {
-                            let mettail_ast::grammar::DelimitedRegionKind::Flt = kind;
-                            field_info_for_guest_body()
-                        },
-                        crate::gen::capture::CaptureFieldKind::Term(ty) => {
-                            field_info_from_type_expr(ty)?
-                        },
-                        crate::gen::capture::CaptureFieldKind::Predicate => {
-                            field_info_for_guard_slot()
-                        },
-                    };
-                    info.is_optional = f.optional;
-                    source
-                        .fields
-                        .push(FieldSource::authored(ctx, f.source, f.optional)?);
-                    Ok(info)
-                })
-                .collect::<syn::Result<_>>()?;
-
-            if let Some(scope) = &layout.scope {
-                if let TypeExpr::Arrow { domain, codomain } = scope.ty {
-                    source.scope = Some(FieldSource::authored(
-                        ctx,
-                        crate::gen::capture::FieldSlotSource::Param(scope.param),
-                        scope.optional,
-                    )?);
-                    let field = scope_field_info(domain, codomain, scope.multi, false)?;
-                    let body_cat = field.category;
-                    let binder_cat = field.scope.expect("scope field descriptor").domain;
-                    if scope.multi {
-                        return Ok(VariantKind::MultiBinder {
-                            label: label.clone(),
-                            pre_scope_fields,
-                            binder_cat,
-                            body_cat,
-                        });
-                    }
-                    return Ok(VariantKind::Binder {
-                        label: label.clone(),
-                        pre_scope_fields,
-                        binder_cat,
-                        body_cat,
-                    });
+    let layout = crate::gen::capture::field_layout(ctx, syntax_pattern);
+    let selected = crate::gen::capture::selected_scope_param(ctx);
+    let has_capture = layout.slots.iter().any(|slot| {
+        matches!(
+            slot.source,
+            crate::gen::capture::FieldSlotSource::TokenText { .. }
+                | crate::gen::capture::FieldSlotSource::GuestBody { .. }
+        )
+    });
+    let trailing_scope = layout.slots.last().and_then(|slot| {
+        let crate::gen::capture::FieldSlotSource::Param(param) = slot.source else {
+            return None;
+        };
+        if slot.optional || !selected.is_some_and(|selected| std::ptr::eq(selected, param)) {
+            return None;
+        }
+        match param {
+            TermParam::Abstraction { ty: TypeExpr::Arrow { .. }, .. } => Some(false),
+            TermParam::MultiAbstraction { ty: TypeExpr::Arrow { .. }, .. } => Some(true),
+            _ => None,
+        }
+    });
+    let mut fields = Vec::with_capacity(layout.slots.len());
+    for slot in layout.slots {
+        let mut field = match slot.source {
+            crate::gen::capture::FieldSlotSource::TokenText { .. } => {
+                field_info_for_token_capture()
+            },
+            crate::gen::capture::FieldSlotSource::GuestBody { .. } => field_info_for_guest_body(),
+            crate::gen::capture::FieldSlotSource::Param(param) => {
+                let mut projected = field_infos_from_term_param(param, slot.optional)?;
+                if projected.len() != 1 {
+                    return Err(syn::Error::new(
+                        label.span(),
+                        "one constructor slot must project to one field",
+                    ));
                 }
+                projected.pop().expect("one checked field")
+            },
+        };
+        field.is_optional = slot.optional;
+        source
+            .fields
+            .push(FieldSource::authored(ctx, slot.source, slot.optional)?);
+        fields.push(field);
+    }
+    if let Some(multiple) = trailing_scope {
+        let field = fields.pop().expect("selected trailing scope field");
+        source.scope = source.fields.pop();
+        let body_cat = field.category;
+        let binder_cat = field.scope.expect("scope field descriptor").domain;
+        return Ok(if multiple {
+            VariantKind::MultiBinder {
+                label: label.clone(),
+                pre_scope_fields: fields,
+                binder_cat,
+                body_cat,
             }
-
-            // No binder: a capture rule is a Regular variant of leaf/term
-            // fields (never a single-collection Collection variant — a capture
-            // trigger excludes the Class-5 collection shape).
-            return Ok(if pre_scope_fields.is_empty() {
-                VariantKind::Nullary { label: label.clone() }
-            } else {
-                VariantKind::Regular {
-                    label: label.clone(),
-                    fields: pre_scope_fields,
-                }
-            });
-        }
-    }
-
-    let multi_abs = ctx.iter().find_map(|p| {
-        if let TermParam::MultiAbstraction { ty, .. } = p {
-            Some((p, ty))
         } else {
-            None
-        }
-    });
-
-    if let Some((param, TypeExpr::Arrow { domain, codomain })) = multi_abs {
-        source.scope = Some(FieldSource::authored(
-            ctx,
-            crate::gen::capture::FieldSlotSource::Param(param),
-            false,
-        )?);
-        let field = scope_field_info(domain, codomain, true, false)?;
-        let body_cat = field.category;
-        let binder_cat = field.scope.expect("scope field descriptor").domain;
-
-        // Opt-Group: pre-scope fields recursively flatten Optional groups,
-        // tagging each inner field with `is_optional: true`.
-        let pre_scope_fields: Vec<FieldInfo> = ctx
-            .iter()
-            .map(|p| {
-                field_infos_from_term_param_with_source(p, false, |param, optional| {
-                    source.fields.push(FieldSource::authored(
-                        ctx,
-                        crate::gen::capture::FieldSlotSource::Param(param),
-                        optional,
-                    )?);
-                    Ok(())
-                })
-            })
-            .collect::<syn::Result<Vec<_>>>()?
-            .into_iter()
-            .flatten()
-            .collect();
-
-        return Ok(VariantKind::MultiBinder {
-            label: label.clone(),
-            pre_scope_fields,
-            binder_cat,
-            body_cat,
+            VariantKind::Binder {
+                label: label.clone(),
+                pre_scope_fields: fields,
+                binder_cat,
+                body_cat,
+            }
         });
     }
-
-    let single_abs = ctx.iter().find_map(|p| {
-        if let TermParam::Abstraction { ty, .. } = p {
-            Some((p, ty))
-        } else {
-            None
-        }
-    });
-
-    if let Some((param, TypeExpr::Arrow { domain, codomain })) = single_abs {
-        source.scope = Some(FieldSource::authored(
-            ctx,
-            crate::gen::capture::FieldSlotSource::Param(param),
-            false,
-        )?);
-        let field = scope_field_info(domain, codomain, false, false)?;
-        let body_cat = field.category;
-        let binder_cat = field.scope.expect("scope field descriptor").domain;
-
-        let pre_scope_fields: Vec<FieldInfo> = ctx
-            .iter()
-            .map(|p| {
-                field_infos_from_term_param_with_source(p, false, |param, optional| {
-                    source.fields.push(FieldSource::authored(
-                        ctx,
-                        crate::gen::capture::FieldSlotSource::Param(param),
-                        optional,
-                    )?);
-                    Ok(())
-                })
-            })
-            .collect::<syn::Result<Vec<_>>>()?
-            .into_iter()
-            .flatten()
-            .collect();
-
-        return Ok(VariantKind::Binder {
-            label: label.clone(),
-            pre_scope_fields,
-            binder_cat,
-            body_cat,
-        });
-    }
-
-    // Opt-Group: regular variant fields recursively flatten Optional groups.
-    // Each inner Simple/GuardBody contributes one FieldInfo with
-    // `is_optional: true` tagged. Inner Abstractions in Optional context
-    // (rare) emit `Option<Scope<...>>` typed fields.
-    let fields: Vec<FieldInfo> = ctx
-        .iter()
-        .map(|p| {
-            field_infos_from_term_param_with_source(p, false, |param, optional| {
-                source.fields.push(FieldSource::authored(
-                    ctx,
-                    crate::gen::capture::FieldSlotSource::Param(param),
-                    optional,
-                )?);
-                Ok(())
-            })
-        })
-        .collect::<syn::Result<Vec<_>>>()?
-        .into_iter()
-        .flatten()
-        .collect();
 
     // `VariantKind::Collection` denotes a constructor whose sole payload is
     // the bare collection carrier.  An optional sole collection has the
     // distinct payload `Option<Collection>` and must stay `Regular` so every
     // generated term operation observes and reconstructs the Option boundary.
-    if fields.len() == 1 && fields[0].is_collection && !fields[0].is_optional {
+    if !has_capture && fields.len() == 1 && fields[0].is_collection && !fields[0].is_optional {
         return Ok(VariantKind::Collection {
             label: label.clone(),
             element_cat: fields[0].category.clone(),
@@ -4682,9 +4576,7 @@ fn field_infos_from_term_param_with_source<'a>(
                 out.push(info);
             },
             TermParamLeafKind::Abstraction { ty, .. }
-            | TermParamLeafKind::MultiAbstraction { ty, .. }
-                if leaf.is_optional =>
-            {
+            | TermParamLeafKind::MultiAbstraction { ty, .. } => {
                 let info = if let TypeExpr::Arrow { domain, codomain } = ty {
                     scope_field_info(
                         domain,
@@ -4698,15 +4590,13 @@ fn field_infos_from_term_param_with_source<'a>(
                         is_collection: false,
                         coll_type: None,
                         is_predicate: false,
-                        is_optional: true,
+                        is_optional: leaf.is_optional,
                         opaque_leaf: None,
                         scope: None,
                     }
                 };
                 emitted(leaf.kind.param(), leaf.is_optional)?;
                 out.push(info);
-            },
-            TermParamLeafKind::Abstraction { .. } | TermParamLeafKind::MultiAbstraction { .. } => {
             },
         }
     }

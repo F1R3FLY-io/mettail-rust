@@ -871,8 +871,8 @@ fn convert_pattern_op(
 
                 // Check if this is a multi-binder collection (e.g., xs.*sep(",")
                 // where xs comes from ^[xs].p:[Name* -> Proc])
-                let is_multi_binder = context.iter().any(|p| {
-                    matches!(p, TermParam::MultiAbstraction { binder, .. }
+                let is_multi_binder = TermParamLeaves::new(context, false).any(|leaf| {
+                    matches!(leaf.kind, TermParamLeafKind::MultiAbstraction { binder, .. }
                         if binder.to_string() == coll_name)
                 });
 

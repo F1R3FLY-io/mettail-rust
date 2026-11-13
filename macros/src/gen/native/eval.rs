@@ -2,7 +2,7 @@ use crate::gen::native::NativeTypeFromSynType;
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 
-use crate::gen::capture::{capture_layout, CaptureFieldKind};
+use crate::gen::capture::{capture_layout, FieldSlotSource};
 use crate::gen::native::lossless_coercion::build_lossless_coercion;
 use crate::gen::native::{native_type_to_string, NativeType};
 use crate::gen::runtime::wpda_codegen::builtin_metadata::classify_simple_projection_shape;
@@ -548,10 +548,31 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
 
                         let mut pats: Vec<TokenStream> = Vec::new();
                         let mut fields: Vec<(syn::Ident, CapturePdaKind)> = Vec::new();
-                        for f in &layout.non_scope {
-                            let name = format_ident!("{}", f.name);
-                            match &f.kind {
-                                CaptureFieldKind::TokenText => {
+                        let mut authored_names = Vec::new();
+                        let mut storage_names = Vec::new();
+                        let mut unique_names = std::collections::HashSet::new();
+                        for (index, f) in layout.slots.iter().enumerate() {
+                            let name = format_ident!("__mettail_capture_field_{}", index);
+                            if !matches!(
+                                f.source,
+                                FieldSlotSource::Param(
+                                    TermParam::Abstraction { .. }
+                                        | TermParam::MultiAbstraction { .. }
+                                        | TermParam::GuardBody { .. }
+                                )
+                            ) {
+                                if !unique_names.insert(f.name.as_str()) {
+                                    let message = format!(
+                                        "mettail: Rust evaluation rule `{}::{}` has ambiguous field binding `{}`",
+                                        category, label, f.name,
+                                    );
+                                    return quote::quote_spanned!(label.span()=> compile_error!(#message););
+                                }
+                                authored_names.push(format_ident!("{}", f.name));
+                                storage_names.push(name.clone());
+                            }
+                            match f.source {
+                                FieldSlotSource::TokenText { .. } => {
                                     pats.push(quote! { #name });
                                     fields.push((
                                         name,
@@ -561,7 +582,7 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
                                         },
                                     ));
                                 },
-                                CaptureFieldKind::GuestBody { kind, .. } => {
+                                FieldSlotSource::GuestBody { kind, .. } => {
                                     pats.push(quote! { #name });
                                     let mettail_ast::grammar::DelimitedRegionKind::Flt = kind;
                                     let storage = quote! {
@@ -572,7 +593,7 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
                                         CapturePdaKind::Opaque { storage, optional: f.optional },
                                     ));
                                 },
-                                CaptureFieldKind::Term(ty) => {
+                                FieldSlotSource::Param(TermParam::Simple { ty, .. }) => {
                                     pats.push(quote! { #name });
                                     let TypeExpr::Base(target_name) = ty else {
                                         let msg = format!(
@@ -624,15 +645,21 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
                                     };
                                     fields.push((name, kind));
                                 },
-                                CaptureFieldKind::Predicate => {
-                                    let uname = format_ident!("_{}", f.name);
+                                FieldSlotSource::Param(TermParam::GuardBody { .. }) => {
+                                    let uname = format_ident!("__mettail_capture_guard_{}", index);
                                     pats.push(quote! { #uname });
                                     fields.push((name, CapturePdaKind::Predicate));
                                 },
+                                FieldSlotSource::Param(
+                                    TermParam::Abstraction { .. }
+                                    | TermParam::MultiAbstraction { .. },
+                                ) => {
+                                    pats.push(quote! { _ });
+                                },
+                                FieldSlotSource::Param(TermParam::Optional { .. }) => {
+                                    unreachable!("field layout contains only parameter leaves")
+                                },
                             }
-                        }
-                        if layout.scope.is_some() {
-                            pats.push(quote! { _scope });
                         }
 
                         let frame_fields: Vec<TokenStream> = fields
@@ -809,6 +836,7 @@ pub fn generate_eval_method(language: &LanguageDef) -> TokenStream {
                             #frame_pat => {
                                 #(#native_pops)*
                                 #(#rebinds)*
+                                let (#(#authored_names,)*) = (#(#storage_names,)*);
                                 match #safe_closure_call {
                                     ::std::option::Option::Some(__value) => {
                                         values.push(#value_type::#value_variant(__value))

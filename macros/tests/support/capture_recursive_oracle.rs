@@ -42,6 +42,8 @@ pub(super) fn find_param<'a>(
             match param {
                 TermParam::Simple { name: candidate, .. }
                 | TermParam::GuardBody { name: candidate }
+                | TermParam::Abstraction { body: candidate, .. }
+                | TermParam::MultiAbstraction { body: candidate, .. }
                     if candidate == name =>
                 {
                     return Some((param, optional));
@@ -60,10 +62,27 @@ pub(super) fn find_param<'a>(
     go(term_context, name, false)
 }
 
+fn push_named_param<'a>(
+    name: String,
+    context: &'a [TermParam],
+    selected: Option<&TermParam>,
+    out: &mut Vec<FieldSlot<'a>>,
+) {
+    if let Some((param, optional)) = find_param(context, &name) {
+        if !selected.is_some_and(|scope| std::ptr::eq(scope, param)) {
+            out.push(FieldSlot {
+                name,
+                source: FieldSlotSource::Param(param),
+                optional,
+            });
+        }
+    }
+}
+
 pub(super) fn walk_pattern<'a>(
     exprs: &'a [SyntaxExpr],
     term_context: &'a [TermParam],
-    abstraction_names: &HashSet<String>,
+    selected: Option<&TermParam>,
     optional: bool,
     out: &mut Vec<FieldSlot<'a>>,
 ) {
@@ -82,7 +101,7 @@ pub(super) fn walk_pattern<'a>(
                 });
             },
             SyntaxExpr::Param(id) => {
-                push_named_param(id.to_string(), term_context, abstraction_names, out);
+                push_named_param(id.to_string(), term_context, selected, out);
             },
             SyntaxExpr::GuestBody { open, close, bind, kind } => out.push(FieldSlot {
                 name: bind.to_string(),
@@ -90,15 +109,15 @@ pub(super) fn walk_pattern<'a>(
                 optional,
             }),
             SyntaxExpr::Op(PatternOp::Opt { inner }) => {
-                walk_pattern(inner, term_context, abstraction_names, true, out);
+                walk_pattern(inner, term_context, selected, true, out);
             },
             SyntaxExpr::Op(PatternOp::Sep { collection, source: None, .. }) => {
-                push_named_param(collection.to_string(), term_context, abstraction_names, out);
+                push_named_param(collection.to_string(), term_context, selected, out);
             },
             SyntaxExpr::Op(PatternOp::Sep { source: Some(source), .. }) => {
                 if let PatternOp::Map { source: zip, .. } = source.as_ref() {
                     if let PatternOp::Zip { left, .. } = zip.as_ref() {
-                        push_named_param(left.to_string(), term_context, abstraction_names, out);
+                        push_named_param(left.to_string(), term_context, selected, out);
                     }
                 }
             },

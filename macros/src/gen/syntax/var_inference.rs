@@ -5,7 +5,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use std::collections::BTreeSet;
 
-use crate::gen::capture::capture_layout;
+use crate::gen::capture::{field_layout, FieldSlotSource};
 use crate::gen::term_ops::collection_walk::{for_each_subterm, WalkOrder};
 use crate::gen::term_ops::subst::collect_category_variants;
 use crate::gen::{category_has_var_variant, generate_var_label, is_var_rule};
@@ -549,6 +549,7 @@ fn collect_inference_fields(
 /// Optional flattening. Used to compute `total` in the destructure-pattern
 /// emission so positional `_` placeholders match the variant's actual
 /// field layout.
+#[cfg(test)]
 fn flat_term_param_count(params: &[TermParam]) -> usize {
     let mut count = 0;
     let mut stack: Vec<_> = params.iter().collect();
@@ -562,6 +563,7 @@ fn flat_term_param_count(params: &[TermParam]) -> usize {
     count
 }
 
+#[cfg(test)]
 fn contains_guard_param(params: &[TermParam]) -> bool {
     let mut stack: Vec<_> = params.iter().collect();
     while let Some(param) = stack.pop() {
@@ -630,16 +632,10 @@ fn generate_var_inference_arm(
         return None;
     }
 
-    // L9-3: a capture-bearing rule's fields are token-text `String` leaves (plus
-    // any simple params); a captured token introduces no inferable host-category
-    // free variable, so bind all fields with `..` and infer nothing. (A
-    // var-bearing simple param interleaved with a capture is used by no grammar;
-    // inference conservatively returns None there.)
-    if let Some(sp) = rule.syntax_pattern.as_deref() {
-        if capture_layout(rule.term_context.as_deref().unwrap_or(&[]), sp).is_some() {
-            return Some(quote! { #category::#label(..) => None });
-        }
-    }
+    let layout = rule
+        .term_context
+        .as_ref()
+        .map(|ctx| field_layout(ctx, rule.syntax_pattern.as_deref()));
 
     // Get field info from term_context or bindings.
     //
@@ -648,74 +644,91 @@ fn generate_var_inference_arm(
     // match the variant's actual field layout. Predicate slots are
     // skipped from the field list but tracked separately so the
     // destructure pattern can use `_` placeholders at their positions.
-    let fields: Vec<(syn::Ident, syn::Ident, InferFieldKind, InferFieldWrap)> = if let Some(ctx) =
-        &rule.term_context
-    {
-        let mut out = Vec::new();
-        let mut idx = 0usize;
-        if let Err(error) =
-            collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out)
-        {
-            return Some(error.to_compile_error());
-        }
-        out
-    } else {
-        // Old syntax - use items
-        rule.items
-            .iter()
-            .enumerate()
-            .filter_map(|(i, item)| {
-                let field_name =
-                    syn::Ident::new(&format!("f{}", i), proc_macro2::Span::call_site());
-                match item {
-                    GrammarItem::NonTerminal { ident: nt, .. } => {
-                        if all_cats.iter().any(|c| c.to_string() == nt.to_string()) {
-                            Some((
-                                field_name,
-                                nt.clone(),
-                                InferFieldKind::Simple,
-                                InferFieldWrap::Direct,
-                            ))
-                        } else {
-                            None
-                        }
-                    },
-                    GrammarItem::Collection { element_type, coll_type, .. } => {
-                        if all_cats
-                            .iter()
-                            .any(|c| c.to_string() == element_type.to_string())
-                        {
-                            let kind = InferFieldKind::Collection(coll_type.clone());
-                            Some((field_name, element_type.clone(), kind, InferFieldWrap::Direct))
-                        } else {
-                            None
-                        }
-                    },
-                    GrammarItem::Binder { category, .. } => {
-                        if all_cats
-                            .iter()
-                            .any(|c| c.to_string() == category.to_string())
-                        {
-                            Some((
-                                field_name,
-                                category.clone(),
-                                InferFieldKind::Binder,
-                                InferFieldWrap::Direct,
-                            ))
-                        } else {
-                            None
-                        }
-                    },
-                    _ => None,
+    let fields: Vec<(syn::Ident, syn::Ident, InferFieldKind, InferFieldWrap)> =
+        if let Some(layout) = &layout {
+            let mut out = Vec::new();
+            for (mut idx, slot) in layout.slots.iter().enumerate() {
+                let FieldSlotSource::Param(param) = slot.source else {
+                    continue;
+                };
+                let wrap = if slot.optional {
+                    InferFieldWrap::Optional
+                } else {
+                    InferFieldWrap::Direct
+                };
+                if let Err(error) = collect_inference_fields(
+                    std::slice::from_ref(param),
+                    all_cats,
+                    &mut idx,
+                    wrap,
+                    &mut out,
+                ) {
+                    return Some(error.to_compile_error());
                 }
-            })
-            .collect()
-    };
+            }
+            out
+        } else {
+            // Old syntax - use items
+            rule.items
+                .iter()
+                .enumerate()
+                .filter_map(|(i, item)| {
+                    let field_name =
+                        syn::Ident::new(&format!("f{}", i), proc_macro2::Span::call_site());
+                    match item {
+                        GrammarItem::NonTerminal { ident: nt, .. } => {
+                            if all_cats.iter().any(|c| c.to_string() == nt.to_string()) {
+                                Some((
+                                    field_name,
+                                    nt.clone(),
+                                    InferFieldKind::Simple,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        GrammarItem::Collection { element_type, coll_type, .. } => {
+                            if all_cats
+                                .iter()
+                                .any(|c| c.to_string() == element_type.to_string())
+                            {
+                                let kind = InferFieldKind::Collection(coll_type.clone());
+                                Some((
+                                    field_name,
+                                    element_type.clone(),
+                                    kind,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        GrammarItem::Binder { category, .. } => {
+                            if all_cats
+                                .iter()
+                                .any(|c| c.to_string() == category.to_string())
+                            {
+                                Some((
+                                    field_name,
+                                    category.clone(),
+                                    InferFieldKind::Binder,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        _ => None,
+                    }
+                })
+                .collect()
+        };
 
     if fields.is_empty() {
         // No recursive fields - check if this is a unit variant
-        let has_any_fields = if let Some(ctx) = &rule.term_context {
-            !ctx.is_empty()
+        let has_any_fields = if let Some(layout) = &layout {
+            !layout.slots.is_empty()
         } else {
             !rule
                 .items
@@ -730,44 +743,8 @@ fn generate_var_inference_arm(
         });
     }
 
-    // Generate pattern and recursive calls.
-    //
-    // Phase 3A-C4: only the new (term_context) path can have
-    // GuardBody slots. For new-syntax rules with predicate slots,
-    // emit `_` placeholders interleaved with bound names so the
-    // destructure positions match the actual variant layout. For
-    // old-syntax rules and new-syntax rules without predicates,
-    // use the original pattern (one bound pattern per kept field).
-    //
-    // Opt-Group: `total` uses the FLAT field count (Optional inner
-    // params each contribute one slot to the variant) so positional
-    // `_` placeholders match the actual variant layout.
-    let has_guard_slot = rule
-        .term_context
-        .as_ref()
-        .map(|ctx| contains_guard_param(ctx))
-        .unwrap_or(false);
-
-    // Three cases for destructure pattern:
-    //   1. New syntax (term_context): variant arity =
-    //      flat_term_param_count(ctx). Use positional `_` placeholders
-    //      at unbound positions (predicate slots, non-recursive
-    //      Simples, non-recursive inner-of-Optional fields), and
-    //      `ref f{i}` at bound positions. Field name `f{i}` is the
-    //      flat field index, matching the variant's emitted layout.
-    //   2. Old syntax (items): field names f{N} come from the items
-    //      index (skipping terminals), so they don't correspond to
-    //      variant positions. Emit one `ref f{name}` per kept field,
-    //      relying on positional binding by pattern length matching
-    //      variant arity (= count of non-terminals).
-    let _ = has_guard_slot; // new-syntax path is uniform regardless
-    let is_new_syntax = rule.term_context.is_some();
-    let field_patterns: Vec<TokenStream> = if is_new_syntax {
-        let total = rule
-            .term_context
-            .as_ref()
-            .map(|c| flat_term_param_count(c))
-            .unwrap_or(0);
+    let field_patterns: Vec<TokenStream> = if let Some(layout) = &layout {
+        let total = layout.slots.len();
         let bound_indices: std::collections::HashSet<usize> = fields
             .iter()
             .filter_map(|(name, _, _, _)| {
@@ -830,84 +807,97 @@ fn generate_var_type_inference_arm(
         return None;
     }
 
-    // L9-3: a capture-bearing rule holds token-text leaves (no inferable free
-    // variable); bind all fields with `..` and infer nothing (twin of the arm
-    // in `generate_var_inference_arm`; arity-safe against the tuple variant).
-    if let Some(sp) = rule.syntax_pattern.as_deref() {
-        if capture_layout(rule.term_context.as_deref().unwrap_or(&[]), sp).is_some() {
-            return Some(quote! { #category::#label(..) => None });
-        }
-    }
+    let layout = rule
+        .term_context
+        .as_ref()
+        .map(|ctx| field_layout(ctx, rule.syntax_pattern.as_deref()));
 
     // Get field info from term_context or bindings
-    let fields: Vec<(syn::Ident, syn::Ident, InferFieldKind, InferFieldWrap)> = if let Some(ctx) =
-        &rule.term_context
-    {
-        let mut out = Vec::new();
-        let mut idx = 0usize;
-        if let Err(error) =
-            collect_inference_fields(ctx, all_cats, &mut idx, InferFieldWrap::Direct, &mut out)
-        {
-            return Some(error.to_compile_error());
-        }
-        out
-    } else {
-        // Old syntax - use items
-        rule.items
-            .iter()
-            .enumerate()
-            .filter_map(|(i, item)| {
-                let field_name =
-                    syn::Ident::new(&format!("f{}", i), proc_macro2::Span::call_site());
-                match item {
-                    GrammarItem::NonTerminal { ident: nt, .. } => {
-                        if all_cats.iter().any(|c| c.to_string() == nt.to_string()) {
-                            Some((
-                                field_name,
-                                nt.clone(),
-                                InferFieldKind::Simple,
-                                InferFieldWrap::Direct,
-                            ))
-                        } else {
-                            None
-                        }
-                    },
-                    GrammarItem::Collection { element_type, coll_type, .. } => {
-                        if all_cats
-                            .iter()
-                            .any(|c| c.to_string() == element_type.to_string())
-                        {
-                            let kind = InferFieldKind::Collection(coll_type.clone());
-                            Some((field_name, element_type.clone(), kind, InferFieldWrap::Direct))
-                        } else {
-                            None
-                        }
-                    },
-                    GrammarItem::Binder { category, .. } => {
-                        if all_cats
-                            .iter()
-                            .any(|c| c.to_string() == category.to_string())
-                        {
-                            Some((
-                                field_name,
-                                category.clone(),
-                                InferFieldKind::Binder,
-                                InferFieldWrap::Direct,
-                            ))
-                        } else {
-                            None
-                        }
-                    },
-                    _ => None,
+    let fields: Vec<(syn::Ident, syn::Ident, InferFieldKind, InferFieldWrap)> =
+        if let Some(layout) = &layout {
+            let mut out = Vec::new();
+            for (mut idx, slot) in layout.slots.iter().enumerate() {
+                let FieldSlotSource::Param(param) = slot.source else {
+                    continue;
+                };
+                let wrap = if slot.optional {
+                    InferFieldWrap::Optional
+                } else {
+                    InferFieldWrap::Direct
+                };
+                if let Err(error) = collect_inference_fields(
+                    std::slice::from_ref(param),
+                    all_cats,
+                    &mut idx,
+                    wrap,
+                    &mut out,
+                ) {
+                    return Some(error.to_compile_error());
                 }
-            })
-            .collect()
-    };
+            }
+            out
+        } else {
+            // Old syntax - use items
+            rule.items
+                .iter()
+                .enumerate()
+                .filter_map(|(i, item)| {
+                    let field_name =
+                        syn::Ident::new(&format!("f{}", i), proc_macro2::Span::call_site());
+                    match item {
+                        GrammarItem::NonTerminal { ident: nt, .. } => {
+                            if all_cats.iter().any(|c| c.to_string() == nt.to_string()) {
+                                Some((
+                                    field_name,
+                                    nt.clone(),
+                                    InferFieldKind::Simple,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        GrammarItem::Collection { element_type, coll_type, .. } => {
+                            if all_cats
+                                .iter()
+                                .any(|c| c.to_string() == element_type.to_string())
+                            {
+                                let kind = InferFieldKind::Collection(coll_type.clone());
+                                Some((
+                                    field_name,
+                                    element_type.clone(),
+                                    kind,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        GrammarItem::Binder { category, .. } => {
+                            if all_cats
+                                .iter()
+                                .any(|c| c.to_string() == category.to_string())
+                            {
+                                Some((
+                                    field_name,
+                                    category.clone(),
+                                    InferFieldKind::Binder,
+                                    InferFieldWrap::Direct,
+                                ))
+                            } else {
+                                None
+                            }
+                        },
+                        _ => None,
+                    }
+                })
+                .collect()
+        };
 
     if fields.is_empty() {
         // No recursive fields - check if this is a unit variant
-        let has_any_fields = if let Some(ctx) = &rule.term_context {
-            !ctx.is_empty()
+        let has_any_fields = if let Some(layout) = &layout {
+            !layout.slots.is_empty()
         } else {
             !rule
                 .items
@@ -922,28 +912,8 @@ fn generate_var_type_inference_arm(
         });
     }
 
-    // Generate pattern and recursive calls.
-    //
-    // Phase 3A-C4: positional `_` placeholders for predicate slots
-    // (see `infer_var_category` for the rationale).
-    //
-    // Opt-Group: `total` uses flat field count (Optional inner params
-    // contribute one slot each), and recursive calls use Optional-wrap
-    // gating when the field is `Option<T>`.
-    let has_guard_slot = rule
-        .term_context
-        .as_ref()
-        .map(|ctx| contains_guard_param(ctx))
-        .unwrap_or(false);
-
-    let _ = has_guard_slot;
-    let is_new_syntax = rule.term_context.is_some();
-    let field_patterns: Vec<TokenStream> = if is_new_syntax {
-        let total = rule
-            .term_context
-            .as_ref()
-            .map(|c| flat_term_param_count(c))
-            .unwrap_or(0);
+    let field_patterns: Vec<TokenStream> = if let Some(layout) = &layout {
+        let total = layout.slots.len();
         let bound_indices: std::collections::HashSet<usize> = fields
             .iter()
             .filter_map(|(name, _, _, _)| {

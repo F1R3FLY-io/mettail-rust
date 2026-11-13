@@ -130,21 +130,18 @@ proptest! {
             sources.push((param, optional)); Ok(())
         }).unwrap();
         let optional = inherited || depth > 0;
-        prop_assert_eq!(fields.len(), usize::from(optional));
-        if optional {
+        prop_assert_eq!(fields.len(), 1);
             let leaf = leaves[0];
             prop_assert_eq!(sources.len(), 1);
             prop_assert!(std::ptr::eq(sources[0].0, leaf.kind.param()));
             prop_assert_eq!(sources[0].1, optional);
             prop_assert_eq!(&fields[0].category, &id("Body"));
             prop_assert_eq!(fields[0].scope.as_ref(), Some(&ScopeFieldInfo { domain: id("Domain"), multiple }));
-            prop_assert!(fields[0].is_optional);
+            prop_assert_eq!(fields[0].is_optional, optional);
             let ty = match leaf.kind { TermParamLeafKind::Abstraction { ty, .. } | TermParamLeafKind::MultiAbstraction { ty, .. } => ty, _ => unreachable!() };
             let original_ty = match sources[0].0 { TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => ty, _ => unreachable!() };
             prop_assert!(std::ptr::eq(ty, original_ty));
-        } else {
-            prop_assert!(sources.is_empty());
-        }
+
     }
 
     #[test]

@@ -1143,7 +1143,7 @@ fn generate_binder_push_arm(
         // Phase 3A-B3: predicate fields (BehavioralPred) are bare
         // value payloads. They drop in place when the parent is
         // dropped — no DropTask, no dummy needed.
-        if field.is_predicate {
+        if field.is_predicate || field.is_opaque_leaf() {
             push_stmts.push(quote! {
                 let _ = #name;
             });
@@ -1253,7 +1253,7 @@ fn generate_multi_binder_push_arm(
             continue;
         }
         // Phase 3A-B3: predicate fields drop in place.
-        if field.is_predicate {
+        if field.is_predicate || field.is_opaque_leaf() {
             push_stmts.push(quote! {
                 let _ = #name;
             });

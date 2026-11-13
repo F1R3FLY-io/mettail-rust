@@ -1,0 +1,807 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+     Locking 5 packages to highest compatible versions
+      Adding dovetail-runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime)
+      Adding getrandom v0.2.17
+      Adding rand v0.8.8 (available: v0.10.3)
+      Adding rand_chacha v0.3.1
+      Adding wasi v0.11.1+wasi-snapshot-preview1
+   Compiling rand_chacha v0.9.0
+   Compiling proptest v1.11.0
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling dovetail-runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime)
+warning: unused variable: `rest`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+   Compiling scope-activation-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture)
+warning: unexpected `cfg` condition value: `strategies`
+  --> src/lib.rs:28:7
+   |
+28 | #[cfg(feature = "strategies")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `strategies` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `BoundVar` and `Var`
+ --> src/lib.rs:9:31
+  |
+9 | use mettail_runtime::{Binder, BoundVar, FreeVar, OrdVar, Scope, Var};
+  |                               ^^^^^^^^                          ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:84:13
+   |
+84 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:109:33
+    |
+109 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:150:13
+    |
+150 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:175:33
+    |
+175 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:366:13
+    |
+366 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:391:33
+    |
+391 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:451:13
+    |
+451 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:476:33
+    |
+476 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:14199:13
+      |
+14199 |         use mettail_prattail::automata::semiring::Semiring;
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `lex_w_with_len`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:14201:51
+      |
+14201 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+      |                                                   ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:17231:9
+      |
+17231 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:18555:9
+      |
+18555 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:19879:9
+      |
+19879 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:21204:9
+      |
+21204 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:22552:9
+      |
+22552 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:79:24
+     |
+  79 |             terms.push(Case::Guest);
+     |                   ---- ^^^^^^^^^^^ expected `Case`, found enum constructor
+     |                   |
+     |                   arguments to this method are incorrect
+     |
+    ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:160:5
+     |
+ 160 |     Guest(
+     |     ----- `Guest` defines an enum variant constructor here, which should be called
+     |
+     = note:          expected enum `Case`
+             found enum constructor `fn(Option<Arc<FltNode>>, Option<BehavioralPred>) -> Case {Case::Guest}`
+note: method defined here
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:1003:12
+     |
+1003 |     pub fn push(&mut self, value: T) {
+     |            ^^^^
+help: use parentheses to construct this tuple variant
+     |
+  79 |             terms.push(Case::Guest(/* Option<Arc<FltNode>> */, /* Option<BehavioralPred> */));
+     |                                   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:91:73
+    |
+ 91 | ...                   std::sync::Arc::new(arg1.clone()),
+    |                       ------------------- ^^^^^^^^^^^^ expected `Name`, found `Term`
+    |                       |
+    |                       arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:444:12
+    |
+444 |     pub fn new(data: T) -> Arc<T> {
+    |            ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:92:73
+    |
+ 92 | ...                   std::sync::Arc::new(arg2.clone()),
+    |                       ------------------- ^^^^^^^^^^^^ expected `Term`, found `Name`
+    |                       |
+    |                       arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:444:12
+    |
+444 |     pub fn new(data: T) -> Arc<T> {
+    |            ^^^
+
+error[E0061]: this enum variant takes 2 arguments but 1 argument was supplied
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:105:36
+    |
+105 |                         terms.push(Case::Repeated(std::sync::Arc::new(arg1.clone())));
+    |                                    ^^^^^^^^^^^^^^----------------------------------- argument #2 of type `Arc<Term>` is missing
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:124:5
+    |
+124 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+    |     ^^^^^^^^
+help: provide the argument
+    |
+105 |                         terms.push(Case::Repeated(std::sync::Arc::new(arg1.clone()), /* Arc<Term> */));
+    |                                                                                    +++++++++++++++++
+
+error[E0308]: arguments to this enum variant are incorrect
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:189:45
+    |
+189 |   ...                   Case::Scopes(
+    |                         ^^^^^^^^^^^^
+190 |   ...                       std::sync::Arc::new(arg0.clone()),
+    |                             --------------------------------- unexpected argument #1 of type `Arc<Term>`
+191 |   ...                       std::sync::Arc::new(arg1.clone()),
+    |                             ---------------------------------
+    |                             |
+    |  ___________________________unexpected argument #2 of type `Arc<Name>`
+    | |
+192 | | ...                       scope,
+    | |_______________________________- two arguments of type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Name>>` and `mettail_runtime::Scope<std::vec::Vec<mettail_runtime::Binder<std::string::String>>, Arc<Term>>` are missing
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:134:5
+    |
+134 |     Scopes(
+    |     ^^^^^^
+help: did you mean
+    |
+189 -                                             Case::Scopes(
+190 -                                                 std::sync::Arc::new(arg0.clone()),
+191 -                                                 std::sync::Arc::new(arg1.clone()),
+192 -                                                 scope,
+193 -                                             ),
+189 +                                             Case::Scopes(scope, /* Scope<Binder<String>, Arc<Name>> */, /* Scope<Vec<Binder<String>>, Arc<Term>> */),
+    |
+
+error[E0308]: arguments to this enum variant are incorrect
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:208:33
+    |
+208 | ...                   Case::Optional(
+    |                       ^^^^^^^^^^^^^^
+209 | ...                       std::sync::Arc::new(arg1.clone()),
+    |                           --------------------------------- expected `Option<mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>>`, found `Arc<Term>`
+210 | ...                       None,
+211 | ...                       None,
+    |                           ---- expected `Arc<Term>`, found `Option<_>`
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:142:5
+    |
+142 |     Optional(
+    |     ^^^^^^^^
+help: swap these arguments
+    |
+208 ~                                 Case::Optional(
+209 +                                     None,
+210 +                                     None,
+211 +                                     std::sync::Arc::new(arg1.clone()),
+212 ~                                 ),
+    |
+
+error[E0061]: this enum variant takes 2 arguments but 1 argument was supplied
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_generation.rs:233:33
+    |
+233 |   ...                   RepeatedExpr::RepeatedMinus(
+    |  _______________________^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+234 | | ...                       std::sync::Arc::new(arg1.clone()),
+235 | | ...                   ),
+    | |_______________________- argument #2 of type `Arc<RepeatedExpr>` is missing
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:224:5
+    |
+224 |     RepeatedMinus(std::sync::Arc<RepeatedExpr>, std::sync::Arc<RepeatedExpr>),
+    |     ^^^^^^^^^^^^^
+help: provide the argument
+    |
+233 -                                 RepeatedExpr::RepeatedMinus(
+234 -                                     std::sync::Arc::new(arg1.clone()),
+235 -                                 ),
+233 +                                 RepeatedExpr::RepeatedMinus(std::sync::Arc::new(arg1.clone()), /* Arc<RepeatedExpr> */),
+    |
+
+error[E0308]: `match` arms have incompatible types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:201:31
+    |
+199 | /                 match choice {
+200 | |                     0usize => Case::Captures("a".to_string(), "a".to_string()),
+    | |                               ------------------------------------------------ this is found to be of type `Case`
+201 | |                     1usize => Case::Guest,
+    | |                               ^^^^^^^^^^^ expected `Case`, found enum constructor
+202 | |                     _ => unreachable!(),
+203 | |                 }
+    | |_________________- `match` arms have incompatible types
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:160:5
+    |
+160 |       Guest(
+    |       ----- `Guest` defines an enum variant constructor here, which should be called
+    |
+    = note:          expected enum `Case`
+            found enum constructor `fn(Option<Arc<FltNode>>, Option<BehavioralPred>) -> Case {Case::Guest}`
+help: use parentheses to construct this tuple variant
+    |
+201 |                     1usize => Case::Guest(/* Option<Arc<FltNode>> */, /* Option<BehavioralPred> */),
+    |                                          ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:230:56
+    |
+230 |                         Case::Pair(std::sync::Arc::new(arg1), std::sync::Arc::new(arg2))
+    |                                    ------------------- ^^^^ expected `Name`, found `Term`
+    |                                    |
+    |                                    arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:444:12
+    |
+444 |     pub fn new(data: T) -> Arc<T> {
+    |            ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:230:83
+    |
+230 |                         Case::Pair(std::sync::Arc::new(arg1), std::sync::Arc::new(arg2))
+    |                                                               ------------------- ^^^^ expected `Term`, found `Name`
+    |                                                               |
+    |                                                               arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:444:12
+    |
+444 |     pub fn new(data: T) -> Arc<T> {
+    |            ^^^
+
+error[E0061]: this enum variant takes 2 arguments but 1 argument was supplied
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:240:25
+    |
+240 |                         Case::Repeated(std::sync::Arc::new(arg))
+    |                         ^^^^^^^^^^^^^^-------------------------- argument #2 of type `Arc<Term>` is missing
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:124:5
+    |
+124 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+    |     ^^^^^^^^
+help: provide the argument
+    |
+240 |                         Case::Repeated(std::sync::Arc::new(arg), /* Arc<Term> */)
+    |                                                                +++++++++++++++++
+
+error[E0308]: arguments to this enum variant are incorrect
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:306:25
+    |
+306 |                         Case::Scopes(
+    |                         ^^^^^^^^^^^^
+    |
+note: expected `Scope<Binder<String>, Arc<Term>>`, found `Arc<Term>`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:307:29
+    |
+307 | / ...                   std::sync::Arc::new(
+308 | | ...                       Term::generate_random_at_depth_internal(
+309 | | ...                           vars,
+310 | | ...                           depth - 1,
+...   |
+314 | | ...                       ),
+315 | | ...                   ),
+    | |_______________________^
+    = note: expected struct `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<_>>`
+               found struct `Arc<_>`
+note: expected `Scope<Binder<String>, Arc<Name>>`, found `Arc<Name>`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:316:29
+    |
+316 | / ...                   std::sync::Arc::new(
+317 | | ...                       Name::generate_random_at_depth_internal(
+318 | | ...                           vars,
+319 | | ...                           depth - 1,
+...   |
+323 | | ...                       ),
+324 | | ...                   ),
+    | |_______________________^
+    = note: expected struct `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<_>>`
+               found struct `Arc<_>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:134:5
+    |
+134 |     Scopes(
+    |     ^^^^^^
+
+error[E0308]: arguments to this enum variant are incorrect
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:329:25
+    |
+329 |                           Case::Optional(
+    |                           ^^^^^^^^^^^^^^
+330 | /                             std::sync::Arc::new(
+331 | |                                 Term::generate_random_at_depth_internal(
+332 | |                                     vars,
+333 | |                                     depth - 1,
+...   |
+337 | |                                 ),
+338 | |                             ),
+    | |_____________________________- expected `Option<mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>>`, found `Arc<Term>`
+339 |                               None,
+340 |                               None,
+    |                               ---- expected `Arc<Term>`, found `Option<_>`
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:142:5
+    |
+142 |     Optional(
+    |     ^^^^^^^^
+help: swap these arguments
+    |
+329 ~                         Case::Optional(
+330 +                             None,
+331 +                             None,
+332 +                             std::sync::Arc::new(
+333 +                                 Term::generate_random_at_depth_internal(
+334 +                                     vars,
+335 +                                     depth - 1,
+336 +                                     max_collection_width,
+337 +                                     rng,
+338 +                                     binding_depth,
+339 +                                 ),
+340 +                             ),
+341 +                         )
+    |
+
+error[E0061]: this enum variant takes 2 arguments but 1 argument was supplied
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:426:25
+    |
+426 |                         RepeatedExpr::RepeatedMinus(std::sync::Arc::new(arg))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^-------------------------- argument #2 of type `Arc<RepeatedExpr>` is missing
+    |
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:224:5
+    |
+224 |     RepeatedMinus(std::sync::Arc<RepeatedExpr>, std::sync::Arc<RepeatedExpr>),
+    |     ^^^^^^^^^^^^^
+help: provide the argument
+    |
+426 |                         RepeatedExpr::RepeatedMinus(std::sync::Arc::new(arg), /* Arc<RepeatedExpr> */)
+    |                                                                             +++++++++++++++++++++++++
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:504:33
+    |
+504 |                 let sub_match = (**g0).match_pattern(&**p0);
+    |                                 ^^^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:504:55
+    |
+504 |                 let sub_match = (**g0).match_pattern(&**p0);
+    |                                                       ^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Name>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:511:33
+    |
+511 |                 let sub_match = (**g1).match_pattern(&**p1);
+    |                                 ^^^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Name>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:511:55
+    |
+511 |                 let sub_match = (**g1).match_pattern(&**p1);
+    |                                                       ^^^^ can't be dereferenced
+
+error[E0614]: type `Scope<Vec<Binder<String>>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:533:53
+    |
+533 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                     ^^^^^^^ can't be dereferenced
+    |
+    = note: the full name for the type has been written to '/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/scope-activation-fixture/b59361384564a312/out/scope_activation_fixture-b59361384564a312.long-type-1043244128069974369.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0614]: type `Scope<Vec<Binder<String>>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:533:70
+    |
+533 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                                      ^^^^^^^ can't be dereferenced
+    |
+    = note: the full name for the type has been written to '/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/scope-activation-fixture/b59361384564a312/out/scope_activation_fixture-b59361384564a312.long-type-1043244128069974369.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:540:53
+    |
+540 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                     ^^^^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:540:70
+    |
+540 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                                      ^^^^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:549:53
+    |
+549 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                     ^^^^^^^ can't be dereferenced
+
+error[E0614]: type `mettail_runtime::Scope<mettail_runtime::Binder<std::string::String>, Arc<Term>>` cannot be dereferenced
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/match_pattern.rs:549:70
+    |
+549 |                     stack.push(MatchTask::MatchTerm((**__g).clone(), (**__p).clone()));
+    |                                                                      ^^^^^^^ can't be dereferenced
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:114:24
+    |
+114 |         Case::Repeated(ref f0) => {
+    |                        ^^^^^^ expected 2 fields, found 1
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:124:14
+    |
+124 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+    |              --------------------  -------------------- tuple variant has 2 fields
+    |
+help: use `_` to explicitly ignore each field
+    |
+114 |         Case::Repeated(ref f0, _) => {
+    |                              +++
+
+error[E0606]: casting `&Term` as `*const Name` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:106:53
+    |
+106 |                 stack.push(InferenceTask::InferName(&**__v as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Name` as `*const Term` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:110:53
+    |
+110 |                 stack.push(InferenceTask::InferTerm(&**__v as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Term` as `*const Name` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:140:53
+    |
+140 |                 stack.push(InferenceTask::InferName(&**__v.unsafe_body() as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Name` as `*const Term` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:144:53
+    |
+144 |                 stack.push(InferenceTask::InferTerm(&**__v.unsafe_body() as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:183:37
+    |
+183 |         RepeatedExpr::RepeatedMinus(ref f0) => {
+    |                                     ^^^^^^ expected 2 fields, found 1
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:224:19
+    |
+224 |     RepeatedMinus(std::sync::Arc<RepeatedExpr>, std::sync::Arc<RepeatedExpr>),
+    |                   ----------------------------  ---------------------------- tuple variant has 2 fields
+    |
+help: use `_` to explicitly ignore each field
+    |
+183 |         RepeatedExpr::RepeatedMinus(ref f0, _) => {
+    |                                           +++
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:723:24
+    |
+723 |         Case::Repeated(ref f0) => {
+    |                        ^^^^^^ expected 2 fields, found 1
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:124:14
+    |
+124 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+    |              --------------------  -------------------- tuple variant has 2 fields
+    |
+help: use `_` to explicitly ignore each field
+    |
+723 |         Case::Repeated(ref f0, _) => {
+    |                              +++
+
+error[E0606]: casting `&Term` as `*const Name` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:715:53
+    |
+715 |                 stack.push(InferenceTask::InferName(&**__v as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Name` as `*const Term` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:719:53
+    |
+719 |                 stack.push(InferenceTask::InferTerm(&**__v as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Term` as `*const Name` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:749:53
+    |
+749 |                 stack.push(InferenceTask::InferName(&**__v.unsafe_body() as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0606]: casting `&Name` as `*const Term` is invalid
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:753:53
+    |
+753 |                 stack.push(InferenceTask::InferTerm(&**__v.unsafe_body() as *const _));
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/var_inference.rs:1013:37
+     |
+1013 |         RepeatedExpr::RepeatedMinus(ref f0) => {
+     |                                     ^^^^^^ expected 2 fields, found 1
+     |
+    ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:224:19
+     |
+ 224 |     RepeatedMinus(std::sync::Arc<RepeatedExpr>, std::sync::Arc<RepeatedExpr>),
+     |                   ----------------------------  ---------------------------- tuple variant has 2 fields
+     |
+help: use `_` to explicitly ignore each field
+     |
+1013 |         RepeatedExpr::RepeatedMinus(ref f0, _) => {
+     |                                           +++
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language_struct.rs:1897:40
+     |
+1897 |                         Case::Repeated(ref f0) => {}
+     |                                        ^^^^^^ expected 2 fields, found 1
+     |
+    ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:124:14
+     |
+ 124 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+     |              --------------------  -------------------- tuple variant has 2 fields
+     |
+help: use `_` to explicitly ignore each field
+     |
+1897 |                         Case::Repeated(ref f0, _) => {}
+     |                                              +++
+
+error[E0023]: this pattern has 1 field, but the corresponding tuple variant has 2 fields
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language_struct.rs:2090:53
+     |
+2090 |                         RepeatedExpr::RepeatedMinus(ref f0) => {
+     |                                                     ^^^^^^ expected 2 fields, found 1
+     |
+    ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:224:19
+     |
+ 224 |     RepeatedMinus(std::sync::Arc<RepeatedExpr>, std::sync::Arc<RepeatedExpr>),
+     |                   ----------------------------  ---------------------------- tuple variant has 2 fields
+     |
+help: use `_` to explicitly ignore each field
+     |
+2090 |                         RepeatedExpr::RepeatedMinus(ref f0, _) => {
+     |                                                           +++
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_wrapper.rs:262:13
+    |
+262 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0023, E0061, E0308, E0606, E0614.
+For more information about an error, try `rustc --explain E0023`.
+warning: `scope-activation-fixture` (lib) generated 24 warnings
+error: could not compile `scope-activation-fixture` (lib) due to 38 previous errors; 24 warnings emitted

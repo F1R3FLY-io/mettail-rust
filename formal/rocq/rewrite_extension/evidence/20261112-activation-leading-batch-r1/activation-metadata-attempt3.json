@@ -1,0 +1,47 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "-p",
+    "prattail",
+    "--lib",
+    "scope_field_metadata",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.41,
+  "passed": 6,
+  "summaries": [
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 970 filtered out; finished in 0.09s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4014 filtered out; finished in 0.00s"
+  ],
+  "log": "activation-metadata-attempt3.log",
+  "log_sha256": "6851caaee8235c41b83df4f542051cb4cbb6523b135a83179488f77667577e5d",
+  "sources": {
+    "formal/rocq/rewrite_extension/docs/ScopeLayoutActivation.md": "e243164af70e1b4fd7324aaae181bb0111a29915c6aaf1193b910bb839fa0b1e",
+    "formal/rocq/rewrite_extension/property-maps/ActionOccurrenceSelection.json": "671a4d5b64296af264cc2d31e47818c3cd0b3f9635072f7848a583057d5db0dd",
+    "formal/rocq/rewrite_extension/property-maps/ScopeLayoutActivation.json": "49ea6f9f5c76f8b9b6e040304657afc2f0f94e98044475bf5e3b07255aa82590",
+    "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+    "macros/tests/fixtures/scope_layout_activation.rs": "7042542053fd58c4ffc69e4c5fbcd713ae0f4d9224933d2bd537b76b3d5168c9",
+    "macros/tests/support/scope_layout_activation.rs": "4dbaf41204cc242a95edeedf82e1943b9bf9f41ebec6b3021cb5abc5aae2c62e",
+    "scripts/verify-activation-leading-batch.py": "b117523e4954321a286121202550d452ff020b483f45c64956fb833a7e95ab67",
+    "formal/rocq/rewrite_extension/docs/ScopeFieldMetadata.md": "5818b6ecab8c6334a0490c8b01d78a61121b25eff981a574c2007b1ae153e220",
+    "macros/src/gen/capture.rs": "8d5f78611deee974af41c01a20d118041d4563c53ef85bd17d7ca715bb64a359",
+    "macros/src/gen/native/eval.rs": "8d2162a5b0367871137d416d3852d08627b838346f18da9ec29ec7ceaa38f6c5",
+    "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs": "99b8173a3dcc76354917772226a60fb14ce3333e0dde1e92c913286abd1e0944",
+    "macros/src/gen/syntax/display.rs": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+    "macros/src/gen/syntax/parser/prattail_bridge.rs": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4",
+    "macros/src/gen/term_ops/subst.rs": "2272d92ccfeed99e56b3d56e725416873bf16b8d67a7c1bb73a3b0441e88afd2",
+    "macros/src/gen/tests/support/scope_field_metadata.txt": "64ffae78dbb107f507ad06b1a016d9520d2d77ebaa021cfc8cbc4387b9110262",
+    "macros/tests/fixtures/indexed_scope_actions.rs": "dafc7faf46fc8b05649dacfe495c6c029019c9ad06127f8c3b324182b7c6eab6",
+    "macros/tests/support/capture_recursive_oracle.rs": "46f14f6859b2c21a2c82806f1a7853850fe1bcbf2e481df88cc68e545fe37c1d",
+    "macros/tests/support/indexed_scope_actions.rs": "4407ee3c0509ba41ed0fdfd5d91fcbe755a6d320b342cbb133e08877ac9eebe6",
+    "macros/tests/support/prattail_bridge_recursive_oracle.rs": "9f83e0ffa8c951c76648636692b82520b40d41a574fd6e2a77ceb250792d06b7",
+    "macros/tests/support/scope_field_metadata.rs": "db89cad95812caa140aa1acaa30106fb84942a9045ca3ed6e85e0f37b6c4d5e6",
+    "scripts/verify-scope-action-association-proof.py": "2544fc3aee149426a0e893e82118e021c9402d404c848009119a0e24441cf22f"
+  }
+}

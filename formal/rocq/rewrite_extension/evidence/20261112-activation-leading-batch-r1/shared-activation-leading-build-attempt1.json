@@ -1,0 +1,34 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "-p",
+    "prattail",
+    "--lib",
+    "--no-run"
+  ],
+  "exit_code": 101,
+  "seconds": 186.114,
+  "passed": 0,
+  "summaries": [],
+  "log": "shared-activation-leading-build-attempt1.log",
+  "log_sha256": "07e366acf908995a6e946b9864d96a5dd125e268fa9dc5ed5fc0dcf0c7254eef",
+  "sources": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json": "9024dee07718e89bee603076500c4460c245a1bec26eb0232150dc94c28f0e15",
+    "formal/rocq/rewrite_extension/docs/ScopeLayoutActivation.md": "f073080d3863031c9e710496edfaebbd6728c90fd59218075fae046496303405",
+    "formal/rocq/rewrite_extension/property-maps/ScopeLayoutActivation.json": "d76ad9d5ccf0e58ddeaf523ac8917789a97517c893d979131e15169ea7cdb3f3",
+    "macros/tests/fixtures/scope_layout_activation.rs": "96569d2fd5e6abdb0329035343f8ad45a0657dfff94800289d061b86630d9d3a",
+    "macros/tests/support/scope_layout_activation.rs": "9ad307f93b07a978c1793689c80c02968acae771741645115dd36fbbaef246b4",
+    "scripts/verify-activation-leading-batch.py": "f3075dd2a912db8701fa41569d2cd3f98216e76552cec6bbda4b7b3a3574b858",
+    "docs/design/test-framework.md": "be90c496f378db55384f30d702ad8f987393b3099a0484b9402e64cfedbe86fe",
+    "macros/src/gen/capture.rs": "48e9b60ea1620918f0adb85519c6363ba7d1dbd5848b594ff26b72c99546ddd6",
+    "macros/src/gen/native/eval.rs": "8d2162a5b0367871137d416d3852d08627b838346f18da9ec29ec7ceaa38f6c5",
+    "macros/src/gen/syntax/display.rs": "f54dbfb625cc1bfa574d20cf5467b4ae59822f2af180a40afc0a72c758cd8f2a",
+    "macros/src/gen/term_ops/subst.rs": "696638f29f0aaed311f33fb355b89a08e354ea4238172a3b93f741fa2c4b8220",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_walker.rs": "c30e44b1f0687d3c08aa099e4459cf9c3ef302bd0f3e30706980d151e4c7a4b5"
+  }
+}

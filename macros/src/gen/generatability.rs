@@ -538,7 +538,10 @@ pub(crate) fn term_rule_gap(rule: &GrammarRule, language: &LanguageDef) -> Optio
             .filter(|field| is_token_text(field))
             .count()
             .saturating_sub(crate::gen::term_gen::ident_param_count(rule));
-        if declared_token_fields > 0 && fields.len() > declared_token_fields {
+        if declared_token_fields > 0
+            && fields.len() > declared_token_fields
+            && !crate::gen::term_gen::complete_term_layout(rule, language)
+        {
             return Some(GeneratorGap::DeclaredTokenKindCapture);
         }
     }

@@ -1,0 +1,31 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/advanced_automata/theories",
+    "AdvancedAutomata",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/trampoline/theories",
+    "Trampoline",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-matching",
+    "IndexedScope",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-matching/RewriteIndexedScopeMatching.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteIndexedScopeMatching.v"
+  ],
+  "exit_code": 1,
+  "seconds": 1.445,
+  "log": "proof-attempt1.log",
+  "log_sha256": "46bd5c7e14a83ad5217017c806ed9e748f16a5b5f3f260525d3510355e49fb6c",
+  "source_sha256": "9871815e974e7bfc029fab6f244caa380851d531291b55c998f8f4e1796e06b6"
+}

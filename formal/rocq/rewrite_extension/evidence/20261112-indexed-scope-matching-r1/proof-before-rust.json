@@ -1,0 +1,24 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T21:30:27Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeMatching.v",
+  "source_sha256": "4f8cbac5c5fd1dbd853b98e4cf15ba26451738cd04ff7cd033f46587211bff9f",
+  "object_sha256": "2392c948ef30800b270e182a4467687f49dd949e1e3e26f77d2ea882822b070d",
+  "declarations": [
+    "absent_pair_has_no_body_task",
+    "mixed_presence_refuses",
+    "single_scope_keeps_exact_bodies_and_coordinate",
+    "equal_multiple_arity_keeps_exact_bodies_and_coordinate",
+    "unequal_multiple_arity_refuses",
+    "accepted_present_pair_retains_exact_body_task",
+    "field_batches_keep_occurrence_order",
+    "field_batches_keep_complete_binding_sequence"
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedGeneratedHashScheduling.v",
+      "source_sha256": "40a56b211c46697920b8a7d9629c299265256688e8837ce478197208f904ff49",
+      "object_sha256": "abb9c7901f8c662cdbb794cb5e42e61f6fcc12cd9b5402a9d8e48f233632f655"
+    }
+  ]
+}

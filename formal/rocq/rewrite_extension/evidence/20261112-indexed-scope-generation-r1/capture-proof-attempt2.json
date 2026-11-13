@@ -1,0 +1,22 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-generation",
+    "FieldSampling",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-scope-action-association",
+    "IndexedScope",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-capture-sampling-reuse",
+    "RhoBridge",
+    "-o",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-capture-sampling-reuse/CaptureTokenSamplingAdapter.vo",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-capture-sampling-reuse/CaptureTokenSamplingAdapter.v"
+  ],
+  "exit_code": 0,
+  "seconds": 0.345,
+  "log": "capture-proof-attempt2.log",
+  "log_sha256": "07bc6f76ea2c2492a9843182fadbca3dc2c8e5c1c65babbbd5d1d4c7baa9c541",
+  "source_sha256": "f949a559bea7040e639c300d044b8d7adff4f476b33581b70dbda35f71ff18e1"
+}

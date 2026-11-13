@@ -212,7 +212,14 @@ fn iterative_language_recursion_emission_matches_recursive_oracle() {
         let mut expected_index = 0;
         let mut actual = Vec::new();
         let mut expected = Vec::new();
-        emit_var_collection_recursion(&params, &fields, &mut actual_index, &primary, &mut actual);
+        emit_var_collection_recursion(
+            &params,
+            &fields,
+            &mut actual_index,
+            false,
+            &primary,
+            &mut actual,
+        );
         recursive_emit_var_collection_recursion(
             &params,
             &fields,
@@ -260,6 +267,7 @@ fn deep_language_recursion_emission_fits_on_a_small_native_stack() {
                 &params,
                 &fields,
                 &mut field_index,
+                false,
                 &ident("Proc"),
                 &mut calls,
             );

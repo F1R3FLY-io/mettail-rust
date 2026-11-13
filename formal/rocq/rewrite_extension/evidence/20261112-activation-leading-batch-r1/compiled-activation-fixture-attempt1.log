@@ -1,0 +1,183 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling scope-activation-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture)
+warning: unused imports: `BoundVar` and `Var`
+ --> src/lib.rs:9:31
+  |
+9 | use mettail_runtime::{Binder, BoundVar, FreeVar, OrdVar, Scope, Var};
+  |                               ^^^^^^^^                          ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+     --> src/lib.rs:13448:9
+      |
+13448 |     use super::*;
+      |         ^^^^^^^^
+
+error[E0061]: this enum variant takes 2 arguments but 1 argument was supplied
+    --> src/lib.rs:5800:49
+     |
+5800 |   ...                   break 'find Case::Repeated(
+     |  ___________________________________^^^^^^^^^^^^^^-
+5801 | | ...                       std::sync::Arc::new(replacement.clone()),
+5802 | | ...                   );
+     | |_______________________- argument #2 of type `Arc<Term>` is missing
+     |
+note: tuple variant defined here
+    --> src/lib.rs:90:5
+     |
+  90 |     Repeated(std::sync::Arc<Term>, std::sync::Arc<Term>),
+     |     ^^^^^^^^
+help: provide the argument
+     |
+5800 -                                     break 'find Case::Repeated(
+5801 -                                         std::sync::Arc::new(replacement.clone()),
+5802 -                                     );
+5800 +                                     break 'find Case::Repeated(std::sync::Arc::new(replacement.clone()), /* Arc<Term> */);
+     |
+
+error[E0599]: no variant, associated function, or constant named `parse` found for enum `Case` in the current scope
+     --> src/lib.rs:13333:11
+      |
+   88 | pub enum Case {
+      | ------------- variant, associated function, or constant `parse` not found for this enum
+...
+13333 |     Case::parse("a").expect("the `Case` leaf surface `a` must parse at `Case`")
+      |           ^^^^^ variant, associated function, or constant not found in `Case`
+      |
+      = help: items from traits can only be used if the trait is implemented and in scope
+      = note: the following traits define an item `parse`, perhaps you need to implement one of them:
+              candidate #1: `mettail_grammar_core::installed::RuntimeParserBackend`
+              candidate #2: `mettail_grammar_core::installed::StaticParserAdapter`
+              candidate #3: `syn::parse::Parse`
+              candidate #4: `syn::parse::Parser`
+              candidate #5: `syn::parse_quote::ParseQuote`
+
+error[E0599]: no variant, associated function, or constant named `parse` found for enum `Name` in the current scope
+     --> src/lib.rs:13337:11
+      |
+   50 | pub enum Name {
+      | ------------- variant, associated function, or constant `parse` not found for this enum
+...
+13337 |     Name::parse("a").expect("the `Name` leaf surface `a` must parse at `Name`")
+      |           ^^^^^ variant, associated function, or constant not found in `Name`
+      |
+      = help: items from traits can only be used if the trait is implemented and in scope
+      = note: the following traits define an item `parse`, perhaps you need to implement one of them:
+              candidate #1: `mettail_grammar_core::installed::RuntimeParserBackend`
+              candidate #2: `mettail_grammar_core::installed::StaticParserAdapter`
+              candidate #3: `syn::parse::Parse`
+              candidate #4: `syn::parse::Parser`
+              candidate #5: `syn::parse_quote::ParseQuote`
+
+error[E0599]: no variant, associated function, or constant named `parse` found for enum `Term` in the current scope
+     --> src/lib.rs:13341:11
+      |
+   12 | pub enum Term {
+      | ------------- variant, associated function, or constant `parse` not found for this enum
+...
+13341 |     Term::parse("a").expect("the `Term` leaf surface `a` must parse at `Term`")
+      |           ^^^^^ variant, associated function, or constant not found in `Term`
+      |
+      = help: items from traits can only be used if the trait is implemented and in scope
+      = note: the following traits define an item `parse`, perhaps you need to implement one of them:
+              candidate #1: `mettail_grammar_core::installed::RuntimeParserBackend`
+              candidate #2: `mettail_grammar_core::installed::StaticParserAdapter`
+              candidate #3: `syn::parse::Parse`
+              candidate #4: `syn::parse::Parser`
+              candidate #5: `syn::parse_quote::ParseQuote`
+
+error[E0599]: no variant named `VisitString` found for enum `native::SubstTask`
+     --> src/lib.rs:14606:38
+      |
+14474 |     enum SubstTask {
+      |     -------------- variant `VisitString` not found here
+...
+14606 |                     .push(SubstTask::VisitString {
+      |                                      ^^^^^^^^^^^ variant not found in `native::SubstTask`
+
+error[E0599]: no variant, associated function, or constant named `WrapString` found for enum `native::AnySubstTerm` in the current scope
+     --> src/lib.rs:14976:43
+      |
+14420 |     enum AnySubstTerm {
+      |     ----------------- variant, associated function, or constant `WrapString` not found for this enum
+...
+14976 |                             AnySubstTerm::WrapString(v) => v,
+      |                                           ^^^^^^^^^^ variant, associated function, or constant not found in `native::AnySubstTerm`
+
+Some errors have detailed explanations: E0061, E0599.
+For more information about an error, try `rustc --explain E0061`.
+warning: `scope-activation-fixture` (lib) generated 2 warnings
+error: could not compile `scope-activation-fixture` (lib) due to 6 previous errors; 2 warnings emitted
+warning: unused dependency `dovetail`
+  --> Cargo.toml:14:1
+   |
+14 | dovetail = { path = "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `dovetail`
+warning: `scope-activation-fixture` (manifest) generated 1 warning

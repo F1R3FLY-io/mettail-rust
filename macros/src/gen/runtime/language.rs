@@ -1253,6 +1253,7 @@ fn generate_language_struct(
 }
 
 /// Generate the collect_all_vars_impl method with proper traversal
+#[cfg(test)]
 fn flat_term_param_count(params: &[TermParam]) -> usize {
     let mut count = 0;
     let mut stack: Vec<_> = params.iter().collect();
@@ -1277,11 +1278,16 @@ fn emit_var_collection_recursion(
     params: &[TermParam],
     field_names: &[syn::Ident],
     field_idx: &mut usize,
+    optional_wrap: bool,
     primary_type: &syn::Ident,
     recurse_calls: &mut Vec<TokenStream>,
 ) {
     let primary_name = primary_type.to_string();
-    let mut tasks: Vec<_> = params.iter().rev().map(|param| (param, false)).collect();
+    let mut tasks: Vec<_> = params
+        .iter()
+        .rev()
+        .map(|param| (param, optional_wrap))
+        .collect();
 
     while let Some((param, optional_wrap)) = tasks.pop() {
         match param {
@@ -1483,24 +1489,12 @@ fn generate_var_collection_impl(
             continue;
         }
 
-        // L9-3: a capture-bearing rule's fields are token-text `String` leaves
-        // (plus any simple params); a captured token holds no free variable, so
-        // bind all fields with `..` and collect nothing (matches the
-        // var_inference conservative arm; arity-safe against the tuple variant).
-        if let Some(sp) = rule.syntax_pattern.as_deref() {
-            if crate::gen::capture::capture_layout(rule.term_context.as_deref().unwrap_or(&[]), sp)
-                .is_some()
-            {
-                constructor_arms.push(quote! { #primary_type::#label(..) => {} });
-                continue;
-            }
-        }
-
-        // Use term_context if available for accurate field count.
-        // Each TermParam becomes one field (abstractions become Scope fields).
-        // Opt-Group: an Optional contributes one field per flattened child.
-        let field_count = if let Some(ctx) = &rule.term_context {
-            flat_term_param_count(ctx)
+        let layout = rule
+            .term_context
+            .as_ref()
+            .map(|ctx| crate::gen::capture::field_layout(ctx, rule.syntax_pattern.as_deref()));
+        let field_count = if let Some(layout) = &layout {
+            layout.slots.len()
         } else {
             // Old syntax - count non-terminals but combine binder+body pairs
             let mut count = 0;
@@ -1538,20 +1532,20 @@ fn generate_var_collection_impl(
             // Generate recursion for each field based on type from term_context
             let mut recurse_calls: Vec<TokenStream> = Vec::new();
 
-            if let Some(ctx) = &rule.term_context {
-                // Opt-Group: emit recursion calls for a flat parallel-array
-                // view of the term context. Each TermParam is consumed in
-                // order (advancing field_idx by 1 for non-Optional params).
-                // Optional descends into inner params with `optional_wrap=true`,
-                // which gates each recursion in `if let Some(__v) = #field { ... }`.
-                let mut idx = 0usize;
-                emit_var_collection_recursion(
-                    ctx,
-                    &field_names,
-                    &mut idx,
-                    primary_type,
-                    &mut recurse_calls,
-                );
+            if let Some(layout) = &layout {
+                for (mut idx, slot) in layout.slots.iter().enumerate() {
+                    let crate::gen::capture::FieldSlotSource::Param(param) = slot.source else {
+                        continue;
+                    };
+                    emit_var_collection_recursion(
+                        std::slice::from_ref(param),
+                        &field_names,
+                        &mut idx,
+                        slot.optional,
+                        primary_type,
+                        &mut recurse_calls,
+                    );
+                }
             } else {
                 // Old-style syntax - iterate through items directly
                 // For old syntax, fields are paired: Binder + NonTerminal = one Scope field

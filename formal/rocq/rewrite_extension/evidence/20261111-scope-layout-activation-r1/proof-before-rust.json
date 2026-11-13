@@ -1,0 +1,34 @@
+{
+  "result": "pass",
+  "task": 14213,
+  "checked_at": "2026-11-12T04:19:54Z",
+  "baseline": "31d0235e4e3b6b6dcf621d1c3b714dd187c5a061",
+  "new_proofs": 0,
+  "checked_source_object_pairs": 151,
+  "declarations": 61,
+  "proof": {
+    "path": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+    "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+  },
+  "contract": {
+    "path": "formal/rocq/rewrite_extension/contracts/RewriteVariantFieldLayout.json",
+    "sha256": "7f7d95d14c5817475e4fe3cc1c47c4aa2650f2b0cc83acfb500558f84c57da9b"
+  },
+  "gate": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+    "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+  },
+  "checked_sources": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+    "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+  },
+  "reused_closure": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json",
+    "sha256": "28803ebd9e363418d65a1755639a2a3d90304d3ec8fda207e4d56c9326d1c181"
+  },
+  "source_manifest": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261105-canonical-graph-membership-r1/proof-source-manifest.json",
+    "sha256": "b7634d7583ad974a2a7e89aac5aa4794551fccdd95d5e0a75dec7cc9bb96c55c"
+  },
+  "method": "Check every retained source and compiled object hash against the passed integrated gate before production edits."
+}

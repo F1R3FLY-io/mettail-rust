@@ -1,0 +1,36 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T21:50:50Z",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v",
+  "source_sha256": "d7727aad3a1538a3bf3c9095db61e7bef655ad07621748f367529c1f436fd477",
+  "object_sha256": "56d5f8d6ec3b4c4faad6ae6c00975cc2d066c39898ac17a81b03f17a1fd593eb",
+  "declarations": [
+    "optional_dispatch_preserves_position_without_sampling",
+    "required_dispatch_retains_the_exact_original_call"
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "source_sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "object_sha256": "e8265504eb416745385cb8db1603fd970c6d050c95a8b353a87466ee3e45ec9e"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/CaptureTokenSamplingAdapter.v",
+      "source_sha256": "e27d95485725f4f706982b9cd74d9f4c27128b01245a953f94aaf05cf0679fb4",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-capture-sampling-reuse/CaptureTokenSamplingAdapter.v",
+      "object_sha256": "11dfbebfed41a07b6743e9e87937cc5bd9869cf906e2f6af68ca22348a1638a8",
+      "declarations": [
+        "erasure_preserves_length",
+        "erasure_preserves_position",
+        "erasure_preserves_append",
+        "provenance_keeps_order_and_occurrences",
+        "accepted_is_resolved_and_checked",
+        "unknown_is_not_empty_success",
+        "missing_sample_is_refused",
+        "empty_sample_is_refused",
+        "accepted_candidate_is_unchanged",
+        "aliases_share_checked_result"
+      ]
+    }
+  ]
+}

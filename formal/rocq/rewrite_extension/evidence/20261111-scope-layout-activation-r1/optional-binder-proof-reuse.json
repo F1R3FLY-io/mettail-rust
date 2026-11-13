@@ -1,0 +1,15 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-12T20:36:44.580771+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/TermParamReaderProjection.v",
+  "sha256": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389",
+  "checked_closure": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "laws": [
+    "finite_next_preserves_yield_rest_and_trace",
+    "optional_children_before_siblings",
+    "optional_child_preorder",
+    "nonoptional_yield_retains_origin"
+  ],
+  "new_proofs": 0,
+  "scope": "Replace the shallow binder search with the existing proved leaf iterator. Preserve the exact binder predicate."
+}

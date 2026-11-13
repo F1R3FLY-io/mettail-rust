@@ -11,9 +11,10 @@
     clippy::unnecessary_filter_map
 )]
 
+use crate::gen::capture::{field_layout, FieldSlotSource};
 use crate::gen::term_gen::{
-    count_optional_positions, ident_samples, is_ident_position, is_lang_type,
-    CaptureSamplingContext,
+    constructor_expression, ident_samples, is_ident_position, is_lang_type,
+    required_field_categories, CaptureSamplingContext,
 };
 use mettail_ast::{
     grammar::{GrammarItem, GrammarRule, NonTerminalKind, TermParam},
@@ -221,41 +222,41 @@ fn generate_depth_0_cases(
             })
             .collect();
 
-        // (A4) A rule whose every non-terminal is an `m:Ident` param (e.g.
-        // `Tagged . m:Ident |- "tag" m : Num`) is a DEPTH-0 constructor: the text is a leaf,
-        // so there is nothing to recurse into and no depth to reach. It was enumerated at NO
-        // depth before — the depth-0 walk only handles nullary/`Var` shapes, and the depth-`d`
-        // walk's `is_lang_type` gate answered `Ident` with `quote! {}`.
-        let ident_only_cats: Vec<Ident> = rule
-            .items
-            .iter()
-            .filter_map(|item| match item {
-                GrammarItem::NonTerminal { ident: nt, .. } => Some(nt.clone()),
-                _ => None,
+        let layout = rule
+            .term_context
+            .as_ref()
+            .map(|ctx| field_layout(ctx, rule.syntax_pattern.as_deref()));
+        let ident_only_cats = if let Some(layout) = &layout {
+            required_field_categories(layout).unwrap_or_default()
+        } else {
+            rule.items
+                .iter()
+                .filter_map(|item| match item {
+                    GrammarItem::NonTerminal { ident, .. } => Some(ident.clone()),
+                    _ => None,
+                })
+                .collect()
+        };
+        let has_required_scope = layout.as_ref().is_some_and(|layout| {
+            layout.slots.iter().any(|slot| {
+                !slot.optional
+                    && matches!(
+                        slot.source,
+                        FieldSlotSource::Param(
+                            TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. }
+                        )
+                    )
             })
-            .collect();
-        let (optional_term_count, optional_total_count) =
-            count_optional_positions(rule.term_context.as_deref().unwrap_or(&[]));
+        });
         if !ident_only_cats.is_empty()
             && ident_only_cats.iter().all(is_ident_position)
-            && rule.bindings.is_empty()
+            && !has_required_scope
+            && (layout.is_some() || rule.bindings.is_empty())
             && !rule
                 .items
                 .iter()
                 .any(|item| matches!(item, GrammarItem::Collection { .. }))
         {
-            let positional_count = ident_only_cats.len().saturating_sub(optional_term_count);
-            let none_args: Vec<TokenStream> =
-                (0..optional_total_count).map(|_| quote! { None }).collect();
-            if positional_count == 0 && optional_total_count != 0 {
-                cases.push(quote! {
-                    terms.push(#cat_name::#label(#(#none_args),*));
-                });
-                continue;
-            }
-            // Statement position inside the emitted case body: the refusal takes
-            // the case's place, so the generator emits a diagnostic instead of a
-            // walk over a pool it could not build.
             let samples = match ident_samples(language) {
                 Ok(samples) => samples,
                 Err(message) => {
@@ -263,19 +264,15 @@ fn generate_depth_0_cases(
                     continue;
                 },
             };
-            let vars: Vec<Ident> = (0..positional_count)
+            let vars: Vec<Ident> = (0..ident_only_cats.len())
                 .map(|i| quote::format_ident!("__ident{}", i))
                 .collect();
             let args: Vec<TokenStream> = vars.iter().map(|v| quote! { #v.to_string() }).collect();
-            let mut inner = quote! {
-                terms.push(#cat_name::#label(#(#args,)* #(#none_args),*));
-            };
+            let constructor =
+                constructor_expression(layout.as_ref(), cat_name, label, sampling, &args);
+            let mut inner = quote! { terms.push(#constructor); };
             for var in vars.iter().rev() {
-                inner = quote! {
-                    for #var in [#(#samples),*] {
-                        #inner
-                    }
-                };
+                inner = quote! { for #var in [#(#samples),*] { #inner } };
             }
             cases.push(inner);
             continue;
@@ -366,6 +363,45 @@ fn generate_depth_d_cases(
             // Handle collection constructors
             cases.push(generate_collection_constructor_case(cat_name, rule, language));
             continue;
+        }
+
+        if crate::gen::term_gen::complete_term_layout(rule, language) {
+            if crate::gen::term_gen::capture_only_construction(
+                rule,
+                cat_name,
+                &rule.label,
+                sampling,
+            )
+            .is_some()
+            {
+                continue;
+            }
+            let layout = field_layout(
+                rule.term_context.as_deref().unwrap_or(&[]),
+                rule.syntax_pattern.as_deref(),
+            );
+            let has_scope = layout.slots.iter().any(|slot| {
+                !slot.optional
+                    && matches!(
+                        slot.source,
+                        FieldSlotSource::Param(
+                            TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. }
+                        )
+                    )
+            });
+            if has_scope {
+                cases.push(generate_layout_binder_case(cat_name, rule, language, sampling));
+                continue;
+            }
+            if required_field_categories(&layout).is_ok_and(|categories| {
+                !categories.is_empty() && categories.iter().all(is_ident_position)
+            }) {
+                continue;
+            }
+            if !crate::gen::generatability::is_depth_zero_shape(rule) {
+                cases.push(generate_simple_constructor_case(cat_name, rule, language, sampling));
+                continue;
+            }
         }
 
         // Skip nullary and var constructors (handled at depth 0)
@@ -459,124 +495,91 @@ fn generate_simple_constructor_case(
         return quote! { terms.push(#construction); };
     }
 
-    // Get argument categories
-    let arg_cats: Vec<Ident> = rule
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            GrammarItem::NonTerminal { ident: nt, .. } => Some(nt.clone()),
-            _ => None,
-        })
-        .collect();
-
+    let layout = rule
+        .term_context
+        .as_ref()
+        .map(|ctx| field_layout(ctx, rule.syntax_pattern.as_deref()));
+    let arg_cats = if let Some(layout) = &layout {
+        match required_field_categories(layout) {
+            Ok(cats) => cats,
+            Err(error) => return error.to_compile_error(),
+        }
+    } else {
+        rule.items
+            .iter()
+            .filter_map(|item| match item {
+                GrammarItem::NonTerminal { ident: nt, .. } => Some(nt.clone()),
+                _ => None,
+            })
+            .collect()
+    };
+    let construct = |values: &[TokenStream]| {
+        constructor_expression(layout.as_ref(), cat_name, label, sampling, values)
+    };
     if arg_cats.is_empty() {
         return quote! {};
     }
-
-    // Compute the trailing optional counts from term_context (mirrors
-    // `convert_term_context_to_items` flattening). For shipped non-Optional
-    // grammars both are 0 — the existing code path runs unchanged.
-    //
-    // Task #14 (Option<Guard>): the count is SPLIT. Optional TERM positions
-    // (Simple/Abstraction inners) occupy `arg_cats` slots, so ONLY they may
-    // be subtracted from the positional prefix; a guard inside `#opt(...)`
-    // is NEVER present in `rule.items`, so subtracting it dropped a real
-    // positional param (E0061). The `None`-suffix covers BOTH kinds — an
-    // absent guard constructs as `None` exactly like an absent term slot.
-    let (optional_term_count, optional_total_count) =
-        count_optional_positions(rule.term_context.as_deref().unwrap_or(&[]));
-
-    if optional_total_count > 0 {
-        // Optional path: emit a constructor literal with positional
-        // arguments built from the leading non-optional cats and `None`
-        // for trailing optional positions. We don't reuse the existing
-        // unary/binary/nary generators because they emit complete
-        // constructor literals — instead, inline a custom n-ary loop.
-        let positional_cats: Vec<Ident> = arg_cats
-            .iter()
-            .take(arg_cats.len() - optional_term_count)
-            .cloned()
+    if let Some(case) = generate_ident_bearing_case(&arg_cats, language, &construct) {
+        return case;
+    }
+    if layout
+        .as_ref()
+        .is_some_and(|layout| layout.slots.iter().any(|slot| slot.optional))
+    {
+        let loop_vars: Vec<Ident> = (0..arg_cats.len())
+            .map(|i| quote::format_ident!("d{}", i + 1))
             .collect();
-        let none_args: Vec<TokenStream> =
-            (0..optional_total_count).map(|_| quote! { None }).collect();
-        let n = positional_cats.len();
-        let loop_vars: Vec<Ident> = (0..n).map(|i| quote::format_ident!("d{}", i + 1)).collect();
-        let arg_vars: Vec<Ident> = (0..n)
+        let arg_vars: Vec<Ident> = (0..arg_cats.len())
             .map(|i| quote::format_ident!("arg{}", i + 1))
             .collect();
-        let field_lookups: Vec<TokenStream> = positional_cats
+        let field_lookups: Vec<TokenStream> = arg_cats
             .iter()
-            .zip(loop_vars.iter())
+            .zip(&loop_vars)
             .map(|(cat, dvar)| {
                 let field = category_to_field_name(cat);
                 quote! { self.#field.get(&#dvar) }
             })
             .collect();
-        let nested_loops = arg_vars.iter().rev().zip(field_lookups.iter().rev()).fold(
-            quote! {
-                let mut __all = Some(true);
-                #(let __ = (&#arg_vars,);)*
-                terms.push(#cat_name::#label(
-                    #(std::sync::Arc::new(#arg_vars.clone()),)*
-                    #(#none_args),*
-                ));
-                let _ = __all;
-            },
-            |inner, (arg_var, field_lookup)| {
+        let values: Vec<_> = arg_vars
+            .iter()
+            .map(|value| quote! { std::sync::Arc::new(#value.clone()) })
+            .collect();
+        let constructor = construct(&values);
+        let nested = arg_vars.iter().rev().zip(field_lookups.iter().rev()).fold(
+            quote! { terms.push(#constructor); },
+            |inner, (arg, lookup)| {
                 quote! {
-                    if let Some(args) = #field_lookup {
-                        for #arg_var in args {
-                            #inner
-                        }
-                    }
+                    if let Some(args) = #lookup { for #arg in args { #inner } }
                 }
             },
         );
-        let depth_loops = loop_vars.iter().rev().fold(nested_loops, |inner, dvar| {
+        return loop_vars.iter().rev().fold(nested, |inner, dvar| {
             quote! {
-                for #dvar in 0..depth {
-                    #inner
-                }
+                for #dvar in 0..depth { #inner }
             }
         });
-        return quote! {
-            #depth_loops
-        };
     }
-
-    // (A4) A constructor with an `Ident` position is enumerated by the mixed emitter at every
-    // arity; every other shape falls through to the arity-specific cases, byte-identically.
-    if let Some(case) = generate_ident_bearing_case(cat_name, label, &arg_cats, language) {
-        return case;
-    }
-
-    // Generate depth loops based on arity
     match arg_cats.len() {
-        1 => generate_unary_case(cat_name, label, &arg_cats[0], language),
-        2 => generate_binary_case(cat_name, label, &arg_cats[0], &arg_cats[1], language),
-        _ => generate_nary_case(cat_name, label, &arg_cats, language),
+        1 => generate_unary_case(&arg_cats[0], language, &construct),
+        2 => generate_binary_case(&arg_cats[0], &arg_cats[1], language, &construct),
+        _ => generate_nary_case(&arg_cats, language, &construct),
     }
 }
 
 /// Generate unary constructor case
 fn generate_unary_case(
-    cat_name: &Ident,
-    label: &Ident,
     arg_cat: &Ident,
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     let field_name = category_to_field_name(arg_cat);
     let is_var = NonTerminalKind::classify(&arg_cat.to_string()) == NonTerminalKind::Var;
 
     if is_lang_type(arg_cat, language) {
         let constructor = if is_var {
-            quote! {
-                #cat_name::#label(arg1.clone())
-            }
+            construct(&[quote! { arg1.clone() }])
         } else {
-            quote! {
-                #cat_name::#label(std::sync::Arc::new(arg1.clone()))
-            }
+            construct(&[quote! { std::sync::Arc::new(arg1.clone()) }])
         };
 
         quote! {
@@ -595,11 +598,10 @@ fn generate_unary_case(
 
 /// Generate binary constructor case
 fn generate_binary_case(
-    cat_name: &Ident,
-    label: &Ident,
     arg1_cat: &Ident,
     arg2_cat: &Ident,
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     let field1 = category_to_field_name(arg1_cat);
     let field2 = category_to_field_name(arg2_cat);
@@ -608,6 +610,10 @@ fn generate_binary_case(
         return quote! {};
     }
 
+    let constructor = construct(&[
+        quote! { std::sync::Arc::new(arg1.clone()) },
+        quote! { std::sync::Arc::new(arg2.clone()) },
+    ]);
     quote! {
         for d1 in 0..depth {
             for d2 in 0..depth {
@@ -616,10 +622,7 @@ fn generate_binary_case(
                         if let Some(args2) = self.#field2.get(&d2) {
                             for arg1 in args1 {
                                 for arg2 in args2 {
-                                    terms.push(#cat_name::#label(
-                                        std::sync::Arc::new(arg1.clone()),
-                                        std::sync::Arc::new(arg2.clone())
-                                    ));
+                                    terms.push(#constructor);
                                 }
                             }
                         }
@@ -651,10 +654,9 @@ fn generate_binary_case(
 /// Category positions are enumerated at `d = depth - 1`, the same simplification
 /// [`generate_nary_case`] uses; an `Ident` position is depth-0 (a leaf) and contributes none.
 fn generate_ident_bearing_case(
-    cat_name: &Ident,
-    label: &Ident,
     arg_cats: &[Ident],
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> Option<TokenStream> {
     if !arg_cats.iter().any(is_ident_position) {
         return None;
@@ -689,9 +691,8 @@ fn generate_ident_bearing_case(
         })
         .collect();
 
-    let mut inner = quote! {
-        terms.push(#cat_name::#label(#(#constructor_args),*));
-    };
+    let constructor = construct(&constructor_args);
+    let mut inner = quote! { terms.push(#constructor); };
     for (i, cat) in arg_cats.iter().enumerate().rev() {
         let var = &arg_vars[i];
         if is_ident_position(cat) {
@@ -723,10 +724,9 @@ fn generate_ident_bearing_case(
 
 /// Generate n-ary constructor case (n > 2)
 fn generate_nary_case(
-    cat_name: &Ident,
-    label: &Ident,
     arg_cats: &[Ident],
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     let n = arg_cats.len();
 
@@ -746,9 +746,8 @@ fn generate_nary_case(
         .collect();
 
     // Build nested code from inside out: innermost is the push
-    let mut inner = quote! {
-        terms.push(#cat_name::#label(#(#constructor_args),*));
-    };
+    let constructor = construct(&constructor_args);
+    let mut inner = quote! { terms.push(#constructor); };
 
     // Wrap with for loops (innermost arg last, building outward)
     for i in (0..n).rev() {
@@ -782,6 +781,140 @@ fn generate_nary_case(
 }
 
 /// Generate case for constructor with binders
+fn scope_pool_expression(body_cat: &Ident, multiple: bool, language: &LanguageDef) -> TokenStream {
+    let body_field = category_to_field_name(body_cat);
+    let var_prefix = crate::gen::spec_admitted_var_name(language);
+    let extra_name = if multiple {
+        quote! {
+            let binder2_name = format!("y{}", current_binding_depth);
+            extended_vars.push(binder2_name.clone());
+        }
+    } else {
+        quote! {}
+    };
+    let construct = if multiple {
+        quote! {
+            for body in &bodies_with_binder {
+                let binder = mettail_runtime::Binder(mettail_runtime::get_or_create_var(&binder_name));
+                scopes.push(mettail_runtime::Scope::new(vec![binder], std::sync::Arc::new(body.clone())));
+            }
+            for body in bodies_with_binder {
+                let binder = mettail_runtime::Binder(mettail_runtime::get_or_create_var(&binder_name));
+                let binder2 = mettail_runtime::Binder(mettail_runtime::get_or_create_var(&binder2_name));
+                scopes.push(mettail_runtime::Scope::new(vec![binder, binder2], std::sync::Arc::new(body)));
+            }
+        }
+    } else {
+        quote! {
+            for body in bodies_with_binder {
+                let binder = mettail_runtime::Binder(mettail_runtime::get_or_create_var(&binder_name));
+                scopes.push(mettail_runtime::Scope::new(binder, std::sync::Arc::new(body)));
+            }
+        }
+    };
+    quote! {{
+        let current_binding_depth = self.vars.len() - self.initial_var_count;
+        let binder_name = format!("{}{}", #var_prefix, current_binding_depth);
+        let mut extended_vars = self.vars.clone();
+        extended_vars.push(binder_name.clone());
+        #extra_name
+        let temp_ctx = GenerationContext::new_with_extended_vars(
+            extended_vars, self.initial_var_count, depth - 1, self.max_collection_width,
+        ).generate_all();
+        let mut bodies_with_binder = Vec::new();
+        for d in 0..depth {
+            if let Some(values) = temp_ctx.#body_field.get(&d) {
+                bodies_with_binder.extend(values.clone());
+            }
+        }
+        let mut scopes = Vec::new();
+        #construct
+        scopes
+    }}
+}
+
+fn generate_layout_binder_case(
+    cat_name: &Ident,
+    rule: &GrammarRule,
+    language: &LanguageDef,
+    sampling: &CaptureSamplingContext<'_>,
+) -> TokenStream {
+    let layout =
+        field_layout(rule.term_context.as_deref().unwrap_or(&[]), rule.syntax_pattern.as_deref());
+    let mut setup = Vec::new();
+    let mut values = Vec::new();
+    let mut pools = Vec::new();
+    let mut ordinary = 0usize;
+    for (index, slot) in layout.slots.iter().enumerate() {
+        if slot.optional {
+            continue;
+        }
+        let FieldSlotSource::Param(param) = slot.source else {
+            continue;
+        };
+        let value = quote::format_ident!("arg{}", index);
+        match param {
+            TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => {
+                let body_cat = match ty.physical_category() {
+                    Ok((_, cat)) => cat,
+                    Err(error) => return error.to_compile_error(),
+                };
+                let scope_values = quote::format_ident!("scopes{}", index);
+                let expression = scope_pool_expression(
+                    body_cat,
+                    matches!(param, TermParam::MultiAbstraction { .. }),
+                    language,
+                );
+                setup.push(quote! { let #scope_values = #expression; });
+                pools.push((value.clone(), quote! { Some(&#scope_values) }));
+                values.push(quote! { #value.clone() });
+            },
+            TermParam::Simple { ty, .. } => {
+                ordinary += 1;
+                let cat = match ty.physical_category() {
+                    Ok((_, cat)) => cat,
+                    Err(error) => return error.to_compile_error(),
+                };
+                if is_ident_position(cat) {
+                    let samples = match ident_samples(language) {
+                        Ok(values) => values,
+                        Err(message) => return quote! { compile_error!(#message) },
+                    };
+                    let pool = quote::format_ident!("ident_values{}", index);
+                    setup.push(quote! { let #pool = [#(#samples),*]; });
+                    pools.push((value.clone(), quote! { Some(&#pool) }));
+                    values.push(quote! { #value.to_string() });
+                } else if NonTerminalKind::classify(&cat.to_string()) == NonTerminalKind::Var {
+                    pools.push((value.clone(), quote! { Some(&self.vars) }));
+                    values.push(quote! { mettail_runtime::OrdVar(mettail_runtime::Var::Free(mettail_runtime::get_or_create_var(#value))) });
+                } else {
+                    let field = category_to_field_name(cat);
+                    pools.push((value.clone(), quote! { self.#field.get(&d) }));
+                    values.push(quote! { std::sync::Arc::new(#value.clone()) });
+                }
+            },
+            _ => {
+                return crate::gen::shape_refusal(
+                    &rule.label,
+                    "has no sampler for a required field",
+                )
+            },
+        }
+    }
+    let constructor =
+        constructor_expression(Some(&layout), cat_name, &rule.label, sampling, &values);
+    let mut inner = quote! { terms.push(#constructor); };
+    for (value, pool) in pools.iter().rev() {
+        inner = quote! { if let Some(values) = #pool { for #value in values { #inner } } };
+    }
+    let loops = if ordinary == 1 {
+        quote! { for d in 0..depth { #inner } }
+    } else {
+        quote! { let d = depth - 1; #inner }
+    };
+    quote! { #(#setup)* #loops }
+}
+
 fn generate_binder_constructor_case(
     cat_name: &Ident,
     rule: &GrammarRule,
@@ -877,84 +1010,9 @@ fn generate_simple_binder_case(
     if !is_lang_type(body_cat, language) {
         return quote! {};
     }
-
-    let body_field = category_to_field_name(body_cat);
-    // Spec-derived binder name prefix; replaces hard-coded "x".
-    let var_prefix = crate::gen::spec_admitted_var_name(language);
-
-    if is_multi_binder {
-        // Multi-binder: generate both 1-binder and 2-binder scopes to test
-        // the Vec<Binder> path.
-        quote! {
-            let current_binding_depth = self.vars.len() - self.initial_var_count;
-            let binder_name = format!("{}{}", #var_prefix, current_binding_depth);
-            let binder2_name = format!("y{}", current_binding_depth);
-            let mut extended_vars = self.vars.clone();
-            extended_vars.push(binder_name.clone());
-            extended_vars.push(binder2_name.clone());
-
-            let mut temp_ctx = GenerationContext::new_with_extended_vars(
-                extended_vars,
-                self.initial_var_count,
-                depth - 1,
-                self.max_collection_width
-            );
-            temp_ctx = temp_ctx.generate_all();
-
-            let mut bodies_with_binder = Vec::new();
-            for d in 0..depth {
-                if let Some(ts) = temp_ctx.#body_field.get(&d) {
-                    bodies_with_binder.extend(ts.clone());
-                }
-            }
-
-            for body in &bodies_with_binder {
-                // 1-binder scope
-                let binder_var = mettail_runtime::get_or_create_var(&binder_name);
-                let binder = mettail_runtime::Binder(binder_var);
-                let scope = mettail_runtime::Scope::new(vec![binder], std::sync::Arc::new(body.clone()));
-                terms.push(#cat_name::#label(scope));
-            }
-
-            for body in &bodies_with_binder {
-                // 2-binder scope
-                let binder_var = mettail_runtime::get_or_create_var(&binder_name);
-                let binder = mettail_runtime::Binder(binder_var);
-                let binder2_var = mettail_runtime::get_or_create_var(&binder2_name);
-                let binder2 = mettail_runtime::Binder(binder2_var);
-                let scope = mettail_runtime::Scope::new(vec![binder, binder2], std::sync::Arc::new(body.clone()));
-                terms.push(#cat_name::#label(scope));
-            }
-        }
-    } else {
-        quote! {
-            let current_binding_depth = self.vars.len() - self.initial_var_count;
-            let binder_name = format!("{}{}", #var_prefix, current_binding_depth);
-            let mut extended_vars = self.vars.clone();
-            extended_vars.push(binder_name.clone());
-
-            let mut temp_ctx = GenerationContext::new_with_extended_vars(
-                extended_vars,
-                self.initial_var_count,
-                depth - 1,
-                self.max_collection_width
-            );
-            temp_ctx = temp_ctx.generate_all();
-
-            let mut bodies_with_binder = Vec::new();
-            for d in 0..depth {
-                if let Some(ts) = temp_ctx.#body_field.get(&d) {
-                    bodies_with_binder.extend(ts.clone());
-                }
-            }
-
-            for body in bodies_with_binder {
-                let binder_var = mettail_runtime::get_or_create_var(&binder_name);
-                let binder = mettail_runtime::Binder(binder_var);
-                let scope = mettail_runtime::Scope::new(binder, std::sync::Arc::new(body));
-                terms.push(#cat_name::#label(scope));
-            }
-        }
+    let scopes = scope_pool_expression(body_cat, is_multi_binder, language);
+    quote! {
+        for scope in #scopes { terms.push(#cat_name::#label(scope)); }
     }
 }
 

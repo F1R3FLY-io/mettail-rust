@@ -11,6 +11,7 @@ pub(crate) use capture_samples::CaptureSamplingContext;
 pub use exhaustive::*;
 pub use random::*;
 
+use crate::gen::capture::{field_layout, FieldLayout, FieldSlot, FieldSlotSource};
 use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
 use mettail_ast::grammar::{NonTerminalKind, SyntaxExpr, TermParam};
 use mettail_ast::language::LanguageDef;
@@ -190,98 +191,147 @@ pub(crate) fn random_ident_expr(language: &LanguageDef) -> TokenStream {
     }
 }
 
-/// L9-3: build a constructor literal for a CAPTURES-ONLY rule (`Cat::Label(
-/// "<sample>".to_string(), ...)`), synthesizing each `v@Tok` capture's text via
-/// a deterministic, regex-valid DFA sample of the token kind's effective
-/// pattern. Acceptance by that pattern does not establish whole-lexer priority
-/// or a complete parse/display roundtrip. Returns `None` unless the rule is
-/// captures-only: no interleaved `Param`/`Op` fields, no binder `Scope`, and an
-/// empty term context. Mixed token/category constructors (including DDL rules)
-/// require the caller's structural constructor assembly; this leaf helper does
-/// not synthesize their category children. Sampling failures emit a diagnostic,
-/// not an empty string or an invented term.
+pub(crate) fn fixed_field_value(
+    slot: &FieldSlot<'_>,
+    cat_name: &Ident,
+    label: &Ident,
+    sampling: &CaptureSamplingContext<'_>,
+) -> Option<Result<TokenStream, String>> {
+    if slot.optional {
+        return Some(Ok(quote! { None }));
+    }
+    let value = match slot.source {
+        FieldSlotSource::TokenText { kind } => Some(
+            sampling
+                .sample(&kind.to_string())
+                .map(|sample| quote! { #sample.to_string() }),
+        ),
+        FieldSlotSource::GuestBody { open, close, kind } => Some((|| {
+            let opener_sample = sampling.sample(&open.to_string())?;
+            let (open_delim, _) = crate::gen::syntax::display::flt_delimiters_for(
+                &open.to_string(),
+                &close.to_string(),
+            );
+            let header = opener_sample
+                .strip_suffix(open_delim)
+                .unwrap_or(&opener_sample);
+            let (selector, category) = header.split_once(':').ok_or_else(|| {
+                format!("mettail: guest opener `{open}` has no selector:category header in its checked sample {opener_sample:?}")
+            })?;
+            let mettail_ast::grammar::DelimitedRegionKind::Flt = kind;
+            Ok(quote! {
+                std::sync::Arc::new(
+                    mettail_runtime::FltNode::new(
+                        #selector.to_string(), #category.to_string(), String::new(), Vec::new(), 0,
+                    ).expect("generated FLT header and empty body are valid")
+                )
+            })
+        })()),
+        FieldSlotSource::Param(_) => None,
+    };
+    value.map(|result| {
+        result.map_err(|message| format!("{message}; constructor {cat_name}::{label}"))
+    })
+}
+
+pub(crate) fn constructor_expression(
+    layout: Option<&FieldLayout<'_>>,
+    cat_name: &Ident,
+    label: &Ident,
+    sampling: &CaptureSamplingContext<'_>,
+    values: &[TokenStream],
+) -> TokenStream {
+    let Some(layout) = layout else {
+        return quote! { #cat_name::#label(#(#values),*) };
+    };
+    let mut supplied = values.iter();
+    let mut args = Vec::with_capacity(layout.slots.len());
+    for slot in &layout.slots {
+        if let Some(value) = fixed_field_value(slot, cat_name, label, sampling) {
+            match value {
+                Ok(value) => args.push(value),
+                Err(message) => return quote! { compile_error!(#message) },
+            }
+        } else if let Some(value) = supplied.next() {
+            args.push(value.clone());
+        } else {
+            let message = format!("mettail: missing sampled field for {cat_name}::{label}");
+            return quote! { compile_error!(#message) };
+        }
+    }
+    if supplied.next().is_some() {
+        let message = format!("mettail: excess sampled fields for {cat_name}::{label}");
+        return quote! { compile_error!(#message) };
+    }
+    if args.is_empty() {
+        quote! { #cat_name::#label }
+    } else {
+        quote! { #cat_name::#label(#(#args),*) }
+    }
+}
+
+pub(crate) fn required_field_categories(layout: &FieldLayout<'_>) -> syn::Result<Vec<Ident>> {
+    layout
+        .slots
+        .iter()
+        .filter_map(|slot| {
+            if slot.optional {
+                return None;
+            }
+            match slot.source {
+                FieldSlotSource::Param(
+                    TermParam::Simple { ty, .. }
+                    | TermParam::Abstraction { ty, .. }
+                    | TermParam::MultiAbstraction { ty, .. },
+                ) => Some(ty.physical_category().map(|(_, cat)| cat.clone())),
+                FieldSlotSource::Param(_) => Some(Err(syn::Error::new(
+                    proc_macro2::Span::call_site(),
+                    "this field has no term sampler",
+                ))),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+pub(crate) fn complete_term_layout(
+    rule: &mettail_ast::grammar::GrammarRule,
+    language: &LanguageDef,
+) -> bool {
+    let Some(ctx) = &rule.term_context else {
+        return false;
+    };
+    let layout = field_layout(ctx, rule.syntax_pattern.as_deref());
+    required_field_categories(&layout).is_ok_and(|cats| {
+        cats.iter().all(|cat| {
+            is_lang_type(cat, language)
+                || is_ident_position(cat)
+                || NonTerminalKind::classify(&cat.to_string()) == NonTerminalKind::Var
+        })
+    })
+}
+
 pub(crate) fn capture_only_construction(
     rule: &mettail_ast::grammar::GrammarRule,
     cat_name: &Ident,
     label: &Ident,
     sampling: &CaptureSamplingContext<'_>,
 ) -> Option<TokenStream> {
-    let sp = rule.syntax_pattern.as_deref()?;
-    // A captures-only rule carries at least one opaque-leaf capture: a
-    // `v@Tok` TokenKind (→ token-text `String`) or a `*flt(v, open, close)`
-    // GuestBody (→ `Arc<FltNode>`, L9-4).
-    if !sp
-        .iter()
-        .any(|e| matches!(e, SyntaxExpr::TokenKind { .. } | SyntaxExpr::GuestBody { .. }))
+    let layout =
+        field_layout(rule.term_context.as_deref().unwrap_or(&[]), rule.syntax_pattern.as_deref());
+    if layout.slots.is_empty()
+        || layout
+            .slots
+            .iter()
+            .any(|slot| !slot.optional && matches!(slot.source, FieldSlotSource::Param(_)))
     {
         return None;
     }
-    // Captures-only: reject interleaved params / meta-ops / a non-empty context.
-    if sp
-        .iter()
-        .any(|e| matches!(e, SyntaxExpr::Param(_) | SyntaxExpr::Op(_)))
-    {
-        return None;
-    }
-    if rule.term_context.as_deref().is_some_and(|c| !c.is_empty()) {
-        return None;
-    }
-
-    let mut args: Vec<TokenStream> = Vec::new();
-    for e in sp {
-        match e {
-            SyntaxExpr::TokenKind { name, .. } => {
-                let sample = match sampling.sample(&name.to_string()) {
-                    Ok(sample) => sample,
-                    Err(message) => {
-                        let message = format!("{message}; constructor {cat_name}::{label}");
-                        return Some(quote! { compile_error!(#message) });
-                    },
-                };
-                args.push(quote! { #sample.to_string() });
-            },
-            SyntaxExpr::GuestBody { open, close, kind, .. } => {
-                // L9-4: synthesize a minimal, roundtrip-valid `Arc<FltNode>`.
-                // Display renders `<tag><open_delim><body_src><close_delim>`
-                // (see `generate_capture_display_arm`); with an EMPTY body and
-                // no holes the printed form is `<tag><open_delim><close_delim>`,
-                // which re-lexes to the same opener/closer kinds and re-parses
-                // to this exact node (position 0 at the top level). The `tag` is
-                // the deterministic opener sample minus its delimiter suffix, so
-                // it satisfies the opener token's pattern (e.g. `[a-z]+` for the
-                // backtick form, the literal `box` for the reserved-tag brace).
-                let opener_sample = match sampling.sample(&open.to_string()) {
-                    Ok(sample) => sample,
-                    Err(message) => {
-                        let message = format!("{message}; constructor {cat_name}::{label}");
-                        return Some(quote! { compile_error!(#message) });
-                    },
-                };
-                let (open_delim, _close_delim) = crate::gen::syntax::display::flt_delimiters_for(
-                    &open.to_string(),
-                    &close.to_string(),
-                );
-                let header = opener_sample
-                    .strip_suffix(open_delim)
-                    .unwrap_or(&opener_sample)
-                    .to_string();
-                let Some((selector, category)) = header.split_once(':') else {
-                    return None;
-                };
-                let mettail_ast::grammar::DelimitedRegionKind::Flt = kind;
-                args.push(quote! {
-                    std::sync::Arc::new(
-                        mettail_runtime::FltNode::new(
-                            #selector.to_string(),
-                            #category.to_string(),
-                            String::new(),
-                            Vec::new(),
-                            0,
-                        ).expect("generated FLT header and empty body are valid")
-                    )
-                });
-            },
-            _ => {},
+    let mut args = Vec::with_capacity(layout.slots.len());
+    for slot in &layout.slots {
+        match fixed_field_value(slot, cat_name, label, sampling)? {
+            Ok(value) => args.push(value),
+            Err(message) => return Some(quote! { compile_error!(#message) }),
         }
     }
     Some(quote! { #cat_name::#label(#(#args),*) })

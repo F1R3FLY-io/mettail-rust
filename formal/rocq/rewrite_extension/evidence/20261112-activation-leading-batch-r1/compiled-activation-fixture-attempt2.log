@@ -1,0 +1,519 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+   Compiling scope-activation-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture)
+error: mettail internal error: transparent semantic-hash wrapper `T` has a non-scalar category field; the projection classifier and emitter disagree
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/semantic_hash.rs:93:13
+   |
+93 | / ...   compile_error!(
+94 | | ...       "mettail internal error: transparent semantic-hash wrapper `T` has a non-scalar category field; the projection classifie...
+95 | | ...   );
+   | |_______^
+
+error: mettail internal error: transparent semantic-hash wrapper `N` has a non-scalar category field; the projection classifier and emitter disagree
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/semantic_hash.rs:582:13
+    |
+582 | / ...   compile_error!(
+583 | | ...       "mettail internal error: transparent semantic-hash wrapper `N` has a non-scalar category field; the projection classifi...
+584 | | ...   );
+    | |_______^
+
+error: mettail internal error: transparent semantic-hash wrapper `RepeatedAtom` has a non-scalar category field; the projection classifier and emitter disagree
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/semantic_hash.rs:1899:13
+     |
+1899 | / ...   compile_error!(
+1900 | | ...       "mettail internal error: transparent semantic-hash wrapper `RepeatedAtom` has a non-scalar category field; the project...
+1901 | | ...   );
+     | |_______^
+
+error: mettail internal error: transparent semantic-hash wrapper `ReorderedAtom` has a non-scalar category field; the projection classifier and emitter disagree
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/semantic_hash.rs:2409:13
+     |
+2409 | / ...   compile_error!(
+2410 | | ...       "mettail internal error: transparent semantic-hash wrapper `ReorderedAtom` has a non-scalar category field; the projec...
+2411 | | ...   );
+     | |_______^
+
+error: rule `T`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for-field.
+         defined  (gen/types/enums.rs, via gen::capture::field_layout): [FieldShape { tag: IdentText, optional: false }]
+         emitted  (gen/runtime/wpda_codegen/binder.rs::emit_binder_action_entry): [FieldShape { tag: TokenText, optional: false }]
+
+       A positional disagreement here is NOT necessarily a compile error in the generated crate: two same-typed fields transpose silently. The two orders must both be the SYNTAX-PATTERN order — see the header of `macros/src/gen/capture.rs`.
+    --> src/lib.rs:8298:17
+     |
+8298 | / ...   ::core::compile_error! {
+8299 | | ...       "rule `T`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for...
+8300 | | ...   }
+     | |_______^
+
+error: rule `N`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for-field.
+         defined  (gen/types/enums.rs, via gen::capture::field_layout): [FieldShape { tag: IdentText, optional: false }]
+         emitted  (gen/runtime/wpda_codegen/binder.rs::emit_binder_action_entry): [FieldShape { tag: TokenText, optional: false }]
+
+       A positional disagreement here is NOT necessarily a compile error in the generated crate: two same-typed fields transpose silently. The two orders must both be the SYNTAX-PATTERN order — see the header of `macros/src/gen/capture.rs`.
+    --> src/lib.rs:8775:17
+     |
+8775 | / ...   ::core::compile_error! {
+8776 | | ...       "rule `N`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for...
+8777 | | ...   }
+     | |_______^
+
+error: rule `Repeated`: ambiguous action source `a`
+    --> src/lib.rs:9287:17
+     |
+9287 | /                 ::core::compile_error! {
+9288 | |                     "rule `Repeated`: ambiguous action source `a`"
+9289 | |                 }
+     | |_________________^
+
+error: rule `Omitted`: missing action source `b`
+    --> src/lib.rs:9385:17
+     |
+9385 | /                 ::core::compile_error! {
+9386 | |                     "rule `Omitted`: missing action source `b`"
+9387 | |                 }
+     | |_________________^
+
+error: rule `RepeatedAtom`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for-field.
+         defined  (gen/types/enums.rs, via gen::capture::field_layout): [FieldShape { tag: IdentText, optional: false }]
+         emitted  (gen/runtime/wpda_codegen/binder.rs::emit_binder_action_entry): [FieldShape { tag: TokenText, optional: false }]
+
+       A positional disagreement here is NOT necessarily a compile error in the generated crate: two same-typed fields transpose silently. The two orders must both be the SYNTAX-PATTERN order — see the header of `macros/src/gen/capture.rs`.
+     --> src/lib.rs:10330:17
+      |
+10330 | / ...   ::core::compile_error! {
+10331 | | ...       "rule `RepeatedAtom`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line ...
+10332 | | ...   }
+      | |_______^
+
+error: rule `RepeatedMinus`: ambiguous action source `a`
+     --> src/lib.rs:10335:17
+      |
+10335 | /                 ::core::compile_error! {
+10336 | |                     "rule `RepeatedMinus`: ambiguous action source `a`"
+10337 | |                 }
+      | |_________________^
+
+error: rule `ReorderedAtom`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line up field-for-field.
+         defined  (gen/types/enums.rs, via gen::capture::field_layout): [FieldShape { tag: IdentText, optional: false }]
+         emitted  (gen/runtime/wpda_codegen/binder.rs::emit_binder_action_entry): [FieldShape { tag: TokenText, optional: false }]
+
+       A positional disagreement here is NOT necessarily a compile error in the generated crate: two same-typed fields transpose silently. The two orders must both be the SYNTAX-PATTERN order — see the header of `macros/src/gen/capture.rs`.
+     --> src/lib.rs:10846:17
+      |
+10846 | / ...   ::core::compile_error! {
+10847 | | ...       "rule `ReorderedAtom`: the AST variant this rule DEFINES and the arguments its semantic action CONSTRUCTS do not line...
+10848 | | ...   }
+      | |_______^
+
+error[E0432]: unresolved import `rand`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:43:13
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |             ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:94:13
+   |
+94 |         use rand::Rng;
+   |             ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:119:13
+    |
+119 |         use rand::{SeedableRng, Rng};
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:170:13
+    |
+170 |         use rand::Rng;
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:195:13
+    |
+195 |         use rand::{SeedableRng, Rng};
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:412:13
+    |
+412 |         use rand::Rng;
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:437:13
+    |
+437 |         use rand::{SeedableRng, Rng};
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:500:13
+    |
+500 |         use rand::Rng;
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `rand`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:525:13
+    |
+525 |         use rand::{SeedableRng, Rng};
+    |             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:44:23
+   |
+44 |         let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+   |                       ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:120:23
+    |
+120 |         let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:196:23
+    |
+196 |         let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:438:23
+    |
+438 |         let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:526:23
+    |
+526 |         let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0425]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:746:6
+    |
+746 | impl ScopeActivationTermInner {
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+note: similarly named struct `ScopeActivationEnv` defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/env_types.rs:188:1
+    |
+188 | pub struct ScopeActivationEnv {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+    |
+746 - impl ScopeActivationTermInner {
+746 + impl ScopeActivationEnv {
+    |
+
+warning: unused imports: `BoundVar` and `Var`
+ --> src/lib.rs:9:31
+  |
+9 | use mettail_runtime::{Binder, BoundVar, FreeVar, OrdVar, Scope, Var};
+  |                               ^^^^^^^^                          ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+     --> src/lib.rs:13924:13
+      |
+13924 |         use mettail_prattail::automata::semiring::Semiring;
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `lex_w_with_len`
+     --> src/lib.rs:13926:51
+      |
+13926 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+      |                                                   ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> src/lib.rs:16970:9
+      |
+16970 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> src/lib.rs:18294:9
+      |
+18294 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> src/lib.rs:19618:9
+      |
+19618 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> src/lib.rs:20943:9
+      |
+20943 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> src/lib.rs:22291:9
+      |
+22291 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0433]: cannot find module or crate `rand` in this scope
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:19:23
+   |
+19 |         let mut rng = rand::thread_rng();
+   |                       ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:53:45
+   |
+53 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+   |                                             ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:95:23
+   |
+95 |         let mut rng = rand::thread_rng();
+   |                       ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:129:45
+    |
+129 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |                                             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:171:23
+    |
+171 |         let mut rng = rand::thread_rng();
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:205:45
+    |
+205 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |                                             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:413:23
+    |
+413 |         let mut rng = rand::thread_rng();
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:447:45
+    |
+447 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |                                             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:501:23
+    |
+501 |         let mut rng = rand::thread_rng();
+    |                       ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `rand` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:535:45
+    |
+535 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |                                             ^^^^ use of unresolved module or unlinked crate `rand`
+    |
+    = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:755:13
+    |
+755 |             ScopeActivationTermInner::Term(t) => t.is_uniformly_auto_injected(),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+755 -             ScopeActivationTermInner::Term(t) => t.is_uniformly_auto_injected(),
+755 +             ScopeActivationEnv::Term(t) => t.is_uniformly_auto_injected(),
+    |
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:756:13
+    |
+756 |             ScopeActivationTermInner::Name(t) => t.is_uniformly_auto_injected(),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+756 -             ScopeActivationTermInner::Name(t) => t.is_uniformly_auto_injected(),
+756 +             ScopeActivationEnv::Name(t) => t.is_uniformly_auto_injected(),
+    |
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:757:13
+    |
+757 |             ScopeActivationTermInner::Case(t) => t.is_uniformly_auto_injected(),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+757 -             ScopeActivationTermInner::Case(t) => t.is_uniformly_auto_injected(),
+757 +             ScopeActivationEnv::Case(t) => t.is_uniformly_auto_injected(),
+    |
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:758:13
+    |
+758 |             ScopeActivationTermInner::RepeatedExpr(t) => t.is_uniformly_auto_injected(),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+758 -             ScopeActivationTermInner::RepeatedExpr(t) => t.is_uniformly_auto_injected(),
+758 +             ScopeActivationEnv::RepeatedExpr(t) => t.is_uniformly_auto_injected(),
+    |
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:759:13
+    |
+759 |             ScopeActivationTermInner::ReorderedExpr(t) => t.is_uniformly_auto_injected(),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+759 -             ScopeActivationTermInner::ReorderedExpr(t) => t.is_uniformly_auto_injected(),
+759 +             ScopeActivationEnv::ReorderedExpr(t) => t.is_uniformly_auto_injected(),
+    |
+
+error[E0433]: cannot find type `ScopeActivationTermInner` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:760:13
+    |
+760 |             ScopeActivationTermInner::Ambiguous(_) => false,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivationTermInner`
+    |
+help: a struct with a similar name exists
+    |
+760 -             ScopeActivationTermInner::Ambiguous(_) => false,
+760 +             ScopeActivationEnv::Ambiguous(_) => false,
+    |
+
+Some errors have detailed explanations: E0425, E0432, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `scope-activation-fixture` (lib) generated 8 warnings
+error: could not compile `scope-activation-fixture` (lib) due to 43 previous errors; 8 warnings emitted
+warning: unused dependency `dovetail`
+  --> Cargo.toml:14:1
+   |
+14 | dovetail = { path = "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `dovetail`
+warning: `scope-activation-fixture` (manifest) generated 1 warning

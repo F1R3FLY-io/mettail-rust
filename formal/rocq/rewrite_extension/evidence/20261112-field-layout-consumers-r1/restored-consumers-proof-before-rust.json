@@ -1,0 +1,38 @@
+{
+  "result": "pass",
+  "checked_at": "2026-11-13T00:54:34.147962+00:00",
+  "tasks": [
+    14206,
+    14207
+  ],
+  "checked": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "object": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteVariantFieldLayout.vo",
+      "object_sha256": "4e89382c0b6f539518539a24abe19dc687b84c0b68339d22aeeabcd111713912",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261105-graph-storage-r1/reused-closure.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeObservations.v",
+      "source_sha256": "8df720a06cfeded2a0bd7678d08316623ab3087ab670057231be4fc513ead67d",
+      "object": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-observations/RewriteIndexedScopeObservations.vo",
+      "object_sha256": "02090316e9ebf49426ba6b779c041eb990153c54db90cb386733f828aef91cb7",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-observations-r1/proof-before-rust.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeLifecycle.v",
+      "source_sha256": "460ab05dc69fe7828319c1510f966035029379b994ba88c97c7df100e239ce41",
+      "object": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-lifecycle/RewriteIndexedScopeLifecycle.vo",
+      "object_sha256": "9c48d6db27ff4c36dc1ebd7bdf34b8275f21c65093d094a663c57cc15385ef5a",
+      "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-lifecycle-r1/proof-before-rust.json"
+    }
+  ],
+  "new_models": 0,
+  "new_proofs": 0,
+  "pre_edit_sources": {
+    "macros/src/gen/term_ops/parse_alt_filter.rs": "d3bfff46b779630a4754ba175ce659bd683d4d9c4c0ffdbab91513aa0d7e43cb",
+    "macros/src/gen/term_ops/iterative_drop.rs": "a783273bd80a958bfb0cad4bf6c21758d641e124a4e445d3a29b4dad58a6a678"
+  },
+  "boundary": "Reuse exact physical metadata and existing scope observation dispatch. Opaque prefix fields reuse the existing Regular leaf branch. Scope ownership scheduling is unchanged. The lifecycle proof does not prove arbitrary native destructors."
+}

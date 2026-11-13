@@ -1,0 +1,2 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v", line 7, characters 20-29:
+Error: Syntax error: '.' expected after [gallina] (in [vernac_aux]).

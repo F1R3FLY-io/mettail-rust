@@ -1,0 +1,442 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+warning: unused variable: `rest`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+   Compiling scope-activation-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture)
+warning: unexpected `cfg` condition value: `strategies`
+  --> src/lib.rs:28:7
+   |
+28 | #[cfg(feature = "strategies")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `strategies` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused import: `BoundVar`
+ --> src/lib.rs:9:31
+  |
+9 | use mettail_runtime::{Binder, BoundVar, FreeVar, OrdVar, Scope, Var};
+  |                               ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:180:13
+    |
+180 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:205:33
+    |
+205 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:265:13
+    |
+265 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:290:33
+    |
+290 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:634:13
+    |
+634 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:659:33
+    |
+659 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:735:13
+    |
+735 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:760:33
+    |
+760 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:16592:13
+      |
+16592 |         use mettail_prattail::automata::semiring::Semiring;
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `lex_w_with_len`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:16594:51
+      |
+16594 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+      |                                                   ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:20186:9
+      |
+20186 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:21510:9
+      |
+21510 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:22834:9
+      |
+22834 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:24159:9
+      |
+24159 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:25507:9
+      |
+25507 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_wrapper.rs:262:13
+    |
+262 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:1:10
+  |
+1 | #[derive(mettail_runtime::BoundTerm)]
+  |          ^-------------------------
+  |          |
+  |          `BoundTerm` is not local
+  |          `String` is not local
+  |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Term`
+2 | pub enum Term {
+  |          ---- `Term` is not local
+  |
+  = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+  = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+  = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+  = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+  = note: `#[warn(non_local_definitions)]` on by default
+  = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:80:10
+   |
+80 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Name`
+81 | pub enum Name {
+   |          ---- `Name` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:141:10
+    |
+141 | #[derive(mettail_runtime::BoundTerm)]
+    |          ^-------------------------
+    |          |
+    |          `BoundTerm` is not local
+    |          `String` is not local
+    |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Case`
+142 | pub enum Case {
+    |          ---- `Case` is not local
+    |
+    = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+    = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+    = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+    = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+    = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:270:10
+    |
+270 | #[derive(mettail_runtime::BoundTerm)]
+    |          ^-------------------------
+    |          |
+    |          `BoundTerm` is not local
+    |          `String` is not local
+    |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_RepeatedExpr`
+271 | pub enum RepeatedExpr {
+    |          ------------ `RepeatedExpr` is not local
+    |
+    = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+    = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+    = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+    = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+    = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/ast_enums.rs:346:10
+    |
+346 | #[derive(mettail_runtime::BoundTerm)]
+    |          ^-------------------------
+    |          |
+    |          `BoundTerm` is not local
+    |          `String` is not local
+    |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_ReorderedExpr`
+347 | pub enum ReorderedExpr {
+    |          ------------- `ReorderedExpr` is not local
+    |
+    = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+    = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+    = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+    = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+    = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> src/lib.rs:48:14
+   |
+48 |     #[derive(mettail_runtime::BoundTerm)]
+   |              ^-------------------------
+   |              |
+   |              `BoundTerm` is not local
+   |              `String` is not local
+   |              move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Scalar`
+49 |     pub enum Scalar {
+   |              ------ `Scalar` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `scope-activation-fixture` (lib) generated 30 warnings (run `cargo fix --lib -p scope-activation-fixture` to apply 18 suggestions)
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `scope-activation-fixture` (lib test) generated 29 warnings (28 duplicates) (run `cargo fix --lib -p scope-activation-fixture --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.70s
+     Running unittests src/lib.rs (target/debug/build/scope-activation-fixture/419e8655a881a6dc/out/scope_activation_fixture-419e8655a881a6dc)
+
+running 20 tests
+test activated_binder_substitution_retains_opaque_payloads ... ok
+test activated_environment_cast_skips_repeated_and_capture_fields ... ok
+test activated_exact_capture_and_binder_spacing ... FAILED
+test activated_native_eval_uses_storage_order_and_optional_values ... ok
+test activated_nested_optional_capture_keeps_independent_presence ... ok
+test activated_operand_precedence_follows_occurrences ... ok
+test activated_optional_guest_and_guard_render_exact_payload ... ok
+test activated_optional_scopes_preserve_presence_and_empty_binders ... ok
+test activated_scope_display_uses_each_physical_body ... ok
+test activated_scope_storage_preserves_outer_depth_and_free_identity ... ok
+test activated_surface_keeps_permutations_repeats_and_capture_identity ... ok
+test indexed_matching_keeps_occurrence_bindings_in_both_field_orders ... ok
+test indexed_matching_preserves_optional_and_multiple_scope_refusals ... ok
+test opaque_prefix_drop_releases_scope_bodies_and_guest_payloads ... ok
+test physical_collection_keeps_capture_scope_presence_and_first_seen_order ... ok
+test physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions ... ok
+test physical_inference_observes_each_present_scope_body ... ok
+test physical_inference_preserves_categories_occurrences_and_capture_siblings ... ok
+test physical_random_generation_preserves_sampling_presence_and_seed ... ok
+test scope_filter_keeps_presence_home_category_and_pattern_independence ... ok
+
+failures:
+
+---- activated_exact_capture_and_binder_spacing stdout ----
+proptest: Saving this and future failures in /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture/proptest-regressions/lib.txt
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc 8687631281adb7fe166036581d7509fb59c1e48449edbcc1c33043ce72b4891f
+
+thread 'activated_exact_capture_and_binder_spacing' (3797908) panicked at src/lib.rs:4328:1:
+Test failed: assertion failed: `(left == right)`
+  left: `"trailing a,y0"`,
+ right: `"trailing a , y0"` at src/lib.rs:4406.
+minimal failing input: a = "a", b = "a", arity = 1
+	successes: 1
+	local rejects: 0
+	global rejects: 0
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    activated_exact_capture_and_binder_spacing
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+error: test failed, to rerun pass `--lib`

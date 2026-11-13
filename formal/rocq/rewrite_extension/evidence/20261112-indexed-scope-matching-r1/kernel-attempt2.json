@@ -1,0 +1,32 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/advanced_automata/theories",
+    "AdvancedAutomata",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/trampoline/theories",
+    "Trampoline",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories",
+    "RuntimeGrammar",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-matching",
+    "IndexedScope",
+    "-silent",
+    "-o",
+    "-norec",
+    "IndexedScope.RewriteIndexedScopeMatching"
+  ],
+  "exit_code": 0,
+  "seconds": 2.605,
+  "log": "kernel-attempt2.log",
+  "log_sha256": "9a5b7192b458e11990223bf2e443726d2b7ea3c2013e437b58c9020d0efaf05a",
+  "source_sha256": "4f8cbac5c5fd1dbd853b98e4cf15ba26451738cd04ff7cd033f46587211bff9f"
+}

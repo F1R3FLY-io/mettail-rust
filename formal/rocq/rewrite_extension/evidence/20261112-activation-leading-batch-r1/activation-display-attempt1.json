@@ -1,0 +1,40 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "-p",
+    "prattail",
+    "--lib",
+    "gen::syntax::display::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "seconds": 0.434,
+  "passed": 0,
+  "summaries": [
+    "test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 959 filtered out; finished in 0.13s"
+  ],
+  "log": "activation-display-attempt1.log",
+  "log_sha256": "3a9d237ea3dfb27173dc1d803b2271966b47a715e3d6b97bcd8f4c328187a72b",
+  "sources": {
+    "formal/rocq/prattail_wpda_runtime/property-maps/LeadingCategoryContinuation.json": "eb550260eafd41c942f07ed69ac8d294000c9e336f3f39e677d260612d5d67a0",
+    "formal/rocq/rewrite_extension/docs/ScopeLayoutActivation.md": "da8930cc0501b15f1466298626015a88e2a0c8e19861337dc8dfcecf51d48e07",
+    "formal/rocq/rewrite_extension/property-maps/ScopeLayoutActivation.json": "51568db522e8c5fb91e99e705134dc3f2acc5fd272ecf3664957a82b0eebff37",
+    "macros/tests/fixtures/scope_layout_activation.rs": "96569d2fd5e6abdb0329035343f8ad45a0657dfff94800289d061b86630d9d3a",
+    "macros/tests/support/scope_layout_activation.rs": "1faf7e992be37d6270ffccb79d1fc9d79bd398f63bc13ea7ccbc651d5a84d42d",
+    "scripts/verify-activation-leading-batch.py": "f3075dd2a912db8701fa41569d2cd3f98216e76552cec6bbda4b7b3a3574b858",
+    "docs/design/test-framework.md": "be90c496f378db55384f30d702ad8f987393b3099a0484b9402e64cfedbe86fe",
+    "macros/src/gen/capture.rs": "8d5f78611deee974af41c01a20d118041d4563c53ef85bd17d7ca715bb64a359",
+    "macros/src/gen/native/eval.rs": "8d2162a5b0367871137d416d3852d08627b838346f18da9ec29ec7ceaa38f6c5",
+    "macros/src/gen/syntax/display.rs": "f54dbfb625cc1bfa574d20cf5467b4ae59822f2af180a40afc0a72c758cd8f2a",
+    "macros/src/gen/term_ops/subst.rs": "696638f29f0aaed311f33fb355b89a08e354ea4238172a3b93f741fa2c4b8220",
+    "macros/src/gen/tests/support/scope_field_metadata.txt": "64ffae78dbb107f507ad06b1a016d9520d2d77ebaa021cfc8cbc4387b9110262",
+    "macros/tests/support/capture_recursive_oracle.rs": "46f14f6859b2c21a2c82806f1a7853850fe1bcbf2e481df88cc68e545fe37c1d",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_walker.rs": "71cc11ba69e7f82d5df38d65c45a6384d4fe108a68229150b01e9031a4733aca"
+  }
+}

@@ -1,0 +1,9 @@
+Warning:
+/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-generation/capture
+was previously bound to FieldSampling.capture; it is remapped to RhoBridge
+[overriding-logical-loadpath,filesystem,default]
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v", line 3, characters 0-58:
+Error: Required library CaptureTokenSamplingAdapter matches several files in
+path (found
+/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/rewrite-indexed-scope-generation/capture/CaptureTokenSamplingAdapter.vo and
+/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/CaptureTokenSamplingAdapter.vo).

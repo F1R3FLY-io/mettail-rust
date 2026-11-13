@@ -1,0 +1,336 @@
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: method `assemble_guest_body` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_walker.rs:21949:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21949 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+warning: unused variable: `rest`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+   Compiling scope-activation-fixture v0.0.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scope-activation-fixture)
+warning: unexpected `cfg` condition value: `strategies`
+  --> src/lib.rs:28:7
+   |
+28 | #[cfg(feature = "strategies")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `strategies` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default` and `dovetail-codegen`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused import: `BoundVar`
+ --> src/lib.rs:9:31
+  |
+9 | use mettail_runtime::{Binder, BoundVar, FreeVar, OrdVar, Scope, Var};
+  |                               ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:156:13
+    |
+156 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:181:33
+    |
+181 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:222:13
+    |
+222 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:247:33
+    |
+247 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:539:13
+    |
+539 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:564:33
+    |
+564 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:640:13
+    |
+640 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/random_generation.rs:665:33
+    |
+665 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:15559:13
+      |
+15559 |         use mettail_prattail::automata::semiring::Semiring;
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `lex_w_with_len`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:15561:51
+      |
+15561 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+      |                                                   ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:18966:9
+      |
+18966 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:20290:9
+      |
+20290 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:21614:9
+      |
+21614 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:22939:9
+      |
+22939 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/wpda.rs:24287:9
+      |
+24287 |     use mettail_prattail::automata::semiring::SemiringRef;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: the method `as_ref` exists for reference `&Scope<Vec<Binder<String>>, Arc<Term>>`, but its trait bounds were not satisfied
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/parse_alt_filter.rs:41:57
+    |
+ 41 |                 stack.push(UniformTask::UniformTerm(__b.as_ref() as *const _));
+    |                                                         ^^^^^^ method cannot be called on `&Scope<Vec<Binder<String>>, Arc<Term>>` due to unsatisfied trait bounds
+    |
+   ::: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime/src/binding.rs:190:1
+    |
+190 | pub struct Scope<P, T> {
+    | ---------------------- doesn't satisfy `_: AsRef<_>`
+    |
+    = note: the following trait bounds were not satisfied:
+            `mettail_runtime::Scope<std::vec::Vec<mettail_runtime::Binder<std::string::String>>, Arc<Term>>: AsRef<_>`
+            which is required by `&mettail_runtime::Scope<std::vec::Vec<mettail_runtime::Binder<std::string::String>>, Arc<Term>>: AsRef<_>`
+    = note: the full name for the type has been written to '/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/scope-activation-fixture/b59361384564a312/out/scope_activation_fixture-b59361384564a312.long-type-13398007497182568412.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0425]: cannot find function `dummy_string` in this scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/iterative_drop.rs:108:67
+    |
+108 |             let child = std::mem::replace(f0, std::sync::Arc::new(dummy_string()));
+    |                                                                   ^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/iterative_drop.rs:109:63
+     |
+ 109 |             if let Some(__inner) = std::sync::Arc::into_inner(child) {
+     |                                    -------------------------- ^^^^^ expected `Arc<_, _>`, found `String`
+     |                                    |
+     |                                    arguments to this function are incorrect
+     |
+     = note: expected struct `Arc<_, _>`
+                found struct `std::string::String`
+note: associated function defined here
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs:1179:12
+     |
+1179 |     pub fn into_inner(this: Self) -> Option<T> {
+     |            ^^^^^^^^^^
+
+error[E0599]: no variant, associated function, or constant named `DropString` found for enum `DropTask` in the current scope
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/iterative_drop.rs:110:38
+    |
+  9 | enum DropTask {
+    | ------------- variant, associated function, or constant `DropString` not found for this enum
+...
+110 |                 stack.push(DropTask::DropString(__inner));
+    |                                      ^^^^^^^^^^ variant, associated function, or constant not found in `DropTask`
+
+error[E0433]: cannot find type `ScopeActivation` in this scope
+    --> src/lib.rs:4151:5
+     |
+4151 |     ScopeActivation::collect_all_term_vars(
+     |     ^^^^^^^^^^^^^^^ use of undeclared type `ScopeActivation`
+     |
+help: a struct with a similar name exists
+     |
+4151 |     ScopeActivationEnv::collect_all_term_vars(
+     |                    +++
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/scopeactivation/term_wrapper.rs:262:13
+    |
+262 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0308, E0425, E0433, E0599.
+For more information about an error, try `rustc --explain E0308`.
+warning: `scope-activation-fixture` (lib) generated 24 warnings
+error: could not compile `scope-activation-fixture` (lib) due to 5 previous errors; 24 warnings emitted

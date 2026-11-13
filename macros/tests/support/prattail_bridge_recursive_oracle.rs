@@ -9,6 +9,14 @@ fn ident(name: &str) -> Ident {
     Ident::new(name, Span::call_site())
 }
 
+fn has_multi_binder(context: &[TermParam], name: &str) -> bool {
+    context.iter().any(|param| match param {
+        TermParam::MultiAbstraction { binder, .. } => binder == name,
+        TermParam::Optional { params } => has_multi_binder(params, name),
+        _ => false,
+    })
+}
+
 fn convert_pattern_op_recursive(
     op: &PatternOp,
     context: &[TermParam],
@@ -23,10 +31,7 @@ fn convert_pattern_op_recursive(
                 return;
             }
             let coll_name = collection.to_string();
-            let is_multi_binder = context.iter().any(|param| {
-                matches!(param, TermParam::MultiAbstraction { binder, .. }
-                    if binder.to_string() == coll_name)
-            });
+            let is_multi_binder = has_multi_binder(context, &coll_name);
             if is_multi_binder {
                 items.push(SyntaxItemSpec::BinderCollection {
                     param_name: coll_name,
@@ -312,4 +317,46 @@ fn token_group_walk_matches_recursive_equation_and_handles_20k_nesting() {
         .expect("spawn low-stack token-group gate")
         .join()
         .expect("token-group walk must not consume nesting-proportional native stack");
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(128))]
+    #[test]
+    fn nested_binder_collection_keeps_exact_projection(
+        declaration_depth in 0usize..7,
+        syntax_depth in 0usize..7,
+        separator in proptest::sample::select(vec![",", ";", "|"]),
+        sibling_first in proptest::prelude::any::<bool>(),
+    ) {
+        let scope = |binder: &str, body: &str| TermParam::MultiAbstraction {
+            binder: ident(binder), body: ident(body), ty: TypeExpr::Arrow {
+                domain: Box::new(TypeExpr::MultiBinder(Box::new(TypeExpr::Base(ident("Name"))))),
+                codomain: Box::new(TypeExpr::Base(ident("Term"))),
+            },
+        };
+        let mut selected = scope("names", "body");
+        for _ in 0..declaration_depth { selected = TermParam::Optional { params: vec![selected] }; }
+        let mut context = vec![selected, scope("other", "unrelated")];
+        if sibling_first { context.swap(0, 1); }
+        let mut pattern = PatternOp::Sep { collection: ident("names"), separator: separator.to_owned(), source: None };
+        for _ in 0..syntax_depth { pattern = PatternOp::Opt { inner: vec![SyntaxExpr::Op(pattern)] }; }
+        let pattern = PatternOp::Opt { inner: vec![SyntaxExpr::Literal("before".to_owned()), SyntaxExpr::Op(pattern), SyntaxExpr::Literal("after".to_owned())] };
+        let mut actual = Vec::new();
+        convert_pattern_op(&pattern, &context, &["Name".to_owned(), "Term".to_owned()], &mut actual).unwrap();
+        let mut oracle = Vec::new();
+        convert_pattern_op_recursive(&pattern, &context, &["Name".to_owned(), "Term".to_owned()], &mut oracle);
+        proptest::prop_assert_eq!(format!("{actual:?}"), format!("{oracle:?}"));
+        let [SyntaxItemSpec::Optional { inner }] = actual.as_slice() else { panic!("missing outer optional") };
+        proptest::prop_assert_eq!(inner.len(), 3);
+        proptest::prop_assert!(matches!(&inner[0], SyntaxItemSpec::Terminal(text) if text == "before"));
+        proptest::prop_assert!(matches!(&inner[2], SyntaxItemSpec::Terminal(text) if text == "after"));
+        let mut item = &inner[1];
+        for _ in 0..syntax_depth {
+            let SyntaxItemSpec::Optional { inner } = item else { panic!("missing syntax optional") };
+            proptest::prop_assert_eq!(inner.len(), 1); item = &inner[0];
+        }
+        let SyntaxItemSpec::BinderCollection { param_name, separator: actual_separator } = item else { panic!("binder became an ordinary collection") };
+        proptest::prop_assert_eq!(param_name, "names");
+        proptest::prop_assert_eq!(actual_separator, separator);
+    }
 }

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "-p",
+    "prattail",
+    "--lib",
+    "installed_forest_limit",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.301,
+  "passed": 1,
+  "summaries": [
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.00s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4013 filtered out; finished in 0.00s"
+  ],
+  "log": "leading-forest-controls-attempt2.log",
+  "log_sha256": "9f24f33917a15dc1f1cdd361e64155d08e0f91fb259ed0737bdd5151f5b76d4c",
+  "sources": {
+    "formal/rocq/rewrite_extension/docs/ScopeLayoutActivation.md": "e243164af70e1b4fd7324aaae181bb0111a29915c6aaf1193b910bb839fa0b1e",
+    "formal/rocq/rewrite_extension/property-maps/ScopeLayoutActivation.json": "db780956f0eea7f5a070dcb92abcd5686307607b8bc0d3a69c55aa25d5da6d6a",
+    "macros/tests/fixtures/scope_layout_activation.rs": "96569d2fd5e6abdb0329035343f8ad45a0657dfff94800289d061b86630d9d3a",
+    "macros/tests/support/scope_layout_activation.rs": "1faf7e992be37d6270ffccb79d1fc9d79bd398f63bc13ea7ccbc651d5a84d42d",
+    "scripts/verify-activation-leading-batch.py": "3d753523b27c3e35d547172fa419f537d8c9728260da260d7163cc3ff5fbe791",
+    "macros/src/gen/capture.rs": "8d5f78611deee974af41c01a20d118041d4563c53ef85bd17d7ca715bb64a359",
+    "macros/src/gen/native/eval.rs": "8d2162a5b0367871137d416d3852d08627b838346f18da9ec29ec7ceaa38f6c5",
+    "macros/src/gen/syntax/display.rs": "e18f3e32ee815bacd4b84f9fc805e6c692c86c6d83fd22c3a5c712eec3d62811",
+    "macros/src/gen/syntax/parser/prattail_bridge.rs": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4",
+    "macros/src/gen/term_ops/subst.rs": "696638f29f0aaed311f33fb355b89a08e354ea4238172a3b93f741fa2c4b8220",
+    "macros/src/gen/tests/support/scope_field_metadata.txt": "64ffae78dbb107f507ad06b1a016d9520d2d77ebaa021cfc8cbc4387b9110262",
+    "macros/tests/support/capture_recursive_oracle.rs": "46f14f6859b2c21a2c82806f1a7853850fe1bcbf2e481df88cc68e545fe37c1d",
+    "macros/tests/support/prattail_bridge_recursive_oracle.rs": "9f83e0ffa8c951c76648636692b82520b40d41a574fd6e2a77ceb250792d06b7",
+    "macros/tests/support/scope_field_metadata.rs": "db89cad95812caa140aa1acaa30106fb84942a9045ca3ed6e85e0f37b6c4d5e6"
+  }
+}

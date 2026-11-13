@@ -646,6 +646,54 @@ fn generate_iterative_variant_arm(
     }
 }
 
+fn scope_pair_match_tokens(
+    multiple: bool,
+    optional: bool,
+    ground: &Ident,
+    pattern: &Ident,
+    body_match: TokenStream,
+) -> TokenStream {
+    let arity_check = if multiple {
+        quote! {
+            if __g_inner.unsafe_pattern.len() != __p_inner.unsafe_pattern.len() {
+                return None;
+            }
+        }
+    } else {
+        quote! {}
+    };
+    let inner = quote! {
+        let __g_inner = __g.inner();
+        let __p_inner = __p.inner();
+        #arity_check
+        #body_match
+    };
+    if optional {
+        quote! {
+            match (#ground.as_ref(), #pattern.as_ref()) {
+                (None, None) => {},
+                (Some(__g), Some(__p)) => { #inner }
+                _ => return None,
+            }
+        }
+    } else {
+        quote! {{
+            let __g = #ground;
+            let __p = #pattern;
+            #inner
+        }}
+    }
+}
+
+fn inline_scope_body_match() -> TokenStream {
+    quote! {
+        match (*__g_inner.unsafe_body).match_pattern(&*__p_inner.unsafe_body) {
+            Some(found) => bindings.merge(found),
+            None => return None,
+        }
+    }
+}
+
 /// Generate match arm for Regular variant in the iterative engine.
 ///
 /// Instead of recursive calls, pushes `MatchTask` for each field.
@@ -678,6 +726,15 @@ fn generate_iterative_regular_arm(
         .zip(ground_field_names.iter().zip(pattern_field_names.iter()))
         .rev() // reverse for correct processing order
         .map(|(field, (gname, pname))| {
+            if let Some(scope) = &field.scope {
+                let task_variant = format_ident!("Match{}", field.category);
+                return scope_pair_match_tokens(scope.multiple, field.is_optional, gname, pname, quote! {
+                    stack.push(MatchTask::#task_variant(
+                        (*__g_inner.unsafe_body).clone(),
+                        (*__p_inner.unsafe_body).clone(),
+                    ));
+                });
+            }
             // Task #14 (Option<Guard>): predicate-FIRST — predicates are
             // compared structurally BY CONVENTION (BehavioralPred is a
             // BoundTerm leaf whose term_eq delegates to Eq; its Quantified
@@ -837,6 +894,15 @@ fn generate_binder_match_arm_inline(
         .map(|(i, field)| {
             let gname = &g_fields[i];
             let pname = &p_fields[i];
+            if let Some(scope) = &field.scope {
+                return scope_pair_match_tokens(
+                    scope.multiple,
+                    field.is_optional,
+                    gname,
+                    pname,
+                    inline_scope_body_match(),
+                );
+            }
             // Phase 3A: predicate slots compare via structural equality.
             // A behavioral predicate is treated as an atomic token for
             // matching purposes — `ground.match_pattern(pattern)` succeeds
@@ -884,20 +950,14 @@ fn generate_binder_match_arm_inline(
 
     let g_scope = &g_fields[total_fields - 1];
     let p_scope = &p_fields[total_fields - 1];
+    let scope_match =
+        scope_pair_match_tokens(false, false, g_scope, p_scope, inline_scope_body_match());
 
     quote! {
         (#category::#label(#(#g_fields),*), #category::#label(#(#p_fields),*)) => {
             #(#pre_scope_matches)*
 
-            let g_inner = #g_scope.inner();
-            let p_inner = #p_scope.inner();
-
-            // Re-enter iterative engine for body matching
-            let body_match = (*g_inner.unsafe_body).match_pattern(&*p_inner.unsafe_body);
-            match body_match {
-                Some(b) => bindings.merge(b),
-                None => return None,
-            }
+            #scope_match
         }
     }
 }
@@ -922,6 +982,15 @@ fn generate_multi_binder_match_arm_inline(
         .map(|(i, field)| {
             let gname = &g_fields[i];
             let pname = &p_fields[i];
+            if let Some(scope) = &field.scope {
+                return scope_pair_match_tokens(
+                    scope.multiple,
+                    field.is_optional,
+                    gname,
+                    pname,
+                    inline_scope_body_match(),
+                );
+            }
             // Phase 3A: predicate slots compare via structural equality.
             if field.is_predicate || field.is_opaque_leaf() {
                 return quote! {
@@ -958,24 +1027,14 @@ fn generate_multi_binder_match_arm_inline(
 
     let g_scope = &g_fields[total_fields - 1];
     let p_scope = &p_fields[total_fields - 1];
+    let scope_match =
+        scope_pair_match_tokens(true, false, g_scope, p_scope, inline_scope_body_match());
 
     quote! {
         (#category::#label(#(#g_fields),*), #category::#label(#(#p_fields),*)) => {
             #(#pre_scope_matches)*
 
-            let g_inner = #g_scope.inner();
-            let p_inner = #p_scope.inner();
-
-            if g_inner.unsafe_pattern.len() != p_inner.unsafe_pattern.len() {
-                return None;
-            }
-
-            // Re-enter iterative engine for body matching
-            let body_match = (*g_inner.unsafe_body).match_pattern(&*p_inner.unsafe_body);
-            match body_match {
-                Some(b) => bindings.merge(b),
-                None => return None,
-            }
+            #scope_match
         }
     }
 }

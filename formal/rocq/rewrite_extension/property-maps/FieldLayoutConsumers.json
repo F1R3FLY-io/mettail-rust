@@ -1,0 +1,322 @@
+{
+  "tasks": [
+    14417,
+    14418,
+    14419,
+    14420,
+    14206,
+    14207
+  ],
+  "status": "scoped_checks_passed",
+  "behavior_fixture": "macros/tests/fixtures/scope_layout_activation.rs",
+  "proof_receipts": [
+    "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/traversal-proof-before-rust.json",
+    "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-matching-r1/proof-before-rust.json",
+    "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-generation-r1/proof-before-rust.json",
+    "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/restored-consumers-proof-before-rust.json"
+  ],
+  "invariants": [
+    {
+      "model": "RewriteVariantFieldLayout",
+      "law": "complete_metadata_projection_retains_each_exact_slot",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order",
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteVariantFieldLayout",
+      "law": "metadata_projection_cannot_reorder_or_deduplicate_sources",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order",
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteVariantFieldLayout",
+      "law": "actual_leaf_metadata_cannot_retain_an_optional_group",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "TermParamReaderProjection",
+      "law": "nonoptional_yield_retains_origin",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "TermParamReaderProjection",
+      "law": "finite_next_preserves_yield_rest_and_trace",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeObservations",
+      "law": "absent_scope_has_no_observation_body",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order",
+        "scope_filter_keeps_presence_home_category_and_pattern_independence"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeObservations",
+      "law": "present_scope_uses_original_ordinal_category_role_and_depth",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_inference_observes_each_present_scope_body",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order",
+        "scope_filter_keeps_presence_home_category_and_pattern_independence"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "AdmittedGeneratedHashScheduling",
+      "law": "reverse_fields_preserve_field_and_element_order",
+      "properties": [
+        "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+        "physical_collection_keeps_capture_scope_presence_and_first_seen_order"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "absent_pair_has_no_body_task",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "mixed_presence_refuses",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "single_scope_keeps_exact_bodies_and_coordinate",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "equal_multiple_arity_keeps_exact_bodies_and_coordinate",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "unequal_multiple_arity_refuses",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "accepted_present_pair_retains_exact_body_task",
+      "properties": [
+        "indexed_matching_preserves_optional_and_multiple_scope_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "field_batches_keep_occurrence_order",
+      "properties": [
+        "indexed_matching_keeps_occurrence_bindings_in_both_field_orders"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeMatching",
+      "law": "field_batches_keep_complete_binding_sequence",
+      "properties": [
+        "indexed_matching_keeps_occurrence_bindings_in_both_field_orders"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteFieldSamplingDispatch",
+      "law": "optional_dispatch_preserves_position_without_sampling",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed",
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteFieldSamplingDispatch",
+      "law": "required_dispatch_retains_the_exact_original_call",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed",
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteVariantFieldLayout",
+      "law": "completion_retains_every_walk_position",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteVariantFieldLayout",
+      "law": "a_selected_trailing_arrow_scope_preserves_every_prefix_field",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteScopeActionAssociation",
+      "law": "successful_assembly_preserves_the_supplied_layout_order",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteScopeActionAssociation",
+      "law": "one_refused_field_prevents_publication_of_the_constructor",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "erasure_preserves_length",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "erasure_preserves_position",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "erasure_preserves_append",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "provenance_keeps_order_and_occurrences",
+      "properties": [
+        "physical_exhaustive_generation_retains_occurrences_categories_and_optional_positions",
+        "physical_random_generation_preserves_sampling_presence_and_seed"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "accepted_is_resolved_and_checked",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "unknown_is_not_empty_success",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "missing_sample_is_refused",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "empty_sample_is_refused",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "accepted_candidate_is_unchanged",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "CaptureTokenSamplingAdapter",
+      "law": "aliases_share_checked_result",
+      "properties": [
+        "physical_generation_checked_capture_dispatch_retains_values_and_refusals"
+      ],
+      "status": "passed"
+    },
+    {
+      "model": "RewriteIndexedScopeObservations",
+      "law": "pattern_identity_cannot_change_body_observations",
+      "properties": [
+        "scope_filter_keeps_presence_home_category_and_pattern_independence"
+      ],
+      "status": "passed"
+    }
+  ],
+  "boundary": "The imported slot and traversal laws establish source coordinates and operation order. They do not establish new typing or matching semantics. The generated behavior properties call the existing APIs.",
+  "source_property_fixture": "macros/tests/support/scope_layout_activation.rs",
+  "restored_lifecycle_boundary": {
+    "property": "opaque_prefix_drop_releases_scope_bodies_and_guest_payloads",
+    "proof": "Existing physical-slot metadata and opaque leaf classification. The existing Regular destruction policy is reused. No scope ownership schedule changes.",
+    "status": "passed"
+  },
+  "validation_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json"
+}

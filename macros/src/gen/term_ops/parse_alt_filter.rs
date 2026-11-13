@@ -446,6 +446,22 @@ fn field_walk(
     if field.is_predicate {
         return None;
     }
+    if field.scope.is_some() {
+        if field.category != *home_cat {
+            return None;
+        }
+        return Some(if field.is_optional {
+            quote! {
+                if let Some(scope) = #name.as_ref() {
+                    stack.push(UniformTask::#task_variant(scope.inner().unsafe_body.as_ref() as *const _));
+                }
+            }
+        } else {
+            quote! {
+                stack.push(UniformTask::#task_variant(#name.inner().unsafe_body.as_ref() as *const _));
+            }
+        });
+    }
     if field.is_optional {
         if field.category != *home_cat {
             return None;

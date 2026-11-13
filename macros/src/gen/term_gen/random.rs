@@ -11,10 +11,11 @@
     clippy::unnecessary_filter_map
 )]
 
+use crate::gen::capture::{field_layout, FieldSlotSource};
 use crate::gen::native::{NativeType, NativeTypeFromSynType};
 use crate::gen::term_gen::{
-    count_optional_positions, is_ident_position, is_lang_type, random_ident_expr,
-    CaptureSamplingContext,
+    constructor_expression, count_optional_positions, is_ident_position, is_lang_type,
+    random_ident_expr, required_field_categories, CaptureSamplingContext,
 };
 use mettail_ast::{
     grammar::{GrammarItem, GrammarRule, NonTerminalKind, TermParam},
@@ -140,12 +141,6 @@ fn generate_random_depth_0(
             continue;
         }
 
-        // Skip binder constructors at depth 0
-        // Binders should only be generated at depth > 0 with correct binding_depth
-        if !rule.bindings.is_empty() {
-            continue;
-        }
-
         // L9-3: a captures-only rule (the FLT surface / the L9-3 toy) is not a
         // nullary/var/literal shape — construct it with a deterministic
         // regex-valid sample per `v@Tok` capture (decision F.2).
@@ -153,6 +148,44 @@ fn generate_random_depth_0(
             crate::gen::term_gen::capture_only_construction(rule, cat_name, label, sampling)
         {
             cases.push(construction);
+            continue;
+        }
+
+        if let Some(ctx) = &rule.term_context {
+            let layout = field_layout(ctx, rule.syntax_pattern.as_deref());
+            let has_required_scope = layout.slots.iter().any(|slot| {
+                !slot.optional
+                    && matches!(
+                        slot.source,
+                        FieldSlotSource::Param(
+                            TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. }
+                        )
+                    )
+            });
+            if let Ok(categories) = required_field_categories(&layout) {
+                if !categories.is_empty()
+                    && categories.iter().all(is_ident_position)
+                    && !has_required_scope
+                {
+                    let values: Vec<_> = categories
+                        .iter()
+                        .map(|_| random_ident_expr(language))
+                        .collect();
+                    cases.push(constructor_expression(
+                        Some(&layout),
+                        cat_name,
+                        label,
+                        sampling,
+                        &values,
+                    ));
+                    continue;
+                }
+            }
+        }
+
+        // Skip binder constructors at depth 0
+        // Binders should only be generated at depth > 0 with correct binding_depth
+        if !rule.bindings.is_empty() {
             continue;
         }
 
@@ -376,6 +409,52 @@ fn generate_random_depth_d(
     let mut constructor_cases = Vec::new();
 
     for rule in rules {
+        if crate::gen::term_gen::complete_term_layout(rule, language)
+            && !rule
+                .items
+                .iter()
+                .any(|item| matches!(item, GrammarItem::Collection { .. }))
+        {
+            if crate::gen::term_gen::capture_only_construction(
+                rule,
+                cat_name,
+                &rule.label,
+                sampling,
+            )
+            .is_some()
+            {
+                continue;
+            }
+            let layout = field_layout(
+                rule.term_context.as_deref().unwrap_or(&[]),
+                rule.syntax_pattern.as_deref(),
+            );
+            let has_scope = layout.slots.iter().any(|slot| {
+                !slot.optional
+                    && matches!(
+                        slot.source,
+                        FieldSlotSource::Param(
+                            TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. }
+                        )
+                    )
+            });
+            if has_scope {
+                constructor_cases
+                    .push(generate_random_layout_binder(cat_name, rule, language, sampling));
+                continue;
+            }
+            if required_field_categories(&layout).is_ok_and(|categories| {
+                !categories.is_empty() && categories.iter().all(is_ident_position)
+            }) {
+                continue;
+            }
+            if !crate::gen::generatability::is_depth_zero_shape(rule) {
+                constructor_cases
+                    .push(generate_random_simple_constructor(cat_name, rule, language, sampling));
+                continue;
+            }
+        }
+
         // Check if this is a multi-binder rule (skip random generation for now)
         let is_multi_binder = rule.term_context.as_ref().is_some_and(|ctx| {
             ctx.iter()
@@ -486,7 +565,8 @@ fn generate_random_depth_d(
 
         // Generate case for this constructor
         if rule.bindings.is_empty() {
-            constructor_cases.push(generate_random_simple_constructor(cat_name, rule, language));
+            constructor_cases
+                .push(generate_random_simple_constructor(cat_name, rule, language, sampling));
         } else {
             constructor_cases.push(generate_random_binder_constructor(cat_name, rule, language));
         }
@@ -533,86 +613,51 @@ fn generate_random_simple_constructor(
     cat_name: &Ident,
     rule: &GrammarRule,
     language: &LanguageDef,
+    sampling: &CaptureSamplingContext<'_>,
 ) -> TokenStream {
     let label = &rule.label;
-
-    let arg_cats: Vec<Ident> = rule
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            GrammarItem::NonTerminal { ident: nt, .. } => Some(nt.clone()),
-            _ => None,
-        })
-        .collect();
-
-    // Compute the OPTIONAL-suffix counts: how many of the trailing arg
-    // positions are Option<Box<T>> per Opt-Group flattening. The
-    // `convert_term_context_to_items` helper appends Optional inner items
-    // AT THEIR DECLARATION POSITION; for the IfElse pilot, Optional sits
-    // at the end of the term_context so all optional positions are at
-    // the suffix. Multi-Optional or non-trailing Optional grammars are
-    // not currently emitted by random.rs (which is a heuristic-driven
-    // generator, not a fuzzer-strict one) — defer until a shipped grammar
-    // exercises that shape.
-    //
-    // Task #14 (Option<Guard>): SPLIT counts — only Optional TERM
-    // positions occupy `arg_cats` slots and may be subtracted from the
-    // positional prefix; the `None`-suffix covers terms AND guards (see
-    // `count_optional_positions`).
-    let (optional_term_count, optional_total_count) =
-        count_optional_positions(rule.term_context.as_deref().unwrap_or(&[]));
-
-    let positional_count = arg_cats.len().saturating_sub(optional_term_count);
-    let positional_cats: Vec<Ident> = arg_cats.iter().take(positional_count).cloned().collect();
-
-    let core: TokenStream = match positional_cats.len() {
-        0 => quote! { #cat_name::#label() },
-        1 => generate_random_unary(cat_name, label, &positional_cats[0], language),
-        2 => generate_random_binary(
-            cat_name,
-            label,
-            &positional_cats[0],
-            &positional_cats[1],
-            language,
-        ),
-        _ => generate_random_nary(cat_name, label, &positional_cats, language),
-    };
-
-    if optional_total_count == 0 {
-        core
-    } else {
-        // Re-emit the variant call appending `None` for each Optional position.
-        let none_args: Vec<TokenStream> =
-            (0..optional_total_count).map(|_| quote! { None }).collect();
-        // The `core` token stream ends with `Cat::Label(args)`. Inject `None`
-        // before the closing paren by re-constructing:
-        // (A4) An `Ident` position takes the mixed emitter, which also covers the `Var` and
-        // category positions beside it; without it the `panic!("Non-exported category")`
-        // below would be emitted INTO the generated term generator for an `m:Ident` slot.
-        let positional_args: Vec<TokenStream> = random_args_with_ident(&positional_cats, language)
-            .unwrap_or_else(|| {
-                positional_cats
-                    .iter()
-                    .map(|cat| {
-                        if !is_lang_type(cat, language) {
-                            quote! { panic!("Non-exported category") }
-                        } else {
-                            quote! {
-                                std::sync::Arc::new(#cat::generate_random_at_depth_internal(
-                                    vars, depth - 1, max_collection_width, rng, binding_depth,
-                                ))
-                            }
-                        }
-                    })
-                    .collect()
-            });
-        let _ = core;
-        quote! {
-            #cat_name::#label(
-                #(#positional_args,)*
-                #(#none_args),*
-            )
+    let layout = rule
+        .term_context
+        .as_ref()
+        .map(|ctx| field_layout(ctx, rule.syntax_pattern.as_deref()));
+    let arg_cats = if let Some(layout) = &layout {
+        match required_field_categories(layout) {
+            Ok(cats) => cats,
+            Err(error) => return error.to_compile_error(),
         }
+    } else {
+        rule.items
+            .iter()
+            .filter_map(|item| match item {
+                GrammarItem::NonTerminal { ident: nt, .. } => Some(nt.clone()),
+                _ => None,
+            })
+            .collect()
+    };
+    let construct = |values: &[TokenStream]| {
+        constructor_expression(layout.as_ref(), cat_name, label, sampling, values)
+    };
+    if layout
+        .as_ref()
+        .is_some_and(|layout| layout.slots.iter().any(|slot| slot.optional))
+    {
+        let values = random_args_with_ident(&arg_cats, language).unwrap_or_else(|| {
+            arg_cats
+                .iter()
+                .map(|cat| {
+                    quote! { std::sync::Arc::new(#cat::generate_random_at_depth_internal(
+                        vars, depth - 1, max_collection_width, rng, binding_depth,
+                    )) }
+                })
+                .collect()
+        });
+        return construct(&values);
+    }
+    match arg_cats.len() {
+        0 => construct(&[]),
+        1 => generate_random_unary(&arg_cats[0], language, &construct),
+        2 => generate_random_binary(&arg_cats[0], &arg_cats[1], language, &construct),
+        _ => generate_random_nary(&arg_cats, language, &construct),
     }
 }
 
@@ -672,35 +717,34 @@ fn random_args_with_ident(arg_cats: &[Ident], language: &LanguageDef) -> Option<
 }
 
 fn generate_random_unary(
-    cat_name: &Ident,
-    label: &Ident,
     arg_cat: &Ident,
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     if let Some(args) = random_args_with_ident(std::slice::from_ref(arg_cat), language) {
-        return quote! { #cat_name::#label(#(#args),*) };
+        return construct(&args);
     }
     if !is_lang_type(arg_cat, language) {
         return quote! {};
     }
 
+    let constructor = construct(&[quote! { std::sync::Arc::new(arg) }]);
     quote! {
         let arg = #arg_cat::generate_random_at_depth_internal(vars, depth - 1, max_collection_width, rng, binding_depth);
-        #cat_name::#label(std::sync::Arc::new(arg))
+        #constructor
     }
 }
 
 fn generate_random_binary(
-    cat_name: &Ident,
-    label: &Ident,
     arg1_cat: &Ident,
     arg2_cat: &Ident,
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     // (A4) An `Ident` position takes the mixed emitter; every other shape falls through to the
     // pre-existing branches below, byte-identically.
     if let Some(args) = random_args_with_ident(&[arg1_cat.clone(), arg2_cat.clone()], language) {
-        return quote! { #cat_name::#label(#(#args),*) };
+        return construct(&args);
     }
     // Handle Var specially - it's a built-in type, generate directly as OrdVar
     let is_arg1_var = NonTerminalKind::classify(&arg1_cat.to_string()) == NonTerminalKind::Var;
@@ -714,6 +758,9 @@ fn generate_random_binary(
         return quote! {};
     }
 
+    let plain = construct(&[quote! { arg1 }, quote! { arg2 }]);
+    let wrapped =
+        construct(&[quote! { std::sync::Arc::new(arg1) }, quote! { std::sync::Arc::new(arg2) }]);
     if is_arg1_var {
         // First arg is Var, second is recursive
         quote! {
@@ -733,7 +780,7 @@ fn generate_random_binary(
             };
             // Var is depth 0, so second arg can be depth - 1
             let arg2 = std::sync::Arc::new(#arg2_cat::generate_random_at_depth_internal(vars, depth - 1, max_collection_width, rng, binding_depth));
-            #cat_name::#label(arg1, arg2)
+            #plain
         }
     } else if is_arg2_var {
         // Second arg is Var, first is recursive
@@ -753,7 +800,7 @@ fn generate_random_binary(
                     )
                 )
             };
-            #cat_name::#label(arg1, arg2)
+            #plain
         }
     } else {
         // Both are recursive categories
@@ -767,20 +814,19 @@ fn generate_random_binary(
 
             let arg1 = #arg1_cat::generate_random_at_depth_internal(vars, d1, max_collection_width, rng, binding_depth);
             let arg2 = #arg2_cat::generate_random_at_depth_internal(vars, d2, max_collection_width, rng, binding_depth);
-            #cat_name::#label(std::sync::Arc::new(arg1), std::sync::Arc::new(arg2))
+            #wrapped
         }
     }
 }
 
 fn generate_random_nary(
-    cat_name: &Ident,
-    label: &Ident,
     arg_cats: &[Ident],
     language: &LanguageDef,
+    construct: &dyn Fn(&[TokenStream]) -> TokenStream,
 ) -> TokenStream {
     // (A4) An `Ident` position takes the mixed emitter (see `random_args_with_ident`).
     if let Some(args) = random_args_with_ident(arg_cats, language) {
-        return quote! { #cat_name::#label(#(#args),*) };
+        return construct(&args);
     }
     // Simplified: all args at depth - 1
     let arg_generations: Vec<TokenStream> = arg_cats.iter().map(|cat| {
@@ -792,12 +838,141 @@ fn generate_random_nary(
         }
     }).collect();
 
-    quote! {
-        #cat_name::#label(#(#arg_generations),*)
-    }
+    construct(&arg_generations)
 }
 
 /// Generate random binder constructor
+fn random_scope_expression(
+    body_cat: &Ident,
+    multiple: bool,
+    body_depth: TokenStream,
+    language: &LanguageDef,
+) -> TokenStream {
+    let var_prefix = crate::gen::spec_admitted_var_name(language);
+    if multiple {
+        quote! {{
+            let num_binders = rng.gen_range(1usize..=3);
+            let mut binder_names = Vec::with_capacity(num_binders);
+            let mut extended_vars = vars.to_vec();
+            for j in 0..num_binders {
+                let binder_name = format!("{}{}_{}", #var_prefix, binding_depth, j);
+                extended_vars.push(binder_name.clone());
+                binder_names.push(binder_name);
+            }
+            let body = #body_cat::generate_random_at_depth_internal(
+                &extended_vars, #body_depth, max_collection_width, rng, binding_depth + num_binders,
+            );
+            let binders: Vec<mettail_runtime::Binder<String>> = binder_names.into_iter()
+                .map(|name| mettail_runtime::Binder(mettail_runtime::get_or_create_var(&name))).collect();
+            mettail_runtime::Scope::new(binders, std::sync::Arc::new(body))
+        }}
+    } else {
+        quote! {{
+            let binder_name = format!("{}{}", #var_prefix, binding_depth);
+            let mut extended_vars = vars.to_vec();
+            extended_vars.push(binder_name.clone());
+            let body = #body_cat::generate_random_at_depth_internal(
+                &extended_vars, #body_depth, max_collection_width, rng, binding_depth + 1,
+            );
+            let binder = mettail_runtime::Binder(mettail_runtime::get_or_create_var(&binder_name));
+            mettail_runtime::Scope::new(binder, std::sync::Arc::new(body))
+        }}
+    }
+}
+
+fn generate_random_layout_binder(
+    cat_name: &Ident,
+    rule: &GrammarRule,
+    language: &LanguageDef,
+    sampling: &CaptureSamplingContext<'_>,
+) -> TokenStream {
+    let layout =
+        field_layout(rule.term_context.as_deref().unwrap_or(&[]), rule.syntax_pattern.as_deref());
+    let required: Vec<_> = layout
+        .slots
+        .iter()
+        .enumerate()
+        .filter_map(|(index, slot)| {
+            if slot.optional {
+                return None;
+            }
+            match slot.source {
+                FieldSlotSource::Param(param) => Some((index, param)),
+                _ => None,
+            }
+        })
+        .collect();
+    let scope_count = required
+        .iter()
+        .filter(|(_, param)| {
+            matches!(param, TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. })
+        })
+        .count();
+    let ordinary_count = required.len() - scope_count;
+    let paired = scope_count == 1 && ordinary_count == 1;
+    let mut scopes = Vec::new();
+    let mut ordinary = Vec::new();
+    let mut values = Vec::new();
+    for (index, param) in required {
+        let value = quote::format_ident!("sample{}", index);
+        match param {
+            TermParam::Abstraction { ty, .. } | TermParam::MultiAbstraction { ty, .. } => {
+                let cat = match ty.physical_category() {
+                    Ok((_, cat)) => cat,
+                    Err(error) => return error.to_compile_error(),
+                };
+                let multiple = matches!(param, TermParam::MultiAbstraction { .. });
+                let body_depth = if paired && !multiple {
+                    quote! { d2 }
+                } else {
+                    quote! { depth - 1 }
+                };
+                let expression = random_scope_expression(cat, multiple, body_depth, language);
+                scopes.push(quote! { let #value = #expression; });
+            },
+            TermParam::Simple { ty, .. } => {
+                let cat = match ty.physical_category() {
+                    Ok((_, cat)) => cat,
+                    Err(error) => return error.to_compile_error(),
+                };
+                let expression = if is_ident_position(cat) {
+                    random_ident_expr(language)
+                } else if NonTerminalKind::classify(&cat.to_string()) == NonTerminalKind::Var {
+                    random_var_expr(language)
+                } else {
+                    let arg_depth = if paired {
+                        quote! { d1 }
+                    } else {
+                        quote! { depth - 1 }
+                    };
+                    quote! { std::sync::Arc::new(#cat::generate_random_at_depth_internal(
+                        vars, #arg_depth, max_collection_width, rng, binding_depth,
+                    )) }
+                };
+                ordinary.push(quote! { let #value = #expression; });
+            },
+            _ => {
+                return crate::gen::shape_refusal(
+                    &rule.label,
+                    "has no sampler for a required field",
+                )
+            },
+        }
+        values.push(quote! { #value });
+    }
+    let constructor =
+        constructor_expression(Some(&layout), cat_name, &rule.label, sampling, &values);
+    if paired {
+        quote! {
+            let d1 = rng.gen_range(0..depth);
+            let d2 = if d1 == depth - 1 { rng.gen_range(0..depth) } else { depth - 1 };
+            #(#ordinary)* #(#scopes)* #constructor
+        }
+    } else {
+        quote! { #(#scopes)* #(#ordinary)* #constructor }
+    }
+}
+
 fn generate_random_binder_constructor(
     cat_name: &Ident,
     rule: &GrammarRule,
@@ -972,27 +1147,8 @@ fn generate_random_simple_binder(
     if !is_lang_type(body_cat, language) {
         return quote! {};
     }
-
-    let var_prefix = crate::gen::spec_admitted_var_name(language);
-    quote! {
-        let binder_name = format!("{}{}", #var_prefix, binding_depth);
-        let mut extended_vars = vars.to_vec();
-        extended_vars.push(binder_name.clone());
-
-        let body = #body_cat::generate_random_at_depth_internal(
-            &extended_vars,
-            depth - 1,
-            max_collection_width,
-            rng,
-            binding_depth + 1
-        );
-
-        let binder_var = mettail_runtime::get_or_create_var(&binder_name);
-        let binder = mettail_runtime::Binder(binder_var);
-        let scope = mettail_runtime::Scope::new(binder, std::sync::Arc::new(body));
-
-        #cat_name::#label(scope)
-    }
+    let scope = random_scope_expression(body_cat, false, quote! { depth - 1 }, language);
+    quote! { let scope = #scope; #cat_name::#label(scope) }
 }
 
 fn generate_random_binder_with_one_arg(
