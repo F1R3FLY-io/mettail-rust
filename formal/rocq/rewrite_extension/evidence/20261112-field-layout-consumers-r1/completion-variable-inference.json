@@ -1,0 +1,42 @@
+{
+  "task": 14419,
+  "public_id": "mettail-m1-field-layout-variable-inference",
+  "result": "pass",
+  "implementation_commit": "04b12443e300e68129d285832a8a1df6597c2472",
+  "source_hashes": {
+    "macros/src/gen/syntax/var_inference.rs": "466549821fe9475247ffe18a2fbd94e4c1557e1b712b5e082a8767ca3fa3db35"
+  },
+  "generated_behavior_properties": [
+    "physical_inference_preserves_categories_occurrences_and_capture_siblings",
+    "physical_inference_observes_each_present_scope_body"
+  ],
+  "property_cases_each": 128,
+  "scoped_regressions": [
+    {
+      "group": "activation-inference",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-inference-attempt1.json",
+      "receipt_sha256": "2fd1ddad7fb3fc3c21fda5505f51f3722e2ca913b2c4f89668440f2804cccff4",
+      "passed": 5
+    }
+  ],
+  "shared_fixture": {
+    "group": "compiled-activation-fixture",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/compiled-activation-fixture-attempt6.json",
+    "receipt_sha256": "337ed8579e93482a1437c57021b2c3268e1ca27580cd4257ac8342bd99423a5a",
+    "passed": 20
+  },
+  "batch_receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/batch-results.json",
+  "batch_receipt_sha256": "1dfbaf1e74970ab3ee35802c5f54a16680ecca0717f0634cccb9f1af9c0c2994",
+  "property_maps": [
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutConsumers.json"
+  ],
+  "documentation": [
+    "formal/rocq/rewrite_extension/docs/FieldLayoutConsumers.md"
+  ],
+  "completion_boundary": "This component record follows the atomic shared implementation commit. It supports claimed_done. It is not a final campaign audit.",
+  "known_external_failure": {
+    "task": 11003,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261112-activation-leading-batch-r1/activation-generatability-attempt1.json",
+    "scope": "Preexisting bundled-language census baseline mismatch. Current term-generator totals and all intersections match the retained November5 baseline. One UnitTest CollectionElementSetup delta remains for the existing baseline-manifest task. No baseline assertion was changed."
+  }
+}
