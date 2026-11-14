@@ -56,8 +56,10 @@ The declaration resolver must check the following conditions:
 - For endpoint-only family uses, both projections preserve the same family, ordered lexical arguments, and surrounding constructor context.
 - Existing blocks without this declaration retain their current interpretation.
 
-For endpoint-only family uses, the resolver converts each named family to the existing explicit family descriptor.
-For this example, the canonical descriptor can remain `["arrow", "Name", ["rewrite", "Proc"]]`.
+For endpoint-only family uses, the resolver supplies the existing explicit family descriptor together with the exact named graph.
+For this example, the endpoint-checking descriptor is `["arrow", "Name", ["rewrite", "Proc"]]`.
+The descriptor alone does not retain the graph identity.
+The named family plan retains that identity separately.
 The shared checker then performs its existing normalization into transition premises.
 The diagram above describes those existing downstream checks.
 The endpoint-only fragment reuses the existing parser generator and transition engine.
@@ -751,6 +753,54 @@ Existing validation and runtime limits still apply to the normalized result.
 An empty declaration roster returns an empty plan without reading either pattern.
 Thus ordinary rules can retain different left and right sides.
 Adapters must apply edits privately and publish only after the complete rule batch succeeds.
+
+## Retained named-family evidence
+
+The shared planner retains the checked source observations needed by both compiler adapters.
+`RewriteFamilyDeclaration<N, S, G>` accepts an optional graph identity of type `G`.
+The caller resolves and classifies the declaration before it selects the family path.
+The planner copies the selected graph without inferring it from the endpoint sort or containing rule.
+Legacy family declarations use `None`.
+
+`NormalizedFamily<G>` retains the following fields in declaration order:
+
+| Field | Meaning |
+| --- | --- |
+| `context_index` | Position in the original authored context. |
+| `graph` | Exact graph selected by the existing role classifier, or `None` for a legacy family. |
+| `source`, `target` | Fresh endpoint names allocated by the existing shared allocator. |
+| `source_location`, `target_location` | Paired original projection locations, with side, preorder occurrence, and child path. |
+| `scope` | Complete visible context followed by introduced binders in lexical order. |
+| `arguments` | Checked argument origins in authored call order. |
+
+A `BindingOrigin::Context` identifies an original context position.
+A `BindingOrigin::Binder` identifies the abstraction occurrence on each side and its binder index.
+Binder names can repeat in distinct scopes without identifying the same binding.
+These coordinates describe the original source, before any generated binder rename.
+The existing `BinderRename` entries use the same abstraction coordinates.
+
+The scope and argument vectors serve different purposes.
+The scope contains ambient declarations even when the family does not pass them as arguments.
+The argument vector retains the exact call order and the selected lexical bindings.
+For example, `f(y, x)` retains that order even when the enclosing binders introduce `x` before `y`.
+A local `x` retains its binder origin when it shadows an ambient declaration with the same name.
+
+Context positions must be unique within and across the ambient and family declaration lists.
+The planner refuses a duplicate position with `DuplicateDeclaration` before traversal.
+Its empty-family fast path still returns an empty plan without reading the source patterns.
+Allocation failure, invalid context, or a late family refusal returns no partial plan.
+
+The original complete types remain in the caller's `ClassifiedBinding` roster.
+Adapters join that roster through `context_index` and retain the selected graph when they construct a named family declaration.
+The shared planner does not allocate compiler slots or evidence constructors.
+The macro and canonical adapters currently supply the legacy `None` value.
+Their named-family integration remains a separate component requirement.
+
+The [property map](../../formal/rocq/rewrite_extension/property-maps/NamedFamilyPlanning.json) records the applicable existing laws and exact behavior tests.
+The [proof reuse record](../../formal/rocq/rewrite_extension/evidence/20261114-named-family-planning-r1/proof-reuse.json) checks unchanged formal sources before implementation.
+Tests compare `Fst`, `Snd`, `Body`, and `Scope` plans with independent ordinary-premise normalization expectations.
+Additional properties cover graph separation, declaration order, shadowing, repeated names, multiple binders, and refusal cases.
+These checks cover shared planning. Adapter execution and runtime evidence checks retain their separate task owners.
 
 ## Name allocation and limits
 

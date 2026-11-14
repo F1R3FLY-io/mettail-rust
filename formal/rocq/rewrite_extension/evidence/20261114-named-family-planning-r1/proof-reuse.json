@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checked_before_implementation": true,
+  "checked_at": "2026-11-14T19:25:43.077144+00:00",
+  "baseline_commit": "06c8c5566f068749bd5cb7b70f8ab3c58962167f",
+  "reused_source_modules": 151,
+  "g01_result": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+  "g01_result_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18",
+  "g01_sources": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "g01_sources_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+  "binding_role_result": "formal/rocq/rewrite_extension/evidence/20261106-binding-roles-r1/proof-before-rust.json",
+  "binding_role_source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+  "new_proofs": 0,
+  "scope": "Retain graph identity and the argument, scope, and occurrence observations already established by family admission. Existing family checks and normalization remain the semantic contract."
+}

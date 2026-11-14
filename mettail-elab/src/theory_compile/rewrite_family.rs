@@ -618,6 +618,7 @@ pub(super) fn normalize(
             }),
             DecodedRuleContext::RewriteFamily { .. } => {
                 declarations.push(RewriteFamilyDeclaration {
+                    graph: None::<()>,
                     context_index,
                     name: *name,
                     domains: domains.iter().map(String::as_str).collect(),

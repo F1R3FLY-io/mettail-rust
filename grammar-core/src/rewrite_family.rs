@@ -1,5 +1,5 @@
-mod named_graphs;
 pub mod binding_roles;
+mod named_graphs;
 pub use named_graphs::{
     ResolvedRewriteGraph, RewriteGraphDeclaration, RewriteGraphError, RewriteGraphRegistry,
 };
@@ -50,11 +50,12 @@ pub trait RewriteFamilyReader {
     ) -> Result<(Self::Sort, Self::Sort), Self::Error>;
 }
 
-pub struct RewriteFamilyDeclaration<N, S> {
+pub struct RewriteFamilyDeclaration<N, S, G = ()> {
     pub context_index: usize,
     pub name: N,
     pub domains: Vec<S>,
     pub result: S,
+    pub graph: Option<G>,
 }
 
 pub struct RewriteFamilyInput<N, S> {
@@ -132,18 +133,45 @@ pub struct BinderRename {
     pub name: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BindingOrigin {
+    Context {
+        context_index: usize,
+    },
+    Binder {
+        left_occurrence: usize,
+        right_occurrence: usize,
+        binder_index: usize,
+    },
+}
+
 #[derive(Debug, PartialEq, Eq)]
-pub struct NormalizedFamily {
+pub struct NormalizedFamily<G = ()> {
     pub context_index: usize,
     pub source: String,
     pub target: String,
+    pub graph: Option<G>,
+    pub source_location: RewriteFamilyLocation,
+    pub target_location: RewriteFamilyLocation,
+    pub scope: Vec<BindingOrigin>,
+    pub arguments: Vec<BindingOrigin>,
 }
 
-#[derive(Debug, Default, PartialEq, Eq)]
-pub struct RewriteFamilyPlan {
+#[derive(Debug, PartialEq, Eq)]
+pub struct RewriteFamilyPlan<G = ()> {
     pub replacements: Vec<ProjectionReplacement>,
     pub binder_renames: Vec<BinderRename>,
-    pub families: Vec<NormalizedFamily>,
+    pub families: Vec<NormalizedFamily<G>>,
+}
+
+impl<G> Default for RewriteFamilyPlan<G> {
+    fn default() -> Self {
+        Self {
+            replacements: Vec::new(),
+            binder_renames: Vec::new(),
+            families: Vec::new(),
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -168,6 +196,36 @@ struct Binding<N, S> {
     site: Site,
     right_occurrence: usize,
     binder_index: usize,
+}
+
+struct FamilyOccurrence {
+    source: Site,
+    target: Site,
+    scope: Vec<usize>,
+    arguments: Vec<usize>,
+}
+
+fn binding_origins<N, S, E>(
+    bindings: &[Binding<N, S>],
+    indices: &[usize],
+) -> Result<Vec<BindingOrigin>, RewriteFamilyError<E>> {
+    let mut origins = Vec::new();
+    for &index in indices {
+        let binding = bindings
+            .get(index)
+            .ok_or(RewriteFamilyError::InvalidReader)?;
+        let origin = match binding.site {
+            Site::Context(context_index) => BindingOrigin::Context { context_index },
+            Site::Pattern { occurrence, .. } => BindingOrigin::Binder {
+                left_occurrence: occurrence,
+                right_occurrence: binding.right_occurrence,
+                binder_index: binding.binder_index,
+            },
+            Site::External(_) => return Err(RewriteFamilyError::InvalidReader),
+        };
+        push(&mut origins, origin)?;
+    }
+    Ok(origins)
 }
 
 struct Projection<N> {
@@ -250,9 +308,9 @@ fn invalid<E>(
     }
 }
 
-fn family_index<R: RewriteFamilyReader>(
+fn family_index<R: RewriteFamilyReader, G>(
     reader: &R,
-    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort>],
+    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort, G>],
     name: R::Name,
 ) -> Option<usize> {
     declarations
@@ -260,10 +318,10 @@ fn family_index<R: RewriteFamilyReader>(
         .position(|family| reader.same_name(family.name, name))
 }
 
-fn projection<R: RewriteFamilyReader>(
+fn projection<R: RewriteFamilyReader, G>(
     reader: &R,
     node: R::Node,
-    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort>],
+    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort, G>],
     site: Site,
     paths: &[Path],
 ) -> Result<Option<Projection<R::Name>>, RewriteFamilyError<R::Error>> {
@@ -347,15 +405,15 @@ fn fresh_name<E>(
     }
 }
 
-pub fn plan_rewrite_families<R: RewriteFamilyReader>(
+pub fn plan_rewrite_families<R: RewriteFamilyReader, G: Copy>(
     reader: &R,
     left: R::Node,
     right: R::Node,
-    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort>],
+    declarations: &[RewriteFamilyDeclaration<R::Name, R::Sort, G>],
     ambient: &[RewriteFamilyInput<R::Name, R::Sort>],
     external_names: &[R::Name],
     reserved_names: &[R::Name],
-) -> Result<RewriteFamilyPlan, RewriteFamilyError<R::Error>> {
+) -> Result<RewriteFamilyPlan<G>, RewriteFamilyError<R::Error>> {
     if declarations.is_empty() {
         return Ok(RewriteFamilyPlan::default());
     }
@@ -383,11 +441,11 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
     }
     for (index, input) in ambient.iter().enumerate() {
         let site = Site::Context(input.context_index);
-        if family_index(reader, declarations, input.name).is_some()
-            || ambient[..index]
-                .iter()
-                .any(|other| reader.same_name(other.name, input.name))
-        {
+        if declarations.iter().any(|other| {
+            other.context_index == input.context_index || reader.same_name(other.name, input.name)
+        }) || ambient[..index].iter().any(|other| {
+            other.context_index == input.context_index || reader.same_name(other.name, input.name)
+        }) {
             return Err(invalid(
                 RewriteFamilyProblem::DuplicateDeclaration,
                 None,
@@ -410,13 +468,12 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
         )?;
         push(&mut scope, index)?;
     }
-    let mut seen = Vec::new();
+    let mut seen: Vec<Option<FamilyOccurrence>> = Vec::new();
     for (index, family) in declarations.iter().enumerate() {
         let site = Site::Context(family.context_index);
-        if declarations[..index]
-            .iter()
-            .any(|other| reader.same_name(other.name, family.name))
-        {
+        if declarations[..index].iter().any(|other| {
+            other.context_index == family.context_index || reader.same_name(other.name, family.name)
+        }) {
             return Err(invalid(
                 RewriteFamilyProblem::DuplicateDeclaration,
                 Some(index),
@@ -592,12 +649,12 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
                     &paths,
                 ));
             }
-            if let Some(previous) = seen[family] {
+            if let Some(previous) = &seen[family] {
                 return Err(invalid(
                     RewriteFamilyProblem::RepeatedFamily,
                     Some(family),
                     left_site,
-                    Some(previous),
+                    Some(previous.source),
                     &paths,
                 ));
             }
@@ -692,7 +749,17 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
                     family,
                 },
             )?;
-            seen[family] = Some(left_site);
+            let mut occurrence_scope = Vec::new();
+            occurrence_scope
+                .try_reserve(scope.len())
+                .map_err(|_| RewriteFamilyError::Allocation)?;
+            occurrence_scope.extend_from_slice(&scope);
+            seen[family] = Some(FamilyOccurrence {
+                source: left_site,
+                target: right_site,
+                scope: occurrence_scope,
+                arguments,
+            });
             continue;
         }
         if !reader
@@ -968,7 +1035,8 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
             },
         )?;
     }
-    for family in declarations {
+    for (family, occurrence) in declarations.iter().zip(seen) {
+        let occurrence = occurrence.ok_or(RewriteFamilyError::InvalidReader)?;
         let source = fresh_name(
             |candidate| reserved.iter().any(|name| reader.name_is(*name, candidate)),
             &mut next_name,
@@ -983,6 +1051,11 @@ pub fn plan_rewrite_families<R: RewriteFamilyReader>(
                 context_index: family.context_index,
                 source,
                 target,
+                graph: family.graph,
+                source_location: location(occurrence.source, &paths)?,
+                target_location: location(occurrence.target, &paths)?,
+                scope: binding_origins(&bindings, &occurrence.scope)?,
+                arguments: binding_origins(&bindings, &occurrence.arguments)?,
             },
         )?;
     }

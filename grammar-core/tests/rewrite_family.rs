@@ -91,12 +91,17 @@ impl Fixture {
         self.app("Lam", vec![binding])
     }
 
-    fn render_plan(&self, root: usize, side: RewriteSide, plan: &RewriteFamilyPlan) -> String {
-        fn walk(
+    fn render_plan<G>(
+        &self,
+        root: usize,
+        side: RewriteSide,
+        plan: &RewriteFamilyPlan<G>,
+    ) -> String {
+        fn walk<G>(
             f: &Fixture,
             id: usize,
             side: RewriteSide,
-            plan: &RewriteFamilyPlan,
+            plan: &RewriteFamilyPlan<G>,
             next: &mut usize,
         ) -> String {
             let occurrence = *next;
@@ -281,7 +286,13 @@ fn family(
     context_index: usize,
     domains: Vec<usize>,
 ) -> RewriteFamilyDeclaration<&str, usize> {
-    RewriteFamilyDeclaration { context_index, name, domains, result: 0 }
+    RewriteFamilyDeclaration {
+        context_index,
+        name,
+        domains,
+        result: 0,
+        graph: None,
+    }
 }
 
 fn problem(error: RewriteFamilyError<&str>) -> RewriteFamilyProblem {
@@ -364,7 +375,7 @@ proptest! {
         let right_hole = f.projection("t", "family", &[]);
         let left = f.app(&label, vec![left_hole]);
         let right = f.app(&label, vec![right_hole]);
-        let declaration = RewriteFamilyDeclaration { name: "family", context_index: 0, domains: vec![], result };
+        let declaration = RewriteFamilyDeclaration { name: "family", context_index: 0, domains: vec![], result, graph: None::<()> };
         let plan = plan_rewrite_families(&Reader(&f), left, right, &[declaration], &[], &[], &[]).unwrap();
         prop_assert_eq!(f.render_plan(left, RewriteSide::Left, &plan), format!("({label} {})", plan.families[0].source));
     }
@@ -373,7 +384,7 @@ proptest! {
 #[test]
 fn legacy_rules_do_not_read_or_change_their_patterns() {
     let f = Fixture::new();
-    let plan =
+    let plan: RewriteFamilyPlan =
         plan_rewrite_families(&Reader(&f), usize::MAX, usize::MAX, &[], &[], &[], &[]).unwrap();
     assert_eq!(plan, RewriteFamilyPlan::default());
 }
@@ -567,7 +578,7 @@ fn late_failure_does_not_publish_earlier_edits() {
         let second = f.var(if selector == "s" { "before" } else { "after" });
         sides.push(f.app("Pair", vec![first, second]));
     }
-    let before = f.render_plan(sides[0], RewriteSide::Left, &RewriteFamilyPlan::default());
+    let before = f.render_plan(sides[0], RewriteSide::Left, &RewriteFamilyPlan::<()>::default());
     assert_eq!(
         problem(
             plan_rewrite_families(
@@ -584,7 +595,7 @@ fn late_failure_does_not_publish_earlier_edits() {
         RewriteFamilyProblem::ContextMismatch
     );
     assert_eq!(
-        f.render_plan(sides[0], RewriteSide::Left, &RewriteFamilyPlan::default()),
+        f.render_plan(sides[0], RewriteSide::Left, &RewriteFamilyPlan::<()>::default()),
         before
     );
 }
@@ -727,4 +738,290 @@ fn missing_and_present_child_sort_disagreement_is_refused() {
     assert!(
         matches!(error, RewriteFamilyError::Invalid { problem: RewriteFamilyProblem::ContextMismatch, location: RewriteFamilyLocation::Pattern { path, .. }, .. } if path == vec![0])
     );
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct GraphToken(u32, u16);
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn named_families_preserve_four_context_shapes(
+        graph in any::<u32>(), seed in any::<u16>(), context_index in 1usize..200,
+    ) {
+        for shape in 0..4 {
+            let mut f = Fixture::new();
+            let sibling = format!("sibling_{seed}");
+            let binder = format!("bound_{seed}");
+            let scope_sort = f.sorts.len();
+            f.sorts.push(Sort::Arrow { domain: 3, body: 0 });
+            let scope_name = format!("Scope_{seed}");
+            f.constructors.push(Constructor { name: scope_name.clone(), domains: vec![scope_sort], result: 0 });
+            let args = if shape < 2 { vec![] } else { vec![binder.as_str()] };
+            let mut sides = Vec::new();
+            for selector in ["s", "t"] {
+                let hole = f.projection(selector, "family", &args);
+                let root = match shape {
+                    0 => { let other = f.var(&sibling); f.app("Pair", vec![hole, other]) },
+                    1 => { let other = f.var(&sibling); f.app("Pair", vec![other, hole]) },
+                    2 => f.lambda(&binder, hole),
+                    _ => {
+                        let bound = f.node(Kind::Bind(vec![binder.clone()]), vec![hole]);
+                        f.app(&scope_name, vec![bound])
+                    },
+                };
+                sides.push(root);
+            }
+            let declarations = [RewriteFamilyDeclaration {
+                context_index, name: "family",
+                domains: if shape < 2 { vec![] } else { vec![if shape == 2 { 0 } else { 3 }] },
+                result: 0, graph: Some(GraphToken(graph, seed)),
+            }];
+            let ambient = [RewriteFamilyInput { context_index: context_index + 1, name: sibling.as_str(), sort: 0 }];
+            let plan = plan_rewrite_families(&Reader(&f), sides[0], sides[1], &declarations, &ambient, &[], &[]).unwrap();
+            let family = &plan.families[0];
+            prop_assert_eq!(family.graph, Some(GraphToken(graph, seed)));
+            prop_assert_eq!(family.context_index, context_index);
+            let occurrence = if shape == 0 { 1 } else { 2 };
+            let path = match shape { 0 => vec![0], 1 => vec![1], _ => vec![0, 0] };
+            prop_assert_eq!(&family.source_location, &RewriteFamilyLocation::Pattern { side: RewriteSide::Left, occurrence, path: path.clone() });
+            prop_assert_eq!(&family.target_location, &RewriteFamilyLocation::Pattern { side: RewriteSide::Right, occurrence, path });
+            let introduced = BindingOrigin::Binder { left_occurrence: 1, right_occurrence: 1, binder_index: 0 };
+            let mut scope = vec![BindingOrigin::Context { context_index: context_index + 1 }];
+            let arguments = if shape < 2 { vec![] } else { scope.push(introduced); vec![introduced] };
+            prop_assert_eq!(&family.scope, &scope);
+            prop_assert_eq!(&family.arguments, &arguments);
+            for (side, root, endpoint) in [(RewriteSide::Left, sides[0], &family.source), (RewriteSide::Right, sides[1], &family.target)] {
+                let expected = match shape {
+                    0 => format!("(Pair {endpoint} {sibling})"),
+                    1 => format!("(Pair {sibling} {endpoint})"),
+                    2 => format!("(Lam ^[{binder}].{endpoint})"),
+                    _ => format!("({scope_name} ^[{binder}].{endpoint})"),
+                };
+                prop_assert_eq!(f.render_plan(root, side, &plan), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn named_family_arguments_preserve_order_and_shadowed_origins(
+        depth in 1usize..12, reverse in any::<bool>(), graph in any::<u32>(),
+    ) {
+        let mut f = Fixture::new();
+        let names: Vec<_> = (0..depth).map(|index| format!("bound_{index}")).collect();
+        let mut args: Vec<_> = names.iter().map(String::as_str).collect();
+        if reverse { args.reverse(); }
+        let mut left = f.projection("s", "family", &args);
+        let mut right = f.projection("t", "family", &args);
+        for name in names.iter().rev() {
+            left = f.lambda(name, left);
+            right = f.lambda(name, right);
+        }
+        let declarations = [RewriteFamilyDeclaration {
+            context_index: 17, name: "family", domains: vec![0; depth], result: 0,
+            graph: Some(GraphToken(graph, 1)),
+        }];
+        let ambient = [RewriteFamilyInput { context_index: 91, name: names[depth - 1].as_str(), sort: 3 }];
+        let plan = plan_rewrite_families(&Reader(&f), left, right, &declarations, &ambient, &[], &[]).unwrap();
+        let binders: Vec<_> = (0..depth).map(|index| BindingOrigin::Binder {
+            left_occurrence: 2 * index + 1, right_occurrence: 2 * index + 1, binder_index: 0,
+        }).collect();
+        let mut scope = vec![BindingOrigin::Context { context_index: 91 }];
+        scope.extend_from_slice(&binders);
+        let mut expected = binders;
+        if reverse { expected.reverse(); }
+        prop_assert_eq!(&plan.families[0].scope, &scope);
+        prop_assert_eq!(&plan.families[0].arguments, &expected);
+        prop_assert_eq!(&plan.families[0].source_location, &RewriteFamilyLocation::Pattern {
+            side: RewriteSide::Left, occurrence: 2 * depth, path: vec![0; 2 * depth],
+        });
+        prop_assert!(plan.families[0].arguments.iter().all(|origin| matches!(origin, BindingOrigin::Binder { .. })), "all arguments must select local binders");
+    }
+
+    #[test]
+    fn named_family_roster_preserves_graphs_and_source_order(
+        count in 2usize..12, reverse in any::<bool>(), graph in any::<u32>(),
+    ) {
+        let mut f = Fixture::new();
+        let names: Vec<_> = (0..count).map(|index| format!("family_{index}")).collect();
+        let mut declarations: Vec<_> = names.iter().enumerate().map(|(index, name)| RewriteFamilyDeclaration {
+            context_index: 3 * index + 1, name: name.as_str(), domains: vec![], result: 0,
+            graph: if index == 0 { None } else { Some(GraphToken(graph, index as u16)) },
+        }).collect();
+        if reverse { declarations.reverse(); }
+        let mut sides = Vec::new();
+        for selector in ["s", "t"] {
+            let children = names.iter().map(|name| f.projection(selector, name, &[])).collect();
+            let collection = f.node(Kind::Collection, children);
+            sides.push(f.app("Pack", vec![collection]));
+        }
+        let plan = plan_rewrite_families(&Reader(&f), sides[0], sides[1], &declarations, &[], &[], &[]).unwrap();
+        for (family, declaration) in plan.families.iter().zip(&declarations) {
+            let index = (declaration.context_index - 1) / 3;
+            prop_assert_eq!(family.context_index, declaration.context_index);
+            prop_assert_eq!(family.graph, declaration.graph);
+            prop_assert!(family.scope.is_empty());
+            prop_assert!(family.arguments.is_empty());
+            prop_assert_eq!(&family.source_location, &RewriteFamilyLocation::Pattern {
+                side: RewriteSide::Left, occurrence: 2 + 2 * index, path: vec![0, index],
+            });
+            prop_assert_eq!(&family.target_location, &RewriteFamilyLocation::Pattern {
+                side: RewriteSide::Right, occurrence: 2 + 2 * index, path: vec![0, index],
+            });
+        }
+    }
+
+    #[test]
+    fn repeated_binder_names_keep_distinct_source_coordinates(count in 2usize..10, graph in any::<u32>()) {
+        let mut f = Fixture::new();
+        let names: Vec<_> = (0..count).map(|index| format!("family_{index}")).collect();
+        let declarations: Vec<_> = names.iter().enumerate().map(|(index, name)| RewriteFamilyDeclaration {
+            context_index: index, name: name.as_str(), domains: vec![0], result: 0,
+            graph: Some(GraphToken(graph, index as u16)),
+        }).collect();
+        let mut sides = Vec::new();
+        for selector in ["s", "t"] {
+            let children = names.iter().map(|name| {
+                let hole = f.projection(selector, name, &["x"]);
+                f.lambda("x", hole)
+            }).collect();
+            let collection = f.node(Kind::Collection, children);
+            sides.push(f.app("Pack", vec![collection]));
+        }
+        let plan = plan_rewrite_families(&Reader(&f), sides[0], sides[1], &declarations, &[], &[], &[]).unwrap();
+        prop_assert_eq!(plan.binder_renames.len(), count);
+        for (index, family) in plan.families.iter().enumerate() {
+            let origin = BindingOrigin::Binder { left_occurrence: 3 + 5 * index, right_occurrence: 3 + 5 * index, binder_index: 0 };
+            prop_assert_eq!(&family.arguments, &[origin]);
+            prop_assert_eq!(&family.scope, &[origin]);
+            prop_assert_eq!(plan.binder_renames[index].left_occurrence, 3 + 5 * index);
+        }
+    }
+
+    #[test]
+    fn duplicate_context_positions_refuse_all_roster_collisions(context_index in 0usize..100) {
+        for collision in 0..3 {
+            let mut f = Fixture::new();
+            let mut sides = Vec::new();
+            for selector in ["s", "t"] {
+                let a = f.projection(selector, "a", &[]);
+                let b = f.projection(selector, "b", &[]);
+                sides.push(f.app("Pair", vec![a, b]));
+            }
+            let declarations = [
+                RewriteFamilyDeclaration { context_index, name: "a", domains: vec![], result: 0, graph: Some(GraphToken(10, 0)) },
+                RewriteFamilyDeclaration { context_index: context_index + usize::from(collision != 0), name: "b", domains: vec![], result: 0, graph: Some(GraphToken(11, 0)) },
+            ];
+            let ambient = [
+                RewriteFamilyInput { context_index: context_index + 2, name: "p", sort: 0 },
+                RewriteFamilyInput { context_index: context_index + if collision == 1 { 2 } else if collision == 2 { 0 } else { 3 }, name: "q", sort: 0 },
+            ];
+            let error = plan_rewrite_families(&Reader(&f), sides[0], sides[1], &declarations, &ambient, &[], &[]).unwrap_err();
+            prop_assert_eq!(problem(error), RewriteFamilyProblem::DuplicateDeclaration);
+        }
+    }
+
+    #[test]
+    fn named_family_refuses_wrong_child_and_escaped_dependencies(graph in any::<u32>(), seed in any::<u16>()) {
+        for failure in 0..4 {
+            let mut f = Fixture::new();
+            let binder = format!("bound_{seed}");
+            let domain = if failure == 2 || failure == 0 { vec![] } else { vec![0] };
+            let args = if failure == 2 || failure == 0 { vec![] } else if failure == 1 { vec!["escaped"] } else { vec![binder.as_str()] };
+            let left_hole = f.projection("s", "family", &args);
+            let right_hole = f.projection("t", "family", if failure == 3 { &["escaped"] } else { &args });
+            let (left, right) = if failure == 0 {
+                let ls = f.var("sibling"); let rs = f.var("sibling");
+                (f.app("Pair", vec![left_hole, ls]), f.app("Pair", vec![rs, right_hole]))
+            } else {
+                (f.lambda(&binder, left_hole), f.lambda(&binder, right_hole))
+            };
+            let declarations = [RewriteFamilyDeclaration { context_index: 9, name: "family", domains: domain, result: 0, graph: Some(GraphToken(graph, seed)) }];
+            let error = plan_rewrite_families(&Reader(&f), left, right, &declarations, &[], &[], &[]).unwrap_err();
+            let expected = match failure {
+                0 => RewriteFamilyProblem::ProjectionMismatch,
+                2 => RewriteFamilyProblem::MissingDependency,
+                _ => RewriteFamilyProblem::EscapedArgument,
+            };
+            prop_assert_eq!(problem(error), expected);
+        }
+    }
+}
+
+impl binding_roles::RewriteBindingReader for Reader<'_> {
+    fn child_binds(&self, node: usize, _: usize) -> Result<bool, Self::Error> {
+        Ok(!matches!(&self.0.nodes[node].kind, Kind::Computation(_)))
+    }
+
+    fn child_binder_count(&self, node: usize, _: usize) -> usize {
+        match &self.0.nodes[node].kind {
+            Kind::Bind(names) => names.len(),
+            _ => 0,
+        }
+    }
+
+    fn child_binder_at(&self, node: usize, _: usize, binder: usize) -> Option<Self::Name> {
+        self.binder_at(node, binder)
+    }
+
+    fn payload_role(&self, _: usize, _: usize) -> Result<binding_roles::PayloadRole, Self::Error> {
+        Ok(binding_roles::PayloadRole::Reference)
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn classified_named_family_preserves_multiple_binder_positions(
+        count in 1usize..12, reverse in any::<bool>(), graph in any::<u32>(), seed in any::<u16>(),
+    ) {
+        use binding_roles::{classify_rewrite_bindings, BindingDeclaration, BindingRole, BindingType};
+        let mut f = Fixture::new();
+        let names: Vec<_> = (0..count).map(|index| format!("bound_{seed}_{index}")).collect();
+        let mut args: Vec<_> = names.iter().map(String::as_str).collect();
+        if reverse { args.reverse(); }
+        let mut sides = Vec::new();
+        for selector in ["s", "t"] {
+            let projection = f.projection(selector, "family", &args);
+            let binding = f.node(Kind::Bind(names.clone()), vec![projection]);
+            let lambda = f.app("Lam", vec![binding]);
+            let sibling = f.var("sibling");
+            sides.push(f.app("Pair", vec![lambda, sibling]));
+        }
+        let graph = GraphToken(graph, seed);
+        let original = [
+            BindingDeclaration { context_index: 41, name: "family", original_type: (count, Some(graph)), binding_type: BindingType::NamedGraph(graph) },
+            BindingDeclaration { context_index: 7, name: "sibling", original_type: (0, None), binding_type: BindingType::Ordinary },
+        ];
+        let classified = classify_rewrite_bindings(&Reader(&f), sides[0], sides[1], &original, &[]).unwrap();
+        prop_assert_eq!(classified[0].declaration, original[0]);
+        prop_assert_eq!(classified[1].role, BindingRole::OrdinaryValue);
+        let BindingRole::EndpointFamily { graph: selected } = classified[0].role else {
+            return Err(TestCaseError::fail("expected endpoint family"));
+        };
+        let declarations = [RewriteFamilyDeclaration {
+            context_index: classified[0].declaration.context_index,
+            name: classified[0].declaration.name,
+            domains: vec![0; count], result: 0, graph: selected,
+        }];
+        let ambient = [RewriteFamilyInput { context_index: 7, name: "sibling", sort: 0 }];
+        let plan = plan_rewrite_families(&Reader(&f), sides[0], sides[1], &declarations, &ambient, &[], &[]).unwrap();
+        let family = &plan.families[0];
+        let binders: Vec<_> = (0..count).map(|binder_index| BindingOrigin::Binder {
+            left_occurrence: 2, right_occurrence: 2, binder_index,
+        }).collect();
+        let mut expected_scope = vec![BindingOrigin::Context { context_index: 7 }];
+        expected_scope.extend_from_slice(&binders);
+        let mut arguments = binders;
+        if reverse { arguments.reverse(); }
+        prop_assert_eq!(family.graph, Some(graph));
+        prop_assert_eq!(&family.scope, &expected_scope);
+        prop_assert_eq!(&family.arguments, &arguments);
+        prop_assert_eq!(family.context_index, original[0].context_index);
+        prop_assert_eq!(&family.source_location, &RewriteFamilyLocation::Pattern {
+            side: RewriteSide::Left, occurrence: 3, path: vec![0, 0, 0],
+        });
+    }
 }

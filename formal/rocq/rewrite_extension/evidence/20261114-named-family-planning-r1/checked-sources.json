@@ -1,0 +1,26 @@
+[
+  {
+    "path": "grammar-core/src/rewrite_family.rs",
+    "sha256": "63b936de7c3d22cf4b8c6a067c281a81d6a2ae624b0ad3bbcfc04a447e9b7df7"
+  },
+  {
+    "path": "grammar-core/tests/rewrite_family.rs",
+    "sha256": "b8f6efcf9b5dadf00576c7e37959427adf0d156159d81c96a66afbdee1f0c7f2"
+  },
+  {
+    "path": "ast/src/rewrite_family.rs",
+    "sha256": "5bab3332c7038328a29dbf141729ad6c41acec0c752c5eb753f3896a91d8e408"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile/rewrite_family.rs",
+    "sha256": "0fb3f28993f02e19b1ae0c17186917c93be89df940379489ad2682356b250849"
+  },
+  {
+    "path": "grammar-core/docs/rewrite-families.md",
+    "sha256": "d9e85bc904000cae56cce7b4752f46a44d66bb69a12867b2ee15712734fff770"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/property-maps/NamedFamilyPlanning.json",
+    "sha256": "77ca4ae0c635336a0c46acbf0efd5cbd7416b86015e79454ebf5281ce532db40"
+  }
+]

@@ -1,0 +1,199 @@
+{
+  "task_id": 12354,
+  "plan_note": 29389,
+  "scope": "Retain checked named-family source observations in the existing shared plan. No new parser, evaluator, role classifier, or evidence codec.",
+  "new_proofs": 0,
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "family_check_is_exact",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_refuses_wrong_child_and_escaped_dependencies",
+        "scope_and_order_refusals_are_exact"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "accepted_family_has_exact_arity",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "scope_and_order_refusals_are_exact"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "accepted_family_has_no_escaped_argument",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_refuses_wrong_child_and_escaped_dependencies"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "accepted_family_covers_each_introduced_binder",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_arguments_preserve_order_and_shadowed_origins",
+        "named_family_refuses_wrong_child_and_escaped_dependencies"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "accepted_family_has_distinct_lexical_occurrences",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "scope_and_order_refusals_are_exact",
+        "classified_named_family_preserves_multiple_binder_positions"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "nearest_lexical_binder_wins",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_arguments_preserve_order_and_shadowed_origins"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNormalization.v",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "law": "shadowed_binders_keep_distinct_identities",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "repeated_binder_names_keep_distinct_source_coordinates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "law": "extraction_exactly_preserves_both_authored_sides",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_families_preserve_four_context_shapes"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "law": "extraction_rejects_changed_lexical_arguments",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "scope_and_order_refusals_are_exact"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "law": "accepted_occurrence_has_exact_scoped_family",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_arguments_preserve_order_and_shadowed_origins",
+        "classified_named_family_preserves_multiple_binder_positions"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "law": "distinct_names_spec",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "duplicate_context_positions_refuse_all_roster_collisions"
+      ],
+      "instantiation": "Apply the existing nat-list NoDup equivalence to ambient and family context_index values. Check both lists and their cross-list collisions."
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyExtraction.v",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "law": "accepted_family_roster_is_exact",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_roster_preserves_graphs_and_source_order",
+        "roster_and_projection_polarity_are_checked"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_follow_declaration_order_and_scopes",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_roster_preserves_graphs_and_source_order"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_use_checked_occurrence_scopes",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_arguments_preserve_order_and_shadowed_origins",
+        "repeated_binder_names_keep_distinct_source_coordinates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "law": "each_collected_occurrence_has_its_recorded_path_and_scope",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_families_preserve_four_context_shapes",
+        "classified_named_family_preserves_multiple_binder_positions"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "law": "collected_family_path_determines_the_complete_occurrence",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_roster_preserves_graphs_and_source_order"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "named_family_retains_its_exact_graph",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "classified_named_family_preserves_multiple_binder_positions",
+        "named_family_roster_preserves_graphs_and_source_order"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "source_coordinates_retain_their_exact_lookup_joins",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "classified_named_family_preserves_multiple_binder_positions",
+        "named_family_roster_preserves_graphs_and_source_order"
+      ],
+      "scope": "Shared source planning fields only. Compiled slots, premise positions, runtime child evidence, and support admission retain their existing adapter/runtime owners."
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "checked_source_request_cannot_escape_its_lexical_arguments",
+      "test_file": "grammar-core/tests/rewrite_family.rs",
+      "test_functions": [
+        "named_family_refuses_wrong_child_and_escaped_dependencies",
+        "named_family_arguments_preserve_order_and_shadowed_origins"
+      ],
+      "scope": "Shared source planning fields only. Compiled slots, premise positions, runtime child evidence, and support admission retain their existing adapter/runtime owners."
+    }
+  ],
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261114-named-family-planning-r1/proof-reuse.json",
+  "existing_full_family_map": "formal/rocq/rewrite_family/behavior-tests.tsv",
+  "boundaries": [
+    "The caller resolves graph aliases and uses the existing binding-role classifier before named planning.",
+    "Original types remain in the classified source roster, joined by unique context_index.",
+    "Runtime evidence support and exact execution are verified by the existing later component owners."
+  ]
+}

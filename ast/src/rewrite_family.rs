@@ -634,6 +634,7 @@ fn normalize_rule(reader: &Reader<'_>, rule: &RewriteRule) -> syn::Result<Option
                 push(
                     &mut declarations,
                     RewriteFamilyDeclaration {
+                        graph: None::<()>,
                         context_index,
                         name: &parameter.name,
                         domains: types,
