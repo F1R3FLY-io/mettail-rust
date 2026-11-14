@@ -1,0 +1,112 @@
+{
+  "schema": "boolean-projection-selection/v1",
+  "task": 12042,
+  "plan_note": 29249,
+  "status": "scoped_checks_passed",
+  "scope": "Exact direct and named Boolean relation selection, existing fallback, and associated authority checks. No production implementation changes.",
+  "proof_reuse": "../evidence/20261114-boolean-selection-r1/proof-reuse.json",
+  "implementation_commits": [
+    "3dc50b53e7cd672c9842f0ef4ee0286aabc28285",
+    "2cd289f4054ee1e6847446b8f444cce65f8d9ba6"
+  ],
+  "source_correspondence": {
+    "selection": "rholang-runtime/src/semantic_service/predicate.rs::select_boolean_projection_inner",
+    "fallback": "rholang-runtime/src/semantic_service.rs::prepare_semantic_mode",
+    "named_consumer": "rholang-runtime/src/semantic_service/relation_observation.rs",
+    "host_admission": "rholang-runtime/src/host_profile.rs"
+  },
+  "groups": [
+    {
+      "purpose": "An authored relation precedes native fallback.",
+      "laws": [
+        "TypedProjectionRelation.authored_rules_precede_legacy_native",
+        "TypedProjectionRelation.authored_carrier_precedes_legacy_native",
+        "NativeBooleanPredicate.unique_authored_precedes_native"
+      ],
+      "properties": [
+        "prepared_groups_equal_complete_kernel_rosters",
+        "named_boolean_selection_preserves_exact_identity_among_competing_relations"
+      ],
+      "examples": [
+        "where_authored_projection_precedes_native_boolean_carrier_fallback",
+        "where_uses_authored_boolean_projection_without_an_action_descriptor",
+        "where_carrier_relation_uses_complete_checked_native_roster"
+      ]
+    },
+    {
+      "purpose": "Ambiguity prevents native fallback.",
+      "laws": [
+        "TypedProjectionRelation.overlapping_authored_relations_never_fall_back",
+        "NativeBooleanPredicate.ambiguous_authored_refuses_native"
+      ],
+      "properties": [
+        "named_boolean_selection_preserves_exact_identity_among_competing_relations"
+      ],
+      "examples": [
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation"
+      ]
+    },
+    {
+      "purpose": "Native fallback requires no applicable authored relation and a valid host profile.",
+      "laws": [
+        "TypedProjectionRelation.legacy_native_is_used_only_without_an_authored_relation",
+        "NativeBooleanPredicate.native_requires_absent_authored"
+      ],
+      "properties": [
+        "named_boolean_selection_preserves_exact_identity_among_competing_relations"
+      ],
+      "examples": [
+        "where_native_carrier_fallback_requires_no_applicable_authored_relation",
+        "where_native_fallback_rechecks_exact_host_profile_at_comm"
+      ],
+      "property_scope": "The generated selector property checks refusal to select an unrelated name, sort, or direction. The listed examples check the fallback consumer and host-profile revalidation."
+    },
+    {
+      "purpose": "Named selection preserves exact identity, endpoint, and order independence.",
+      "laws": [
+        "InstalledProjectionAdapter.named_selection_exact_roster",
+        "InstalledProjectionAdapter.named_selection_is_owner_local",
+        "InstalledProjectionAdapter.missing_name_refuses",
+        "InstalledProjectionAdapter.duplicate_name_refuses",
+        "InstalledProjectionAdapter.unrelated_declarations_preserve_selection",
+        "InstalledProjectionAdapter.named_selection_roster_permutation",
+        "ProjectedWhereConsensus.selected_where_relation_is_unique"
+      ],
+      "properties": [
+        "named_boolean_selection_preserves_exact_identity_among_competing_relations",
+        "generated_named_projection_selects_only_exact_relation"
+      ],
+      "examples": [
+        "named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection"
+      ],
+      "property_scope": "The new property calls the actual Boolean selectors. The existing generic property checks duplicate-name installation refusal. Public terminal observation checks missing-name refusal."
+    },
+    {
+      "purpose": "Selection does not replace host or guest authority.",
+      "laws": [
+        "HostProfileLifecycle.selected_binding_is_live_and_exact",
+        "HostProfileLifecycle.content_identity_cannot_replace_a_seal",
+        "HostProfileLifecycle.publication_requires_a_fresh_authorized_snapshot",
+        "HostProfileLifecycle.projection_publication_revalidates_both_endpoints"
+      ],
+      "properties": [
+        "prepared_groups_equal_complete_kernel_rosters"
+      ],
+      "examples": [
+        "where_native_fallback_rechecks_exact_host_profile_at_comm",
+        "where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+        "carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+        "checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+        "carrier_metadata_does_not_replace_guest_or_host_rights"
+      ],
+      "property_scope": "Complete generated receipt groups retain the selected relation. The listed negative examples check authority at selection and publication."
+    }
+  ],
+  "integration": [
+    "where_carrier_relation_guards_actual_rspace_comm",
+    "where_authored_projection_actual_comm_requires_complete_true_evidence"
+  ],
+  "documentation": "docs/design/plans/gslt-projection-rules.md",
+  "result": "../evidence/20261114-boolean-selection-r1/result.json",
+  "executed_checks": 27
+}

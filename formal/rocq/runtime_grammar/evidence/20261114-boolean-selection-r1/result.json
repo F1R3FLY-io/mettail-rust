@@ -1,0 +1,91 @@
+{
+  "task": 12042,
+  "status": "passed",
+  "recorded_at": "2026-11-14T18:21:29.203730+00:00",
+  "base_revision": "40980733015174c9f1e2eddb599f1106b7df7299",
+  "production_changes": false,
+  "plan_note": 29249,
+  "proof_reuse": "proof-reuse.json",
+  "property_mapping": "../../property-maps/BooleanProjectionSelection.json",
+  "source_manifest": "checked-sources.json",
+  "passed": 27,
+  "failed": 0,
+  "ignored": 0,
+  "tests": [
+    "language_install::tests::predicate_where::projected_guest_publication_is_refused_after_host_profile_revocation",
+    "language_install::tests::predicate_where::where_authored_projection_actual_comm_requires_complete_true_evidence",
+    "language_install::tests::predicate_where::where_authored_projection_precedes_native_boolean_carrier_fallback",
+    "language_install::tests::predicate_where::where_carrier_relation_guards_actual_rspace_comm",
+    "language_install::tests::predicate_where::where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation",
+    "language_install::tests::predicate_where::where_carrier_relation_uses_complete_checked_native_roster",
+    "language_install::tests::predicate_where::where_native_boolean_actual_comm_requires_complete_true_evidence",
+    "language_install::tests::predicate_where::where_native_boolean_negation_requires_determinate_evidence",
+    "language_install::tests::predicate_where::where_native_boolean_projection_requires_complete_uniform_evidence",
+    "language_install::tests::predicate_where::where_native_boolean_requires_rights_owner_and_complete_budget",
+    "language_install::tests::predicate_where::where_native_carrier_fallback_requires_no_applicable_authored_relation",
+    "language_install::tests::predicate_where::where_native_fallback_rechecks_exact_host_profile_at_comm",
+    "language_install::tests::predicate_where::where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once",
+    "language_install::tests::predicate_where::where_predicate_reuses_checked_kernel_and_retains_revocable_authority",
+    "language_install::tests::predicate_where::where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it",
+    "language_install::tests::predicate_where::where_uses_authored_boolean_projection_without_an_action_descriptor",
+    "language_install::tests::predicate_where::where_uses_selected_gslt_projection_after_existing_observation_action",
+    "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation",
+    "semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation",
+    "semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights",
+    "semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure",
+    "semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit",
+    "semantic_service::predicate::carrier_tests::named_boolean_selection_preserves_exact_identity_among_competing_relations",
+    "semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters",
+    "semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups",
+    "semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure",
+    "semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection"
+  ],
+  "cargo_jobs": 1,
+  "test_threads": 1,
+  "build_memory_max_bytes": 12884901888,
+  "test_memory_max_bytes": 6442450944,
+  "memory_swap_max_bytes": 0,
+  "build_command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime,source-oracle",
+    "--lib",
+    "--no-run"
+  ],
+  "test_filters": [
+    "language_install::tests::predicate_where::",
+    "semantic_service::predicate::carrier_tests::",
+    "semantic_service::relation_observation::carrier_tests::",
+    "language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation"
+  ],
+  "executable": {
+    "path": "target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269",
+    "sha256": "a0c1d25ceaa521ff8171b07ad1c70b19b802eaf807fa73a79ecae8f334aef051"
+  },
+  "runs": [
+    {
+      "log": "build-r1.log",
+      "sha256": "f8061a2abcf3659a4a72f0899e23f48d501a3fabde89ed1aec53059a1f86ae0f",
+      "exit_code": 0,
+      "maximum_process_rss_kib": 12494268,
+      "elapsed": "12:41.95"
+    },
+    {
+      "log": "tests-r1.log",
+      "sha256": "6565c6c11d7f78251ade7dddb44b67f4f72e88a8abc32de774030c60ecc2645b",
+      "exit_code": 0,
+      "maximum_process_rss_kib": 420680,
+      "elapsed": "2:48.05"
+    }
+  ],
+  "checks": {
+    "mapped_tests_executed": true,
+    "mapped_law_declarations_exist": true
+  },
+  "scope": "Authored Boolean relation selection, exact named selection, fallback, and associated authority/communication controls. No claim of campaign completion."
+}

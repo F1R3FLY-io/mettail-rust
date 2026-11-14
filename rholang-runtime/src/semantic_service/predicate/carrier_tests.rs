@@ -171,6 +171,79 @@ fn kernel_roster(
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(12))]
     #[test]
+    fn named_boolean_selection_preserves_exact_identity_among_competing_relations(
+        suffix in "[a-z]{0,8}", native in any::<bool>(), carrier in any::<bool>(),
+    ) {
+        let carrier = carrier && native;
+        let first = format!("First{suffix}");
+        let second = format!("Second{suffix}");
+        let first_decl = format!("projection {first} : Flag ~> host::Bool {{ FirstRow : (Call) ~> false; }}");
+        let second_decl = if carrier {
+            format!("projection {second} : Flag ~> host::Bool via carrier;")
+        } else {
+            format!("projection {second} : Flag ~> host::Bool {{ SecondRow : (Call) ~> true; }}")
+        };
+        for reverse in [false, true] {
+            let declarations = if reverse {
+                format!("{second_decl} {first_decl}")
+            } else {
+                format!("{first_decl} {second_decl}")
+            };
+            let literal = if native { " = bool" } else { "" };
+            let source = format!(r#"
+Module NamedBooleanSelection {{ Theory Predicate() {{
+  Types {{ noadmit Flag{literal}; noadmit Other; }}
+  Terms {{ Call . |- "call" : Flag; OtherCall . |- "other" : Other; }}
+  Rewrites {{
+    projection Import : Flag <~ host::Bool {{ ImportRow : (Call) <~ true; }}
+    {declarations}
+    projection OtherProjection : Other ~> host::Bool {{ OtherRow : (OtherCall) ~> true; }}
+  }}
+  Data({{"rights":["Parse","Construct","Match","Observe","ReflectAst","Reduce","Bridge"]}})
+}} theory Predicate() }}"#);
+            let (runtime, token, _) = fixture_source(&source);
+            let handle = runtime.resolve(&token, LanguageRight::Observe).unwrap();
+            let mut work = 0;
+            let mut cancel = || false;
+            let limits = SemanticServiceLimits::default();
+            let mut budget = ReflectedCodecBudget::new(
+                &mut work, limits.execution.work, limits.boundary_payload_bytes, &mut cancel,
+            );
+            let bundle = InstalledSemanticBundle::prepare(
+                runtime.service().table(), &handle,
+                &[LanguageRight::Observe, LanguageRight::Reduce], &mut budget,
+            ).unwrap();
+            let installed = bundle.installed();
+            let adapter = InstalledFltAdapter::new(installed, &mut budget).unwrap();
+            let (_, sort) = adapter.select_category("Flag", &mut budget).unwrap();
+            for (name, expected_carrier) in [(&first, false), (&second, carrier)] {
+                let selected = select_named_boolean_projection(installed, sort, name, &mut budget)
+                    .unwrap().unwrap();
+                let core = installed.projected_core().unwrap();
+                let declaration = &core.projections[selected.projection as usize];
+                prop_assert_eq!(&declaration.name, name);
+                prop_assert_eq!(selected.carrier, expected_carrier);
+                prop_assert_eq!(selected.input_sort, sort);
+                let relation = &installed.projected_image().unwrap().relations[selected.relation_index];
+                prop_assert_eq!(relation.projection, selected.projection);
+                prop_assert_eq!(relation.direction, ProjectionDirectionV1::GuestToHost);
+                prop_assert_eq!(relation.input_sort, sort);
+                prop_assert_eq!(relation.output_sort, selected.output_sort);
+            }
+            prop_assert!(matches!(select_boolean_projection(installed, sort, &mut budget),
+                Err(InstalledSemanticError::InvalidSelection(_))));
+            for missing in ["Missing", "Import", "OtherProjection"] {
+                prop_assert!(select_named_boolean_projection(installed, sort, missing, &mut budget)
+                    .unwrap().is_none());
+            }
+            let (_, other_sort) = adapter.select_category("Other", &mut budget).unwrap();
+            let other = select_boolean_projection(installed, other_sort, &mut budget).unwrap().unwrap();
+            prop_assert_eq!(&installed.projected_core().unwrap().projections[other.projection as usize].name,
+                "OtherProjection");
+        }
+    }
+
+    #[test]
     fn prepared_groups_equal_complete_kernel_rosters(
         values in proptest::collection::vec(any::<bool>(), 1..5), action in any::<bool>(),
         carrier in any::<bool>(), empty in any::<bool>(),

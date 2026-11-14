@@ -1,0 +1,56 @@
+Running as unit: run-p2139496-i119488838.scope; invocation ID: 8353a9e0f1194de2a7341e80f567f114
+
+running 27 tests
+test language_install::tests::predicate_where::projected_guest_publication_is_refused_after_host_profile_revocation ... ok
+test language_install::tests::predicate_where::where_authored_projection_actual_comm_requires_complete_true_evidence ... ok
+test language_install::tests::predicate_where::where_authored_projection_precedes_native_boolean_carrier_fallback ... ok
+test language_install::tests::predicate_where::where_carrier_relation_guards_actual_rspace_comm ... ok
+test language_install::tests::predicate_where::where_carrier_relation_refuses_ambiguous_endpoint_and_rechecks_revocation ... ok
+test language_install::tests::predicate_where::where_carrier_relation_uses_complete_checked_native_roster ... ok
+test language_install::tests::predicate_where::where_native_boolean_actual_comm_requires_complete_true_evidence ... ok
+test language_install::tests::predicate_where::where_native_boolean_negation_requires_determinate_evidence ... ok
+test language_install::tests::predicate_where::where_native_boolean_projection_requires_complete_uniform_evidence ... ok
+test language_install::tests::predicate_where::where_native_boolean_requires_rights_owner_and_complete_budget ... ok
+test language_install::tests::predicate_where::where_native_carrier_fallback_requires_no_applicable_authored_relation ... ok
+test language_install::tests::predicate_where::where_native_fallback_rechecks_exact_host_profile_at_comm ... ok
+test language_install::tests::predicate_where::where_predicate_actual_comm_unknown_is_nonconsuming_and_true_commits_once ... ok
+test language_install::tests::predicate_where::where_predicate_reuses_checked_kernel_and_retains_revocable_authority ... ok
+test language_install::tests::predicate_where::where_unknown_stays_unknown_under_not_and_short_circuit_does_not_execute_it ... ok
+test language_install::tests::predicate_where::where_uses_authored_boolean_projection_without_an_action_descriptor ... ok
+test language_install::tests::predicate_where::where_uses_selected_gslt_projection_after_existing_observation_action ... ok
+test language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation ... ok
+test semantic_service::predicate::carrier_tests::carrier_boolean_and_string_authority_guards_actual_space_mutation ... ok
+test semantic_service::predicate::carrier_tests::carrier_metadata_does_not_replace_guest_or_host_rights ... ok
+test semantic_service::predicate::carrier_tests::carrier_preparation_keeps_no_prefix_after_late_cancellation_or_resource_failure ... ok
+test semantic_service::predicate::carrier_tests::checked_carrier_predicate_rechecks_guest_and_exact_host_at_commit ... ok
+test semantic_service::predicate::carrier_tests::named_boolean_selection_preserves_exact_identity_among_competing_relations ... ok
+test semantic_service::predicate::carrier_tests::prepared_groups_equal_complete_kernel_rosters ... ok
+test semantic_service::predicate::carrier_tests::repeated_action_sources_keep_outer_indices_and_complete_groups ... ok
+test semantic_service::relation_observation::carrier_tests::carrier_terminal_publication_rechecks_exact_host_and_refuses_late_failure ... ok
+test semantic_service::relation_observation::carrier_tests::named_carrier_terminal_query_retains_receipts_and_rejects_false_or_missing_selection ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 752 filtered out; finished in 167.93s
+
+	Command being timed: "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/debug/build/rholang-runtime/bf816061575c1269/out/mettail_rholang_runtime-bf816061575c1269 language_install::tests::predicate_where:: semantic_service::predicate::carrier_tests:: semantic_service::relation_observation::carrier_tests:: language_install::tests::selected_projection::generated_named_projection_selects_only_exact_relation --test-threads=1"
+	User time (seconds): 166.61
+	System time (seconds): 0.25
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:48.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 420680
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 72583
+	Voluntary context switches: 126
+	Involuntary context switches: 14671
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

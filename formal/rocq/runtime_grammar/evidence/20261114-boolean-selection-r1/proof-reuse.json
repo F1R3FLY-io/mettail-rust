@@ -1,0 +1,41 @@
+{
+  "task": 12042,
+  "plan_note": 29249,
+  "phase": "before_test_and_documentation_edits",
+  "production_changes": false,
+  "models": [
+    {
+      "model": "formal/rocq/runtime_grammar/theories/TypedProjectionRelation.v",
+      "sha256": "b703280fd7e0bada91851c1037620274f315d244946fac90deee34767edc21e8",
+      "existing_evidence": "docs/design/audits/installed-projection-adapter-proof-property-map.json",
+      "evidence_sha256": "d6a9d344b82d94f02fd0ae42cd032755eb6552e0baf9f0b068220f73f92daecb",
+      "record": "final_formal_evidence",
+      "run": "m1-projection-final-formal",
+      "source_matches": true,
+      "independent_kernel_exit": 0,
+      "global_axioms": []
+    },
+    {
+      "model": "formal/rocq/runtime_grammar/theories/HostProfileLifecycle.v",
+      "sha256": "ad0c00afd9e37f1f8668e5920522ac7f3c26f2c3a4058bc1d6201c0b2b86b409",
+      "existing_evidence": "docs/design/audits/installed-projection-adapter-proof-property-map.json",
+      "evidence_sha256": "d6a9d344b82d94f02fd0ae42cd032755eb6552e0baf9f0b068220f73f92daecb",
+      "record": "final_formal_evidence",
+      "run": "m1-projection-final-formal",
+      "source_matches": true,
+      "independent_kernel_exit": 0,
+      "global_axioms": []
+    },
+    {
+      "model": "formal/rocq/runtime_grammar/theories/NativeBooleanPredicate.v",
+      "sha256": "a0d042d992fb0575749a96b536722f2c0b584d8354b011d8107f2403a24d4dda",
+      "existing_evidence": "docs/design/audits/flt-boolean-e2e-proof-property-map.json",
+      "evidence_sha256": "8631b2f78c5c9358ec0a043243c298f2dbb85633c2b3bb702bd73a7be42361ff",
+      "record": "formal_evidence",
+      "run": "m1-projection-e2e-boolean-formal",
+      "source_matches": true,
+      "independent_kernel_exit": 0,
+      "global_axioms": []
+    }
+  ]
+}

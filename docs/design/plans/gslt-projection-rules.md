@@ -587,7 +587,13 @@ The service checks the handle, exact projection and endpoint signatures, directi
 
 When a request has several parser readings or guest normal forms, preserve each source alternative through projection. A successfully mapped branch must not erase a different branch that is unmapped, ambiguous, invalid, or unfinished. A unique value or determinate predicate requires successful complete coverage of the relevant source family under the caller's policy. Keep original proof/result occurrences even when target values compare equal.
 
-The three-valued predicate boundary is a consumer of the generic projection service. It accepts only a declared host Boolean target for Boolean guard interpretation; it does not constrain projections themselves to Booleans. The existing native-Boolean path and explicit predicate-role path retain their current behavior unless a caller explicitly selects the new projection path. If a future default-projection facility is desired, it needs a unique, explicit declaration and composition rule; never infer it from names such as `Bool`, `yes`, `FullMatch`, or from the first suitable declaration.
+The three-valued predicate boundary consumes the generic projection service. Boolean guard interpretation requires the admitted host `Bool` endpoint. Other projection endpoints remain available for other uses.
+
+A direct foreign-language term (FLT) `where` guard selects one checked guest-to-host relation with its exact guest category and admitted host `Bool` endpoint. An authored Rules or Carrier relation takes precedence even when the guest category has a native Boolean carrier. More than one applicable unnamed relation causes refusal.
+
+An exact named request selects only that declaration. A missing name causes refusal. The legacy native route applies only when no authored relation matches and the exact host profile authorizes Boolean transport.
+
+Existing predicate-role compatibility remains available through its declared path. Constructor spelling and declaration order never select a relation.
 
 Host-to-guest conversion returns an admitted reflected guest term. An FLT construction hole can then consume that term under its existing typed structural admission rules. Guest-to-host conversion can similarly be requested after a typed capture. Existing hole syntax must not silently acquire arbitrary conversion, and strings must never be reparsed as guest syntax during a fill.
 
