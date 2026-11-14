@@ -1,0 +1,13 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1",
+    "C01",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1/RewriteCompiledContext.v"
+  ],
+  "exit_code": -6,
+  "seconds": 0.193,
+  "source_sha256": "f0ce6ed68822e0c96a5d675f16b359b2d9016b3c0551f732a06cc40268e34811",
+  "address_space_limit_bytes": 3221225472
+}

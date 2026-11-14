@@ -1,0 +1,41 @@
+{
+  "task_id": 12358,
+  "g01_result": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+  "g01_result_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18",
+  "g01_checked_sources_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+  "g01_source_count": 151,
+  "g01_sources_unchanged": true,
+  "p10_contract_sha256": "2845c967aadffa1c4ed75f12d539d29b439631343e42a77424f946d98432e329",
+  "p10_source_sha256": "0e2352cbd88d65c87f397f8938e457244c86048fd8b0d527e3b27986cf4848df",
+  "c01_p10_laws": [
+    "source_carriers_project_to_the_same_actual_lexical_bindings",
+    "source_rows_retain_the_declaration_and_the_exact_compiled_slot",
+    "later_lexical_extensions_do_not_enlarge_an_earlier_row",
+    "a_reverse_candidate_with_a_new_dependency_fails_the_original_row",
+    "equation_orientation_preserves_the_source_context_contract",
+    "both_equation_directions_keep_the_same_checked_allowance",
+    "directed_rules_use_the_same_source_context_contract",
+    "checked_image_projection_retains_the_exact_slot_and_context",
+    "a_changed_allowance_cannot_pass_checked_image_projection",
+    "the_scope_equation_has_an_inhabited_exact_source_context",
+    "the_source_and_image_context_controls_are_inhabited",
+    "a_later_binder_is_not_added_to_the_original_allowance",
+    "both_source_equation_directions_retain_the_same_context",
+    "the_directed_rule_retains_the_same_context",
+    "a_shadowed_spelling_selects_the_nearest_complete_context_entry",
+    "declaration_specific_frames_do_not_modify_an_earlier_allowance"
+  ],
+  "c01_reused_laws": [
+    "dependency_allowance_check_is_exact",
+    "context_lookup_refines_existing_lexical_resolution"
+  ],
+  "rust_sources_before_edit": {
+    "grammar-core/src/theory_rule.rs": "6eb331e172d812a50e4f45508424fec4cf7e0eb34fbbbfe7acd9cdda0e239c01",
+    "grammar-core/src/language_core.rs": "ce0c8330d4476633dd671d0b29b71997f78ae8ae37ed1e882c20180e34b0d66a",
+    "grammar-core/src/theory_image.rs": "934f4e3f2d813a016a7a7465c7c71b91495bcc35f0eea8ca79f1bd9da5dc8c90",
+    "grammar-core/src/theory_image_codec.rs": "80068183c4dbda02fd37b6ea777c7dbb65f58d806dba7b3cfe92dcba4043a940",
+    "grammar-core/src/rewrite_family/binding_roles.rs": "7e2c029fe2975bdc54cea9a415d3601323e4aa83c071fc9e334c4fd8fbff382b",
+    "mettail-elab/src/theory_compile.rs": "ff1a28f194bbaa7224433f40afc128ec36ee9c286eccc14261fd62700ea2363f",
+    "dovetail-runtime/src/theory_image_compiler.rs": "aab03f95d3b765c692683032afa2672aee84fce0ca36da18322006e9c4d28041"
+  }
+}

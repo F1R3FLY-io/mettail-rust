@@ -18,7 +18,7 @@ pub struct BindingDeclaration<N, T, G> {
     pub binding_type: BindingType<G>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum BindingRole<G> {
     OrdinaryValue,
     EndpointFamily { graph: Option<G> },

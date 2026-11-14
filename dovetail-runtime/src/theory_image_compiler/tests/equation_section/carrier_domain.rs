@@ -540,8 +540,18 @@ proptest! {
         // A progressing Product(Unit, substitution) -> substitution source
         // rewrite remains outside the section's equation-only execution roster.
         let mut arena = Arena { fixture: &fixture, terms: Vec::new(), variables: vec![
-            TheoryVariableV1 { id: TheoryVariableId(0), name: "binder".into(), sort: "Binder".into(), role: TheoryVariableRoleV1::Binder },
-            TheoryVariableV1 { id: TheoryVariableId(1), name: "body".into(), sort: equation.clone(), role: TheoryVariableRoleV1::Input },
+            TheoryVariableV1 { id: TheoryVariableId(0), name: "binder".into(), sort: "Binder".into(), role: TheoryVariableRoleV1::Binder,
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
+            TheoryVariableV1 { id: TheoryVariableId(1), name: "body".into(), sort: equation.clone(), role: TheoryVariableRoleV1::Input,
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
         ] };
         let body = arena.push(&equation, TheoryTermFormV1::Variable(TheoryVariableId(1)));
         let abstraction = arena.push("Function", TheoryTermFormV1::Abstraction { binder: TheoryVariableId(0), body });

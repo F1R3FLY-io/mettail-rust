@@ -30,13 +30,15 @@ pub const THEORY_SEMANTIC_IMAGE_ABI_V2: u16 = 2;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V3: u16 = 3;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V4: u16 = 4;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V5: u16 = 5;
-pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V5;
+pub const THEORY_SEMANTIC_IMAGE_ABI_V6: u16 = 6;
+pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V6;
 pub const THEORY_IMAGE_COMPILER_ABI_V1: u16 = 1;
 pub const THEORY_IMAGE_COMPILER_ABI_V2: u16 = 2;
 pub const THEORY_IMAGE_COMPILER_ABI_V3: u16 = 3;
 pub const THEORY_IMAGE_COMPILER_ABI_V4: u16 = 4;
 pub const THEORY_IMAGE_COMPILER_ABI_V5: u16 = 5;
-pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V5;
+pub const THEORY_IMAGE_COMPILER_ABI_V6: u16 = 6;
+pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V6;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_V1: u16 = 1;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT: u16 = THEORY_PRIMITIVE_SUBSTRATE_ABI_V1;
 
@@ -254,6 +256,10 @@ pub struct TheoryImageVariableV1 {
     pub id: TheoryVariableId,
     pub sort: TheorySortId,
     pub role: TheoryVariableRoleV1,
+    pub context_index: Option<u32>,
+    pub binding_role: crate::rewrite_family::binding_roles::BindingRole<TheorySortId>,
+    pub dependency_scope: Vec<TheoryVariableId>,
+    pub local_binder: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1002,6 +1008,11 @@ fn account_source_arena(
     )?;
 
     let mut term_references = child_edges;
+    for variable in &arena.variables {
+        term_references = term_references
+            .checked_add(variable.dependency_scope.len())
+            .ok_or(TheoryImageError::LengthOverflow)?;
+    }
     for premise in &arena.premises {
         match &premise.form {
             TheoryPremiseFormV1::Judgment(atom) => {
@@ -1140,6 +1151,11 @@ fn account_source_judgment_rule(
             .checked_add(slots)
             .ok_or(TheoryImageError::LengthOverflow)?;
     }
+    let scope_references = rule.variables.iter().try_fold(0usize, |count, variable| {
+        count
+            .checked_add(variable.dependency_scope.len())
+            .ok_or(TheoryImageError::LengthOverflow)
+    })?;
     let atom_references = rule
         .premises
         .iter()
@@ -1153,6 +1169,7 @@ fn account_source_judgment_rule(
         totals.term_references,
         child_edges
             .checked_add(atom_references)
+            .and_then(|count| count.checked_add(scope_references))
             .ok_or(TheoryImageError::LengthOverflow)?,
         limits.max_total_term_references,
         "term references",
@@ -1680,6 +1697,14 @@ fn validate_image_totals(
             limits.max_total_rule_variables,
             "rule variables",
         )?;
+        for variable in &rule.variables {
+            term_references = checked_total(
+                term_references,
+                variable.dependency_scope.len(),
+                limits.max_total_term_references,
+                "term references",
+            )?;
+        }
         terms = checked_total(terms, rule.terms.len(), limits.max_total_term_nodes, "term nodes")?;
         premises = checked_total(
             premises,
@@ -1761,6 +1786,14 @@ fn validate_image_totals(
             limits.max_total_rule_variables,
             "rule variables",
         )?;
+        for variable in &rule.variables {
+            term_references = checked_total(
+                term_references,
+                variable.dependency_scope.len(),
+                limits.max_total_term_references,
+                "term references",
+            )?;
+        }
         terms = checked_total(terms, rule.terms.len(), limits.max_total_term_nodes, "term nodes")?;
         premises = checked_total(
             premises,
@@ -2130,7 +2163,26 @@ fn validate_judgment_program(
         let variable_index = u32::try_from(variable_index)
             .map_err(|_| TheoryImageError::LimitExceeded("rule variables"))?;
         dense("judgment rule variable", variable_index, actual.id.0)?;
-        if actual.sort != context.sort(&expected.sort)? || actual.role != expected.role {
+        if actual.sort != context.sort(&expected.sort)?
+            || actual.role != expected.role
+            || actual.context_index != expected.context_index
+            || actual.binding_role
+                != match &expected.binding_role {
+                    crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue => {
+                        crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue
+                    },
+                    crate::rewrite_family::binding_roles::BindingRole::EndpointFamily { graph } => {
+                        crate::rewrite_family::binding_roles::BindingRole::EndpointFamily {
+                            graph: graph
+                                .as_deref()
+                                .map(|graph| context.sort(graph))
+                                .transpose()?,
+                        }
+                    },
+                }
+            || actual.dependency_scope != expected.dependency_scope
+            || actual.local_binder != expected.local_binder
+        {
             return Err(TheoryImageError::SourceMismatch { kind: "judgment rule variable", index });
         }
     }
@@ -2262,7 +2314,26 @@ fn validate_program(
         let index =
             u32::try_from(index).map_err(|_| TheoryImageError::LimitExceeded("rule variables"))?;
         dense("rule variable", index, actual.id.0)?;
-        if actual.sort != context.sort(&expected.sort)? || actual.role != expected.role {
+        if actual.sort != context.sort(&expected.sort)?
+            || actual.role != expected.role
+            || actual.context_index != expected.context_index
+            || actual.binding_role
+                != match &expected.binding_role {
+                    crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue => {
+                        crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue
+                    },
+                    crate::rewrite_family::binding_roles::BindingRole::EndpointFamily { graph } => {
+                        crate::rewrite_family::binding_roles::BindingRole::EndpointFamily {
+                            graph: graph
+                                .as_deref()
+                                .map(|graph| context.sort(graph))
+                                .transpose()?,
+                        }
+                    },
+                }
+            || actual.dependency_scope != expected.dependency_scope
+            || actual.local_binder != expected.local_binder
+        {
             return Err(TheoryImageError::SourceMismatch { kind: "rule variable", index: owner });
         }
     }
@@ -2933,8 +3004,16 @@ fn term_variables(
                 }
             },
             TheoryTermFormV1::Abstraction { binder, body } => {
-                variables.insert(*binder);
                 inherit!(*body);
+                if arena
+                    .variables
+                    .get(binder.0 as usize)
+                    .is_some_and(|row| row.local_binder)
+                {
+                    variables.remove(binder);
+                } else {
+                    variables.insert(*binder);
+                }
             },
             TheoryTermFormV1::Substitution { abstraction, argument } => {
                 inherit!(*abstraction);

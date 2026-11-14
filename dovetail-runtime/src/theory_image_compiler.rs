@@ -1070,6 +1070,15 @@ fn compile_variables(
             id: variable.id,
             sort: context.sort(&variable.sort)?,
             role: variable.role,
+            context_index: variable.context_index,
+            binding_role: match &variable.binding_role {
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue => mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::EndpointFamily { graph } => mettail_grammar_core::rewrite_family::binding_roles::BindingRole::EndpointFamily {
+                    graph: graph.as_deref().map(|graph| context.sort(graph)).transpose()?,
+                },
+            },
+            dependency_scope: clone_vec(&variable.dependency_scope)?,
+            local_binder: variable.local_binder,
         });
     }
     Ok(variables)
@@ -1503,8 +1512,16 @@ fn source_term_variables(
                 }
             },
             TheoryTermFormV1::Abstraction { binder, body } => {
-                variables.insert(*binder);
                 inherit!(*body);
+                if arena
+                    .variables
+                    .get(binder.0 as usize)
+                    .is_some_and(|row| row.local_binder)
+                {
+                    variables.remove(binder);
+                } else {
+                    variables.insert(*binder);
+                }
             },
             TheoryTermFormV1::Substitution { abstraction, argument } => {
                 inherit!(*abstraction);
@@ -2184,6 +2201,7 @@ fn clone_vec<T: Clone>(source: &[T]) -> Result<Vec<T>, TheoryImageCompileError> 
 
 #[cfg(test)]
 mod tests {
+    mod context_compilation;
     mod equation_section;
     mod graph_carrier;
     mod signature_laws;
@@ -2278,6 +2296,11 @@ mod tests {
             name: name.into(),
             sort: "Expr".into(),
             role: TheoryVariableRoleV1::Input,
+            context_index: None,
+            binding_role:
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
         }
     }
 
@@ -4715,7 +4738,11 @@ mod tests {
                         name: "target".into(),
                         sort: "Expr".into(),
                         role: TheoryVariableRoleV1::Derived,
-                    },
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
                 ],
                 terms: vec![
                     term_variable(0),
@@ -5320,7 +5347,11 @@ mod tests {
                     name: "derived".into(),
                     sort: "Expr".into(),
                     role: TheoryVariableRoleV1::Derived,
-                });
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+});
                 TheoryPremiseFormV1::Transition {
                     source: TheoryVariableId(0),
                     target: TheoryVariableId(1),
@@ -6754,13 +6785,21 @@ mod tests {
                         name: "tail".into(),
                         sort: "ListExpr".into(),
                         role: TheoryVariableRoleV1::Remainder,
-                    },
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
                     TheoryVariableV1 {
                         id: TheoryVariableId(2),
                         name: "value".into(),
                         sort: "Expr".into(),
                         role: TheoryVariableRoleV1::Quantified,
-                    },
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
                 ],
                 terms: vec![
                     term_variable(0),
@@ -7211,7 +7250,11 @@ mod tests {
                         name: "rest".into(),
                         sort: "SetExpr".into(),
                         role: TheoryVariableRoleV1::Remainder,
-                    },
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
                 ],
                 terms: vec![
                     term_variable(0),
@@ -7371,7 +7414,11 @@ mod tests {
                         name: "rest".into(),
                         sort: "SetExpr".into(),
                         role: TheoryVariableRoleV1::Remainder,
-                    },
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+},
                 ],
                 terms: vec![
                     term_variable(0),

@@ -35,6 +35,11 @@ fn premise_grade_fixture(
             } else {
                 TheoryVariableRoleV1::Derived
             },
+            context_index: None,
+            binding_role:
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
         })
         .collect();
     let mut terms = (0..2)

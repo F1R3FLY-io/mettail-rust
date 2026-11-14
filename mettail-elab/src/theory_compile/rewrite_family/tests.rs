@@ -821,7 +821,12 @@ proptest! {
             let sort = if alternate { "Q" } else { "P" };
             let id = core::TheoryVariableId(index as u32);
             prop_assert_eq!(compiler.add_variable(&name, sort, roles[role], "$.slots").unwrap(), id);
-            expected.push(core::TheoryVariableV1 { id, name, sort: sort.into(), role: roles[role] });
+            expected.push(core::TheoryVariableV1 { id, name, sort: sort.into(), role: roles[role],
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+});
             prop_assert_eq!(&compiler.variables, &expected);
         }
         let before_ids = compiler.variable_ids.clone();

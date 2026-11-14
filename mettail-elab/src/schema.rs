@@ -2200,7 +2200,11 @@ fn decode_theory_term(
                                 name,
                                 sort: String::new(),
                                 role: core::TheoryVariableRoleV1::Input,
-                            });
+context_index: None,
+binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+dependency_scope: Vec::new(),
+local_binder: false,
+});
                             variable
                         };
                         let id = core::TheoryTermId(arena.len() as u32);

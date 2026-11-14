@@ -36,6 +36,11 @@ fn declaration(id: u32, role: u8) -> TheoryImageVariableV1 {
             3 => TheoryVariableRoleV1::Remainder,
             _ => TheoryVariableRoleV1::Quantified,
         },
+        context_index: None,
+        binding_role:
+            mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+        dependency_scope: Vec::new(),
+        local_binder: false,
     }
 }
 

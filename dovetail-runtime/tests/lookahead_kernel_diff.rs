@@ -60,6 +60,11 @@ fn rewrite(name: &str, target: &str) -> TheoryRewriteV1 {
                 name: "x".into(),
                 sort: "Expr".into(),
                 role: TheoryVariableRoleV1::Input,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             }],
             terms,
             premises: vec![],
@@ -291,6 +296,11 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
             name: "same".into(),
             sort: "Bool".into(),
             role: TheoryVariableRoleV1::Derived,
+            context_index: None,
+            binding_role:
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
         });
         arena.premises.push(TheoryPremiseNodeV1 {
             form: TheoryPremiseFormV1::Intrinsic(TheoryIntrinsicV1::ExactTermEq {

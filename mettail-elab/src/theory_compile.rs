@@ -672,10 +672,19 @@ struct RuleCompiler<'a> {
     rule: String,
     variable_ids: BTreeMap<String, core::TheoryVariableId>,
     variable_names: BTreeSet<String>,
+    active_scope: Vec<core::TheoryVariableId>,
+    scope_references: usize,
     variables: Vec<core::TheoryVariableV1>,
     terms: Vec<core::TheoryTermNodeV1>,
     premises: Vec<core::TheoryPremiseNodeV1>,
     premise_roots: Vec<core::TheoryPremiseId>,
+}
+
+struct EnteredAbstraction {
+    binder: core::TheoryVariableId,
+    name: String,
+    previous: Option<core::TheoryVariableId>,
+    scope_len: usize,
 }
 
 struct EnteredMapBinders {
@@ -691,6 +700,8 @@ impl<'a> RuleCompiler<'a> {
             rule: rule.to_string(),
             variable_ids: BTreeMap::new(),
             variable_names: BTreeSet::new(),
+            active_scope: Vec::new(),
+            scope_references: 0,
             variables: Vec::new(),
             terms: Vec::new(),
             premises: Vec::new(),
@@ -735,7 +746,12 @@ impl<'a> RuleCompiler<'a> {
             if self.signature.sort(&sort).is_none() {
                 return error(&entry_path, format!("unknown theory sort `{sort}`"));
             }
-            self.add_variable(name, &sort, core::TheoryVariableRoleV1::Input, &entry_path)?;
+            let id =
+                self.add_variable(name, &sort, core::TheoryVariableRoleV1::Input, &entry_path)?;
+            self.variables[id.0 as usize].context_index =
+                Some(u32::try_from(index).map_err(|_| {
+                    ValueDecodeError::new(&entry_path, "context index limit exceeded")
+                })?);
         }
         Ok(())
     }
@@ -761,7 +777,7 @@ impl<'a> RuleCompiler<'a> {
                 arity: usize,
             },
             FinishAbstraction {
-                binder: core::TheoryVariableId,
+                entered: EnteredAbstraction,
                 sort: String,
             },
             FinishSubstitution {
@@ -914,20 +930,8 @@ impl<'a> RuleCompiler<'a> {
                                 _ => return error(&path, format!("`{function}` is not a unary function sort")),
                             };
                             let name = expect_nonempty_string(&tagged[1], &format!("{path}[1]"))?;
-                            let binder = match side {
-                                Side::Left => self.add_or_constrain_input(
-                                    name,
-                                    &domain,
-                                    core::TheoryVariableRoleV1::Binder,
-                                    &format!("{path}[1]"),
-                                )?,
-                                Side::Right => self.require_variable(
-                                    name,
-                                    &domain,
-                                    &format!("{path}[1]"),
-                                )?,
-                            };
-                            tasks.push(Task::FinishAbstraction { binder, sort: function });
+                            let entered = self.enter_abstraction(name, &domain, side, &format!("{path}[1]"))?;
+                            tasks.push(Task::FinishAbstraction { entered, sort: function });
                             tasks.push(Task::Visit {
                                 value: &tagged[2],
                                 expected: Some(codomain),
@@ -1297,7 +1301,9 @@ impl<'a> RuleCompiler<'a> {
                         path,
                     )?);
                 },
-                Task::FinishAbstraction { binder, sort } => {
+                Task::FinishAbstraction { entered, sort } => {
+                    let binder = entered.binder;
+                    self.leave_abstraction(entered);
                     let body = values.pop().ok_or_else(|| {
                         ValueDecodeError::new(path, "abstraction result stack underflow")
                     })?;
@@ -1937,6 +1943,93 @@ impl<'a> RuleCompiler<'a> {
         Ok(first.name.clone())
     }
 
+    fn dependency_snapshot(
+        &mut self,
+        path: &str,
+    ) -> Result<Vec<core::TheoryVariableId>, ValueDecodeError> {
+        let references = self
+            .scope_references
+            .checked_add(self.active_scope.len())
+            .filter(|count| *count <= self.limits.max_steps as usize)
+            .ok_or_else(|| {
+                ValueDecodeError::new(path, "variable dependency reference limit exceeded")
+            })?;
+        let snapshot = self.active_scope.clone();
+        self.scope_references = references;
+        Ok(snapshot)
+    }
+
+    fn enter_abstraction(
+        &mut self,
+        name: &str,
+        sort: &str,
+        side: Side,
+        path: &str,
+    ) -> Result<EnteredAbstraction, ValueDecodeError> {
+        let mut previous = self.variable_ids.get(name).copied();
+        let matched = previous.filter(|id| {
+            let row = &self.variables[id.0 as usize];
+            row.role == core::TheoryVariableRoleV1::Binder
+                && !row.local_binder
+                && !self.active_scope.contains(id)
+                && self.terms.iter().any(|term| {
+                    matches!(term.form,
+                    core::TheoryTermFormV1::Abstraction { binder, .. } if binder == *id)
+                })
+        });
+        let binder = if let Some(id) = matched {
+            self.constrain_variable(id, sort, path)?;
+            id
+        } else if previous.is_none() && matches!(side, Side::Left) {
+            let id = self.add_variable(name, sort, core::TheoryVariableRoleV1::Binder, path)?;
+            previous = Some(id);
+            id
+        } else {
+            if self.variables.len() >= self.limits.max_rule_variables as usize {
+                return error(path, "rule-variable limit exceeded");
+            }
+            if self.signature.sort(sort).is_none() {
+                return error(path, format!("unknown theory sort `{sort}`"));
+            }
+            let id = core::TheoryVariableId(self.variables.len() as u32);
+            let canonical_name = format!("$binder#{}", id.0);
+            if self.variable_names.contains(&canonical_name) {
+                return error(path, "canonical abstraction binder identity collision");
+            }
+            let dependency_scope = self.dependency_snapshot(path)?;
+            self.variable_names.insert(canonical_name.clone());
+            self.variables.push(core::TheoryVariableV1 {
+                id,
+                name: canonical_name,
+                sort: sort.to_string(),
+                role: core::TheoryVariableRoleV1::Binder,
+                context_index: None,
+                binding_role: core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope,
+                local_binder: true,
+            });
+            id
+        };
+        let scope_len = self.active_scope.len();
+        self.variable_ids.insert(name.to_string(), binder);
+        self.active_scope.push(binder);
+        Ok(EnteredAbstraction {
+            binder,
+            name: name.to_string(),
+            previous,
+            scope_len,
+        })
+    }
+
+    fn leave_abstraction(&mut self, entered: EnteredAbstraction) {
+        self.active_scope.truncate(entered.scope_len);
+        if let Some(previous) = entered.previous {
+            self.variable_ids.insert(entered.name, previous);
+        } else {
+            self.variable_ids.remove(&entered.name);
+        }
+    }
+
     fn enter_map_binders(
         &mut self,
         names: &[String],
@@ -1947,6 +2040,15 @@ impl<'a> RuleCompiler<'a> {
         {
             return error(path, "rule-variable limit exceeded");
         }
+        if self
+            .active_scope
+            .len()
+            .checked_mul(names.len())
+            .and_then(|count| count.checked_add(self.scope_references))
+            .is_none_or(|count| count > self.limits.max_steps as usize)
+        {
+            return error(path, "variable dependency reference limit exceeded");
+        }
         let mut parameters = Vec::with_capacity(names.len());
         let mut bindings = Vec::with_capacity(names.len());
         for name in names {
@@ -1955,12 +2057,18 @@ impl<'a> RuleCompiler<'a> {
             if !self.variable_names.insert(canonical_name.clone()) {
                 return error(path, "canonical pmap binder identity collision");
             }
+            let dependency_scope = self.dependency_snapshot(path)?;
             let previous = self.variable_ids.insert(name.clone(), id);
             self.variables.push(core::TheoryVariableV1 {
                 id,
                 name: canonical_name,
                 sort: String::new(),
                 role: core::TheoryVariableRoleV1::Binder,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope,
+                local_binder: false,
             });
             parameters.push(id);
             bindings.push((name.clone(), previous));
@@ -2037,19 +2145,26 @@ impl<'a> RuleCompiler<'a> {
         if self.variables.len() >= self.limits.max_rule_variables as usize {
             return error(path, "rule-variable limit exceeded");
         }
-        if !self.variable_names.insert(name.to_string()) {
+        if self.variable_names.contains(name) {
             return error(path, format!("duplicate variable `{name}`"));
         }
         if self.signature.sort(sort).is_none() {
             return error(path, format!("unknown theory sort `{sort}`"));
         }
+        let dependency_scope = self.dependency_snapshot(path)?;
         let id = core::TheoryVariableId(self.variables.len() as u32);
+        self.variable_names.insert(name.to_string());
         self.variable_ids.insert(name.to_string(), id);
         self.variables.push(core::TheoryVariableV1 {
             id,
             name: name.to_string(),
             sort: sort.to_string(),
             role,
+            context_index: None,
+            binding_role:
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope,
+            local_binder: false,
         });
         Ok(id)
     }
@@ -2320,6 +2435,7 @@ fn error<T>(path: impl Into<String>, message: impl Into<String>) -> Result<T, Va
 
 #[cfg(test)]
 mod tests {
+    mod context_compilation;
     mod intrinsic_shape;
 
     use super::*;

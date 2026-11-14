@@ -1,0 +1,49 @@
+{
+  "task_id": 12358,
+  "status": "passed",
+  "formal_receipt": "../20261113-context-compilation-r1/proof-result.json",
+  "plan_progress": [
+    29150,
+    29171,
+    29239,
+    29244
+  ],
+  "new_model_declarations": 17,
+  "reused_p10_mappings": 18,
+  "property_ledger": "../../contracts/RewriteCompiledContext.json",
+  "reused_ledger": "../../contracts/RewriteCompiledContextP10Mapping.json",
+  "runs": [
+    {
+      "log": "regressions-r1.log",
+      "exit_code": 0,
+      "passed": 706,
+      "failed": 0,
+      "ignored": 0,
+      "maximum_process_rss_kib": 3193368,
+      "elapsed": "0:27.33"
+    },
+    {
+      "log": "lookahead-r1.log",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "maximum_process_rss_kib": 450724,
+      "elapsed": "0:04.50"
+    }
+  ],
+  "passed": 710,
+  "failed": 0,
+  "ignored": 0,
+  "cargo_jobs": 1,
+  "test_threads": 1,
+  "memory_max_bytes": 6442450944,
+  "memory_swap_max_bytes": 0,
+  "source_manifest": "checked-sources.json",
+  "earlier_attempts": {
+    "build-r1.log": "Old image test literals lacked new fields. Updated the fixtures.",
+    "build-r2.log": "New proptest assertion diagnostic could not capture a format variable. Corrected the assertion.",
+    "focused-r1.log": "Two new language fixtures lacked grammar categories. Completed the fixtures with their actual carriers."
+  },
+  "scope": "C01 compiler metadata, nominal ownership, checked source/image transport and bounded allocation. No runtime dependency enforcement or C02 completion claim."
+}

@@ -20,7 +20,16 @@ fn variables(
     let mut variables = declarations
         .iter()
         .zip(&ids)
-        .map(|(&(sort, role), &id)| TheoryImageVariableV1 { id, sort: TheorySortId(sort), role })
+        .map(|(&(sort, role), &id)| TheoryImageVariableV1 {
+            id,
+            sort: TheorySortId(sort),
+            role,
+            context_index: None,
+            binding_role:
+                mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
+        })
         .collect::<Vec<_>>();
     variables.sort_by_key(|variable| variable.id);
     (variables, ids)

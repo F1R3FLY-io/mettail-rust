@@ -13629,26 +13629,51 @@ mod tests {
                 id: TheoryVariableId(0),
                 sort: TheorySortId(3),
                 role: mettail_grammar_core::TheoryVariableRoleV1::Input,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             },
             mettail_grammar_core::TheoryImageVariableV1 {
                 id: TheoryVariableId(1),
                 sort: TheorySortId(3),
                 role: mettail_grammar_core::TheoryVariableRoleV1::Derived,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             },
             mettail_grammar_core::TheoryImageVariableV1 {
                 id: TheoryVariableId(2),
                 sort: TheorySortId(2),
                 role: mettail_grammar_core::TheoryVariableRoleV1::Binder,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             },
             mettail_grammar_core::TheoryImageVariableV1 {
                 id: TheoryVariableId(3),
                 sort: TheorySortId(2),
                 role: mettail_grammar_core::TheoryVariableRoleV1::Binder,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             },
             mettail_grammar_core::TheoryImageVariableV1 {
                 id: TheoryVariableId(4),
                 sort: TheorySortId(11),
                 role: mettail_grammar_core::TheoryVariableRoleV1::Remainder,
+                context_index: None,
+                binding_role:
+                    mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                dependency_scope: Vec::new(),
+                local_binder: false,
             },
         ];
         let slot = |sort, variable| mettail_grammar_core::TheoryImageTermNodeV1 {
@@ -13855,7 +13880,8 @@ mod tests {
                     id: TheoryVariableId(id),
                     sort: TheorySortId(sort),
                     role,
-                })
+context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue, dependency_scope: Vec::new(), local_binder: false,
+})
                 .collect(),
             terms: Vec::new(),
             premises: Vec::new(),

@@ -1,0 +1,372 @@
+{
+  "task_id": 12358,
+  "plan_progress": 29150,
+  "module": "RewriteCompiledContext",
+  "source": "theories/RewriteCompiledContext.v",
+  "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+  "status": "implementation_checked",
+  "evidence": "evidence/20261113-context-compilation-r1/proof-result.json",
+  "declaration_count": 17,
+  "invariants": [
+    {
+      "kind": "Theorem",
+      "name": "declaration_records_the_actual_snapshot",
+      "statement": "forall position role state,\n  rows (declare position role state) =\n  rows state ++ [metadata (Some position) role (active_scope state) false].",
+      "line": 53,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "bounded_entry_preserves_earlier_rows",
+      "statement": "forall capacity name state inside saved,\n  enter capacity name state = Some (inside, saved) ->\n  rows inside = rows state ++ [metadata None OrdinaryValue (active_scope state) true] /\\\n  active_scope inside = active_scope state ++ [next_slot state] /\\\n  next_slot state < capacity /\\ next_slot inside = S (next_slot state).",
+      "line": 58,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "exhausted_entry_returns_no_state",
+      "statement": "forall capacity name state,\n  capacity <= next_slot state -> enter capacity name state = None.",
+      "line": 69,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "leave_restores_the_shadowed_name",
+      "statement": "forall saved state,\n  lookup (leave saved state) (saved_name saved) = saved_binding saved.",
+      "line": 75,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "leave_preserves_other_body_bindings",
+      "statement": "forall saved state query,\n  query <> saved_name saved -> lookup (leave saved state) query = lookup state query.",
+      "line": 79,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "leave_retains_body_rows_and_restores_only_the_scope",
+      "statement": "forall saved state,\n  rows (leave saved state) = rows state /\\\n  next_slot (leave saved state) = next_slot state /\\\n  active_scope (leave saved state) = saved_active saved.",
+      "line": 86,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "empty_local_snapshot_retains_ambient_dependencies",
+      "statement": "forall ambient,\n  instantiated_allowance ambient [] = ambient.",
+      "line": 94,
+      "owner_task_id": 12358,
+      "property_group": "compiler_scope",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ],
+      "test_functions": [
+        "generated_context_snapshots_follow_lexical_scope",
+        "context_scope_limit_refuses_without_partial_output",
+        "context_metadata_budget_refuses_before_snapshot_allocation",
+        "matched_binder_weakening_preserves_earlier_snapshot"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "local_occurrence_requires_its_exact_owner",
+      "statement": "forall is_local program owner slot frames,\n  locally_bound is_local program owner slot frames = true <->\n  is_local = true /\\ exists item, In item frames /\\\n    frame_program item = program /\\ frame_owner item = owner /\\ frame_slot item = slot.",
+      "line": 111,
+      "owner_task_id": 12358,
+      "property_group": "local_ownership",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ],
+      "test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "matched_binders_are_not_blanket_exempt",
+      "statement": "forall program owner slot frames,\n  locally_bound false program owner slot frames = false.",
+      "line": 128,
+      "owner_task_id": 12358,
+      "property_group": "local_ownership",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ],
+      "test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "escaping_or_foreign_occurrence_remains_free",
+      "statement": "forall program owner slot frames,\n  (forall item, In item frames ->\n    frame_program item <> program \\/ frame_owner item <> owner \\/ frame_slot item <> slot) ->\n  locally_bound true program owner slot frames = false.",
+      "line": 132,
+      "owner_task_id": 12358,
+      "property_group": "local_ownership",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ],
+      "test_functions": [
+        "generated_local_binder_ownership_matches_scope",
+        "local_binders_cannot_escape_into_siblings_or_grades"
+      ]
+    },
+    {
+      "kind": "Lemma",
+      "name": "option_suffix_inverse",
+      "statement": "forall value tail,\n  decode_option (encode_option value ++ tail) = Some (value, tail).",
+      "line": 203,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Lemma",
+      "name": "role_suffix_inverse",
+      "statement": "forall role tail,\n  decode_role (encode_role role ++ tail) = Some (role, tail).",
+      "line": 207,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Lemma",
+      "name": "scope_suffix_inverse",
+      "statement": "forall slots scope tail,\n  Forall (fun slot => slot < slots) scope ->\n  read_scope slots (length scope) (scope ++ tail) = Some (scope, tail).",
+      "line": 211,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "metadata_suffix_inverse",
+      "statement": "forall slots row tail,\n  Forall (fun slot => slot < slots) (dependency_scope row) ->\n  decode_metadata slots (length (dependency_scope row)) (encode_metadata row ++ tail) =\n    Some (row, tail).",
+      "line": 220,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_projection_returns_the_complete_source_row",
+      "statement": "forall slots expected words actual tail,\n  decode_checked_metadata slots expected words = Some (actual, tail) -> actual = expected.",
+      "line": 240,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "checked_projection_accepts_the_exact_encoded_row",
+      "statement": "forall slots row tail,\n  Forall (fun slot => slot < slots) (dependency_scope row) ->\n  decode_checked_metadata slots row (encode_metadata row ++ tail) = Some (row, tail).",
+      "line": 249,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    },
+    {
+      "kind": "Theorem",
+      "name": "wrong_scope_count_refuses_before_reading_slots",
+      "statement": "forall slots position role count words expected_count,\n  count <> expected_count ->\n  decode_metadata slots expected_count\n    (encode_option position ++ encode_role role ++ count :: words) = None.",
+      "line": 258,
+      "owner_task_id": 12358,
+      "property_group": "metadata_transport",
+      "implementation_property_status": "passed",
+      "planned_test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ],
+      "test_functions": [
+        "generated_context_metadata_image_roundtrip",
+        "context_metadata_mutations_and_stale_versions_refuse",
+        "metadata_byte_framing_preserves_tuple_and_suffix",
+        "metadata_byte_counts_tags_references_and_limits_refuse"
+      ]
+    }
+  ],
+  "reused_contract": "contracts/RewriteRuleContextBoundary.json",
+  "source_correspondence": "The compiler enters a bounded binder slot, appends its metadata, saves the prior spelling lookup, and restores that spelling without dropping other body declarations. The source-owned lexical traversal supplies exact program/owner/slot frames. The existing scalar codec supplies each encoded word. Metadata counts are checked against the admitted source before slot allocation.",
+  "limitations": [
+    "The local model does not replace the full compiler or codec proofs.",
+    "The model does not enforce dependencies at runtime. Task12359 owns that behavior.",
+    "Ambient dependency instantiation and complete runtime observation belong to C02. The empty local scope property here checks unchanged compiler metadata, not runtime enforcement."
+  ],
+  "version_policy": {
+    "theory_core": 5,
+    "theory_fingerprint_domain": "mettail-theory-core/5\\0",
+    "semantic_image": 6,
+    "image_compiler": 6,
+    "old_bytes": "Refuse noncurrent versions through the existing version checks. Recompile legacy surface syntax."
+  },
+  "implementation_evidence": "evidence/20261114-context-implementation-r1/result.json"
+}

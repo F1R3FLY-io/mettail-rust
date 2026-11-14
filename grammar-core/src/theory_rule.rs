@@ -28,6 +28,10 @@ pub struct TheoryVariableV1 {
     pub name: String,
     pub sort: String,
     pub role: TheoryVariableRoleV1,
+    pub context_index: Option<u32>,
+    pub binding_role: crate::rewrite_family::binding_roles::BindingRole<String>,
+    pub dependency_scope: Vec<TheoryVariableId>,
+    pub local_binder: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

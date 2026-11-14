@@ -352,6 +352,7 @@ fn encode_image<S: ImageSink>(
             write_u32(sink, variable.id.0)?;
             write_u32(sink, variable.sort.0)?;
             write_u8(sink, encode_variable_role(variable.role))?;
+            encode_variable_context(sink, variable)?;
         }
         write_count(sink, rule.terms.len())?;
         for term in &rule.terms {
@@ -398,6 +399,7 @@ fn encode_image<S: ImageSink>(
             write_u32(sink, variable.id.0)?;
             write_u32(sink, variable.sort.0)?;
             write_u8(sink, encode_variable_role(variable.role))?;
+            encode_variable_context(sink, variable)?;
         }
         write_count(sink, rule.terms.len())?;
         for term in &rule.terms {
@@ -1132,6 +1134,85 @@ struct DecodeTotals {
     automaton_slot_references: usize,
 }
 
+fn encode_variable_context<S: ImageSink>(
+    sink: &mut S,
+    variable: &TheoryImageVariableV1,
+) -> Result<(), TheoryImageError> {
+    use crate::rewrite_family::binding_roles::BindingRole;
+    write_optional_u32(sink, variable.context_index)?;
+    match variable.binding_role {
+        BindingRole::OrdinaryValue => write_u8(sink, 0)?,
+        BindingRole::EndpointFamily { graph } => {
+            write_u8(sink, 1)?;
+            write_optional_u32(sink, graph.map(|id| id.0))?;
+        },
+    }
+    write_ids(sink, &variable.dependency_scope, |id| id.0)?;
+    write_u8(sink, u8::from(variable.local_binder))
+}
+
+fn decode_variable(
+    reader: &mut ImageReader<'_>,
+    expected: &crate::TheoryVariableV1,
+    variable_count: usize,
+    limits: TheoryImageAdmissionLimits,
+    totals: &mut DecodeTotals,
+) -> Result<TheoryImageVariableV1, TheoryImageError> {
+    use crate::rewrite_family::binding_roles::BindingRole;
+    let id = TheoryVariableId(reader.read_u32()?);
+    let sort = TheorySortId(reader.read_u32()?);
+    let role = decode_variable_role(reader.read_u8()?)?;
+    let context_index = read_optional_u32(reader)?;
+    let binding_role = match reader.read_u8()? {
+        0 => BindingRole::OrdinaryValue,
+        1 => BindingRole::EndpointFamily {
+            graph: read_optional_u32(reader)?.map(TheorySortId),
+        },
+        tag => return Err(TheoryImageError::InvalidTag(tag)),
+    };
+    let count =
+        reader.read_exact_count(expected.dependency_scope.len(), "variable dependency scope")?;
+    add_limit(
+        &mut totals.term_references,
+        count,
+        limits.max_total_term_references,
+        "term references",
+    )?;
+    reader.require_width(count, 4)?;
+    let mut dependency_scope = empty_vec(count)?;
+    for _ in 0..count {
+        let slot = reader.read_u32()?;
+        if slot as usize >= variable_count {
+            return Err(TheoryImageError::UnknownReference {
+                kind: "variable dependency scope",
+                owner: id.0,
+                target: slot,
+            });
+        }
+        dependency_scope.push(TheoryVariableId(slot));
+    }
+    let local_binder = match reader.read_u8()? {
+        0 => false,
+        1 => true,
+        tag => return Err(TheoryImageError::InvalidTag(tag)),
+    };
+    if context_index != expected.context_index
+        || dependency_scope != expected.dependency_scope
+        || local_binder != expected.local_binder
+    {
+        return Err(TheoryImageError::SourceMismatch { kind: "variable context", index: id.0 });
+    }
+    Ok(TheoryImageVariableV1 {
+        id,
+        sort,
+        role,
+        context_index,
+        binding_role,
+        dependency_scope,
+        local_binder,
+    })
+}
+
 fn decode_constructor(
     reader: &mut ImageReader<'_>,
     source_domain: usize,
@@ -1203,12 +1284,8 @@ fn decode_rule(
         "rule variables",
     )?;
     let mut variables = empty_vec(variable_count)?;
-    for _ in 0..variable_count {
-        variables.push(TheoryImageVariableV1 {
-            id: TheoryVariableId(reader.read_u32()?),
-            sort: TheorySortId(reader.read_u32()?),
-            role: decode_variable_role(reader.read_u8()?)?,
-        });
+    for expected in &source.variables {
+        variables.push(decode_variable(reader, expected, variable_count, limits, totals)?);
     }
 
     let term_count = reader.read_exact_count(source.terms.len(), "term nodes")?;
@@ -1597,12 +1674,8 @@ fn decode_judgment_rule(
         "rule variables",
     )?;
     let mut variables = empty_vec(variable_count)?;
-    for _ in 0..variable_count {
-        variables.push(TheoryImageVariableV1 {
-            id: TheoryVariableId(reader.read_u32()?),
-            sort: TheorySortId(reader.read_u32()?),
-            role: decode_variable_role(reader.read_u8()?)?,
-        });
+    for expected in &source.variables {
+        variables.push(decode_variable(reader, expected, variable_count, limits, totals)?);
     }
 
     let term_count = reader.read_exact_count(source.terms.len(), "judgment rule terms")?;
@@ -2389,3 +2462,6 @@ mod graph_carrier_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod context_compilation_tests;

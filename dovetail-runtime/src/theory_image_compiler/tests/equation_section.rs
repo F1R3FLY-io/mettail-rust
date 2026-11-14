@@ -102,7 +102,8 @@ impl<'a> SectionArena<'a> {
                     name: format!("parameter_{salt}_{id}"),
                     sort: self.sort.into(),
                     role: TheoryVariableRoleV1::Input,
-                })
+context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue, dependency_scope: Vec::new(), local_binder: false,
+})
                 .collect(),
             terms: self.terms,
             premises: Vec::new(),

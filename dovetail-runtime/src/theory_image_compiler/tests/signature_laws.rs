@@ -175,7 +175,8 @@ fn law_fixture(case: LawCase) -> LawFixture {
                         name: format!("parameter_{}_{id}", case.salt),
                         sort: sort.clone(),
                         role: TheoryVariableRoleV1::Input,
-                    })
+context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue, dependency_scope: Vec::new(), local_binder: false,
+})
                     .collect(),
                 terms: arena.terms,
                 premises: Vec::new(),
@@ -342,7 +343,8 @@ proptest! {
             arena: TheoryRuleArenaV1 {
                 variables: (0..3).map(|id| TheoryVariableV1 {
                     id: TheoryVariableId(id), name: format!("wide-{id}"), sort: sort.clone(), role: TheoryVariableRoleV1::Input,
-                }).collect(),
+context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding_roles::BindingRole::OrdinaryValue, dependency_scope: Vec::new(), local_binder: false,
+}).collect(),
                 terms,
                 premises: Vec::new(),
                 premise_roots: Vec::new(),

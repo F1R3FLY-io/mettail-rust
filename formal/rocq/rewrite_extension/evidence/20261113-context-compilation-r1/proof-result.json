@@ -1,0 +1,43 @@
+{
+  "task_id": 12358,
+  "plan_progress": 29150,
+  "recorded_at": "2026-11-14T04:39:40.756778+00:00",
+  "status": "verified_before_rust_implementation",
+  "model": "theories/RewriteCompiledContext.v",
+  "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+  "object_sha256": "4060c79e5557f0aca3632855760e241c38c2a7832338dd8b1737a89d92dbc346",
+  "checked_module": "C01.RewriteCompiledContext",
+  "compiler_version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+  "compiler_exit_code": 0,
+  "assumptions_exit_code": 0,
+  "closed_declarations": 17,
+  "kernel_exit_code": 0,
+  "memory_max_bytes": 3221225472,
+  "memory_swap_max_bytes": 0,
+  "new_rust_changes": false,
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1",
+      "C01",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1/RewriteCompiledContext.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1",
+      "C01",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1/Assumptions.v"
+    ],
+    [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/c01-compiled-context-r1",
+      "C01",
+      "C01.RewriteCompiledContext"
+    ]
+  ],
+  "scope": "Local compiler state operations, owner-bound occurrence decision, and metadata word framing. Existing scalar byte codecs and whole source/image laws are reused. No runtime enforcement or completed implementation property is claimed."
+}

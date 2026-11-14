@@ -1,0 +1,94 @@
+[
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+    "sha256": "ca2f68c276f21b4d46d4754e92f007fc5d238b83f0265ddda04c7de8d4ec155b"
+  },
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel/tests/root_projection.rs",
+    "sha256": "45d817f2ebd5a119023ebcef2f14237a73e0f5d081813b8b449233b31266e51e"
+  },
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel/tests/term_construction.rs",
+    "sha256": "91f3a2b715a1fa2c755bb546f0c52a1852fe22cc917deea6a02395ccb5a89855"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler.rs",
+    "sha256": "1a94f75c3ebdd01e9e1b1e7d2fe40b4c5f4e66ed797f4eee86be3b58aa071cf8"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/context_compilation.rs",
+    "sha256": "dd35b664d7f18e710febe492ddecec223f772045bf28df2eaf0fdf8f37118658"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section.rs",
+    "sha256": "73a0eea346ccaddf56412478afc9352db76f6b03f3e6adc43cb1f97c00c4f1ad"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs",
+    "sha256": "6b85e839d6cb3fa179f609ef86f047a2a69183afd4b62525b3b84089061b9a1a"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/signature_laws.rs",
+    "sha256": "d8dbca0db8d474c1fff7918f8589d7dd54acc6ef9ea04e8dbb2cadc652fb8e40"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/source_frame_scope.rs",
+    "sha256": "5acbb557a3cc523054766cd106ed929ce64240d94b42cd09bcdd0d18133de1f8"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/source_grade_binding.rs",
+    "sha256": "7d50583af7033f59380260eb4bcfd9749c612124d1fe867373326bfaeff6d093"
+  },
+  {
+    "path": "dovetail-runtime/src/theory_image_compiler/tests/source_image_correspondence.rs",
+    "sha256": "4ab45f6cd2d6c4fc0e45958497a1cd22384aa18eb270906537f0d5ab9684906e"
+  },
+  {
+    "path": "dovetail-runtime/tests/lookahead_kernel_diff.rs",
+    "sha256": "6b5aa87b520a619976d28d56d765eb05935c334dc5bb32f5633caef6a64a3267"
+  },
+  {
+    "path": "grammar-core/src/language_core.rs",
+    "sha256": "319cd643ccfe2caaa38aab6a26c43bc0ae5a7b1af7408b81746f37e51f50b1be"
+  },
+  {
+    "path": "grammar-core/src/language_core/tests/context_compilation.rs",
+    "sha256": "3f449553b2e6d7a406359ceab41d78e89f84a02928f824549400ddb1f9ca75b8"
+  },
+  {
+    "path": "grammar-core/src/rewrite_family/binding_roles.rs",
+    "sha256": "067398d76e26ca23cf471586e073679be68c539f3da640d0f0dd9994c125d8c8"
+  },
+  {
+    "path": "grammar-core/src/theory_image.rs",
+    "sha256": "9260af156ef38c16049f81e7c684d7e3979e1864d8e65945daf467bb36eefd51"
+  },
+  {
+    "path": "grammar-core/src/theory_image_codec.rs",
+    "sha256": "05ac1b77d5794d5b302847ee6217da545f381cc065ed0447125500e437bc2d0e"
+  },
+  {
+    "path": "grammar-core/src/theory_image_codec/context_compilation_tests.rs",
+    "sha256": "49dc768527f88ad8115e7ccc8531c66a045944ea436383fb8e8d3a6c282e9873"
+  },
+  {
+    "path": "grammar-core/src/theory_rule.rs",
+    "sha256": "6eddd29d9330664987577fdc85e58915e4095edd821d54dcbfc6763e412a2a6e"
+  },
+  {
+    "path": "mettail-elab/src/schema.rs",
+    "sha256": "d1e8ae8be46f196f800ff6aa16ae622aee8f172563341d4687e90060b032f22d"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile.rs",
+    "sha256": "c06d2d484c6300180b66b609ca9d97490a8fc1036bd3013caf54d5ac12b83e20"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile/rewrite_family/tests.rs",
+    "sha256": "a66aef82bc38cb638374c4cc63b64965f6fb93ba20c44c3bd97b7cb589aa1294"
+  },
+  {
+    "path": "mettail-elab/src/theory_compile/tests/context_compilation.rs",
+    "sha256": "7a015666e4506941aabb5934d6b52159eb45d0f48e7db89febe833758d7d929e"
+  }
+]

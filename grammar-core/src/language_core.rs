@@ -28,7 +28,8 @@ pub const THEORY_CORE_ABI_V1: u16 = 1;
 pub const THEORY_CORE_ABI_V2: u16 = 2;
 pub const THEORY_CORE_ABI_V3: u16 = 3;
 pub const THEORY_CORE_ABI_V4: u16 = 4;
-pub const THEORY_CORE_ABI_CURRENT: u16 = THEORY_CORE_ABI_V4;
+pub const THEORY_CORE_ABI_V5: u16 = 5;
+pub const THEORY_CORE_ABI_CURRENT: u16 = THEORY_CORE_ABI_V5;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LanguageCoreV1 {
@@ -142,7 +143,7 @@ impl TheoryCoreV1 {
     pub fn fingerprint(&self) -> Result<[u8; 32], postcard::Error> {
         let bytes = postcard::to_allocvec(self)?;
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"mettail-theory-core/4\0");
+        hasher.update(b"mettail-theory-core/5\0");
         hasher.update(&bytes);
         Ok(*hasher.finalize().as_bytes())
     }
@@ -954,6 +955,11 @@ pub enum TheoryValidationError {
         rule: String,
         term: u32,
     },
+    InvalidVariableContext {
+        rule: String,
+        variable: String,
+        reason: &'static str,
+    },
     InvalidComprehensionBinder {
         rule: String,
         variable: String,
@@ -1678,7 +1684,49 @@ fn validate_variables(
 ) {
     validate_limit("rule variables", variables.len(), limits.max_rule_variables, errors);
     let mut names = BTreeSet::new();
+    let mut next_context_index = 0u32;
+    let mut scope_references = 0usize;
     for (index, variable) in variables.iter().enumerate() {
+        if let Some(position) = variable.context_index {
+            if position != next_context_index || position as usize != index {
+                errors.push(TheoryValidationError::InvalidVariableContext {
+                    rule: rule.to_string(),
+                    variable: variable.name.clone(),
+                    reason: "context positions must be dense and retain declaration order",
+                });
+            }
+            next_context_index = next_context_index.saturating_add(1);
+        }
+        if variable.local_binder
+            && (variable.role != TheoryVariableRoleV1::Binder
+                || variable.context_index.is_some()
+                || !matches!(
+                    variable.binding_role,
+                    crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue
+                ))
+        {
+            errors.push(TheoryValidationError::InvalidVariableContext {
+                rule: rule.to_string(),
+                variable: variable.name.clone(),
+                reason: "a local abstraction binder must be an inferred ordinary binder",
+            });
+        }
+        if let crate::rewrite_family::binding_roles::BindingRole::EndpointFamily {
+            graph: Some(graph),
+        } = &variable.binding_role
+        {
+            if !sorts
+                .get(graph.as_str())
+                .is_some_and(|sort| matches!(sort.kind, TheorySortKindV1::RewriteGraph { .. }))
+            {
+                errors.push(TheoryValidationError::InvalidVariableContext {
+                    rule: rule.to_string(),
+                    variable: variable.name.clone(),
+                    reason: "an endpoint family must reference a declared rewrite graph",
+                });
+            }
+        }
+        scope_references = scope_references.saturating_add(variable.dependency_scope.len());
         if variable.id.0 != index as u32 {
             errors.push(TheoryValidationError::NonDenseId {
                 kind: "theory variable",
@@ -1694,6 +1742,7 @@ fn validate_variables(
         }
         require_declared_sort(&variable.sort, sorts, errors);
     }
+    validate_limit("variable dependency references", scope_references, limits.max_steps, errors);
 }
 
 fn validate_term_arena(
@@ -2270,6 +2319,62 @@ fn validate_comprehension_scope(
         }
     }
 
+    for (index, variable) in variables.iter().enumerate() {
+        let mut seen = BTreeSet::new();
+        for binder in &variable.dependency_scope {
+            if binder.0 as usize >= index
+                || !seen.insert(*binder)
+                || !abstraction_binders.contains(binder)
+                || !variables
+                    .get(binder.0 as usize)
+                    .is_some_and(|row| row.role == TheoryVariableRoleV1::Binder)
+            {
+                errors.push(TheoryValidationError::InvalidVariableContext {
+                    rule: rule.to_string(),
+                    variable: variable.name.clone(),
+                    reason: "dependency scopes must retain distinct prior nominal binder slots",
+                });
+                break;
+            }
+        }
+    }
+    for (index, node) in terms.iter().enumerate() {
+        let TheoryTermFormV1::Abstraction { binder, .. } = node.form else {
+            continue;
+        };
+        let Some(variable) = variables
+            .get(binder.0 as usize)
+            .filter(|row| row.local_binder)
+        else {
+            continue;
+        };
+        let owner = &mut parameter_owner[binder.0 as usize];
+        if owner.is_some() {
+            *owner = Some(INVALID_OWNER);
+            errors.push(TheoryValidationError::InvalidVariableContext {
+                rule: rule.to_string(),
+                variable: variable.name.clone(),
+                reason: "a local binder must have exactly one abstraction owner",
+            });
+        } else {
+            *owner = Some(index);
+        }
+    }
+    for variable in variables.iter().filter(|row| row.local_binder) {
+        if parameter_owner
+            .get(variable.id.0 as usize)
+            .copied()
+            .flatten()
+            .is_none()
+        {
+            errors.push(TheoryValidationError::InvalidVariableContext {
+                rule: rule.to_string(),
+                variable: variable.name.clone(),
+                reason: "a local binder requires an abstraction owner",
+            });
+        }
+    }
+    let mut bound_occurrences = vec![false; terms.len()];
     let mut contexts = vec![None; terms.len()];
     let mut frames = ComprehensionScopeFrames::new(variables.len().saturating_add(1));
     let mut owner_frames = vec![None; variables.len()];
@@ -2298,8 +2403,17 @@ fn validate_comprehension_scope(
                     );
                 }
             },
-            TheoryTermFormV1::Abstraction { body, .. } => {
-                inherit_comprehension_context(&mut contexts, *body, parent_context, index, &frames)
+            TheoryTermFormV1::Abstraction { binder, body } => {
+                let body_context =
+                    if parameter_owner.get(binder.0 as usize).copied().flatten() == Some(index) {
+                        let frame = frames.push(parent_context);
+                        owner_frames[binder.0 as usize] = Some(frame);
+                        bound_occurrences[index] = true;
+                        frame
+                    } else {
+                        parent_context
+                    };
+                inherit_comprehension_context(&mut contexts, *body, body_context, index, &frames);
             },
             TheoryTermFormV1::Substitution { abstraction, argument } => {
                 inherit_comprehension_context(
@@ -2370,7 +2484,6 @@ fn validate_comprehension_scope(
         }
     }
 
-    let mut bound_occurrences = vec![false; terms.len()];
     for (index, node) in terms.iter().enumerate() {
         let TheoryTermFormV1::Variable(variable) = node.form else {
             continue;
@@ -2392,12 +2505,20 @@ fn validate_comprehension_scope(
                 .get(variable.0 as usize)
                 .map(|value| value.name.clone())
                 .unwrap_or_else(|| format!("#{}", variable.0));
-            errors.push(TheoryValidationError::InvalidComprehensionBinder {
-                rule: rule.to_string(),
-                variable: variable_name,
-                term: index as u32,
-                reason: "the occurrence is reachable without traversing its owning map body edge",
-            });
+            if variables[variable.0 as usize].local_binder {
+                errors.push(TheoryValidationError::InvalidVariableContext {
+                    rule: rule.to_string(), variable: variable_name,
+                    reason: "the occurrence is reachable without traversing its owning abstraction body edge",
+                });
+            } else {
+                errors.push(TheoryValidationError::InvalidComprehensionBinder {
+                    rule: rule.to_string(),
+                    variable: variable_name,
+                    term: index as u32,
+                    reason:
+                        "the occurrence is reachable without traversing its owning map body edge",
+                });
+            }
         }
     }
     bound_occurrences
@@ -2770,7 +2891,13 @@ fn variable_occurrences(
                 }
             },
             TheoryTermFormV1::Abstraction { binder, body } => {
-                add_variable(*binder);
+                if !comprehension_bound_occurrences
+                    .get(index)
+                    .copied()
+                    .unwrap_or(false)
+                {
+                    add_variable(*binder);
+                }
                 add_child(*body);
             },
             TheoryTermFormV1::Substitution { abstraction, argument } => {
@@ -2894,6 +3021,7 @@ fn validate_limit(
 
 #[cfg(test)]
 mod tests {
+    mod context_compilation;
     use super::*;
 
     #[test]
@@ -3168,6 +3296,10 @@ mod tests {
             name: "unmatched_signature".into(),
             sort: "Sig".into(),
             role: TheoryVariableRoleV1::Input,
+            context_index: None,
+            binding_role: crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
         });
         theory.rewrites[0].arena.terms[1].form = TheoryTermFormV1::Variable(TheoryVariableId(0));
         theory
@@ -3324,6 +3456,10 @@ mod tests {
             name: name.into(),
             sort: "Expr".into(),
             role: TheoryVariableRoleV1::Binder,
+            context_index: None,
+            binding_role: crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+            dependency_scope: Vec::new(),
+            local_binder: false,
         }
     }
 
@@ -3646,12 +3782,20 @@ mod tests {
                     name: "xs".into(),
                     sort: "List(Expr)".into(),
                     role: TheoryVariableRoleV1::Input,
+                    context_index: None,
+                    binding_role: crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                    dependency_scope: Vec::new(),
+                    local_binder: false,
                 },
                 TheoryVariableV1 {
                     id: TheoryVariableId(1),
                     name: "x".into(),
                     sort: "Expr".into(),
                     role: TheoryVariableRoleV1::Quantified,
+                    context_index: None,
+                    binding_role: crate::rewrite_family::binding_roles::BindingRole::OrdinaryValue,
+                    dependency_scope: Vec::new(),
+                    local_binder: false,
                 },
             ],
             terms: vec![
