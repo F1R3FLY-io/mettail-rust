@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "task_id": 14505,
+  "review_note": 29426,
+  "checked_at": "2026-11-16T15:22:00.088893+00:00",
+  "proof_reuse": "proof-reuse.json",
+  "new_proofs": 0,
+  "mapped_existing_laws": 11,
+  "test_log": "tests.log",
+  "test_log_sha256": "9176f3a6be3dc6ec79a0d5256774763096235d25cc5a4db46f2054ad2b9ee2dd",
+  "shared_batch_passed": 841,
+  "shared_batch_failed": 0,
+  "shared_batch_ignored": 0,
+  "new_property_functions": 5,
+  "cases_per_property": 64,
+  "new_example_tests": 2,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "incremental": false,
+  "maximum_process_rss_kib": 1759404,
+  "elapsed_seconds": 151.02,
+  "scope": "Existing canonical reader observation contract only. Named-family publication remains in parent12356.",
+  "source_hashes": {
+    "mettail-elab/src/theory_compile/rewrite_family.rs": "bbd103992b05df9d957bcb72aa086efcc16caede8b0a3186d47b16512c7bed63",
+    "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs": "71bdedd840178804b18f7866d2d60d6770b74702a7924eb2e6fffdf3e0c5eb7c",
+    "grammar-core/docs/rewrite-families.md": "fd6691f8f20998505b12bc68c5ac64ee9d33fc6889428d69efc774f4cecfc29f",
+    "formal/rocq/rewrite_extension/property-maps/SourceBindingReaderCanonical.json": "1c4dbd94acf45487277499249e39bb2c74e6cf59d5f7af64f3601860d8a8e039"
+  },
+  "canonical_package_passed": 271
+}

@@ -1,0 +1,149 @@
+{
+  "task_ids": [
+    14505
+  ],
+  "scope": "Concrete source observations supplied to the unchanged shared classifier. Public normalization, named graph transport, and execution admission remain separate parent requirements.",
+  "new_proofs": 0,
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261114-binding-readers-r1/proof-reuse.json",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "census_accumulator_retains_every_source_occurrence",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "iterative_census_preserves_order_and_duplicates",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_collection_payloads_and_computed_children"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "census_contains_exact_source_observations",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_collection_payloads_and_computed_children",
+        "binding_reader_scope_is_local_to_the_body"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "lexical_shadow_never_creates_an_outer_use",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_scope_is_local_to_the_body"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "classification_matches_the_role_contract",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "stored_values_allow_arbitrary_additional_uses",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "named_family_retains_its_exact_graph",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "a_context_only_value_escape_cannot_be_a_family",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "a_legacy_family_cannot_become_an_ordinary_value",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "missing_uses_never_admit_a_family",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "failed_family_check_has_no_value_fallback",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "binding_reader_origins_and_coordinates",
+        "binding_reader_projection_roles_preserve_graph_and_call_arguments"
+      ]
+    }
+  ],
+  "representation_checks": {
+    "canonical": [
+      "binding_reader_all_canonical_views",
+      "binding_reader_canonical_bounds_and_constructor_namespace",
+      "binding_reader_canonical_late_malformed_nodes_refuse_atomically"
+    ]
+  },
+  "limits": [
+    "The accumulator and dispatch laws remain implemented by the shared classifier. Reader tests check their actual-source inputs and outputs.",
+    "These checks do not establish family normalization, graph-qualified execution, or storage transport. Parent tasks retain those requirements."
+  ]
+}

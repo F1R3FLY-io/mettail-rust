@@ -804,8 +804,7 @@ These checks cover shared planning. Adapter execution and runtime evidence check
 
 ## Source binding readers
 
-The source binding readers follow the contract below.
-The AST reader implements `RewriteBindingReader` for the existing shared classifier.
+The AST and canonical readers implement `RewriteBindingReader` for the existing shared classifier.
 They preserve source traversal order and report child scopes and payload roles.
 The classifier returns the original declaration, original type handle, selected role, and complete ordered occurrence list.
 These reader implementations do not activate named-family normalization or change executable syntax admission.
@@ -841,6 +840,7 @@ Malformed canonical nodes fail through the existing decoder or shared reader che
 A failure returns no partial classified roster and leaves the original source unchanged.
 
 The [AST property map](../../formal/rocq/rewrite_extension/property-maps/SourceBindingReaderAst.json) connects the existing laws to actual-reader properties.
+The [canonical property map](../../formal/rocq/rewrite_extension/property-maps/SourceBindingReaderCanonical.json) records the corresponding canonical checks.
 The [proof reuse record](../../formal/rocq/rewrite_extension/evidence/20261114-binding-readers-r1/proof-reuse.json) records the formal source checks made before these implementations.
 The properties compare complete occurrence lists, including side, preorder coordinate, payload index, and use kind.
 They cover child-local shadowing, repeated uses, graph preservation, computational positions, source namespaces, and refusal cases.

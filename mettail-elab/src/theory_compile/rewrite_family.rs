@@ -6,6 +6,8 @@ use mettail_grammar_core::rewrite_family::{
     RewritePatternKind, RewriteSide,
 };
 
+use mettail_grammar_core::rewrite_family::binding_roles::{PayloadRole, RewriteBindingReader};
+
 enum Children<'a> {
     Slice(&'a [RhoValue]),
     Fields(&'a [RhoValue], &'static [usize]),
@@ -157,6 +159,56 @@ impl<'a> Reader<'a> {
 
 fn pattern_tag_is_list(values: &[RhoValue], tag: &str) -> bool {
     matches!(values.first(), Some(RhoValue::String(name)) if name == tag)
+}
+
+impl RewriteBindingReader for Reader<'_> {
+    fn child_binds(&self, node: Self::Node, index: usize) -> Result<bool, Self::Error> {
+        let shape = view(node, self.path)?;
+        if index >= shape.children.len() {
+            return error(self.path, "invalid binding-reader child index");
+        }
+        Ok(match shape.kind {
+            RewritePatternKind::Application(name) => self.signature.constructors.contains_key(name),
+            RewritePatternKind::Abstraction { .. } | RewritePatternKind::Context => true,
+            _ => false,
+        })
+    }
+
+    fn child_binder_count(&self, node: Self::Node, index: usize) -> usize {
+        let Ok(shape) = view(node, self.path) else {
+            return 0;
+        };
+        match (shape.kind, index) {
+            (RewritePatternKind::Abstraction { .. }, 0) => shape.binders.len(),
+            (_, 1) if pattern_tag_is(node, "pmap") => shape.variables.len(),
+            _ => 0,
+        }
+    }
+
+    fn child_binder_at(&self, node: Self::Node, child: usize, binder: usize) -> Option<Self::Name> {
+        let shape = view(node, self.path).ok()?;
+        let names = match (shape.kind, child) {
+            (RewritePatternKind::Abstraction { .. }, 0) => shape.binders,
+            (_, 1) if pattern_tag_is(node, "pmap") => shape.variables,
+            _ => return None,
+        };
+        let RhoValue::String(name) = names.get(binder)? else {
+            return None;
+        };
+        Some(name)
+    }
+
+    fn payload_role(&self, node: Self::Node, index: usize) -> Result<PayloadRole, Self::Error> {
+        let shape = view(node, self.path)?;
+        if index >= shape.variables.len() {
+            return error(self.path, "invalid binding-reader payload index");
+        }
+        Ok(match shape.kind {
+            RewritePatternKind::Context => PayloadRole::Match,
+            _ if pattern_tag_is(node, "pmap") => PayloadRole::Binder,
+            _ => PayloadRole::Reference,
+        })
+    }
 }
 
 impl<'a> RewriteFamilyReader for Reader<'a> {
@@ -716,3 +768,6 @@ pub(super) fn normalize(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod binding_roles_tests;
