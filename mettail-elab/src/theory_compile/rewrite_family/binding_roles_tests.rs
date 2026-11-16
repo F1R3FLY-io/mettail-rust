@@ -260,3 +260,39 @@ fn binding_reader_canonical_late_malformed_nodes_refuse_atomically() {
         assert_eq!(left, before);
     }
 }
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+    #[test]
+    fn prepared_context_drives_existing_classifier(salt in any::<u16>(),prefix in 0usize..6,legacy in any::<bool>(),reverse in any::<bool>()) {
+        use crate::schema::rule_context::prepare_rewrite_context;
+        use mettail_grammar_core::rewrite_family::{RewriteGraphDeclaration,RewriteGraphRegistry};
+        let ordinary=["P","N"];
+        let graph=format!("Graph{salt}");
+        let graphs=if legacy {vec![]} else {vec![RewriteGraphDeclaration{name:&graph,endpoint:"P"}]};
+        let registry=RewriteGraphRegistry::admit(&ordinary,&graphs).unwrap();
+        let mut source=(0..prefix).map(|i|app("typed",vec![var(&format!("v{i}")),var("P")])).collect::<Vec<_>>();
+        source.push(app("typed",vec![var("f"),app("arrow",vec![var("N"),app("rewrite",vec![var("P")])])]));
+        if reverse {source.reverse();}
+        let before=source.clone();
+        let prepared=prepare_rewrite_context(&source,true,&ordinary,&registry,"$.context").unwrap();
+        let declarations=prepared.iter().map(|row|row.declaration()).collect::<Vec<_>>();
+        let signature=fixture();
+        let reader=Reader{signature:&signature,path:"$.reader",limits:core::TheoryCoreV1::structural().limits};
+        let left=app("C",vec![app("s",vec![app("f",vec![var("x")])])]);
+        let right=app("C",vec![app("t",vec![app("f",vec![var("x")])])]);
+        let rows=classify_rewrite_bindings(&reader,&left,&right,&declarations,&[]).unwrap();
+        let index=if reverse {0} else {prefix};
+        prop_assert_eq!(rows[index].role,BindingRole::EndpointFamily{graph:if legacy {None} else {Some(graph.as_str())}});
+        prop_assert_eq!(rows[index].declaration.context_index,index);
+        prop_assert!(std::ptr::eq(rows[index].declaration.original_type,&prepared[index].original_type));
+        prop_assert_eq!(rows[index].uses.len(),2);
+        prop_assert!(classify_rewrite_bindings(&reader,&left,&right,&declarations,&["f"]).is_err());
+        let escape=app("C",vec![var("f")]);
+        prop_assert!(classify_rewrite_bindings(&reader,&left,&escape,&declarations,&[]).is_err());
+        let matched=classify_rewrite_bindings(&reader,&escape,&right,&declarations,&["f"]);
+        if legacy {prop_assert!(matched.is_err());}
+        else {prop_assert_eq!(matched.unwrap()[index].role,BindingRole::OrdinaryValue);}
+        prop_assert_eq!(source,before);
+    }
+}

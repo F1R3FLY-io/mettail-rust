@@ -218,7 +218,7 @@ fn detach_param_children(param: &mut Param, work: &mut Vec<Box<Param>>) {
 }
 
 #[derive(Clone, Debug)]
-enum TypeExpr {
+pub(crate) enum TypeExpr {
     Base(String),
     RewriteAlias(Box<TypeExpr>),
     Arrow(Box<TypeExpr>, Box<TypeExpr>),

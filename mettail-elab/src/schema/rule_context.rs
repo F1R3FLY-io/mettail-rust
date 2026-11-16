@@ -1,5 +1,10 @@
-use super::{decode_type_expr, expect_list, require_len, tagged_head};
+use super::{
+    decode_type_expr, decode_type_expr_with_aliases, expect_list, expect_string, identifier,
+    require_len, require_tagged_len, tagged_head, TypeExpr,
+};
 use crate::canonical::{RhoValue, ValueDecodeError};
+use mettail_grammar_core::rewrite_family::binding_roles::{BindingDeclaration, BindingType};
+use mettail_grammar_core::rewrite_family::{RewriteGraphError, RewriteGraphRegistry};
 
 #[derive(Debug)]
 pub(crate) enum DecodedRuleContext<'a> {
@@ -46,6 +51,108 @@ pub(crate) fn decode_rule_context_type<'a>(
             _ => return Err(ordinary_error),
         }
     }
+}
+
+#[derive(Debug)]
+pub(crate) struct PreparedRewriteBinding {
+    pub context_index: usize,
+    pub name: String,
+    pub original_type: RhoValue,
+    pub value_type: Option<TypeExpr>,
+    pub binding_type: BindingType<String>,
+}
+
+impl PreparedRewriteBinding {
+    pub(crate) fn declaration(&self) -> BindingDeclaration<&str, &RhoValue, &str> {
+        BindingDeclaration {
+            context_index: self.context_index,
+            name: &self.name,
+            original_type: &self.original_type,
+            binding_type: match &self.binding_type {
+                BindingType::Ordinary => BindingType::Ordinary,
+                BindingType::NamedGraph(graph) => BindingType::NamedGraph(graph.as_str()),
+                BindingType::LegacyFamily => BindingType::LegacyFamily,
+            },
+        }
+    }
+}
+
+pub(crate) fn prepare_rewrite_context(
+    context: &[RhoValue],
+    allow_aliases: bool,
+    ordinary: &[&str],
+    registry: &RewriteGraphRegistry<'_>,
+    path: &str,
+) -> Result<Vec<PreparedRewriteBinding>, ValueDecodeError> {
+    let mut prepared = Vec::new();
+    for (context_index, entry) in context.iter().enumerate() {
+        let entry_path = format!("{path}[{context_index}]");
+        let fields = expect_list(entry, &entry_path)?;
+        require_tagged_len(fields, "typed", 3, &entry_path)?;
+        let name = identifier(
+            expect_string(&fields[1], &format!("{entry_path}[1]"))?,
+            &format!("{entry_path}[1]"),
+        )?;
+        let raw_type = &fields[2];
+        let type_path = format!("{entry_path}[2]");
+        let legacy = decode_rule_context_type(raw_type, &type_path, true);
+        let value_type = if !allow_aliases {
+            match legacy? {
+                DecodedRuleContext::Ordinary(_) => Some(decode_type_expr(raw_type, &type_path)?),
+                DecodedRuleContext::RewriteFamily { .. } => None,
+            }
+        } else {
+            let keep_legacy = if let Ok(DecodedRuleContext::RewriteFamily { result, .. }) = &legacy
+            {
+                match decode_type_expr(result, &type_path)? {
+                    TypeExpr::Base(ref endpoint) => match registry.resolve_alias(endpoint) {
+                        Ok(_) => false,
+                        Err(RewriteGraphError::MissingAlias) => true,
+                        Err(cause) => {
+                            return Err(ValueDecodeError::new(
+                                &type_path,
+                                format!("cannot resolve rewrite alias for `{endpoint}`: {cause:?}"),
+                            ));
+                        },
+                    },
+                    _ => true,
+                }
+            } else {
+                false
+            };
+            if keep_legacy {
+                None
+            } else {
+                let ty = decode_type_expr_with_aliases(raw_type, &type_path, true)?;
+                Some(super::graph_aliases::normalize_type(&ty, ordinary, registry, &type_path)?)
+            }
+        };
+        let binding_type = if let Some(ty) = &value_type {
+            let mut terminal = ty;
+            while let TypeExpr::Arrow(_, codomain) = terminal {
+                terminal = codomain;
+            }
+            match terminal {
+                TypeExpr::Base(graph) if allow_aliases && registry.graph(graph).is_some() => {
+                    BindingType::NamedGraph(graph.clone())
+                },
+                _ => BindingType::Ordinary,
+            }
+        } else {
+            BindingType::LegacyFamily
+        };
+        prepared.try_reserve(1).map_err(|_| {
+            ValueDecodeError::new(&entry_path, "rewrite-context preparation allocation failed")
+        })?;
+        prepared.push(PreparedRewriteBinding {
+            context_index,
+            name,
+            original_type: raw_type.clone(),
+            value_type,
+            binding_type,
+        });
+    }
+    Ok(prepared)
 }
 
 #[cfg(test)]
@@ -190,3 +297,6 @@ mod tests {
             .unwrap();
     }
 }
+
+#[cfg(test)]
+mod preparation_tests;

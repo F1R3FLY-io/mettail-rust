@@ -29,6 +29,8 @@
   "source_hashes": {
     "ast/src/rewrite_family.rs": "6e920f4b6b12c769334e8e67801b466a87fd5b3ee26de051c2996fdf2134e3f6",
     "ast/src/rewrite_family/context_preparation_tests.rs": "066a646644d4007bc5fc913c7c43d4e325d5b5bc5da913c4b1822761049d5c28",
-    "formal/rocq/rewrite_extension/property-maps/ContextPreparationAst.json": "bf1ab08bdeac938d939d4cdc6783fc364bc84ff23e2f6cedd8463ba0209276cb"
-  }
+    "formal/rocq/rewrite_extension/property-maps/ContextPreparationAst.json": "bf1ab08bdeac938d939d4cdc6783fc364bc84ff23e2f6cedd8463ba0209276cb",
+    "grammar-core/docs/rewrite-families.md": "388bef5f79adca47a27bffe7e0d16589dc3f0074d2b442ea2434fcc3fc6b35b1"
+  },
+  "documentation_update": "The canonical sibling commit records the shared preparation documentation and both test logs. AST implementation and tests are unchanged."
 }

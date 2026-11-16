@@ -1,0 +1,195 @@
+{
+  "task_ids": [
+    14507
+  ],
+  "scope": "Original context preparation and classifier inputs. Source roster retention supplies the original-coordinate prerequisite of P16 ContextRosterAt. Compiler row joins, normalization publication, and execution remain parent requirements.",
+  "new_proofs": 0,
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261116-context-preparation-r1/proof-reuse.json",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "recursive_type_normalization_is_exact",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "structural_metadata_is_preserved_exactly",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "recursive_expansion_preserves_each_field_position",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "registered_type_normalization_is_idempotent",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "alias_requires_exactly_one_occurrence",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_alias_refusal_is_atomic"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "alias_keeps_the_declared_endpoint",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "distinct_named_graphs_do_not_make_an_implicit_alias",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_alias_refusal_is_atomic"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "graph_order_does_not_change_alias_resolution",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "structural_alias_operands_cannot_create_graphs",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_alias_refusal_is_atomic"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "legacy_value_types_preserve_exact_payloads",
+      "test_files": [
+        "mettail-elab/src/schema/rule_context/preparation_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_preserves_order_types_and_normalized_values"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "classification_matches_the_role_contract",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "stored_values_allow_arbitrary_additional_uses",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "named_family_retains_its_exact_graph",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "a_context_only_value_escape_cannot_be_a_family",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "a_legacy_family_cannot_become_an_ordinary_value",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "failed_family_check_has_no_value_fallback",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/binding_roles_tests.rs"
+      ],
+      "test_functions": [
+        "prepared_context_drives_existing_classifier"
+      ]
+    }
+  ],
+  "representation_checks": [
+    "prepared_context_keeps_legacy_descriptors_and_version_boundary",
+    "prepared_context_rejects_malformed_entries_without_changing_sources"
+  ],
+  "limits": [
+    "The AST resolver assumes ordinary names pass the existing later admission checks. Canonical normalization validates names against the supplied admitted registry.",
+    "The shared classifier implements the role laws. These tests check its inputs and results after source preparation.",
+    "No new graph execution, compiled transport, or registration storage is established by these checks."
+  ]
+}

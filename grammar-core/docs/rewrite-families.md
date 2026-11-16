@@ -845,6 +845,51 @@ The [proof reuse record](../../formal/rocq/rewrite_extension/evidence/20261114-b
 The properties compare complete occurrence lists, including side, preorder coordinate, payload index, and use kind.
 They cover child-local shadowing, repeated uses, graph preservation, computational positions, source namespaces, and refusal cases.
 
+## Original context preparation
+
+The macro and canonical adapters prepare each original rewrite context before binding classification.
+Each result retains the declaration name, original type, and original context position.
+A separate field holds the complete normalized value type when one exists.
+The classifier borrows the original type from this retained result.
+
+| Original type position | Prepared interpretation |
+| --- | --- |
+| Declared graph name or arrow chain ending in that graph | Named candidate with the exact declared graph identity. |
+| Graph inside a collection, map, refinement, multiplicity, or arrow domain | Ordinary candidate unless the complete arrow codomain ends in a graph. |
+| Terminal legacy `Rewrite(P)` with one declared graph over `P` | Named candidate after alias resolution. |
+| Terminal legacy `Rewrite(P)` without a declared graph over `P` | Legacy family with its complete ordered descriptor. |
+| Terminal legacy `Rewrite(Vec(P))` or another structural result | Legacy family with its original structural result. |
+| Ambiguous alias or unresolved alias inside an ordinary type | Error with no partial preparation result. |
+
+For example, let graph `R` have endpoint `P` and graph `S` have endpoint `R`.
+Then `[N -> Rewrite(P)]` prepares as `[N -> R]`, while `Rewrite(Rewrite(P))` prepares as `S`.
+The original types remain available in both results.
+`Vec(Rewrite(P))` prepares as `Vec(R)` and remains an ordinary candidate.
+`[Rewrite(P) -> P]` prepares as `[R -> P]` and also remains ordinary.
+Two graphs over `P` remain distinct when named explicitly. They make `Rewrite(P)` ambiguous.
+
+Preparation does not select the final binding role.
+The existing classifier recognizes a matched graph value as an ordinary value.
+Endpoint-only uses select a family and retain the exact graph identity.
+A context-only value escape fails. A failed family check never retries as an ordinary value.
+The original context index remains a source coordinate, separate from any later compiled variable position.
+
+Canonical `language/2` contexts use the existing legacy decoder.
+They cannot gain declared-alias interpretation through this operation.
+Canonical `language/3` contexts use the complete admitted registry and existing value-type normalization.
+The canonical adapter retains the exact raw type and name from each three-field `typed` entry.
+The macro adapter retains the complete `TypedParam`, including refinement metadata and unary path-map structure.
+Macro ordinary-type admission remains the responsibility of the existing later checks.
+
+These preparation operations supply the next normalization stage.
+They do not change public rewrite admission or activate graph-qualified execution.
+The preparation properties check complete output types, original declarations, source order, registry order, idempotence, and atomic refusal.
+Properties also pass prepared declarations through both existing source readers and the shared classifier.
+The formal basis uses existing graph-normalization and binding-role laws.
+The [proof reuse record](../../formal/rocq/rewrite_extension/evidence/20261116-context-preparation-r1/proof-reuse.json) predates the implementation.
+The [AST property map](../../formal/rocq/rewrite_extension/property-maps/ContextPreparationAst.json) records the macro checks.
+The [canonical property map](../../formal/rocq/rewrite_extension/property-maps/ContextPreparationCanonical.json) records the canonical checks and version boundary.
+
 ## Name allocation and limits
 
 Generated names use the prefix `__mettail_rewrite_` and a canonical decimal counter.

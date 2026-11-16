@@ -4,7 +4,7 @@ use super::{
 use core::rewrite_family::{RewriteGraphDeclaration, RewriteGraphRegistry};
 use std::collections::BTreeMap;
 
-fn normalize_type(
+pub(super) fn normalize_type(
     root: &TypeExpr,
     ordinary: &[&str],
     registry: &RewriteGraphRegistry<'_>,
