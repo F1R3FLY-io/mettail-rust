@@ -67,11 +67,80 @@ fn signature(
 fn limits() -> core::TheoryLimitsV1 {
     core::TheoryCoreV1::structural().limits
 }
+fn prepared(
+    value: &RhoValue,
+    signature: &Signature,
+) -> Result<(Signature, Vec<crate::schema::rule_context::PreparedRewriteSorts>), ValueDecodeError> {
+    let mut theory = core::TheoryCoreV1::structural();
+    theory.sorts = signature.sorts.clone();
+    theory.constructors = signature.constructors.values().cloned().collect();
+    let rows =
+        crate::schema::rule_context::prepare_rewrite_sorts(value, "$.rule", &mut theory, true)?;
+    let mut result = signature.clone();
+    result.sorts = theory.sorts;
+    result.sort_indices = result
+        .sorts
+        .iter()
+        .enumerate()
+        .map(|(i, s)| (s.name.clone(), i))
+        .collect();
+    Ok((result, rows))
+}
 fn compile(
     value: &RhoValue,
     signature: &Signature,
 ) -> Result<core::TheoryRewriteV1, ValueDecodeError> {
-    compile_rewrite(value, "$.rule", signature, limits())
+    let (signature, rows) = prepared(value, signature)?;
+    Ok(compile_rewrite(value, "$.rule", &signature, limits(), rows, 0)?.rule)
+}
+fn normalize(
+    value: &RhoValue,
+    path: &str,
+    signature: &Signature,
+    limits: core::TheoryLimitsV1,
+) -> Result<Option<RhoValue>, ValueDecodeError> {
+    let (signature, rows) = prepared(value, signature)?;
+    let result = super::normalize(value, path, &signature, limits, rows, 0)?;
+    Ok((!result.plan.families.is_empty()).then_some(result.value))
+}
+fn renormalize(
+    value: &RhoValue,
+    path: &str,
+    signature: &Signature,
+    limits: core::TheoryLimitsV1,
+) -> Result<Option<RhoValue>, ValueDecodeError> {
+    use crate::schema::{
+        rule_context::{PreparedRewriteBinding, PreparedRewriteSorts},
+        TypeExpr,
+    };
+    use mettail_grammar_core::rewrite_family::binding_roles::BindingType;
+    let values = expect_map(value, path)?;
+    let mut rows = Vec::new();
+    if let Some(context) = values.get("context") {
+        for (context_index, value) in expect_list(context, path)?.iter().enumerate() {
+            let fields = expect_list(value, path)?;
+            require_len(fields, 3, path)?;
+            let name = expect_nonempty_string(&fields[1], path)?.to_owned();
+            let sort = decode_context_sort(&fields[2], path)?;
+            if signature.sort(&sort).is_none() {
+                return error(path, "normalized context sort is not registered");
+            }
+            rows.push(PreparedRewriteSorts {
+                binding: PreparedRewriteBinding {
+                    context_index,
+                    name,
+                    original_type: fields[2].clone(),
+                    value_type: Some(TypeExpr::Base(sort.clone())),
+                    binding_type: BindingType::Ordinary,
+                },
+                value_sort: Some(sort),
+                family_domains: vec![],
+                family_result: None,
+            });
+        }
+    }
+    let result = super::normalize(value, path, signature, limits, rows, 0)?;
+    Ok((!result.plan.families.is_empty()).then_some(result.value))
 }
 fn without_names(mut rule: core::TheoryRewriteV1) -> core::TheoryRewriteV1 {
     for variable in &mut rule.arena.variables {
@@ -88,7 +157,7 @@ fn equivalent(family: &RhoValue, ordinary: &RhoValue, signature: &Signature) {
     let normalized = normalize(family, "$.rule", signature, limits())
         .unwrap()
         .unwrap();
-    assert!(normalize(&normalized, "$.rule", signature, limits())
+    assert!(renormalize(&normalized, "$.rule", signature, limits())
         .unwrap()
         .is_none());
 }
@@ -133,10 +202,13 @@ proptest! {
                     let RhoValue::List(fields) = &mut outer[1] else { unreachable!() };
                     fields
                 } else { outer };
-                if extra { fields.push(text("extra")); } else { fields.pop(); }
+                if extra { fields.push(text("extra")); }
+                else if count > 1 { fields.remove(if selected == count - 1 { 1 } else { count }); }
+                else { fields.pop(); }
             }
             let error = normalize(&invalid, "$.rule", &signature, limits()).unwrap_err();
-            prop_assert!(error.message.contains(if product { "product arity" } else { "incompatible arity" }), "{error}");
+            let expected = if !extra && count == 1 { "MissingFamily" } else if product { "product arity" } else { "incompatible arity" };
+            prop_assert!(error.message.contains(expected), "{error}");
         }
     }
 
@@ -448,7 +520,7 @@ fn registered_endpoints_and_structural_refusals_match_descriptor_contracts() {
     assert!(compile(&missing, &signature)
         .unwrap_err()
         .to_string()
-        .contains("UnknownSort"));
+        .contains("unknown theory sort `Missing`"));
 }
 
 #[test]
@@ -747,7 +819,7 @@ proptest! {
         fields.insert("rewrites".into(), list([good, bad]));
         let before = input.clone();
         let error = crate::canonical::value_to_language_core(&input).unwrap_err();
-        prop_assert!(matches!(&error, crate::canonical::ValueToCoreError::Decode(error) if error.message.contains("UnknownSort")), "{error:?}");
+        prop_assert!(matches!(&error, crate::canonical::ValueToCoreError::Decode(error) if error.message.contains("unknown theory sort `Missing`")), "{error:?}");
         prop_assert_eq!(input, before);
     }
 }
@@ -791,7 +863,7 @@ fn canonical_normalization_and_cleanup_use_a_small_stack() {
                 }
                 assert_eq!(current, endpoint);
             }
-            assert!(normalize(&normalized, "$.rule", &signature, limits())
+            assert!(renormalize(&normalized, "$.rule", &signature, limits())
                 .unwrap()
                 .is_none());
             drop(normalized);
@@ -869,3 +941,5 @@ local_binder: false,
         prop_assert_eq!(binder.variables, before);
     }
 }
+
+mod retained_output;

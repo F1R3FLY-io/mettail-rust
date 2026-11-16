@@ -148,7 +148,7 @@ proptest! {
 }
 
 #[test]
-fn canonical_graph_membership_retains_family_normalization_source() {
+fn canonical_graph_membership_preserves_ordinary_control_and_refuses_ambiguous_alias() {
     let mut value = fixture(&[0], 0);
     let mut family = rule(1, 2);
     fields(&mut family)
@@ -157,11 +157,19 @@ fn canonical_graph_membership_retains_family_normalization_source() {
     fields(&mut family).insert("right".into(), l([s("t"), l([s("f")])]));
     let before = family.clone();
     fields(&mut value).insert("rewrites".into(), l([rule(0, 0), family.clone(), rule(2, 1)]));
+    let failure = value_to_language_core(&value).unwrap_err();
+    assert!(format!("{failure:?}").contains("AmbiguousAlias"), "{failure:?}");
+    assert_eq!(family, before);
+    let mut ordinary = rule(1, 2);
+    fields(&mut ordinary).insert("context".into(), l([l([s("typed"), s("source"), s("Expr")])]));
+    fields(&mut ordinary).insert("left".into(), s("source"));
+    fields(&mut ordinary).insert("right".into(), s("target"));
+    fields(&mut ordinary).insert("premises".into(), l([l([s("~>"), s("source"), s("target")])]));
+    fields(&mut value).insert("rewrites".into(), l([rule(0, 0), ordinary, rule(2, 1)]));
     let actual = value_to_language_core(&value).unwrap();
     assert_eq!(actual.theory.rewrites.len(), 3);
     assert_eq!(members(&actual.theory, "First"), vec![2]);
     assert_eq!(members(&actual.theory, "Second"), vec![1]);
-    assert_eq!(family, before);
     assert!(!actual.theory.rewrites[1].arena.variables.is_empty());
 }
 

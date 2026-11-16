@@ -340,13 +340,30 @@ pub(crate) fn compile_projection_rule(
     })
 }
 
-pub(crate) fn compile_surface_rules(
+#[derive(Debug)]
+pub(crate) struct CompiledSurfaceRules {
+    pub equations: Vec<core::TheoryEquationV1>,
+    pub rewrites: Vec<CompiledRewriteRule>,
+}
+
+pub(crate) fn compile_surface_rules_retained(
     equations: &[RhoValue],
     rewrites: &[RhoValue],
     theory: &mut core::TheoryCoreV1,
-) -> Result<(), ValueDecodeError> {
+    allow_aliases: bool,
+) -> Result<CompiledSurfaceRules, ValueDecodeError> {
+    let mut prepared = Vec::new();
+    for (index, value) in rewrites.iter().enumerate() {
+        prepared.push(crate::schema::rule_context::prepare_rewrite_sorts(
+            value,
+            &format!("$.rewrites[{index}]"),
+            theory,
+            allow_aliases,
+        )?);
+    }
     let signature = Signature::from_theory(theory);
     let mut equation_names = BTreeSet::new();
+    let mut compiled_equations = Vec::new();
     for (index, value) in equations.iter().enumerate() {
         let path = format!("$.equations[{index}]");
         if expect_map(value, &path)?.contains_key("graph") {
@@ -356,15 +373,47 @@ pub(crate) fn compile_surface_rules(
         if !equation_names.insert(compiled.name.clone()) {
             return error(path, format!("duplicate equation name `{}`", compiled.name));
         }
-        theory.equations.push(compiled);
+        compiled_equations.push(compiled);
     }
     let mut rewrite_names = BTreeSet::new();
-    for (index, value) in rewrites.iter().enumerate() {
+    let mut compiled_rewrites = Vec::new();
+    for (index, (value, context)) in rewrites.iter().zip(prepared).enumerate() {
         let path = format!("$.rewrites[{index}]");
-        let compiled = compile_rewrite(value, &path, &signature, theory.limits)?;
-        if !rewrite_names.insert(compiled.name.clone()) {
-            return error(path, format!("duplicate rewrite name `{}`", compiled.name));
+        let compiled = compile_rewrite(value, &path, &signature, theory.limits, context, index)?;
+        if !rewrite_names.insert(compiled.rule.name.clone()) {
+            return error(path, format!("duplicate rewrite name `{}`", compiled.rule.name));
         }
+        compiled_rewrites.push(compiled);
+    }
+    Ok(CompiledSurfaceRules {
+        equations: compiled_equations,
+        rewrites: compiled_rewrites,
+    })
+}
+
+pub(crate) fn compile_surface_rules(
+    equations: &[RhoValue],
+    rewrites: &[RhoValue],
+    theory: &mut core::TheoryCoreV1,
+) -> Result<(), ValueDecodeError> {
+    let destination = theory;
+    let mut staged = destination.clone();
+    let theory = &mut staged;
+    let compiled = compile_surface_rules_retained(equations, rewrites, theory, true)?;
+    if compiled.rewrites.iter().any(|rule| {
+        rule.plan
+            .families
+            .iter()
+            .any(|family| family.graph.is_some())
+    }) {
+        return error(
+            "$.rewrites",
+            "bare rewrite publication cannot discard named family graph metadata",
+        );
+    }
+    for (index, (value, compiled)) in rewrites.iter().zip(&compiled.rewrites).enumerate() {
+        let path = format!("$.rewrites[{index}]");
+        let compiled = &compiled.rule;
         if let Some(graph) = expect_map(value, &path)?.get("graph") {
             let graph_path = format!("{path}.graph");
             let name = expect_nonempty_string(graph, &graph_path)?;
@@ -391,16 +440,24 @@ pub(crate) fn compile_surface_rules(
                     format!("both rewrite endpoints must have graph endpoint sort `{endpoint}`"),
                 );
             }
-            let source = u32::try_from(theory.rewrites.len()).map_err(|_| {
-                ValueDecodeError::new(&graph_path, "source rewrite index exceeds u32::MAX")
-            })?;
+            let source =
+                u32::try_from(theory.rewrites.len().checked_add(index).ok_or_else(|| {
+                    ValueDecodeError::new(&graph_path, "source rewrite index overflow")
+                })?)
+                .map_err(|_| {
+                    ValueDecodeError::new(&graph_path, "source rewrite index exceeds u32::MAX")
+                })?;
             rewrites.try_reserve(1).map_err(|_| {
                 ValueDecodeError::new(&graph_path, "rewrite graph membership allocation failed")
             })?;
             rewrites.push(source);
         }
-        theory.rewrites.push(compiled);
     }
+    theory.equations.extend(compiled.equations);
+    theory
+        .rewrites
+        .extend(compiled.rewrites.into_iter().map(|row| row.rule));
+    *destination = staged;
     Ok(())
 }
 
@@ -600,14 +657,45 @@ fn compile_equation(
     })
 }
 
+#[derive(Debug)]
+pub(crate) struct OrdinaryBindingAssociation {
+    pub context_index: usize,
+    pub normalized_context_index: u32,
+    pub variable: core::TheoryVariableId,
+}
+
+#[derive(Debug)]
+pub(crate) struct FamilyAssociation {
+    pub context_index: usize,
+    pub source: core::TheoryVariableId,
+    pub target: core::TheoryVariableId,
+    pub premise_index: usize,
+    pub premise: core::TheoryPremiseId,
+    pub transition: core::TheoryPremiseNodeV1,
+}
+
+#[derive(Debug)]
+pub(crate) struct CompiledRewriteRule {
+    pub source_index: usize,
+    pub original_premise_count: usize,
+    pub rule: core::TheoryRewriteV1,
+    pub bindings: Vec<rewrite_family::ClassifiedRewriteBinding>,
+    pub plan: core::rewrite_family::RewriteFamilyPlan<String>,
+    pub ordinary: Vec<OrdinaryBindingAssociation>,
+    pub families: Vec<FamilyAssociation>,
+}
+
 fn compile_rewrite(
     value: &RhoValue,
     path: &str,
     signature: &Signature,
     limits: core::TheoryLimitsV1,
-) -> Result<core::TheoryRewriteV1, ValueDecodeError> {
-    let normalized = rewrite_family::normalize(value, path, signature, limits)?;
-    let value = normalized.as_ref().unwrap_or(value);
+    prepared: Vec<crate::schema::rule_context::PreparedRewriteSorts>,
+    source_index: usize,
+) -> Result<CompiledRewriteRule, ValueDecodeError> {
+    let normalized =
+        rewrite_family::normalize(value, path, signature, limits, prepared, source_index)?;
+    let value = &normalized.value;
     let values = expect_map(value, path)?;
     let name = required_string(values, "name", path)?.to_string();
     let mut compiler = RuleCompiler::new(signature, limits, &name);
@@ -626,11 +714,68 @@ fn compile_rewrite(
         Side::Right,
         &format!("{path}.right"),
     )?;
-    Ok(core::TheoryRewriteV1 {
-        name,
-        arena: compiler.finish()?,
-        left,
-        right,
+    let lookup = |name: &str| {
+        compiler.variable_ids.get(name).copied().ok_or_else(|| {
+            ValueDecodeError::new(path, format!("compiled binding `{name}` is absent"))
+        })
+    };
+    let mut ordinary = Vec::new();
+    for row in &normalized.bindings {
+        if matches!(row.role, core::rewrite_family::binding_roles::BindingRole::OrdinaryValue) {
+            let variable = lookup(&row.prepared.binding.name)?;
+            let normalized_context_index = compiler.variables[variable.0 as usize]
+                .context_index
+                .ok_or_else(|| {
+                    ValueDecodeError::new(path, "compiled context binding has no position")
+                })?;
+            ordinary.push(OrdinaryBindingAssociation {
+                context_index: row.prepared.binding.context_index,
+                normalized_context_index,
+                variable,
+            });
+        }
+    }
+    let mut families = Vec::new();
+    for (index, family) in normalized.plan.families.iter().enumerate() {
+        let source = lookup(&family.source)?;
+        let target = lookup(&family.target)?;
+        let premise_index = normalized
+            .original_premise_count
+            .checked_add(index)
+            .ok_or_else(|| ValueDecodeError::new(path, "family premise index overflow"))?;
+        let premise = *compiler
+            .premise_roots
+            .get(premise_index)
+            .ok_or_else(|| ValueDecodeError::new(path, "compiled family premise root is absent"))?;
+        let transition = compiler
+            .premises
+            .get(premise.0 as usize)
+            .ok_or_else(|| ValueDecodeError::new(path, "compiled family premise is absent"))?;
+        if transition.form != (core::TheoryPremiseFormV1::Transition { source, target }) {
+            return error(path, "compiled family premise does not match its exact bindings");
+        }
+        families.push(FamilyAssociation {
+            context_index: family.context_index,
+            source,
+            target,
+            premise_index,
+            premise,
+            transition: transition.clone(),
+        });
+    }
+    Ok(CompiledRewriteRule {
+        source_index: normalized.source_index,
+        original_premise_count: normalized.original_premise_count,
+        rule: core::TheoryRewriteV1 {
+            name,
+            arena: compiler.finish()?,
+            left,
+            right,
+        },
+        bindings: normalized.bindings,
+        plan: normalized.plan,
+        ordinary,
+        families,
     })
 }
 
@@ -2227,7 +2372,10 @@ impl<'a> RuleCompiler<'a> {
     }
 }
 
-fn decode_context_sort(value: &RhoValue, path: &str) -> Result<String, ValueDecodeError> {
+pub(crate) fn decode_context_sort(
+    value: &RhoValue,
+    path: &str,
+) -> Result<String, ValueDecodeError> {
     enum Task<'a> {
         Visit(&'a RhoValue, String),
         FinishUnary(&'static str),

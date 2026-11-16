@@ -1,0 +1,281 @@
+{
+  "task_ids": [
+    14509
+  ],
+  "scope": "Retained original source, role, graph and planner observations. Canonical coverage includes actual compiler lookup and premise associations. Persistent registration, schema activation and graph-qualified execution remain parent requirements.",
+  "new_proofs": 0,
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261116-retained-family-output-r1/proof-reuse.json",
+  "transport_contracts": [
+    "RewriteCanonicalExtensionTransport.FamilyTransportAt",
+    "RewriteCanonicalExtensionTransport.ContextRosterAt"
+  ],
+  "transport_scope": "This change supplies original rows and source/compiler associations required by these contracts. It does not claim complete persistent registration or image transport.",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "law": "normalization_preserves_existing_rule_data",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "law": "a_failed_batch_preserves_every_original_rule",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_batch_preserves_ordinary_graph_values_and_refuses_partial_publication",
+        "retained_executable_types_refuse_multiplicity_without_publication",
+        "retained_sort_preparation_preserves_registered_products_recursively"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_follow_declaration_order_and_scopes",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_family_order_is_independent_of_occurrence_order"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_use_checked_occurrence_scopes",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "two_premises_remain_two_ordered_child_transitions",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_family_order_is_independent_of_occurrence_order"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "law": "each_collected_occurrence_has_its_recorded_path_and_scope",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "named_family_retains_its_exact_graph",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "stored_values_allow_arbitrary_additional_uses",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_batch_preserves_ordinary_graph_values_and_refuses_partial_publication"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "source_coordinates_retain_their_exact_lookup_joins",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "checked_source_request_cannot_escape_its_lexical_arguments",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "a_refused_shared_role_call_cannot_publish_a_family_row",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_batch_preserves_ordinary_graph_values_and_refuses_partial_publication"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "alias_keeps_the_declared_endpoint",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_aliases_and_legacy_families_keep_call_types"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "legacy_value_types_preserve_exact_payloads",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_aliases_and_legacy_families_keep_call_types"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+      "source_sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+      "law": "resolved_slot_contains_the_requested_name",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+      "source_sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+      "law": "different_names_cannot_share_a_resolved_slot",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+      "source_sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+      "law": "append_preserves_every_existing_slot",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyNames.v",
+      "source_sha256": "f98732b7876443160437654f7562b749dd2b6c25789c7b28ccdda0cbd70b1631",
+      "law": "fresh_typed_allocation_retains_requested_sort_and_role",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCompiledContext.v",
+      "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+      "law": "declaration_records_the_actual_snapshot",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCompiledContext.v",
+      "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+      "law": "bounded_entry_preserves_earlier_rows",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCompiledContext.v",
+      "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+      "law": "leave_preserves_other_body_bindings",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCompiledContext.v",
+      "source_sha256": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+      "law": "leave_retains_body_rows_and_restores_only_the_scope",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_compilation_joins_original_rows_to_actual_arena_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "law": "registered_lookup_is_exact",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_sort_preparation_preserves_registered_products_recursively"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "law": "collection_projection_is_exact",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_sort_preparation_preserves_registered_products_recursively"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "law": "product_projection_is_exact",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs"
+      ],
+      "test_functions": [
+        "retained_sort_preparation_preserves_registered_products_recursively"
+      ]
+    }
+  ]
+}

@@ -5657,6 +5657,32 @@ fn ensure_theory_sort(
                     Some(value) => format!("{}({key},{value})", collection_sort_name(kind)),
                     None => format!("{}({key})", collection_sort_name(kind)),
                 };
+                if let (Some(value), Some(index)) = (value.as_ref(), indices.get(&name)) {
+                    let compatible = match &theory.sorts[*index].kind {
+                        core::TheorySortKindV1::Collection {
+                            kind: existing_kind,
+                            key: Some(existing_key),
+                            element,
+                        } if *existing_kind == kind && existing_key == &key => {
+                            indices.get(element).is_some_and(|index| {
+                                matches!(
+                                    &theory.sorts[*index].kind,
+                                    core::TheorySortKindV1::Product { factors }
+                                        if factors.len() == 2 && factors[0] == key && &factors[1] == value
+                                )
+                            })
+                        },
+                        _ => false,
+                    };
+                    if !compatible {
+                        return error(
+                            "$.types",
+                            format!("inconsistent definitions of theory sort `{name}`"),
+                        );
+                    }
+                    values.push(name);
+                    continue;
+                }
                 let (declared_key, element) = match value {
                     Some(value) => {
                         let product = derived_product_sort_name(&key, &value);

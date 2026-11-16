@@ -1,12 +1,15 @@
 use super::*;
-use crate::schema::rule_context::{decode_rule_context_type, DecodedRuleContext};
+use crate::schema::rule_context::PreparedRewriteSorts;
 use mettail_grammar_core::rewrite_family::{
     plan_rewrite_families, RewriteFamilyDeclaration, RewriteFamilyError, RewriteFamilyInput,
     RewriteFamilyLocation, RewriteFamilyPlan, RewriteFamilyProblem, RewriteFamilyReader,
     RewritePatternKind, RewriteSide,
 };
 
-use mettail_grammar_core::rewrite_family::binding_roles::{PayloadRole, RewriteBindingReader};
+use mettail_grammar_core::rewrite_family::binding_roles::{
+    classify_rewrite_bindings, BindingRole, BindingUse, PayloadRole, RewriteBindingReader,
+};
+use mettail_grammar_core::rewrite_family::NormalizedFamily;
 
 enum Children<'a> {
     Slice(&'a [RhoValue]),
@@ -529,10 +532,10 @@ fn premise_names<'a>(
     Ok(names)
 }
 
-fn apply_pattern_plan(
+fn apply_pattern_plan<G>(
     value: &mut RhoValue,
     side: RewriteSide,
-    plan: &RewriteFamilyPlan,
+    plan: &RewriteFamilyPlan<G>,
     path: &str,
 ) -> Result<(), ValueDecodeError> {
     let mut replacements = plan
@@ -616,70 +619,91 @@ fn apply_pattern_plan(
     Ok(())
 }
 
+#[derive(Debug)]
+pub(crate) struct ClassifiedRewriteBinding {
+    pub prepared: PreparedRewriteSorts,
+    pub role: BindingRole<String>,
+    pub uses: Vec<BindingUse>,
+}
+
+#[derive(Debug)]
+pub(super) struct NormalizedRewriteRule {
+    pub source_index: usize,
+    pub original_premise_count: usize,
+    pub value: RhoValue,
+    pub bindings: Vec<ClassifiedRewriteBinding>,
+    pub plan: RewriteFamilyPlan<String>,
+}
+
 pub(super) fn normalize(
     value: &RhoValue,
     path: &str,
     signature: &Signature,
     limits: core::TheoryLimitsV1,
-) -> Result<Option<RhoValue>, ValueDecodeError> {
+    prepared: Vec<PreparedRewriteSorts>,
+    source_index: usize,
+) -> Result<NormalizedRewriteRule, ValueDecodeError> {
     let values = expect_map(value, path)?;
-    let Some(context) = values.get("context") else {
-        return Ok(None);
-    };
-    let context = expect_list(context, path)?;
-    let mut decoded = Vec::new();
-    for entry in context {
-        let fields = expect_list(entry, path)?;
-        require_len(fields, 3, path)?;
-        if expect_nonempty_string(&fields[0], path)? != "typed" {
-            return error(path, "expected typed context binding");
-        }
-        decoded.push((
-            expect_nonempty_string(&fields[1], path)?,
-            decode_rule_context_type(&fields[2], path, true)?,
-        ));
-    }
-    if !decoded
+    let external = premise_names(values.get("premises"), path)?;
+    let reader = Reader { signature, path, limits };
+    let declarations = prepared
         .iter()
-        .any(|(_, ty)| matches!(ty, DecodedRuleContext::RewriteFamily { .. }))
-    {
-        return Ok(None);
-    }
-    let mut sorts = Vec::new();
-    for (_, ty) in &decoded {
-        let (domains, result) = match ty {
-            DecodedRuleContext::Ordinary(value) => (Vec::new(), decode_context_sort(value, path)?),
-            DecodedRuleContext::RewriteFamily { domains, result } => (
-                domains
-                    .iter()
-                    .map(|value| decode_context_sort(value, path))
-                    .collect::<Result<Vec<_>, _>>()?,
-                decode_context_sort(result, path)?,
-            ),
-        };
-        sorts.push((domains, result));
-    }
+        .map(|row| row.binding.declaration())
+        .collect::<Vec<_>>();
+    let classified = classify_rewrite_bindings(
+        &reader,
+        required(values, "left", path)?,
+        required(values, "right", path)?,
+        &declarations,
+        &external,
+    )
+    .map_err(|cause| ValueDecodeError::new(path, format!("rewrite binding: {cause:?}")))?;
+    let roles = classified
+        .into_iter()
+        .map(|row| {
+            let role = match row.role {
+                BindingRole::OrdinaryValue => BindingRole::OrdinaryValue,
+                BindingRole::EndpointFamily { graph } => {
+                    BindingRole::EndpointFamily { graph: graph.map(str::to_owned) }
+                },
+            };
+            (role, row.uses)
+        })
+        .collect::<Vec<_>>();
+    let bindings = prepared
+        .into_iter()
+        .zip(roles)
+        .map(|(prepared, (role, uses))| ClassifiedRewriteBinding { prepared, role, uses })
+        .collect::<Vec<_>>();
     let mut declarations = Vec::new();
     let mut ambient = Vec::new();
-    for (context_index, ((name, ty), (domains, result))) in decoded.iter().zip(&sorts).enumerate() {
-        match ty {
-            DecodedRuleContext::Ordinary(_) => ambient.push(RewriteFamilyInput {
+    for row in &bindings {
+        let context_index = row.prepared.binding.context_index;
+        let name = row.prepared.binding.name.as_str();
+        match &row.role {
+            BindingRole::OrdinaryValue => ambient.push(RewriteFamilyInput {
                 context_index,
-                name: *name,
-                sort: result.as_str(),
+                name,
+                sort: row.prepared.value_sort.as_deref().ok_or_else(|| {
+                    ValueDecodeError::new(path, "ordinary binding has no registered value sort")
+                })?,
             }),
-            DecodedRuleContext::RewriteFamily { .. } => {
-                declarations.push(RewriteFamilyDeclaration {
-                    graph: None::<()>,
-                    context_index,
-                    name: *name,
-                    domains: domains.iter().map(String::as_str).collect(),
-                    result: result.as_str(),
-                })
-            },
+            BindingRole::EndpointFamily { graph } => declarations.push(RewriteFamilyDeclaration {
+                context_index,
+                name,
+                graph: graph.as_deref(),
+                domains: row
+                    .prepared
+                    .family_domains
+                    .iter()
+                    .map(String::as_str)
+                    .collect(),
+                result: row.prepared.family_result.as_deref().ok_or_else(|| {
+                    ValueDecodeError::new(path, "family binding has no endpoint sort")
+                })?,
+            }),
         }
     }
-    let external = premise_names(values.get("premises"), path)?;
     let reserved = signature
         .constructors
         .keys()
@@ -728,12 +752,24 @@ pub(super) fn normalize(
             .ok_or_else(|| ValueDecodeError::new(path, "missing rewrite pattern"))?;
         apply_pattern_plan(pattern, side, &plan, path)?;
     }
-    let mut ordinary = context
+    let mut ordinary = bindings
         .iter()
-        .zip(&decoded)
-        .filter(|(_, (_, ty))| matches!(ty, DecodedRuleContext::Ordinary(_)))
-        .map(|(entry, _)| entry.clone())
-        .collect::<Vec<_>>();
+        .filter(|row| matches!(row.role, BindingRole::OrdinaryValue))
+        .map(|row| {
+            Ok(RhoValue::List(vec![
+                RhoValue::String("typed".into()),
+                RhoValue::String(row.prepared.binding.name.clone()),
+                RhoValue::String(row.prepared.value_sort.clone().ok_or_else(|| {
+                    ValueDecodeError::new(path, "ordinary binding has no registered value sort")
+                })?),
+            ]))
+        })
+        .collect::<Result<Vec<_>, ValueDecodeError>>()?;
+    let original_premise_count = values
+        .get("premises")
+        .map(|value| expect_list(value, path).map(<[RhoValue]>::len))
+        .transpose()?
+        .unwrap_or(0);
     let premises = output
         .entry("premises".into())
         .or_insert_with(|| RhoValue::List(Vec::new()));
@@ -747,14 +783,15 @@ pub(super) fn normalize(
         .try_reserve(plan.families.len())
         .map_err(|_| ValueDecodeError::new(path, "rewrite-family premise allocation failed"))?;
     for family in &plan.families {
-        let DecodedRuleContext::RewriteFamily { result, .. } = &decoded[family.context_index].1
-        else {
-            return error(path, "family edit identifies an ordinary context binding");
-        };
+        let result = bindings[family.context_index]
+            .prepared
+            .family_result
+            .as_ref()
+            .ok_or_else(|| ValueDecodeError::new(path, "family edit has no endpoint sort"))?;
         ordinary.push(RhoValue::List(vec![
             RhoValue::String("typed".into()),
             RhoValue::String(family.source.clone()),
-            (*result).clone(),
+            RhoValue::String(result.clone()),
         ]));
         premises.push(RhoValue::List(vec![
             RhoValue::String("~>".into()),
@@ -763,7 +800,31 @@ pub(super) fn normalize(
         ]));
     }
     output.insert("context".into(), RhoValue::List(ordinary));
-    Ok(Some(normalized))
+    let plan = RewriteFamilyPlan {
+        replacements: plan.replacements,
+        binder_renames: plan.binder_renames,
+        families: plan
+            .families
+            .into_iter()
+            .map(|family| NormalizedFamily {
+                context_index: family.context_index,
+                source: family.source,
+                target: family.target,
+                graph: family.graph.map(str::to_owned),
+                source_location: family.source_location,
+                target_location: family.target_location,
+                scope: family.scope,
+                arguments: family.arguments,
+            })
+            .collect(),
+    };
+    Ok(NormalizedRewriteRule {
+        source_index,
+        original_premise_count,
+        value: normalized,
+        bindings,
+        plan,
+    })
 }
 
 #[cfg(test)]

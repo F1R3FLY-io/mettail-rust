@@ -155,6 +155,191 @@ pub(crate) fn prepare_rewrite_context(
     Ok(prepared)
 }
 
+#[derive(Debug)]
+pub(crate) struct PreparedRewriteSorts {
+    pub binding: PreparedRewriteBinding,
+    pub value_sort: Option<String>,
+    pub family_domains: Vec<String>,
+    pub family_result: Option<String>,
+}
+
+fn prepare_executable_sort(
+    original: &RhoValue,
+    ty: &TypeExpr,
+    path: &str,
+    theory: &mut mettail_grammar_core::TheoryCoreV1,
+    indices: &mut std::collections::BTreeMap<String, usize>,
+) -> Result<String, ValueDecodeError> {
+    let mut pending = vec![ty];
+    while let Some(ty) = pending.pop() {
+        match ty {
+            TypeExpr::Base(_) => {},
+            TypeExpr::Multi(_) => {
+                return Err(ValueDecodeError::new(
+                    path,
+                    "multi types are not executable rule context sorts",
+                ));
+            },
+            TypeExpr::RewriteAlias(_) => {
+                return Err(ValueDecodeError::new(
+                    path,
+                    "rewrite alias was not resolved before sort preparation",
+                ));
+            },
+            TypeExpr::Arrow(domain, codomain) => {
+                pending.push(domain);
+                pending.push(codomain);
+            },
+            TypeExpr::Collection(_, key, value) => {
+                pending.push(key);
+                if let Some(value) = value {
+                    pending.push(value);
+                }
+            },
+        }
+    }
+    if decode_type_expr(original, path).is_ok() {
+        let name = crate::theory_compile::decode_context_sort(original, path)?;
+        if indices.contains_key(&name) {
+            return Ok(name);
+        }
+    }
+    super::ensure_theory_sort(ty, theory, indices)
+}
+
+pub(crate) fn prepare_rewrite_sorts(
+    value: &RhoValue,
+    path: &str,
+    theory: &mut mettail_grammar_core::TheoryCoreV1,
+    allow_aliases: bool,
+) -> Result<Vec<PreparedRewriteSorts>, ValueDecodeError> {
+    use mettail_grammar_core::{rewrite_family::RewriteGraphDeclaration, TheorySortKindV1};
+    let values = super::expect_map(value, path)?;
+    let context = match values.get("context") {
+        Some(value) => expect_list(value, &format!("{path}.context"))?,
+        None => &[],
+    };
+    let ordinary = theory
+        .sorts
+        .iter()
+        .filter(|sort| !matches!(sort.kind, TheorySortKindV1::RewriteGraph { .. }))
+        .map(|sort| sort.name.clone())
+        .collect::<Vec<_>>();
+    let graphs = theory
+        .sorts
+        .iter()
+        .filter_map(|sort| match &sort.kind {
+            TheorySortKindV1::RewriteGraph { endpoint, .. } => {
+                Some((sort.name.clone(), endpoint.clone()))
+            },
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let ordinary = ordinary.iter().map(String::as_str).collect::<Vec<_>>();
+    let declarations = graphs
+        .iter()
+        .map(|(name, endpoint)| RewriteGraphDeclaration { name, endpoint })
+        .collect::<Vec<_>>();
+    let registry = RewriteGraphRegistry::admit(&ordinary, &declarations).map_err(|cause| {
+        ValueDecodeError::new(path, format!("invalid rewrite graphs: {cause:?}"))
+    })?;
+    let prepared = prepare_rewrite_context(
+        context,
+        allow_aliases,
+        &ordinary,
+        &registry,
+        &format!("{path}.context"),
+    )?;
+    let mut indices = theory
+        .sorts
+        .iter()
+        .enumerate()
+        .map(|(index, sort)| (sort.name.clone(), index))
+        .collect();
+    let mut output = Vec::new();
+    for binding in prepared {
+        let value_sort = binding
+            .value_type
+            .as_ref()
+            .map(|ty| {
+                prepare_executable_sort(&binding.original_type, ty, path, theory, &mut indices)
+            })
+            .transpose()?;
+        let mut family_domains = Vec::new();
+        let family_result = match &binding.binding_type {
+            BindingType::Ordinary => None,
+            BindingType::NamedGraph(graph) => {
+                let mut ty = binding.value_type.as_ref().ok_or_else(|| {
+                    ValueDecodeError::new(path, "named binding has no value type")
+                })?;
+                let mut original = &binding.original_type;
+                while let TypeExpr::Arrow(domain, codomain) = ty {
+                    let fields = expect_list(original, path)?;
+                    require_tagged_len(fields, "arrow", 3, path)?;
+                    family_domains.push(prepare_executable_sort(
+                        &fields[1],
+                        domain,
+                        path,
+                        theory,
+                        &mut indices,
+                    )?);
+                    ty = codomain;
+                    original = &fields[2];
+                }
+                Some(
+                    registry
+                        .graph(graph)
+                        .ok_or_else(|| {
+                            ValueDecodeError::new(
+                                path,
+                                "selected graph is absent from the admitted registry",
+                            )
+                        })?
+                        .declaration
+                        .endpoint
+                        .to_owned(),
+                )
+            },
+            BindingType::LegacyFamily => {
+                let DecodedRuleContext::RewriteFamily { domains, result } =
+                    decode_rule_context_type(&binding.original_type, path, true)?
+                else {
+                    return Err(ValueDecodeError::new(
+                        path,
+                        "legacy binding has no family descriptor",
+                    ));
+                };
+                for domain in domains {
+                    family_domains.push(prepare_executable_sort(
+                        domain,
+                        &decode_type_expr(domain, path)?,
+                        path,
+                        theory,
+                        &mut indices,
+                    )?);
+                }
+                Some(prepare_executable_sort(
+                    result,
+                    &decode_type_expr(result, path)?,
+                    path,
+                    theory,
+                    &mut indices,
+                )?)
+            },
+        };
+        output.try_reserve(1).map_err(|_| {
+            ValueDecodeError::new(path, "rewrite sort preparation allocation failed")
+        })?;
+        output.push(PreparedRewriteSorts {
+            binding,
+            value_sort,
+            family_domains,
+            family_result,
+        });
+    }
+    Ok(output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

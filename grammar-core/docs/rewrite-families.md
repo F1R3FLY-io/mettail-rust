@@ -1032,3 +1032,51 @@ Grammar acceptance alone does not establish executable rewrite evidence, transfo
 The [shared graph resolver](named-rewrite-graphs.md) implements namespace admission, rooted identities, and recursive alias normalization.
 
 See [Macro rewrite graph declarations](macro-rewrite-graphs.md) for macro source transport and default rule selection.
+
+
+## Retained normalization and compilation results
+
+A family declaration has two distinct coordinates.
+The original context position identifies the authored declaration.
+The normalized context position identifies the computational variable after family expansion.
+These positions can differ because ordinary declarations precede generated source variables.
+
+The AST operation `normalize_rewrite_family_rules` returns one owned result for each source rule.
+Each result retains the original rule position, original premise count, prepared declarations, binding roles, use census, and checked family plan.
+The plan retains graph identity, paired source locations, lexical scope, ordered arguments, and generated endpoint names.
+The existing normalizer applies its pattern edits once.
+
+The canonical operation `compile_surface_rules_retained` returns compiled equations and owned rewrite results.
+Its caller supplies a local staged theory.
+The preparation step reuses registered context sorts before the compiler creates its signature.
+The existing sort constructor creates missing supported types.
+Registered map sorts retain their declared product element.
+Executable context types still reject multiplicity markers, including markers inside resolved aliases.
+A failure returns no compiled batch. The caller must discard its staged theory on failure.
+The input rules remain unchanged.
+
+Each canonical result owns one compiled arena.
+Ordinary associations retain the original position, actual normalized context position, and actual variable ID.
+Family associations retain actual source and target variable IDs, premise order, premise root ID, and the transition at that root.
+The compiler extracts these associations before it transfers ownership of the arena.
+Nested premises can make a premise root ID differ from its position in the root list.
+
+For `f:[Name -> R]`, where `R` has endpoint `Proc`, the prepared call type remains `[Name -> R]`.
+The family descriptor has domain `Name` and endpoint `Proc`.
+A matched value of type `R` remains an ordinary value.
+Distinct graphs with the same endpoint retain distinct identities.
+A legacy family retains an absent graph identity.
+
+The existing bare-output operations call the retained operations once.
+They reject a complete batch if projection would discard named family metadata.
+They install only batches that pass this check.
+They do not retry a refused named family as a legacy family.
+
+These return boundaries supply the existing derivation registration work.
+They do not establish stored derivation execution, graph-qualified matching, or complete primary DDL admission.
+The canonical outer schema still needs its existing parent task to connect extended context validation to retained publication.
+
+The [AST property map](../../formal/rocq/rewrite_extension/property-maps/RetainedFamilyOutputAst.json) records the reused laws and behavior checks.
+The [canonical property map](../../formal/rocq/rewrite_extension/property-maps/RetainedFamilyOutputCanonical.json) also covers actual compiler associations.
+The tests compare scoped and collection families with independent ordinary-premise rules.
+They cover declaration order, duplicate premises, ordinary graph values, aliases, legacy families, and failure without partial rule publication.

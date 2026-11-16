@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "checked_at": "2026-11-16T22:15:59.665974+00:00",
+  "proof_reuse": "proof-reuse.json",
+  "correction_proof_reuse": "correction-proof-reuse.json",
+  "new_proofs": 0,
+  "test_log": "tests.log",
+  "test_log_sha256": "ca668159104831f97906cb4e74cde08325ecf9b45c05f3ca5a1aae5ddd30326a",
+  "shared_batch_passed": 861,
+  "shared_batch_failed": 0,
+  "shared_batch_ignored": 0,
+  "cases_per_property": 64,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "incremental": false,
+  "debug_symbols": false,
+  "maximum_process_rss_kib": 1104664,
+  "elapsed_seconds": 31.26,
+  "review_notes": [
+    29470,
+    29471,
+    29476,
+    29477,
+    29479
+  ],
+  "format_check": "passed",
+  "diff_check": "passed",
+  "property_map_source_and_function_check": "passed",
+  "documentation_links": "passed",
+  "prior_attempts": {
+    "tests-initial.log": "Incorrect registry field access. Corrected before behavioral testing.",
+    "tests-compile-r2.log": "Test error formatter required Debug. Corrected before behavioral testing.",
+    "tests-regressions-r3.log": "Five existing regressions. Restored executable multiplicity refusal and registered map descriptors. Preserved malformed-input refusal with corrected diagnostic assertions and an arity fixture that retains its family occurrence."
+  },
+  "limitations": [
+    "Persistent registration and qualified execution remain parent requirements.",
+    "The existing outer canonical schema still needs the parent authoring/publication connection.",
+    "Five library dead-code warnings include retained fields whose production consumer belongs to D01. No warnings were suppressed."
+  ],
+  "task_id": 14509,
+  "mapped_existing_laws": 24,
+  "package_passed": 284,
+  "new_property_functions": 6,
+  "new_example_tests": 2,
+  "source_hashes": {
+    "mettail-elab/src/schema.rs": "4b9025f1e4d7c3cc05d8c47deb9fb1f0a9d606f1163f6087f83e11e0ac72de11",
+    "mettail-elab/src/schema/rule_context.rs": "289ca6caad7de422d9b7334036ac9a36cb355857724d1246e94e69db3fa18220",
+    "mettail-elab/src/schema/graph_membership_tests.rs": "dfc513107c5ad27de3d7af7f50664cc302a1bd52ab13b07ba711fff562277d46",
+    "mettail-elab/src/theory_compile.rs": "1aa59d5cebb69d59cd9d4194b772f098b29d13c705521a974ad9badfb3b1b02b",
+    "mettail-elab/src/theory_compile/rewrite_family.rs": "6156a1501b09b3a752469f9bf458bdfa3b583fd8ba1ffbb6f32c284c2fd27b0e",
+    "mettail-elab/src/theory_compile/rewrite_family/tests.rs": "06c5075fe7a09d8520560d5c872014be37dace1230036e14cd82a5482a7fa5ac",
+    "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs": "d00ae70c42a150ee5b0185d54b707936c9d0b80af8b6e3c2064fa87bd6aa9495",
+    "mettail-elab/proptest-regressions/theory_compile/rewrite_family/tests.txt": "a23ae6ca60c61283e6f4ee49b6a296f4d7639ab2fe300304f83d1ca6e2a3800b",
+    "formal/rocq/rewrite_extension/property-maps/RetainedFamilyOutputCanonical.json": "98348844044b45f154b92b04c43505e2332cba09bf58c5039d480fe6f470a84c",
+    "grammar-core/docs/rewrite-families.md": "abc5dba4f711b34ae23ce88783f9a6cc8368614fd21f1961d9f858a985005517"
+  },
+  "scope": "Owned normalization output and exact compiler observations through existing planners and compiler. No persistent evidence encoding or named graph execution is claimed."
+}
