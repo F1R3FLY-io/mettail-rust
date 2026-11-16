@@ -6,14 +6,17 @@ use crate::language::{
 use crate::pattern::{Pattern, PatternTerm};
 use crate::types::{CollectionType, TypeExpr};
 use mettail_grammar_core::rewrite_family::binding_roles::{
-    BindingDeclaration, BindingType, PayloadRole, RewriteBindingReader,
+    classify_rewrite_bindings, BindingDeclaration, BindingRole, BindingType, BindingUse,
+    PayloadRole, RewriteBindingReader,
 };
 use mettail_grammar_core::rewrite_family::{
     plan_rewrite_families, RewriteFamilyDeclaration, RewriteFamilyError, RewriteFamilyInput,
     RewriteFamilyLocation, RewriteFamilyPlan, RewriteFamilyProblem, RewriteFamilyReader,
     RewritePatternKind, RewriteSide,
 };
-use mettail_grammar_core::rewrite_family::{RewriteGraphError, RewriteGraphRegistry};
+use mettail_grammar_core::rewrite_family::{
+    NormalizedFamily, RewriteGraphDeclaration, RewriteGraphError, RewriteGraphRegistry,
+};
 use mettail_grammar_core::term_param_walk::{TermParamLeaf, TermParamLeafKind, TermParamLeaves};
 use proc_macro2::{Ident, Span};
 use std::borrow::Cow;
@@ -122,6 +125,7 @@ enum Sort<'a> {
 struct Reader<'a> {
     language: &'a LanguageDef,
     constructors: &'a [Constructor<'a>],
+    registry: &'a RewriteGraphRegistry<'a>,
 }
 
 type Parameter<'a> = TermParamLeaf<&'a TermParam, &'a Ident, &'a TypeExpr>;
@@ -466,7 +470,9 @@ impl<'a> RewriteFamilyReader for Reader<'a> {
         while let Some(sort) = work.pop() {
             match sort {
                 Sort::Category(name) | Sort::Expression(TypeExpr::Base(name)) => {
-                    if self.language.get_type(name).is_none() {
+                    if self.language.get_type(name).is_none()
+                        && self.registry.graph(&name.to_string()).is_none()
+                    {
                         return Ok(false);
                     }
                 },
@@ -663,10 +669,10 @@ fn premise_names(premises: &[Premise]) -> syn::Result<Vec<&Ident>> {
     Ok(names)
 }
 
-fn apply_pattern_plan(
+fn apply_pattern_plan<G>(
     pattern: &mut Pattern,
     side: RewriteSide,
-    plan: &RewriteFamilyPlan,
+    plan: &RewriteFamilyPlan<G>,
 ) -> syn::Result<()> {
     let mut replacements = plan
         .replacements
@@ -753,45 +759,128 @@ fn apply_pattern_plan(
     Ok(())
 }
 
-fn normalize_rule(reader: &Reader<'_>, rule: &RewriteRule) -> syn::Result<Option<RewriteRule>> {
-    if !rule
-        .type_context
+#[derive(Debug)]
+pub struct ClassifiedRewriteBinding {
+    pub prepared: PreparedRewriteBinding,
+    pub role: BindingRole<String>,
+    pub uses: Vec<BindingUse>,
+}
+
+#[derive(Debug)]
+pub struct NormalizedRewriteRule {
+    pub source_index: usize,
+    pub original_premise_count: usize,
+    pub rule: RewriteRule,
+    pub bindings: Vec<ClassifiedRewriteBinding>,
+    pub plan: RewriteFamilyPlan<String>,
+}
+
+fn normalize_rule(
+    reader: &Reader<'_>,
+    rule: &RewriteRule,
+    source_index: usize,
+) -> syn::Result<NormalizedRewriteRule> {
+    let prepared = prepare_rewrite_context(&rule.type_context, reader.registry)?;
+    let external = premise_names(&rule.premises)?;
+    let declarations = prepared
         .iter()
-        .any(|parameter| matches!(parameter.ty, RuleContextType::RewriteFamily { .. }))
-    {
-        return Ok(None);
+        .map(PreparedRewriteBinding::declaration)
+        .collect::<Vec<_>>();
+    let classified =
+        classify_rewrite_bindings(reader, &rule.left, &rule.right, &declarations, &external)
+            .map_err(|cause| error(format!("rewrite binding in `{}`: {cause:?}", rule.name)))?;
+    let mut roles = Vec::new();
+    for row in classified {
+        let role = match row.role {
+            BindingRole::OrdinaryValue => BindingRole::OrdinaryValue,
+            BindingRole::EndpointFamily { graph } => {
+                BindingRole::EndpointFamily { graph: graph.map(str::to_owned) }
+            },
+        };
+        push(&mut roles, (role, row.uses))?;
+    }
+    let mut bindings = Vec::new();
+    for (prepared, (role, uses)) in prepared.into_iter().zip(roles) {
+        push(&mut bindings, ClassifiedRewriteBinding { prepared, role, uses })?;
+    }
+    let mut results = Vec::new();
+    for row in &bindings {
+        let result = match &row.role {
+            BindingRole::OrdinaryValue => None,
+            BindingRole::EndpointFamily { graph: Some(graph) } => {
+                let graph = reader
+                    .registry
+                    .graph(graph)
+                    .ok_or_else(|| error("selected graph is absent from the admitted registry"))?;
+                Some(TypeExpr::Base(Ident::new(
+                    graph.declaration.endpoint,
+                    row.prepared.original.name.span(),
+                )))
+            },
+            BindingRole::EndpointFamily { graph: None } => {
+                let RuleContextType::RewriteFamily { result, .. } = &row.prepared.original.ty
+                else {
+                    return Err(error("legacy role requires its original family descriptor"));
+                };
+                Some(result.clone())
+            },
+        };
+        push(&mut results, result)?;
     }
     let mut declarations = Vec::new();
     let mut ambient = Vec::new();
-    for (context_index, parameter) in rule.type_context.iter().enumerate() {
-        match &parameter.ty {
-            RuleContextType::Ordinary(ty) => push(
-                &mut ambient,
-                RewriteFamilyInput {
-                    context_index,
-                    name: &parameter.name,
-                    sort: Sort::Expression(ty),
-                },
-            )?,
-            RuleContextType::RewriteFamily { domains, result } => {
-                let mut types = Vec::new();
-                for domain in domains {
-                    push(&mut types, Sort::Expression(domain))?;
+    for row in &bindings {
+        let parameter = &row.prepared.original;
+        let context_index = row.prepared.context_index;
+        match &row.role {
+            BindingRole::OrdinaryValue => {
+                let ty = row
+                    .prepared
+                    .value_type
+                    .as_ref()
+                    .ok_or_else(|| error("ordinary binding has no value type"))?;
+                push(
+                    &mut ambient,
+                    RewriteFamilyInput {
+                        context_index,
+                        name: &parameter.name,
+                        sort: Sort::Expression(ty),
+                    },
+                )?;
+            },
+            BindingRole::EndpointFamily { graph } => {
+                let mut domains = Vec::new();
+                if let Some(ty) = &row.prepared.value_type {
+                    let mut current = ty;
+                    while let TypeExpr::Arrow { domain, codomain } = current {
+                        push(&mut domains, Sort::Expression(domain))?;
+                        current = codomain;
+                    }
+                } else if let RuleContextType::RewriteFamily { domains: original, .. } =
+                    &parameter.ty
+                {
+                    for domain in original {
+                        push(&mut domains, Sort::Expression(domain))?;
+                    }
+                } else {
+                    return Err(error("family binding has no descriptor"));
                 }
+                let result = results[context_index]
+                    .as_ref()
+                    .ok_or_else(|| error("family binding has no endpoint type"))?;
                 push(
                     &mut declarations,
                     RewriteFamilyDeclaration {
-                        graph: None::<()>,
                         context_index,
                         name: &parameter.name,
-                        domains: types,
+                        domains,
                         result: Sort::Expression(result),
+                        graph: graph.as_deref(),
                     },
                 )?;
             },
         }
     }
-    let external = premise_names(&rule.premises)?;
     let mut reserved = Vec::new();
     for constructor in &reader.language.terms {
         push(&mut reserved, &constructor.label)?;
@@ -819,36 +908,69 @@ fn normalize_rule(reader: &Reader<'_>, rule: &RewriteRule) -> syn::Result<Option
     let mut normalized = rule.clone();
     apply_pattern_plan(&mut normalized.left, RewriteSide::Left, &plan)?;
     apply_pattern_plan(&mut normalized.right, RewriteSide::Right, &plan)?;
-    normalized
-        .type_context
-        .retain(|parameter| matches!(parameter.ty, RuleContextType::Ordinary(_)));
-    normalized
-        .type_context
-        .try_reserve(plan.families.len())
-        .map_err(|_| error("rewrite-family context allocation failed"))?;
-    normalized
-        .premises
-        .try_reserve(plan.families.len())
-        .map_err(|_| error("rewrite-family premise allocation failed"))?;
-    for family in plan.families {
+    normalized.type_context.clear();
+    for row in &bindings {
+        if row.role == BindingRole::OrdinaryValue {
+            let ty = row
+                .prepared
+                .value_type
+                .as_ref()
+                .ok_or_else(|| error("ordinary binding has no value type"))?;
+            push(
+                &mut normalized.type_context,
+                TypedParam {
+                    name: row.prepared.original.name.clone(),
+                    ty: RuleContextType::Ordinary(ty.clone()),
+                },
+            )?;
+        }
+    }
+    for family in &plan.families {
         let parameter = &rule.type_context[family.context_index];
-        let RuleContextType::RewriteFamily { result, .. } = &parameter.ty else {
-            return Err(error("family edit does not identify a family declaration"));
-        };
+        let result = results[family.context_index]
+            .as_ref()
+            .ok_or_else(|| error("family edit has no endpoint type"))?;
         let source = Ident::new(&family.source, parameter.name.span());
         let target = Ident::new(&family.target, parameter.name.span());
-        normalized.type_context.push(TypedParam {
-            name: source.clone(),
-            ty: RuleContextType::Ordinary(result.clone()),
-        });
-        normalized
-            .premises
-            .push(Premise::Congruence { source, target });
+        push(
+            &mut normalized.type_context,
+            TypedParam {
+                name: source.clone(),
+                ty: RuleContextType::Ordinary(result.clone()),
+            },
+        )?;
+        push(&mut normalized.premises, Premise::Congruence { source, target })?;
     }
-    Ok(Some(normalized))
+    let plan = RewriteFamilyPlan {
+        replacements: plan.replacements,
+        binder_renames: plan.binder_renames,
+        families: plan
+            .families
+            .into_iter()
+            .map(|family| NormalizedFamily {
+                context_index: family.context_index,
+                source: family.source,
+                target: family.target,
+                graph: family.graph.map(str::to_owned),
+                source_location: family.source_location,
+                target_location: family.target_location,
+                scope: family.scope,
+                arguments: family.arguments,
+            })
+            .collect(),
+    };
+    Ok(NormalizedRewriteRule {
+        source_index,
+        original_premise_count: rule.premises.len(),
+        rule: normalized,
+        bindings,
+        plan,
+    })
 }
 
-pub fn normalize_rewrite_families(language: &mut LanguageDef) -> syn::Result<()> {
+pub fn normalize_rewrite_family_rules(
+    language: &LanguageDef,
+) -> syn::Result<Vec<NormalizedRewriteRule>> {
     for equation in &language.equations {
         if let Some(parameter) = equation
             .type_context
@@ -861,36 +983,71 @@ pub fn normalize_rewrite_families(language: &mut LanguageDef) -> syn::Result<()>
             ));
         }
     }
-    if !language.rewrites.iter().any(|rule| {
-        rule.type_context
-            .iter()
-            .any(|parameter| matches!(parameter.ty, RuleContextType::RewriteFamily { .. }))
-    }) {
-        return Ok(());
-    }
+    let ordinary = language
+        .types
+        .iter()
+        .map(|ty| ty.name.to_string())
+        .collect::<Vec<_>>();
+    let names = language
+        .rewrite_graphs
+        .iter()
+        .map(|graph| (graph.name.to_string(), graph.endpoint.to_string()))
+        .collect::<Vec<_>>();
+    let ordinary_refs = ordinary.iter().map(String::as_str).collect::<Vec<_>>();
+    let declarations = names
+        .iter()
+        .map(|(name, endpoint)| RewriteGraphDeclaration { name, endpoint })
+        .collect::<Vec<_>>();
+    let registry = RewriteGraphRegistry::admit(&ordinary_refs, &declarations)
+        .map_err(|cause| error(format!("invalid rewrite graphs: {cause:?}")))?;
     let mut constructors = Vec::new();
     for rule in &language.terms {
-        let rule = if rule.term_context.is_none() && rule.syntax_pattern.is_none() {
-            let mut normalized = rule.clone();
+        let mut normalized = rule.clone();
+        if normalized.term_context.is_none() && normalized.syntax_pattern.is_none() {
             convert_items_to_term_context(&mut normalized);
-            Cow::Owned(normalized)
-        } else {
-            Cow::Borrowed(rule)
-        };
-        push(&mut constructors, rule)?;
+        }
+        if let Some(context) = &mut normalized.term_context {
+            let mut work = context.iter_mut().collect::<Vec<_>>();
+            while let Some(parameter) = work.pop() {
+                match parameter {
+                    TermParam::Simple { ty, .. }
+                    | TermParam::Abstraction { ty, .. }
+                    | TermParam::MultiAbstraction { ty, .. } => {
+                        if ty.contains_rewrite_alias() {
+                            *ty = ty.normalize_rewrite_aliases(&registry)?;
+                        }
+                    },
+                    TermParam::Optional { params } => work.extend(params.iter_mut()),
+                    TermParam::GuardBody { .. } => {},
+                }
+            }
+        }
+        push(&mut constructors, Cow::Owned(normalized))?;
     }
     let roster = constructor_roster(&constructors)?;
-    let reader = Reader { language, constructors: &roster };
-    let mut changes = Vec::new();
+    let reader = Reader {
+        language,
+        constructors: &roster,
+        registry: &registry,
+    };
+    let mut output = Vec::new();
     for (index, rule) in language.rewrites.iter().enumerate() {
-        if let Some(normalized) = normalize_rule(&reader, rule)? {
-            push(&mut changes, (index, normalized))?;
-        }
+        push(&mut output, normalize_rule(&reader, rule, index)?)?;
     }
-    drop(constructors);
-    for (index, normalized) in changes {
-        language.rewrites[index] = normalized;
+    Ok(output)
+}
+
+pub fn normalize_rewrite_families(language: &mut LanguageDef) -> syn::Result<()> {
+    let output = normalize_rewrite_family_rules(language)?;
+    if output.iter().any(|row| {
+        row.plan
+            .families
+            .iter()
+            .any(|family| family.graph.is_some())
+    }) {
+        return Err(error("bare rewrite publication cannot discard named family graph metadata"));
     }
+    language.rewrites = output.into_iter().map(|row| row.rule).collect();
     Ok(())
 }
 
@@ -952,3 +1109,6 @@ mod binding_roles_tests;
 
 #[cfg(test)]
 mod context_preparation_tests;
+
+#[cfg(test)]
+mod retained_output_tests;

@@ -153,7 +153,7 @@ proptest! {
         let language=language.unwrap();
         let rules=language.terms.iter().map(Cow::Borrowed).collect::<Vec<_>>();
         let constructors=constructor_roster(&rules).unwrap();
-        let reader=Reader{language:&language,constructors:&constructors};
+        let reader=Reader{language:&language,constructors:&constructors,registry:&registry};
         let left:Pattern=crate::language::parse_rewrite_fragment("X . |- (C (s (f x))) ~> (C (t (f x)));").unwrap().remove(0).left;
         let right:Pattern=crate::language::parse_rewrite_fragment("X . |- (C (s (f x))) ~> (C (t (f x)));").unwrap().remove(0).right;
         let rows=classify_rewrite_bindings(&reader,&left,&right,&declarations,&[]).unwrap();

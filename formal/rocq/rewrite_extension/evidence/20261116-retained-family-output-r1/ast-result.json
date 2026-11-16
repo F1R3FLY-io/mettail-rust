@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "checked_at": "2026-11-16T22:15:59.665974+00:00",
+  "proof_reuse": "proof-reuse.json",
+  "correction_proof_reuse": "correction-proof-reuse.json",
+  "new_proofs": 0,
+  "test_log": "tests.log",
+  "test_log_sha256": "ca668159104831f97906cb4e74cde08325ecf9b45c05f3ca5a1aae5ddd30326a",
+  "shared_batch_passed": 861,
+  "shared_batch_failed": 0,
+  "shared_batch_ignored": 0,
+  "cases_per_property": 64,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "incremental": false,
+  "debug_symbols": false,
+  "maximum_process_rss_kib": 1104664,
+  "elapsed_seconds": 31.26,
+  "review_notes": [
+    29470,
+    29471,
+    29476,
+    29477,
+    29479
+  ],
+  "format_check": "passed",
+  "diff_check": "passed",
+  "property_map_source_and_function_check": "passed",
+  "documentation_links": "passed",
+  "prior_attempts": {
+    "tests-initial.log": "Incorrect registry field access. Corrected before behavioral testing.",
+    "tests-compile-r2.log": "Test error formatter required Debug. Corrected before behavioral testing.",
+    "tests-regressions-r3.log": "Five existing regressions. Restored executable multiplicity refusal and registered map descriptors. Preserved malformed-input refusal with corrected diagnostic assertions and an arity fixture that retains its family occurrence."
+  },
+  "limitations": [
+    "Persistent registration and qualified execution remain parent requirements.",
+    "The existing outer canonical schema still needs the parent authoring/publication connection.",
+    "Five library dead-code warnings include retained fields whose production consumer belongs to D01. No warnings were suppressed."
+  ],
+  "task_id": 14508,
+  "mapped_existing_laws": 13,
+  "package_passed": 279,
+  "new_property_functions": 3,
+  "new_example_tests": 0,
+  "source_hashes": {
+    "ast/src/rewrite_family.rs": "6f107f4955aafd9c415f42875b9361f021e02f3a8ce3c579418aa89a28ef8230",
+    "ast/src/rewrite_family/binding_roles_tests.rs": "b3fe71f3d0f9fa2b51adc1870d83510cd7871b156077cf15d99ff8531e222ed1",
+    "ast/src/rewrite_family/context_preparation_tests.rs": "b25aee8f56fbefbf7d2d7fb4e937728cfd2652b68731e4392c337b131787582d",
+    "ast/src/rewrite_family/retained_output_tests.rs": "996b486f48924270886b519ca7b90332548a85113802f501ea07d36991524101",
+    "formal/rocq/rewrite_extension/property-maps/RetainedFamilyOutputAst.json": "74fd47911d27538249f5a557e9cde7993366f87a81b78ba8132a03f79cd8bc4f",
+    "grammar-core/docs/rewrite-families.md": "abc5dba4f711b34ae23ce88783f9a6cc8368614fd21f1961d9f858a985005517"
+  },
+  "scope": "Owned normalization output and exact compiler observations through existing planners and compiler. No persistent evidence encoding or named graph execution is claimed.",
+  "documentation_update": "The canonical sibling commit includes the shared documentation and test logs. The AST completion commit includes its implementation, properties, proof receipt, and result."
+}

@@ -1,0 +1,158 @@
+{
+  "task_ids": [
+    14508
+  ],
+  "scope": "Retained original source, role, graph and planner observations. Canonical coverage includes actual compiler lookup and premise associations. Persistent registration, schema activation and graph-qualified execution remain parent requirements.",
+  "new_proofs": 0,
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261116-retained-family-output-r1/proof-reuse.json",
+  "transport_contracts": [
+    "RewriteCanonicalExtensionTransport.FamilyTransportAt",
+    "RewriteCanonicalExtensionTransport.ContextRosterAt"
+  ],
+  "transport_scope": "This change supplies original rows and source/compiler associations required by these contracts. It does not claim complete persistent registration or image transport.",
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "law": "normalization_preserves_existing_rule_data",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyBoundary.v",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "law": "a_failed_batch_preserves_every_original_rule",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_keep_matched_graph_values_and_refuse_lossy_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_follow_declaration_order_and_scopes",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_keep_matched_graph_values_and_refuse_lossy_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "built_requests_use_checked_occurrence_scopes",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyPremises.v",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "law": "two_premises_remain_two_ordered_child_transitions",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_keep_matched_graph_values_and_refuse_lossy_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_family/theories/RewriteFamilyFocus.v",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "law": "each_collected_occurrence_has_its_recorded_path_and_scope",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "named_family_retains_its_exact_graph",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+      "source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+      "law": "stored_values_allow_arbitrary_additional_uses",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_keep_matched_graph_values_and_refuse_lossy_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "source_coordinates_retain_their_exact_lookup_joins",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "checked_source_request_cannot_escape_its_lexical_arguments",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_preserve_scoped_plans_and_match_ordinary_controls"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "a_refused_shared_role_call_cannot_publish_a_family_row",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_outputs_keep_matched_graph_values_and_refuse_lossy_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "alias_keeps_the_declared_endpoint",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_legacy_and_alias_forms_keep_exact_identity"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/NamedRewriteGraphs.v",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "law": "legacy_value_types_preserve_exact_payloads",
+      "test_files": [
+        "ast/src/rewrite_family/retained_output_tests.rs"
+      ],
+      "test_functions": [
+        "retained_legacy_and_alias_forms_keep_exact_identity"
+      ]
+    }
+  ]
+}

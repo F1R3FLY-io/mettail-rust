@@ -159,9 +159,11 @@ fn observe(
     let language = fixture();
     let rules = language.terms.iter().map(Cow::Borrowed).collect::<Vec<_>>();
     let constructors = constructor_roster(&rules).unwrap();
+    let registry = RewriteGraphRegistry::admit(&[], &[]).unwrap();
     let reader = Reader {
         language: &language,
         constructors: &constructors,
+        registry: &registry,
     };
     let name = ident(name);
     let original = RuleContextType::Ordinary(TypeExpr::Base(ident("Original")));
@@ -230,9 +232,11 @@ fn binding_reader_ast_bounds_and_constructor_namespace() {
     let language = fixture();
     let rules = language.terms.iter().map(Cow::Borrowed).collect::<Vec<_>>();
     let constructors = constructor_roster(&rules).unwrap();
+    let registry = RewriteGraphRegistry::admit(&[], &[]).unwrap();
     let reader = Reader {
         language: &language,
         constructors: &constructors,
+        registry: &registry,
     };
     let mapped = mapping(var("x"), "x", var("x"));
     assert_eq!(reader.child_binder_count(&mapped, 0), 0);

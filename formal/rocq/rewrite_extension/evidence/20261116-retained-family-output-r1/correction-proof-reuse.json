@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-16T19:10:49.211054+00:00",
+  "checked_before_correction": true,
+  "source_modules": 151,
+  "new_proofs": 0,
+  "plan_note": 29476,
+  "reused_laws": [
+    "RewriteFamilyDescriptors.registered_lookup_is_exact",
+    "RewriteFamilyDescriptors.unknown_registered_name_is_refused",
+    "RewriteFamilyDescriptors.constructor_projection_is_exact",
+    "RewriteFamilyBoundary.a_failed_batch_preserves_every_original_rule",
+    "RewriteFamilyDescriptors.collection_projection_is_exact",
+    "RewriteFamilyDescriptors.product_projection_is_exact"
+  ],
+  "scope": "Restore existing executable type admission and exact registered sort lookup. Preserve classifier refusal and diagnostic validation.",
+  "composition_checked_before_correction": "2026-11-16T19:30:55.601354+00:00",
+  "composition_plan_note": 29477,
+  "descriptor_source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967"
+}
