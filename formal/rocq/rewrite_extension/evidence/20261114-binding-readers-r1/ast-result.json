@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "task_id": 14504,
+  "review_note": 29425,
+  "checked_at": "2026-11-16T15:19:10.054826+00:00",
+  "proof_reuse": "proof-reuse.json",
+  "new_proofs": 0,
+  "mapped_existing_laws": 11,
+  "test_log": "tests.log",
+  "test_log_sha256": "9176f3a6be3dc6ec79a0d5256774763096235d25cc5a4db46f2054ad2b9ee2dd",
+  "shared_batch_passed": 841,
+  "shared_batch_failed": 0,
+  "shared_batch_ignored": 0,
+  "ast_package_passed": 272,
+  "new_property_functions": 5,
+  "cases_per_property": 64,
+  "new_example_tests": 1,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "incremental": false,
+  "maximum_process_rss_kib": 1759404,
+  "elapsed_seconds": 151.02,
+  "scope": "Existing AST reader observation contract only. Named-family publication remains in parent12355.",
+  "source_hashes": {
+    "ast/src/rewrite_family.rs": "05cff79cb26ca1c6db1be390e062373df5a1284095989fe1cf44675303ff0b50",
+    "ast/src/rewrite_family/binding_roles_tests.rs": "d679bb4f2485ebb9719bf41f6d0ca7301a0728c194eb69f2fac93ebf65ad6a86",
+    "grammar-core/docs/rewrite-families.md": "f24a558c0704572eaa1287efa54b6066bf8aed12988847f7f5d75093479554af",
+    "formal/rocq/rewrite_extension/property-maps/SourceBindingReaderAst.json": "d2968091357082f785fe8ca14ce2f7e73a0973ea6679b57cc972e81533fc23bb"
+  }
+}

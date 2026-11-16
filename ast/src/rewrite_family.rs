@@ -5,6 +5,7 @@ use crate::language::{
 };
 use crate::pattern::{Pattern, PatternTerm};
 use crate::types::{CollectionType, TypeExpr};
+use mettail_grammar_core::rewrite_family::binding_roles::{PayloadRole, RewriteBindingReader};
 use mettail_grammar_core::rewrite_family::{
     plan_rewrite_families, RewriteFamilyDeclaration, RewriteFamilyError, RewriteFamilyInput,
     RewriteFamilyLocation, RewriteFamilyPlan, RewriteFamilyProblem, RewriteFamilyReader,
@@ -138,6 +139,54 @@ impl<'a> Reader<'a> {
             },
             _ => Ok(None),
         }
+    }
+}
+
+impl RewriteBindingReader for Reader<'_> {
+    fn child_binds(&self, node: Self::Node, index: usize) -> syn::Result<bool> {
+        if index >= self.child_count(node) {
+            return Err(error("invalid binding-reader child index"));
+        }
+        Ok(match node {
+            Pattern::Term(PatternTerm::Apply { constructor, .. }) => {
+                self.constructor(constructor).is_some()
+            },
+            Pattern::Term(PatternTerm::Lambda { .. } | PatternTerm::MultiLambda { .. })
+            | Pattern::Collection { .. } => true,
+            _ => false,
+        })
+    }
+
+    fn child_binder_count(&self, node: Self::Node, index: usize) -> usize {
+        match (node, index) {
+            (Pattern::Term(PatternTerm::Lambda { .. }), 0) => 1,
+            (Pattern::Term(PatternTerm::MultiLambda { binders, .. }), 0) => binders.len(),
+            (Pattern::Map { params, .. }, 1) => params.len(),
+            _ => 0,
+        }
+    }
+
+    fn child_binder_at(&self, node: Self::Node, child: usize, binder: usize) -> Option<Self::Name> {
+        match (node, child) {
+            (Pattern::Term(PatternTerm::Lambda { binder: name, .. }), 0) => {
+                (binder == 0).then_some(name)
+            },
+            (Pattern::Term(PatternTerm::MultiLambda { binders, .. }), 0) => binders.get(binder),
+            (Pattern::Map { params, .. }, 1) => params.get(binder),
+            _ => None,
+        }
+    }
+
+    fn payload_role(&self, node: Self::Node, index: usize) -> syn::Result<PayloadRole> {
+        if index >= self.variable_count(node) {
+            return Err(error("invalid binding-reader payload index"));
+        }
+        Ok(match node {
+            Pattern::Collection { .. } => PayloadRole::Match,
+            Pattern::Map { .. } => PayloadRole::Binder,
+            Pattern::IndexedVec { .. } if index == 1 => PayloadRole::Match,
+            _ => PayloadRole::Reference,
+        })
     }
 }
 
@@ -799,3 +848,6 @@ mod tests {
         assert!(roster[1].parameters.as_ref().unwrap().is_empty());
     }
 }
+
+#[cfg(test)]
+mod binding_roles_tests;

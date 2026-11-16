@@ -802,6 +802,49 @@ Tests compare `Fst`, `Snd`, `Body`, and `Scope` plans with independent ordinary-
 Additional properties cover graph separation, declaration order, shadowing, repeated names, multiple binders, and refusal cases.
 These checks cover shared planning. Adapter execution and runtime evidence checks retain their separate task owners.
 
+## Source binding readers
+
+The source binding readers follow the contract below.
+The AST reader implements `RewriteBindingReader` for the existing shared classifier.
+They preserve source traversal order and report child scopes and payload roles.
+The classifier returns the original declaration, original type handle, selected role, and complete ordered occurrence list.
+These reader implementations do not activate named-family normalization or change executable syntax admission.
+
+| Source position | Matching behavior | Local scope |
+| --- | --- | --- |
+| Declared constructor child | Preserve the incoming matching position. | None. |
+| Collection element or canonical product factor | Preserve the incoming matching position. | None. |
+| Single or multiple abstraction body | Preserve the incoming matching position. | Ordered abstraction binders. |
+| Map source | Read references without creating matched origins. | None. |
+| Map body | Read references without creating matched origins. | Ordered map parameters. |
+| Substitution, zip, indexed element, or unknown application child | Read references without creating matched origins. | None. |
+
+The shared classifier suppresses matching inside endpoint projections and computational ancestors.
+Only an unshadowed occurrence in a matching position on the left can supply a matched origin.
+A matched named-graph value can have additional value, application, or projection uses.
+An endpoint-only named family retains its exact graph identity.
+A legacy family cannot become an ordinary value.
+
+Collection remainder payloads supply matched origins on the left and references on the right.
+Substitution variable payloads are references.
+Map parameter payloads declare local binders and do not count as outer variable uses.
+An AST indexed pattern references its collection and matches its index.
+The index remains visible on the right. It does not create a body-local lexical scope.
+The indexed element child does not create a matched origin for this classifier.
+These observations do not add indexed-pattern execution support.
+
+Canonical strings remain variables even when their spelling also names a constructor.
+Canonical constructor applications use list heads.
+The AST retains its existing distinction between declared constructor names and variable names.
+Invalid child or payload lookups return errors. Missing binder lookups return no name.
+Malformed canonical nodes fail through the existing decoder or shared reader checks.
+A failure returns no partial classified roster and leaves the original source unchanged.
+
+The [AST property map](../../formal/rocq/rewrite_extension/property-maps/SourceBindingReaderAst.json) connects the existing laws to actual-reader properties.
+The [proof reuse record](../../formal/rocq/rewrite_extension/evidence/20261114-binding-readers-r1/proof-reuse.json) records the formal source checks made before these implementations.
+The properties compare complete occurrence lists, including side, preorder coordinate, payload index, and use kind.
+They cover child-local shadowing, repeated uses, graph preservation, computational positions, source namespaces, and refusal cases.
+
 ## Name allocation and limits
 
 Generated names use the prefix `__mettail_rewrite_` and a canonical decimal counter.
