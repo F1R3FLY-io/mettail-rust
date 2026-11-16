@@ -91,7 +91,7 @@ fn compile(
     signature: &Signature,
 ) -> Result<core::TheoryRewriteV1, ValueDecodeError> {
     let (signature, rows) = prepared(value, signature)?;
-    Ok(compile_rewrite(value, "$.rule", &signature, limits(), rows, 0)?.rule)
+    Ok(compile_rewrite(value, "$.rule", &signature, limits(), rows, 0, 0)?.rule)
 }
 fn normalize(
     value: &RhoValue,
@@ -943,3 +943,5 @@ local_binder: false,
 }
 
 mod retained_output;
+
+mod source_registration;

@@ -1,0 +1,152 @@
+{
+  "task_ids": [
+    14512
+  ],
+  "new_proofs": 0,
+  "proof_reuse": "formal/rocq/rewrite_extension/evidence/20261116-source-registration-r1/proof-reuse.json",
+  "scope": "Source descriptor preparation: exact authored graph, prospective source position, sole compiled arena, full variable list, and original/compiler/premise joins. The reused registration theorems supply these obligations, not a claim that complete registration exists before typed constructor publication. Ordered witness laws apply here only to retention of the source premise roster, not runtime witness admission.",
+  "transport_contracts": [
+    "RewriteCanonicalExtensionTransport.RuleGraphAt",
+    "RewriteCanonicalExtensionTransport.ContextRosterAt",
+    "RewriteCanonicalExtensionTransport.FamilyTransportAt"
+  ],
+  "existing_property_maps": [
+    "RetainedFamilyOutputCanonical.json"
+  ],
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "a_raw_rule_has_one_graph_selection",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_covers_exact_selected_occurrences",
+        "source_registration_refuses_changed_source_and_arena_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "named_metadata_occurs_at_its_actual_canonical_rule_position",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_covers_exact_selected_occurrences",
+        "source_registration_positions_refuse_unrepresentable_offsets",
+        "source_registration_refuses_incomplete_or_reordered_batches"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "every_named_raw_rule_contributes_its_registration",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_covers_exact_selected_occurrences",
+        "source_registration_preserves_legacy_families_under_named_graphs"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteCanonicalExtensionTransport.v",
+      "source_sha256": "778d71705e957f47ac4f19e9bd6935d75c3ea8ebf3313a9d4b556295b031e3ef",
+      "law": "derived_metadata_retains_the_actual_rule_program_owner_and_complete_telescope",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_borrows_complete_scoped_telescope_and_ordered_premises",
+        "source_registration_covers_exact_selected_occurrences",
+        "source_registration_preserves_declared_collection_remainders"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "law": "registered_rule_retains_the_exact_source_program",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_covers_exact_selected_occurrences",
+        "source_registration_refuses_changed_source_and_arena_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "law": "registered_rule_retains_the_complete_parameter_telescope",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_borrows_complete_scoped_telescope_and_ordered_premises",
+        "source_registration_preserves_declared_collection_remainders"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "law": "registered_graph_preserves_both_declared_endpoint_sorts",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_refuses_invalid_headers_without_publication",
+        "source_registration_refuses_changed_source_and_arena_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "law": "grouped_members_retain_exact_graph_assignments",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_covers_exact_selected_occurrences"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteGraphStorage.v",
+      "source_sha256": "8db652956bb647950aec9ff0401569f0218c73350f3de975771ba29e290f4f39",
+      "law": "checked_storage_retains_unique_source_assignment",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_refuses_incomplete_or_reordered_batches",
+        "source_registration_covers_exact_selected_occurrences"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopedFamilyEvidence.v",
+      "source_sha256": "4210569a9b25a2d2bca2689267de9d6c8edc8f7136713245698a410c8f4a3d78",
+      "law": "source_coordinates_retain_their_exact_lookup_joins",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_refuses_changed_source_and_arena_associations",
+        "source_registration_borrows_complete_scoped_telescope_and_ordered_premises"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteEvidence.v",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "law": "ordered_witness_retains_premise_order_and_multiplicity",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs"
+      ],
+      "test_functions": [
+        "source_registration_borrows_complete_scoped_telescope_and_ordered_premises",
+        "source_registration_preserves_legacy_families_under_named_graphs",
+        "source_registration_refuses_changed_source_and_arena_associations"
+      ]
+    }
+  ]
+}

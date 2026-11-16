@@ -9,6 +9,7 @@ use mettail_grammar_core as core;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod rewrite_family;
+mod source_registration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum IntrinsicOpcode {
@@ -342,6 +343,7 @@ pub(crate) fn compile_projection_rule(
 
 #[derive(Debug)]
 pub(crate) struct CompiledSurfaceRules {
+    pub source_rewrite_start: usize,
     pub equations: Vec<core::TheoryEquationV1>,
     pub rewrites: Vec<CompiledRewriteRule>,
 }
@@ -379,16 +381,29 @@ pub(crate) fn compile_surface_rules_retained(
     let mut compiled_rewrites = Vec::new();
     for (index, (value, context)) in rewrites.iter().zip(prepared).enumerate() {
         let path = format!("$.rewrites[{index}]");
-        let compiled = compile_rewrite(value, &path, &signature, theory.limits, context, index)?;
+        let source_rule_index =
+            source_registration::source_position(theory.rewrites.len(), index, &path)?;
+        let compiled = compile_rewrite(
+            value,
+            &path,
+            &signature,
+            theory.limits,
+            context,
+            index,
+            source_rule_index,
+        )?;
         if !rewrite_names.insert(compiled.rule.name.clone()) {
             return error(path, format!("duplicate rewrite name `{}`", compiled.rule.name));
         }
         compiled_rewrites.push(compiled);
     }
-    Ok(CompiledSurfaceRules {
+    let compiled = CompiledSurfaceRules {
+        source_rewrite_start: theory.rewrites.len(),
         equations: compiled_equations,
         rewrites: compiled_rewrites,
-    })
+    };
+    compiled.source_registrations(rewrites, theory)?;
+    Ok(compiled)
 }
 
 pub(crate) fn compile_surface_rules(
@@ -411,47 +426,20 @@ pub(crate) fn compile_surface_rules(
             "bare rewrite publication cannot discard named family graph metadata",
         );
     }
-    for (index, (value, compiled)) in rewrites.iter().zip(&compiled.rewrites).enumerate() {
-        let path = format!("$.rewrites[{index}]");
-        let compiled = &compiled.rule;
-        if let Some(graph) = expect_map(value, &path)?.get("graph") {
-            let graph_path = format!("{path}.graph");
-            let name = expect_nonempty_string(graph, &graph_path)?;
-            let sort = theory
-                .sorts
-                .iter_mut()
-                .find(|sort| sort.name == name)
-                .ok_or_else(|| {
-                    ValueDecodeError::new(&graph_path, format!("unknown rewrite graph `{name}`"))
-                })?;
-            let core::TheorySortKindV1::RewriteGraph { endpoint, rewrites } = &mut sort.kind else {
-                return error(&graph_path, format!("`{name}` is not a rewrite graph"));
-            };
-            if [compiled.left, compiled.right].iter().any(|id| {
-                compiled
-                    .arena
-                    .terms
-                    .get(id.0 as usize)
-                    .map(|term| term.sort.as_str())
-                    != Some(endpoint.as_str())
-            }) {
-                return error(
-                    &graph_path,
-                    format!("both rewrite endpoints must have graph endpoint sort `{endpoint}`"),
-                );
-            }
-            let source =
-                u32::try_from(theory.rewrites.len().checked_add(index).ok_or_else(|| {
-                    ValueDecodeError::new(&graph_path, "source rewrite index overflow")
-                })?)
-                .map_err(|_| {
-                    ValueDecodeError::new(&graph_path, "source rewrite index exceeds u32::MAX")
-                })?;
-            rewrites.try_reserve(1).map_err(|_| {
-                ValueDecodeError::new(&graph_path, "rewrite graph membership allocation failed")
-            })?;
-            rewrites.push(source);
-        }
+    for row in &compiled.rewrites {
+        let Some(name) = &row.graph else { continue };
+        let sort = theory
+            .sorts
+            .iter_mut()
+            .find(|sort| &sort.name == name)
+            .ok_or_else(|| ValueDecodeError::new("$.rewrites", "registered graph is absent"))?;
+        let core::TheorySortKindV1::RewriteGraph { rewrites, .. } = &mut sort.kind else {
+            return error("$.rewrites", "registered sort is not a rewrite graph");
+        };
+        rewrites.try_reserve(1).map_err(|_| {
+            ValueDecodeError::new("$.rewrites", "rewrite graph membership allocation failed")
+        })?;
+        rewrites.push(row.source_rule_index);
     }
     theory.equations.extend(compiled.equations);
     theory
@@ -677,6 +665,8 @@ pub(crate) struct FamilyAssociation {
 #[derive(Debug)]
 pub(crate) struct CompiledRewriteRule {
     pub source_index: usize,
+    pub source_rule_index: u32,
+    pub graph: Option<String>,
     pub original_premise_count: usize,
     pub rule: core::TheoryRewriteV1,
     pub bindings: Vec<rewrite_family::ClassifiedRewriteBinding>,
@@ -692,7 +682,9 @@ fn compile_rewrite(
     limits: core::TheoryLimitsV1,
     prepared: Vec<crate::schema::rule_context::PreparedRewriteSorts>,
     source_index: usize,
+    source_rule_index: u32,
 ) -> Result<CompiledRewriteRule, ValueDecodeError> {
+    let graph = source_registration::source_graph(value, path)?.map(str::to_owned);
     let normalized =
         rewrite_family::normalize(value, path, signature, limits, prepared, source_index)?;
     let value = &normalized.value;
@@ -765,6 +757,8 @@ fn compile_rewrite(
     }
     Ok(CompiledRewriteRule {
         source_index: normalized.source_index,
+        source_rule_index,
+        graph,
         original_premise_count: normalized.original_premise_count,
         rule: core::TheoryRewriteV1 {
             name,

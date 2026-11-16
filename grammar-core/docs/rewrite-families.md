@@ -1080,3 +1080,36 @@ The [AST property map](../../formal/rocq/rewrite_extension/property-maps/Retaine
 The [canonical property map](../../formal/rocq/rewrite_extension/property-maps/RetainedFamilyOutputCanonical.json) also covers actual compiler associations.
 The tests compare scoped and collection families with independent ordinary-premise rules.
 They cover declaration order, duplicate premises, ordinary graph values, aliases, legacy families, and failure without partial rule publication.
+
+
+## Source registration descriptors
+
+A source registration descriptor connects an authored graph selection to its actual compiled rule.
+The descriptor borrows the staged theory, declared graph, and retained compiler result.
+It reads the complete variable list, endpoints, and ordered premise roots from the existing arena.
+It does not copy the arena or infer a public constructor signature from the variable list.
+
+The compiler retains two rule positions.
+The batch position identifies the original input record.
+The absolute source position identifies the rule in the prospective existing-prefix-plus-batch sequence.
+Before publication, the new rule does not yet occupy that position in the staged theory.
+For example, three existing rules make batch positions zero and two correspond to source positions three and five.
+A graphless rule between those positions remains in the sequence and contributes no descriptor.
+
+The source validator checks the complete batch before it returns descriptors.
+It checks authored graph names, both endpoint sorts, original declarations, compiler variables, and exact ordered family premise associations.
+Distinct graphs with the same endpoint remain distinct.
+Nested premises can have root identifiers that differ from their positions in the ordered root list.
+Repeated premises retain their separate positions.
+Declared collection remainders retain the role assigned by the existing compiler.
+
+A graph-owned rule can contain an admitted legacy endpoint-only family.
+The descriptor retains that family's original type and exact generated premise association.
+It does not invent a graph or ordinary value type for the family.
+The existing bare publication path uses the same source validation before it adds graph membership.
+A refusal leaves the destination theory unchanged.
+
+These descriptors prepare registration metadata.
+They do not establish complete symbolic evidence registration or authorize execution.
+Typed constructor identity, persistent owner identity, source storage, and image transport belong to the following components.
+The [source registration property map](../../formal/rocq/rewrite_extension/property-maps/SourceRewriteRegistration.json) identifies the reused formal obligations and implementation tests.

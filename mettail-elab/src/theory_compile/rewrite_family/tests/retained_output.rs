@@ -2,7 +2,7 @@ use super::*;
 use mettail_grammar_core::rewrite_family::binding_roles::BindingRole;
 use mettail_grammar_core::rewrite_family::BindingOrigin;
 
-fn graph(name: &str, endpoint: &str) -> core::TheorySortV1 {
+pub(super) fn graph(name: &str, endpoint: &str) -> core::TheorySortV1 {
     core::TheorySortV1 {
         name: name.into(),
         kind: core::TheorySortKindV1::RewriteGraph {
@@ -11,7 +11,7 @@ fn graph(name: &str, endpoint: &str) -> core::TheorySortV1 {
         },
     }
 }
-fn theory() -> core::TheoryCoreV1 {
+pub(super) fn theory() -> core::TheoryCoreV1 {
     let mut theory = core::TheoryCoreV1::structural();
     theory.profile = core::TheoryProfileV1::Oslf;
     theory.sorts = vec![

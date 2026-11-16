@@ -1,0 +1,20 @@
+{
+  "task_id": 14512,
+  "status": "passed",
+  "checked_before_implementation": true,
+  "checked_at": "2026-11-16T22:39:05.640478+00:00",
+  "baseline_commit": "b4125e83e316a200670be1a6d18d021d708303bc",
+  "g01_sources": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "reused_g01_source_modules": 151,
+  "additional_source_and_receipt_hashes": {
+    "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+    "formal/rocq/rewrite_extension/theories/RewriteCompiledContext.v": "e788573c70c29b911614acb53b79a4a2f0a1f2e2324598d336aa25352410419f",
+    "formal/rocq/rewrite_extension/evidence/20261113-context-compilation-r1/proof-result.json": "393ddaea05d72f2856717eb827bc2c2f4b4ec75174f6a55a824795023fd4ebde",
+    "formal/rocq/rewrite_extension/evidence/20261114-named-family-planning-r1/proof-reuse.json": "dcc6f098bc5569db5ddac3eed4d80ec4ea752ddeacf2a70279c0041cf27667eb"
+  },
+  "plan_notes": [
+    29507
+  ],
+  "new_proofs": 0,
+  "scope": "Source descriptor preparation and validation over the prospective prefix plus batch. Reuse P16 source graph and metadata composition, P12 exact context joins, and GraphStorage source positions. Complete constructor registration, persistent owner identity, and image transport remain separate components."
+}

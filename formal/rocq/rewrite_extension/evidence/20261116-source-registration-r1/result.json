@@ -1,0 +1,47 @@
+{
+  "task_id": 14512,
+  "status": "passed",
+  "checked_at": "2026-11-16T22:56:13.094697+00:00",
+  "proof_reuse": "proof-reuse.json",
+  "new_proofs": 0,
+  "mapped_existing_laws": 11,
+  "test_log": "tests.log",
+  "test_log_sha256": "c9aae47fea1d65a62a84f8b2d2480aa427c8ea749ea2400793cacc1f079d897f",
+  "passed": 292,
+  "failed": 0,
+  "ignored": 0,
+  "new_property_functions": 8,
+  "cases_per_property": 64,
+  "generated_cases": 512,
+  "association_mutations_per_negative_case": 24,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "incremental": false,
+  "debug_symbols": false,
+  "maximum_process_rss_kib": 1104112,
+  "elapsed_seconds": 19.15,
+  "plan_notes": [
+    29507,
+    29512
+  ],
+  "format_check": "passed",
+  "diff_check": "passed",
+  "property_map_source_and_function_check": "passed",
+  "documentation_links": "passed",
+  "prior_attempts": {
+    "tests-fixtures-r1.log": "All270 pre-existing library tests passed. Three new properties used invalid fixtures: repeated quantified binder names, or a graph root inconsistent with the existing registry. Fixtures now retain one nested quantifier plus duplicate guards, and use the existing Carry constructor for collection remainders. Implementation checks were not weakened."
+  },
+  "source_hashes": {
+    "mettail-elab/src/theory_compile.rs": "f777ca02b9cd89ae5067ad4f83bfd459c0d0831165a84e2f32799bd8e18610a8",
+    "mettail-elab/src/theory_compile/source_registration.rs": "0658966b74bc125a9e75ee1b697f7648d9ae8609fff63059e919024c86fc295b",
+    "mettail-elab/src/theory_compile/rewrite_family/tests.rs": "e24d92c0e1d47882835600e7a3d3d92de425190c6bda1acf721a0abfe1798458",
+    "mettail-elab/src/theory_compile/rewrite_family/tests/retained_output.rs": "7f2f7bf2d68c04cfb04f37a9bd1f3eab4c753e6285a79d2a5ce7c7f835ac6d3c",
+    "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs": "b8f5495a0eb65f85bc761ac3b9c79290de06a8a2a5076131771bc9b2fd832b4a",
+    "grammar-core/docs/rewrite-families.md": "0822ce2efc10829cd1caba0d592c4d66b2b38ee463e8be302f69dda11cb85728",
+    "formal/rocq/rewrite_extension/property-maps/SourceRewriteRegistration.json": "0e233351521202d70e5f142aa76738a568a8c3b454df48c3021fd7d4ba96b072"
+  },
+  "scope": "Exact source registration descriptors and validation over the prospective source roster. Existing source arena and premise associations are borrowed. Complete typed evidence constructor registration, persistent owner identity, source persistence, and image transport remain tasks14513/14514.",
+  "warnings": "Three library dead-code warnings remain: an existing decoded context payload, retained use census, and borrowed descriptor fields whose next production consumer is source persistence. No warnings were suppressed."
+}
