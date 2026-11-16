@@ -5,15 +5,113 @@ use crate::language::{
 };
 use crate::pattern::{Pattern, PatternTerm};
 use crate::types::{CollectionType, TypeExpr};
-use mettail_grammar_core::rewrite_family::binding_roles::{PayloadRole, RewriteBindingReader};
+use mettail_grammar_core::rewrite_family::binding_roles::{
+    BindingDeclaration, BindingType, PayloadRole, RewriteBindingReader,
+};
 use mettail_grammar_core::rewrite_family::{
     plan_rewrite_families, RewriteFamilyDeclaration, RewriteFamilyError, RewriteFamilyInput,
     RewriteFamilyLocation, RewriteFamilyPlan, RewriteFamilyProblem, RewriteFamilyReader,
     RewritePatternKind, RewriteSide,
 };
+use mettail_grammar_core::rewrite_family::{RewriteGraphError, RewriteGraphRegistry};
 use mettail_grammar_core::term_param_walk::{TermParamLeaf, TermParamLeafKind, TermParamLeaves};
 use proc_macro2::{Ident, Span};
 use std::borrow::Cow;
+
+#[derive(Debug)]
+pub struct PreparedRewriteBinding {
+    pub context_index: usize,
+    pub original: TypedParam,
+    pub value_type: Option<TypeExpr>,
+    pub binding_type: BindingType<String>,
+}
+
+impl PreparedRewriteBinding {
+    pub fn declaration(&self) -> BindingDeclaration<&Ident, &RuleContextType, &str> {
+        BindingDeclaration {
+            context_index: self.context_index,
+            name: &self.original.name,
+            original_type: &self.original.ty,
+            binding_type: match &self.binding_type {
+                BindingType::Ordinary => BindingType::Ordinary,
+                BindingType::NamedGraph(graph) => BindingType::NamedGraph(graph.as_str()),
+                BindingType::LegacyFamily => BindingType::LegacyFamily,
+            },
+        }
+    }
+}
+
+pub fn prepare_rewrite_context(
+    context: &[TypedParam],
+    registry: &RewriteGraphRegistry<'_>,
+) -> syn::Result<Vec<PreparedRewriteBinding>> {
+    let mut prepared = Vec::new();
+    for (context_index, parameter) in context.iter().enumerate() {
+        let value_type = match &parameter.ty {
+            RuleContextType::Ordinary(ty) => Some(ty.normalize_rewrite_aliases(registry)?),
+            RuleContextType::RewriteFamily { domains, result } => {
+                let resolved = if let TypeExpr::Base(name) = result {
+                    match registry.resolve_alias(&name.to_string()) {
+                        Ok(_) => true,
+                        Err(RewriteGraphError::MissingAlias) => false,
+                        Err(cause) => {
+                            return Err(syn::Error::new(
+                                name.span(),
+                                format!("cannot resolve rewrite alias for `{name}`: {cause:?}"),
+                            ));
+                        },
+                    }
+                } else {
+                    false
+                };
+                if resolved {
+                    let mut ty = TypeExpr::RewriteAlias(Box::new(result.clone()));
+                    for domain in domains.iter().rev() {
+                        ty = TypeExpr::Arrow {
+                            domain: Box::new(domain.clone()),
+                            codomain: Box::new(ty),
+                        };
+                    }
+                    Some(ty.normalize_rewrite_aliases(registry)?)
+                } else {
+                    if result.contains_rewrite_alias()
+                        || domains.iter().any(TypeExpr::contains_rewrite_alias)
+                    {
+                        return Err(syn::Error::new(
+                            parameter.name.span(),
+                            "unresolved aliases cannot occur inside a legacy family descriptor",
+                        ));
+                    }
+                    None
+                }
+            },
+        };
+        let binding_type = if let Some(ty) = &value_type {
+            let mut terminal = ty;
+            while let TypeExpr::Arrow { codomain, .. } = terminal {
+                terminal = codomain;
+            }
+            match terminal {
+                TypeExpr::Base(name) if registry.graph(&name.to_string()).is_some() => {
+                    BindingType::NamedGraph(name.to_string())
+                },
+                _ => BindingType::Ordinary,
+            }
+        } else {
+            BindingType::LegacyFamily
+        };
+        push(
+            &mut prepared,
+            PreparedRewriteBinding {
+                context_index,
+                original: parameter.clone(),
+                value_type,
+                binding_type,
+            },
+        )?;
+    }
+    Ok(prepared)
+}
 
 #[derive(Clone, Copy)]
 enum Sort<'a> {
@@ -851,3 +949,6 @@ mod tests {
 
 #[cfg(test)]
 mod binding_roles_tests;
+
+#[cfg(test)]
+mod context_preparation_tests;

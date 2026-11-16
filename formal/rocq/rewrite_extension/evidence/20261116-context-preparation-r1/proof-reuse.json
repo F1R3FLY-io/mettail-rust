@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checked_before_implementation": true,
+  "checked_at": "2026-11-16T15:40:00.860431+00:00",
+  "baseline_commit": "e0c40b5795584d1cf04b6fdc71557a67eef2e5a0",
+  "reused_source_modules": 151,
+  "g01_sources": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "g01_sources_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+  "binding_role_source": "formal/rocq/rewrite_extension/theories/RewriteBindingRoles.v",
+  "binding_role_source_sha256": "5141b0ec18d5a40fa29c9b62e4ba47841661fc4aa854580324d8594aef537096",
+  "kernel_receipt": "formal/rocq/rewrite_extension/evidence/20261106-binding-roles-r1/kernel.json",
+  "kernel_receipt_sha256": "9f6745949b19a223b664fd803c16639e43b20fc2d6676e252c56e1186ceabe42",
+  "new_proofs": 0,
+  "scope": "Prepare original rewrite context types using existing alias normalization and retain source observations for the shared binding classifier. No registration storage or graph-qualified execution change is covered."
+}
