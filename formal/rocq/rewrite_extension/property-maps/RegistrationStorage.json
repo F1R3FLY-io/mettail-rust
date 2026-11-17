@@ -1,0 +1,183 @@
+{
+  "task_ids": [
+    14513,
+    14514
+  ],
+  "proof_evidence": "formal/rocq/rewrite_extension/evidence/20261116-registration-storage-r1",
+  "scope": "Exact source registrations and typed constructor arguments, source-bound image metadata and byte framing. Complete runtime evidence admission and execution are separate components.",
+  "reused_maps": [
+    "SourceRewriteRegistration.json"
+  ],
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "publication_has_exact_roster",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "stored_rows_retain_the_complete_source",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "public_domain_contains_exactly_prepared_value_sorts",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "call_positions_select_their_exact_prepared_sorts",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "absent_value_sorts_have_no_call_slot",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+      "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+      "law": "legacy_rows_retain_their_required_premise",
+      "test_files": [
+        "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "stored_registration_keeps_original_order_and_exact_call_positions",
+        "legacy_registration_keeps_premise_without_a_value_slot",
+        "registration_refuses_changed_constructor_context_and_premise_associations"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "comparison_preserves_the_exact_chunk_and_suffix",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "comparison_accepts_the_exact_chunk_and_suffix",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "source_record_comparison_preserves_all_bytes_and_suffix",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "source_record_comparison_accepts_exact_encoding",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "successful_decode_retains_the_source_row_and_exact_tail",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+      "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+      "law": "failed_comparison_publishes_no_row",
+      "test_files": [
+        "grammar-core/src/theory_image_codec/registration/tests.rs",
+        "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs"
+      ],
+      "test_functions": [
+        "source_record_comparison_retains_exact_prefix_and_suffix",
+        "source_record_comparison_refuses_every_truncated_field",
+        "registration_images_refuse_missing_reordered_and_foreign_records"
+      ]
+    }
+  ],
+  "additional_properties": [
+    "constructor_collision_and_late_failure_publish_nothing",
+    "registration_images_use_actual_program_origins_and_complete_source_rosters",
+    "scoped_registration_retains_committed_types_and_ordered_premises",
+    "source_record_coordinates_refuse_wire_overflow",
+    "projected_host_append_preserves_source_registration_identities",
+    "original_occurrences_survive_projection_normalization"
+  ]
+}

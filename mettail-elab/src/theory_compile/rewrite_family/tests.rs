@@ -945,3 +945,5 @@ local_binder: false,
 mod retained_output;
 
 mod source_registration;
+
+mod registration_storage;

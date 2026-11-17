@@ -363,6 +363,7 @@ pub(crate) fn compile_surface_rules_retained(
             allow_aliases,
         )?);
     }
+    let reservations = source_registration::reserve_constructors(rewrites, &prepared, theory)?;
     let signature = Signature::from_theory(theory);
     let mut equation_names = BTreeSet::new();
     let mut compiled_equations = Vec::new();
@@ -383,7 +384,7 @@ pub(crate) fn compile_surface_rules_retained(
         let path = format!("$.rewrites[{index}]");
         let source_rule_index =
             source_registration::source_position(theory.rewrites.len(), index, &path)?;
-        let compiled = compile_rewrite(
+        let mut compiled = compile_rewrite(
             value,
             &path,
             &signature,
@@ -392,6 +393,7 @@ pub(crate) fn compile_surface_rules_retained(
             index,
             source_rule_index,
         )?;
+        compiled.constructor = reservations[index];
         if !rewrite_names.insert(compiled.rule.name.clone()) {
             return error(path, format!("duplicate rewrite name `{}`", compiled.rule.name));
         }
@@ -416,16 +418,32 @@ pub(crate) fn compile_surface_rules(
     let theory = &mut staged;
     let compiled = compile_surface_rules_retained(equations, rewrites, theory, true)?;
     if compiled.rewrites.iter().any(|rule| {
-        rule.plan
-            .families
-            .iter()
-            .any(|family| family.graph.is_some())
+        rule.graph.is_none()
+            && rule
+                .plan
+                .families
+                .iter()
+                .any(|family| family.graph.is_some())
     }) {
         return error(
             "$.rewrites",
             "bare rewrite publication cannot discard named family graph metadata",
         );
     }
+    let descriptors = compiled.source_registrations(rewrites, theory)?;
+    let mut registrations = Vec::new();
+    registrations.try_reserve(descriptors.len()).map_err(|_| {
+        ValueDecodeError::new("$.rewrites", "registration storage allocation failed")
+    })?;
+    for descriptor in descriptors {
+        registrations.push(descriptor.to_owned()?);
+    }
+    theory
+        .rewrite_registrations
+        .try_reserve(registrations.len())
+        .map_err(|_| {
+            ValueDecodeError::new("$.rewrites", "registration publication allocation failed")
+        })?;
     for row in &compiled.rewrites {
         let Some(name) = &row.graph else { continue };
         let sort = theory
@@ -441,6 +459,7 @@ pub(crate) fn compile_surface_rules(
         })?;
         rewrites.push(row.source_rule_index);
     }
+    theory.rewrite_registrations.extend(registrations);
     theory.equations.extend(compiled.equations);
     theory
         .rewrites
@@ -664,6 +683,7 @@ pub(crate) struct FamilyAssociation {
 
 #[derive(Debug)]
 pub(crate) struct CompiledRewriteRule {
+    pub constructor: Option<u32>,
     pub source_index: usize,
     pub source_rule_index: u32,
     pub graph: Option<String>,
@@ -756,6 +776,7 @@ fn compile_rewrite(
         });
     }
     Ok(CompiledRewriteRule {
+        constructor: None,
         source_index: normalized.source_index,
         source_rule_index,
         graph,

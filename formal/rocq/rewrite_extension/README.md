@@ -249,3 +249,35 @@ Older contracts retain their original name convention.
 Both paths require exact declaration coverage and unique assumption queries.
 The source-observation contracts do not prove that current Rust accepts the new extension.
 The implementation tasks must supply the mapped behavior properties.
+
+## Source registration storage and image framing
+
+Tasks 14513 and 14514 add two bounded proof components.
+`RewriteRegistrationCallDomain` preserves original declaration order, exact value-call positions, and mandatory legacy premises.
+`RewriteRegistrationImageFrame` proves exact source-record comparison, suffix preservation, and refusal without record publication.
+Each component has six closed laws.
+The existing source-registration and scalar-encoding laws remain explicit dependencies of the implementation argument.
+
+The [source receipt](evidence/20261116-registration-storage-r1/proof-result.json) and [image receipt](evidence/20261116-registration-storage-r1/image-proof-result.json) record the checks before implementation.
+The [property map](property-maps/RegistrationStorage.json) connects all twelve laws to implementation behavior.
+These checks do not establish complete runtime derivation admission or transformer execution.
+
+Run these commands from the repository root.
+Keep generated proof objects in the disk-backed build directory.
+
+```sh
+mkdir -p target/formal/registration-storage
+cp formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v target/formal/registration-storage/
+cp formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v target/formal/registration-storage/
+cp formal/rocq/rewrite_extension/evidence/20261116-registration-storage-r1/Assumptions.v target/formal/registration-storage/
+cp formal/rocq/rewrite_extension/evidence/20261116-registration-storage-r1/ImageAssumptions.v target/formal/registration-storage/
+cd target/formal/registration-storage
+systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 sh -c '
+  coqc -Q . Registration RewriteRegistrationCallDomain.v &&
+  coqc -Q . Registration Assumptions.v &&
+  coqchk -silent -Q . Registration Registration.RewriteRegistrationCallDomain &&
+  coqc -Q . Registration RewriteRegistrationImageFrame.v &&
+  coqc -Q . Registration ImageAssumptions.v &&
+  coqchk -silent -Q . Registration Registration.RewriteRegistrationImageFrame
+' > proof.log 2>&1
+```

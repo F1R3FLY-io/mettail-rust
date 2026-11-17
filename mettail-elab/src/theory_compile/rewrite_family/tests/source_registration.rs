@@ -2,7 +2,7 @@ use super::retained_output::theory;
 use super::*;
 use crate::theory_compile::source_registration::source_position;
 
-fn selected(mut raw: RhoValue, name: &str, owner: Option<&str>) -> RhoValue {
+pub(super) fn selected(mut raw: RhoValue, name: &str, owner: Option<&str>) -> RhoValue {
     let RhoValue::Map(fields) = &mut raw else {
         unreachable!()
     };
@@ -13,7 +13,7 @@ fn selected(mut raw: RhoValue, name: &str, owner: Option<&str>) -> RhoValue {
     raw
 }
 
-fn identity(name: &str, owner: Option<&str>) -> RhoValue {
+pub(super) fn identity(name: &str, owner: Option<&str>) -> RhoValue {
     selected(rule(vec![typed("p", text("P"))], text("p"), text("p"), vec![]), name, owner)
 }
 
@@ -26,7 +26,7 @@ fn with_prefix(count: usize) -> core::TheoryCoreV1 {
     owner
 }
 
-fn scoped(owner: &str, prior: usize) -> RhoValue {
+pub(super) fn scoped(owner: &str, prior: usize) -> RhoValue {
     let wrap = |side| node("New", [node("^", [text("x"), projection(side, "f", &["x".into()])])]);
     let nested = node("forall", [text("xs"), text("element"), node("guard", [node("true", [])])]);
     selected(
@@ -76,7 +76,13 @@ proptest! {
             prop_assert_eq!(descriptor.compiled.rule.arena.variables.len(), 1);
             prop_assert_eq!(descriptor.compiled.rule.arena.variables[0].name.as_str(), "p");
         }
-        prop_assert_eq!(&owner, &before); prop_assert_eq!(&inputs, &original);
+        let mut expected_owner = before.clone();
+        expected_owner.constructors.extend(owners.iter().enumerate().filter_map(|(i, graph)| match graph {
+            1 | 2 => Some(constructor(&format!("Rule{i}"), vec!["P".into()], if *graph == 1 {"R"} else {"S"})),
+            _ => None,
+        }));
+        prop_assert_eq!(&owner, &expected_owner); prop_assert_eq!(&inputs, &original);
+        let mut owner = before;
         compile_surface_rules(&[], &inputs, &mut owner).unwrap();
         for name in ["R", "S"] {
             let core::TheorySortKindV1::RewriteGraph{rewrites,..} = &owner.sorts.iter().find(|sort|sort.name==name).unwrap().kind else {unreachable!()};
@@ -133,7 +139,10 @@ proptest! {
         prop_assert_eq!(row.bindings[0].prepared.value_sort.as_deref(),None);
         prop_assert_eq!(row.bindings[0].prepared.family_result.as_deref(),Some(sort));
         prop_assert_eq!(row.rule.arena.variables[row.families[0].source.0 as usize].sort.as_str(),sort);
-        prop_assert_eq!(&owner,&before);
+        let mut expected_owner=before.clone();
+        expected_owner.constructors.push(constructor("Legacy",vec![],if second {"S"} else {"R"}));
+        prop_assert_eq!(&owner,&expected_owner);
+        let mut owner=before;
         compile_surface_rules(&[],&[input],&mut owner).unwrap();
         prop_assert_eq!(owner.rewrites.len(),1);
     }
@@ -176,9 +185,10 @@ proptest! {
 
     #[test]
     fn source_registration_refuses_incomplete_or_reordered_batches(offset in 0usize..5) {
-        let mut owner=with_prefix(offset);
+        let owner=with_prefix(offset);
         let inputs=vec![identity("First",Some("R")),identity("Second",None),identity("Third",Some("S"))];
         for mutation in 0..4 {
+            let mut owner=owner.clone();
             let mut batch=compile_surface_rules_retained(&[],&inputs,&mut owner,true).unwrap();
             match mutation {0=>{batch.rewrites.pop();},1=>batch.rewrites.swap(0,2),2=>batch.rewrites[0].graph=None,_=>{
                 let core::TheorySortKindV1::RewriteGraph{rewrites,..}=&mut owner.sorts.iter_mut().find(|s|s.name=="R").unwrap().kind else {unreachable!()};

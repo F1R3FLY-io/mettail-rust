@@ -25,6 +25,8 @@ use crate::{
     TheoryWorkChargeV1, THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
 };
 
+mod registration;
+
 const THEORY_IMAGE_MAGIC: &[u8; 8] = b"MTTHIMG1";
 const RIGHT_COUNT: u16 = 12;
 
@@ -275,6 +277,7 @@ impl TheorySemanticImageV1 {
         for source in &language.theory.actions {
             actions.push(decode_action(&mut reader, source.domain.len(), limits, &mut totals)?);
         }
+        let rewrite_registrations = registration::decode(&mut reader, language)?;
         if !reader.is_empty() {
             return Err(TheoryImageError::TrailingBytes);
         }
@@ -286,6 +289,7 @@ impl TheorySemanticImageV1 {
             grammar_fingerprint,
             theory_fingerprint,
             resource_profile,
+            rewrite_registrations,
             sorts,
             constructors,
             rules,
@@ -437,6 +441,10 @@ fn encode_image<S: ImageSink>(
         write_u16(sink, encode_rights(&action.required_rights))?;
         write_u32(sink, action.grade.0)?;
         encode_action_execution(sink, &action.execution)?;
+    }
+    write_count(sink, image.rewrite_registrations.len())?;
+    for row in &image.rewrite_registrations {
+        registration::encode(sink, row)?;
     }
     Ok(())
 }
@@ -2281,6 +2289,7 @@ mod accounted_fingerprint_tests {
 
     fn empty_image() -> TheorySemanticImageV1 {
         TheorySemanticImageV1 {
+            rewrite_registrations: Vec::new(),
             abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
             compiler_abi: 0,
             primitive_substrate_abi: 0,

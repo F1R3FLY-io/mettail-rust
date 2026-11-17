@@ -1,6 +1,6 @@
 use super::*;
 
-fn canonical_membership_fixture(owners: &[u8], equation_count: usize) -> LanguageCoreV1 {
+pub(super) fn canonical_membership_fixture(owners: &[u8], equation_count: usize) -> LanguageCoreV1 {
     use mettail_elab::canonical::RhoValue;
     use std::collections::BTreeMap;
     fn s(value: &str) -> RhoValue {
@@ -74,6 +74,64 @@ fn graph_sort(name: &str, endpoint: &str, rewrites: Vec<u32>) -> TheorySortV1 {
     }
 }
 
+pub(super) fn register_fixture_graphs(language: &mut LanguageCoreV1) {
+    use mettail_grammar_core::{
+        CanonicalValue, TheoryRewriteBindingV1, TheoryRewriteContextV1, TheoryRewriteRegistrationV1,
+    };
+    let mut assigned = std::collections::BTreeMap::new();
+    for sort in &language.theory.sorts {
+        if let TheorySortKindV1::RewriteGraph { rewrites, .. } = &sort.kind {
+            for source in rewrites {
+                assigned.insert(*source, sort.name.clone());
+            }
+        }
+    }
+    for (source, graph) in assigned {
+        let rule = &language.theory.rewrites[source as usize];
+        let mut declarations = rule
+            .arena
+            .variables
+            .iter()
+            .filter_map(|variable| variable.context_index.map(|position| (position, variable)))
+            .collect::<Vec<_>>();
+        declarations.sort_by_key(|(position, _)| *position);
+        let context = declarations
+            .iter()
+            .enumerate()
+            .map(|(index, (position, variable))| TheoryRewriteContextV1 {
+                context_index: index as u32,
+                name: variable.name.clone(),
+                original_type: CanonicalValue::String(variable.sort.clone()),
+                value_sort: Some(variable.sort.clone()),
+                call_index: Some(index as u32),
+                binding: TheoryRewriteBindingV1::Ordinary {
+                    variable: variable.id,
+                    normalized_context_index: *position,
+                },
+            })
+            .collect::<Vec<_>>();
+        let constructor = language.theory.constructors.len() as u32;
+        language.theory.constructors.push(TheoryConstructorV1 {
+            name: rule.name.clone(),
+            domain: declarations
+                .iter()
+                .map(|(_, variable)| variable.sort.clone())
+                .collect(),
+            codomain: graph.clone(),
+        });
+        language
+            .theory
+            .rewrite_registrations
+            .push(TheoryRewriteRegistrationV1 {
+                constructor,
+                source,
+                graph,
+                original_premise_count: rule.arena.premise_roots.len() as u32,
+                context,
+            });
+    }
+}
+
 fn graph_fixture(owners: &[u8], equations: usize, salt: u16) -> LanguageCoreV1 {
     let mut language = fixture();
     let equation = language.theory.equations[0].clone();
@@ -111,6 +169,7 @@ fn graph_fixture(owners: &[u8], equations: usize, salt: u16) -> LanguageCoreV1 {
         .theory
         .sorts
         .push(graph_sort(&format!("Higher_{salt}"), &first, Vec::new()));
+    register_fixture_graphs(&mut language);
     language
 }
 

@@ -3325,6 +3325,7 @@ pub(crate) mod tests {
             },
         ];
         TheorySemanticImageV1 {
+            rewrite_registrations: Vec::new(),
             abi: 0,
             compiler_abi: 0,
             primitive_substrate_abi: 0,

@@ -30,6 +30,10 @@ mod normalize;
 mod precedence;
 mod projection_core;
 pub mod rewrite_family;
+mod rewrite_registration;
+pub use rewrite_registration::{
+    TheoryRewriteBindingV1, TheoryRewriteContextV1, TheoryRewriteRegistrationV1,
+};
 mod runtime;
 mod semantic_machine;
 mod semantic_term;

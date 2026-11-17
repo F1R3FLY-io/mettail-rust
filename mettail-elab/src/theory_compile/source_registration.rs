@@ -30,6 +30,123 @@ pub(super) fn source_graph<'a>(
         .transpose()
 }
 
+pub(super) fn reserve_constructors(
+    originals: &[RhoValue],
+    prepared: &[Vec<crate::schema::rule_context::PreparedRewriteSorts>],
+    theory: &mut core::TheoryCoreV1,
+) -> Result<Vec<Option<u32>>, ValueDecodeError> {
+    let mut names = theory
+        .constructors
+        .iter()
+        .map(|row| row.name.clone())
+        .collect::<BTreeSet<_>>();
+    let mut reservations = Vec::new();
+    reservations.try_reserve(originals.len()).map_err(|_| {
+        ValueDecodeError::new("$.rewrites", "constructor reservation allocation failed")
+    })?;
+    for (index, (raw, context)) in originals.iter().zip(prepared).enumerate() {
+        let path = format!("$.rewrites[{index}]");
+        let Some(selected) = source_graph(raw, &path)? else {
+            reservations.push(None);
+            continue;
+        };
+        graph(theory, selected, &path)?;
+        let name = required_string(expect_map(raw, &path)?, "name", &path)?;
+        if !names.insert(name.into()) {
+            return error(
+                &path,
+                format!("derivation constructor `{name}` conflicts with an existing constructor"),
+            );
+        }
+        let position = source_position(theory.constructors.len(), 0, &path)?;
+        let mut domain = Vec::new();
+        domain
+            .try_reserve(context.len())
+            .map_err(|_| ValueDecodeError::new(&path, "constructor domain allocation failed"))?;
+        domain.extend(context.iter().filter_map(|row| row.value_sort.clone()));
+        theory.constructors.try_reserve(1).map_err(|_| {
+            ValueDecodeError::new(&path, "constructor reservation allocation failed")
+        })?;
+        theory.constructors.push(core::TheoryConstructorV1 {
+            name: name.into(),
+            domain,
+            codomain: selected.into(),
+        });
+        reservations.push(Some(position));
+    }
+    Ok(reservations)
+}
+
+impl SourceRegistration<'_> {
+    pub(super) fn to_owned(&self) -> Result<core::TheoryRewriteRegistrationV1, ValueDecodeError> {
+        let compiled = self.compiled;
+        let mut context = Vec::new();
+        context.try_reserve(compiled.bindings.len()).map_err(|_| {
+            ValueDecodeError::new("$.rewrites", "registration context allocation failed")
+        })?;
+        let mut call = 0usize;
+        let mut ordinary = 0usize;
+        let mut family = 0usize;
+        for (index, entry) in compiled.bindings.iter().enumerate() {
+            let prepared = &entry.prepared;
+            let call_index = if prepared.value_sort.is_some() {
+                let index = source_position(0, call, "$.rewrites")?;
+                call += 1;
+                Some(index)
+            } else {
+                None
+            };
+            let binding = match &entry.role {
+                BindingRole::OrdinaryValue => {
+                    let association = &compiled.ordinary[ordinary];
+                    ordinary += 1;
+                    core::TheoryRewriteBindingV1::Ordinary {
+                        variable: association.variable,
+                        normalized_context_index: association.normalized_context_index,
+                    }
+                },
+                BindingRole::EndpointFamily { .. } => {
+                    let association = &compiled.families[family];
+                    let plan = compiled.plan.families[family].clone();
+                    family += 1;
+                    core::TheoryRewriteBindingV1::Family {
+                        source: association.source,
+                        target: association.target,
+                        premise_index: source_position(0, association.premise_index, "$.rewrites")?,
+                        premise: association.premise,
+                        domains: prepared.family_domains.clone(),
+                        result: prepared.family_result.clone().ok_or_else(|| {
+                            ValueDecodeError::new("$.rewrites", "family result is absent")
+                        })?,
+                        plan,
+                    }
+                },
+            };
+            context.push(core::TheoryRewriteContextV1 {
+                context_index: source_position(0, index, "$.rewrites")?,
+                name: prepared.binding.name.clone(),
+                original_type: crate::schema::to_core_value(&prepared.binding.original_type),
+                value_sort: prepared.value_sort.clone(),
+                call_index,
+                binding,
+            });
+        }
+        Ok(core::TheoryRewriteRegistrationV1 {
+            constructor: compiled.constructor.ok_or_else(|| {
+                ValueDecodeError::new("$.rewrites", "derivation constructor is absent")
+            })?,
+            source: compiled.source_rule_index,
+            graph: self.graph.name.clone(),
+            original_premise_count: source_position(
+                0,
+                compiled.original_premise_count,
+                "$.rewrites",
+            )?,
+            context,
+        })
+    }
+}
+
 fn graph<'a>(
     theory: &'a core::TheoryCoreV1,
     name: &str,
@@ -91,9 +208,33 @@ impl CompiledSurfaceRules {
                 );
             }
             compiled.validate_source_associations(raw, owner, &path)?;
+            if compiled.graph.is_some() != compiled.constructor.is_some() {
+                return error(
+                    &path,
+                    "source registration constructor selection differs from its graph",
+                );
+            }
             if let Some(name) = &compiled.graph {
                 let graph_path = format!("{path}.graph");
                 let (graph, endpoint) = graph(owner, name, &graph_path)?;
+                let constructor = compiled
+                    .constructor
+                    .and_then(|index| owner.constructors.get(index as usize))
+                    .ok_or_else(|| {
+                        ValueDecodeError::new(&path, "source registration constructor is absent")
+                    })?;
+                if constructor.name != compiled.rule.name
+                    || constructor.codomain != *name
+                    || !constructor.domain.iter().map(String::as_str).eq(compiled
+                        .bindings
+                        .iter()
+                        .filter_map(|row| row.prepared.value_sort.as_deref()))
+                {
+                    return error(
+                        &path,
+                        "source registration constructor has a different call signature",
+                    );
+                }
                 if [compiled.rule.left, compiled.rule.right].iter().any(|id| {
                     compiled
                         .rule

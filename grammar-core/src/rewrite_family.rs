@@ -4,6 +4,7 @@ pub use named_graphs::{
     ResolvedRewriteGraph, RewriteGraphDeclaration, RewriteGraphError, RewriteGraphRegistry,
 };
 
+use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,13 +65,13 @@ pub struct RewriteFamilyInput<N, S> {
     pub sort: S,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RewriteSide {
     Left,
     Right,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RewriteFamilyLocation {
     Pattern {
         side: RewriteSide,
@@ -133,7 +134,7 @@ pub struct BinderRename {
     pub name: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BindingOrigin {
     Context {
         context_index: usize,
@@ -145,7 +146,7 @@ pub enum BindingOrigin {
     },
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
 pub struct NormalizedFamily<G = ()> {
     pub context_index: usize,
     pub source: String,

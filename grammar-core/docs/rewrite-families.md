@@ -1067,10 +1067,10 @@ A matched value of type `R` remains an ordinary value.
 Distinct graphs with the same endpoint retain distinct identities.
 A legacy family retains an absent graph identity.
 
-The existing bare-output operations call the retained operations once.
-They reject a complete batch if projection would discard named family metadata.
-They install only batches that pass this check.
-They do not retry a refused named family as a legacy family.
+The existing publication operations call the retained operations once.
+Canonical publication retains named family metadata for graph-selected rules in the source registration table.
+A graphless named family still requires its separate family publication path.
+A refusal leaves the destination unchanged.
 
 These return boundaries supply the existing derivation registration work.
 They do not establish stored derivation execution, graph-qualified matching, or complete primary DDL admission.
@@ -1111,5 +1111,64 @@ A refusal leaves the destination theory unchanged.
 
 These descriptors prepare registration metadata.
 They do not establish complete symbolic evidence registration or authorize execution.
-Typed constructor identity, persistent owner identity, source storage, and image transport belong to the following components.
+The source table and semantic image retain these associations as described below.
 The [source registration property map](../../formal/rocq/rewrite_extension/property-maps/SourceRewriteRegistration.json) identifies the reused formal obligations and implementation tests.
+
+
+## Stored source registrations and semantic images
+
+Each graph-selected rule reserves one actual typed constructor before rule compilation.
+The constructor name is the rule name. Its result is the selected graph.
+An existing constructor with that name causes refusal before publication.
+Graphless rules reserve no derivation constructor.
+
+The constructor arguments follow the original declaration order.
+Each prepared declaration with a value sort contributes one argument.
+A named family retains its complete function type, such as `[Name -> R]`.
+A legacy endpoint family has no ordinary value argument. Its ordered premise association remains mandatory.
+The complete compiled variable list stays in the source arena.
+
+`TheoryCoreV1::rewrite_registrations` stores constructor and source indices, graph identity, original premise count, and original context rows.
+Each context row retains its original type, value sort, call position, and actual compiled variable or family association.
+A family row also retains its original normalization coordinates and ordered arguments.
+Original type expressions and pattern coordinates record source provenance. They do not independently authorize execution.
+
+For example, an original context `f:[Name -> R], q:Proc` produces constructor arguments `[Name -> R], Proc`.
+The normalized arena can place `q` before the generated family source variable.
+The stored original positions and normalized variable associations preserve this difference.
+The validator checks complete coverage, exact constructor signatures, graph assignments, variables, and ordered family premises.
+
+The semantic image resolves these source references to its actual typed identifiers.
+Two programs precede each source rewrite for every equation.
+Thus, equation count two and rewrite index three select program seven.
+The validator also requires that program's actual origin to be `Rewrite { source: 3 }`.
+
+The image retains exact context metadata and commitments to original type expressions.
+It uses the same source-bound commitment mechanism as existing guard payloads.
+The source artifact retains the complete original type values.
+The image decoder requires that authoritative source artifact.
+It compares incoming registration bytes against the shared encoder's source-derived output before returning a record.
+This comparison checks every field, tag, count, and vector position without another metadata decoder.
+Truncation, mismatched bytes, and trailing bytes cause refusal.
+
+Source admission checks context, coordinate, name, sort-reference, and original-type payload limits before image projection.
+Image admission applies the corresponding cumulative metadata limits.
+Host projection retains the base registration vector while it appends host and projection records.
+
+The complete source schema is `mettail-language-core-value/8`, and the theory ABI is six.
+The semantic image ABI and compiler ABI are seven.
+The language ABI remains six because its fingerprint already includes the theory fingerprint.
+The primitive substrate ABI remains one.
+Older source schemas and image versions do not satisfy current admission.
+
+The [registration property map](../../formal/rocq/rewrite_extension/property-maps/RegistrationStorage.json) connects the formal laws to behavior properties.
+The [source-domain proof](../../formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v) checks declaration retention and constructor arguments.
+The [image-frame proof](../../formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v) checks exact prefix comparison, suffix retention, and refusal without publication.
+Existing source-registration and graph-position laws remain applicable.
+Complete witness admission, endpoint projection, transformer execution, and graph-qualified matching remain separate components.
+
+Source occurrence positions refer to the original syntax before projection normalization.
+A wide projection can disappear during normalization, so its following source position can exceed the compiled arena size.
+Registration preserves these positions with checked wire conversion.
+Image admission bounds the total stored coordinates before projection allocates memory.
+Nested image vectors and strings use fallible allocation and return the existing allocation error.

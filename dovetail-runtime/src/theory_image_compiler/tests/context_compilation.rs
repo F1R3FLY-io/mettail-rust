@@ -61,6 +61,7 @@ fn context_fixture() -> LanguageCoreV1 {
     language.theory.equations[0].arena = arena;
     language.theory.equations[0].left = TheoryTermId(1);
     language.theory.equations[0].right = TheoryTermId(5);
+    super::graph_carrier::register_fixture_graphs(&mut language);
     language
 }
 
@@ -74,6 +75,7 @@ proptest! {
             arena.variables[0].name = format!("p{salt}");
             arena.variables[0].binding_role = role.clone();
         }
+        language.theory.rewrite_registrations[0].context[0].name=format!("p{salt}");
         language.validate().unwrap();
         let limits = TheoryImageAdmissionLimits::default();
         let image = compile_theory_semantic_image(&language, limits).unwrap();

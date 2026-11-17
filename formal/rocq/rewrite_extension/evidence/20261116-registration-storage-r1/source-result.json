@@ -1,0 +1,111 @@
+{
+  "task_id": 14513,
+  "related_task_id": 14514,
+  "status": "passed",
+  "checked_at": "2026-11-17T02:23:22.638107+00:00",
+  "scope": "Typed source constructor publication and complete source registration storage, batched with source-exact semantic image transport.",
+  "source_hashes": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "3caf9c0c6d0f8bb8fca8e23f88fbcac86a2a7320099988016d8343e69fe04c78",
+    "dovetail-runtime/src/theory_image_compiler.rs": "3ee2b2e35005a42af4b2713ed34bea7bb01cb960c1a981e6d18e9a9b3f81a9bc",
+    "dovetail-runtime/src/theory_image_compiler/tests/context_compilation.rs": "88f264b876196b1d5f9f29cd761531149d630ea38002eddf6f60663f3f781f47",
+    "dovetail-runtime/src/theory_image_compiler/tests/graph_carrier.rs": "7556a8c410d381f9b56be1bc5082631807f0cf45ac19b17d2e31a403ccc75a4f",
+    "dovetail-runtime/src/theory_image_compiler/tests/registration_storage.rs": "aa94e1b6645e39135c57ff026217a88a5aa59c215a39b2f58789402f295a246d",
+    "dovetail-runtime/tests/positional_native_view.rs": "3e2b532737e85aeb0285b10ddba9dfb0e8e41f18bdce6351cc3e0f446cc9961b",
+    "formal/rocq/rewrite_extension/README.md": "de49fbcce0d25e3b2deb32dabad05089669e58b9fd531671c9270ccefba75b2b",
+    "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+    "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+    "grammar-core/docs/rewrite-families.md": "a8e61dd0d440465bbfbcd849abbda554cf76966e590bf3c6cd6bf9e9c2128461",
+    "grammar-core/src/language_core.rs": "64b387e4acf5013834d671b70da1ec90ef77fa8bece39682fa72c546c1ef8077",
+    "grammar-core/src/lib.rs": "1d9186b214a7794b04d1bd3396f41d0fd4153f6596700ce43b500011cb2e0e60",
+    "grammar-core/src/rewrite_family.rs": "cd026aa3afb989deb1018ead8d50eef929d3536063454578dc23835ea9c8f511",
+    "grammar-core/src/rewrite_registration.rs": "2d113fab59762a11dcb50631b587cd5704ac45b4c8b9710e8e9c13455ed5f37b",
+    "grammar-core/src/theory_image.rs": "8d9314ba67cc0355dd4ad304533b6ab0ed8981557269bcf6f14bee7023623f42",
+    "grammar-core/src/theory_image_codec.rs": "3a8fab0f9cea3e67852bc61c1abb770548a9e4bdb1c2df518c7d3550ab4105c8",
+    "grammar-core/src/theory_image_codec/registration.rs": "41d7f104859be4619470a207d2b4c15a1ba5af470a87805a942aee6043abc950",
+    "grammar-core/src/theory_image_codec/registration/tests.rs": "a54a6522e8bd15f5a5481f50d7f546767d718370d81ea1dd38527be8fcd796e2",
+    "mettail-elab/src/core_value.rs": "b5ddf3d18164c79332e1e69e2c1c2d87dc2200a77cb22bd49caeebe3750d8fce",
+    "mettail-elab/src/theory_compile.rs": "e5e6761e291db8cc36da15d13596dd8821a9a1043293cedd20cd3255ea8cd36d",
+    "mettail-elab/src/theory_compile/rewrite_family/tests.rs": "dffb1f9b080b6b0617984d8ebe32551d3d66eb1db4339350a042c234c67e15ac",
+    "mettail-elab/src/theory_compile/rewrite_family/tests/registration_storage.rs": "d4a94d49504a3ad0f88151e4a56b9276e192e84a168f9a5ed03727e1db0a4651",
+    "mettail-elab/src/theory_compile/rewrite_family/tests/source_registration.rs": "d3a8c76ebbe03066f4f7d185859735cab1db5f7946fee9b4a426f02e6e0c955f",
+    "mettail-elab/src/theory_compile/source_registration.rs": "fc8d31324b83b685ebe8bdb5158285d7525c210bcc9da2a0194c0cd1788d935c",
+    "rholang-runtime/src/semantic_service.rs": "67ac444332cc48b495c7907885d50b9ceb7299ca7b421ff7626c63601bd9c231"
+  },
+  "proofs": [
+    "proof-result.json",
+    "image-proof-result.json"
+  ],
+  "invariant_map": "formal/rocq/rewrite_extension/property-maps/RegistrationStorage.json",
+  "closed_new_laws": 12,
+  "reused_maps": [
+    "SourceRewriteRegistration.json"
+  ],
+  "tests": {
+    "passed": 761,
+    "failed": 0,
+    "ignored": 0,
+    "new_property_functions": 10,
+    "generated_cases": 640,
+    "new_examples": 2,
+    "suites": [
+      {
+        "package": "mettail-grammar-core",
+        "target": "lib",
+        "passed": 267,
+        "log": "tests-r1.log"
+      },
+      {
+        "package": "mettail-elab",
+        "target": "lib",
+        "passed": 283,
+        "log": "tests-r2.log"
+      },
+      {
+        "package": "mettail-elab",
+        "target": "rewrite_context",
+        "passed": 14,
+        "log": "tests-r2.log"
+      },
+      {
+        "package": "dovetail-runtime",
+        "target": "lib",
+        "passed": 196,
+        "log": "tests-r4.log"
+      },
+      {
+        "package": "dovetail-runtime",
+        "target": "positional_native_view",
+        "passed": 1,
+        "log": "tests-r4.log"
+      }
+    ]
+  },
+  "memory_cap_bytes": 6442450944,
+  "swap_cap_bytes": 0,
+  "build_jobs": 1,
+  "test_threads": 1,
+  "incremental": false,
+  "largest_reported_process_peak_rss_kib": 3198592,
+  "retained_failed_runs": [
+    {
+      "log": "tests-r1.log",
+      "cause": "Three test-fixture failures: missing matched premise input and repeated mutation of a registered owner. Fixed fixtures without weakening validation."
+    },
+    {
+      "log": "tests-r2.log",
+      "cause": "Two new image test assertion type errors. Corrected borrowing and premise ID representation."
+    },
+    {
+      "log": "tests-r3.log",
+      "cause": "The new host-append test omitted the required projection declaration. Added a real guest-to-host rule."
+    }
+  ],
+  "plan_review": {
+    "note": 29563,
+    "corrections": [
+      "Use source coordinate wire bounds, not normalized arena sizes.",
+      "Fallibly allocate every newly owned image string and flat vector."
+    ]
+  },
+  "limits": "These scoped checks do not claim complete rewrite-value admission, transformer execution, primary DDL composition, semantic merge completion, or a public-node demo."
+}

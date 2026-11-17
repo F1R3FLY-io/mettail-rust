@@ -1,0 +1,20 @@
+{
+  "task_ids": [
+    14513,
+    14514
+  ],
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-11-16T23:53:09.288902+00:00",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationCallDomain.v",
+  "source_sha256": "20a6845e79eba59b37649dd9c14eae12a961ecd311acdc0009b6b6cb97e36ae9",
+  "laws": 6,
+  "assumptions_closed": 6,
+  "independent_kernel_check": true,
+  "memory_cap_bytes": 3221225472,
+  "peak_rss_kib": 411136,
+  "elapsed_seconds": 13.61,
+  "reused_source_modules": 151,
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261116-source-registration-r1/proof-reuse.json",
+  "scope": "Prepared declaration order, public argument sort projection, exact call positions, and mandatory legacy premise retention. Existing source registration and suffix laws are reused. Image framing is not established by this component."
+}

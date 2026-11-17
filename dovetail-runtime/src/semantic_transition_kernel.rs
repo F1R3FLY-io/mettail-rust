@@ -12886,6 +12886,7 @@ mod tests {
 
     pub(super) fn signature_image() -> TheorySemanticImageV1 {
         TheorySemanticImageV1 {
+            rewrite_registrations: Vec::new(),
             abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
             compiler_abi: THEORY_IMAGE_COMPILER_ABI_CURRENT,
             primitive_substrate_abi: THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT,

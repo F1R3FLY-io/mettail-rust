@@ -1,0 +1,30 @@
+Running as unit: run-p3844757-i192431531.scope; invocation ID: f01da4cd17b448f59fec510b1f860b7e
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+	Command being timed: "sh -c coqc -Q . Registration RewriteRegistrationImageFrame.v && coqc -Q . Registration ImageAssumptions.v && coqchk -silent -Q . Registration Registration.RewriteRegistrationImageFrame"
+	User time (seconds): 12.54
+	System time (seconds): 0.51
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 301760
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 339
+	Minor (reclaiming a frame) page faults: 196545
+	Voluntary context switches: 995
+	Involuntary context switches: 118
+	Swaps: 0
+	File system inputs: 109104
+	File system outputs: 96
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

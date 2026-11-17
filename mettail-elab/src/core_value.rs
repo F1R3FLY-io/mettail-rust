@@ -19,7 +19,8 @@ pub const LANGUAGE_CORE_VALUE_SCHEMA_V4: &str = "mettail-language-core-value/4";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V5: &str = "mettail-language-core-value/5";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V6: &str = "mettail-language-core-value/6";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V7: &str = "mettail-language-core-value/7";
-pub const LANGUAGE_CORE_VALUE_SCHEMA_CURRENT: &str = LANGUAGE_CORE_VALUE_SCHEMA_V7;
+pub const LANGUAGE_CORE_VALUE_SCHEMA_V8: &str = "mettail-language-core-value/8";
+pub const LANGUAGE_CORE_VALUE_SCHEMA_CURRENT: &str = LANGUAGE_CORE_VALUE_SCHEMA_V8;
 
 /// Serde's tagged structural encoding introduces a small fixed amount of
 /// framing around each semantic node. Four times the admitted DDL depth is a
@@ -925,6 +926,7 @@ mod tests {
             LANGUAGE_CORE_VALUE_SCHEMA_V4,
             LANGUAGE_CORE_VALUE_SCHEMA_V5,
             LANGUAGE_CORE_VALUE_SCHEMA_V6,
+            LANGUAGE_CORE_VALUE_SCHEMA_V7,
         ] {
             let mut old_schema = language_core_to_value(&comprehensive_language()).unwrap();
             let RhoValue::Map(envelope) = &mut old_schema else {

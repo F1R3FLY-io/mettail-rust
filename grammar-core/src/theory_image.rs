@@ -31,14 +31,16 @@ pub const THEORY_SEMANTIC_IMAGE_ABI_V3: u16 = 3;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V4: u16 = 4;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V5: u16 = 5;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V6: u16 = 6;
-pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V6;
+pub const THEORY_SEMANTIC_IMAGE_ABI_V7: u16 = 7;
+pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V7;
 pub const THEORY_IMAGE_COMPILER_ABI_V1: u16 = 1;
 pub const THEORY_IMAGE_COMPILER_ABI_V2: u16 = 2;
 pub const THEORY_IMAGE_COMPILER_ABI_V3: u16 = 3;
 pub const THEORY_IMAGE_COMPILER_ABI_V4: u16 = 4;
 pub const THEORY_IMAGE_COMPILER_ABI_V5: u16 = 5;
 pub const THEORY_IMAGE_COMPILER_ABI_V6: u16 = 6;
-pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V6;
+pub const THEORY_IMAGE_COMPILER_ABI_V7: u16 = 7;
+pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V7;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_V1: u16 = 1;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT: u16 = THEORY_PRIMITIVE_SUBSTRATE_ABI_V1;
 
@@ -579,6 +581,187 @@ pub enum TheoryResourceProfileV1 {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TheoryRewriteRegistrationImageV1 {
+    pub constructor: TheoryConstructorId,
+    pub source: u32,
+    pub program: TheoryRuleProgramId,
+    pub graph: TheorySortId,
+    pub original_premise_count: u32,
+    pub context: Vec<crate::TheoryRewriteContextV1<TheorySortId, [u8; 32]>>,
+}
+
+pub fn compile_rewrite_registration_images(
+    theory: &TheoryCoreV1,
+) -> Result<Vec<TheoryRewriteRegistrationImageV1>, TheoryImageError> {
+    let context = ImageSourceContext::new(theory)?;
+    let mut rows = Vec::new();
+    rows.try_reserve(theory.rewrite_registrations.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    for row in &theory.rewrite_registrations {
+        rows.push(project_rewrite_registration(row, &context)?);
+    }
+    Ok(rows)
+}
+
+fn registration_string(value: &str) -> Result<String, TheoryImageError> {
+    let mut result = String::new();
+    result
+        .try_reserve(value.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    result.push_str(value);
+    Ok(result)
+}
+
+fn registration_copy<T: Copy>(values: &[T]) -> Result<Vec<T>, TheoryImageError> {
+    let mut result = Vec::new();
+    result
+        .try_reserve(values.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    result.extend_from_slice(values);
+    Ok(result)
+}
+
+fn registration_location(
+    location: &crate::rewrite_family::RewriteFamilyLocation,
+) -> Result<crate::rewrite_family::RewriteFamilyLocation, TheoryImageError> {
+    use crate::rewrite_family::RewriteFamilyLocation;
+    Ok(match location {
+        RewriteFamilyLocation::Pattern { side, occurrence, path } => {
+            RewriteFamilyLocation::Pattern {
+                side: *side,
+                occurrence: *occurrence,
+                path: registration_copy(path)?,
+            }
+        },
+        RewriteFamilyLocation::Context(position) => RewriteFamilyLocation::Context(*position),
+        RewriteFamilyLocation::External(position) => RewriteFamilyLocation::External(*position),
+    })
+}
+
+fn project_rewrite_registration(
+    row: &crate::TheoryRewriteRegistrationV1,
+    owner: &ImageSourceContext<'_>,
+) -> Result<TheoryRewriteRegistrationImageV1, TheoryImageError> {
+    use crate::rewrite_family::NormalizedFamily;
+    use crate::{TheoryRewriteBindingV1, TheoryRewriteContextV1};
+    let program = owner
+        .theory
+        .equations
+        .len()
+        .checked_mul(2)
+        .and_then(|count| count.checked_add(row.source as usize))
+        .and_then(|index| u32::try_from(index).ok())
+        .ok_or(TheoryImageError::LengthOverflow)?;
+    let mut context = Vec::new();
+    context
+        .try_reserve(row.context.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    for entry in &row.context {
+        let binding = match &entry.binding {
+            TheoryRewriteBindingV1::Ordinary { variable, normalized_context_index } => {
+                TheoryRewriteBindingV1::Ordinary {
+                    variable: *variable,
+                    normalized_context_index: *normalized_context_index,
+                }
+            },
+            TheoryRewriteBindingV1::Family {
+                source,
+                target,
+                premise_index,
+                premise,
+                domains,
+                result,
+                plan,
+            } => {
+                let mut image_domains = Vec::new();
+                image_domains
+                    .try_reserve(domains.len())
+                    .map_err(|_| TheoryImageError::Allocation)?;
+                for domain in domains {
+                    image_domains.push(owner.sort(domain)?);
+                }
+                TheoryRewriteBindingV1::Family {
+                    source: *source,
+                    target: *target,
+                    premise_index: *premise_index,
+                    premise: *premise,
+                    domains: image_domains,
+                    result: owner.sort(result)?,
+                    plan: NormalizedFamily {
+                        context_index: plan.context_index,
+                        source: registration_string(&plan.source)?,
+                        target: registration_string(&plan.target)?,
+                        graph: plan
+                            .graph
+                            .as_deref()
+                            .map(|graph| owner.sort(graph))
+                            .transpose()?,
+                        source_location: registration_location(&plan.source_location)?,
+                        target_location: registration_location(&plan.target_location)?,
+                        scope: registration_copy(&plan.scope)?,
+                        arguments: registration_copy(&plan.arguments)?,
+                    },
+                }
+            },
+        };
+        context.push(TheoryRewriteContextV1 {
+            context_index: entry.context_index,
+            name: registration_string(&entry.name)?,
+            original_type: theory_guard_commitment_v1(&entry.original_type)?,
+            value_sort: entry
+                .value_sort
+                .as_deref()
+                .map(|sort| owner.sort(sort))
+                .transpose()?,
+            call_index: entry.call_index,
+            binding,
+        });
+    }
+    Ok(TheoryRewriteRegistrationImageV1 {
+        constructor: TheoryConstructorId(row.constructor),
+        source: row.source,
+        program: TheoryRuleProgramId(program),
+        graph: owner.sort(&row.graph)?,
+        original_premise_count: row.original_premise_count,
+        context,
+    })
+}
+
+fn validate_rewrite_registrations(
+    image: &TheorySemanticImageV1,
+    owner: &ImageSourceContext<'_>,
+) -> Result<(), TheoryImageError> {
+    if image.rewrite_registrations.len() != owner.theory.rewrite_registrations.len() {
+        return Err(TheoryImageError::SourceMismatch {
+            kind: "rewrite registration count",
+            index: 0,
+        });
+    }
+    for (actual, source) in image
+        .rewrite_registrations
+        .iter()
+        .zip(&owner.theory.rewrite_registrations)
+    {
+        let expected = project_rewrite_registration(source, owner)?;
+        if actual != &expected
+            || image
+                .rules
+                .get(actual.program.0 as usize)
+                .is_none_or(|rule| {
+                    rule.id != actual.program
+                        || rule.origin != (TheoryRuleOriginV1::Rewrite { source: actual.source })
+                })
+        {
+            return Err(TheoryImageError::SourceMismatch {
+                kind: "rewrite registration",
+                index: actual.source,
+            });
+        }
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TheorySemanticImageV1 {
     pub abi: u16,
     pub compiler_abi: u16,
@@ -592,6 +775,7 @@ pub struct TheorySemanticImageV1 {
     pub sorts: Vec<TheorySortImageV1>,
     pub constructors: Vec<TheoryConstructorImageV1>,
     pub rules: Vec<TheoryRuleProgramV1>,
+    pub rewrite_registrations: Vec<TheoryRewriteRegistrationImageV1>,
     pub patterns: TheoryPatternAutomatonV1,
     pub judgments: Vec<TheoryJudgmentImageV1>,
     pub judgment_rules: Vec<TheoryJudgmentRuleProgramV1>,
@@ -818,6 +1002,56 @@ impl TheoryImageAdmissionLimits {
         }
         for rewrite in &language.theory.rewrites {
             account_source_arena(&rewrite.arena, rewrite.name.len(), 1, self, &mut totals)?;
+        }
+        enforce(
+            language.theory.rewrite_registrations.len(),
+            self.max_rules,
+            "rewrite registrations",
+        )?;
+        for registration in &language.theory.rewrite_registrations {
+            totals.variables = checked_total(
+                totals.variables,
+                registration.context.len(),
+                self.max_total_rule_variables,
+                "rule variables",
+            )?;
+            sort_references = checked_total(
+                sort_references,
+                1,
+                self.max_total_sort_references,
+                "sort references",
+            )?;
+            for entry in &registration.context {
+                let (names, sorts, coordinates) =
+                    crate::rewrite_registration::context_footprint(entry)?;
+                totals.names =
+                    checked_total(totals.names, names, self.max_total_name_bytes, "name bytes")?;
+                sort_references = checked_total(
+                    sort_references,
+                    sorts,
+                    self.max_total_sort_references,
+                    "sort references",
+                )?;
+                totals.term_references = checked_total(
+                    totals.term_references,
+                    coordinates,
+                    self.max_total_term_references,
+                    "term references",
+                )?;
+                let (nodes, bytes) = canonical_guard_footprint(&entry.original_type, self)?;
+                totals.guard_nodes = checked_total(
+                    totals.guard_nodes,
+                    nodes,
+                    self.max_total_guard_nodes,
+                    "guard nodes",
+                )?;
+                totals.guard_bytes = checked_total(
+                    totals.guard_bytes,
+                    bytes,
+                    self.max_total_guard_bytes,
+                    "guard bytes",
+                )?;
+            }
         }
         for judgment in &language.theory.judgments {
             for rule in &judgment.rules {
@@ -1313,6 +1547,7 @@ impl TheorySemanticImageV1 {
         validate_sorts(self, language, &context)?;
         validate_constructors(self, language, &context)?;
         validate_rules(self, language, &context)?;
+        validate_rewrite_registrations(self, &context)?;
         validate_judgments(self, language, &context)?;
         validate_actions(self, language, &context)?;
         self.validate_automata(limits)?;
@@ -1690,6 +1925,34 @@ fn validate_image_totals(
     let mut action_arguments = 0usize;
     let mut action_terminal_constructors = 0usize;
     let mut transitions = 0usize;
+    enforce(image.rewrite_registrations.len(), limits.max_rules, "rewrite registrations")?;
+    for registration in &image.rewrite_registrations {
+        variables = checked_total(
+            variables,
+            registration.context.len(),
+            limits.max_total_rule_variables,
+            "rule variables",
+        )?;
+        sort_references =
+            checked_total(sort_references, 1, limits.max_total_sort_references, "sort references")?;
+        for entry in &registration.context {
+            let (entry_names, sorts, coordinates) =
+                crate::rewrite_registration::context_footprint(entry)?;
+            names = checked_total(names, entry_names, limits.max_total_name_bytes, "name bytes")?;
+            sort_references = checked_total(
+                sort_references,
+                sorts,
+                limits.max_total_sort_references,
+                "sort references",
+            )?;
+            term_references = checked_total(
+                term_references,
+                coordinates,
+                limits.max_total_term_references,
+                "term references",
+            )?;
+        }
+    }
     for rule in &image.rules {
         variables = checked_total(
             variables,

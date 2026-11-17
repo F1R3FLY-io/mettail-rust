@@ -148,6 +148,9 @@ pub fn compile_theory_semantic_image(
             .theory_fingerprint()
             .map_err(|error| TheoryImageError::Fingerprint(error.to_string()))?,
         resource_profile,
+        rewrite_registrations: mettail_grammar_core::compile_rewrite_registration_images(
+            &language.theory,
+        )?,
         sorts,
         constructors,
         rules,
@@ -2204,6 +2207,7 @@ mod tests {
     mod context_compilation;
     mod equation_section;
     mod graph_carrier;
+    mod registration_storage;
     mod signature_laws;
     mod source_frame_scope;
     mod source_grade_binding;

@@ -1,0 +1,19 @@
+{
+  "task_id": 14514,
+  "status": "passed",
+  "checked_before_image_rust": true,
+  "checked_at": "2026-11-17T00:25:26.754376+00:00",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+  "source_sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+  "closed_declarations": 6,
+  "independent_kernel_check": true,
+  "memory_cap_bytes": 3221225472,
+  "peak_rss_kib": 301760,
+  "elapsed_seconds": 13.23,
+  "plan_notes": [
+    29525,
+    29526,
+    29535
+  ],
+  "scope": "Exact source-derived record comparison through the shared encoder, complete byte-prefix consumption, suffix preservation, and refusal without publication. Existing scalar encoders, source projection, and source/program association laws remain reused premises."
+}
