@@ -1,0 +1,65 @@
+{
+  "task_id": 14514,
+  "status": "passed",
+  "implementation_commit": "b5eef5941b1977abd447489fa76a090bd6db40ea",
+  "checked_at": "2026-11-17T02:25:20.544708+00:00",
+  "source_result": "source-result.json",
+  "source_result_sha256": "41fd7dae2c1e23426029d5c84ffc12902ed3ba720e7686d6962bb4098ae70dc7",
+  "proof_result": "image-proof-result.json",
+  "proof_result_sha256": "28e047a21055ca180fee0ce90507005c2adf11715cc5841250db39b9ebe6ef74",
+  "invariant_map": "formal/rocq/rewrite_extension/property-maps/RegistrationStorage.json",
+  "properties": [
+    "source_record_comparison_retains_exact_prefix_and_suffix",
+    "source_record_comparison_refuses_every_truncated_field",
+    "registration_images_use_actual_program_origins_and_complete_source_rosters",
+    "registration_images_refuse_missing_reordered_and_foreign_records",
+    "scoped_registration_retains_committed_types_and_ordered_premises"
+  ],
+  "examples": [
+    "source_record_coordinates_refuse_wire_overflow",
+    "projected_host_append_preserves_source_registration_identities"
+  ],
+  "property_cases": 320,
+  "example_tests": 2,
+  "image_relevant_suites": [
+    {
+      "package": "mettail-grammar-core",
+      "target": "lib",
+      "passed": 267,
+      "log": "tests-r1.log"
+    },
+    {
+      "package": "dovetail-runtime",
+      "target": "lib",
+      "passed": 196,
+      "log": "tests-r4.log"
+    },
+    {
+      "package": "dovetail-runtime",
+      "target": "positional_native_view",
+      "passed": 1,
+      "log": "tests-r4.log"
+    }
+  ],
+  "shared_batch_passed_tests": 761,
+  "source_hashes_match": true,
+  "image_contract": [
+    "Every source registration resolves the actual Rewrite{source} image program after bidirectional equation programs.",
+    "Constructor IDs refer to the published typed constructor rows.",
+    "The complete original declaration roster and existing arena IDs remain associated with the source.",
+    "Original type commitments use the existing canonical commitment encoder.",
+    "Source-exact record comparison uses the same encoder and rejects altered bytes, incomplete frames, and trailing bytes.",
+    "Aggregate source limits run before image projection allocates nested metadata.",
+    "Host projection append preserves base registration identities and source programs.",
+    "Stale image and compiler ABI versions refuse."
+  ],
+  "versions": {
+    "theory_core": 6,
+    "core_value_schema": 8,
+    "semantic_image": 7,
+    "semantic_image_compiler": 7
+  },
+  "completion_boundary": "This receipt closes image transport separately from the source-storage completion commit. All implementation and tests were committed together to prevent an intermediate metadata-dropping image compiler.",
+  "limitations": "These scoped checks do not claim complete rewrite-value admission, transformer execution, primary DDL composition, semantic merge completion, or a public-node demo.",
+  "final_task_audit": "deferred until all campaign tasks are claimed_done"
+}
