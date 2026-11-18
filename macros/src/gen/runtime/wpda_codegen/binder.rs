@@ -385,6 +385,17 @@ impl<'syntax> mettail_prattail::wpda_rule_analysis::binder::rule::BinderRuleRead
 {
     type Rule = &'syntax GrammarRule;
     type Names = &'syntax [Ident];
+    type ParamKey = *const TermParam;
+
+    fn param_key(&self, param: Self::Param) -> Self::ParamKey {
+        param as *const TermParam
+    }
+    fn name_matches_spelling(&self, name: &'syntax Ident, spelling: &str) -> bool {
+        name == spelling
+    }
+    fn name_spelling(&self, name: &'syntax Ident) -> std::borrow::Cow<'syntax, str> {
+        std::borrow::Cow::Owned(name.to_string())
+    }
 
     fn term_context(&self, rule: Self::Rule) -> Option<Self::Parameters> {
         rule.term_context.as_deref()

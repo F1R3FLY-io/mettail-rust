@@ -1,0 +1,21 @@
+{
+  "task_id": 14523,
+  "stage": "infallible source extraction only",
+  "recorded_at": "2026-11-18T17:59:34.758193+00:00",
+  "proof_result": "proof-result.json",
+  "original_sources": {
+    "macros/src/gen/capture.rs": "8d5f78611deee974af41c01a20d118041d4563c53ef85bd17d7ca715bb64a359",
+    "macros/src/gen/runtime/wpda_codegen/binder.rs": "75d76ced0cc12cd38a74027341cf6c70223fc274fd9052828a2c9ba141dc8d8e",
+    "prattail/src/wpda_rule_analysis.rs": "2e338988b5ccaf9302b54969d4e254607d0ce38e955607d7c107ac32cf660edf",
+    "prattail/src/wpda_rule_analysis/binder/rule.rs": "b68f227c71a73847a3e0bd7edb7379df5a245caeb55e6acac502337e0a55aae4",
+    "prattail/src/wpda_rule_analysis/authored.rs": "ad5034ceea200a010094e7973e0b9e561aa1b7e9aed00f5a842350f3888e3d8b",
+    "prattail/src/wpda_rule_analysis/authored_prefix/reader.rs": "eafe0f3086b72c02b9d45416f8f1af9f2457f43e7bc66b2b7fdf4144f9132f45"
+  },
+  "reused_sources": {
+    "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+    "formal/rocq/prattail_wpda_runtime/theories/TermParamReaderProjection.v": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389"
+  },
+  "remaining_proof": "owning fallible publication",
+  "runtime_callers_changed": false
+}

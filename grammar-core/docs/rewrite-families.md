@@ -1221,3 +1221,56 @@ Run the focused checks from the workspace root:
 cargo test -p mettail-grammar-core --lib semantic_machine:: -- --test-threads=1
 cargo test -p dovetail-runtime --lib semantic_machine_projection:: -- --test-threads=1
 ```
+
+### Shared source field layout
+
+The macro generator and owned source reader use the same field-layout worker.
+The worker is in `prattail::wpda_rule_analysis::field_layout`.
+The macro `field_layout` and `capture_layout` functions retain their existing result types and behavior.
+
+A physical position is an index in the generated field list.
+A semantic argument ordinal is an index in declaration order after optional groups are flattened.
+These indices can differ.
+For declarations `a:Expr, b:Expr` and syntax order `b a b`, physical positions are `0, 1, 2`.
+Their semantic argument ordinals are `1, 0, 1`.
+Repeated syntax occurrences remain separate fields.
+
+Each parameter slot retains its original parameter handle.
+Macro handles use pointer identity.
+Owned handles use the original `AuthoredParamId` within one validated immutable store.
+The worker does not inspect or reconstruct parameter types.
+Nested functions and refined types retain their original source handles.
+
+Name lookup uses exact spelling, separately from the reader's existing name equality classes.
+The first declaration-order spelling match wins.
+If that match is the selected scope, the syntax walk omits it and stops that lookup.
+It does not search for a later parameter with the same spelling.
+Completion then appends omitted parameters and the selected scope through the existing algorithm.
+
+Parameter optionality comes from declaration ancestry.
+Capture optionality comes from syntax ancestry.
+Token and guest captures do not acquire parameter identity or argument ordinals, even when their names match parameters.
+`argument_ordinal_in` requires the first matching original handle and the same declaration optionality.
+
+Scope selection examines only top-level declarations.
+The first multiple abstraction has priority over the first single abstraction.
+With a syntax pattern, the selected scope follows the other fields.
+Without a syntax pattern, the worker preserves declaration order.
+An empty syntax pattern remains different from an absent pattern.
+
+This extraction preserves the existing infallible macro entry.
+Installed runtime callers do not yet use it.
+The owning fallible entry requires separate admission and publication checks before runtime integration.
+The existing owned-reader validation boundary, including its keyed PathMap refusal, remains unchanged.
+
+The [lookup proof](../../formal/rocq/rewrite_extension/theories/RewriteOwnedFieldLayout.v)
+preserves first-match behavior and connects successful lookups to the existing layout proof.
+The [proof receipt](../../formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/proof-result.json)
+records compilation, assumption checks, and independent kernel checking before Rust changes.
+Existing field-layout and field-provenance proofs retain responsibility for order, source handles, and argument associations.
+
+Run the focused source correspondence checks from the workspace root:
+
+```sh
+cargo test -p macros --lib gen::capture:: -- --test-threads=1
+```

@@ -71,6 +71,17 @@ impl<'store, H: Copy + Borrow<AuthoredRulePayload>> BinderRuleReader<'store>
 {
     type Rule = H;
     type Names = AuthoredNamesId;
+    type ParamKey = AuthoredParamId;
+
+    fn param_key(&self, param: Self::Param) -> Self::ParamKey {
+        self.inner.param_key(param)
+    }
+    fn name_matches_spelling(&self, name: AuthoredNameRef<'store>, spelling: &str) -> bool {
+        self.inner.name_matches_spelling(name, spelling)
+    }
+    fn name_spelling(&self, name: AuthoredNameRef<'store>) -> std::borrow::Cow<'store, str> {
+        self.inner.name_spelling(name)
+    }
     fn term_context(&self, rule: Self::Rule) -> Option<Self::Parameters> {
         self.inner.term_context(rule.borrow().rule)
     }

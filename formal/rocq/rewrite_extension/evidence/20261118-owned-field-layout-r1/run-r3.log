@@ -1,0 +1,25 @@
+Running as unit: run-p2381386-i245255347.scope; invocation ID: 1fad0d8cc00f4038a833b880e55457d6
+{"task_id": 14523, "status": "passed", "checked_before_rust": true, "checked_at": "2026-11-18T17:02:24.747371+00:00", "source": "formal/rocq/rewrite_extension/theories/RewriteOwnedFieldLayout.v", "source_sha256": "ff532983cf5b308057d4b81b8e293cd960a4c53a208cab9d0dca2f2fe5e0e02e", "object_sha256": "99be7f3596e3000f31e9c0447a2fe13b7b84b92762908d49511b464102d901e1", "declarations": ["actual_lookup_refines_existing_success", "selected_first_spelling_match_stops_lookup", "selected_first_match_does_not_fall_through"], "unchanged_dependency_count": 76, "dependency_receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json", "dependency_receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155", "elapsed_seconds": 106.869, "log": "proof-20261118-170037.log"}
+	Command being timed: "python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py --output /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof"
+	User time (seconds): 90.46
+	System time (seconds): 14.16
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:46.94
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 735680
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 335
+	Minor (reclaiming a frame) page faults: 6835220
+	Voluntary context switches: 1243
+	Involuntary context switches: 10620
+	Swaps: 0
+	File system inputs: 110320
+	File system outputs: 71440
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

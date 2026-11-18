@@ -69,139 +69,30 @@
 //!    (`binder.rs`'s two `#(#field_names,)* scope` sites). A multi-abstraction
 //!    wins over a single one, mirroring `variant_kind_from_term_context`.
 //!
-use mettail_ast::grammar::{DelimitedRegionKind, PatternOp, SyntaxExpr, TermParam};
+use crate::gen::runtime::wpda_codegen::binder::MacroBinderSyntaxReader;
+#[cfg(test)]
+use crate::gen::term_param_walk::TermParamLeaves;
+use mettail_ast::grammar::{SyntaxExpr, TermParam};
+use mettail_prattail::wpda_rule_analysis::field_layout as shared;
+
+#[cfg(test)]
+use mettail_ast::grammar::{DelimitedRegionKind, PatternOp};
+#[cfg(test)]
 use mettail_ast::types::TypeExpr;
-use std::collections::HashSet;
 
-use crate::gen::term_param_walk::{TermParamLeafKind, TermParamLeaves};
+pub(crate) type FieldSlotSource<'a> = shared::FieldSlotSource<&'a TermParam, &'a syn::Ident>;
+pub(crate) type FieldSlot<'a> = shared::FieldSlot<&'a TermParam, &'a syn::Ident>;
+pub(crate) type FieldLayout<'a> = shared::FieldLayout<&'a TermParam, &'a syn::Ident>;
 
-/// Where one variant field's VALUE comes from — and therefore how its Rust type
-/// is computed by `gen/types/enums.rs`.
-#[derive(Debug, Clone, Copy)]
-pub(crate) enum FieldSlotSource<'a> {
-    /// A `v@Tok` capture. Declared in the SYNTAX PATTERN, not the term context,
-    /// so there is no [`TermParam`] to point at.
-    TokenText { kind: &'a syn::Ident },
-    /// A `*flt(bind, open, close)` guest-body capture, likewise pattern-declared.
-    /// Carries the opener/closer token KIND names for the WPDA codegen.
-    GuestBody {
-        open: &'a syn::Ident,
-        close: &'a syn::Ident,
-        kind: DelimitedRegionKind,
-    },
-    /// A term-context parameter, placed at its SYNTAX position. Never
-    /// [`TermParam::Optional`] — an opt-group is flattened, one slot per inner
-    /// parameter, exactly as `enums.rs` emits `Option<T>` fields separately
-    /// rather than as one tuple.
-    Param(&'a TermParam),
-}
-
-/// One ordered field slot of a rule's AST variant.
-pub(crate) struct FieldSlot<'a> {
-    /// The name bound to this field: a capture's `bind` (or the synthesized
-    /// `__tok_<Kind>` for an `@`-less capture), or the parameter's name. Used by
-    /// the walkers (eval / display) to bind the field in a match pattern and to
-    /// reference it from user `![…]` code; the type producers need only `source`.
-    pub(crate) name: String,
-    pub(crate) source: FieldSlotSource<'a>,
-    /// True when this field's runtime type is `Option<…>`.
-    ///
-    /// ⚠ The two slot families read this from DIFFERENT places, and that is
-    /// deliberate. A `Param` slot takes it from the DECLARATION
-    /// ([`TermParam::Optional`]), because that is what decides whether the
-    /// generated field is `Option`-wrapped and what `enums.rs` has always used.
-    /// A capture slot has no declaration, so it takes it from the PATTERN
-    /// (`#opt(…)` nesting). For a rule that is both capture-bearing and
-    /// parameterised the two coincide; no such rule exists in the bundled
-    /// corpus, and [`field_layout`]'s unit cells pin both readings.
-    pub(crate) optional: bool,
-}
-
-/// The full ordered field layout of ANY rule: non-scope slots in syntax-pattern
-/// order, then the binder `Scope` last.
-pub(crate) struct FieldLayout<'a> {
-    pub(crate) slots: Vec<FieldSlot<'a>>,
-}
-
-/// ★ The ONE derivation of a rule's variant field order. See the module header.
-///
-/// `syntax_pattern` is `None` only for a rule written in the old BNFC item form,
-/// which has no surface order to follow; declaration order is then the only
-/// order there is, and it is returned unchanged.
 pub(crate) fn selected_scope_param(term_context: &[TermParam]) -> Option<&TermParam> {
-    term_context
-        .iter()
-        .find(|param| matches!(param, TermParam::MultiAbstraction { .. }))
-        .or_else(|| {
-            term_context
-                .iter()
-                .find(|param| matches!(param, TermParam::Abstraction { .. }))
-        })
+    shared::selected_scope_param_in(&MacroBinderSyntaxReader, term_context)
 }
 
 pub(crate) fn field_layout<'a>(
     term_context: &'a [TermParam],
     syntax_pattern: Option<&'a [SyntaxExpr]>,
 ) -> FieldLayout<'a> {
-    let Some(syntax_pattern) = syntax_pattern else {
-        let mut slots = Vec::new();
-        push_declaration_order(term_context, false, &mut slots);
-        return FieldLayout { slots };
-    };
-    let selected = selected_scope_param(term_context);
-    let mut slots = Vec::new();
-    walk_pattern(syntax_pattern, term_context, selected, false, &mut slots);
-    let reached: HashSet<*const TermParam> = slots
-        .iter()
-        .filter_map(|slot| match slot.source {
-            FieldSlotSource::Param(param) => Some(param as *const TermParam),
-            _ => None,
-        })
-        .collect();
-    let mut declarations = Vec::new();
-    push_declaration_order(term_context, false, &mut declarations);
-    let mut trailing = None;
-    for slot in declarations {
-        let FieldSlotSource::Param(param) = slot.source else {
-            unreachable!()
-        };
-        if selected.is_some_and(|selected| std::ptr::eq(selected, param)) {
-            trailing = Some(slot);
-        } else if !reached.contains(&(param as *const TermParam)) {
-            slots.push(slot);
-        }
-    }
-    slots.extend(trailing);
-    FieldLayout { slots }
-}
-
-/// Flatten `term_context` into slots in DECLARATION order, descending into
-/// `#opt(…)` groups (whose inner parameters each become their own `Option<T>`
-/// slot, never a tuple).
-fn push_declaration_order<'a>(
-    term_context: &'a [TermParam],
-    optional: bool,
-    out: &mut Vec<FieldSlot<'a>>,
-) {
-    for leaf in TermParamLeaves::new(term_context, optional) {
-        let optional = leaf.is_optional;
-        match leaf.kind {
-            TermParamLeafKind::Simple { param, name, .. }
-            | TermParamLeafKind::GuardBody { param, name } => out.push(FieldSlot {
-                name: name.to_string(),
-                source: FieldSlotSource::Param(param),
-                optional,
-            }),
-            TermParamLeafKind::Abstraction { param, body, .. }
-            | TermParamLeafKind::MultiAbstraction { param, body, .. } => {
-                out.push(FieldSlot {
-                    name: body.to_string(),
-                    source: FieldSlotSource::Param(param),
-                    optional,
-                });
-            },
-        }
-    }
+    shared::field_layout_in(&MacroBinderSyntaxReader, term_context, syntax_pattern)
 }
 
 pub(crate) fn capture_layout<'a>(
@@ -221,109 +112,29 @@ pub(crate) fn capture_layout<'a>(
         .then_some(layout)
 }
 
-/// Find a term param by name, descending into `Optional` groups without using
-/// the machine stack.
-/// Returns the parameter and whether it was declared INSIDE an `#opt(…)` group.
-fn find_param<'a>(term_context: &'a [TermParam], name: &str) -> Option<(&'a TermParam, bool)> {
-    for leaf in TermParamLeaves::new(term_context, false) {
-        match leaf.kind {
-            TermParamLeafKind::Simple { param, name: candidate, .. }
-            | TermParamLeafKind::GuardBody { param, name: candidate }
-            | TermParamLeafKind::Abstraction { param, body: candidate, .. }
-            | TermParamLeafKind::MultiAbstraction { param, body: candidate, .. }
-                if candidate == name =>
-            {
-                return Some((param, leaf.is_optional));
-            },
-            _ => {},
-        }
-    }
-    None
-}
-
-/// Push the slot for the term-context parameter named `n`, if there is one.
-fn push_named_param<'a>(
-    n: String,
-    term_context: &'a [TermParam],
-    selected: Option<&TermParam>,
-    out: &mut Vec<FieldSlot<'a>>,
-) {
-    if let Some((param, declared_optional)) = find_param(term_context, &n) {
-        if selected.is_some_and(|selected| std::ptr::eq(selected, param)) {
-            return;
-        }
-        out.push(FieldSlot {
-            name: n,
-            source: FieldSlotSource::Param(param),
-            optional: declared_optional,
-        });
-    }
-}
-
-fn walk_pattern<'a>(
-    exprs: &'a [SyntaxExpr],
-    term_context: &'a [TermParam],
-    selected: Option<&TermParam>,
+#[cfg(test)]
+fn push_declaration_order<'a>(
+    context: &'a [TermParam],
     optional: bool,
     out: &mut Vec<FieldSlot<'a>>,
 ) {
-    let mut work: Vec<(&SyntaxExpr, bool)> =
-        exprs.iter().rev().map(|expr| (expr, optional)).collect();
-    while let Some((expr, optional)) = work.pop() {
-        match expr {
-            SyntaxExpr::Literal(_) => {},
-            SyntaxExpr::TokenKind { name, bind } => {
-                let field_name = bind
-                    .as_ref()
-                    .map(|b| b.to_string())
-                    .unwrap_or_else(|| format!("__tok_{}", name));
-                out.push(FieldSlot {
-                    name: field_name,
-                    source: FieldSlotSource::TokenText { kind: name },
-                    optional,
-                });
-            },
-            SyntaxExpr::Param(id) => {
-                push_named_param(id.to_string(), term_context, selected, out);
-            },
-            SyntaxExpr::GuestBody { open, close, bind, kind } => {
-                // L9-4: a `*flt(bind, open, close)` guest-body capture → an
-                // `Arc<FltNode>` leaf named `bind`.
-                out.push(FieldSlot {
-                    name: bind.to_string(),
-                    source: FieldSlotSource::GuestBody { open, close, kind: *kind },
-                    optional,
-                });
-            },
-            SyntaxExpr::Op(PatternOp::Opt { inner }) => {
-                work.extend(inner.iter().rev().map(|expr| (expr, true)));
-            },
-            // `coll.*sep("…")` — a Class-2 collection slot, or a PNew-style
-            // binder list. `classify_binder_in` pushes a `CollectionDrain`
-            // action arg for the former (⇒ a field) and a `BinderList` for the
-            // latter (⇒ no field; it folds into the Scope), and
-            // `push_named_param` makes the same distinction through
-            // `abstraction_names`.
-            SyntaxExpr::Op(PatternOp::Sep { collection, source: None, .. }) => {
-                push_named_param(collection.to_string(), term_context, selected, out);
-            },
-            // `*zip(ns,xs).*map(|n,x| …).*sep("…")` — the Class-3 chain.
-            // `classify_binder_in` emits TWO action args for it, in this order:
-            // the synthesized names accumulator (`ns`, a declared collection
-            // parameter ⇒ a field) then the multi-binder (`xs` ⇒ the Scope).
-            SyntaxExpr::Op(PatternOp::Sep { source: Some(source), .. }) => {
-                if let PatternOp::Map { source: zip, .. } = source.as_ref() {
-                    if let PatternOp::Zip { left, .. } = zip.as_ref() {
-                        push_named_param(left.to_string(), term_context, selected, out);
-                    }
-                }
-            },
-            // A bare `*zip`/`*map`/`*var` is not a complete surface form;
-            // `classify_binder_in` refuses such a rule outright, so there is no
-            // variant for it to contribute a field to.
-            SyntaxExpr::Op(PatternOp::Zip { .. } | PatternOp::Map { .. } | PatternOp::Var(_)) => {},
-        }
-    }
+    shared::push_declaration_order_in(&MacroBinderSyntaxReader, context, optional, out)
+}
+
+#[cfg(test)]
+fn find_param<'a>(context: &'a [TermParam], name: &str) -> Option<(&'a TermParam, bool)> {
+    shared::find_param_in(&MacroBinderSyntaxReader, context, name)
+}
+
+#[cfg(test)]
+fn walk_pattern<'a>(
+    syntax: &'a [SyntaxExpr],
+    context: &'a [TermParam],
+    selected: Option<&'a TermParam>,
+    optional: bool,
+    out: &mut Vec<FieldSlot<'a>>,
+) {
+    shared::walk_pattern_in(&MacroBinderSyntaxReader, syntax, context, selected, optional, out)
 }
 
 /// ★ THE BUNDLED CORPUS, derived — the shared subject of every whole-corpus gate
@@ -758,3 +569,7 @@ mod tests {
 #[cfg(test)]
 #[path = "../../tests/support/scope_layout_activation.rs"]
 mod activation_tests;
+
+#[cfg(test)]
+#[path = "../../tests/support/shared_field_layout.rs"]
+mod shared_tests;

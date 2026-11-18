@@ -35,6 +35,7 @@ pub mod census;
 pub mod collection;
 pub mod collection_projection;
 pub mod factoring;
+pub mod field_layout;
 pub mod fork_emission;
 pub mod grouping;
 pub mod guest;

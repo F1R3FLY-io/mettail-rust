@@ -1,0 +1,74 @@
+{
+  "task_id": 14523,
+  "stage": "infallible source extraction",
+  "implementation": "prattail/src/wpda_rule_analysis/field_layout.rs",
+  "test_file": "macros/tests/support/shared_field_layout.rs",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/proof-result.json",
+  "invariants": [
+    {
+      "law": "RewriteOwnedFieldLayout.actual_lookup_refines_existing_success",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteOwnedFieldLayout.selected_first_spelling_match_stops_lookup",
+      "test": "gen::capture::shared_tests::selected_first_match_preserves_scope_and_argument_identity"
+    },
+    {
+      "law": "RewriteOwnedFieldLayout.selected_first_match_does_not_fall_through",
+      "test": "gen::capture::shared_tests::selected_first_match_preserves_scope_and_argument_identity"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.selected_scope_comes_from_the_original_top_level_roster",
+      "test": "gen::capture::shared_tests::top_level_scope_selection_distinguishes_absent_and_empty_patterns"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.source_lookup_retains_original_parameter_and_declared_optionality",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.completion_retains_every_walk_position",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.auxiliary_capture_spellings_cannot_hide_a_parameter",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.no_pattern_preserves_the_original_declaration_roster",
+      "test": "gen::capture::shared_tests::top_level_scope_selection_distinguishes_absent_and_empty_patterns"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.source_bound_completion_derives_both_argument_associations",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteVariantFieldLayout.source_bound_completion_appends_the_selected_scope_once",
+      "test": "gen::capture::shared_tests::selected_first_match_preserves_scope_and_argument_identity"
+    },
+    {
+      "law": "RewriteFieldProvenance.attached_parameter_has_exact_identity_and_optionality",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteFieldProvenance.attached_field_uses_the_existing_argument_association",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "RewriteFieldProvenance.captures_cannot_acquire_parameter_ordinals",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "TermParamReaderProjection.optional_children_before_siblings",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    },
+    {
+      "law": "TermParamReaderProjection.nonoptional_yield_retains_origin",
+      "test": "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+    }
+  ],
+  "limits": [
+    "The owning fallible entry and installed runtime integration remain incomplete.",
+    "The existing validated-reader premises apply.",
+    "No new nominal function admission claim is made."
+  ]
+}

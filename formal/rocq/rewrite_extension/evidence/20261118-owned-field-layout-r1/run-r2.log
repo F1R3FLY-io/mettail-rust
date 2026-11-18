@@ -1,0 +1,46 @@
+Running as unit: run-p1921335-i244982442.scope; invocation ID: 228d7c1ce6554143a3ded4c933678cc7
+Traceback (most recent call last):
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 50, in <module>
+    visit("IntegratedRewrite.RewriteVariantFieldLayout")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 41, in visit
+    visit(namespace + "." + name)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 41, in visit
+    visit(namespace + "." + name)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 41, in visit
+    visit(namespace + "." + name)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 9 more times]
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 47, in visit
+    visit(qualified)
+    ~~~~~^^^^^^^^^^^
+  File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py", line 46, in visit
+    assert qualified in by_module, (module, qualified)
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('IntegratedRewrite.RewriteFamilyFocus', 'IntegratedRewrite.RewriteFamilyExtraction')
+Command exited with non-zero status 1
+	Command being timed: "python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261118-owned-field-layout-r1/check.py --output /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof"
+	User time (seconds): 0.04
+	System time (seconds): 0.01
+	Percent of CPU this job got: 92%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.06
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 21808
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3586
+	Voluntary context switches: 31
+	Involuntary context switches: 7
+	Swaps: 0
+	File system inputs: 2144
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

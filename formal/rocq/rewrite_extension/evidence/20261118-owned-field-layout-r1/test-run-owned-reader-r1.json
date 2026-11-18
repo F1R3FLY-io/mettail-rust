@@ -1,0 +1,25 @@
+{
+  "started_at": "2026-11-18T22:03:38.128503+00:00",
+  "completed_at": "2026-11-18T22:04:57.483229+00:00",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_rule_analysis::authored::tests::name_equality_uses_source_class_not_occurrence_or_spelling",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "stage": "infallible extraction"
+}

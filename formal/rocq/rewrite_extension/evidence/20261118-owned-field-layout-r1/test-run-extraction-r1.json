@@ -1,0 +1,25 @@
+{
+  "started_at": "2026-11-18T20:05:17.800006+00:00",
+  "completed_at": "2026-11-18T20:08:36.415726+00:00",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::capture::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 101,
+  "stage": "infallible extraction"
+}

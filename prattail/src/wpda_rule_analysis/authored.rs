@@ -248,6 +248,17 @@ impl<'store> BinderSyntaxReader<'store> for AuthoredRuleReader<'store> {
 impl<'store> BinderRuleReader<'store> for AuthoredRuleReader<'store> {
     type Rule = AuthoredRuleId;
     type Names = AuthoredNamesId;
+    type ParamKey = AuthoredParamId;
+
+    fn param_key(&self, param: Self::Param) -> Self::ParamKey {
+        param
+    }
+    fn name_matches_spelling(&self, name: AuthoredNameRef<'store>, spelling: &str) -> bool {
+        name.payload().spelling == spelling
+    }
+    fn name_spelling(&self, name: AuthoredNameRef<'store>) -> std::borrow::Cow<'store, str> {
+        std::borrow::Cow::Borrowed(&name.payload().spelling)
+    }
 
     fn term_context(&self, rule: Self::Rule) -> Option<Self::Parameters> {
         self.rule(rule).term_context
@@ -518,6 +529,11 @@ mod tests {
         assert!(reader.name_at(names, 4).is_none());
         assert_eq!(first_read.to_string(), unequal_read.to_string());
         assert!(!reader.names_equal(first_read, unequal_read));
+        assert!(reader.name_matches_spelling(first_read, "x"));
+        assert!(reader.name_matches_spelling(unequal_read, "x"));
+        assert!(!reader.name_matches_spelling(unequal_read, "different"));
+        assert!(matches!(reader.name_spelling(first_read), std::borrow::Cow::Borrowed("x")));
+
         assert!(reader.names_equal(first_read, equal_read));
         assert!(!std::ptr::eq(first_read.0, equal_read.0));
         assert!(std::ptr::eq(

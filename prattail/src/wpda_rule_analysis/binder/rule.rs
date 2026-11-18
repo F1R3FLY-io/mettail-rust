@@ -64,6 +64,18 @@ pub trait BinderRuleReader<'syntax>:
 {
     type Rule: Copy;
     type Names: Copy;
+    type ParamKey: Copy + Eq + std::hash::Hash;
+
+    fn param_key(&self, param: Self::Param) -> Self::ParamKey;
+    fn name_matches_spelling(
+        &self,
+        name: <Self as BinderSyntaxReader<'syntax>>::Name,
+        spelling: &str,
+    ) -> bool;
+    fn name_spelling(
+        &self,
+        name: <Self as BinderSyntaxReader<'syntax>>::Name,
+    ) -> std::borrow::Cow<'syntax, str>;
 
     fn term_context(&self, rule: Self::Rule) -> Option<Self::Parameters>;
     fn syntax_pattern(&self, rule: Self::Rule) -> Option<Self::Sequence>;
