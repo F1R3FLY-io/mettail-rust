@@ -1172,3 +1172,52 @@ A wide projection can disappear during normalization, so its following source po
 Registration preserves these positions with checked wire conversion.
 Image admission bounds the total stored coordinates before projection allocates memory.
 Nested image vectors and strings use fallible allocation and return the existing allocation error.
+
+### Source coordinates during installed value adoption
+
+`SemanticMachineTermV1.source_roots` retains the machine node for each node in the exact canonical input.
+The existing projector computes this table while it emits nodes.
+It returns the table with the machine forest.
+
+Auxiliary nodes make source indices different from machine indices.
+For example, source roots `[1, 3, 6]` map source node `2` to machine node `6`.
+Requested source roots `[2, 0, 2]` become machine roots `[6, 1, 6]`.
+The requested order and repeated occurrences remain unchanged.
+The table also retains source nodes that are not requested roots.
+
+The Dovetail loader retains the same table in `SemanticEGraphProjection`.
+Its `source_class(source)` method performs two checked lookups:
+
+```text
+source index -> source_roots[source] -> node_classes[machine root]
+```
+
+The method allocates no storage.
+Different source nodes can resolve to the same e-class when the existing loader shares equal machine nodes.
+A missing source index returns `None`.
+The loader rejects invalid machine roots and source tables that exceed `max_projected_nodes`.
+It reserves the retained table through the existing fallible allocator.
+A failure returns no partial projection.
+
+The verified projector supplies the table from the same canonical input and projection context.
+The raw machine loader only checks supplied coordinates.
+It cannot establish source ownership or nominal function sorts without the original source and installed context.
+Physical machine operators remain distinct from installed theory operators.
+Complete value adoption retains those separate obligations.
+
+This result is ephemeral and has no serialized codec.
+The change does not alter image versions or fingerprints.
+Existing source-coordinate proofs cover this connection.
+The [property map](../../formal/rocq/runtime_grammar/property-maps/InstalledSourceRoots.json)
+records the applicable laws and tests.
+The [proof reuse receipt](../../formal/rocq/runtime_grammar/evidence/20261117-source-roots-r1/proof-reuse.json)
+binds them to the checked integrated proof sources.
+The [component result](../../formal/rocq/runtime_grammar/evidence/20261117-source-roots-r1/result.json)
+records the source hashes and passing scoped checks.
+
+Run the focused checks from the workspace root:
+
+```sh
+cargo test -p mettail-grammar-core --lib semantic_machine:: -- --test-threads=1
+cargo test -p dovetail-runtime --lib semantic_machine_projection:: -- --test-threads=1
+```

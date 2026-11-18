@@ -1,0 +1,48 @@
+{
+  "task_id": 14519,
+  "scope": "Exact existing two-table source-coordinate connection. Full SourceLoadObserved and StructuralAdoptionAt caller obligations remain in12364. No new proof.",
+  "conditional_downstream_laws": [
+    "RewriteInstalledValueAdoption.adoption_composes_source_machine_and_class_coordinates",
+    "RewriteInstalledValueAdoption.a_missing_source_root_cannot_return_a_class"
+  ],
+  "invariants": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteSourceHeadOrigin.v",
+      "source_sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+      "law": "source_class_retains_both_exact_lookup_coordinates",
+      "test_files": [
+        "grammar-core/src/semantic_machine.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs"
+      ],
+      "test_functions": [
+        "retained_source_coordinates_compose_with_shared_classes"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteSourceHeadOrigin.v",
+      "source_sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+      "law": "source_roots_and_class_lookups_compose_without_losing_occurrences",
+      "test_files": [
+        "grammar-core/src/semantic_machine.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs"
+      ],
+      "test_functions": [
+        "source_roots_retain_auxiliary_offsets_and_requested_occurrences",
+        "retained_source_coordinates_compose_with_shared_classes"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteSourceHeadOrigin.v",
+      "source_sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+      "law": "missing_source_or_machine_roots_cannot_supply_a_class",
+      "test_files": [
+        "grammar-core/src/semantic_machine.rs",
+        "dovetail-runtime/src/semantic_machine_projection.rs"
+      ],
+      "test_functions": [
+        "retained_source_coordinates_compose_with_shared_classes",
+        "source_map_limits_and_invalid_coordinates_refuse_complete_publication"
+      ]
+    }
+  ]
+}

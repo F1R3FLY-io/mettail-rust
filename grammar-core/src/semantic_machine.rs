@@ -169,6 +169,7 @@ pub struct SemanticMachineNodeV1 {
 /// the semantic forest's order and multiplicity.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SemanticMachineTermV1 {
+    pub source_roots: Vec<u32>,
     pub nodes: Vec<SemanticMachineNodeV1>,
     pub roots: Vec<u32>,
 }
@@ -906,7 +907,11 @@ impl SemanticMachineImageV1 {
         for root in &term.roots {
             roots.push(resolve_machine_reference(&source_roots, *root)?);
         }
-        Ok(SemanticMachineTermV1 { nodes: builder.nodes, roots })
+        Ok(SemanticMachineTermV1 {
+            source_roots,
+            nodes: builder.nodes,
+            roots,
+        })
     }
 }
 
@@ -2732,6 +2737,65 @@ mod tests {
             .expect("deep projection");
         assert_eq!(machine.nodes.len(), 20_001);
         assert_eq!(machine.roots, vec![20_000]);
+    }
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn source_roots_retain_auxiliary_offsets_and_requested_occurrences(
+            value in 1i32..1000,
+            repeat in 1usize..8,
+            present in proptest::bool::ANY,
+        ) {
+            let (grammar, signature, image) = fixture();
+            let bindings = RuntimeCapabilityBindings::default();
+            let term_limits = SemanticTermAdmissionLimits::default();
+            let nodes = vec![
+                leaf(value),
+                leaf(value + 1),
+                SemanticNodeV1 {
+                    operator: SemanticOperatorId(2), payload: None,
+                    fields: vec![SemanticFieldV1::Collection {
+                        kind: CollectionKind::Map,
+                        entries: vec![SemanticCollectionEntryV1::KeyValue { key: 0, value: 1 }],
+                    }],
+                },
+                SemanticNodeV1 {
+                    operator: SemanticOperatorId(3), payload: None,
+                    fields: vec![
+                        SemanticFieldV1::OptionalSequence(if present { Some(vec![1, 0, 1]) } else { None }),
+                        SemanticFieldV1::OptionalTokenText(if present { Some("token".into()) } else { None }),
+                    ],
+                },
+            ];
+            let requested = std::iter::repeat_n(2, repeat).chain([0, 3, 2]).collect();
+            let canonical = term(&signature, nodes, requested)
+                .canonicalize(&signature, &grammar, &bindings, term_limits).unwrap();
+            let projected = image.project(&canonical, SemanticMachineProjectionContext::new(
+                &signature, &grammar, &bindings, term_limits, SemanticMachineAdmissionLimits::default(),
+            )).unwrap();
+            proptest::prop_assert_eq!(projected.source_roots.len(), canonical.nodes.len());
+            for (index, source) in canonical.nodes.iter().enumerate() {
+                let root = projected.source_roots[index] as usize;
+                let main = &projected.nodes[root];
+                let expected = &image.operators[source.operator.0 as usize].main;
+                proptest::prop_assert_eq!(main.operator.stable_discriminant, expected.stable_discriminant);
+                proptest::prop_assert_eq!(&main.operator.label, &expected.label);
+                proptest::prop_assert!(root > index);
+                if source.operator == SemanticOperatorId(2) {
+                    let spine = &projected.nodes[main.children[0] as usize];
+                    let pair = &projected.nodes[spine.children[0] as usize];
+                    let SemanticFieldV1::Collection { entries, .. } = &source.fields[0] else { unreachable!() };
+                    let SemanticCollectionEntryV1::KeyValue { key, value } = entries[0] else { unreachable!() };
+                    proptest::prop_assert_eq!(&pair.children, &vec![
+                        projected.source_roots[key as usize], projected.source_roots[value as usize],
+                    ]);
+                }
+            }
+            let expected: Vec<_> = canonical.roots.iter().map(|root| projected.source_roots[*root as usize]).collect();
+            proptest::prop_assert_eq!(&projected.roots, &expected);
+            proptest::prop_assert!(canonical.nodes.len() > canonical.roots.iter().collect::<std::collections::BTreeSet<_>>().len());
+        }
     }
 }
 

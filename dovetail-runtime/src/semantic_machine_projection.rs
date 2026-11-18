@@ -76,6 +76,7 @@ impl<'a> SemanticEGraphProjector<'a> {
 pub struct SemanticEGraphProjection {
     egraph: EGraph<FramedSemanticOperator>,
     node_classes: Vec<EClassId>,
+    source_roots: Vec<u32>,
     roots: Vec<EClassId>,
     operator_labels: Vec<(u32, String)>,
 }
@@ -91,6 +92,15 @@ impl SemanticEGraphProjection {
 
     pub fn node_classes(&self) -> &[EClassId] {
         &self.node_classes
+    }
+
+    pub fn source_roots(&self) -> &[u32] {
+        &self.source_roots
+    }
+
+    pub fn source_class(&self, source: u32) -> Option<EClassId> {
+        let root = *self.source_roots.get(source as usize)?;
+        self.node_classes.get(root as usize).copied()
     }
 
     pub fn roots(&self) -> &[EClassId] {
@@ -121,6 +131,14 @@ pub fn load_semantic_machine_term(
     limits: SemanticMachineAdmissionLimits,
 ) -> Result<SemanticEGraphProjection, SemanticEGraphProjectionError> {
     enforce_limit(term.nodes.len(), limits.max_projected_nodes, "projected nodes")?;
+    enforce_limit(term.source_roots.len(), limits.max_projected_nodes, "source roots")?;
+    for root in &term.source_roots {
+        if (*root as usize) >= term.nodes.len() {
+            return Err(SemanticEGraphProjectionError::Root(*root));
+        }
+    }
+    let mut source_roots = empty_vec(term.source_roots.len())?;
+    source_roots.extend_from_slice(&term.source_roots);
     let operator_labels = validated_discriminant_labels(term)?;
     let mut egraph = EGraph::with_config(egraph_config);
     let mut node_classes = empty_vec(term.nodes.len())?;
@@ -177,6 +195,7 @@ pub fn load_semantic_machine_term(
     Ok(SemanticEGraphProjection {
         egraph,
         node_classes,
+        source_roots,
         roots,
         operator_labels,
     })
@@ -306,6 +325,7 @@ mod tests {
                 node(2, b"bag", "bag", vec![0, 1], MachineChildOrderV1::CanonicalExactKey),
                 node(2, b"bag", "bag", vec![1, 0], MachineChildOrderV1::CanonicalExactKey),
             ],
+            source_roots: vec![0, 1, 2, 3],
             roots: vec![2, 3],
         };
         let projection = load_semantic_machine_term(
@@ -323,6 +343,7 @@ mod tests {
     fn malformed_backward_reference_fails_closed() {
         let term = SemanticMachineTermV1 {
             nodes: vec![node(1, b"bad", "bad", vec![0], MachineChildOrderV1::Ordered)],
+            source_roots: vec![0],
             roots: vec![0],
         };
         assert!(matches!(
@@ -342,6 +363,7 @@ mod tests {
                 node(1, b"a", "leaf", Vec::new(), MachineChildOrderV1::Ordered),
                 node(1, b"b", "leaf", Vec::new(), MachineChildOrderV1::Ordered),
             ],
+            source_roots: vec![0, 1],
             roots: vec![1],
         };
         assert!(matches!(
@@ -366,7 +388,11 @@ mod tests {
             roots.push(root);
         }
         let projection = load_semantic_machine_term(
-            &SemanticMachineTermV1 { nodes, roots },
+            &SemanticMachineTermV1 {
+                source_roots: roots.clone(),
+                nodes,
+                roots,
+            },
             EGraphConfig { max_nodes: 8 },
             SemanticMachineAdmissionLimits::default(),
         )
@@ -375,5 +401,70 @@ mod tests {
         assert_ne!(keys[0], keys[1]);
         assert_ne!(keys[0], keys[2]);
         assert_ne!(keys[1], keys[2]);
+    }
+    fn source_fixture(count: usize, salt: u8) -> SemanticMachineTermV1 {
+        let mut nodes = Vec::new();
+        let mut source_roots = Vec::new();
+        for index in 0..count {
+            let auxiliary = nodes.len() as u32;
+            nodes.push(node(1, b"auxiliary", "auxiliary", vec![], MachineChildOrderV1::Ordered));
+            source_roots.push(nodes.len() as u32);
+            nodes.push(node(
+                2,
+                &[salt, (index % 2) as u8],
+                "source",
+                vec![auxiliary],
+                MachineChildOrderV1::Ordered,
+            ));
+        }
+        let roots = vec![source_roots[1], source_roots[0], source_roots[1]];
+        SemanticMachineTermV1 { nodes, roots, source_roots }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn retained_source_coordinates_compose_with_shared_classes(count in 3usize..24, salt in proptest::num::u8::ANY) {
+            let term = source_fixture(count, salt);
+            let projection = load_semantic_machine_term(&term, EGraphConfig { max_nodes: 128 }, SemanticMachineAdmissionLimits::default()).unwrap();
+            proptest::prop_assert_eq!(projection.source_roots(), term.source_roots.as_slice());
+            for (source, machine) in term.source_roots.iter().enumerate() {
+                proptest::prop_assert_eq!(projection.source_class(source as u32), Some(projection.node_classes()[*machine as usize]));
+                proptest::prop_assert_ne!(source, *machine as usize);
+            }
+            let expected: Vec<_> = term.roots.iter().map(|root| projection.node_classes()[*root as usize]).collect();
+            proptest::prop_assert_eq!(projection.roots(), expected.as_slice());
+            proptest::prop_assert_eq!(projection.source_class(0), projection.source_class(2));
+            proptest::prop_assert!(projection.source_class(count as u32).is_none());
+            proptest::prop_assert!(projection.source_class(u32::MAX).is_none());
+            let mut absent = term.clone();
+            absent.source_roots.clear();
+            let absent = load_semantic_machine_term(&absent, EGraphConfig { max_nodes: 128 }, SemanticMachineAdmissionLimits::default()).unwrap();
+            proptest::prop_assert!(absent.source_class(0).is_none());
+            proptest::prop_assert_eq!(absent.roots(), projection.roots());
+        }
+
+        #[test]
+        fn source_map_limits_and_invalid_coordinates_refuse_complete_publication(count in 3usize..24, salt in proptest::num::u8::ANY) {
+            let term = source_fixture(count, salt);
+            let mut invalid = term.clone();
+            invalid.source_roots[count - 1] = term.nodes.len() as u32;
+            proptest::prop_assert!(matches!(
+                load_semantic_machine_term(&invalid, EGraphConfig { max_nodes: 128 }, SemanticMachineAdmissionLimits::default()),
+                Err(SemanticEGraphProjectionError::Root(_))
+            ), "invalid source root must refuse");
+            let mut oversized = term.clone();
+            oversized.source_roots.resize(term.nodes.len() + 1, 0);
+            let limits = SemanticMachineAdmissionLimits { max_projected_nodes: term.nodes.len(), ..Default::default() };
+            proptest::prop_assert!(matches!(
+                load_semantic_machine_term(&oversized, EGraphConfig { max_nodes: 128 }, limits),
+                Err(SemanticEGraphProjectionError::LimitExceeded("source roots"))
+            ), "oversized source map must refuse");
+            proptest::prop_assert!(matches!(
+                load_semantic_machine_term(&term, EGraphConfig { max_nodes: 1 }, SemanticMachineAdmissionLimits::default()),
+                Err(SemanticEGraphProjectionError::NodeBudget { node: 1 })
+            ), "late node refusal must return no projection");
+        }
     }
 }

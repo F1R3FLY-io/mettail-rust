@@ -1,0 +1,28 @@
+{
+  "task_id": 14519,
+  "checked_before_rust": true,
+  "checked_at": "2026-11-17T03:22:59.866429+00:00",
+  "status": "passed",
+  "checked_source_modules": 151,
+  "modules": [
+    {
+      "module": "IntegratedRewrite.RewriteSourceHeadOrigin",
+      "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteSourceHeadOrigin.v",
+      "sha256": "2f51ca1977a1e7ec7cf871d7ed1803ba57d2484b404050acc6327af963fecc34",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteSourceHeadOrigin.v",
+      "vo_sha256": "b6bf3963a92cbc0a8d1f974099eb99761be192de7f09f88806be9d4f5c32834f",
+      "reused": true
+    },
+    {
+      "module": "IntegratedRewrite.RewriteInstalledValueAdoption",
+      "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteInstalledValueAdoption.v",
+      "sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/proof/RewriteInstalledValueAdoption.v",
+      "vo_sha256": "06a826722db3bdf13317d25cf8796c5926f290ecc6edfd383bf131f32b31c2c0",
+      "reused": true
+    }
+  ],
+  "integrated_gate": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+  "integrated_gate_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18",
+  "scope": "Exact existing source-root and class lookup contracts. No new proof. Full typed adoption remains a separate caller obligation."
+}

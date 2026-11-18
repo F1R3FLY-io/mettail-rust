@@ -1,0 +1,58 @@
+{
+  "task_id": 14519,
+  "status": "passed",
+  "recorded_at": "2026-11-18T00:53:53.175495+00:00",
+  "scope": "Retain the existing source-to-machine table through projection and bounded loading. Preserve root order and occurrences. Raw loader coordinates do not certify source ownership or nominal sorts.",
+  "proof_reuse": "proof-reuse.json",
+  "property_map": "../../property-maps/InstalledSourceRoots.json",
+  "applicable_direct_laws": 3,
+  "new_proofs": 0,
+  "new_property_functions": 3,
+  "cases_per_property": 64,
+  "tests_passed": 467,
+  "tests_failed": 0,
+  "source_sha256": {
+    "grammar-core/src/semantic_machine.rs": "fe459c96d25838445b04b96397457348a86dbe0c87d30d822ab160b2dd7a4f85",
+    "dovetail-runtime/src/semantic_machine_projection.rs": "37ada4efaea4a52b5e0a37df72a6be7fd96a641e3c1e862d25371a894c3f3abc",
+    "grammar-core/docs/rewrite-families.md": "68a912a017b1fd0a12ca7c6d07a2568b6a5c640818fc407a8423456f8c50e7bd",
+    "formal/rocq/runtime_grammar/property-maps/InstalledSourceRoots.json": "a465e1f2d47d19d3e1c9fac8fb5c32c46d388d307dcdc0c3c701d5f560e00b2e"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-17T13:46:59.945817+00:00",
+      "finished_at": "2026-11-17T13:47:15.509257+00:00",
+      "log": "tests-r1-0.log"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "--test",
+        "positional_native_view",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-17T13:47:15.509496+00:00",
+      "finished_at": "2026-11-17T13:48:56.616951+00:00",
+      "log": "tests-r1-1.log"
+    }
+  ],
+  "log_sha256": {
+    "tests-r1-0.log": "5d5a29440d8425e9166a7f55d0629ebcc79226072abd7a4eb70487302b8a4bd6",
+    "tests-r1-1.log": "392431c4471f84139558f51ffe3ee53bb9c5a79283bdc42e748eae5214508b91"
+  }
+}
