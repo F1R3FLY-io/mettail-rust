@@ -1,0 +1,19 @@
+{
+  "task_id": 14518,
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-11-17T02:40:45.389483+00:00",
+  "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+  "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+  "laws": [
+    "absent_grammar_preserves_the_wire_table",
+    "complete_assembly_retains_every_source_position",
+    "complete_wire_is_the_existing_grammar_enrollment",
+    "complete_assembly_preserves_the_existing_wire_contract",
+    "reverse_reflection_requires_the_original_grammar"
+  ],
+  "exit_code": 0,
+  "command": "coqc -Q . RuntimeGrammar InstalledFltHeadCodec.v && coqc -Q . RuntimeGrammar InstalledFltBindingEnrollment.v && coqc -Q . RuntimeGrammar InstalledFltOptionalGrammar.v && coqc -Q . RuntimeGrammar Assumptions.v && coqchk -silent -Q . RuntimeGrammar RuntimeGrammar.InstalledFltOptionalGrammar",
+  "memory_cap_bytes": 3221225472,
+  "log": "proof-r1.log"
+}

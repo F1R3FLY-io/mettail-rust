@@ -1,0 +1,23 @@
+{
+  "source_manifest": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "checked_at": "2026-11-17T02:40:30.775073+00:00",
+  "scope": "Reuse grammar-backed enrollment and head codec. Rebuild unchanged dependencies for the new connection, without new foundational theorems.",
+  "modules": [
+    {
+      "module": "RuntimeGrammar.InstalledFltHeadCodec",
+      "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltHeadCodec.v",
+      "sha256": "67aee875affca7c98d43a612b838d6c0b7df4a61a2bdcfa24a31421119f37703",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledFltHeadCodec.v",
+      "vo_sha256": "42f3489e12db5272e5b01ac02185852f5c3f5965b0eae74904f2a5ff1355702d",
+      "reused": true
+    },
+    {
+      "module": "RuntimeGrammar.InstalledFltBindingEnrollment",
+      "source": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+      "sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+      "compiled_source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/p09-source-work/deps/RuntimeGrammar/InstalledFltBindingEnrollment.v",
+      "vo_sha256": "df2d1f8d9cf3e030c483b831fa9baafa4a9fcc9428e735c1b8db1cca0bc301a6",
+      "reused": true
+    }
+  ]
+}

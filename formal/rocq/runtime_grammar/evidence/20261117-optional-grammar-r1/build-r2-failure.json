@@ -1,0 +1,10 @@
+{
+  "scope": "run-p901489-i214591810.scope",
+  "result": "oom-kill",
+  "memory_peak_bytes": 8589934592,
+  "memory_max_bytes": 8589934592,
+  "tests_started": false,
+  "confirmation": "systemctl --user show",
+  "confirmation_pgmcp_note": 29817,
+  "log": "../20261117-source-roots-r1/tests-r2-2.log"
+}

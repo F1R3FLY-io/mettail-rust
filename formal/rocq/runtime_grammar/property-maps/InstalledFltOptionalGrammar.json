@@ -1,0 +1,98 @@
+{
+  "task_id": 14518,
+  "scope": "Complete dense semantic roster with a grammar-only reflected subset. Existing grammar inverses apply only to actual grammar bindings.",
+  "invariants": [
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+      "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+      "law": "absent_grammar_preserves_the_wire_table",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs"
+      ],
+      "test_functions": [
+        "mixed_index_retains_exact_source_rows_and_grammar_inverses"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+      "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+      "law": "complete_assembly_retains_every_source_position",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs"
+      ],
+      "test_functions": [
+        "mixed_index_retains_exact_source_rows_and_grammar_inverses"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+      "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+      "law": "complete_wire_is_the_existing_grammar_enrollment",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs"
+      ],
+      "test_functions": [
+        "mixed_index_retains_exact_source_rows_and_grammar_inverses"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+      "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+      "law": "complete_assembly_preserves_the_existing_wire_contract",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs"
+      ],
+      "test_functions": [
+        "mixed_index_retains_exact_source_rows_and_grammar_inverses"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v",
+      "source_sha256": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22",
+      "law": "reverse_reflection_requires_the_original_grammar",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs"
+      ],
+      "test_functions": [
+        "mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+      "source_sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+      "law": "complete_index_payload_schedule",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs",
+        "rholang-runtime/src/language_install.rs"
+      ],
+      "test_functions": [
+        "mixed_index_preserves_complete_reservations_and_cancellation"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+      "source_sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+      "law": "successful_grammar_enrollment_never_overwrites_identity",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs",
+        "rholang-runtime/src/language_install.rs"
+      ],
+      "test_functions": [
+        "installed_flt_bindings_reject_global_grammar_constructor_aliases"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v",
+      "source_sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+      "law": "whole_roster_establishes_head_codec_premise",
+      "test_files": [
+        "rholang-runtime/src/installed_flt/optional_grammar_tests.rs",
+        "rholang-runtime/src/language_install.rs"
+      ],
+      "test_functions": [
+        "mixed_index_retains_exact_source_rows_and_grammar_inverses",
+        "mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs"
+      ]
+    }
+  ]
+}

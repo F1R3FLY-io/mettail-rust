@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "started_at": "2026-11-18T01:40:49.281914+00:00",
+    "finished_at": "2026-11-18T01:49:37.784416+00:00",
+    "log": "tests-r5-0.log",
+    "memory_cap_bytes": 12884901888
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "language_install::tests::selected_projection",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "started_at": "2026-11-18T01:49:37.784658+00:00",
+    "finished_at": "2026-11-18T01:53:19.424362+00:00",
+    "log": "tests-r5-1.log",
+    "memory_cap_bytes": 12884901888
+  }
+]

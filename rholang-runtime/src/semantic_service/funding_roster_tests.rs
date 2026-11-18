@@ -616,3 +616,42 @@ fn finite_checker_refuses_duplicate_generators_and_uncertified_host_templates() 
         assert_eq!(table.installed_count().expect("atomic installation count"), 0);
     }
 }
+
+#[test]
+fn installed_flt_projected_host_constructors_do_not_enter_guest_reverse_slots() {
+    let (table, host, language) = fixture();
+    let installed = table
+        .authorize(&language.handle, LanguageRight::Construct)
+        .unwrap();
+    let host = table
+        .authorize_compound_host_profile_v2(&host.handle, &[LanguageRight::Bridge])
+        .unwrap()
+        .raw_signature()
+        .unwrap();
+    assert!(!host.constructors.is_empty());
+    let mut work = 0;
+    let mut cancel = || false;
+    let mut budget = ReflectedCodecBudget::new(&mut work, WORK_LIMIT, PAYLOAD_LIMIT, &mut cancel);
+    let bindings =
+        crate::installed_flt::InstalledFltBindings::new(&installed, &mut budget).unwrap();
+    let guest = installed.language_core().theory.constructors.len();
+    assert_eq!(bindings.image().constructors.len(), guest + host.constructors.len());
+    assert_eq!(
+        &bindings.image().constructors[..guest],
+        installed
+            .base_semantic_image()
+            .unwrap()
+            .constructors
+            .as_slice(),
+    );
+    for (index, signature) in bindings.image().constructors.iter().enumerate() {
+        assert_eq!(signature.id.0 as usize, index);
+        assert_eq!(
+            bindings
+                .constructor_by_id(signature.id, &mut budget)
+                .unwrap()
+                .is_some(),
+            index < guest,
+        );
+    }
+}

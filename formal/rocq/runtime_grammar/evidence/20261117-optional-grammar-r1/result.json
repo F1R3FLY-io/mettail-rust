@@ -1,0 +1,77 @@
+{
+  "task_id": 14518,
+  "status": "passed",
+  "recorded_at": "2026-11-18T02:01:50.148281+00:00",
+  "scope": "Retain every guest semantic constructor at its original dense ID. Enroll only actual grammar bindings into reflected syntax. Exclude projected host constructors from the guest reverse index.",
+  "proof_result": "proof-result.json",
+  "proof_reuse": "proof-reuse.json",
+  "property_map": "../../property-maps/InstalledFltOptionalGrammar.json",
+  "mapped_laws": 8,
+  "new_proved_laws": 5,
+  "new_property_functions": 3,
+  "cases_per_property": 64,
+  "new_example_tests": 2,
+  "tests_passed": 30,
+  "tests_failed": 0,
+  "source_sha256": {
+    "rholang-runtime/src/installed_flt.rs": "f6c75a1cccf0d3dd217f9bf5ce43387a470bf4652a45bd21dfef341d93deb7e6",
+    "rholang-runtime/src/installed_flt/optional_grammar_tests.rs": "f804ff43e0cd9a9deb8bb725e6e1fc1f4ef36564ae09b68c8b8689ffe631014d",
+    "rholang-runtime/src/language_install.rs": "ffd15b013f4e79631cf64474ac2cb4e840d8b05509df5ce999d088950bca59b9",
+    "rholang-runtime/src/semantic_service/funding_roster_tests.rs": "8184d26896329945033cb7c025f54f51dba06d64fa970bf12e49b20501c9a64e",
+    "docs/architecture/installed-flt-judgments.md": "f9a30e23d793e5450b4dd3e396abb4310676465f77a8a3fcfeeb4885a72836e0",
+    "formal/rocq/runtime_grammar/property-maps/InstalledFltOptionalGrammar.json": "32ee908b56f39a9df0b4e22ed4bccd2b8eda97f43f0db36210dbbcd7a5111705",
+    "formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v": "1a1d0101158df8ffbbbab2b94e99c9a42171bfbc1bd21a82b3f8f4635bfbff22"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-18T01:40:49.281914+00:00",
+      "finished_at": "2026-11-18T01:49:37.784416+00:00",
+      "log": "tests-r5-0.log",
+      "memory_cap_bytes": 12884901888
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::selected_projection",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-11-18T01:49:37.784658+00:00",
+      "finished_at": "2026-11-18T01:53:19.424362+00:00",
+      "log": "tests-r5-1.log",
+      "memory_cap_bytes": 12884901888
+    }
+  ],
+  "log_sha256": {
+    "tests-r5-0.log": "630422417cc9566856920a1a2e8507d19657dc5f385b9c9c297966924343a29c",
+    "tests-r5-1.log": "d5492527870ab5926389a0407e6f2db088ca0f7def2ad5fc3f63e7a73d29102d"
+  },
+  "prior_runs": [
+    "build-r2-failure.json",
+    "test-run-r3.json",
+    "test-run-r4.json",
+    "../20261117-source-roots-r1/test-run-r1.json"
+  ]
+}

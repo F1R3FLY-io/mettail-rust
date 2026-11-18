@@ -1,0 +1,22 @@
+[
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 101,
+    "started_at": "2026-11-18T00:55:36.299033+00:00",
+    "finished_at": "2026-11-18T01:00:53.474305+00:00",
+    "log": "tests-r4-0.log",
+    "memory_cap_bytes": 12884901888
+  }
+]

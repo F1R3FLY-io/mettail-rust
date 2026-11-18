@@ -1,0 +1,1694 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21925:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21925 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+      |
+      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `prattail` (lib) generated 1 warning
+warning: `prattail` (lib) generated 1 warning (1 duplicate)
+warning: unused import: `mettail_ast::types::TypeExpr`
+  --> macros/src/gen/capture.rs:73:5
+   |
+73 | use mettail_ast::types::TypeExpr;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CollectionSepInfo`
+   --> macros/src/gen/runtime/wpda_codegen/binder.rs:173:49
+    |
+173 |     ActionArgKind, BinderPosition, BinderShape, CollectionSepInfo,
+    |                                                 ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `PatternOp` and `SyntaxExpr`
+  --> macros/src/gen/runtime/wpda_codegen/collection.rs:15:41
+   |
+15 | use mettail_ast::grammar::{GrammarRule, PatternOp, SyntaxExpr, TermParam};
+   |                                         ^^^^^^^^^  ^^^^^^^^^^
+
+warning: enum `Generator` is never used
+  --> macros/src/gen/generatability.rs:86:17
+   |
+86 | pub(crate) enum Generator {
+   |                 ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `ALL` and `as_str` are never used
+   --> macros/src/gen/generatability.rs:99:22
+    |
+ 97 | impl Generator {
+    | -------------- associated items in this implementation
+ 98 |     /// Every generator, so the census cannot range over a subset by omission.
+ 99 |     pub(crate) const ALL: [Generator; 4] =
+    |                      ^^^
+...
+103 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: variants `NoStaticLeafForField`, `CollectionElementSetup`, and `MultiBinderVecBinder` are never constructed
+   --> macros/src/gen/generatability.rs:142:5
+    |
+119 | pub(crate) enum GeneratorGap {
+    |                 ------------ variants in this enum
+...
+142 |     NoStaticLeafForField,
+    |     ^^^^^^^^^^^^^^^^^^^^
+...
+145 |     CollectionElementSetup,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+...
+148 |     MultiBinderVecBinder,
+    |     ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `GeneratorGap` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `as_str` is never used
+   --> macros/src/gen/generatability.rs:173:25
+    |
+171 | impl GeneratorGap {
+    | ----------------- method in this implementation
+172 |     /// The stable, assertable spelling.
+173 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: enum `Generatability` is never used
+   --> macros/src/gen/generatability.rs:198:17
+    |
+198 | pub(crate) enum Generatability {
+    |                 ^^^^^^^^^^^^^^
+
+warning: method `gap` is never used
+   --> macros/src/gen/generatability.rs:207:25
+    |
+205 | impl Generatability {
+    | ------------------- method in this implementation
+206 |     /// The gap, when refused.
+207 |     pub(crate) const fn gap(self) -> Option<GeneratorGap> {
+    |                         ^^^
+
+warning: function `generatability` is never used
+   --> macros/src/gen/generatability.rs:224:15
+    |
+224 | pub(crate) fn generatability(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `unit_variant_gap` is never used
+   --> macros/src/gen/generatability.rs:386:15
+    |
+386 | pub(crate) fn unit_variant_gap(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:496:16
+    |
+484 | pub(crate) struct CommRewrite {
+    |                   ----------- field in this struct
+...
+496 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `CommRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:811:16
+    |
+801 | pub(crate) struct StructuralAcRewrite {
+    |                   ------------------- field in this struct
+...
+811 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `StructuralAcRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `source` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:102:5
+    |
+ 98 | pub(crate) struct SemanticFieldLayout<'src> {
+    |                   ------------------- field in this struct
+...
+102 |     source: FieldSource<'src>,
+    |     ^^^^^^
+    |
+    = note: `SemanticFieldLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `source` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:118:19
+    |
+105 | impl<'src> SemanticFieldLayout<'src> {
+    | ------------------------------------ method in this implementation
+...
+118 |     pub(crate) fn source(&self) -> FieldSource<'src> {
+    |                   ^^^^^^
+
+warning: field `provenance` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:131:5
+    |
+125 | pub(crate) struct SemanticVariantLayout<'src> {
+    |                   --------------------- field in this struct
+...
+131 |     provenance: VariantProvenance<'src>,
+    |     ^^^^^^^^^^
+    |
+    = note: `SemanticVariantLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `provenance` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:139:19
+    |
+134 | impl<'src> SemanticVariantLayout<'src> {
+    | -------------------------------------- method in this implementation
+...
+139 |     pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+    |                   ^^^^^^^^^^
+
+warning: methods `position`, `positions`, `refusals`, and `refusal_errors` are never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- methods in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn positions(&self) -> &[WithheldPosition] {
+    |                   ^^^^^^^^^
+...
+165 |     pub(crate) fn refusals(&self) -> &[WithholdingRefusal] {
+    |                   ^^^^^^^^
+...
+199 |     pub(crate) fn refusal_errors(&self) -> Vec<proc_macro2::TokenStream> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `emit_action_for_body` is never used
+   --> macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:131:8
+    |
+131 | pub fn emit_action_for_body(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1671:4
+     |
+1671 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1838:4
+     |
+1838 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1876:4
+     |
+1876 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1955:4
+     |
+1955 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `slot`, `argument`, and `optional` are never read
+    --> macros/src/gen/term_ops/subst.rs:3741:9
+     |
+3740 |     Authored {
+     |     -------- fields in this variant
+3741 |         slot: crate::gen::capture::FieldSlotSource<'a>,
+     |         ^^^^
+3742 |         argument: Option<usize>,
+     |         ^^^^^^^^
+3743 |         optional: bool,
+     |         ^^^^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `index` and `item` are never read
+    --> macros/src/gen/term_ops/subst.rs:3746:9
+     |
+3745 |     Item {
+     |     ---- fields in this variant
+3746 |         index: usize,
+     |         ^^^^^
+3747 |         item: &'a GrammarItem,
+     |         ^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `binder_index`, `body_index`, and `items` are never read
+    --> macros/src/gen/term_ops/subst.rs:3750:9
+     |
+3749 |     ItemScope {
+     |     --------- fields in this variant
+3750 |         binder_index: usize,
+     |         ^^^^^^^^^^^^
+3751 |         body_index: usize,
+     |         ^^^^^^^^^^
+3752 |         items: &'a [GrammarItem],
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `index` is never read
+    --> macros/src/gen/term_ops/subst.rs:3755:9
+     |
+3754 |     Generated {
+     |     --------- field in this variant
+3755 |         index: usize,
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `rule` and `generated_ordinal` are never read
+    --> macros/src/gen/term_ops/subst.rs:3792:16
+     |
+3791 | pub(crate) struct VariantProvenance<'a> {
+     |                   ----------------- fields in this struct
+3792 |     pub(crate) rule: Option<&'a GrammarRule>,
+     |                ^^^^
+3793 |     pub(crate) generated_ordinal: Option<usize>,
+     |                ^^^^^^^^^^^^^^^^^
+     |
+     = note: `VariantProvenance` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `variant_kind_from_term_context` is never used
+    --> macros/src/gen/term_ops/subst.rs:4076:15
+     |
+4076 | pub(crate) fn variant_kind_from_term_context(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `variant_kind_from_items` is never used
+    --> macros/src/gen/term_ops/subst.rs:4216:15
+     |
+4216 | pub(crate) fn variant_kind_from_items(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib) generated 34 warnings (run `cargo fix --lib -p macros` to apply 3 suggestions)
+warning: unused variable: `rest`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10645:25
+      |
+10645 |             let (bytes, rest) = read_framed_literal_bytes(payload)
+      |                         ^^^^ help: if this is intentional, prefix it with an underscore: `_rest`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tail`
+     --> dovetail-runtime/src/semantic_transition_kernel.rs:10657:31
+      |
+10657 |             let (denominator, tail) = read_framed_literal_bytes(rest)
+      |                               ^^^^ help: if this is intentional, prefix it with an underscore: `_tail`
+
+warning: struct `SemanticProjectionMatchRequest` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:802:19
+    |
+802 | pub(crate) struct SemanticProjectionMatchRequest<'a> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `SelectedPrograms` is never constructed
+   --> dovetail-runtime/src/semantic_transition_kernel.rs:903:5
+    |
+896 | enum TransitionRuleSelection<'a> {
+    |      ----------------------- variant in this enum
+...
+903 |     SelectedPrograms(&'a [bool]),
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: `TransitionRuleSelection` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `match_projection_relation_accounted` is never used
+    --> dovetail-runtime/src/semantic_transition_kernel.rs:1537:19
+     |
+1011 | impl SemanticTransitionMatcher {
+     | ------------------------------ method in this implementation
+...
+1537 |     pub(crate) fn match_projection_relation_accounted<C>(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `dovetail-runtime` (lib) generated 5 warnings (run `cargo fix --lib -p dovetail-runtime` to apply 2 suggestions)
+  linting grammar `Rholang`
+warning[D02] (Rholang): 28 unresolvable ambiguity in 8 categories
+  CostSig: unresolvable ambiguity at [LParen] between CostSigGroup and CostSigGround — no finite lookahead can disambiguate
+  DdlCatDecl: unresolvable ambiguity at [Kw_6e_6f_61_64_6d_69_74] between DdlCategoryNoAdmit and DdlCategoryNoAdmitCarrier — no finite lookahead can disambiguate
+  DdlImport: unresolvable ambiguity at [Kw_69_6d_70_6f_72_74] between DdlImportModuleAs and DdlImportFromModule — no finite lookahead can disambiguate
+  DdlRewrite: unresolvable ambiguity at [Kw_70_72_6f_6a_65_63_74_69_6f_6e] between DdlRewriteProjection and DdlRewriteCarrierProjection — no finite lookahead can disambiguate
+  DdlRuleAst[1]: unresolvable ambiguity at [Ident] between DdlRuleAstBoolean and DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat and DdlRuleAstFixed and DdlRuleAstBytes and DdlRuleAstFloat — no finite lookahead can disambiguate
+  DdlRuleAst[2]: unresolvable ambiguity at [LParen] between DdlRuleAstSubst and DdlRuleAstBoolean and DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat and DdlRuleAstFixed and DdlRuleAstBytes and DdlRuleAstFloat — no finite lookahead can disambiguate
+  DdlRuleAst[3]: unresolvable ambiguity at [Minus] between DdlRuleAstInteger and DdlRuleAstBigInt and DdlRuleAstBigRat — no finite lookahead can disambiguate
+  ForRow[1]: unresolvable ambiguity at [At, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[2]: unresolvable ambiguity at [Ident, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[3]: unresolvable ambiguity at [LArrow, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[4]: unresolvable ambiguity at [LParen, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  ForRow[5]: unresolvable ambiguity at [LtEq, Amp] between ForRowWhere and ForRowNoWhere — no finite lookahead can disambiguate
+  InputBind[1]: unresolvable ambiguity at [At, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[2]: unresolvable ambiguity at [At, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  InputBind[3]: unresolvable ambiguity at [Ident, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[4]: unresolvable ambiguity at [Ident, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  InputBind[5]: unresolvable ambiguity at [LArrow] between InputBindEmptyQuery and InputBindEmpty and InputBindCostSignedEmpty — no finite lookahead can disambiguate
+  InputBind[6]: unresolvable ambiguity at [LParen, Comma] between InputBindPolyadic and InputBindPersistentPolyadic — no finite lookahead can disambiguate
+  InputBind[7]: unresolvable ambiguity at [LParen, LArrow] between InputBind and InputBindQuery — no finite lookahead can disambiguate
+  Proc[1]: unresolvable ambiguity at [At, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[2]: unresolvable ambiguity at [At, Kw_4e_69_6c, Bang, LParen] between POutputNil and POutputNilEmpty and POutputNil2Plus — no finite lookahead can disambiguate
+  Proc[3]: unresolvable ambiguity at [At, Kw_4e_69_6c, LParen] between PPersistOutputNil and PPersistOutputNilEmpty and PPersistOutputNil2Plus — no finite lookahead can disambiguate
+  Proc[4]: unresolvable ambiguity at [Ident, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[5]: unresolvable ambiguity at [Integer] between CastInt and CastUInt32 — no finite lookahead can disambiguate
+  Proc[6]: unresolvable ambiguity at [Kw_66_6f_72, LParen] between PForUser and PForCostSigned — no finite lookahead can disambiguate
+  Proc[7]: unresolvable ambiguity at [Kw_6e_65_77] between PNew and PNewUris — no finite lookahead can disambiguate
+  Proc[8]: unresolvable ambiguity at [LParen, Bang] between POutput and POutputEmpty and POutput2Plus — no finite lookahead can disambiguate
+  Proc[9]: unresolvable ambiguity at [Minus] between CastBigRat and CastInt and CastBigInt — no finite lookahead can disambiguate
+  = hint: this is an inherent grammar conflict; consider adding a distinguishing terminal or factoring the grammar
+warning[D03] (Rholang): 4 unreachable trie rule(s) in 3 categories
+  DdlRuleAstRemainderTail: rule DdlRuleAstTailRemainder is unreachable in trie dispatch — shadowed by higher-priority paths
+  InputBind: rule InputBindCostSigned is unreachable in trie dispatch — shadowed by higher-priority paths
+  Proc[1]: rule PCostSignedTerm is unreachable in trie dispatch — shadowed by higher-priority paths
+  Proc[2]: rule PDrop is unreachable in trie dispatch — shadowed by higher-priority paths
+  = hint: check for duplicate prefix patterns or conflicting priorities
+  summary (Rholang): 0 error(s), 2 warning(s), 57 note(s), 1 info(s) [2 shown, 58 hidden by PRATTAIL_LINT_LEVEL]
+note[FORK-ORD] (Rholang): 45 multi-bucket-ambiguous rule(s) resolved to the site-2 fallback 0 (zero K-C movement); inventory in WPDA_FORK_EMISSION_ORDINAL's doc comment
+  (Rholang) Generated simulation binary: /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/simulate.rs
+warning: overflow evaluating the requirement `rholang::RholangTerm: std::marker::Sync`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/term_wrapper.rs:7242:32
+     |
+7242 | impl mettail_runtime::Term for RholangTerm {
+     |                                ^^^^^^^^^^^
+     |
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `PhantomData<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `rholang::RholangTermInner: std::marker::Sync`
+     = note: which requires `std::vec::Vec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: which requires `alloc::raw_vec::RawVec<rholang::RholangTermInner>: std::marker::Sync`
+     = note: and so on...
+     = help: consider adding a manual `impl` of auto traits like `Send` for intermediate types, if auto traits are involved
+     = help: or consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`mettail_languages`)
+     = note: this lint is attached to the whole crate and can't be disabled on a per-function basis
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #159228 <https://github.com/rust-lang/rust/issues/159228>
+     = note: `#[warn(recursion_depth_exceeding_limit)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: unreachable expression
+      --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/wpda.rs:241190:9
+       |
+241187 |           let __action = match tokens.peek_kind(*pos) {
+       |  ________________________-
+241188 | |             _ => return None,
+241189 | |         };
+       | |_________- any code following this `match` expression is unreachable, as all arms diverge
+241190 |           Some(__action)
+       |           ^^^^^^^^^^^^^^ unreachable expression
+       |
+       = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `d`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/term_generation.rs:571:17
+    |
+571 |             let d = depth - 1;
+    |                 ^ help: if this is intentional, prefix it with an underscore: `_d`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:38077:9
+      |
+38068 |         DdlImports::DdlImportsNonEmpty(ref mut f0, ref mut f1) => {
+      |         ------------------------------------------------------ matches all the relevant values
+...
+38077 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+      |
+      = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:38193:9
+      |
+38186 |         DdlParam::DdlParamDecl(ref mut f0, ref mut f1) => {
+      |         ---------------------------------------------- matches all the relevant values
+...
+38193 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:39030:9
+      |
+39025 |         DdlOptionSection::DdlOptionSemanticsLimits(ref mut coll) => {
+      |         -------------------------------------------------------- matches all the relevant values
+...
+39030 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:39062:9
+      |
+39055 |         DdlLimitEntry::DdlLimitAssignment(ref mut f0, ref mut f1) => {
+      |         --------------------------------------------------------- matches all the relevant values
+...
+39062 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:39130:9
+      |
+39123 |         DdlReplacement::DdlReplacementRule(ref mut f0, ref mut f1) => {
+      |         ---------------------------------------------------------- matches all the relevant values
+...
+39130 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:39804:9
+      |
+39800 |         DdlFreshness::DdlFreshness(ref mut f0, ref mut f1) => {
+      |         -------------------------------------------------- matches all the relevant values
+...
+39804 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40192:9
+      |
+40191 |         DdlProjectionCarrierMode::DdlProjectionCarrierOnly => {}
+      |         -------------------------------------------------- matches all the relevant values
+40192 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40315:9
+      |
+40310 |         DdlProjectionPremises::DdlProjectionPremisesList(ref mut coll) => {
+      |         -------------------------------------------------------------- matches all the relevant values
+...
+40315 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40491:9
+      |
+40488 |         DdlPremiseInput::DdlPremiseInput(ref mut f0) => {
+      |         -------------------------------------------- matches all the relevant values
+...
+40491 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40523:9
+      |
+40516 |         DdlRewriteBinding::DdlRewriteBinding(ref mut f0, ref mut f1) => {
+      |         ------------------------------------------------------------ matches all the relevant values
+...
+40523 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40558:9
+      |
+40548 |         DdlRewriteContextBinding::DdlRewriteContextBinding(ref mut f0, ref mut f1) => {
+      |         -------------------------------------------------------------------------- matches all the relevant values
+...
+40558 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: unreachable pattern
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_drop.rs:40936:9
+      |
+40933 |         DdlRuleAstRemainderName::DdlRuleAstRemainderName(ref mut f0) => {
+      |         ------------------------------------------------------------ matches all the relevant values
+...
+40936 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+      |         ^ no value can reach this
+
+warning: constant `MODE_DEFAULT` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:851:7
+    |
+851 | const MODE_DEFAULT: u8 = 0;
+    |       ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MODE_FLT_BODY_BACKTICK` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:852:7
+    |
+852 | const MODE_FLT_BODY_BACKTICK: u8 = 1;
+    |       ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MODE_FLT_BODY_FENCE` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:853:7
+    |
+853 | const MODE_FLT_BODY_FENCE: u8 = 2;
+    |       ^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MODE_FLT_BODY_BRACE` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:854:7
+    |
+854 | const MODE_FLT_BODY_BRACE: u8 = 3;
+    |       ^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MODE_DDL_REGEX_BODY` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:855:7
+    |
+855 | const MODE_DDL_REGEX_BODY: u8 = 4;
+    |       ^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MODE_DDL_REGEX_CLASS` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/parser.rs:856:7
+    |
+856 | const MODE_DDL_REGEX_CLASS: u8 = 5;
+    |       ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `flatten_proc_parallel_into` is never used
+   --> languages/src/rholang/runtime.rs:213:15
+    |
+213 | pub(crate) fn flatten_proc_parallel_into(out: &mut HashBag<Proc>, root: &Proc) {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_name` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28237:4
+      |
+28237 | fn cmp_resume_collection_name(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_inputbind` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28252:4
+      |
+28252 | fn cmp_resume_collection_inputbind(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_forrow` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28276:4
+      |
+28276 | fn cmp_resume_collection_forrow(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_costsig` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28292:4
+      |
+28292 | fn cmp_resume_collection_costsig(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_coststack` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28311:4
+      |
+28311 | fn cmp_resume_collection_coststack(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_coststackchain` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28335:4
+      |
+28335 | fn cmp_resume_collection_coststackchain(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_int` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28362:4
+      |
+28362 | fn cmp_resume_collection_int(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_uint32` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28377:4
+      |
+28377 | fn cmp_resume_collection_uint32(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_bigint` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28393:4
+      |
+28393 | fn cmp_resume_collection_bigint(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_bigrat` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28409:4
+      |
+28409 | fn cmp_resume_collection_bigrat(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_fixed` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28425:4
+      |
+28425 | fn cmp_resume_collection_fixed(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_float` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28440:4
+      |
+28440 | fn cmp_resume_collection_float(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_bool` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28455:4
+      |
+28455 | fn cmp_resume_collection_bool(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_str` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28470:4
+      |
+28470 | fn cmp_resume_collection_str(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_uri` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28485:4
+      |
+28485 | fn cmp_resume_collection_uri(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_bytes` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28500:4
+      |
+28500 | fn cmp_resume_collection_bytes(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_list` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28515:4
+      |
+28515 | fn cmp_resume_collection_list(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_bag` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28530:4
+      |
+28530 | fn cmp_resume_collection_bag(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_map` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28545:4
+      |
+28545 | fn cmp_resume_collection_map(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_set` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28560:4
+      |
+28560 | fn cmp_resume_collection_set(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_pathmap` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28575:4
+      |
+28575 | fn cmp_resume_collection_pathmap(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlimports` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28594:4
+      |
+28594 | fn cmp_resume_collection_ddlimports(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlimport` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28618:4
+      |
+28618 | fn cmp_resume_collection_ddlimport(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlmoduleitem` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28642:4
+      |
+28642 | fn cmp_resume_collection_ddlmoduleitem(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlparam` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28669:4
+      |
+28669 | fn cmp_resume_collection_ddlparam(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlpath` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28693:4
+      |
+28693 | fn cmp_resume_collection_ddlpath(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddltheoryexpr` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28712:4
+      |
+28712 | fn cmp_resume_collection_ddltheoryexpr(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlcatdecl` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28739:4
+      |
+28739 | fn cmp_resume_collection_ddlcatdecl(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlcarrier` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28763:4
+      |
+28763 | fn cmp_resume_collection_ddlcarrier(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddloptionsection` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28787:4
+      |
+28787 | fn cmp_resume_collection_ddloptionsection(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddllimitentry` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28814:4
+      |
+28814 | fn cmp_resume_collection_ddllimitentry(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlexport` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28841:4
+      |
+28841 | fn cmp_resume_collection_ddlexport(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlreplacement` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28865:4
+      |
+28865 | fn cmp_resume_collection_ddlreplacement(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddltermrule` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28892:4
+      |
+28892 | fn cmp_resume_collection_ddltermrule(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddltermattr` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28916:4
+      |
+28916 | fn cmp_resume_collection_ddltermattr(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlregpiece` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28940:4
+      |
+28940 | fn cmp_resume_collection_ddlregpiece(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlregclasspiece` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28964:4
+      |
+28964 | fn cmp_resume_collection_ddlregclasspiece(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlbinding` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:28991:4
+      |
+28991 | fn cmp_resume_collection_ddlbinding(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlsort` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29015:4
+      |
+29015 | fn cmp_resume_collection_ddlsort(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlsyntaxitem` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29034:4
+      |
+29034 | fn cmp_resume_collection_ddlsyntaxitem(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlequation` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29061:4
+      |
+29061 | fn cmp_resume_collection_ddlequation(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlfreshnesses` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29085:4
+      |
+29085 | fn cmp_resume_collection_ddlfreshnesses(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlfreshness` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29112:4
+      |
+29112 | fn cmp_resume_collection_ddlfreshness(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlrewrite` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29139:4
+      |
+29139 | fn cmp_resume_collection_ddlrewrite(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectiondirection` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29163:4
+      |
+29163 | fn cmp_resume_collection_ddlprojectiondirection(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectionrule` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29190:4
+      |
+29190 | fn cmp_resume_collection_ddlprojectionrule(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectioncarriermode` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29217:4
+      |
+29217 | fn cmp_resume_collection_ddlprojectioncarriermode(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectionrowhead` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29244:4
+      |
+29244 | fn cmp_resume_collection_ddlprojectionrowhead(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectionbinding` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29271:4
+      |
+29271 | fn cmp_resume_collection_ddlprojectionbinding(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectionpremises` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29298:4
+      |
+29298 | fn cmp_resume_collection_ddlprojectionpremises(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlprojectionpremise` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29325:4
+      |
+29325 | fn cmp_resume_collection_ddlprojectionpremise(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlpremises` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29352:4
+      |
+29352 | fn cmp_resume_collection_ddlpremises(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlpremise` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29376:4
+      |
+29376 | fn cmp_resume_collection_ddlpremise(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlpremiseinput` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29400:4
+      |
+29400 | fn cmp_resume_collection_ddlpremiseinput(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlrewritebinding` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29427:4
+      |
+29427 | fn cmp_resume_collection_ddlrewritebinding(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlrewritecontextbinding` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29454:4
+      |
+29454 | fn cmp_resume_collection_ddlrewritecontextbinding(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlrewritecontexttype` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29481:4
+      |
+29481 | fn cmp_resume_collection_ddlrewritecontexttype(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlruleastitems` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29508:4
+      |
+29508 | fn cmp_resume_collection_ddlruleastitems(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlruleastremaindertail` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29535:4
+      |
+29535 | fn cmp_resume_collection_ddlruleastremaindertail(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlruleastremaindername` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29562:4
+      |
+29562 | fn cmp_resume_collection_ddlruleastremaindername(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_ddlruleast` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29589:4
+      |
+29589 | fn cmp_resume_collection_ddlruleast(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_readzipper` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29613:4
+      |
+29613 | fn cmp_resume_collection_readzipper(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_writezipper` is never used
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/iterative_cmp.rs:29637:4
+      |
+29637 | fn cmp_resume_collection_writezipper(
+      |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variants `Scope`, `OptionalVisit`, `OptionalTokenText`, `OptionalOrderedSequence`, and `Refuse` are never constructed
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/dovetail_report.rs:67416:9
+      |
+67415 |     enum __MettailDovetailRebuildFieldAction {
+      |          ----------------------------------- variants in this enum
+67416 |         Scope { category: u32, multi: bool, optional: bool, index: u32 },
+      |         ^^^^^
+...
+67421 |         OptionalVisit { category: u32, index: u32 },
+      |         ^^^^^^^^^^^^^
+67422 |         OptionalTokenText(u32),
+      |         ^^^^^^^^^^^^^^^^^
+67423 |         OptionalOrderedSequence { category: u32, index: u32 },
+      |         ^^^^^^^^^^^^^^^^^^^^^^^
+67424 |         Refuse,
+      |         ^^^^^^
+      |
+      = note: `__MettailDovetailRebuildFieldAction` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: variant `OrderedSequence` is never constructed
+     --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/rholang/dovetail_report.rs:67433:9
+      |
+67427 |     enum __MettailDovetailRebuildShape {
+      |          ----------------------------- variant in this enum
+...
+67433 |         OrderedSequence(u32),
+      |         ^^^^^^^^^^^^^^^
+      |
+      = note: `__MettailDovetailRebuildShape` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: `languages` (lib) generated 87 warnings (run `cargo fix --lib -p languages` to apply 1 suggestion)
+warning: field `0` is never read
+  --> mettail-elab/src/schema/rule_context.rs:11:14
+   |
+11 |     Ordinary(&'a RhoValue),
+   |     -------- ^^^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `DecodedRuleContext` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+11 -     Ordinary(&'a RhoValue),
+11 +     Ordinary(()),
+   |
+
+warning: field `uses` is never read
+   --> mettail-elab/src/theory_compile/rewrite_family.rs:626:9
+    |
+623 | pub(crate) struct ClassifiedRewriteBinding {
+    |                   ------------------------ field in this struct
+...
+626 |     pub uses: Vec<BindingUse>,
+    |         ^^^^
+    |
+    = note: `ClassifiedRewriteBinding` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `owner` is never read
+ --> mettail-elab/src/theory_compile/source_registration.rs:6:9
+  |
+5 | pub(super) struct SourceRegistration<'a> {
+  |                   ------------------ field in this struct
+6 |     pub owner: &'a core::TheoryCoreV1,
+  |         ^^^^^
+  |
+  = note: `SourceRegistration` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `mettail-elab` (lib) generated 3 warnings
+   Compiling rholang-runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime)
+warning: unused import: `new_elist_par`
+    --> rholang-runtime/src/language_install.rs:4020:9
+     |
+4020 |         new_elist_par, new_emap_par, new_gbytearray_par, new_gint_par, new_gstring_par,
+     |         ^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rholang-runtime` (lib test) generated 1 warning (run `cargo fix --lib -p rholang-runtime --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 4m 38s
+     Running unittests src/lib.rs (target/debug/build/rholang-runtime/2dc61c095579be56/out/mettail_rholang_runtime-2dc61c095579be56)
+
+running 21 tests
+test installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation ... FAILED
+test installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses ... FAILED
+test installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs ... FAILED
+test installed_flt::optional_grammar_tests::projected_host_constructors_do_not_enter_guest_reverse_slots ... FAILED
+test installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available ... FAILED
+test installed_flt::tests::installed_flt_bindings_slot_overflow_is_refused_before_allocation_or_charge ... ok
+test installed_flt::tests::installed_flt_occurrence_reservations_ignore_physical_spare_capacity ... ok
+test installed_flt::tests::structural_display_escapes_literals_and_constructor_symbols ... ok
+test installed_flt::tests::structural_display_refuses_output_over_budget_and_cancellation ... ok
+test language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs ... ok
+test language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable ... ok
+test language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe ... ok
+test language_install::tests::installed_flt_adapter_native_carriers_and_malformed_inputs_are_exact ... ok
+test language_install::tests::installed_flt_bindings_allow_repeated_productions_without_duplicate_entries ... ok
+test language_install::tests::installed_flt_bindings_charge_setup_and_lookup_without_resetting_work ... ok
+test language_install::tests::installed_flt_bindings_do_not_invent_a_missing_semantic_image ... ok
+test language_install::tests::installed_flt_bindings_join_names_after_sort_reordering ... ok
+test language_install::tests::installed_flt_bindings_preserve_theory_only_sort_as_unsupported ... ok
+test language_install::tests::installed_flt_bindings_reject_global_grammar_constructor_aliases ... ok
+test language_install::tests::installed_flt_bindings_reject_reserved_constructor_namespace ... ok
+test language_install::tests::installed_flt_bindings_retain_actual_regex_signatures_and_native_sorts ... ok
+
+failures:
+
+---- installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation stdout ----
+
+thread 'installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation' (2087079) panicked at rholang-runtime/src/language_install.rs:4330:14:
+fixture edit retains a valid canonical language value: ValueDecodeError { path: "$.core", message: "invalid LanguageCore: [Theory(StructuralProfileContainsOslfData)]" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses stdout ----
+
+thread 'installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses' (2087080) panicked at rholang-runtime/src/language_install.rs:4330:14:
+fixture edit retains a valid canonical language value: ValueDecodeError { path: "$.core", message: "invalid LanguageCore: [Theory(StructuralProfileContainsOslfData)]" }
+
+---- installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs stdout ----
+
+thread 'installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs' (2087081) panicked at rholang-runtime/src/language_install.rs:4330:14:
+fixture edit retains a valid canonical language value: ValueDecodeError { path: "$.core", message: "invalid LanguageCore: [Theory(StructuralProfileContainsOslfData)]" }
+
+---- installed_flt::optional_grammar_tests::projected_host_constructors_do_not_enter_guest_reverse_slots stdout ----
+
+thread 'installed_flt::optional_grammar_tests::projected_host_constructors_do_not_enter_guest_reverse_slots' (2087082) panicked at rholang-runtime/src/installed_flt/optional_grammar_tests.rs:241:5:
+assertion failed: bindings.image().constructors.len() > guest
+
+---- installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available stdout ----
+
+thread 'installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available' (2087131) panicked at rholang-runtime/src/language_install.rs:4333:14:
+installation must succeed before the adapter representability test: Canonical(CompileSemantic(NonProgressing { rule: "Identity" }))
+
+
+failures:
+    installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation
+    installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses
+    installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs
+    installed_flt::optional_grammar_tests::projected_host_constructors_do_not_enter_guest_reverse_slots
+    installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available
+
+test result: FAILED. 16 passed; 5 failed; 0 ignored; 0 measured; 763 filtered out; finished in 38.57s
+
+error: test failed, to rerun pass `-p rholang-runtime --lib`
+Command exited with non-zero status 101
+	Command being timed: "cargo test -p rholang-runtime --no-default-features --features rholang-runtime --lib installed_flt -- --test-threads=1"
+	User time (seconds): 287.54
+	System time (seconds): 19.01
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:17.17
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11983608
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2409
+	Minor (reclaiming a frame) page faults: 7211057
+	Voluntary context switches: 4345
+	Involuntary context switches: 184658
+	Swaps: 0
+	File system inputs: 426464
+	File system outputs: 4169936
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 101

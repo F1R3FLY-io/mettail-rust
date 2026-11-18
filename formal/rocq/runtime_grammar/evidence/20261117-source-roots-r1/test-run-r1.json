@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "mettail-grammar-core",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "started_at": "2026-11-17T13:46:59.945817+00:00",
+    "finished_at": "2026-11-17T13:47:15.509257+00:00",
+    "log": "tests-r1-0.log"
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "--test",
+      "positional_native_view",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "started_at": "2026-11-17T13:47:15.509496+00:00",
+    "finished_at": "2026-11-17T13:48:56.616951+00:00",
+    "log": "tests-r1-1.log"
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": -15,
+    "started_at": "2026-11-17T13:48:56.617196+00:00",
+    "finished_at": "2026-11-17T13:57:28.541949+00:00",
+    "log": "tests-r1-2.log"
+  }
+]

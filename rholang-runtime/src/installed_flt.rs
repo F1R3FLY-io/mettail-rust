@@ -197,35 +197,35 @@ impl<'a> InstalledFltBindings<'a> {
                     "constructor coordinate",
                 ));
             }
-            if is_reserved_reflect_label(&source.name) {
-                return Err(InstalledFltBindingError::ReservedConstructorLabel(signature.id));
-            }
-            let binding = signature
-                .grammar
-                .ok_or(InstalledFltBindingError::InconsistentBinding("grammar binding"))?;
-            let production = grammar_labels
-                .get(&binding.constructor)
-                .ok_or(InstalledFltBindingError::InconsistentBinding("grammar constructor"))?;
-            if production.label != source.name || production.result != binding.category {
-                return Err(InstalledFltBindingError::InconsistentBinding(
-                    "grammar label or category",
-                ));
-            }
-            if category_to_sort.get(binding.category.0 as usize) != Some(&Some(signature.codomain))
-            {
-                return Err(InstalledFltBindingError::InconsistentBinding(
-                    "constructor result sort",
-                ));
-            }
-            match forward.entry((signature.codomain, source.name.as_str())) {
-                Entry::Vacant(slot) => {
-                    slot.insert(signature.id);
-                },
-                Entry::Occupied(_) => {
+            if let Some(binding) = signature.grammar {
+                if is_reserved_reflect_label(&source.name) {
+                    return Err(InstalledFltBindingError::ReservedConstructorLabel(signature.id));
+                }
+                let production = grammar_labels
+                    .get(&binding.constructor)
+                    .ok_or(InstalledFltBindingError::InconsistentBinding("grammar constructor"))?;
+                if production.label != source.name || production.result != binding.category {
                     return Err(InstalledFltBindingError::InconsistentBinding(
-                        "reflected constructor key",
+                        "grammar label or category",
                     ));
-                },
+                }
+                if category_to_sort.get(binding.category.0 as usize)
+                    != Some(&Some(signature.codomain))
+                {
+                    return Err(InstalledFltBindingError::InconsistentBinding(
+                        "constructor result sort",
+                    ));
+                }
+                match forward.entry((signature.codomain, source.name.as_str())) {
+                    Entry::Vacant(slot) => {
+                        slot.insert(signature.id);
+                    },
+                    Entry::Occupied(_) => {
+                        return Err(InstalledFltBindingError::InconsistentBinding(
+                            "reflected constructor key",
+                        ));
+                    },
+                }
             }
             constructors.push(InstalledFltConstructor { signature, label: &source.name });
         }
@@ -666,6 +666,7 @@ impl<'a> InstalledFltAdapter<'a> {
                             let binding = self
                                 .bindings
                                 .constructor_by_id(signature.id, budget)?
+                                .filter(|binding| binding.signature.grammar.is_some())
                                 .ok_or(InstalledFltError::UnsupportedOrMalformed(
                                     "checked display constructor has no label",
                                 ))?;
@@ -894,6 +895,7 @@ impl<'a> InstalledFltAdapter<'a> {
                                 let binding = self
                                     .bindings
                                     .constructor_by_id(signature.id, budget)?
+                                    .filter(|binding| binding.signature.grammar.is_some())
                                     .ok_or(InstalledFltError::UnsupportedOrMalformed(
                                         "kernel constructor binding",
                                     ))?;
@@ -1336,3 +1338,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod optional_grammar_tests;

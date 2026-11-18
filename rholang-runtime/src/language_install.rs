@@ -4169,7 +4169,7 @@ pub(crate) mod tests {
         ])
     }
 
-    fn pair_value(name: &str, rights: RhoValue) -> RhoValue {
+    pub(crate) fn pair_value(name: &str, rights: RhoValue) -> RhoValue {
         m([
             ("mettail", s("language/2")),
             ("name", s(name)),
@@ -4319,7 +4319,7 @@ pub(crate) mod tests {
             .expect("the fixture has an admitted immutable pair")
     }
 
-    fn install_binding_core(
+    pub(crate) fn install_binding_core(
         language: &mettail_grammar_core::LanguageCoreV1,
     ) -> Arc<mettail_grammar_core::InstalledLanguage> {
         let service = LanguageInstallService::new(

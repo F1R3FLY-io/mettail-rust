@@ -90,19 +90,34 @@ for each grammar production:
     accept an identical repeat; reject a different label for that ID
 for each semantic constructor, exactly once:
     retain its exact image signature and canonical source label
-    check its grammar pair against the recorded production and joined result sort
-    reject a reserved label or an occupied (result sort, label) key
-    insert that same entry into forward and reverse lookup
+    if its grammar binding exists:
+        reject a reserved label
+        check the production, label, category, and joined result sort
+        reject an occupied (result sort, label) key
+        insert the entry into forward lookup
+    retain the entry at its original reverse index
 publish the complete private index only after every check succeeds
 ```
 
-Forward lookup uses `(expected theory sort, reflected label)`; reverse lookup
-uses the image's dense semantic constructor coordinate. Both retain the same
-borrowed signature, including its grammar pair and ordered domain. Repeated
-grammar productions do not duplicate semantic entries. Hash iteration does not
-assign identifiers or order results, and hash collisions are resolved by exact
-key equality rather than treated as identity. Lookup allocates no label String
-and does not scan productions for every term occurrence.
+Forward lookup uses `(expected theory sort, reflected label)` for constructors with grammar bindings.
+Reverse lookup retains every guest constructor at its original semantic index.
+Each entry borrows the exact image signature and source label.
+A constructor without a grammar production remains available by semantic ID.
+It cannot become reflected syntax through its name alone.
+A reserved reflection label therefore does not exclude a semantic-only constructor.
+
+Both display and reflection check the grammar binding before they use a reverse entry.
+
+For example, semantic constructors `[Hidden, Zero, Identity, Pair]` retain indices `[0, 1, 2, 3]`.
+If only `Zero` and `Pair` have grammar productions, forward lookup selects indices `1` and `3`.
+It does not renumber those entries.
+Registered rewrite constructors such as `Identity` retain their semantic signatures without acquiring grammar productions.
+Projected host constructors remain outside the original guest reverse index.
+
+Repeated grammar productions do not duplicate semantic entries.
+Hash iteration does not assign identifiers or order results.
+Exact key equality resolves hash collisions.
+Lookup borrows labels and does not scan productions for each term.
 
 Index materialization uses fixed-width logical coordinate-slot reservations,
 not Rust pointer sizes. Optional coordinates cost five bytes; coordinate pairs
@@ -122,11 +137,40 @@ not establish identical allocation success on different machines; common
 resource profiles and representable limits remain required.
 
 The [binding enrollment model](../../formal/rocq/runtime_grammar/theories/InstalledFltBindingEnrollment.v)
-connects named sort joins, exact signature/label assembly and incremental
-collision checks to the existing head codec's inverse law. It proves retention
-of every constructor entry, not just successful lookup of a subset. Source/image
-admission remains the installer's responsibility. These laws do not prove a
-worst-case hash-probe count, allocator behavior or elapsed-time bound.
+establishes exact inverses for grammar-backed entries.
+The [optional grammar model](../../formal/rocq/runtime_grammar/theories/InstalledFltOptionalGrammar.v)
+connects that result to a mixed semantic roster.
+It proves that absent grammar preserves the wire table and every original source position.
+Reverse reflection uses only the selected source row's actual grammar binding.
+Source and image admission remain the installer's responsibility.
+These laws do not establish allocator behavior or execution authority.
+
+The [property map](../../formal/rocq/runtime_grammar/property-maps/InstalledFltOptionalGrammar.json)
+connects the laws to mixed-roster tests, ordinary round trips, and semantic-only refusal.
+The [proof receipt](../../formal/rocq/runtime_grammar/evidence/20261117-optional-grammar-r1/proof-result.json)
+records the check before implementation.
+The [component result](../../formal/rocq/runtime_grammar/evidence/20261117-optional-grammar-r1/result.json)
+records the source hashes and passing runtime checks.
+The existing reservation schedule remains unchanged.
+
+To reproduce the local proof, copy the three model files and the assumptions file into a build directory.
+Run the commands from that directory:
+
+```sh
+coqc -Q . RuntimeGrammar InstalledFltHeadCodec.v
+coqc -Q . RuntimeGrammar InstalledFltBindingEnrollment.v
+coqc -Q . RuntimeGrammar InstalledFltOptionalGrammar.v
+coqc -Q . RuntimeGrammar Assumptions.v
+coqchk -silent -Q . RuntimeGrammar RuntimeGrammar.InstalledFltOptionalGrammar
+```
+
+The model files are in `formal/rocq/runtime_grammar/theories`.
+The assumptions file is beside the proof receipt.
+Run the installed boundary checks from the workspace root:
+
+```sh
+cargo test -p rholang-runtime --no-default-features --features rholang-runtime --lib installed_flt -- --test-threads=1
+```
 
 ### Borrowed positional and native kernel view
 
