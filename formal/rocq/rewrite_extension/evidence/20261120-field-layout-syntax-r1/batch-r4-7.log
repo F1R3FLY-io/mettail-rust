@@ -1,0 +1,695 @@
+Running as unit: run-p301451-i12924030.scope; invocation ID: e4d2c5c7532e44518bd7d626b6581a37
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_par_branches
+  |                                                                    ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_par_branches_channel_reuse
+  |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../rspace_plus_plus
+   |                                                                    ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_par_propose
+   |                                                                    ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_par_reducer
+   |                                                                    ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_e3_construction
+    |                                                                    ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_e6a_pathmap_driver
+    |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../bench_sa_vs_naive_driver
+    |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../observation_depth_probe
+    |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/.../stack_depth_probe
+    |                                                                    ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.190
+   Compiling syn v3.0.6
+   Compiling jobserver v0.1.35
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling cc v1.6.0
+   Compiling serde_core v1.0.229
+   Compiling memchr v2.8.3
+   Compiling smallvec v1.16.2
+   Compiling zeroize_derive v1.5.0
+   Compiling once_cell v1.21.4
+   Compiling zeroize v1.9.0
+   Compiling itoa v1.0.18
+   Compiling version_check v0.9.5
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling pin-project-lite v0.2.17
+   Compiling log v0.4.34
+   Compiling bytes v1.12.1
+   Compiling typenum v1.20.1
+   Compiling scopeguard v1.2.0
+   Compiling subtle v2.6.1
+   Compiling lock_api v0.4.14
+   Compiling parking_lot_core v0.9.12
+   Compiling autocfg v1.5.1
+   Compiling futures-core v0.3.34
+   Compiling regex-syntax v0.8.11
+   Compiling generic-array v0.14.9
+   Compiling parking_lot v0.12.5
+   Compiling zerocopy v0.8.48
+   Compiling zerocopy-derive v0.8.48
+   Compiling const-oid v0.9.6
+   Compiling futures-sink v0.3.34
+   Compiling serde_derive v1.0.229
+   Compiling errno v0.3.14
+   Compiling signal-hook-registry v1.4.8
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.4
+   Compiling socket2 v0.6.5
+   Compiling getrandom v0.2.17
+   Compiling pkg-config v0.3.34
+   Compiling tokio v1.53.2
+   Compiling fnv v1.0.7
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling slab v0.4.12
+   Compiling serde v1.0.229
+   Compiling zmij v1.0.23
+   Compiling digest v0.10.7
+   Compiling futures-channel v0.3.34
+   Compiling num-traits v0.2.19
+   Compiling http v1.5.0
+   Compiling tracing-core v0.1.36
+   Compiling bitflags v2.13.2
+   Compiling futures-macro v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling synstructure v0.14.0
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing v0.1.44
+   Compiling zerofrom-derive v0.1.8
+   Compiling cmake v0.1.58
+   Compiling displaydoc v0.2.7
+   Compiling httparse v1.10.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling indexmap v2.14.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling getrandom v0.3.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling anyhow v1.0.104
+   Compiling yoke v0.8.3
+   Compiling tokio-util v0.7.19
+   Compiling percent-encoding v2.3.2
+   Compiling either v1.18.0
+   Compiling http-body v1.1.0
+   Compiling aho-corasick v1.1.5
+   Compiling zerovec-derive v0.11.6
+   Compiling serde_json v1.0.151
+   Compiling zerovec v0.11.8
+   Compiling regex-automata v0.4.18
+   Compiling rand_core v0.9.5
+   Compiling tower-service v0.3.3
+   Compiling dunce v1.0.5
+   Compiling fs_extra v1.3.0
+   Compiling aws-lc-sys v0.45.0
+   Compiling regex v1.13.1
+   Compiling ring v0.17.14
+   Compiling try-lock v0.2.5
+   Compiling cpufeatures v0.2.17
+   Compiling atomic-waker v1.1.2
+   Compiling unicase v2.9.0
+   Compiling h2 v0.4.19
+   Compiling want v0.3.1
+   Compiling itertools v0.14.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling rustix v1.1.5
+   Compiling httpdate v1.0.3
+   Compiling hyper v1.11.1
+   Compiling prost-derive v0.14.4
+   Compiling tinystr v0.8.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling linux-raw-sys v0.12.1
+   Compiling base64 v0.22.1
+   Compiling ipnet v2.12.2
+   Compiling aws-lc-rs v1.18.1
+   Compiling untrusted v0.9.0
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling base64 v0.23.1
+   Compiling hyper-util v0.1.21
+   Compiling icu_locale_core v2.3.0
+   Compiling rand_chacha v0.9.0
+   Compiling potential_utf v0.1.6
+   Compiling http-body-util v0.1.5
+   Compiling form_urlencoded v1.2.2
+   Compiling zerotrie v0.2.5
+   Compiling rustversion v1.0.23
+   Compiling icu_normalizer_data v2.3.0
+   Compiling utf8_iter v1.0.4
+   Compiling thiserror v2.0.21
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling rand v0.9.5
+   Compiling thiserror-impl v2.0.21
+   Compiling vcpkg v0.2.15
+   Compiling mime v0.3.17
+   Compiling icu_properties_data v2.3.0
+   Compiling openssl-sys v0.9.117
+   Compiling sync_wrapper v1.0.2
+   Compiling ahash v0.8.12
+   Compiling tower-layer v0.3.3
+   Compiling rustls v0.23.45
+   Compiling data-encoding v2.11.1
+   Compiling rustls-webpki v0.103.15
+   Compiling sha1 v0.10.7
+   Compiling rand_core v0.6.4
+   Compiling fastrand v2.5.0
+   Compiling radium v0.7.0
+   Compiling cpufeatures v0.3.1
+   Compiling icu_properties v2.3.0
+   Compiling tower v0.5.3
+   Compiling crossbeam-epoch v0.9.21
+   Compiling tree-sitter-language v0.1.8
+   Compiling base64ct v1.8.3
+   Compiling time-core v0.1.9
+   Compiling tap v1.0.1
+   Compiling ryu v1.0.23
+   Compiling num-conv v0.2.2
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.11.3
+   Compiling time-macros v0.2.32
+   Compiling serde_urlencoded v0.7.1
+   Compiling wyz v0.5.1
+   Compiling pem-rfc7468 v0.7.0
+   Compiling rand v0.8.8
+   Compiling tokio-rustls v0.26.6
+   Compiling webpki-roots v1.0.9
+   Compiling heck v0.5.0
+   Compiling semver v1.0.28
+   Compiling foreign-types-shared v0.1.1
+   Compiling pulldown-cmark v0.13.4
+   Compiling getrandom v0.4.3
+   Compiling prettyplease v0.2.37
+   Compiling deranged v0.5.8
+   Compiling powerfmt v0.2.0
+   Compiling rand_core v0.10.1
+   Compiling funty v2.0.0
+   Compiling openssl v0.10.81
+   Compiling thiserror v1.0.69
+   Compiling bitvec v1.1.1
+   Compiling time v0.3.55
+   Compiling foreign-types v0.3.2
+   Compiling rustc_version v0.4.1
+   Compiling phf_generator v0.11.3
+   Compiling der v0.7.10
+   Compiling thiserror-impl v1.0.69
+   Compiling openssl-macros v0.1.1
+   Compiling foldhash v0.1.5
+   Compiling lazy_static v1.5.0
+   Compiling prost v0.14.4
+   Compiling hashbrown v0.15.5
+   Compiling spki v0.7.3
+   Compiling phf_macros v0.11.3
+   Compiling tungstenite v0.29.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling async-trait v0.1.92
+   Compiling fixedbitset v0.5.7
+   Compiling tempfile v3.27.0
+   Compiling petgraph v0.8.3
+   Compiling tokio-tungstenite v0.29.0
+   Compiling pulldown-cmark-to-cmark v22.0.3
+   Compiling phf v0.11.3
+   Compiling prost-types v0.14.4
+   Compiling axum-core v0.5.6
+   Compiling futures-executor v0.3.34
+   Compiling axum-macros v0.5.1
+   Compiling matchit v0.8.4
+   Compiling multimap v0.10.1
+   Compiling strsim v0.11.1
+   Compiling openssl-probe v0.2.1
+   Compiling prost-build v0.14.4
+   Compiling axum v0.8.9
+   Compiling doxygen-rs v0.4.2
+   Compiling tonic-build v0.14.6
+   Compiling pkcs8 v0.10.2
+   Compiling ff v0.13.1
+   Compiling signature v2.2.0
+   Compiling num-integer v0.1.47
+   Compiling pin-project-internal v1.1.13
+   Compiling base16ct v0.2.0
+   Compiling byteorder v1.5.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling sec1 v0.7.3
+   Compiling pin-project v1.1.13
+   Compiling num-bigint v0.4.8
+   Compiling group v0.13.0
+   Compiling tonic-prost-build v0.14.6
+   Compiling tree-sitter v0.25.10
+   Compiling lmdb-master-sys v0.2.6
+   Compiling futures v0.3.34
+   Compiling sharded-slab v0.1.7
+   Compiling chacha20 v0.10.2
+   Compiling crypto-bigint v0.5.5
+   Compiling icu_normalizer v2.3.0
+   Compiling matchers v0.2.0
+   Compiling hyper-timeout v0.5.2
+   Compiling tokio-stream v0.1.19
+   Compiling tracing-serde v0.2.0
+   Compiling tracing-log v0.2.0
+   Compiling eyre v0.6.14
+   Compiling thread_local v1.1.10
+   Compiling nu-ansi-term v0.50.3
+   Compiling crc32fast v1.5.2
+   Compiling native-tls v0.2.18
+   Compiling rayon-core v1.13.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling tonic v0.14.6
+   Compiling idna_adapter v1.2.2
+   Compiling elliptic-curve v0.13.8
+   Compiling rand v0.10.3
+   Compiling metrics v0.23.1
+   Compiling mime_guess v2.0.5
+   Compiling crossbeam-queue v0.3.14
+   Compiling bincode v1.3.3
+   Compiling hmac v0.12.1
+   Compiling rholang-tree-sitter v0.1.2 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-tree-sitter)
+   Compiling simd-adler32 v0.3.10
+   Compiling indenter v0.3.4
+   Compiling arrayvec v0.7.8
+   Compiling adler2 v2.0.1
+   Compiling heed v0.22.1
+   Compiling heed-traits v0.20.0
+   Compiling iana-time-zone v0.1.65
+   Compiling streaming-iterator v0.1.9
+   Compiling chrono v0.4.45
+   Compiling heed-types v0.21.0
+   Compiling miniz_oxide v0.9.1
+   Compiling rfc6979 v0.4.0
+   Compiling synchronoise v1.0.1
+   Compiling idna v1.1.0
+   Compiling rstest_macros v0.19.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling hashbrown v0.14.5
+   Compiling sha2 v0.10.9
+   Compiling crossbeam-channel v0.5.17
+   Compiling page_size v0.6.0
+   Compiling crunchy v0.2.4
+   Compiling hex v0.4.3
+   Compiling symlink v0.1.0
+   Compiling ident_case v1.0.1
+   Compiling bytemuck v1.25.2
+   Compiling twox-hash v2.1.4
+   Compiling lz4_flex v0.11.6
+   Compiling safe_arch v0.7.4
+   Compiling darling_core v0.20.11
+   Compiling tracing-appender v0.2.5
+   Compiling flate2 v1.1.10
+   Compiling url v2.5.8
+   Compiling rayon v1.12.0
+   Compiling ecdsa v0.16.9
+   Compiling pem v3.0.6
+   Compiling libz-ng-sys v1.1.29
+   Compiling serde_bytes v0.11.19
+   Compiling blake3 v1.8.7
+   Compiling wait-timeout v0.2.1
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling glob v0.3.4
+   Compiling nonempty-collections v1.4.0
+   Compiling quick-error v1.2.3
+   Compiling utf8parse v0.2.2
+   Compiling relative-path v1.9.3
+   Compiling bit-vec v0.8.0
+   Compiling compression-core v0.4.32
+   Compiling object v0.39.1
+   Compiling tiny-keccak v2.0.2
+   Compiling gxhash v3.5.0
+   Compiling compression-codecs v0.4.38
+   Compiling bit-set v0.8.0
+   Compiling rusty-fork v0.3.1
+   Compiling validated v1.0.0
+   Compiling shared v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/shared)
+   Compiling rholang-tree-sitter-proc-macro v0.1.2 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-tree-sitter-proc-macro)
+   Compiling darling_macro v0.20.11
+   Compiling wide v0.7.33
+   Compiling tokio-native-tls v0.3.1
+   Compiling uuid v1.27.0
+   Compiling primeorder v0.13.6
+   Compiling yasna v0.5.2
+   Compiling ed25519 v2.2.3
+   Compiling rustls-native-certs v0.8.4
+   Compiling encoding_rs v0.8.42
+   Compiling utoipa-gen v5.5.0
+   Compiling rand_xoshiro v0.7.0
+   Compiling rand_xorshift v0.4.0
+   Compiling blake2 v0.10.6
+   Compiling nanorand v0.7.0
+   Compiling hybrid-array v0.4.15
+   Compiling bcder v0.7.7
+   Compiling constant_time_eq v0.4.2
+   Compiling unarray v0.1.4
+   Compiling minimal-lexical v0.2.1
+   Compiling typed-arena v2.0.2
+   Compiling archery v1.2.3
+   Compiling futures-timer v3.0.4
+   Compiling imbl-sized-chunks v0.2.0
+   Compiling bit-vec v0.6.3
+   Compiling encoding_index_tests v0.1.4
+   Compiling bit-set v0.5.3
+   Compiling imbl v7.0.2
+   Compiling rstest v0.19.0
+   Compiling rholang-parser v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/rholang-rs-mettail/rholang-parser)
+   Compiling nom v7.1.3
+   Compiling proptest v1.11.0
+   Compiling x509-certificate v0.23.1
+   Compiling utoipa v5.5.0
+   Compiling hyper-rustls v0.27.10
+   Compiling ed25519-dalek v2.2.0
+   Compiling rcgen v0.13.2
+   Compiling p256 v0.13.2
+   Compiling darling v0.20.11
+   Compiling async-compression v0.4.43
+   Compiling anstyle-parse v1.0.0
+   Compiling k256 v0.13.4
+   Compiling dashmap v6.2.1
+   Compiling tonic-prost v0.14.6
+   Compiling models v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models)
+   Compiling arc-swap v1.9.2
+   Compiling counter v0.5.7
+   Compiling reusing-vec v0.2.0
+   Compiling memmap2 v0.9.11
+   Compiling pathmap-derive v0.2.1
+   Compiling proptest-derive v0.5.1
+   Compiling synstructure v0.13.2
+   Compiling core_detect v1.0.0
+   Compiling maybe-dangling v0.1.2
+   Compiling colorchoice v1.0.5
+   Compiling state v0.6.0
+   Compiling multiversion_no_op v1.0.0
+   Compiling multiset v0.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling simdutf8 v0.1.5
+   Compiling fast-slice-utils v0.1.2
+   Compiling local-or-heap v0.1.0
+   Compiling monadic v0.5.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling dyn-clone v1.0.20
+   Compiling anstyle v1.0.14
+   Compiling anstream v1.0.0
+   Compiling pathmap v0.2.2
+   Compiling rspace_plus_plus v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++)
+   Compiling asn1-rs-derive v0.5.1
+   Compiling crypto v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/crypto)
+   Compiling ar_archive_writer v0.5.3
+   Compiling tower-http v0.6.11
+   Compiling derive_builder_core v0.20.2
+   Compiling rusticata-macros v4.1.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling hyper-tls v0.6.0
+   Compiling nibble_vec v0.1.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling const-oid v0.10.2
+   Compiling same-file v1.0.6
+   Compiling endian-type v0.1.2
+   Compiling radix_trie v0.2.1
+   Compiling walkdir v2.5.0
+   Compiling digest v0.11.3
+   Compiling asn1-rs v0.6.2
+   Compiling reqwest v0.12.28
+   Compiling derive_builder_macro v0.20.2
+   Compiling psm v0.1.32
+   Compiling linkme-impl v0.3.37
+   Compiling clap_lex v1.1.1
+   Compiling oid-registry v0.7.1
+   Compiling utf-8 v0.7.6
+   Compiling zlib-rs v0.6.8
+   Compiling bumpalo v3.20.3
+   Compiling zopfli v0.8.3
+   Compiling tungstenite v0.28.0
+   Compiling clap_builder v4.6.7
+   Compiling neli-proc-macros v0.2.2
+   Compiling derive_builder v0.20.2
+   Compiling sha2 v0.11.0
+   Compiling clap_derive v4.6.7
+   Compiling raw-cpuid v11.6.0
+   Compiling indexmap v1.9.3
+   Compiling tree-sitter-rust v0.24.2
+   Compiling stacker v0.1.25
+   Compiling num_cpus v1.17.0
+   Compiling getset v0.1.7
+   Compiling bitflags v1.3.2
+   Compiling paste v1.0.15
+   Compiling linkme v0.3.37
+   Compiling sketches-ddsketch v0.2.2
+   Compiling version_check v0.1.5
+   Compiling xml-rs v0.8.29
+   Compiling xmltree v0.10.3
+   Compiling nom v4.2.3
+   Compiling raw-cpuid v10.7.0
+   Compiling neli v0.7.4
+   Compiling quanta v0.12.6
+   Compiling clap v4.6.7
+   Compiling rust-embed-utils v8.12.0
+   Compiling tokio-tungstenite v0.28.0
+   Compiling zip v3.0.0
+   Compiling der-parser v9.0.0
+   Compiling encoding-index-tradchinese v1.20141219.5
+   Compiling encoding-index-korean v1.20141219.5
+   Compiling encoding-index-singlebyte v1.20141219.5
+   Compiling encoding-index-japanese v1.20141219.5
+   Compiling encoding-index-simpchinese v1.20141219.5
+   Compiling attohttpc v0.30.1
+   Compiling comm v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/comm)
+   Compiling num-rational v0.4.2
+   Compiling spin v0.9.9
+   Compiling metrics-macros v0.7.1
+   Compiling utoipa-swagger-ui-vendored v0.1.2
+   Compiling hashbrown v0.12.3
+   Compiling unicode-width v0.2.2
+   Compiling rust_decimal v1.42.1
+   Compiling console v0.16.6
+   Compiling utoipa-swagger-ui v9.0.2
+   Compiling metrics v0.21.1
+   Compiling flume v0.11.1
+   Compiling rho-pure-eval v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rho-pure-eval)
+   Compiling igd-next v0.16.2
+   Compiling encoding v0.2.33
+   Compiling x509-parser v0.16.0
+   Compiling openai-api-rs v6.0.13
+   Compiling rust-embed-impl v8.12.0
+   Compiling local-ip-address v0.6.13
+   Compiling quanta v0.11.1
+   Compiling hashbrown v0.13.1
+   Compiling generator v0.8.9
+   Compiling rustls-pemfile v2.2.0
+   Compiling ordered-float v3.9.2
+   Compiling ordered-float v4.6.0
+   Compiling half v2.7.1
+   Compiling async-stream-impl v0.3.6
+   Compiling dotenv v0.15.0
+   Compiling ciborium-io v0.2.2
+   Compiling plotters-backend v0.3.7
+   Compiling zbase32 v0.1.2
+   Compiling rholang v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang)
+   Compiling plotters-svg v0.3.7
+   Compiling ciborium-ll v0.2.2
+   Compiling async-stream v0.3.6
+   Compiling metrics-util v0.17.0
+   Compiling metrics-util v0.15.1
+   Compiling rust-embed v8.12.0
+   Compiling java-properties v1.4.1
+   Compiling block-storage v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/block-storage)
+   Compiling graphz v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/graphz)
+   Compiling tokio-retry v0.3.2
+   Compiling fd-lock v4.0.4
+   Compiling node v0.4.46 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/node)
+   Compiling itertools v0.10.5
+   Compiling itertools v0.13.0
+   Compiling nix v0.27.1
+   Compiling http v0.2.12
+   Compiling aho-corasick v0.7.20
+   Compiling rtoolbox v0.0.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling humantime v2.4.0
+   Compiling home v0.5.12
+   Compiling jiff-core v0.1.1
+   Compiling linked-hash-map v0.5.6
+   Compiling cast v0.3.0
+   Compiling utf8-width v0.1.9
+   Compiling unicode-width v0.1.14
+   Compiling rustyline v13.0.0
+   Compiling byte-unit v5.2.5
+   Compiling criterion-plot v0.5.0
+   Compiling hocon v0.9.0
+   Compiling jiff v0.2.37
+   Compiling casper v0.1.0 (/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/casper)
+   Compiling rpassword v7.5.4
+   Compiling metrics-exporter-influx v0.2.2
+   Compiling tonic-reflection v0.14.6
+   Compiling metrics-exporter-prometheus v0.15.3
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling sysinfo v0.28.4
+   Compiling env_filter v2.0.0
+   Compiling tinytemplate v1.2.1
+   Compiling is-terminal v0.4.17
+   Compiling serial_test_derive v3.5.0
+   Compiling anes v0.1.6
+   Compiling scoped-tls v1.0.1
+   Compiling colored v3.1.1
+   Compiling oorandom v11.1.5
+   Compiling criterion v0.5.1
+   Compiling loom v0.7.2
+   Compiling serial_test v3.5.0
+   Compiling env_logger v0.11.11
+    Finished `test` profile [unoptimized] target(s) in 7m 03s
+     Running unittests src/lib.rs (target/debug/build/casper/91f8ca006819b863/out/casper-91f8ca006819b863)
+
+running 9 tests
+test rust::util::event_converter::tests::cost_v2_resting_roundtrip_preserves_ordered_store_address ... ok
+test rust::util::event_converter::tests::historical_conversion_is_identical_across_epochs ... ok
+test rust::util::event_converter::tests::legacy_converter_refuses_resting_without_aliasing_comm ... ok
+test rust::util::event_converter::tests::ordinary_produce_keeps_its_conversion_identity ... ok
+test rust::util::event_converter::tests::resting_conversion_accepts_empty_and_maximum_store_addresses ... ok
+test rust::util::event_converter::tests::resting_conversion_preserves_duplicate_rows_and_index_order ... ok
+test rust::util::event_converter::tests::resting_conversion_preserves_full_payload_and_identity ... ok
+test rust::util::event_converter::tests::resting_conversion_refuses_old_epochs ... ok
+test rust::util::event_converter::tests::resting_conversion_rejects_invalid_native_and_wire_addresses ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 709 filtered out; finished in 0.75s
+
+	Command being timed: "cargo test --locked -p casper --lib rust::util::event_converter::tests:: -- --test-threads=1"
+	User time (seconds): 347.71
+	System time (seconds): 45.64
+	Percent of CPU this job got: 92%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:03.98
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3321804
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7382
+	Minor (reclaiming a frame) page faults: 8174665
+	Voluntary context switches: 144505
+	Involuntary context switches: 81566
+	Swaps: 0
+	File system inputs: 1027632
+	File system outputs: 5429672
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

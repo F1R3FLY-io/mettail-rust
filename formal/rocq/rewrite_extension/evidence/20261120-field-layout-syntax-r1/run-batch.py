@@ -25,7 +25,7 @@ hashes={str(pathlib.Path(base)/p):hashlib.sha256((pathlib.Path(base)/p).read_byt
 results=[]
 for index,(root,args) in enumerate(stages):
     if index<start:continue
-    command=["systemd-run","--user","--scope","-p","MemoryMax=8G","-p","MemorySwapMax=0","/usr/bin/time","-v","cargo","test",*args,"--","--test-threads=1"]
+    command=["systemd-run","--user","--scope","-p","MemoryMax="+env.get("M1_BUILD_MEMORY_MAX","8G"),"-p","MemorySwapMax=0","/usr/bin/time","-v","cargo","test",*args,"--","--test-threads=1"]
     log=ev/("batch-"+label+"-"+str(index)+".log")
     started=datetime.now(timezone.utc).isoformat()
     print(json.dumps({"stage":index,"state":"started","cwd":str(root),"args":args}),flush=True)
