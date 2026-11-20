@@ -1,0 +1,14 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof",
+    "ActionRetention",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof/Assumptions.v"
+  ],
+  "exit_code": 0,
+  "seconds": 0.255,
+  "log": "assumptions-2.log",
+  "log_sha256": "c04113218e61621e6ae288bbc2211491308d8d99c572c277b4f50e50d1801713",
+  "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+}

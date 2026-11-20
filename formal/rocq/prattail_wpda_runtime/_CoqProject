@@ -122,6 +122,7 @@ theories/UnifiedPrefixDescriptorProjection.v
 theories/OriginalPrefixBucketDriverProjection.v
 theories/AuthoredRuleStoreProjection.v
 theories/AdmittedAuthoredReader.v
+theories/AuthoredActionOccurrenceRetention.v
 theories/AuthoredRuleCaptureProjection.v
 theories/AuthoredRuleTransportProjection.v
 theories/AuthoredTypeExtensionProjection.v

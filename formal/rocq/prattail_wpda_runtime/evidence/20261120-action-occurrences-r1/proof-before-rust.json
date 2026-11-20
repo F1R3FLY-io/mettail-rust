@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "checked_at": "2026-11-20T18:22:53Z",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v",
+  "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a",
+  "object_sha256": "a47a455ce82b1cd2a2e66887a670f689f5c7a74c5f9680c85812a25ebc181a34",
+  "declarations": [
+    "parameter_retains_all_three_coordinates",
+    "token_capture_never_acquires_a_parameter",
+    "parameter_advance_preserves_exact_cursor_order",
+    "retained_parameter_selects_exact_original_payload",
+    "missing_source_coordinate_cannot_publish",
+    "collection_and_atomic_coordinates_remain_distinct",
+    "legacy_input_never_becomes_parameter_zero",
+    "no_selected_candidate_publishes_no_witness",
+    "successful_retention_erases_to_original_descriptor",
+    "first_retention_refusal_has_no_partial_output",
+    "full_binder_witness_is_retained_without_projection",
+    "retained_origins_do_not_identify_original_and_normalized"
+  ],
+  "steps": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof",
+        "ActionRetention",
+        "-o",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof/AuthoredActionOccurrenceRetention.vo",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.312,
+      "log": "compile-2.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+    },
+    {
+      "command": [
+        "coqchk",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof",
+        "ActionRetention",
+        "-silent",
+        "ActionRetention.AuthoredActionOccurrenceRetention"
+      ],
+      "exit_code": 0,
+      "seconds": 12.295,
+      "log": "kernel-2.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof",
+        "ActionRetention",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof/Assumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.255,
+      "log": "assumptions-2.log",
+      "log_sha256": "c04113218e61621e6ae288bbc2211491308d8d99c572c277b4f50e50d1801713",
+      "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+    }
+  ],
+  "scope": "Selected-branch metadata retention only. Existing classifiers, occurrence selection, and reduction workers are reused."
+}

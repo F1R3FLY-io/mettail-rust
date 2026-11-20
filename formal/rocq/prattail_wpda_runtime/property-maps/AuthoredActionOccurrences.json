@@ -1,0 +1,96 @@
+{
+  "task": 14546,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+  "implementation": "prattail/src/wpda_rule_analysis/authored_action.rs",
+  "test_file": "prattail/src/wpda_rule_analysis/authored_action_tests.rs",
+  "mapping": [
+    {
+      "laws": [
+        "parameter_retains_all_three_coordinates",
+        "parameter_advance_preserves_exact_cursor_order",
+        "retained_parameter_selects_exact_original_payload",
+        "collection_and_atomic_coordinates_remain_distinct",
+        "legacy_input_never_becomes_parameter_zero"
+      ],
+      "tests": [
+        "action_occurrences_preserve_fixed_and_classic_infix_coordinates",
+        "action_occurrences_keep_atomic_and_collection_source_kinds",
+        "action_occurrences_preserve_repeated_reordered_binder_paths",
+        "action_occurrences_preserve_infix_capture_cursor_and_candidate_failure"
+      ],
+      "kind": "proptest"
+    },
+    {
+      "laws": [
+        "token_capture_never_acquires_a_parameter",
+        "no_selected_candidate_publishes_no_witness",
+        "missing_source_coordinate_cannot_publish"
+      ],
+      "tests": [
+        "action_occurrences_preserve_infix_capture_cursor_and_candidate_failure"
+      ],
+      "kind": "proptest"
+    },
+    {
+      "laws": [
+        "successful_retention_erases_to_original_descriptor",
+        "full_binder_witness_is_retained_without_projection"
+      ],
+      "tests": [
+        "action_occurrences_preserve_repeated_reordered_binder_paths",
+        "action_occurrences_preserve_infix_capture_cursor_and_candidate_failure"
+      ],
+      "kind": "proptest"
+    },
+    {
+      "laws": [
+        "first_retention_refusal_has_no_partial_output"
+      ],
+      "tests": [
+        "action_occurrences_refuse_before_reads_and_stop_at_first_callback_failure"
+      ],
+      "kind": "proptest"
+    },
+    {
+      "laws": [
+        "retained_origins_do_not_identify_original_and_normalized"
+      ],
+      "tests": [
+        "action_occurrences_keep_original_and_normalized_rule_handles_separate"
+      ],
+      "kind": "proptest"
+    }
+  ],
+  "reuse": [
+    {
+      "model": "RewriteActionOccurrenceSelection",
+      "sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+      "laws": [
+        "selection_retains_exact_named_occurrence_and_unique_path",
+        "optional_prefix_retains_occurrence_coordinate"
+      ]
+    },
+    {
+      "model": "OwnedActionAdapter",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "object_sha256": "3abec256c7a9faf1764a243dc8ef68f0dd37be07c7487663c1a0abcc433dcb34",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "prior_check_note": 14699,
+      "laws": [
+        "argument_projection_preserves_each_position",
+        "owned_reduction_calls_the_original_composition"
+      ]
+    }
+  ],
+  "status": "shared-validation-passed",
+  "limits": [
+    "The model proves the retention connection, not the existing classifiers or full parser correctness.",
+    "The admission callback must cover coordinate staging and abandoned candidates before classifier execution.",
+    "An observer error returns no partial collection. External callback side effects do not roll back.",
+    "Original and normalized handles remain separate. Reduction and semantic argument association belongs to task 14547."
+  ],
+  "property_cases_per_test": 64,
+  "behavior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/result.json"
+}

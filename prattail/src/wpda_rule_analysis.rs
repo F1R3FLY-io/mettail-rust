@@ -15,6 +15,7 @@
 
 use crate::binding_power::{Associativity, InfixRuleInfo, MixfixPart, MixfixRep};
 
+pub mod action_occurrence;
 pub mod atomic;
 pub mod atomic_prefix;
 pub mod atomic_projection;
@@ -120,8 +121,15 @@ pub enum InfixSyntaxShape {
 
 /// Classify a projected rule using the original branch and fallthrough order.
 pub fn classify_rule(rule: &InfixRuleShape) -> Option<InfixRuleInfo> {
+    classify_rule_retaining(rule, false).map(|(shape, _)| shape)
+}
+
+pub(crate) fn classify_rule_retaining(
+    rule: &InfixRuleShape,
+    retain: bool,
+) -> Option<(InfixRuleInfo, Vec<action_occurrence::ActionOccurrence>)> {
     if let (Some(tc), Some(sp)) = (&rule.term_context, &rule.syntax_pattern) {
-        return classify_judgement(rule, tc, sp);
+        return classify_judgement(rule, tc, sp, retain);
     }
     None
 }
@@ -130,7 +138,8 @@ fn classify_judgement(
     rule: &InfixRuleShape,
     term_context: &[InfixParamShape],
     syntax_pattern: &[InfixSyntaxShape],
-) -> Option<InfixRuleInfo> {
+    retain: bool,
+) -> Option<(InfixRuleInfo, Vec<action_occurrence::ActionOccurrence>)> {
     // Filter to Simple params only — binder / guard / multi-abstraction
     // rules are Phase A.5 / A.6 / A.8.
     let simples: Vec<(&String, &InfixTypeShape)> = term_context
@@ -174,19 +183,28 @@ fn classify_judgement(
                 // |- :R`, `x satisfies T`, `x is T`). Audit §GAP-1.
                 if t1_str == t2_str {
                     let is_cross_category = t1_str != result_cat;
-                    return Some(InfixRuleInfo {
-                        label: rule.label.to_string(),
-                        terminal: op.clone(),
-                        category: t1_str,
-                        result_category: result_cat,
-                        associativity: rule.associativity,
-                        shares_level_with_previous: rule.shares_level_with_previous,
-                        is_cross_category,
-                        is_postfix: false,
-                        is_mixfix: false,
-                        mixfix_parts: Vec::new(),
-                        nullary_literals: Vec::new(),
-                    });
+                    return Some((
+                        InfixRuleInfo {
+                            label: rule.label.to_string(),
+                            terminal: op.clone(),
+                            category: t1_str,
+                            result_category: result_cat,
+                            associativity: rule.associativity,
+                            shares_level_with_previous: rule.shares_level_with_previous,
+                            is_cross_category,
+                            is_postfix: false,
+                            is_mixfix: false,
+                            mixfix_parts: Vec::new(),
+                            nullary_literals: Vec::new(),
+                        },
+                        action_occurrence::retained(
+                            retain,
+                            [
+                                action_occurrence::ActionOccurrence::parameter(0, 0, 0),
+                                action_occurrence::ActionOccurrence::parameter(1, 1, 2),
+                            ],
+                        ),
+                    ));
                 }
                 // t1 ≠ t2: fall through to classify_postfix_mixfix (no return).
             }
@@ -202,29 +220,35 @@ fn classify_judgement(
             if n1 == p1 {
                 let t1_str = base_type_name(t1)?;
                 let is_cross_category = t1_str != result_cat;
-                return Some(InfixRuleInfo {
-                    label: rule.label.to_string(),
-                    terminal: op.clone(),
-                    category: t1_str,
-                    result_category: result_cat,
-                    // Keep the original Left descriptor for legacy Left/Right.
-                    // NonAssociative is retained for semantic admission; the
-                    // original separate postfix BP pass does not read it.
-                    associativity: closed_edge_associativity(rule.associativity),
-                    shares_level_with_previous: false,
-                    is_cross_category,
-                    is_postfix: true,
-                    is_mixfix: false,
-                    mixfix_parts: Vec::new(),
-                    nullary_literals: Vec::new(),
-                });
+                return Some((
+                    InfixRuleInfo {
+                        label: rule.label.to_string(),
+                        terminal: op.clone(),
+                        category: t1_str,
+                        result_category: result_cat,
+                        // Keep the original Left descriptor for legacy Left/Right.
+                        // NonAssociative is retained for semantic admission; the
+                        // original separate postfix BP pass does not read it.
+                        associativity: closed_edge_associativity(rule.associativity),
+                        shares_level_with_previous: false,
+                        is_cross_category,
+                        is_postfix: true,
+                        is_mixfix: false,
+                        mixfix_parts: Vec::new(),
+                        nullary_literals: Vec::new(),
+                    },
+                    action_occurrence::retained(
+                        retain,
+                        [action_occurrence::ActionOccurrence::parameter(0, 0, 0)],
+                    ),
+                ));
             }
         }
     }
 
     // Mixfix: 3+ Simple params with alternating [Param, Lit, Param, ...].
     if simples.len() >= 3 {
-        if let Some(info) = classify_mixfix(rule, &simples, syntax_pattern) {
+        if let Some(info) = classify_mixfix(rule, &simples, syntax_pattern, retain) {
             return Some(info);
         }
     }
@@ -240,7 +264,7 @@ fn classify_judgement(
     // (POutputEmpty `n "!" "(" ")"`, zero-arg methods `.size()`) — reaches
     // the classifier and is emitted as a nullary mixfix (arity-1 LHS-only).
     if simples.len() >= 1 && syntax_pattern.len() >= 3 {
-        if let Some(info) = classify_postfix_mixfix(rule, &simples, syntax_pattern) {
+        if let Some(info) = classify_postfix_mixfix(rule, &simples, syntax_pattern, retain) {
             return Some(info);
         }
     }
@@ -265,7 +289,8 @@ fn classify_postfix_mixfix(
     rule: &InfixRuleShape,
     simples: &[(&String, &InfixTypeShape)],
     syntax_pattern: &[InfixSyntaxShape],
-) -> Option<InfixRuleInfo> {
+    retain: bool,
+) -> Option<(InfixRuleInfo, Vec<action_occurrence::ActionOccurrence>)> {
     // GEN-1 B-1 (Stage S2): gate relaxed `< 2` → `< 1`. A 1-Simple rule whose
     // only param is the LHS, followed by trigger + literals with NO inner
     // operand, is a NULLARY mixfix (POutputEmpty `n "!" "(" ")"`, zero-arg
@@ -296,6 +321,10 @@ fn classify_postfix_mixfix(
     // each new operand and following_terminals after the most-recent one.
     let mut preceding_buffer: Vec<String> = Vec::new();
     let mut parts: Vec<MixfixPart> = Vec::new();
+    let mut occurrences = action_occurrence::retained(
+        retain,
+        [action_occurrence::ActionOccurrence::parameter(0, 0, 0)],
+    );
     let mut simple_idx: usize = 1; // simples[0] is the LHS already consumed.
     let mut idx: usize = 2;
     while idx < syntax_pattern.len() {
@@ -324,6 +353,10 @@ fn classify_postfix_mixfix(
                 idx += 1;
             },
             InfixSyntaxShape::TokenKind { name, bind } => {
+                if retain {
+                    occurrences
+                        .push(action_occurrence::ActionOccurrence::capture(parts.len() + 1, idx));
+                }
                 parts.push(MixfixPart {
                     operand_category: name.clone(),
                     param_name: bind.clone().unwrap_or_else(|| format!("__tok_{}", name)),
@@ -340,6 +373,13 @@ fn classify_postfix_mixfix(
                     return None;
                 }
                 let scat = base_type_name(sty)?;
+                if retain {
+                    occurrences.push(action_occurrence::ActionOccurrence::parameter(
+                        parts.len() + 1,
+                        simple_idx,
+                        idx,
+                    ));
+                }
                 parts.push(MixfixPart {
                     operand_category: scat,
                     param_name: p.to_string(),
@@ -391,6 +431,13 @@ fn classify_postfix_mixfix(
                     InfixTypeShape::Collection { element_base } => element_base.clone()?,
                     _ => return None,
                 };
+                if retain {
+                    occurrences.push(action_occurrence::ActionOccurrence::parameter(
+                        parts.len() + 1,
+                        simple_idx,
+                        idx,
+                    ));
+                }
                 parts.push(MixfixPart {
                     operand_category: elem_cat,
                     param_name: collection.to_string(),
@@ -430,22 +477,25 @@ fn classify_postfix_mixfix(
             // impossible, but reject defensively.
             return None;
         }
-        return Some(InfixRuleInfo {
-            label: rule.label.to_string(),
-            terminal: trigger,
-            category: lhs_cat,
-            result_category: result_cat,
-            // A NULLARY mixfix (`n "!" "(" ")"`) has no operand after the trigger, so it
-            // has no right edge for a chain to nest into and associativity is not
-            // observable in its surface. See `classify_mixfix` for the shape where it is.
-            associativity: closed_edge_associativity(rule.associativity),
-            shares_level_with_previous: rule.shares_level_with_previous,
-            is_cross_category,
-            is_postfix: false,
-            is_mixfix: true,
-            mixfix_parts: Vec::new(),
-            nullary_literals: preceding_buffer,
-        });
+        return Some((
+            InfixRuleInfo {
+                label: rule.label.to_string(),
+                terminal: trigger,
+                category: lhs_cat,
+                result_category: result_cat,
+                // A NULLARY mixfix (`n "!" "(" ")"`) has no operand after the trigger, so it
+                // has no right edge for a chain to nest into and associativity is not
+                // observable in its surface. See `classify_mixfix` for the shape where it is.
+                associativity: closed_edge_associativity(rule.associativity),
+                shares_level_with_previous: rule.shares_level_with_previous,
+                is_cross_category,
+                is_postfix: false,
+                is_mixfix: true,
+                mixfix_parts: Vec::new(),
+                nullary_literals: preceding_buffer,
+            },
+            occurrences,
+        ));
     }
 
     // preceding_buffer should be empty at end (literals after the last operand
@@ -454,37 +504,42 @@ fn classify_postfix_mixfix(
         return None;
     }
 
-    Some(InfixRuleInfo {
-        label: rule.label.to_string(),
-        terminal: trigger,
-        category: lhs_cat,
-        result_category: result_cat,
-        // A postfix-mixfix (`n "!" "(" q ")"`) closes with a literal, so its final
-        // operand is delimited and the rule has no open right edge — associativity is
-        // not observable. `classify_mixfix` handles the shape where it is.
-        associativity: closed_edge_associativity(rule.associativity),
-        shares_level_with_previous: rule.shares_level_with_previous,
-        is_cross_category,
-        is_postfix: false,
-        // Treated as mixfix for downstream dispatch — the widened
-        // MixfixPart vectors carry the postfix-mixfix-specific terminal
-        // sequences.
-        is_mixfix: true,
-        mixfix_parts: parts,
-        nullary_literals: Vec::new(),
-    })
+    Some((
+        InfixRuleInfo {
+            label: rule.label.to_string(),
+            terminal: trigger,
+            category: lhs_cat,
+            result_category: result_cat,
+            // A postfix-mixfix (`n "!" "(" q ")"`) closes with a literal, so its final
+            // operand is delimited and the rule has no open right edge — associativity is
+            // not observable. `classify_mixfix` handles the shape where it is.
+            associativity: closed_edge_associativity(rule.associativity),
+            shares_level_with_previous: rule.shares_level_with_previous,
+            is_cross_category,
+            is_postfix: false,
+            // Treated as mixfix for downstream dispatch — the widened
+            // MixfixPart vectors carry the postfix-mixfix-specific terminal
+            // sequences.
+            is_mixfix: true,
+            mixfix_parts: parts,
+            nullary_literals: Vec::new(),
+        },
+        occurrences,
+    ))
 }
 
 fn classify_mixfix(
     rule: &InfixRuleShape,
     simples: &[(&String, &InfixTypeShape)],
     syntax_pattern: &[InfixSyntaxShape],
-) -> Option<InfixRuleInfo> {
+    retain: bool,
+) -> Option<(InfixRuleInfo, Vec<action_occurrence::ActionOccurrence>)> {
     if syntax_pattern.len() != 2 * simples.len() - 1 {
         return None;
     }
     let mut parts = Vec::new();
     let mut trigger: Option<String> = None;
+    let mut occurrences = Vec::new();
     for (i, expr) in syntax_pattern.iter().enumerate() {
         if i % 2 == 0 {
             match expr {
@@ -493,6 +548,11 @@ fn classify_mixfix(
                     let (pname, pty) = simples.get(param_idx)?;
                     if *pname != p {
                         return None;
+                    }
+                    if retain {
+                        occurrences.push(action_occurrence::ActionOccurrence::parameter(
+                            param_idx, param_idx, i,
+                        ));
                     }
                     if param_idx > 0 {
                         // #131: an `Ident` param here is a TOKEN CAPTURE, carried by
@@ -582,22 +642,25 @@ fn classify_mixfix(
         .last()
         .is_some_and(|part| part.following_terminals.is_empty());
 
-    Some(InfixRuleInfo {
-        label: rule.label.to_string(),
-        terminal: trigger,
-        category: lhs_cat,
-        result_category: result_cat,
-        associativity: match rule.associativity {
-            Associativity::Right if has_open_right_edge => Associativity::Right,
-            association => closed_edge_associativity(association),
+    Some((
+        InfixRuleInfo {
+            label: rule.label.to_string(),
+            terminal: trigger,
+            category: lhs_cat,
+            result_category: result_cat,
+            associativity: match rule.associativity {
+                Associativity::Right if has_open_right_edge => Associativity::Right,
+                association => closed_edge_associativity(association),
+            },
+            shares_level_with_previous: rule.shares_level_with_previous,
+            is_cross_category,
+            is_postfix: false,
+            is_mixfix: true,
+            mixfix_parts: parts,
+            nullary_literals: Vec::new(),
         },
-        shares_level_with_previous: rule.shares_level_with_previous,
-        is_cross_category,
-        is_postfix: false,
-        is_mixfix: true,
-        mixfix_parts: parts,
-        nullary_literals: Vec::new(),
-    })
+        occurrences,
+    ))
 }
 
 /// The original closed-edge classifier returned Left for either legacy flag.

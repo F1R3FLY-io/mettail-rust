@@ -101,6 +101,16 @@ pub fn try_classify_atomic<L, E>(
     unary_prefix: impl FnOnce() -> Result<Option<AtomicUnaryPrefix>, E>,
     literal: impl FnOnce(&str) -> Result<Option<L>, E>,
 ) -> Result<AtomicDescriptor<L>, E> {
+    try_classify_atomic_retaining(rule, items, unary_prefix, literal, false).map(|(shape, _)| shape)
+}
+
+pub(crate) fn try_classify_atomic_retaining<L, E>(
+    rule: &InfixRuleShape,
+    items: &[LegacyAtomicItem],
+    unary_prefix: impl FnOnce() -> Result<Option<AtomicUnaryPrefix>, E>,
+    literal: impl FnOnce(&str) -> Result<Option<L>, E>,
+    retain: bool,
+) -> Result<(AtomicDescriptor<L>, Vec<super::action_occurrence::ActionOccurrence>), E> {
     // Judgement-style rules: check `term_context` + `syntax_pattern` to
     // recognize TerminalKeyword (empty context, single literal pattern).
     if let (Some(tc), Some(sp)) = (&rule.term_context, &rule.syntax_pattern) {
@@ -108,10 +118,13 @@ pub fn try_classify_atomic<L, E>(
         // Example: `Err . |- "error" : Int` (tc=[], sp=[Literal("error")]).
         if tc.is_empty() && sp.len() == 1 {
             if let InfixSyntaxShape::Literal(text) = &sp[0] {
-                return Ok(AtomicDescriptor::TerminalKeyword {
-                    terminal_text: text.clone(),
-                    wrapper_variant: rule.label.clone(),
-                });
+                return Ok((
+                    AtomicDescriptor::TerminalKeyword {
+                        terminal_text: text.clone(),
+                        wrapper_variant: rule.label.clone(),
+                    },
+                    Vec::new(),
+                ));
             }
         }
         // GAP-3 (2026-06-28): 0-operand MULTI-literal keyword-prefix rule
@@ -137,11 +150,14 @@ pub fn try_classify_atomic<L, E>(
                 .next()
                 .expect("classify_atomic: sp.len() >= 2 guarantees a first literal");
             let trailing_literals: Vec<String> = literals.collect();
-            return Ok(AtomicDescriptor::NullaryLiteralRun {
-                trigger,
-                trailing_literals,
-                wrapper_variant: rule.label.clone(),
-            });
+            return Ok((
+                AtomicDescriptor::NullaryLiteralRun {
+                    trigger,
+                    trailing_literals,
+                    wrapper_variant: rule.label.clone(),
+                },
+                Vec::new(),
+            ));
         }
         // Stage 1.1: cross-category projection (e.g. `ProcInt . i:Int |- i : Proc`,
         // `CastBigRat . r:BigRat |- r : Proc`). One Simple param of base type,
@@ -153,10 +169,18 @@ pub fn try_classify_atomic<L, E>(
                         if let InfixTypeShape::Base(source_ident) = ty {
                             let source_cat = source_ident.to_string();
                             if source_cat != rule.category.to_string() {
-                                return Ok(AtomicDescriptor::CrossCatProjection {
-                                    source_cat_name: source_cat,
-                                    wrapper_variant: rule.label.clone(),
-                                });
+                                return Ok((
+                                    AtomicDescriptor::CrossCatProjection {
+                                        source_cat_name: source_cat,
+                                        wrapper_variant: rule.label.clone(),
+                                    },
+                                    super::action_occurrence::retained(
+                                        retain,
+                                        [super::action_occurrence::ActionOccurrence::parameter(
+                                            0, 0, 0,
+                                        )],
+                                    ),
+                                ));
                             }
                         }
                     }
@@ -195,11 +219,19 @@ pub fn try_classify_atomic<L, E>(
                         if let InfixTypeShape::Base(source_ident) = ty {
                             let source_cat = source_ident.to_string();
                             if source_cat != rule.category.to_string() {
-                                return Ok(AtomicDescriptor::CrossCatPrefixUnary {
-                                    trigger: trigger.clone(),
-                                    source_cat_name: source_cat,
-                                    wrapper_variant: rule.label.clone(),
-                                });
+                                return Ok((
+                                    AtomicDescriptor::CrossCatPrefixUnary {
+                                        trigger: trigger.clone(),
+                                        source_cat_name: source_cat,
+                                        wrapper_variant: rule.label.clone(),
+                                    },
+                                    super::action_occurrence::retained(
+                                        retain,
+                                        [super::action_occurrence::ActionOccurrence::parameter(
+                                            0, 0, 1,
+                                        )],
+                                    ),
+                                ));
                             }
                         }
                     }
@@ -213,20 +245,26 @@ pub fn try_classify_atomic<L, E>(
         // Emits `AtomicDescriptor::PrefixOperator` so the lex-Fork can
         // bind `Fixed(trigger)` → this rule's `LexAltPrefixOp` branch.
         if let Some(shape) = unary_prefix()? {
-            return Ok(AtomicDescriptor::PrefixOperator {
-                trigger: shape.trigger,
-                operand_cat_name: shape.operand_category,
-            });
+            return Ok((
+                AtomicDescriptor::PrefixOperator {
+                    trigger: shape.trigger,
+                    operand_cat_name: shape.operand_category,
+                },
+                super::action_occurrence::retained(
+                    retain,
+                    [super::action_occurrence::ActionOccurrence::parameter(0, 0, 1)],
+                ),
+            ));
         }
         // Other judgement-style rules need Phase A.3+ emission.
-        return Ok(AtomicDescriptor::NonAtomic);
+        return Ok((AtomicDescriptor::NonAtomic, Vec::new()));
     }
 
     if items.len() != 1 {
-        return Ok(AtomicDescriptor::NonAtomic);
+        return Ok((AtomicDescriptor::NonAtomic, Vec::new()));
     }
 
-    Ok(match &items[0] {
+    let shape = match &items[0] {
         LegacyAtomicItem::NonTerminal { kind, ident } => match kind {
             LegacyAtomicKind::Integer => AtomicDescriptor::LiteralInteger,
             LegacyAtomicKind::Boolean => AtomicDescriptor::LiteralBoolean,
@@ -256,7 +294,7 @@ pub fn try_classify_atomic<L, E>(
                 // (so cross-cat projections like `ProcInt . i:Int |- i : Proc`
                 // are NOT misclassified — they belong to Phase 3 cross-cat).
                 if rule.category != *ident {
-                    return Ok(AtomicDescriptor::NonAtomic);
+                    return Ok((AtomicDescriptor::NonAtomic, Vec::new()));
                 }
                 literal(ident)?
                     .map(AtomicDescriptor::LiteralPatterned)
@@ -268,7 +306,22 @@ pub fn try_classify_atomic<L, E>(
             wrapper_variant: rule.label.clone(),
         },
         _ => AtomicDescriptor::NonAtomic,
-    })
+    };
+    let occurrences = if retain
+        && matches!(
+            &shape,
+            AtomicDescriptor::LiteralInteger
+                | AtomicDescriptor::LiteralBoolean
+                | AtomicDescriptor::LiteralString
+                | AtomicDescriptor::LiteralFloat
+                | AtomicDescriptor::LiteralPatterned(_)
+                | AtomicDescriptor::VarRule { .. }
+        ) {
+        vec![super::action_occurrence::ActionOccurrence::legacy(0, 0)]
+    } else {
+        Vec::new()
+    };
+    Ok((shape, occurrences))
 }
 
 #[cfg(test)]

@@ -3,7 +3,7 @@
 //! binder, collection, atomic, infix priority. No rule syntax is reclassified.
 
 use super::atomic::AtomicDescriptor;
-use super::authored_collection::derive_authored_collection;
+use super::authored_collection::derive_authored_collection_retaining;
 use super::authored_declarations::AuthoredDeclarationReader;
 use super::authored_descriptors::OwnedWpdaDescriptors;
 use super::authored_prefix::{with_authored_context_reader, AuthoredPrefixError};
@@ -11,7 +11,7 @@ use super::binder::ActionArgKind;
 use mettail_grammar_core::{CategoryId, CollectionKind, GrammarCoreV1};
 use std::convert::Infallible;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum AuthoredActionShape {
     /// One selected token, through the existing literal decoder binding.
     Literal,
@@ -25,7 +25,7 @@ pub enum AuthoredActionShape {
     Unsupported(&'static str),
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum AuthoredActionInput {
     Term(String),
     Collection { category: String, kind: CollectionKind },
@@ -110,11 +110,106 @@ pub(crate) fn derive_authored_action_shapes_admitted<P>(
     derive_authored_action_shapes_with_reader(declarations, descriptors)
 }
 
+pub type AuthoredActionLiteral<'store> = super::native_literal::LiteralPatternedPayload<
+    &'store mettail_grammar_core::AuthoredCategoryDeclaration,
+    String,
+    (),
+>;
+
+pub struct AuthoredActionContext<'reader, 'store> {
+    pub reader: &'reader super::authored::AuthoredRuleReader<'store>,
+    pub selected_rule: super::authored_synthesis::AuthoredRulePayload,
+    pub original_rule: Option<mettail_grammar_core::AuthoredRuleId>,
+    pub category_index: usize,
+    pub rule_index: usize,
+}
+
+pub enum AuthoredActionObservation<'store> {
+    Binder(super::binder::BinderShape),
+    Collection {
+        shape: super::collection::CollectionShape<mettail_ast::types::CollectionType>,
+        inputs: Vec<super::action_occurrence::ActionOccurrence>,
+    },
+    Atomic {
+        shape: AtomicDescriptor<AuthoredActionLiteral<'store>>,
+        inputs: Vec<super::action_occurrence::ActionOccurrence>,
+    },
+    Infix {
+        shape: crate::binding_power::InfixRuleInfo,
+        inputs: Vec<super::action_occurrence::ActionOccurrence>,
+    },
+    Unsupported(&'static str),
+}
+
+#[derive(Debug)]
+pub enum AuthoredActionObservationError<E> {
+    Source(AuthoredPrefixError<Infallible>),
+    Admission(E),
+    Observation(E),
+}
+
+pub fn try_observe_authored_actions<'store, P, T, E>(
+    core: &'store GrammarCoreV1,
+    descriptors: &'store OwnedWpdaDescriptors<P>,
+    admit: impl FnOnce(&GrammarCoreV1, &OwnedWpdaDescriptors<P>) -> Result<(), E>,
+    observe: impl FnMut(
+        AuthoredActionContext<'_, 'store>,
+        AuthoredActionObservation<'store>,
+    ) -> Result<T, E>,
+) -> Result<Vec<Vec<T>>, AuthoredActionObservationError<E>> {
+    admit(core, descriptors).map_err(AuthoredActionObservationError::Admission)?;
+    let declarations = AuthoredDeclarationReader::new(core)
+        .map_err(AuthoredPrefixError::Declaration)
+        .map_err(AuthoredActionObservationError::Source)?;
+    observe_authored_actions_with_reader(declarations, descriptors, true, observe)
+}
+
+pub fn try_observe_authored_actions_admitted<'store, P, T, E>(
+    admitted: mettail_grammar_core::AdmittedRuntimeGrammar<'store>,
+    descriptors: &'store OwnedWpdaDescriptors<P>,
+    admit: impl FnOnce(&GrammarCoreV1, &OwnedWpdaDescriptors<P>) -> Result<(), E>,
+    observe: impl FnMut(
+        AuthoredActionContext<'_, 'store>,
+        AuthoredActionObservation<'store>,
+    ) -> Result<T, E>,
+) -> Result<Vec<Vec<T>>, AuthoredActionObservationError<E>> {
+    admit(admitted.grammar(), descriptors).map_err(AuthoredActionObservationError::Admission)?;
+    let declarations = AuthoredDeclarationReader::new_admitted(admitted)
+        .map_err(AuthoredPrefixError::Declaration)
+        .map_err(AuthoredActionObservationError::Source)?;
+    observe_authored_actions_with_reader(declarations, descriptors, true, observe)
+}
+
 fn derive_authored_action_shapes_with_reader<P>(
     declarations: AuthoredDeclarationReader<'_>,
     descriptors: &OwnedWpdaDescriptors<P>,
 ) -> Result<Vec<Vec<AuthoredActionShape>>, AuthoredPrefixError<Infallible>> {
-    with_authored_context_reader(
+    match observe_authored_actions_with_reader(
+        declarations,
+        descriptors,
+        false,
+        |_, observation| Ok::<_, Infallible>(observation.into_shape()),
+    ) {
+        Ok(shapes) => Ok(shapes),
+        Err(AuthoredActionObservationError::Source(error)) => Err(error),
+        Err(
+            AuthoredActionObservationError::Admission(never)
+            | AuthoredActionObservationError::Observation(never),
+        ) => match never {},
+    }
+}
+
+fn observe_authored_actions_with_reader<'store, P, T, E>(
+    declarations: AuthoredDeclarationReader<'store>,
+    descriptors: &'store OwnedWpdaDescriptors<P>,
+    retain: bool,
+    mut observe: impl FnMut(
+        AuthoredActionContext<'_, 'store>,
+        AuthoredActionObservation<'store>,
+    ) -> Result<T, E>,
+) -> Result<Vec<Vec<T>>, AuthoredActionObservationError<E>> {
+    use AuthoredActionObservationError as Error;
+    with_authored_context_reader::<P, Infallible, _>(
         declarations,
         &descriptors.original_occurrences,
         &descriptors.synthesis,
@@ -123,105 +218,141 @@ fn derive_authored_action_shapes_with_reader<P>(
                 .synthesis
                 .per_category
                 .iter()
-                .map(|rules| {
+                .enumerate()
+                .map(|(category_index, rules)| {
                     rules
                         .iter()
-                        .map(|&rule| {
-                            if let Some(shape) = context.binder_shape(rule)? {
-                                let mut terms = Vec::with_capacity(shape.action_args.len());
-                                for arg in &shape.action_args {
-                                    match arg {
-                                        ActionArgKind::Term(category) => {
-                                            terms.push(AuthoredActionInput::Term(category.clone()))
-                                        },
-                                        ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
-                                            terms.push(AuthoredActionInput::Collection {
-                                                category: elem_cat.clone(),
-                                                kind: collection_kind(coll_kind),
-                                            })
-                                        },
-                                        _ => {
-                                            return Ok(AuthoredActionShape::Unsupported(
-                                                "non-Term binder action",
-                                            ))
-                                        },
-                                    }
-                                }
-                                return Ok(AuthoredActionShape::Inputs(terms));
-                            }
-                            if let Some(shape) =
-                                derive_authored_collection(reader.inner, rule.rule, |_, _, _| {
-                                    Ok::<_, Infallible>(())
-                                })
-                                .map_err(AuthoredPrefixError::Collection)?
+                        .enumerate()
+                        .map(|(rule_index, &rule)| {
+                            let observation = if let Some(shape) =
+                                context.binder_shape(rule).map_err(Error::Source)?
                             {
-                                return Ok(AuthoredActionShape::Inputs(vec![
-                                    AuthoredActionInput::Collection {
-                                        category: shape.element_cat,
-                                        kind: collection_kind(&shape.coll_kind),
-                                    },
-                                ]));
-                            }
-                            match context.atomic(rule)? {
-                                AtomicDescriptor::LiteralInteger
-                                | AtomicDescriptor::LiteralBoolean
-                                | AtomicDescriptor::LiteralString
-                                | AtomicDescriptor::LiteralFloat
-                                | AtomicDescriptor::LiteralPatterned(_) => {
-                                    return Ok(AuthoredActionShape::Literal)
-                                },
-                                AtomicDescriptor::VarRule { .. } => {
-                                    return Ok(AuthoredActionShape::Variable)
-                                },
-                                AtomicDescriptor::TerminalKeyword { .. } => {
-                                    return Ok(AuthoredActionShape::Keyword)
-                                },
-                                AtomicDescriptor::NullaryLiteralRun { .. } => {
-                                    return Ok(AuthoredActionShape::Inputs(Vec::new()))
-                                },
-                                AtomicDescriptor::CrossCatProjection {
-                                    source_cat_name, ..
-                                }
-                                | AtomicDescriptor::CrossCatPrefixUnary {
-                                    source_cat_name, ..
-                                } => {
-                                    return Ok(AuthoredActionShape::Inputs(vec![
-                                        AuthoredActionInput::Term(source_cat_name),
-                                    ]));
-                                },
-                                AtomicDescriptor::NonAtomic => {},
-                                _ => {
-                                    return Ok(AuthoredActionShape::Unsupported(
-                                        "literal/variable semantic binding",
-                                    ))
-                                },
-                            }
-                            let Some(info) = context.infix_normalized(rule)? else {
-                                return Ok(AuthoredActionShape::Unsupported("no original action"));
-                            };
-                            let mut terms = vec![AuthoredActionInput::Term(info.category.clone())];
-                            if !info.is_postfix {
-                                if info.is_mixfix {
-                                    for part in &info.mixfix_parts {
-                                        if part.repetition.is_some() || part.capture_kind.is_some()
-                                        {
-                                            return Ok(AuthoredActionShape::Unsupported(
-                                                "capture/repetition infix action",
-                                            ));
-                                        }
-                                        terms.push(AuthoredActionInput::Term(
-                                            part.operand_category.clone(),
-                                        ));
+                                AuthoredActionObservation::Binder(shape)
+                            } else if let Some((shape, inputs)) =
+                                derive_authored_collection_retaining(
+                                    reader.inner,
+                                    rule.rule,
+                                    |_, _, _| Ok::<_, Infallible>(()),
+                                    retain,
+                                )
+                                .map_err(AuthoredPrefixError::Collection)
+                                .map_err(Error::Source)?
+                            {
+                                AuthoredActionObservation::Collection { shape, inputs }
+                            } else {
+                                let (shape, inputs) = context
+                                    .atomic_retaining(rule, retain)
+                                    .map_err(Error::Source)?;
+                                if matches!(shape, AtomicDescriptor::NonAtomic) {
+                                    match context
+                                        .infix_normalized_retaining(rule, retain)
+                                        .map_err(Error::Source)?
+                                    {
+                                        Some((shape, inputs)) => {
+                                            AuthoredActionObservation::Infix { shape, inputs }
+                                        },
+                                        None => AuthoredActionObservation::Unsupported(
+                                            "no original action",
+                                        ),
                                     }
                                 } else {
-                                    terms.push(AuthoredActionInput::Term(info.category.clone()));
+                                    AuthoredActionObservation::Atomic { shape, inputs }
                                 }
-                            }
-                            Ok(AuthoredActionShape::Inputs(terms))
+                            };
+                            let original_rule = match rule.origin {
+                                super::authored_synthesis::AuthoredRuleOrigin::User {
+                                    roster_index,
+                                    ..
+                                } => Some(context.originals[roster_index].rule),
+                                super::authored_synthesis::AuthoredRuleOrigin::Synthetic => None,
+                            };
+                            observe(
+                                AuthoredActionContext {
+                                    reader: reader.inner,
+                                    selected_rule: rule,
+                                    original_rule,
+                                    category_index,
+                                    rule_index,
+                                },
+                                observation,
+                            )
+                            .map_err(Error::Observation)
                         })
                         .collect()
                 })
                 .collect()
         },
-    )?
+    )
+    .map_err(Error::Source)?
 }
+
+impl AuthoredActionObservation<'_> {
+    pub fn into_shape(self) -> AuthoredActionShape {
+        match self {
+            Self::Binder(shape) => {
+                let mut terms = Vec::with_capacity(shape.action_args.len());
+                for arg in &shape.action_args {
+                    match arg {
+                        ActionArgKind::Term(category) => {
+                            terms.push(AuthoredActionInput::Term(category.clone()))
+                        },
+                        ActionArgKind::CollectionDrain { elem_cat, coll_kind } => {
+                            terms.push(AuthoredActionInput::Collection {
+                                category: elem_cat.clone(),
+                                kind: collection_kind(coll_kind),
+                            })
+                        },
+                        _ => return AuthoredActionShape::Unsupported("non-Term binder action"),
+                    }
+                }
+                AuthoredActionShape::Inputs(terms)
+            },
+            Self::Collection { shape, .. } => {
+                AuthoredActionShape::Inputs(vec![AuthoredActionInput::Collection {
+                    category: shape.element_cat,
+                    kind: collection_kind(&shape.coll_kind),
+                }])
+            },
+            Self::Atomic { shape, .. } => match shape {
+                AtomicDescriptor::LiteralInteger
+                | AtomicDescriptor::LiteralBoolean
+                | AtomicDescriptor::LiteralString
+                | AtomicDescriptor::LiteralFloat
+                | AtomicDescriptor::LiteralPatterned(_) => AuthoredActionShape::Literal,
+                AtomicDescriptor::VarRule { .. } => AuthoredActionShape::Variable,
+                AtomicDescriptor::TerminalKeyword { .. } => AuthoredActionShape::Keyword,
+                AtomicDescriptor::NullaryLiteralRun { .. } => {
+                    AuthoredActionShape::Inputs(Vec::new())
+                },
+                AtomicDescriptor::CrossCatProjection { source_cat_name, .. }
+                | AtomicDescriptor::CrossCatPrefixUnary { source_cat_name, .. } => {
+                    AuthoredActionShape::Inputs(vec![AuthoredActionInput::Term(source_cat_name)])
+                },
+                _ => AuthoredActionShape::Unsupported("literal/variable semantic binding"),
+            },
+            Self::Infix { shape: info, .. } => {
+                let mut terms = vec![AuthoredActionInput::Term(info.category.clone())];
+                if !info.is_postfix {
+                    if info.is_mixfix {
+                        for part in &info.mixfix_parts {
+                            if part.repetition.is_some() || part.capture_kind.is_some() {
+                                return AuthoredActionShape::Unsupported(
+                                    "capture/repetition infix action",
+                                );
+                            }
+                            terms.push(AuthoredActionInput::Term(part.operand_category.clone()));
+                        }
+                    } else {
+                        terms.push(AuthoredActionInput::Term(info.category.clone()));
+                    }
+                }
+                AuthoredActionShape::Inputs(terms)
+            },
+            Self::Unsupported(reason) => AuthoredActionShape::Unsupported(reason),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "authored_action_tests.rs"]
+mod tests;

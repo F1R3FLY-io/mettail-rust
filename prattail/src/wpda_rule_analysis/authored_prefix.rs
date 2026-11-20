@@ -18,7 +18,7 @@ pub(super) mod reader;
 use super::atomic::AtomicDescriptor;
 use super::atomic_prefix::{atomic_arm_descriptors, PrefixArmDescriptor};
 use super::authored::{AuthoredNameRef, AuthoredReaderError, AuthoredRuleReader};
-use super::authored_atomic::{try_derive_authored_atomic, AuthoredAtomicError};
+use super::authored_atomic::AuthoredAtomicError;
 use super::authored_binder::{derive_authored_binder, AuthoredBinderError};
 use super::authored_declarations::{AuthoredDeclarationReader, AuthoredDeclarationReaderError};
 use super::authored_synthesis::{AuthoredRuleOrigin, AuthoredRulePayload, AuthoredSynthesisOutput};
@@ -295,14 +295,29 @@ impl<'store, E> Context<'_, 'store, E> {
         &self,
         rule: AuthoredRulePayload,
     ) -> Result<AtomicDescriptor<OwnedLiteral<'store>>, AuthoredPrefixError<E>> {
+        self.atomic_retaining(rule, false).map(|(shape, _)| shape)
+    }
+
+    pub(super) fn atomic_retaining(
+        &self,
+        rule: AuthoredRulePayload,
+        retain: bool,
+    ) -> Result<
+        (
+            AtomicDescriptor<OwnedLiteral<'store>>,
+            Vec<super::action_occurrence::ActionOccurrence>,
+        ),
+        AuthoredPrefixError<E>,
+    > {
         let precedence = self.precedence(rule)?;
-        try_derive_authored_atomic(
+        super::authored_atomic::try_derive_authored_atomic_retaining(
             self.rules,
             rule.rule,
             precedence.associativity,
             precedence.shares_previous_level,
             |_, _| Ok::<_, Infallible>(()),
             |name| literal::resolve(self.rules, &self.declarations, name),
+            retain,
         )
         .map_err(AuthoredPrefixError::Atomic)
     }
@@ -377,6 +392,18 @@ impl<'store, E> Context<'_, 'store, E> {
         &self,
         payload: AuthoredRulePayload,
     ) -> Result<Option<InfixRuleInfo>, AuthoredPrefixError<E>> {
+        self.infix_normalized_retaining(payload, false)
+            .map(|result| result.map(|(shape, _)| shape))
+    }
+
+    pub(super) fn infix_normalized_retaining(
+        &self,
+        payload: AuthoredRulePayload,
+        retain: bool,
+    ) -> Result<
+        Option<(InfixRuleInfo, Vec<super::action_occurrence::ActionOccurrence>)>,
+        AuthoredPrefixError<E>,
+    > {
         let precedence = self.precedence(payload)?;
         let shape = try_project_infix_rule_in(
             self.rules,
@@ -386,7 +413,7 @@ impl<'store, E> Context<'_, 'store, E> {
             |_, _| Ok::<_, Infallible>(()),
         )
         .map_err(AuthoredPrefixError::Projection)?;
-        Ok(super::classify_rule(&shape))
+        Ok(super::classify_rule_retaining(&shape, retain))
     }
     fn legacy(
         &self,

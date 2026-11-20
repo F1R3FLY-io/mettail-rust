@@ -1,0 +1,98 @@
+{
+  "task": 14546,
+  "status": "shared-validation-passed",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+  "model_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a",
+  "proof_laws": 12,
+  "property_tests": 6,
+  "cases_per_property": 64,
+  "shared_batch": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/batch-r2.json",
+    "sha256": "0e6880e677bfde9a7d27acba2d344f7cc26823b5538cd77202c9c72e6e8a2aa2",
+    "stages": [
+      {
+        "stage": 0,
+        "exit_code": 0,
+        "passed": 129,
+        "failed": 0,
+        "command": [
+          "systemd-run",
+          "--user",
+          "--scope",
+          "-p",
+          "MemoryMax=8G",
+          "-p",
+          "MemorySwapMax=0",
+          "/usr/bin/time",
+          "-v",
+          "cargo",
+          "test",
+          "-p",
+          "prattail",
+          "--lib",
+          "wpda_rule_analysis::",
+          "--",
+          "--test-threads=1"
+        ],
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/batch-r2-0.log",
+        "log_sha256": "ec1c04557c70b1622e816702bec94d33fe9a0042b64f86b8e1aef149d18b5e23"
+      },
+      {
+        "stage": 1,
+        "exit_code": 0,
+        "passed": 23,
+        "failed": 0,
+        "command": [
+          "systemd-run",
+          "--user",
+          "--scope",
+          "-p",
+          "MemoryMax=8G",
+          "-p",
+          "MemorySwapMax=0",
+          "/usr/bin/time",
+          "-v",
+          "cargo",
+          "test",
+          "-p",
+          "macros",
+          "--lib",
+          "gen::capture::",
+          "--",
+          "--test-threads=1"
+        ],
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/batch-r2-1.log",
+        "log_sha256": "b15e759613beda5fb652f1dcfc3ef285b80f0092b5ab87b51f1c74e3fe71b8ad"
+      }
+    ]
+  },
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis.rs": "fba8fc514463ce80f3c6a1d471b185e400638676efe1e2565e60bb26cd6e8368",
+    "prattail/src/wpda_rule_analysis/action_occurrence.rs": "7fd32a64680ca49d6749576b3ca917ac96bce163770e0d54f7500a4f198484ea",
+    "prattail/src/wpda_rule_analysis/atomic.rs": "4fbdfe67750e5322966a13bc48bcc3b69b7ca897bf266667fb7da2d2d381de6a",
+    "prattail/src/wpda_rule_analysis/collection.rs": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14",
+    "prattail/src/wpda_rule_analysis/authored_action.rs": "e6a73c8d9a8edd5d631f56e458d9da9ce81dfb46bffef60392c1ef612eb37b9d",
+    "prattail/src/wpda_rule_analysis/authored_action_tests.rs": "29bccade627e143477f77dfd6238af1c2e1cf4e923a2d97a01ce207add7e4452",
+    "prattail/src/wpda_rule_analysis/authored_atomic.rs": "dcff7786e7f39fb6f6c1278ce2c8a8244ed81795eac59032d99d0510a09f6fc0",
+    "prattail/src/wpda_rule_analysis/authored_collection.rs": "ef85132fb51bba471782da5ebd706ec300a0770955fa232c23c624b172cb9054",
+    "prattail/src/wpda_rule_analysis/authored_prefix.rs": "51f096202fb514b3bab13f6b5d8e46cf42317e3a7607da422c1d3066e8497613"
+  },
+  "review_notes": [
+    30075,
+    30101,
+    30121,
+    30125,
+    30136
+  ],
+  "limits": [
+    "The model proves the retention connection, not the existing classifiers or full parser correctness.",
+    "The admission callback must cover coordinate staging and abandoned candidates before classifier execution.",
+    "An observer error returns no partial collection. External callback side effects do not roll back.",
+    "Original and normalized handles remain separate. Reduction and semantic argument association belongs to task 14547."
+  ],
+  "fixture_correction": {
+    "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/batch-r1.json",
+    "cause": "The legacy worker preserves keyword-only rules because their parameter context is empty. Original and selected roles can retain the same handle.",
+    "change": "The generated property now checks unchanged keyword rules and actual normalization with one Category nonterminal. Production and proof sources were unchanged."
+  }
+}

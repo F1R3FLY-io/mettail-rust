@@ -5,7 +5,7 @@
 //! `AtomicClassifierProjection.v` and `UnaryPrefixReaderProjection.v` supply
 //! observation/callback correspondence, not installed-parser admission.
 
-use super::atomic::{try_classify_atomic, AtomicDescriptor, AtomicUnaryPrefix};
+use super::atomic::{AtomicDescriptor, AtomicUnaryPrefix};
 use super::atomic_projection::{project_legacy_atomic_items, LegacyAtomicObservation};
 use super::authored::AuthoredRuleReader;
 use super::infix_projection::{try_project_infix_rule_in, InfixProjectionError};
@@ -65,6 +65,30 @@ pub fn try_derive_authored_atomic<'store, E, L, F>(
     admit: impl FnOnce(&AuthoredRuleReader<'store>, AuthoredRuleId) -> Result<(), E>,
     literal: impl FnOnce(AuthoredNameId) -> Result<Option<L>, F>,
 ) -> Result<AtomicDescriptor<L>, AuthoredAtomicError<E, F>> {
+    try_derive_authored_atomic_retaining(
+        reader,
+        rule,
+        associativity,
+        shares_level_with_previous,
+        admit,
+        literal,
+        false,
+    )
+    .map(|(shape, _)| shape)
+}
+
+pub(crate) fn try_derive_authored_atomic_retaining<'store, E, L, F>(
+    reader: &AuthoredRuleReader<'store>,
+    rule: AuthoredRuleId,
+    associativity: Associativity,
+    shares_level_with_previous: bool,
+    admit: impl FnOnce(&AuthoredRuleReader<'store>, AuthoredRuleId) -> Result<(), E>,
+    literal: impl FnOnce(AuthoredNameId) -> Result<Option<L>, F>,
+    retain: bool,
+) -> Result<
+    (AtomicDescriptor<L>, Vec<super::action_occurrence::ActionOccurrence>),
+    AuthoredAtomicError<E, F>,
+> {
     let view =
         try_project_infix_rule_in(reader, rule, associativity, shares_level_with_previous, admit)
             .map_err(AuthoredAtomicError::Projection)?;
@@ -75,7 +99,7 @@ pub fn try_derive_authored_atomic<'store, E, L, F>(
         AuthoredLegacyItem::Terminal(text) => LegacyAtomicObservation::Terminal(text),
         _ => LegacyAtomicObservation::Other,
     });
-    try_classify_atomic(
+    super::atomic::try_classify_atomic_retaining(
         &view,
         &items,
         || {
@@ -92,6 +116,7 @@ pub fn try_derive_authored_atomic<'store, E, L, F>(
             };
             literal(*ident)
         },
+        retain,
     )
     .map_err(AuthoredAtomicError::Literal)
 }

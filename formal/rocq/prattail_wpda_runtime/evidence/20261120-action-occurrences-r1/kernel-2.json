@@ -1,0 +1,15 @@
+{
+  "command": [
+    "coqchk",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/authored-action-occurrence-proof",
+    "ActionRetention",
+    "-silent",
+    "ActionRetention.AuthoredActionOccurrenceRetention"
+  ],
+  "exit_code": 0,
+  "seconds": 12.295,
+  "log": "kernel-2.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+}

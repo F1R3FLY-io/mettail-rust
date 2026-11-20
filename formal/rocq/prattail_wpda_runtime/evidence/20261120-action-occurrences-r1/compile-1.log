@@ -1,0 +1,4 @@
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v", line 14, characters 2-11:
+Error:
+Syntax error: [constructor] expected after '|' (in [constructors_or_record]).
+

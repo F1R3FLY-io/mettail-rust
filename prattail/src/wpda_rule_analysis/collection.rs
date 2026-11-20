@@ -82,6 +82,14 @@ pub fn classify_collection<K: Clone>(
     rule: &CollectionRuleShape<'_, K>,
     pair_separator: impl FnOnce() -> Option<String>,
 ) -> Option<CollectionShape<K>> {
+    classify_collection_retaining(rule, pair_separator, false).map(|(shape, _)| shape)
+}
+
+pub(crate) fn classify_collection_retaining<K: Clone>(
+    rule: &CollectionRuleShape<'_, K>,
+    pair_separator: impl FnOnce() -> Option<String>,
+    retain: bool,
+) -> Option<(CollectionShape<K>, Vec<super::action_occurrence::ActionOccurrence>)> {
     let tc = rule.term_context.as_ref()?;
     let sp = rule.syntax_pattern.as_ref()?;
     // Expect exactly 1 Simple param of Collection type.
@@ -130,16 +138,22 @@ pub fn classify_collection<K: Clone>(
         _ => return None,
     };
     let pair_separator = pair_separator();
-    Some(CollectionShape {
-        open_token,
-        has_synth_paren,
-        close,
-        separator,
-        pair_separator,
-        element_cat: element_ident,
-        coll_kind: coll_type,
-        label: rule.label.to_string(),
-    })
+    Some((
+        CollectionShape {
+            open_token,
+            has_synth_paren,
+            close,
+            separator,
+            pair_separator,
+            element_cat: element_ident,
+            coll_kind: coll_type,
+            label: rule.label.to_string(),
+        },
+        super::action_occurrence::retained(
+            retain,
+            [super::action_occurrence::ActionOccurrence::parameter(0, 0, sep_idx)],
+        ),
+    ))
 }
 
 #[cfg(test)]
