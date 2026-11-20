@@ -431,13 +431,28 @@ fn paid_receive_rows_borrow_original_occurrences_and_guard() {
 
 // Expected core constructors are explicit, not obtained through either adapter.
 fn sugar_cases() -> Vec<(Proc, Proc)> {
-    let channel = Arc::new(Name::NQuote(Arc::new(integer(7))));
-    let first = Arc::new(integer(1));
-    let rest = vec![integer(2), integer(3)];
+    sugar_cases_with_values(7, 1, 1, &[2, 3])
+}
+
+fn sugar_cases_with_values(
+    channel_value: i64,
+    short_channel_value: i64,
+    first_value: i64,
+    rest_values: &[i64],
+) -> Vec<(Proc, Proc)> {
+    let channel = Arc::new(Name::NQuote(Arc::new(integer(channel_value))));
+    let short_channel = Arc::new(integer(short_channel_value));
+    let first = Arc::new(integer(first_value));
+    let rest = rest_values.iter().copied().map(integer).collect::<Vec<_>>();
     let empty = Arc::new(mk_proc_list(Vec::new()));
-    let list = Arc::new(mk_proc_list(vec![integer(1), integer(2), integer(3)]));
+    let list = Arc::new(mk_proc_list(
+        std::iter::once(first_value)
+            .chain(rest_values.iter().copied())
+            .map(integer)
+            .collect(),
+    ));
     let nil = Arc::new(Name::NQuote(Arc::new(Proc::PZero)));
-    let quoted = Arc::new(Name::NQuote(Arc::new(integer(1))));
+    let quoted = Arc::new(Name::NQuote(short_channel.clone()));
     vec![
         (
             Proc::POutputEmpty(channel.clone()),
@@ -483,19 +498,19 @@ fn sugar_cases() -> Vec<(Proc, Proc)> {
             Proc::POutput(channel.clone(), list.clone()),
         ),
         (
-            Proc::POutputShortEmpty(first.clone()),
+            Proc::POutputShortEmpty(short_channel.clone()),
             Proc::POutput(quoted.clone(), empty.clone()),
         ),
         (
-            Proc::PPersistOutputShortEmpty(first.clone()),
+            Proc::PPersistOutputShortEmpty(short_channel.clone()),
             Proc::PPersistOutput(quoted.clone(), empty.clone()),
         ),
         (
-            Proc::POutputShort2Plus(first.clone(), first.clone(), rest.clone()),
+            Proc::POutputShort2Plus(short_channel.clone(), first.clone(), rest.clone()),
             Proc::POutput(quoted.clone(), list.clone()),
         ),
         (
-            Proc::PPersistOutputShort2Plus(first.clone(), first, rest),
+            Proc::PPersistOutputShort2Plus(short_channel, first, rest),
             Proc::PPersistOutput(quoted, list),
         ),
     ]
@@ -560,6 +575,113 @@ fn every_paid_send_sugar_preserves_explicit_core_and_public_bytes() {
         assert_eq!(actual.par.encode_to_vec(), expected.par.encode_to_vec());
         assert_eq!(actual.guard_report, expected.guard_report);
         assert!(actual.folds.is_empty());
+    }
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_paid_send_sugar_preserves_arity_order_and_public_bytes(
+        channel_value in -32i64..=32,
+        short_channel_value in -32i64..=32,
+        first_value in -8i64..=8,
+        rest_values in proptest::collection::vec(-8i64..=8, 1..=8),
+    ) {
+        let payload_values = std::iter::once(first_value)
+            .chain(rest_values.iter().copied())
+            .collect::<Vec<_>>();
+        let cases = sugar_cases_with_values(
+            channel_value,
+            short_channel_value,
+            first_value,
+            &rest_values,
+        );
+        proptest::prop_assert_eq!(cases.len(), 17);
+        for (source, legacy_expected) in cases {
+            let expanded = desugar_surface_sugar_node_preparing(
+                &source,
+                SourcePreparation::Checked,
+                &mut |_, _| Ok(()),
+            ).expect("paid sugar").expect("sugar head");
+            proptest::prop_assert_eq!(&expanded, &legacy_expected);
+            proptest::prop_assert_eq!(
+                desugar_surface_sugar_node(&source),
+                Some(legacy_expected.clone()),
+            );
+            let explicit_core = explicit_arity_core(&source, &legacy_expected);
+            let expected = session::lower_public_body(&explicit_core, BoundEnv::new())
+                .expect("arity-preserving core source");
+            let mut work = 0;
+            let mut cancel = || false;
+            let mut budget = ReflectedCodecBudget::new(
+                &mut work, 1_000_000, 1_000_000, &mut cancel,
+            );
+            let actual = session::lower_public_body_with_budget(
+                &source, BoundEnv::new(), &mut budget,
+            ).expect("paid public sugar");
+            proptest::prop_assert_eq!(actual.par.encode_to_vec(), expected.par.encode_to_vec());
+            proptest::prop_assert_eq!(&actual.guard_report, &expected.guard_report);
+            proptest::prop_assert!(actual.folds.is_empty());
+            proptest::prop_assert_eq!(actual.par.sends.len(), 1);
+            let send = &actual.par.sends[0];
+            let persistent = matches!(&source,
+                Proc::PPersistOutputEmpty(..)
+                | Proc::PPersistOutput2Plus(..)
+                | Proc::PPersistOutputNil(..)
+                | Proc::PPersistOutputNilEmpty
+                | Proc::PPersistOutputNil2Plus(..)
+                | Proc::PPersistOutputShortEmpty(..)
+                | Proc::PPersistOutputShort2Plus(..)
+            );
+            proptest::prop_assert_eq!(send.persistent, persistent);
+            let expected_channel = match &source {
+                Proc::POutputNil(..)
+                | Proc::PPersistOutputNil(..)
+                | Proc::POutputNilEmpty
+                | Proc::PPersistOutputNilEmpty
+                | Proc::POutputNil2Plus(..)
+                | Proc::PPersistOutputNil2Plus(..) => Par::default(),
+                Proc::POutputShortEmpty(..)
+                | Proc::PPersistOutputShortEmpty(..)
+                | Proc::POutputShort2Plus(..)
+                | Proc::PPersistOutputShort2Plus(..) => {
+                    new_gint_par(short_channel_value, Vec::new(), false)
+                },
+                _ => new_gint_par(channel_value, Vec::new(), false),
+            };
+            proptest::prop_assert_eq!(
+                send.chan.as_ref().map(|channel| channel.encode_to_vec()),
+                Some(expected_channel.encode_to_vec()),
+            );
+            let expected_values: &[i64] = match &source {
+                Proc::POutputEmpty(..)
+                | Proc::PPersistOutputEmpty(..)
+                | Proc::POutputNilEmpty
+                | Proc::PPersistOutputNilEmpty
+                | Proc::POutputQuotedEmpty(..)
+                | Proc::POutputShortEmpty(..)
+                | Proc::PPersistOutputShortEmpty(..) => &[],
+                Proc::POutputNil(..)
+                | Proc::PPersistOutputNil(..)
+                | Proc::POutputQuoted(..) => &payload_values[..1],
+                Proc::POutput2Plus(..)
+                | Proc::PPersistOutput2Plus(..)
+                | Proc::POutputNil2Plus(..)
+                | Proc::PPersistOutputNil2Plus(..)
+                | Proc::POutputQuoted2Plus(..)
+                | Proc::POutputShort2Plus(..)
+                | Proc::PPersistOutputShort2Plus(..) => &payload_values,
+                _ => panic!("send-sugar fixture contains another constructor"),
+            };
+            proptest::prop_assert_eq!(send.data.len(), expected_values.len());
+            let actual_payloads = send.data.iter()
+                .map(|payload| payload.encode_to_vec()).collect::<Vec<_>>();
+            let expected_payloads = expected_values.iter().map(|&value| {
+                new_gint_par(value, Vec::new(), false).encode_to_vec()
+            }).collect::<Vec<_>>();
+            proptest::prop_assert_eq!(actual_payloads, expected_payloads);
+        }
     }
 }
 

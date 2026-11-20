@@ -1,0 +1,44 @@
+{
+  "task_id": 12018,
+  "started_at": "2026-11-20T21:36:43.148251+00:00",
+  "completed_at": "2026-11-20T21:47:56.254670+00:00",
+  "source_sha256": {
+    "rholang-runtime/src/rholang_ast.rs": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+    "rholang-runtime/src/rholang_ast/preparation_source.rs": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db",
+    "rholang-runtime/src/rholang_ast/preparation_source_tests.rs": "6f267af3f5307dfcf4a4bfb792e57375c16298e7f10238a9a2082e2ed4eef3ee",
+    "formal/rocq/rho_bridge/theories/RholangSurfaceArity.v": "38955275041e7581c9b12fb3dc15caabda1be452ac81a6a9d8226191518fe6ae"
+  },
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=12G",
+    "-p",
+    "MemorySwapMax=0",
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "-p",
+    "rholang-runtime",
+    "--lib",
+    "rholang_ast::preparation_source::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment_overrides": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "RUST_TEST_THREADS": "1"
+  },
+  "exit_code": 0,
+  "log": "runtime-r1.log",
+  "summary": [
+    "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 767 filtered out; finished in 0.41s",
+    "\tElapsed (wall clock) time (h:mm:ss or m:ss): 11:13.08",
+    "\tMaximum resident set size (kbytes): 12222840"
+  ]
+}

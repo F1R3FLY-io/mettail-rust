@@ -196,6 +196,19 @@ source, identity-preserving FLT copies, and public-path cancellation through
 head retention and terminal inspection. Deep and wide cases additionally run
 copying and normal refusal cleanup on 128 KiB stacks.
 
+Task 12018 retains the existing send-arity repair and its explicit-core oracle.
+The historical sugar helper still returns its existing intermediate form.
+The public comparison uses `explicit_arity_core` to preserve zero, one, and multiple payload fields.
+It compares complete output bytes and guard reports across all 17 send forms.
+One generated property repeats that roster with independent channel values and ordered payload vectors.
+Each case directly checks the resulting `Send` channel, persistence, payload count, and ordered payload bytes.
+These direct checks also cover native constructors whose explicit-core oracle retains the same source form.
+
+The [task evidence](../design/audits/task-12018-send-sugar-evidence.json) records exact source hashes, proof reuse, and the focused test command.
+The focused source-preparation group passed all 18 tests.
+The [test receipt](../design/audits/task-12018-send-sugar/runtime-r1.json) records the exact source hashes and bounded run.
+The task does not restore removed host-work metering.
+
 The body-search tests additionally check explicit postorder traces, original
 Map pairs, repeated and zero-count parallel occurrences, FLT pointer identity,
 opaque nested scopes, identity-only selector resolution, every reservation

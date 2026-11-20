@@ -1,0 +1,114 @@
+{
+  "task_id": 12018,
+  "public_id": "mettail-m1-component-9865-2",
+  "status": "validated",
+  "objective": "Resolve every_paid_send_sugar_preserves_explicit_core_and_public_bytes while preserving explicit-core equivalence and public bytes.",
+  "inspection_head": "42613d1cc3744cf3bcfde70a72bec76700a1e477",
+  "scope": "Existing send-sugar repair, one generated implementation property, source correspondence, focused checks, and a unique completion record. No production code changes.",
+  "scheduling": {
+    "before_revision": 3265,
+    "claim_revision": 3266,
+    "priority": 100,
+    "weight": 1,
+    "agent": "codex-m1-parallel-tracker",
+    "rationale": "The existing repair leaves one bounded evidence, focused test, and completion commit unit. Scope and criteria remain unchanged."
+  },
+  "existing_repairs": [
+    {
+      "commit": "9dace683dc780d68dc5b8d06653e2468b0ff66ac",
+      "role": "Preserve native send arity in SourceBuilder::desugar and extend the surface-arity model.",
+      "proof_record": "The commit records capped coqc success before the arity-preserving Rust change."
+    },
+    {
+      "commit": "7f14e45e03d19fd2d1a204729d57fae5ea609efb",
+      "role": "Use explicit_arity_core for public-byte comparison in the named regression.",
+      "completion_boundary": false,
+      "reason": "Task12017 already uses this commit as its unique boundary."
+    }
+  ],
+  "source_sha256": {
+    "rholang-runtime/src/rholang_ast.rs": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780",
+    "rholang-runtime/src/rholang_ast/preparation_source.rs": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db",
+    "rholang-runtime/src/rholang_ast/preparation_source_tests.rs": "6f267af3f5307dfcf4a4bfb792e57375c16298e7f10238a9a2082e2ed4eef3ee"
+  },
+  "source_correspondence": [
+    "SourceBuilder::desugar retains native Empty and 2Plus constructors. Nil, quoted, and short channel forms retain each original payload position.",
+    "The historical sugar helper retains its existing list-packed intermediate contract. The test checks that helper separately.",
+    "explicit_arity_core constructs the arity-preserving public oracle from the source constructor.",
+    "The named regression checks all 17 send-sugar forms, complete encoded Par bytes, the complete guard report, and the empty fold roster.",
+    "The named regression body and explicit_arity_core remain unchanged from commit7f14e45e. The fixed fixture retains its original values through a parameterized helper.",
+    "The generated property varies independent ordinary and short channels, the first payload, and the ordered payload tail across all 17 forms.",
+    "Direct Send observations check channel, persistence, payload count, and ordered scalar bytes independently of public lowering."
+  ],
+  "formal": {
+    "model": "formal/rocq/rho_bridge/theories/RholangSurfaceArity.v",
+    "source_sha256": "38955275041e7581c9b12fb3dc15caabda1be452ac81a6a9d8226191518fe6ae",
+    "source_matches_commit": "9dace683dc780d68dc5b8d06653e2468b0ff66ac",
+    "reused_declarations": [
+      "surface_send_preserves_every_argument",
+      "preparation_preserves_send_arity",
+      "preparation_does_not_pack_polyadic_arguments"
+    ],
+    "assumptions_and_bounds": "The model retains ordered argument vectors. It does not prove all Rust lowering or arbitrary allocation behavior. Fixed and generated constructor tests supply the concrete source correspondence.",
+    "before_test_edit": "pgmcp progress30195 records the matching model hash and the existing proof checkpoint before the test-only edit.",
+    "unchanged_context": "RholangPreparationReservation remains the existing reservation/cancellation model. This task changes neither reservation policy nor host accounting. A stale local proof object is not new evidence."
+  },
+  "invariant_mapping": [
+    {
+      "law": "surface_send_preserves_every_argument",
+      "model": "RholangSurfaceArity",
+      "test": "rholang_ast::preparation_source::tests::generated_paid_send_sugar_preserves_arity_order_and_public_bytes",
+      "control": "rholang_ast::preparation_source::tests::every_paid_send_sugar_preserves_explicit_core_and_public_bytes",
+      "observation": "Direct Send channel, persistence, and ordered payload bytes match the generated inputs. Complete public bytes also match the explicit core."
+    },
+    {
+      "law": "preparation_preserves_send_arity",
+      "model": "RholangSurfaceArity",
+      "test": "rholang_ast::preparation_source::tests::generated_paid_send_sugar_preserves_arity_order_and_public_bytes",
+      "control": "rholang_ast::preparation_source::tests::every_paid_send_sugar_preserves_explicit_core_and_public_bytes",
+      "observation": "Direct payload counts are zero, one, or the complete generated vector length across all 17 forms."
+    },
+    {
+      "law": "preparation_does_not_pack_polyadic_arguments",
+      "model": "RholangSurfaceArity",
+      "test": "rholang_ast::preparation_source::tests::generated_paid_send_sugar_preserves_arity_order_and_public_bytes",
+      "control": "rholang_ast::preparation_source::tests::every_paid_send_sugar_preserves_explicit_core_and_public_bytes",
+      "observation": "Every polyadic result contains separate ordered scalar payloads. A single packed list cannot satisfy the count and byte assertions."
+    }
+  ],
+  "generated_property": {
+    "cases": 64,
+    "forms_per_case": 17,
+    "channel_values": "independent integers in -32..=32",
+    "payload_values": "integers in -8..=8, including repeated values",
+    "polyadic_tail_length": "1..=8",
+    "filter": "rholang_ast::preparation_source::tests::generated_paid_send_sugar_preserves_arity_order_and_public_bytes"
+  },
+  "regression_controls": [
+    "rholang_ast::preparation_source::tests::paid_sugar_stops_at_every_reservation_cut_with_exact_prefix_and_unchanged_source",
+    "rholang_ast::preparation_source::tests::copied_sugar_payloads_preserve_foreign_node_pointer_identity",
+    "rholang_ast::preparation_source::tests::paid_collection_sugar_preserves_receipt_prefix_at_every_cut",
+    "rholang_ast::preparation_source::tests::public_sugar_cancellation_covers_head_retention_and_terminal_inspection",
+    "rholang_ast::preparation_source::tests::paid_sugar_deep_and_wide_copy_and_refusal_cleanup_fit_small_stack"
+  ],
+  "validation": {
+    "status": "passed",
+    "source_checks": "rustfmt, scoped git diff --check, and JSON decoding passed. No Cargo or proof run occurred in this delegated edit.",
+    "command": "cargo test -p rholang-runtime --lib rholang_ast::preparation_source::tests:: -- --test-threads=1",
+    "owner": "root shared batch",
+    "result": {
+      "passed": 18,
+      "failed": 0,
+      "generated_cases": 64,
+      "forms_per_case": 17,
+      "maximum_rss_kib": 12222840
+    },
+    "log": "docs/design/audits/task-12018-send-sugar/runtime-r1.log",
+    "receipt": "docs/design/audits/task-12018-send-sugar/runtime-r1.json"
+  },
+  "completion": {
+    "boundary": "The containing commit is this leaf's unique completion boundary. Pgmcp stores its exact SHA.",
+    "status": "ready_for_claimed_done",
+    "final_verification": "deferred until all campaign tasks reach claimed_done"
+  }
+}
