@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "task": {
+    "id": 8994,
+    "public_id": "mettail-m1-lookahead-kernel-roster",
+    "status": "in_progress",
+    "scheduler_revision": 3232,
+    "plan_review_note": 30019,
+    "implementation_progress_note": 30021
+  },
+  "scope": "Checked one-step roster order, multiplicity, limits, and existing executor correspondence.",
+  "production_change": false,
+  "formal_reuse": {
+    "source": "formal/rocq/runtime_grammar/theories/SemanticNormalization.v",
+    "sha256": "65b9b6882d3452967f15cf941c824c4555e8a3c33427a251d04cf107c7a88e51",
+    "checked_commit": "cc564f75c2564b328504952c02c98f90e3f41ade",
+    "receipt": {
+      "task": 8992,
+      "note": 16449
+    },
+    "historical_checks": [
+      "make -C formal check-capped FORMAL_CAPPED_TARGET=rocq-runtime-semantic-normalization",
+      "coqchk RuntimeGrammar.SemanticNormalization"
+    ],
+    "current_check": "Current source matches the checked commit by SHA256. This check preceded the Rust test edits.",
+    "limits": [
+      "The abstract theorem preserves the supplied complete list and its occurrence order.",
+      "The theorem does not prove the Rust comparator or complete enumeration.",
+      "InstalledLookaheadEveryTrace assumes a complete roster. It does not supply the missing executable correspondence."
+    ]
+  },
+  "production_seams": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "symbol": "execute_rewrite_step_roster_accounted",
+      "purpose": "Selects RewriteStep and uses the existing checked executor."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "symbol": "SemanticJudgmentDecision::Proven",
+      "purpose": "Forks each judgment proof during RewriteStep execution."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "symbol": "normalization_successor_steps",
+      "purpose": "Checks rule and sort evidence, retains all occurrences, and sorts target, rule, premises, and emission order."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "symbol": "publish_rewrite_step_roster",
+      "purpose": "Publishes the complete bounded roster or returns a refusal."
+    }
+  ],
+  "source_hashes": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "3caf9c0c6d0f8bb8fca8e23f88fbcac86a2a7320099988016d8343e69fe04c78",
+    "dovetail-runtime/tests/lookahead_kernel_diff.rs": "4af27e2e9ff06416471cc7a7b124ec4fefb5e93d1396de8a4fd4bcc60d7f9391",
+    "dovetail-runtime/src/theory_image_compiler.rs": "05f8666b08625ebae023d9906946b3b2ec50c3d8667edc64916e433d16a35f71"
+  },
+  "generated_properties": [
+    {
+      "name": "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+      "cases": 64,
+      "path": "dovetail-runtime/tests/lookahead_kernel_diff.rs",
+      "domain": "One base rule plus 0–7 identity or Wrap rules, 1–6 Add layers, and constructor or Boolean leaves.",
+      "oracle": "Construct each expected target without the matcher. Compare the complete sorted (after, rule, premises) vector.",
+      "checks": [
+        "Exact source and sort",
+        "One occurrence per rule, including equal targets",
+        "Repeated receipt equality",
+        "Exact work and output allowance",
+        "Zero normalization-step allowance",
+        "One-under work, output, and proof-node refusal",
+        "Cancellation refusal"
+      ],
+      "status": "passed"
+    },
+    {
+      "name": "generated_rewrite_step_roster_retains_each_judgment_proof",
+      "cases": 64,
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "domain": "One rewrite with 1–4 distinct IsZero proof rules.",
+      "oracle": "Require each authored proof-rule ID exactly once and sorted premise receipts.",
+      "checks": [
+        "Exact source and sort",
+        "Same rewrite with separate proof occurrences",
+        "Repeated receipt equality",
+        "Exact work and output allowance",
+        "One-under output refusal",
+        "Cancellation refusal"
+      ],
+      "status": "passed"
+    }
+  ],
+  "historical_regressions": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261114-context-implementation-r1/lookahead-r1.log",
+    "result": "Four existing lookahead_kernel_diff tests passed.",
+    "limitation": "This retained run does not validate the new generated properties."
+  },
+  "lightweight_checks": [
+    {
+      "name": "Changed-range rustfmt",
+      "status": "passed"
+    },
+    {
+      "name": "Scoped git diff --check",
+      "status": "passed"
+    }
+  ],
+  "batch_compile_correction": {
+    "diagnostic": "E0716",
+    "change": "Keep the expected input key in a named owned value before prop_assert_eq borrows it.",
+    "inspection": "The new judgment helper has no matching prop_assert_eq temporary-borrow pattern.",
+    "validation": "Both shared test groups passed after this correction."
+  },
+  "pending_commands": [],
+  "completion": "The finite roster output and all scoped checks are complete. Final campaign verification remains deferred.",
+  "validation_status": "passed",
+  "validation": [
+    {
+      "stage": 5,
+      "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+      "started_at": "2026-11-20T18:19:28.485644+00:00",
+      "completed_at": "2026-11-20T18:19:31.347283+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=12G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "dovetail-runtime",
+        "--test",
+        "lookahead_kernel_diff",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/batch-r4-5.log",
+      "log_sha256": "8c6973af029c15d3e8f047beda06dac792c00baa3b8716c7b1337263fb5f9824",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "tests": [
+        "finite_equivalence_requires_sufficient_normalization_resources",
+        "finite_typed_theories_agree_after_closure_without_losing_proofs",
+        "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+        "intrinsic_premise_has_the_same_proof_in_roster_and_normalizer",
+        "literal_root_has_a_checked_empty_roster_and_zero_hop_normal_form"
+      ]
+    },
+    {
+      "stage": 6,
+      "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+      "started_at": "2026-11-20T18:19:31.347787+00:00",
+      "completed_at": "2026-11-20T18:20:05.909119+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=12G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "rewrite_step_roster",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/batch-r4-6.log",
+      "log_sha256": "283763c04f7fea05a33e629b424bc49c3e83f3b476d0062ee0c68fa9a7509231",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "tests": [
+        "theory_image_compiler::tests::generated_rewrite_step_roster_retains_each_judgment_proof",
+        "theory_image_compiler::tests::rewrite_step_roster_preserves_equal_targets_and_exact_work",
+        "theory_image_compiler::tests::rewrite_step_roster_proves_empty_native_literal_and_refuses_without_reduce",
+        "theory_image_compiler::tests::rewrite_step_roster_retains_each_judgment_proof_without_partial_publication"
+      ]
+    }
+  ]
+}

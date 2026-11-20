@@ -21,10 +21,11 @@ use mettail_grammar_core::{
     SemanticActionV1, SemanticEffectClassV1, SyntaxItem, TheoryConstructorId, TheoryConstructorV1,
     TheoryImageAdmissionLimits, TheoryImageOperatorV1, TheoryIntrinsicV1, TheoryLiteralCarrierV1,
     TheoryLiteralV1, TheoryPremiseFormV1, TheoryPremiseId, TheoryPremiseNodeV1, TheoryProfileV1,
-    TheoryRewriteV1, TheoryRuleArenaV1, TheoryRuleReferenceV1, TheorySortId, TheorySortKindV1,
-    TheorySortV1, TheoryTermFormV1, TheoryTermId, TheoryTermNodeV1, TheoryVariableId,
-    TheoryVariableRoleV1, TheoryVariableV1, LANGUAGE_CORE_ABI_CURRENT,
+    TheoryRewriteV1, TheoryRuleArenaV1, TheoryRuleProgramId, TheoryRuleReferenceV1, TheorySortId,
+    TheorySortKindV1, TheorySortV1, TheoryTermFormV1, TheoryTermId, TheoryTermNodeV1,
+    TheoryVariableId, TheoryVariableRoleV1, TheoryVariableV1, LANGUAGE_CORE_ABI_CURRENT,
 };
+use proptest::prelude::*;
 
 fn term(name: &str, arguments: Vec<TheoryTermId>) -> TheoryTermNodeV1 {
     TheoryTermNodeV1 {
@@ -170,6 +171,10 @@ fn fixture(extra: &[&str], literal: bool) -> LanguageCoreV1 {
 }
 
 fn input(layers: usize, literal: bool) -> SemanticTransitionInput {
+    input_target(layers, literal, false)
+}
+
+fn input_target(layers: usize, literal: bool, wrapped: bool) -> SemanticTransitionInput {
     let mut graph = EGraph::new();
     let zero = graph.add(ENode::leaf(theory_operator_to_machine(
         &TheoryImageOperatorV1::Constructor(TheoryConstructorId(0)),
@@ -186,6 +191,12 @@ fn input(layers: usize, literal: bool) -> SemanticTransitionInput {
         root = graph.add(ENode::new(
             theory_operator_to_machine(&TheoryImageOperatorV1::Constructor(TheoryConstructorId(2))),
             vec![zero, root],
+        ));
+    }
+    if wrapped {
+        root = graph.add(ENode::new(
+            theory_operator_to_machine(&TheoryImageOperatorV1::Constructor(TheoryConstructorId(1))),
+            vec![root],
         ));
     }
     admit(graph, root)
@@ -402,6 +413,101 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
     assert!(trace_count >= normal_keys.len());
     if extra.contains(&"identity") && layers > 0 {
         assert!(trace_count > normal_keys.len(), "equal targets need separate paths");
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds(
+        wrapped in proptest::collection::vec(any::<bool>(), 0..8),
+        layers in 1usize..7,
+        literal in any::<bool>(),
+    ) {
+        let extra: Vec<_> = wrapped
+            .iter()
+            .map(|wrapped| if *wrapped { "wrap" } else { "identity" })
+            .collect();
+        let language = fixture(&extra, literal);
+        let image = compile_theory_semantic_image(&language, TheoryImageAdmissionLimits::default())
+            .expect("compile generated rewrite roster");
+        let matcher = SemanticTransitionMatcher::restore(&image).expect("restore roster matcher");
+        let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
+        let run = |limits, cancelled| {
+            matcher.execute_rewrite_step_roster_accounted(
+                SemanticRelationExecutionRequest {
+                    image: &image,
+                    relation_sort: TheorySortId(0),
+                    granted_rights: &rights,
+                    input: input(layers, literal),
+                    limits,
+                },
+                || cancelled,
+            )
+        };
+        let (decision, used) = run(limits(), false);
+        let SemanticTransitionDecision::ProvenSteps(roster) = decision else {
+            panic!("generated roster must be complete")
+        };
+        prop_assert_eq!(roster.work, used);
+        prop_assert!(used > 0);
+        prop_assert_eq!(roster.occurrences.len(), wrapped.len() + 1);
+        let expected_input_key = input(layers, literal).exact_key().as_bytes().to_vec();
+        prop_assert_eq!(&roster.input, &expected_input_key);
+        let mut expected: Vec<_> = std::iter::once(false)
+            .chain(wrapped.iter().copied())
+            .enumerate()
+            .map(|(rule, wrapped)| {
+                (
+                    input_target(layers - 1, literal, wrapped).exact_key().as_bytes().to_vec(),
+                    TheoryRuleProgramId(rule as u32),
+                    Vec::<SemanticPremiseReceipt>::new(),
+                )
+            })
+            .collect();
+        expected.sort();
+        let actual: Vec<_> = roster
+            .occurrences
+            .iter()
+            .enumerate()
+            .map(|(ordinal, occurrence)| {
+                assert_eq!(occurrence.ordinal, ordinal);
+                assert_eq!(occurrence.output_sort, TheorySortId(0));
+                assert_eq!(occurrence.receipt.before, roster.input);
+                (
+                    occurrence.receipt.after.clone(),
+                    occurrence.receipt.rule,
+                    occurrence.receipt.premises.clone(),
+                )
+            })
+            .collect();
+        prop_assert_eq!(&actual, &expected);
+        let exact = SemanticTransitionLimits {
+            work: used,
+            normalization_steps: 0,
+            outputs: expected.len(),
+            ..limits()
+        };
+        let (decision, repeated_work) = run(exact, false);
+        let SemanticTransitionDecision::ProvenSteps(repeated) = decision else {
+            panic!("exact roster limits must pass")
+        };
+        prop_assert_eq!(repeated_work, used);
+        let receipts: Vec<_> = roster.occurrences.iter().map(|step| &step.receipt).collect();
+        let repeated_receipts: Vec<_> = repeated.occurrences.iter().map(|step| &step.receipt).collect();
+        prop_assert_eq!(receipts, repeated_receipts);
+        for (limits, cancelled) in [
+            (SemanticTransitionLimits { work: used - 1, ..limits() }, false),
+            (SemanticTransitionLimits { outputs: expected.len() - 1, ..limits() }, false),
+            (SemanticTransitionLimits { proof_nodes: expected.len() - 1, ..limits() }, false),
+            (limits(), true),
+        ] {
+            prop_assert!(
+                matches!(run(limits, cancelled).0, SemanticTransitionDecision::Undetermined { .. }),
+                "insufficient limits must not publish a partial roster"
+            );
+        }
     }
 }
 

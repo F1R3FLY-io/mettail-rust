@@ -4640,12 +4640,13 @@ mod tests {
         language
     }
 
-    #[test]
-    fn rewrite_step_roster_retains_each_judgment_proof_without_partial_publication() {
+    fn check_rewrite_step_judgment_roster(proof_count: usize) {
         let mut language = judgment_fixture();
-        let mut second_proof = language.theory.judgments[0].rules[0].clone();
-        second_proof.name = "zero-fact-alternative".into();
-        language.theory.judgments[0].rules.push(second_proof);
+        for index in 1..proof_count {
+            let mut proof = language.theory.judgments[0].rules[0].clone();
+            proof.name = format!("zero-fact-alternative-{index}");
+            language.theory.judgments[0].rules.push(proof);
+        }
         language.theory.rewrites[0] = TheoryRewriteV1 {
             name: "unwrap-if-zero".into(),
             arena: TheoryRuleArenaV1 {
@@ -4665,7 +4666,13 @@ mod tests {
         language.theory.actions[0].transition =
             TheoryRuleReferenceV1::Rewrite("unwrap-if-zero".into());
         let image = compile_theory_semantic_image(&language, TheoryImageAdmissionLimits::default())
-            .expect("compile two-proof judgment rewrite");
+            .expect("compile judgment rewrite roster");
+        let rewrite_rule = image
+            .rules
+            .iter()
+            .find(|rule| matches!(rule.origin, TheoryRuleOriginV1::Rewrite { source: 0 }))
+            .expect("source rewrite program")
+            .id;
         let matcher = SemanticTransitionMatcher::restore(&image).expect("restore step matcher");
         let rights = LanguageRights::from_rights([
             LanguageRight::Reduce,
@@ -4686,11 +4693,21 @@ mod tests {
         };
         let (decision, used) = run(normalization_limits(), false);
         let SemanticTransitionDecision::ProvenSteps(roster) = decision else {
-            panic!("both judgment proofs must produce step occurrences")
+            panic!("each judgment proof must produce a step occurrence")
         };
         assert_eq!(roster.work, used);
-        assert_eq!(roster.occurrences.len(), 2);
-        assert_eq!(roster.occurrences[0].receipt.after, roster.occurrences[1].receipt.after);
+        assert_eq!(roster.occurrences.len(), proof_count);
+        for (ordinal, step) in roster.occurrences.iter().enumerate() {
+            assert_eq!(step.ordinal, ordinal);
+            assert_eq!(step.receipt.before, roster.input);
+            assert_eq!(step.receipt.after, roster.occurrences[0].receipt.after);
+            assert_eq!(step.receipt.rule, rewrite_rule);
+            assert_eq!(step.output_sort, TheorySortId(0));
+        }
+        assert!(roster
+            .occurrences
+            .windows(2)
+            .all(|pair| { pair[0].receipt.premises <= pair[1].receipt.premises }));
         let proof_rules: Vec<_> = roster
             .occurrences
             .iter()
@@ -4704,15 +4721,62 @@ mod tests {
                 other => panic!("one exact judgment proof receipt per edge: {other:?}"),
             })
             .collect();
-        assert_ne!(proof_rules[0], proof_rules[1]);
+        assert_eq!(
+            proof_rules.into_iter().collect::<BTreeSet<_>>(),
+            (0..proof_count)
+                .map(|rule| TheoryJudgmentRuleProgramId(rule as u32))
+                .collect()
+        );
+        let exact = SemanticTransitionLimits {
+            work: used,
+            outputs: proof_count,
+            ..normalization_limits()
+        };
+        let (decision, repeated_work) = run(exact, false);
+        let SemanticTransitionDecision::ProvenSteps(repeated) = decision else {
+            panic!("exact judgment roster limits must pass")
+        };
+        assert_eq!(repeated_work, used);
+        assert_eq!(
+            roster
+                .occurrences
+                .iter()
+                .map(|step| &step.receipt)
+                .collect::<Vec<_>>(),
+            repeated
+                .occurrences
+                .iter()
+                .map(|step| &step.receipt)
+                .collect::<Vec<_>>()
+        );
         for (limits, cancelled) in [
-            (SemanticTransitionLimits { outputs: 1, ..normalization_limits() }, false),
+            (
+                SemanticTransitionLimits {
+                    outputs: proof_count - 1,
+                    ..normalization_limits()
+                },
+                false,
+            ),
             (normalization_limits(), true),
         ] {
             assert!(matches!(
                 run(limits, cancelled),
                 (SemanticTransitionDecision::Undetermined { .. }, _)
             ));
+        }
+    }
+
+    #[test]
+    fn rewrite_step_roster_retains_each_judgment_proof_without_partial_publication() {
+        check_rewrite_step_judgment_roster(2);
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(64))]
+
+        #[test]
+        fn generated_rewrite_step_roster_retains_each_judgment_proof(proof_count in 1usize..=4) {
+            check_rewrite_step_judgment_roster(proof_count);
         }
     }
 

@@ -64,6 +64,33 @@ Model declarations: `fired_roster_retains_exact_occurrences`, `fired_roster_rece
 
 Production seam: [installed provider](../../../rholang-runtime/src/speculation/installed_provider.rs) `complete_roster`, the existing one-step kernel's `ProvenSteps`, and [Explorer](../../../rholang-runtime/src/speculation/search.rs). `generated_one_slot_roster_matches_the_shared_kernel_occurrence_for_occurrence` checks 128 generated Regex patterns over plus, optional, and star shapes. For each pattern it calls the established kernel and provider independently, compares roster cardinality, every ordinal, owner/image commitment, exact target key, and encoded proof receipt, and checks the kernel's aggregate-work report. The property also requires unchanged host funding and no additional host receipt under DR-131. Kernel logical work and encoded proof receipts remain separate from host funding. `checked_equal_target_proofs_survive_existing_bfs_as_distinct_paths` remains an example of BFS retention. Full Rust-to-Rocq grade, effects, and component-work refinement is not established by this model and belongs to the broader correspondence.
 
+### Kernel roster properties for task 8994
+
+Status: both generated properties and all scoped regression tests passed.
+The [task evidence](task-8994-kernel-roster-evidence.json) records source hashes, proof reuse, exact commands, and retained logs.
+The integration group passed five tests. The roster unit group passed four tests.
+Final campaign verification remains deferred.
+
+The [semantic model](../../../formal/rocq/runtime_grammar/theories/SemanticNormalization.v) supplies `checked_roster_is_complete_ordered_and_bound`.
+That theorem preserves each supplied witness, its ordinal, its owner, its source, and its sort.
+The theorem assumes a complete supplied enumeration.
+It does not prove complete Rust enumeration or the Rust comparator.
+The current model hash matches the checked proof-step commit recorded in task 8992, note 16449.
+This source check preceded the new Rust test edits.
+
+The existing kernel selects `RewriteStep` in the checked executor.
+Each judgment proof produces a separate branch.
+The publisher orders occurrences by target key, rule, premise receipt, and emission order.
+The publisher applies the output limits before it returns the complete roster.
+
+`generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds` constructs expected target keys without the matcher.
+It compares the complete ordered tuple list and retains rules with equal targets.
+It also checks exact allowances, one-under limits, repeated receipts, and cancellation.
+`generated_rewrite_step_roster_retains_each_judgment_proof` varies one rewrite across one to four judgment proof rules.
+It requires each proof rule exactly once and checks premise order, repeated receipts, and output refusal.
+Both properties use the existing executor.
+These properties do not establish arbitrary theory completeness or per-occurrence host charges.
+
 ### Host-only refinement and trace extension
 
 Model declarations: `host_only_public_path_keeps_process_nodes`, `trace_last_edge_extend`, `map_trace_last_edge_extend`, `last_snoc`, `selected_edge_appends_exactly_one_configuration`, `host_only_roster_orders`, `increasing_seq`, `host_only_roster_is_canonical`, `host_only_roster_refines_checked_host_successors`, and `host_only_expansion_refines_one_every_trace_level`.
