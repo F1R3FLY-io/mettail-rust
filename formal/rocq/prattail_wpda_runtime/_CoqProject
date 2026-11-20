@@ -121,6 +121,7 @@ theories/GuestModeDescriptorProjection.v
 theories/UnifiedPrefixDescriptorProjection.v
 theories/OriginalPrefixBucketDriverProjection.v
 theories/AuthoredRuleStoreProjection.v
+theories/AdmittedAuthoredReader.v
 theories/AuthoredRuleCaptureProjection.v
 theories/AuthoredRuleTransportProjection.v
 theories/AuthoredTypeExtensionProjection.v

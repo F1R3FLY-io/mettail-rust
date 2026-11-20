@@ -445,3 +445,210 @@ fn authored_declarations_reject_missing_owners_invalid_core_and_rule_handles() {
         ["Expr"]
     );
 }
+
+fn reader_fixture_core(mut fixture: Fixture) -> GrammarCoreV1 {
+    fixture.core.reductions.push(ReductionPlan {
+        output_category: CategoryId(0),
+        constructor: ConstructorId(0),
+        input_arity: 0,
+        fields: vec![],
+        evaluation: None,
+        evaluation_mode: None,
+        tier: None,
+    });
+    fixture.core.productions.push(Production {
+        authored: None,
+        id: ProductionId(0),
+        constructor: ConstructorId(0),
+        label: "Empty".into(),
+        result: CategoryId(0),
+        syntax: vec![],
+        precedence: Precedence::default(),
+        classification: ProductionClass::default(),
+        reduction: 0,
+        provenance: None,
+    });
+    fixture.finish()
+}
+
+fn with_admitted_grammar(core: &GrammarCoreV1, check: impl FnOnce(AdmittedRuntimeGrammar<'_>)) {
+    use crate::runtime_backend::{compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI};
+
+    let image = compile_parser_image(core).expect("compile reader fixture");
+    let admission = RuntimeParserAdmission::verify(
+        core,
+        &image,
+        RUNTIME_COMPILER_ABI,
+        RUNTIME_UNICODE_ABI,
+        ParserImageAdmissionLimits::default(),
+    )
+    .expect("verify reader fixture");
+    check(admission.admitted_grammar());
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn admitted_reader_preserves_validated_observations(
+        choices in proptest::collection::vec((0u8..7, 0usize..32, 0usize..32), 0..16),
+        equal_children in proptest::bool::ANY,
+    ) {
+        use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
+        use crate::wpda_rule_analysis::binder::rule::{BinderRuleReader, BinderTypeObservation};
+        use crate::wpda_rule_analysis::field_layout::{field_layout_in, FieldSlotSource};
+
+        let mut fixture = Fixture::new();
+        let category = fixture.category("Expr", None);
+        let base = AuthoredTypeId(fixture.store.try_push(
+            AuthoredNode::Type(AuthoredType::Base(category))
+        ).expect("base type"));
+        let mut types = vec![(base, AuthoredType::Base(category))];
+        let mut params = vec![];
+        let mut expected_slots = vec![];
+        for (index, (variant, left, right)) in (0u8..7)
+            .map(|variant| (variant, 0usize, 0usize))
+            .chain(choices)
+            .enumerate()
+        {
+            let left = types[left % types.len()].0;
+            let right = types[right % types.len()].0;
+            let kind = [CollectionKind::Bag, CollectionKind::Set, CollectionKind::List,
+                CollectionKind::Map, CollectionKind::PathMap][index % 5];
+            let payload = match variant {
+                0 => AuthoredType::Base(category),
+                1 => AuthoredType::Collection { kind, element: left },
+                2 => AuthoredType::Map { key: left, value: right },
+                3 => AuthoredType::Arrow { domain: left, codomain: right },
+                4 => AuthoredType::MultiBinder { inner: left },
+                5 => AuthoredType::Refined { variable: category, base: left, predicate: "true".into() },
+                _ => AuthoredType::Unsupported { tag: index as u32 },
+            };
+            let ty = AuthoredTypeId(fixture.store.try_push(
+                AuthoredNode::Type(payload.clone())
+            ).expect("typed node"));
+            types.push((ty, payload));
+            let spelling = format!("p{index}");
+            let name = fixture.name(&spelling, 1000 + index as u32);
+            let param = AuthoredParamId(fixture.store.try_push(
+                AuthoredNode::Param(AuthoredParam::Simple { name, ty })
+            ).expect("parameter"));
+            params.push(param);
+            expected_slots.push((spelling, param, false));
+        }
+        let params = AuthoredParamsId(fixture.store.try_push(
+            AuthoredNode::Params(params)
+        ).expect("parameter roster"));
+        let ordinary = reader_fixture_core(fixture);
+        let core = {
+            let mut core = ordinary.clone();
+            let store = core.authored.as_mut().expect("store");
+            let key = types[types.len() - 1].0;
+            let value = if equal_children { key } else { base };
+            let payload = AuthoredType::KeyedPathMap { key, value };
+            let keyed = AuthoredTypeId(store.try_push(AuthoredNode::Type(payload.clone()))
+                .expect("unrelated keyed node"));
+            types.push((keyed, payload));
+            core
+        };
+        let ordinary_reader = AuthoredRuleReader::new(ordinary.authored.as_ref().unwrap())
+            .expect("ordinary reader");
+        let ordinary_slots: Vec<_> = field_layout_in(&ordinary_reader, params, None).slots
+            .into_iter().map(|slot| {
+                let FieldSlotSource::Param(param) = slot.source else {
+                    panic!("parameter-only layout");
+                };
+                (slot.name, param, slot.optional)
+            }).collect();
+        proptest::prop_assert_eq!(&ordinary_slots, &expected_slots);
+        with_admitted_grammar(&core, |admitted| {
+            let checked = AuthoredRuleReader::new(core.authored.as_ref().unwrap())
+                .expect("validating reader");
+            let retained = AuthoredRuleReader::new_admitted(admitted).expect("admitted reader");
+            let checked_declarations = AuthoredDeclarationReader::new(&core)
+                .expect("validating declarations");
+            let retained_declarations = AuthoredDeclarationReader::new_admitted(admitted)
+                .expect("admitted declarations");
+            assert!(std::ptr::eq(checked_declarations.header(), retained_declarations.header()));
+            for reader in [&checked, &retained, retained_declarations.rule_reader()] {
+                for (id, payload) in &types {
+                    match (payload, reader.ty(*id)) {
+                        (AuthoredType::Base(name), BinderTypeObservation::Base(found)) => {
+                            let Some(AuthoredNode::Name(expected)) = core.authored.as_ref().unwrap().get(name.0) else {
+                                panic!("name node");
+                            };
+                            assert!(std::ptr::eq(found.payload(), expected));
+                        },
+                        (AuthoredType::Collection { kind, element }, BinderTypeObservation::Collection { coll_type, element: found }) => {
+                            assert_eq!(coll_type, super::super::authored::collection_kind(*kind));
+                            assert_eq!(*element, found);
+                        },
+                        (AuthoredType::Map { key, value }, BinderTypeObservation::Map { key: found_key, value: found_value }) => {
+                            assert_eq!((*key, *value), (found_key, found_value));
+                        },
+                        (AuthoredType::Arrow { codomain, .. }, BinderTypeObservation::Arrow { codomain: found }) => {
+                            assert_eq!(*codomain, found);
+                        },
+                        (AuthoredType::MultiBinder { .. } | AuthoredType::Refined { .. } |
+                         AuthoredType::Unsupported { .. } | AuthoredType::KeyedPathMap { .. },
+                         BinderTypeObservation::Other(found)) => assert_eq!(*id, found),
+                        _ => panic!("shallow observation changed its type constructor"),
+                    }
+                    assert_eq!(core.authored.as_ref().unwrap().get(id.0), Some(&AuthoredNode::Type(payload.clone())));
+                    if let AuthoredType::KeyedPathMap { key, value } = payload {
+                        let mut edges = vec![];
+                        core.authored.as_ref().unwrap().get(id.0).unwrap()
+                            .try_for_each_reference(|_, child| {
+                                edges.push(child);
+                                Ok::<_, std::convert::Infallible>(())
+                            }).unwrap();
+                        assert_eq!(edges, [key.0, value.0]);
+                    }
+                }
+                let slots: Vec<_> = field_layout_in(reader, params, None).slots.into_iter()
+                    .map(|slot| {
+                        let FieldSlotSource::Param(param) = slot.source else {
+                            panic!("parameter-only layout");
+                        };
+                        (slot.name, param, slot.optional)
+                    }).collect();
+                assert_eq!(slots, ordinary_slots);
+            }
+        });
+    }
+}
+
+#[test]
+fn admitted_reader_refuses_missing_store_and_rejects_invalid_inputs() {
+    use crate::wpda_rule_analysis::authored::{AuthoredReaderError, AuthoredRuleReader};
+
+    let mut fixture = Fixture::new();
+    fixture.category("Expr", None);
+    let mut core = reader_fixture_core(fixture);
+    core.authored = None;
+    core.authored_bindings = None;
+    with_admitted_grammar(&core, |admitted| {
+        assert!(matches!(
+            AuthoredRuleReader::new_admitted(admitted),
+            Err(AuthoredReaderError::MissingStore)
+        ));
+        assert!(matches!(
+            AuthoredDeclarationReader::new_admitted(admitted),
+            Err(AuthoredDeclarationReaderError::MissingStore)
+        ));
+    });
+    for invalid in [0, 1, u32::MAX] {
+        assert!(AuthoredRuleStore::from_nodes(vec![AuthoredNode::Type(AuthoredType::Base(
+            AuthoredNameId(invalid)
+        ))])
+        .is_err());
+    }
+    let mut fixture = Fixture::new();
+    fixture.category("Expr", None);
+    let mut core = reader_fixture_core(fixture);
+    core.abi = GRAMMAR_CORE_ABI_V3;
+    assert!(matches!(
+        AuthoredDeclarationReader::new(&core),
+        Err(AuthoredDeclarationReaderError::InvalidCore(_))
+    ));
+}

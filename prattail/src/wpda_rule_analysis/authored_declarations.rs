@@ -60,21 +60,27 @@ pub struct AuthoredDeclarationReader<'core> {
 
 impl<'core> AuthoredDeclarationReader<'core> {
     pub fn new(core: &'core GrammarCoreV1) -> Result<Self, AuthoredDeclarationReaderError> {
-        Self::with_validation(core, || {
+        Self::with_rules(core, |store| {
             core.validate()
-                .map_err(AuthoredDeclarationReaderError::InvalidCore)
+                .map_err(AuthoredDeclarationReaderError::InvalidCore)?;
+            AuthoredRuleReader::new(store).map_err(AuthoredDeclarationReaderError::RuleReader)
         })
     }
 
     pub(crate) fn new_admitted(
         admitted: mettail_grammar_core::AdmittedRuntimeGrammar<'core>,
     ) -> Result<Self, AuthoredDeclarationReaderError> {
-        Self::with_validation(admitted.grammar(), || Ok(()))
+        Self::with_rules(admitted.grammar(), |_| {
+            AuthoredRuleReader::new_admitted(admitted)
+                .map_err(AuthoredDeclarationReaderError::RuleReader)
+        })
     }
 
-    fn with_validation(
+    fn with_rules(
         core: &'core GrammarCoreV1,
-        validate: impl FnOnce() -> Result<(), AuthoredDeclarationReaderError>,
+        read: impl FnOnce(
+            &'core mettail_grammar_core::AuthoredRuleStore,
+        ) -> Result<AuthoredRuleReader<'core>, AuthoredDeclarationReaderError>,
     ) -> Result<Self, AuthoredDeclarationReaderError> {
         let store = core
             .authored
@@ -87,9 +93,7 @@ impl<'core> AuthoredDeclarationReader<'core> {
             .authored_bindings
             .as_ref()
             .ok_or(AuthoredDeclarationReaderError::MissingBindings)?;
-        validate()?;
-        let rules =
-            AuthoredRuleReader::new(store).map_err(AuthoredDeclarationReaderError::RuleReader)?;
+        let rules = read(store)?;
         Ok(Self { rules, header, bindings, core })
     }
 

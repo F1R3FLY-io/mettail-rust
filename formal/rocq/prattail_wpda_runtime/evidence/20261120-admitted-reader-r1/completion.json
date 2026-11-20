@@ -1,0 +1,34 @@
+{
+  "task_id": 14545,
+  "status": "passed",
+  "completed_at": "2026-11-20T20:49:11.567684+00:00",
+  "proof_receipt": "proof-result.json",
+  "proof_before_rust_checkpoint": "before-rust.json",
+  "model_laws": 3,
+  "reused_validation_laws": 2,
+  "generated_cases": 64,
+  "tests": [
+    {
+      "log": "batch-r2-0.log",
+      "sha256": "ec1c04557c70b1622e816702bec94d33fe9a0042b64f86b8e1aef149d18b5e23",
+      "passed": 129
+    },
+    {
+      "log": "batch-r2-1.log",
+      "sha256": "b15e759613beda5fb652f1dcfc3ef285b80f0092b5ab87b51f1c74e3fe71b8ad",
+      "passed": 23
+    }
+  ],
+  "total_shared_tests": 152,
+  "review_progress_id": 30114,
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/authored.rs": "cf97315cbc1f7c45157c4ff0ffb2d9c035bb5f86c6645d96c7202ecfbbca1289",
+    "prattail/src/wpda_rule_analysis/authored_declarations.rs": "e400886b49998367a8aaad6329b498a881685721550e7fe65cdd066a5e5bed96",
+    "prattail/src/wpda_rule_analysis/authored_declarations/tests.rs": "32936efe4f4d76bf3a7393acf688157b336f089f2b2b8093ff18281d3b7c3126",
+    "docs/architecture/authored-grammar-capture.md": "eb241516e05c05681dd4758a3e7ad7e9f6cf59904bb813f9f14432e694f1139a",
+    "formal/rocq/prattail_wpda_runtime/_CoqProject": "c0bba38a3171c939fe27376bf64b152403c6643da8fccf2900a1e32aeeb5c154",
+    "formal/rocq/prattail_wpda_runtime/theories/AdmittedAuthoredReader.v": "ee4735722b198444c32d8e7723b91fe06903b5ee952adbd2d10d2387c40dd159",
+    "formal/rocq/prattail_wpda_runtime/property-maps/AdmittedAuthoredReader.json": "2dfae1cd8c6c8408c06870a062331a72f07741d4bd8f37d5a53eef186716ccd6"
+  },
+  "boundary": "Exact borrowed admitted store and shallow type observations. Installed argument association and carrier publication remain separate tasks. Final M1 acceptance is deferred."
+}

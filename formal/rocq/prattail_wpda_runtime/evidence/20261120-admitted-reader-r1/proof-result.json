@@ -1,0 +1,50 @@
+{
+  "task_id": 14545,
+  "status": "passed",
+  "checked_at": "2026-11-20T18:11:36.763932+00:00",
+  "checked_before_rust": true,
+  "source_sha256": {
+    "TermParamReaderProjection": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389",
+    "BinderOptionalProjection": "2c1e9d9158e4ff738f744426b9b4c756277422e091bdf7dcb23677350d636fc2",
+    "BinderRuleProjection": "4f292eabbcfe7524a45b46cd13c4232ca02b5f70384093f478928837615bcf01",
+    "SyntheticRuleProjection": "fe116685de747fdf12499e7db02dfc7a0c65bda7ef19a182940b5c2f25c4a728",
+    "AuthoredRuleStoreProjection": "a17d5598960819fdad645e3e6e808b9f9aa17bb5bd94aaf1c8a608b3f8530cda",
+    "AdmittedAuthoredReader": "ee4735722b198444c32d8e7723b91fe06903b5ee952adbd2d10d2387c40dd159"
+  },
+  "new_declarations": [
+    "keyed_observation_retains_exact_handle_and_edges",
+    "keyed_observation_never_becomes_map",
+    "nonkeyed_observations_are_unchanged"
+  ],
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime/SyntheticRuleProjection.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime/AuthoredRuleStoreProjection.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime/AdmittedAuthoredReader.v"
+    ],
+    [
+      "coqchk",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "PrattailWpdaRuntime.AdmittedAuthoredReader"
+    ]
+  ],
+  "reuse": "Validation and immutable-store laws remain in AuthoredRuleStoreProjection. Only the shallow keyed-type observation changes."
+}

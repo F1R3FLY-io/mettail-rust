@@ -1,0 +1,15 @@
+{
+  "task_id": 14545,
+  "recorded_at": "2026-11-20T18:26:27.171084+00:00",
+  "proof_receipt_sha256": "1a648b144a94188616ade01680f744e830db89d1337bcdaa5abd0a89e05cdce9",
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/authored.rs": "873e939bc4b96d40756bbada2d0797c5fee21901cccbb0a11c2d1e94e32a5ef4",
+    "prattail/src/wpda_rule_analysis/authored_declarations.rs": "d1cc880149a0ecba37a6a080389ffede3b3b172c028c107fc19e6a3decc0de44",
+    "prattail/src/wpda_rule_analysis/authored_declarations/tests.rs": "463d66fbbdfefd3394a31e48212b8c5678f08d405b672fd5fd39ee580e9a4dfa"
+  },
+  "plan_progress_ids": [
+    30066,
+    30097
+  ],
+  "runtime_builds": "Wait for the prior shared batch. Prepare both independent leaves before the next Cargo run."
+}

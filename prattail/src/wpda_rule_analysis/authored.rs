@@ -1,8 +1,6 @@
 //! Shallow existing-reader adapters over the retained authored-rule arena.
 //!
-//! Construction validates the immutable store and rejects keyed PathMap types,
-//! which the original borrowed type observation cannot represent. No syntax is
-//! parsed, normalized, reconstructed, or recursively projected. The original
+//! No syntax is parsed, normalized, reconstructed, or recursively projected. The original
 //! declaration/syntax algorithms remain in their existing shared modules.
 //!
 //! `AuthoredRuleStoreProjection.v` proves the storage/read boundary, not source
@@ -47,6 +45,7 @@ impl fmt::Display for AuthoredNameRef<'_> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuthoredReaderError {
     InvalidStore(AuthoredStoreError),
+    MissingStore,
     KeyedPathMap { type_id: AuthoredTypeId },
 }
 
@@ -54,6 +53,7 @@ impl fmt::Display for AuthoredReaderError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidStore(error) => write!(formatter, "invalid authored-rule store: {error}"),
+            Self::MissingStore => formatter.write_str("authored rule store is unavailable"),
             Self::KeyedPathMap { type_id } => write!(
                 formatter,
                 "authored keyed PathMap type at index {} has no original type-reader observation",
@@ -75,15 +75,17 @@ impl<'store> AuthoredRuleReader<'store> {
         store
             .validate()
             .map_err(AuthoredReaderError::InvalidStore)?;
-        for index in 0..store.len() {
-            let index = u32::try_from(index).expect("validated authored node indices fit u32");
-            if matches!(
-                store.get(index),
-                Some(AuthoredNode::Type(AuthoredType::KeyedPathMap { .. }))
-            ) {
-                return Err(AuthoredReaderError::KeyedPathMap { type_id: AuthoredTypeId(index) });
-            }
-        }
+        Ok(Self { store })
+    }
+
+    pub fn new_admitted(
+        admitted: mettail_grammar_core::AdmittedRuntimeGrammar<'store>,
+    ) -> Result<Self, AuthoredReaderError> {
+        let store = admitted
+            .grammar()
+            .authored
+            .as_ref()
+            .ok_or(AuthoredReaderError::MissingStore)?;
         Ok(Self { store })
     }
 
@@ -299,11 +301,9 @@ impl<'store> BinderRuleReader<'store> for AuthoredRuleReader<'store> {
             Some(AuthoredNode::Type(
                 AuthoredType::Unsupported { .. }
                 | AuthoredType::MultiBinder { .. }
-                | AuthoredType::Refined { .. },
+                | AuthoredType::Refined { .. }
+                | AuthoredType::KeyedPathMap { .. },
             )) => BinderTypeObservation::Other(ty),
-            Some(AuthoredNode::Type(AuthoredType::KeyedPathMap { .. })) => {
-                unreachable!("keyed PathMap is rejected before reader construction")
-            },
             _ => panic!("authored type handle must belong to this validated reader"),
         }
     }
@@ -738,7 +738,7 @@ mod tests {
     }
 
     #[test]
-    fn type_constructors_remain_distinct_and_keyed_pathmap_is_refused() {
+    fn type_constructors_remain_distinct_and_keyed_pathmap_retains_identity() {
         let mut store = AuthoredRuleStore::new();
         let cat = name(&mut store, "Expr", 0);
         let base = AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::Base(cat))));
@@ -799,8 +799,9 @@ mod tests {
             &mut store,
             AuthoredNode::Type(AuthoredType::KeyedPathMap { key: base, value: arrow }),
         ));
+        let reader = AuthoredRuleReader::new(&store).expect("validated keyed type");
         assert!(
-            matches!(AuthoredRuleReader::new(&store), Err(AuthoredReaderError::KeyedPathMap { type_id }) if type_id == keyed)
+            matches!(reader.ty(keyed), BinderTypeObservation::Other(original) if original == keyed)
         );
     }
     fn check_shared_parameter_completion(

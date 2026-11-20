@@ -111,11 +111,28 @@ whose original synthesis branch skips native labeling. Their richer canonical
 once, with borrowed names until ordinary name capture copies them.
 
 The [owned declaration reader](../../prattail/src/wpda_rule_analysis/authored_declarations.rs)
-requires the store, declaration header, and binding table, then applies the
-existing full GrammarCore validator and authored-rule reader checks. A missing
-header is unavailable input, not an empty declaration roster. The reader borrows
-the immutable owner; it does not reconstruct a source AST or confer installed
-language authority. Installed-parser integration remains a separate obligation.
+requires the store, declaration header, and binding table.
+Its public constructor runs the existing GrammarCore and authored-store checks.
+Its admitted constructor borrows the exact immutable store through the existing
+`AdmittedRuntimeGrammar` token and reuses the original validation result.
+The executable-image verifier produces this token.
+Both paths retain the same handle checks and shared reader algorithms.
+A missing store, header, or binding table remains an error.
+
+A shallow keyed PathMap observation is `Other(original type handle)`.
+The store retains the exact `KeyedPathMap` variant and ordered key/value edges,
+including equal child handles.
+A keyed node outside the selected rule cannot prevent an ordinary layout.
+This observation does not authorize a keyed physical carrier or convert it into
+a Map.
+The legacy `KeyedPathMap` error variant remains for API compatibility.
+
+The [local model](../../formal/rocq/prattail_wpda_runtime/theories/AdmittedAuthoredReader.v)
+proves exact keyed identity, separation from Map observations, and unchanged
+observations for other types.
+The [property map](../../formal/rocq/prattail_wpda_runtime/property-maps/AdmittedAuthoredReader.json)
+connects these laws and reused store laws to implementation properties.
+Installed argument association and carrier publication remain separate tasks.
 Neither retained observations nor final-ID bindings establish native decoder,
 value, or arbitrary Rust-wrapper equivalence.
 

@@ -1,0 +1,51 @@
+{
+  "task_id": 14545,
+  "status": "passed",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AdmittedAuthoredReader.v",
+  "model_sha256": "ee4735722b198444c32d8e7723b91fe06903b5ee952adbd2d10d2387c40dd159",
+  "declarations": [
+    {
+      "declaration": "keyed_observation_retains_exact_handle_and_edges",
+      "tests": [
+        "wpda_rule_analysis::authored_declarations::tests::admitted_reader_preserves_validated_observations"
+      ],
+      "boundary": "Validated immutable stores. Keyed types remain Other(original handle), with exact raw child order. This observation grants no physical carrier or language authority."
+    },
+    {
+      "declaration": "keyed_observation_never_becomes_map",
+      "tests": [
+        "wpda_rule_analysis::authored_declarations::tests::admitted_reader_preserves_validated_observations"
+      ],
+      "boundary": "Validated immutable stores. Keyed types remain Other(original handle), with exact raw child order. This observation grants no physical carrier or language authority."
+    },
+    {
+      "declaration": "nonkeyed_observations_are_unchanged",
+      "tests": [
+        "wpda_rule_analysis::authored_declarations::tests::admitted_reader_preserves_validated_observations"
+      ],
+      "boundary": "Validated immutable stores. Keyed types remain Other(original handle), with exact raw child order. This observation grants no physical carrier or language authority."
+    }
+  ],
+  "reuse": [
+    {
+      "model": "AuthoredRuleStoreProjection",
+      "declarations": [
+        "validation_retains_exact_nodes",
+        "validation_establishes_validity"
+      ],
+      "source_sha256": "a17d5598960819fdad645e3e6e808b9f9aa17bb5bd94aaf1c8a608b3f8530cda",
+      "tests": [
+        "wpda_rule_analysis::authored_declarations::tests::admitted_reader_preserves_validated_observations",
+        "wpda_rule_analysis::authored_declarations::tests::admitted_reader_refuses_missing_store_and_rejects_invalid_inputs"
+      ],
+      "boundary": "The sealed runtime admission token comes from the executable-image verifier. The public validating constructor keeps store.validate. Checked append, from_nodes, and deserialization prevent invalid stores."
+    }
+  ],
+  "implementation": [
+    "prattail/src/wpda_rule_analysis/authored.rs",
+    "prattail/src/wpda_rule_analysis/authored_declarations.rs"
+  ],
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/proof-result.json",
+  "test_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-admitted-reader-r1/batch-r2.json",
+  "review_progress_id": 30114
+}
