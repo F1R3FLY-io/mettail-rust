@@ -1274,3 +1274,28 @@ Run the focused source correspondence checks from the workspace root:
 ```sh
 cargo test -p macros --lib gen::capture:: -- --test-threads=1
 ```
+
+### Owning parameter fold
+
+`grammar_core::term_param_walk::try_fold_term_param_leaves` owns the original parameter iterator and its accumulator.
+The admission callback and leaf callback receive the same mutable context in sequence.
+The iterator remains private and cannot resume after an error.
+The caller can use one admission policy for parameter operations and leaf operations.
+
+The leaf callback returns `ControlFlow::Continue(())` or `ControlFlow::Break(())`.
+`Break` returns the accumulator immediately and performs no later parameter read.
+An iterator or callback error returns no accumulator.
+The function drops the private accumulator, including changes made before a callback error.
+The caller must keep partial layout buffers private and account for its own callback effects.
+
+The [fold proof](../../formal/rocq/rewrite_extension/theories/RewriteFieldLayoutFold.v) reuses the original source worker.
+Its successful callback correspondence premises remain obligations of each caller.
+Proof fuel supplies a finite execution witness. It adds no Rust execution limit.
+The proof does not establish complete field-layout callbacks or physical memory bounds.
+The [property map](../../formal/rocq/rewrite_extension/property-maps/FieldLayoutFold.json) connects each wrapper law to behavior checks.
+
+Run the focused fold checks from the workspace root:
+
+```sh
+cargo test -p mettail-grammar-core --lib term_param_walk::tests:: -- --test-threads=1
+```

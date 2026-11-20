@@ -1,0 +1,72 @@
+{
+  "task_id": 14523,
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-11-18T22:08:31.036397+00:00",
+  "source": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutFold.v",
+  "source_sha256": "bc1536d734f2d257c8af4f765cf449800188c2991fff21e4a74820a7b162eff3",
+  "object_sha256": "814ea38447fb16374c50ade75c369e897279bd1914bbb05f889ec346fb759717",
+  "declarations": [
+    "admitted_success_preserves_original_fold",
+    "owning_success_preserves_original_source_fold",
+    "initial_failure_returns_no_accumulator",
+    "next_failure_stops_before_visit",
+    "visit_failure_stops_before_suffix",
+    "first_stop_returns_without_suffix"
+  ],
+  "unchanged_dependency_count": 1,
+  "dependency_receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+  "dependency_receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+  "dependency_manifest": "formal/rocq/rewrite_extension/sources.json",
+  "dependency_manifest_sha256": "8a2ea99b07fc03efc13c71c3f17e5dc923a4179ea34c9ddeeb08c4b19091dd0b",
+  "dependency_sources": [
+    {
+      "module": "PrattailWpdaRuntime.TermParamReaderProjection",
+      "sha256": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389"
+    }
+  ],
+  "elapsed_seconds": 12.947,
+  "log": "proof-20261118-220818.log",
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutFold.v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "coqc",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/FieldLayoutFoldAssumptions.v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "IntegratedRewrite.RewriteFieldLayoutFold"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

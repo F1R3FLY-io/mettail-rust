@@ -261,6 +261,20 @@ fn nested_optional_scan_and_drop_are_stack_safe() {
                 reads: RefCell::new(Vec::new()),
             };
             assert!(params_declares_binder(&reader, 0));
+            let folded = try_fold_term_param_leaves(
+                &reader,
+                0,
+                false,
+                Vec::new(),
+                &mut (),
+                |_, _| Ok::<_, ()>(()),
+                |_, accumulator, leaf| {
+                    accumulator.push((leaf.kind.param(), leaf.is_optional));
+                    Ok(std::ops::ControlFlow::Continue(()))
+                },
+            )
+            .expect("nested owning fold");
+            assert_eq!(folded, vec![(depth, true)]);
             drop(reader);
         })
         .expect("spawn small-stack parameter test")
@@ -286,6 +300,16 @@ fn invalid_reader_index_returns_no_boolean() {
             panic!("must not observe missing parameter")
         }
     }
+    let folded = try_fold_term_param_leaves(
+        &Invalid,
+        (),
+        false,
+        Vec::<usize>::new(),
+        &mut (),
+        |_, _| Ok::<_, ()>(()),
+        |_, _, _| panic!("invalid reader must not visit a leaf"),
+    );
+    assert_eq!(folded, Err(BinderPresenceError::InvalidParameterIndex { index: 0 }));
     let mut events = Vec::new();
     assert_eq!(
         try_params_declares_binder(&Invalid, (), |event| {
@@ -302,4 +326,159 @@ fn invalid_reader_index_returns_no_boolean() {
             TermParamWalkEvent::ReadIndex { params: (), index: 0 }
         ]
     );
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FoldEvent {
+    Parameter(TermParamWalkEvent<usize, usize>),
+    Leaf(usize, bool),
+}
+
+#[derive(Default)]
+struct FoldContext {
+    seen: Vec<FoldEvent>,
+    denied: Option<usize>,
+}
+
+impl FoldContext {
+    fn record(&mut self, event: FoldEvent) -> Result<(), usize> {
+        let index = self.seen.len();
+        self.seen.push(event);
+        if self.denied == Some(index) {
+            Err(index)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+fn fold_leaf_observation(
+    leaf: TermParamLeaf<usize, usize, usize>,
+) -> (usize, bool, u8, [usize; 3]) {
+    let (kind, payload) = match leaf.kind {
+        TermParamLeafKind::Simple { name, ty, .. } => (0, [name, ty, 0]),
+        TermParamLeafKind::GuardBody { name, .. } => (1, [name, 0, 0]),
+        TermParamLeafKind::Abstraction { binder, body, ty, .. } => (2, [binder, body, ty]),
+        TermParamLeafKind::MultiAbstraction { binder, body, ty, .. } => (3, [binder, body, ty]),
+    };
+    (leaf.kind.param(), leaf.is_optional, kind, payload)
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn owning_fold_matches_original_source_and_first_stop(
+        roster in proptest::collection::vec(0usize..5, 0..24),
+        optional in proptest::bool::ANY,
+        stop in 1usize..64,
+    ) {
+        let mut reader = fixture();
+        reader.sequences[0] = roster;
+        let expected: Vec<_> = TermParamLeaves::new(&reader, 0, optional)
+            .take(stop)
+            .map(fold_leaf_observation)
+            .collect();
+        let expected_reads = reader.reads.borrow().clone();
+        reader.reads.borrow_mut().clear();
+        let mut context = FoldContext::default();
+        let result = try_fold_term_param_leaves(
+            &reader, 0, optional, Vec::new(), &mut context,
+            |context, event| context.record(FoldEvent::Parameter(event)),
+            |context, accumulator, leaf| {
+                context.record(FoldEvent::Leaf(leaf.kind.param(), leaf.is_optional))
+                    .map_err(BinderPresenceError::Admission)?;
+                accumulator.push(fold_leaf_observation(leaf));
+                Ok(if accumulator.len() == stop {
+                    std::ops::ControlFlow::Break(())
+                } else {
+                    std::ops::ControlFlow::Continue(())
+                })
+            },
+        );
+        proptest::prop_assert_eq!(result, Ok(expected));
+        proptest::prop_assert_eq!(&*reader.reads.borrow(), &expected_reads);
+    }
+
+    #[test]
+    fn owning_fold_errors_publish_no_accumulator_or_suffix(
+        roster in proptest::collection::vec(0usize..5, 0..12),
+        optional in proptest::bool::ANY,
+    ) {
+        let mut reader = fixture();
+        reader.sequences[0] = roster;
+        let mut baseline = FoldContext::default();
+        let success = try_fold_term_param_leaves(
+            &reader, 0, optional, Vec::new(), &mut baseline,
+            |context, event| context.record(FoldEvent::Parameter(event)),
+            |context, accumulator, leaf| {
+                context.record(FoldEvent::Leaf(leaf.kind.param(), leaf.is_optional))
+                    .map_err(BinderPresenceError::Admission)?;
+                accumulator.push(fold_leaf_observation(leaf));
+                Ok(std::ops::ControlFlow::Continue(()))
+            },
+        );
+        proptest::prop_assert!(success.is_ok());
+        for denied in 0..baseline.seen.len() {
+            reader.reads.borrow_mut().clear();
+            let mut context = FoldContext { seen: Vec::new(), denied: Some(denied) };
+            let result = try_fold_term_param_leaves(
+                &reader, 0, optional, Vec::new(), &mut context,
+                |context, event| context.record(FoldEvent::Parameter(event)),
+                |context, accumulator, leaf| {
+                    context.record(FoldEvent::Leaf(leaf.kind.param(), leaf.is_optional))
+                        .map_err(BinderPresenceError::Admission)?;
+                    accumulator.push(fold_leaf_observation(leaf));
+                    Ok(std::ops::ControlFlow::Continue(()))
+                },
+            );
+            proptest::prop_assert_eq!(result, Err(BinderPresenceError::Admission(denied)));
+            proptest::prop_assert_eq!(&context.seen, &baseline.seen[..=denied]);
+            let expected_reads: Vec<_> = baseline.seen[..denied].iter().filter_map(|event| {
+                match *event {
+                    FoldEvent::Parameter(event) => event_read(&reader, Event::Parameter(event)),
+                    FoldEvent::Leaf(..) => None,
+                }
+            }).collect();
+            proptest::prop_assert_eq!(&*reader.reads.borrow(), &expected_reads);
+        }
+    }
+}
+
+#[test]
+fn owning_fold_drops_mutated_accumulator_on_visitor_error() {
+    struct Accumulator<'a> {
+        values: Vec<usize>,
+        dropped: &'a std::cell::Cell<usize>,
+    }
+    impl Drop for Accumulator<'_> {
+        fn drop(&mut self) {
+            self.dropped.set(self.values.len());
+        }
+    }
+    let reader = fixture();
+    let dropped = std::cell::Cell::new(0);
+    let accumulator = Accumulator { values: Vec::new(), dropped: &dropped };
+    let mut context = FoldContext::default();
+    let result = try_fold_term_param_leaves(
+        &reader,
+        0,
+        false,
+        accumulator,
+        &mut context,
+        |context, event| context.record(FoldEvent::Parameter(event)),
+        |context, accumulator, leaf| {
+            accumulator.values.push(leaf.kind.param());
+            context
+                .record(FoldEvent::Leaf(leaf.kind.param(), leaf.is_optional))
+                .map_err(BinderPresenceError::Admission)?;
+            Err(BinderPresenceError::Admission(77))
+        },
+    );
+    assert!(matches!(result, Err(BinderPresenceError::Admission(77))));
+    assert_eq!(dropped.get(), 1);
+    assert_eq!(context.seen.last(), Some(&FoldEvent::Leaf(0, false)));
+    assert!(!context
+        .seen
+        .contains(&FoldEvent::Parameter(TermParamWalkEvent::PopFrame(1))));
 }

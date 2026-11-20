@@ -196,6 +196,35 @@ pub type BinderPresenceEventFor<'syntax, R> = BinderPresenceEvent<
     <R as TermParamReader<'syntax>>::Parameters,
 >;
 
+pub fn try_fold_term_param_leaves<'syntax, R, A, C, E>(
+    reader: &'syntax R,
+    params: R::Parameters,
+    optional: bool,
+    mut accumulator: A,
+    context: &mut C,
+    mut admit: impl FnMut(&mut C, TermParamWalkEvent<R::Param, R::Parameters>) -> Result<(), E>,
+    mut visit: impl FnMut(
+        &mut C,
+        &mut A,
+        TermParamLeaf<R::Param, R::Name, R::Type>,
+    ) -> Result<std::ops::ControlFlow<()>, BinderPresenceError<E>>,
+) -> Result<A, BinderPresenceError<E>>
+where
+    R: TermParamReader<'syntax>,
+    C: ?Sized,
+{
+    let mut leaves =
+        TermParamLeaves::try_new(reader, params, optional, &mut |event| admit(context, event))?;
+    loop {
+        let Some(leaf) = leaves.try_next(&mut |event| admit(context, event))? else {
+            return Ok(accumulator);
+        };
+        if visit(context, &mut accumulator, leaf)?.is_break() {
+            return Ok(accumulator);
+        }
+    }
+}
+
 /// Scan nested parameters through the original worklist, stopping at its first
 /// abstraction leaf. The owned local iterator is destroyed on every error.
 pub fn try_params_declares_binder<'syntax, R: TermParamReader<'syntax>, E>(

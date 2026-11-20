@@ -1,0 +1,43 @@
+{
+  "task_id": 14523,
+  "proof": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutFold.v",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261118-field-layout-fold-r1/proof-result.json",
+  "stage": "owning parameter fold",
+  "properties": [
+    {
+      "declaration": "admitted_success_preserves_original_fold",
+      "behavior_test": "owning_fold_matches_original_source_and_first_stop"
+    },
+    {
+      "declaration": "owning_success_preserves_original_source_fold",
+      "behavior_test": "owning_fold_matches_original_source_and_first_stop"
+    },
+    {
+      "declaration": "initial_failure_returns_no_accumulator",
+      "behavior_test": "owning_fold_errors_publish_no_accumulator_or_suffix"
+    },
+    {
+      "declaration": "next_failure_stops_before_visit",
+      "behavior_test": "owning_fold_errors_publish_no_accumulator_or_suffix"
+    },
+    {
+      "declaration": "visit_failure_stops_before_suffix",
+      "behavior_test": "owning_fold_errors_publish_no_accumulator_or_suffix"
+    },
+    {
+      "declaration": "first_stop_returns_without_suffix",
+      "behavior_test": "owning_fold_matches_original_source_and_first_stop"
+    }
+  ],
+  "additional_checks": [
+    "owning_fold_drops_mutated_accumulator_on_visitor_error",
+    "invalid_reader_index_returns_no_boolean",
+    "nested_optional_scan_and_drop_are_stack_safe"
+  ],
+  "boundary": [
+    "Successful source-worker and visitor correspondence are explicit premises.",
+    "The private source worker and its read/admission order are unchanged.",
+    "Proof fuel is not a Rust limit.",
+    "Complete fallible field-layout callbacks remain a separate caller obligation."
+  ]
+}

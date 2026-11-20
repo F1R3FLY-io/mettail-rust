@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-11-20T10:14:09.587329+00:00",
+  "completed_at": "2026-11-20T10:14:25.909937+00:00",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "term_param_walk::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "stage": "owning parameter fold",
+  "source_sha256": {
+    "grammar-core/src/term_param_walk.rs": "78f0a51a5c0923b5d0d8609c1fdbaac03426de0c0bb92430639b619a427f444f",
+    "grammar-core/tests/support/term_param_walk.rs": "52fe028f02e6ee57c6a7ffff2b4182da88fabadb9a94c81c252dd9a2323199d3",
+    "grammar-core/docs/rewrite-families.md": "b323fe8ac1912521a45328674fead7da169420701967754edd120f155c0b6fd0",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutFold.v": "bc1536d734f2d257c8af4f765cf449800188c2991fff21e4a74820a7b162eff3",
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutFold.json": "66febb0ad791e44f94827c143775c89637ae78649293908038aae9a7c7ce3f3b"
+  }
+}
