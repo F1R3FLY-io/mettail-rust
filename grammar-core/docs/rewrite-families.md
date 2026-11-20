@@ -1343,5 +1343,59 @@ Proof fuel does not impose a runtime limit.
 
 The installed-reader guarantee covers borrowed spellings and worker-controlled reservations.
 The proof does not bound allocations inside arbitrary reader implementations or establish a physical memory bound.
-The complete fallible syntax walk and layout publication remain separate work.
+The complete fallible entry uses these callbacks during syntax traversal and layout publication.
 The [invariant map](../../formal/rocq/rewrite_extension/property-maps/FieldLayoutCallbacks.json) connects the proof declarations to behavior tests.
+
+### Complete fallible field layout
+
+`try_field_layout_in` returns the complete layout or one `FieldLayoutError`.
+The entry owns the work stack, slots, declaration roster, and reached-parameter set.
+An error drops these buffers and returns no partial layout.
+The existing `field_layout_in` wrapper admits every event and uses the same algorithm.
+
+The syntax walk preserves source order.
+Optional syntax groups affect capture slots.
+Parameter slots retain their declared Optional flag.
+A named syntax occurrence selects the first declaration with the same spelling.
+If that declaration is the selected scope parameter, the walk omits the occurrence without searching later declarations.
+
+The syntax walk retains the existing operation rules.
+A bare `Sep` selects its collection parameter.
+A `Sep` with a `Map(Zip(...))` source selects the left collection.
+Other operation shapes do not add fields.
+Map bodies and right collections do not add fields.
+
+Completion uses the parameter identities present in the syntax slots.
+Capture names cannot suppress parameter completion.
+Missing declarations retain their source order and repeated occurrences.
+The selected scope parameter appears last, using its last declaration occurrence.
+Without a syntax pattern, the layout retains declaration order.
+
+The callback admits syntax reads, work-stack operations, spelling copies, set operations, slot insertion, and final publication.
+Each growable buffer reserves capacity before insertion.
+Default token names check the byte count for `__tok_` and the token spelling before allocation.
+The callback receives `PublishLayout` only after the complete layout exists.
+A refusal returns immediately and performs no later callback.
+The callback must account for its own effects.
+
+The [syntax proof](../../formal/rocq/rewrite_extension/theories/RewriteFieldLayoutSyntax.v) connects the concrete walk to the existing field-provenance model.
+It reuses the parameter, owning-fold, and completion proofs.
+Successful admission preserves the complete concrete layout.
+The established `SourceParameters` and `ConsistentDeclarations` premises still apply to the abstract argument-association theorem.
+The implementation accepts validated owned graphs with repeated handles and mixed Optional ancestry.
+
+The [invariant map](../../formal/rocq/rewrite_extension/property-maps/FieldLayoutSyntax.json) covers each proof declaration.
+Generated behavior tests compare the layout with an independent source oracle.
+Additional checks refuse each reached event and check the exact callback prefix.
+The macro tests compare both readers with the original recursive layout.
+
+These checks cover worker-controlled operations and validated readers.
+They do not bound allocations inside arbitrary reader methods or establish an allocator memory bound.
+The installed argument-association and carrier-publication tasks consume this shared entry.
+
+Run the focused complete-layout checks from the workspace root:
+
+```sh
+cargo test -p prattail --lib wpda_rule_analysis::field_layout::tests:: -- --test-threads=1
+cargo test -p macros --lib gen::capture:: -- --test-threads=1
+```

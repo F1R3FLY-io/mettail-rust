@@ -1,0 +1,219 @@
+{
+  "task_id": 14523,
+  "proof": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutSyntax.v",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+  "implementation": "prattail/src/wpda_rule_analysis/field_layout.rs",
+  "test_files": [
+    "prattail/src/wpda_rule_analysis/field_layout/tests.rs",
+    "macros/tests/support/shared_field_layout.rs"
+  ],
+  "properties": [
+    {
+      "declaration": "first_spelling_match_is_first_same_handle",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::selected_first_match_preserves_scope_and_argument_identity",
+        "complete_layout_covers_all_branches_and_every_refusal_site"
+      ]
+    },
+    {
+      "declaration": "spelling_lookup_refines_existing_insertion",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "named_slots_are_existing_insertions",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "observed_suffix_has_source_provenance",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "syntax_step_preserves_observed_walk",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "finite_syntax_run_derives_observed_walk",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "schedule_source_view_correspond",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "observe_source_view_correspond",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "syntax_step_source_view_correspond",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "finite_run_source_view_correspond",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "reached_keys_contain_exactly_syntax_parameters",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior"
+      ]
+    },
+    {
+      "declaration": "concrete_syntax_completion_has_existing_associations",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "concrete_syntax_completion_has_one_selected_scope",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::selected_first_match_preserves_scope_and_argument_identity",
+        "complete_layout_covers_all_branches_and_every_refusal_site"
+      ]
+    },
+    {
+      "declaration": "checked_lookup_retains_exact_source_match",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_emit_preserves_slot",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_named_is_original",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_capture_preserves_slot",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_default_token_preserves_slot",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback",
+        "token_prefix_uses_utf8_bytes_and_reserves_before_copy"
+      ]
+    },
+    {
+      "declaration": "checked_schedule_preserves_order",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_dispatch_is_original",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_syntax_step_is_original",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_run_preserves_exact_syntax",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_completion_step_is_existing",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_completion_fold_is_existing",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_complete_publishes_exact_concrete_layout",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "refused_completion_publishes_no_layout",
+      "behavior_tests": [
+        "full_layout_refusal_returns_no_result_or_later_callback",
+        "complete_layout_covers_all_branches_and_every_refusal_site"
+      ]
+    },
+    {
+      "declaration": "refused_publication_publishes_no_layout",
+      "behavior_tests": [
+        "full_layout_refusal_returns_no_result_or_later_callback",
+        "complete_layout_covers_all_branches_and_every_refusal_site"
+      ]
+    },
+    {
+      "declaration": "complete_checked_syntax_has_existing_associations",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "gen::capture::shared_tests::shared_layout_matches_original_and_owned_sources"
+      ]
+    },
+    {
+      "declaration": "checked_without_pattern_preserves_declarations",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
+    }
+  ],
+  "boundary": [
+    "Finite successful source runs preserve the existing syntax walk and concrete completion.",
+    "Abstract argument association requires SourceParameters and ConsistentDeclarations.",
+    "Mixed Optional ancestry and repeated parameter handles remain valid reader inputs.",
+    "Guard refusal models failed admission and worker-controlled allocation. The model does not bound allocator memory.",
+    "The runtime callback performs effects inline. Mathematical event lists do not require runtime trace allocation."
+  ]
+}

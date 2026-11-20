@@ -1,8 +1,9 @@
 use super::*;
 use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
 use mettail_grammar_core::{
-    AuthoredName, AuthoredNameId, AuthoredNode, AuthoredParam, AuthoredParamId, AuthoredParamsId,
-    AuthoredRuleStore, AuthoredType, AuthoredTypeId,
+    AuthoredDelimitedRegionKind, AuthoredName, AuthoredNameId, AuthoredNamesId, AuthoredNode,
+    AuthoredOperation, AuthoredOperationId, AuthoredParam, AuthoredParamId, AuthoredParamsId,
+    AuthoredRuleStore, AuthoredSyntax, AuthoredSyntaxId, AuthoredType, AuthoredTypeId,
 };
 
 fn push(store: &mut AuthoredRuleStore, node: AuthoredNode) -> u32 {
@@ -275,4 +276,319 @@ fn borrowed_spelling_reserves_before_copy_and_slot_publication() {
         "ReserveSlots(1)".into(),
         "PushSlot".into(),
     ]));
+}
+
+type LayoutDescription = Vec<(String, bool, String, Option<AuthoredParamId>)>;
+
+struct LayoutFixture {
+    parameters: Fixture,
+    syntax: AuthoredSyntaxId,
+    expected: LayoutDescription,
+}
+
+fn describe_layout<'s>(layout: ReaderLayout<'s, AuthoredRuleReader<'s>>) -> LayoutDescription {
+    layout
+        .slots
+        .into_iter()
+        .map(|slot| {
+            let (kind, param) = match slot.source {
+                FieldSlotSource::Param(param) => ("parameter".into(), Some(param)),
+                FieldSlotSource::TokenText { kind } => {
+                    (format!("token:{}", kind.to_string()), None)
+                },
+                FieldSlotSource::GuestBody { open, close, kind } => {
+                    (format!("guest:{}:{}:{kind:?}", open.to_string(), close.to_string()), None)
+                },
+            };
+            (slot.name, slot.optional, kind, param)
+        })
+        .collect()
+}
+
+fn syntax_sequence(store: &mut AuthoredRuleStore, items: Vec<AuthoredSyntax>) -> AuthoredSyntaxId {
+    AuthoredSyntaxId(push(store, AuthoredNode::Syntax(items)))
+}
+
+fn operation(store: &mut AuthoredRuleStore, item: AuthoredOperation) -> AuthoredOperationId {
+    AuthoredOperationId(push(store, AuthoredNode::Operation(item)))
+}
+
+fn layout_fixture(
+    parameters: &[(usize, bool)],
+    syntax: &[(usize, bool)],
+    absent: bool,
+) -> LayoutFixture {
+    let mut parameters = fixture(parameters, false);
+    let store = &mut parameters.store;
+    let a = name(store, "a", 50);
+    let beta = name(store, "β", 51);
+    let missing = name(store, "absent", 52);
+    let aliases = AuthoredNamesId(push(store, AuthoredNode::Names(vec![a, beta])));
+    let ignored_body =
+        syntax_sequence(store, vec![AuthoredSyntax::TokenKind { name: beta, bind: None }]);
+    let zip = operation(store, AuthoredOperation::Zip { left: a, right: beta });
+    let map = operation(
+        store,
+        AuthoredOperation::Map {
+            source: zip,
+            params: aliases,
+            body: ignored_body,
+        },
+    );
+    let other = operation(store, AuthoredOperation::Unsupported { tag: 7 });
+    let bad_map = operation(
+        store,
+        AuthoredOperation::Map {
+            source: other,
+            params: aliases,
+            body: ignored_body,
+        },
+    );
+    let mut items = Vec::new();
+    let mut expected = Vec::new();
+    for &(code, optional) in syntax {
+        let (mut expr, query, capture) = match code {
+            0 => (AuthoredSyntax::Param(a), Some("a"), None),
+            1 => (AuthoredSyntax::Param(beta), Some("β"), None),
+            2 => (AuthoredSyntax::Param(missing), Some("absent"), None),
+            3 => (
+                AuthoredSyntax::TokenKind { name: beta, bind: Some(a) },
+                None,
+                Some(("a", "token:β")),
+            ),
+            4 => (
+                AuthoredSyntax::TokenKind { name: beta, bind: None },
+                None,
+                Some(("__tok_β", "token:β")),
+            ),
+            5 => (
+                AuthoredSyntax::GuestBody {
+                    open: a,
+                    close: beta,
+                    bind: a,
+                    kind: AuthoredDelimitedRegionKind::Flt,
+                },
+                None,
+                Some(("a", "guest:a:β:Flt")),
+            ),
+            6 => (
+                AuthoredSyntax::Op(operation(
+                    store,
+                    AuthoredOperation::Sep {
+                        collection: beta,
+                        separator: ";".into(),
+                        source: None,
+                    },
+                )),
+                Some("β"),
+                None,
+            ),
+            7 => (
+                AuthoredSyntax::Op(operation(
+                    store,
+                    AuthoredOperation::Sep {
+                        collection: missing,
+                        separator: ";".into(),
+                        source: Some(map),
+                    },
+                )),
+                Some("a"),
+                None,
+            ),
+            8 => (
+                AuthoredSyntax::Op(operation(
+                    store,
+                    AuthoredOperation::Sep {
+                        collection: a,
+                        separator: ";".into(),
+                        source: Some(other),
+                    },
+                )),
+                None,
+                None,
+            ),
+            9 => (
+                AuthoredSyntax::Op(operation(
+                    store,
+                    AuthoredOperation::Sep {
+                        collection: a,
+                        separator: ";".into(),
+                        source: Some(bad_map),
+                    },
+                )),
+                None,
+                None,
+            ),
+            10 => (AuthoredSyntax::Op(map), None, None),
+            _ => (AuthoredSyntax::Literal("literal".into()), None, None),
+        };
+        if optional {
+            for _ in 0..2 {
+                let inner = syntax_sequence(store, vec![expr]);
+                expr = AuthoredSyntax::Op(operation(store, AuthoredOperation::Opt { inner }));
+            }
+        }
+        items.push(expr);
+        if let Some(query) = query {
+            if let Some(&(param, declared_optional, spelling)) = parameters
+                .leaves
+                .iter()
+                .find(|(_, _, spelling)| *spelling == query)
+            {
+                if parameters.selected != Some(param) {
+                    expected.push((
+                        spelling.into(),
+                        declared_optional,
+                        "parameter".into(),
+                        Some(param),
+                    ));
+                }
+            }
+        }
+        if let Some((name, kind)) = capture {
+            expected.push((name.into(), optional, kind.into(), None));
+        }
+    }
+    let syntax = syntax_sequence(store, items);
+    let declaration = |&(param, optional, spelling): &(AuthoredParamId, bool, &str)| {
+        (spelling.into(), optional, "parameter".into(), Some(param))
+    };
+    if absent {
+        expected = parameters.leaves.iter().map(declaration).collect();
+    } else {
+        let reached: Vec<_> = expected.iter().filter_map(|slot| slot.3).collect();
+        expected.extend(
+            parameters
+                .leaves
+                .iter()
+                .filter(|(param, _, _)| {
+                    parameters.selected != Some(*param) && !reached.contains(param)
+                })
+                .map(declaration),
+        );
+        if let Some(last) = parameters
+            .leaves
+            .iter()
+            .rfind(|(param, _, _)| parameters.selected == Some(*param))
+        {
+            expected.push(declaration(last));
+        }
+    }
+    LayoutFixture { parameters, syntax, expected }
+}
+
+fn run_layout(
+    source: &LayoutFixture,
+    absent: bool,
+    refuse: Option<usize>,
+) -> (Result<LayoutDescription, FieldLayoutError<usize>>, Vec<String>) {
+    let reader = AuthoredRuleReader::new(&source.parameters.store).unwrap();
+    let mut events = Vec::new();
+    let result = try_field_layout_in(
+        &reader,
+        source.parameters.params,
+        (!absent).then_some(source.syntax),
+        |event| {
+            let index = events.len();
+            events.push(format!("{event:?}"));
+            if refuse == Some(index) {
+                Err(index)
+            } else {
+                Ok(())
+            }
+        },
+    )
+    .map(describe_layout);
+    (result, events)
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn admitted_layout_preserves_complete_source_behavior(
+        parameters in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..12),
+        syntax in proptest::collection::vec((0usize..12, proptest::bool::ANY), 0..12),
+        absent in proptest::bool::ANY,
+    ) {
+        let source = layout_fixture(&parameters, &syntax, absent);
+        let (result, events) = run_layout(&source, absent, None);
+        assert_eq!(result, Ok(source.expected.clone()));
+        assert_eq!(events.last().map(String::as_str), Some("PublishLayout"));
+        let reader = AuthoredRuleReader::new(&source.parameters.store).unwrap();
+        assert_eq!(describe_layout(field_layout_in(&reader, source.parameters.params,
+            (!absent).then_some(source.syntax))), source.expected);
+    }
+
+    #[test]
+    fn full_layout_refusal_returns_no_result_or_later_callback(
+        parameters in proptest::collection::vec((0usize..6, proptest::bool::ANY), 0..5),
+        syntax in proptest::collection::vec((0usize..12, proptest::bool::ANY), 0..5),
+        absent in proptest::bool::ANY,
+    ) {
+        let source = layout_fixture(&parameters, &syntax, absent);
+        let (result, events) = run_layout(&source, absent, None);
+        assert_eq!(result, Ok(source.expected.clone()));
+        for index in 0..events.len() {
+            let (result, refused) = run_layout(&source, absent, Some(index));
+            assert_eq!(result, Err(FieldLayoutError::Admission(index)));
+            assert_eq!(refused, events[..=index]);
+        }
+    }
+}
+
+#[test]
+fn complete_layout_covers_all_branches_and_every_refusal_site() {
+    let syntax: Vec<_> = (0..12)
+        .flat_map(|code| [(code, false), (code, true)])
+        .collect();
+    let source =
+        layout_fixture(&[(4, false), (0, false), (1, true), (4, true), (2, false)], &syntax, false);
+    let (result, events) = run_layout(&source, false, None);
+    assert_eq!(result, Ok(source.expected.clone()));
+    for site in [
+        "ReadSyntaxLength",
+        "ReadSyntaxIndex",
+        "ReadOperation",
+        "ReadMapZip",
+        "ReserveWork",
+        "PushWork",
+        "PopWork",
+        "ReserveReached",
+        "InsertReached",
+        "ContainsReached",
+        "SetTrailing",
+        "CheckTextSize",
+        "PublishLayout",
+    ] {
+        assert!(events.iter().any(|event| event.starts_with(site)), "{site}");
+    }
+    for index in 0..events.len() {
+        let (result, refused) = run_layout(&source, false, Some(index));
+        assert_eq!(result, Err(FieldLayoutError::Admission(index)));
+        assert_eq!(refused, events[..=index]);
+    }
+    assert!(source.expected.last().unwrap().1);
+}
+
+#[test]
+fn token_prefix_uses_utf8_bytes_and_reserves_before_copy() {
+    let source = layout_fixture(&[], &[(4, false)], false);
+    let (result, events) = run_layout(&source, false, None);
+    assert_eq!(result, Ok(source.expected));
+    let index = events
+        .iter()
+        .position(|event| event.starts_with("CheckTextSize"))
+        .unwrap();
+    assert_eq!(
+        &events[index..index + 6],
+        &[
+            "CheckTextSize { prefix: 6, bytes: 2 }",
+            "ReserveText(8)",
+            "CopyText(6)",
+            "CopyText(2)",
+            "ReserveSlots(1)",
+            "PushSlot",
+        ]
+    );
 }

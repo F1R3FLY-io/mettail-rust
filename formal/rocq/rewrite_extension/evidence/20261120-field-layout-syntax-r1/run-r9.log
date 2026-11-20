@@ -1,0 +1,25 @@
+Running as unit: run-p3635366-i12071468.scope; invocation ID: 031f722bda5d498a99ab064591749526
+{"status": "passed", "source_sha256": "58ba48cefbdadc5b6114eb5c38f37e198070bfa0cf09e74b3eebcb7402b4501d", "declarations": ["first_spelling_match_is_first_same_handle", "spelling_lookup_refines_existing_insertion", "named_slots_are_existing_insertions", "observed_suffix_has_source_provenance", "syntax_step_preserves_observed_walk", "finite_syntax_run_derives_observed_walk", "schedule_source_view_correspond", "observe_source_view_correspond", "syntax_step_source_view_correspond", "finite_run_source_view_correspond", "reached_keys_contain_exactly_syntax_parameters", "concrete_syntax_completion_has_existing_associations", "concrete_syntax_completion_has_one_selected_scope", "checked_lookup_retains_exact_source_match", "checked_emit_preserves_slot", "checked_named_is_original", "checked_capture_preserves_slot", "checked_default_token_preserves_slot", "checked_schedule_preserves_order", "checked_dispatch_is_original", "checked_syntax_step_is_original", "checked_run_preserves_exact_syntax", "checked_completion_step_is_existing", "checked_completion_fold_is_existing", "checked_complete_publishes_exact_concrete_layout", "refused_completion_publishes_no_layout", "refused_publication_publishes_no_layout", "complete_checked_syntax_has_existing_associations", "checked_without_pattern_preserves_declarations"], "elapsed_seconds": 30.047, "log": "proof-20261120-172403.log"}
+	Command being timed: "python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/check.py --output /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof"
+	User time (seconds): 28.50
+	System time (seconds): 0.86
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:30.12
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 753464
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 363297
+	Voluntary context switches: 8
+	Involuntary context switches: 2130
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1424
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

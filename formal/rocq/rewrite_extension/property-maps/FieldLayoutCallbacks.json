@@ -1,7 +1,7 @@
 {
   "task_id": 14523,
   "proof": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v",
-  "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-callbacks-r1/proof-result.json",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
   "properties": [
     {
       "declaration": "successful_guard_preserves_value",
@@ -106,6 +106,13 @@
       "behavior_tests": [
         "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
       ]
+    },
+    {
+      "declaration": "successful_predicate_lookup_uses_the_same_source_roster",
+      "behavior_tests": [
+        "admitted_layout_preserves_complete_source_behavior",
+        "full_layout_refusal_returns_no_result_or_later_callback"
+      ]
     }
   ],
   "additional_checks": [
@@ -116,6 +123,6 @@
     "Guard lists describe mathematical traces. Rust performs admission inline.",
     "Parameter identity and spelling observations remain distinct.",
     "Allocation failure belongs to a guard refusal. No allocator or physical memory bound is asserted.",
-    "The complete fallible syntax walk and layout publication are not established by this model."
+    "The separate RewriteFieldLayoutSyntax model establishes the complete fallible syntax walk and layout publication."
   ]
 }

@@ -41,10 +41,13 @@ pub type ReaderLayout<'s, R> =
     FieldLayout<<R as TermParamReader<'s>>::Param, <R as BinderSyntaxReader<'s>>::Name>;
 
 #[derive(Clone, Copy, Debug)]
-pub enum FieldLayoutEvent<P, S, N> {
+pub enum FieldLayoutEvent<P, S, N, Q, O> {
     Parameter(TermParamWalkEvent<P, S>),
     ReadTopLength(S),
-    ReadTopIndex { params: S, index: usize },
+    ReadTopIndex {
+        params: S,
+        index: usize,
+    },
     ObserveTopParameter(P),
     ReadSpelling(N),
     ReserveText(usize),
@@ -53,9 +56,39 @@ pub enum FieldLayoutEvent<P, S, N> {
     PushSlot,
     ReadIdentity(P),
     CompareIdentity,
-    CompareSpelling { candidate: N, query_bytes: usize },
-    CompareOptional { left: bool, right: bool },
+    CompareSpelling {
+        candidate: N,
+        query_bytes: usize,
+    },
+    CompareOptional {
+        left: bool,
+        right: bool,
+    },
     AdvanceOrdinal,
+    ReadSyntaxLength(Q),
+    ReadSyntaxIndex {
+        sequence: Q,
+        index: usize,
+    },
+    ReadOperation(O),
+    ReadMapZip(O),
+    ReserveWork(usize),
+    PushWork {
+        sequence: Q,
+        index: usize,
+        optional: bool,
+    },
+    PopWork,
+    ReadSlot,
+    ReserveReached(usize),
+    InsertReached,
+    ContainsReached,
+    SetTrailing,
+    CheckTextSize {
+        prefix: usize,
+        bytes: usize,
+    },
+    PublishLayout,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,6 +96,7 @@ pub enum FieldLayoutError<E> {
     Admission(E),
     Allocation,
     InvalidParameterIndex { index: usize },
+    InvalidSyntaxIndex { index: usize },
     SizeOverflow,
 }
 
@@ -70,6 +104,8 @@ pub type LayoutEventFor<'s, R> = FieldLayoutEvent<
     <R as TermParamReader<'s>>::Param,
     <R as TermParamReader<'s>>::Parameters,
     <R as BinderSyntaxReader<'s>>::Name,
+    <R as BinderSyntaxReader<'s>>::Sequence,
+    <R as BinderSyntaxReader<'s>>::Operation,
 >;
 
 pub fn selected_scope_param_in<'s, R: BinderRuleReader<'s>>(
@@ -114,36 +150,76 @@ pub fn field_layout_in<'s, R: BinderRuleReader<'s>>(
     term_context: R::Parameters,
     syntax_pattern: Option<R::Sequence>,
 ) -> ReaderLayout<'s, R> {
+    infallible(try_field_layout_in(reader, term_context, syntax_pattern, |_| {
+        Ok::<_, Infallible>(())
+    }))
+}
+
+pub fn try_field_layout_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    term_context: R::Parameters,
+    syntax_pattern: Option<R::Sequence>,
+    mut admit: impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<ReaderLayout<'s, R>, FieldLayoutError<E>> {
     let Some(syntax_pattern) = syntax_pattern else {
-        let mut slots = Vec::new();
-        push_declaration_order_in(reader, term_context, false, &mut slots);
-        return FieldLayout { slots };
+        let slots = try_declaration_order_in(reader, term_context, false, Vec::new(), &mut admit)?;
+        admit(FieldLayoutEvent::PublishLayout).map_err(FieldLayoutError::Admission)?;
+        return Ok(FieldLayout { slots });
     };
-    let selected = selected_scope_param_in(reader, term_context);
+    let selected = try_selected_scope_param_in(reader, term_context, &mut admit)?;
     let mut slots = Vec::new();
-    walk_pattern_in(reader, syntax_pattern, term_context, selected, false, &mut slots);
-    let reached: HashSet<R::ParamKey> = slots
-        .iter()
-        .filter_map(|slot| match slot.source {
-            FieldSlotSource::Param(param) => Some(reader.param_key(param)),
-            _ => None,
-        })
-        .collect();
-    let mut declarations = Vec::new();
-    push_declaration_order_in(reader, term_context, false, &mut declarations);
+    try_walk_pattern_in(
+        reader,
+        syntax_pattern,
+        term_context,
+        selected,
+        false,
+        &mut slots,
+        &mut admit,
+    )?;
+    let mut reached = HashSet::new();
+    for slot in &slots {
+        admit(FieldLayoutEvent::ReadSlot).map_err(FieldLayoutError::Admission)?;
+        if let FieldSlotSource::Param(param) = slot.source {
+            admit(FieldLayoutEvent::ReadIdentity(param)).map_err(FieldLayoutError::Admission)?;
+            let key = reader.param_key(param);
+            admit(FieldLayoutEvent::ReserveReached(1)).map_err(FieldLayoutError::Admission)?;
+            reached
+                .try_reserve(1)
+                .map_err(|_| FieldLayoutError::Allocation)?;
+            admit(FieldLayoutEvent::InsertReached).map_err(FieldLayoutError::Admission)?;
+            reached.insert(key);
+        }
+    }
+    let declarations =
+        try_declaration_order_in(reader, term_context, false, Vec::new(), &mut admit)?;
     let mut trailing = None;
     for slot in declarations {
+        admit(FieldLayoutEvent::ReadSlot).map_err(FieldLayoutError::Admission)?;
         let FieldSlotSource::Param(param) = slot.source else {
             unreachable!()
         };
-        if selected.is_some_and(|scope| reader.param_key(scope) == reader.param_key(param)) {
+        let is_selected = match selected {
+            Some(scope) => try_same_param(reader, scope, param, &mut admit)?,
+            None => false,
+        };
+        if is_selected {
+            admit(FieldLayoutEvent::SetTrailing).map_err(FieldLayoutError::Admission)?;
             trailing = Some(slot);
-        } else if !reached.contains(&reader.param_key(param)) {
-            slots.push(slot);
+        } else {
+            admit(FieldLayoutEvent::ReadIdentity(param)).map_err(FieldLayoutError::Admission)?;
+            let key = reader.param_key(param);
+            admit(FieldLayoutEvent::ContainsReached).map_err(FieldLayoutError::Admission)?;
+            if !reached.contains(&key) {
+                try_push_slot::<R, E>(&mut slots, slot, &mut admit)?;
+            }
         }
     }
-    slots.extend(trailing);
-    FieldLayout { slots }
+    if let Some(slot) = trailing {
+        try_push_slot::<R, E>(&mut slots, slot, &mut admit)?;
+    }
+    admit(FieldLayoutEvent::PublishLayout).map_err(FieldLayoutError::Admission)?;
+    Ok(FieldLayout { slots })
 }
 
 pub fn push_declaration_order_in<'s, R: BinderRuleReader<'s>>(
@@ -235,23 +311,31 @@ fn try_find_param_in<'s, R: BinderRuleReader<'s>, E>(
     .map_err(from_parameter_error)
 }
 
-fn push_named_param_in<'s, R: BinderRuleReader<'s>>(
+fn try_push_named_param_in<'s, R: BinderRuleReader<'s>, E>(
     reader: &'s R,
     name: String,
     term_context: R::Parameters,
     selected: Option<R::Param>,
     out: &mut Vec<ReaderSlot<'s, R>>,
-) {
-    if let Some((param, optional)) = find_param_in(reader, term_context, &name) {
-        if selected.is_some_and(|scope| reader.param_key(scope) == reader.param_key(param)) {
-            return;
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<(), FieldLayoutError<E>> {
+    if let Some((param, optional)) = try_find_param_in(reader, term_context, &name, admit)? {
+        if let Some(scope) = selected {
+            if try_same_param(reader, scope, param, admit)? {
+                return Ok(());
+            }
         }
-        out.push(FieldSlot {
-            name,
-            source: FieldSlotSource::Param(param),
-            optional,
-        });
+        try_push_slot::<R, E>(
+            out,
+            FieldSlot {
+                name,
+                source: FieldSlotSource::Param(param),
+                optional,
+            },
+            admit,
+        )?;
     }
+    Ok(())
 }
 
 pub fn walk_pattern_in<'s, R: BinderRuleReader<'s>>(
@@ -262,72 +346,158 @@ pub fn walk_pattern_in<'s, R: BinderRuleReader<'s>>(
     optional: bool,
     out: &mut Vec<ReaderSlot<'s, R>>,
 ) {
-    let mut work: Vec<_> = (0..reader.sequence_len(exprs))
-        .rev()
-        .map(|index| (exprs, index, optional))
-        .collect();
-    while let Some((sequence, index, optional)) = work.pop() {
+    infallible(try_walk_pattern_in(
+        reader,
+        exprs,
+        term_context,
+        selected,
+        optional,
+        out,
+        &mut |_| Ok::<_, Infallible>(()),
+    ))
+}
+
+fn try_push_syntax_work<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    sequence: R::Sequence,
+    optional: bool,
+    work: &mut Vec<(R::Sequence, usize, bool)>,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<(), FieldLayoutError<E>> {
+    admit(FieldLayoutEvent::ReadSyntaxLength(sequence)).map_err(FieldLayoutError::Admission)?;
+    let len = reader.sequence_len(sequence);
+    admit(FieldLayoutEvent::ReserveWork(len)).map_err(FieldLayoutError::Admission)?;
+    work.try_reserve(len)
+        .map_err(|_| FieldLayoutError::Allocation)?;
+    for index in (0..len).rev() {
+        admit(FieldLayoutEvent::PushWork { sequence, index, optional })
+            .map_err(FieldLayoutError::Admission)?;
+        work.push((sequence, index, optional));
+    }
+    Ok(())
+}
+
+fn try_walk_pattern_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    exprs: R::Sequence,
+    term_context: R::Parameters,
+    selected: Option<R::Param>,
+    optional: bool,
+    out: &mut Vec<ReaderSlot<'s, R>>,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<(), FieldLayoutError<E>> {
+    let mut work = Vec::new();
+    try_push_syntax_work(reader, exprs, optional, &mut work, admit)?;
+    while !work.is_empty() {
+        admit(FieldLayoutEvent::PopWork).map_err(FieldLayoutError::Admission)?;
+        let (sequence, index, optional) = work.pop().expect("nonempty syntax work");
+        admit(FieldLayoutEvent::ReadSyntaxIndex { sequence, index })
+            .map_err(FieldLayoutError::Admission)?;
         match reader
             .at(sequence, index)
-            .expect("syntax index is in bounds")
+            .ok_or(FieldLayoutError::InvalidSyntaxIndex { index })?
         {
             BinderSyntaxObservation::Literal(_) => {},
             BinderSyntaxObservation::TokenKind { name, bind } => {
-                let field_name = bind
-                    .map(|bind| bind.to_string())
-                    .unwrap_or_else(|| format!("__tok_{}", name.to_string()));
-                out.push(FieldSlot {
-                    name: field_name,
-                    source: FieldSlotSource::TokenText { kind: name },
-                    optional,
-                });
+                let field_name = try_token_name(reader, name, bind, admit)?;
+                try_push_slot::<R, E>(
+                    out,
+                    FieldSlot {
+                        name: field_name,
+                        source: FieldSlotSource::TokenText { kind: name },
+                        optional,
+                    },
+                    admit,
+                )?;
             },
             BinderSyntaxObservation::Param(name) => {
-                push_named_param_in(reader, name.to_string(), term_context, selected, out);
+                let name = try_copy_name(reader, name, admit)?;
+                try_push_named_param_in(reader, name, term_context, selected, out, admit)?;
             },
             BinderSyntaxObservation::GuestBody { open, close, bind, kind } => {
-                out.push(FieldSlot {
-                    name: bind.to_string(),
-                    source: FieldSlotSource::GuestBody { open, close, kind },
-                    optional,
-                });
+                let name = try_copy_name(reader, bind, admit)?;
+                try_push_slot::<R, E>(
+                    out,
+                    FieldSlot {
+                        name,
+                        source: FieldSlotSource::GuestBody { open, close, kind },
+                        optional,
+                    },
+                    admit,
+                )?;
             },
-            BinderSyntaxObservation::Op(operation) => match reader.operation(operation) {
-                OptionalOperationObservation::Opt { inner } => {
-                    work.extend(
-                        (0..reader.sequence_len(inner))
-                            .rev()
-                            .map(|index| (inner, index, true)),
-                    );
-                },
-                OptionalOperationObservation::Sep { collection, source: None, .. } => {
-                    push_named_param_in(
-                        reader,
-                        collection.to_string(),
-                        term_context,
-                        selected,
-                        out,
-                    );
-                },
-                OptionalOperationObservation::Sep { source: Some(source), .. } => {
-                    if let MapZipObservation::Map { source: zip, .. } =
-                        reader.map_zip_operation(source)
-                    {
-                        if let MapZipObservation::Zip { left, .. } = reader.map_zip_operation(zip) {
-                            push_named_param_in(
-                                reader,
-                                left.to_string(),
-                                term_context,
-                                selected,
-                                out,
-                            );
+            BinderSyntaxObservation::Op(operation) => {
+                admit(FieldLayoutEvent::ReadOperation(operation))
+                    .map_err(FieldLayoutError::Admission)?;
+                match reader.operation(operation) {
+                    OptionalOperationObservation::Opt { inner } => {
+                        try_push_syntax_work(reader, inner, true, &mut work, admit)?;
+                    },
+                    OptionalOperationObservation::Sep { collection, source: None, .. } => {
+                        let name = try_copy_name(reader, collection, admit)?;
+                        try_push_named_param_in(reader, name, term_context, selected, out, admit)?;
+                    },
+                    OptionalOperationObservation::Sep { source: Some(source), .. } => {
+                        admit(FieldLayoutEvent::ReadMapZip(source))
+                            .map_err(FieldLayoutError::Admission)?;
+                        if let MapZipObservation::Map { source: zip, .. } =
+                            reader.map_zip_operation(source)
+                        {
+                            admit(FieldLayoutEvent::ReadMapZip(zip))
+                                .map_err(FieldLayoutError::Admission)?;
+                            if let MapZipObservation::Zip { left, .. } =
+                                reader.map_zip_operation(zip)
+                            {
+                                let name = try_copy_name(reader, left, admit)?;
+                                try_push_named_param_in(
+                                    reader,
+                                    name,
+                                    term_context,
+                                    selected,
+                                    out,
+                                    admit,
+                                )?;
+                            }
                         }
-                    }
-                },
-                OptionalOperationObservation::Other(_) => {},
+                    },
+                    OptionalOperationObservation::Other(_) => {},
+                }
             },
         }
     }
+    Ok(())
+}
+
+fn try_token_name<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    kind: <R as BinderSyntaxReader<'s>>::Name,
+    bind: Option<<R as BinderSyntaxReader<'s>>::Name>,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<String, FieldLayoutError<E>> {
+    if let Some(bind) = bind {
+        return try_copy_name(reader, bind, admit);
+    }
+    admit(FieldLayoutEvent::ReadSpelling(kind)).map_err(FieldLayoutError::Admission)?;
+    let spelling = reader.name_spelling(kind);
+    let prefix = "__tok_";
+    admit(FieldLayoutEvent::CheckTextSize {
+        prefix: prefix.len(),
+        bytes: spelling.len(),
+    })
+    .map_err(FieldLayoutError::Admission)?;
+    let len = prefix
+        .len()
+        .checked_add(spelling.len())
+        .ok_or(FieldLayoutError::SizeOverflow)?;
+    admit(FieldLayoutEvent::ReserveText(len)).map_err(FieldLayoutError::Admission)?;
+    let mut name = String::new();
+    name.try_reserve_exact(len)
+        .map_err(|_| FieldLayoutError::Allocation)?;
+    admit(FieldLayoutEvent::CopyText(prefix.len())).map_err(FieldLayoutError::Admission)?;
+    name.push_str(prefix);
+    admit(FieldLayoutEvent::CopyText(spelling.len())).map_err(FieldLayoutError::Admission)?;
+    name.push_str(&spelling);
+    Ok(name)
 }
 
 pub fn argument_ordinal_in<'s, R: BinderRuleReader<'s>>(

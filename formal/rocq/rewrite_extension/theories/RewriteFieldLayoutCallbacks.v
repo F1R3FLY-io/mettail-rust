@@ -24,7 +24,21 @@ Inductive Site :=
 | CompareIdentity
 | CompareSpelling (candidate query : nat)
 | CompareOptional (left right : bool)
-| AdvanceOrdinal.
+| AdvanceOrdinal
+| ReadSyntaxLength (sequence : nat)
+| ReadSyntaxIndex (sequence index : nat)
+| ReadOperation (handle : nat)
+| ReadMapZip (handle : nat)
+| ReserveWork (count : nat)
+| PushWork (sequence index : nat) (optional : bool)
+| PopWork
+| ReadSlot
+| ReserveReached (count : nat)
+| InsertReached
+| ContainsReached
+| SetTrailing
+| CheckTextSize (prefix bytes : nat)
+| PublishLayout.
 
 Section Admission.
 Context {C : Type}.
@@ -120,12 +134,16 @@ Definition declaration_visit context slots leaf :=
   guarded (copy_sites (L.leaf_name leaf) ++ [ReserveSlots 1; PushSlot])
     (declaration_plain slots leaf) context.
 
-Definition lookup_plain query (_ : option P.Leaf) leaf :=
-  if Nat.eqb query (L.leaf_name leaf) then F.Stop (Some leaf) else F.More None.
+Definition lookup_plain_using (matches : nat -> bool) (_ : option P.Leaf) leaf :=
+  if matches (L.leaf_name leaf) then F.Stop (Some leaf) else F.More None.
 
-Definition lookup_visit query context accumulator leaf :=
-  guarded [CompareSpelling (L.leaf_name leaf) query]
-    (lookup_plain query accumulator leaf) context.
+Definition lookup_plain query := lookup_plain_using (Nat.eqb query).
+
+Definition lookup_visit_using matches query_bytes context accumulator leaf :=
+  guarded [CompareSpelling (L.leaf_name leaf) query_bytes]
+    (lookup_plain_using matches accumulator leaf) context.
+
+Definition lookup_visit query := lookup_visit_using (Nat.eqb query) query.
 
 Definition ordinal_plain target optional (accumulator : nat * option nat) leaf :=
   if Nat.eqb (P.original_handle leaf) target then
@@ -326,13 +344,13 @@ Proof.
   - rewrite Hyield. exists tail. auto.
 Qed.
 
-Theorem successful_lookup_uses_the_same_source_roster :
-  forall fuel store next_fuel work leaves query found,
+Theorem successful_predicate_lookup_uses_the_same_source_roster :
+  forall fuel store next_fuel work leaves matches found,
   A.ParameterRun (P.source_step store) work leaves ->
-  F.plain store next_fuel (lookup_plain query) fuel work None = Some found ->
-  found = find (fun leaf => Nat.eqb query (L.leaf_name leaf)) leaves.
+  F.plain store next_fuel (lookup_plain_using matches) fuel work None = Some found ->
+  found = find (fun leaf => matches (L.leaf_name leaf)) leaves.
 Proof.
-  induction fuel as [|fuel IH]; intros store next_fuel work leaves query found Hrun H;
+  induction fuel as [|fuel IH]; intros store next_fuel work leaves matches found Hrun H;
     cbn [F.plain] in H; [discriminate|].
   unfold F.source_next in H.
   pose proof (source_run_splits_at_next_result next_fuel _ _ _ Hrun) as Hsplit.
@@ -340,10 +358,19 @@ Proof.
     try discriminate.
   - subst leaves. inversion H. reflexivity.
   - destruct Hsplit as [suffix [Hleaves Hsuffix]]. subst leaves.
-    unfold lookup_plain in H. cbn [find].
-    destruct (Nat.eqb query (L.leaf_name leaf)).
+    unfold lookup_plain_using in H. cbn [find].
+    destruct (matches (L.leaf_name leaf)).
     + inversion H. reflexivity.
     + eapply IH; eassumption.
+Qed.
+
+Theorem successful_lookup_uses_the_same_source_roster :
+  forall fuel store next_fuel work leaves query found,
+  A.ParameterRun (P.source_step store) work leaves ->
+  F.plain store next_fuel (lookup_plain query) fuel work None = Some found ->
+  found = find (fun leaf => Nat.eqb query (L.leaf_name leaf)) leaves.
+Proof.
+  intros. eapply successful_predicate_lookup_uses_the_same_source_roster; eassumption.
 Qed.
 
 Fixpoint first_source_ordinal target optional index leaves :=
