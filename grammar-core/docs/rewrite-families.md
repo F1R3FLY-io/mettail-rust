@@ -1310,3 +1310,38 @@ The [completion proof](../../formal/rocq/rewrite_extension/theories/RewriteField
 Its connection to the existing `produced_layout` model requires `SourceParameters` and `ConsistentDeclarations`.
 Those are existing proof premises, not new reader rejection rules.
 The shared-handle property and mixed-Optional example check this distinction.
+
+### Fallible parameter operations
+
+The shared layout uses the existing owning parameter fold for declaration collection, spelling lookup, and argument ordinal lookup.
+The scope scan checks top-level multi-abstractions before single abstractions.
+Nested Optional groups do not become top-level scope candidates.
+
+`try_argument_ordinal_in` accepts one admission callback.
+The callback receives `FieldLayoutEvent` at each parameter read, identity observation, comparison, and ordinal increment.
+The query returns `Result<Option<usize>, FieldLayoutError<E>>`.
+Capture slots return `Ok(None)` without reading parameters.
+A matching handle with a different Optional flag also returns `Ok(None)`.
+That mismatch stops the query before later declarations.
+
+Private declaration and lookup operations use the same callback and error type.
+Declaration collection retains source order, repeated handles, inherited Optional flags, and complete type handles.
+Lookup compares spelling and stops at the first match.
+It does not use the authored name identity or equality class.
+
+Admission precedes each named effect.
+A borrowed spelling requires a successful reservation before copying.
+An owned spelling moves into the slot.
+Slot reservation precedes slot insertion.
+An admission, allocation, index, or size failure returns an error and drops the owned accumulator.
+
+The [callback proof](../../formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v) reuses the existing parameter reader and owning fold.
+Its source-run connection establishes the exact declaration roster used by lookup and ordinal selection.
+The guard lists are mathematical traces.
+The Rust implementation calls admission inline and does not allocate an event list.
+Proof fuel does not impose a runtime limit.
+
+The installed-reader guarantee covers borrowed spellings and worker-controlled reservations.
+The proof does not bound allocations inside arbitrary reader implementations or establish a physical memory bound.
+The complete fallible syntax walk and layout publication remain separate work.
+The [invariant map](../../formal/rocq/rewrite_extension/property-maps/FieldLayoutCallbacks.json) connects the proof declarations to behavior tests.

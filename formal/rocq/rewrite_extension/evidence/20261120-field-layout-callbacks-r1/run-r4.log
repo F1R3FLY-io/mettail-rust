@@ -1,0 +1,58 @@
+Running as unit: run-p1908108-i10281516.scope; invocation ID: c387ee85899e4ce98a9059737b8e0bd3
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering Dovetail.Lowering -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements Dovetail.Requirements -R /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime PrattailWpdaRuntime -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge RhoBridge -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar RuntimeGrammar /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v", line 214, characters 11-13:
+Error:
+In environment
+C : Type
+admit : Site -> C -> option C
+borrowed : nat -> bool
+spelling_bytes : nat -> nat
+handle : nat
+rest : list nat
+IH :
+  forall (store : Params.SourceStore) (root : nat) 
+    (multiple : bool) (index : nat) (context : C) 
+    (answer : option nat) (next : C),
+  checked_find_top store root multiple index rest context =
+  Some (answer, next) ->
+  answer =
+  find (if multiple then L.is_multiple store else L.is_single store) rest
+store : Params.SourceStore
+root, index : nat
+context : C
+answer : option nat
+next, after_sites : C
+H :
+  checked_find_top store root true (S index) rest after_sites =
+  Some (answer, next)
+Unable to unify
+ "?M1474 =
+  find (if ?M1471 then L.is_multiple ?M1469 else L.is_single ?M1469) rest"
+with "answer = find (L.is_multiple store) rest".
+
+
+Command exited with non-zero status 1
+	Command being timed: "python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261120-field-layout-callbacks-r1/check.py --output /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof"
+	User time (seconds): 1.26
+	System time (seconds): 0.20
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 601092
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 83784
+	Voluntary context switches: 10
+	Involuntary context switches: 55
+	Swaps: 0
+	File system inputs: 96
+	File system outputs: 160
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

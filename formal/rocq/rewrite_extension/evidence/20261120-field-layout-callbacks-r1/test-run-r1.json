@@ -1,0 +1,36 @@
+{
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/field_layout.rs": "77a32b8a8dd6639e66bfe569759c5b44fa863fd2cc37ac743eb903e544c50aee",
+    "prattail/src/wpda_rule_analysis/field_layout/tests.rs": "7729b376bbd8a66224218293b7cc543e41ec951add71d069944c739749412736",
+    "grammar-core/docs/rewrite-families.md": "6cfc5cb07e5220c8f0fb8e154839f9ee3f9b1932bf8acd65533ff60f8eff0b7c",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v": "9604a0899806ddd1da244990667ad75640a560fa26aeed268fbbe87464c8212f",
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutCallbacks.json": "8a6728803a6e189efced37d5c918df7c92c225551a8530e5153c3ad43b42187e"
+  },
+  "results": [
+    {
+      "started_at": "2026-11-20T16:12:02.743324+00:00",
+      "completed_at": "2026-11-20T16:12:51.571685+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_rule_analysis::field_layout::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "log": "tests-r1-0.log"
+    }
+  ]
+}

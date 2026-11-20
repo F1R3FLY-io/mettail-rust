@@ -1,0 +1,47 @@
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering Dovetail.Lowering -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements Dovetail.Requirements -R /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime PrattailWpdaRuntime -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge RhoBridge -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar RuntimeGrammar /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v", line 211, characters 24-25:
+Error: Cannot infer this placeholder of type "list Site" in
+environment:
+C : Type
+admit : Site -> C -> option C
+borrowed : nat -> bool
+spelling_bytes : nat -> nat
+handle : nat
+rest : list nat
+IH :
+  forall (store : Params.SourceStore) (root : nat) 
+    (multiple : bool) (index : nat) (context : C) 
+    (answer : option nat) (next : C),
+  checked_find_top store root multiple index rest context =
+  Some (answer, next) ->
+  answer =
+  find (if multiple then L.is_multiple store else L.is_single store) rest
+store : Params.SourceStore
+root : nat
+multiple : bool
+index : nat
+context : C
+answer : option nat
+next : C
+H :
+  match
+    match admit (ReadTopIndex root index) context with
+    | Some next =>
+        match admit (ObserveTopParameter handle) next with
+        | Some next0 => Some next0
+        | None => None
+        end
+    | None => None
+    end
+  with
+  | Some next =>
+      if
+       if multiple
+       then L.is_multiple store handle
+       else L.is_single store handle
+      then Some (Some handle, next)
+      else checked_find_top store root multiple (S index) rest next
+  | None => None
+  end = Some (answer, next)
+

@@ -1,0 +1,121 @@
+{
+  "task_id": 14523,
+  "proof": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-callbacks-r1/proof-result.json",
+  "properties": [
+    {
+      "declaration": "successful_guard_preserves_value",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches",
+        "parameter_callback_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "first_refusal_stops_before_suffix",
+      "behavior_tests": [
+        "parameter_callback_refusal_returns_no_result_or_later_callback"
+      ]
+    },
+    {
+      "declaration": "checked_initial_is_original",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "checked_next_is_original",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "concrete_callbacks_erase_successful_admission",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "declaration_fold_preserves_source",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "lookup_fold_preserves_source",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "ordinal_fold_preserves_source",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "checked_find_top_is_original",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "checked_top_scope_is_original",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "source_next_done_has_no_leaves",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "source_next_yield_lifts_parameter_run",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "successful_declaration_fold_yields_source_roster",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "source_run_splits_at_next_result",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "successful_lookup_uses_the_same_source_roster",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    },
+    {
+      "declaration": "successful_ordinal_stops_at_first_identity",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches",
+        "optional_mismatch_stops_before_a_later_matching_handle"
+      ]
+    },
+    {
+      "declaration": "owning_declarations_derive_source_parameters",
+      "behavior_tests": [
+        "admitted_parameter_callbacks_preserve_source_order_and_first_matches"
+      ]
+    }
+  ],
+  "additional_checks": [
+    "capture_slot_needs_no_parameter_admission",
+    "borrowed_spelling_reserves_before_copy_and_slot_publication"
+  ],
+  "boundary": [
+    "Guard lists describe mathematical traces. Rust performs admission inline.",
+    "Parameter identity and spelling observations remain distinct.",
+    "Allocation failure belongs to a guard refusal. No allocator or physical memory bound is asserted.",
+    "The complete fallible syntax walk and layout publication are not established by this model."
+  ]
+}

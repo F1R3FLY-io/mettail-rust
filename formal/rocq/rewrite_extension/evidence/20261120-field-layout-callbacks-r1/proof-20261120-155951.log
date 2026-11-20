@@ -1,0 +1,44 @@
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering Dovetail.Lowering -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements Dovetail.Requirements -R /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime PrattailWpdaRuntime -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge RhoBridge -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar RuntimeGrammar /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v", line 345, characters 19-30:
+Error:
+In environment
+fuel : nat
+IH :
+  forall (store : P.SourceStore) (next_fuel : nat)
+    (work : RewriteConstructorArguments.Params.Work)
+    (leaves : list RewriteConstructorArguments.Params.Leaf) 
+    (query : nat) (found : option P.Leaf),
+  A.ParameterRun (P.source_step store) work leaves ->
+  F.plain store next_fuel (lookup_plain query) fuel work None = Some found ->
+  found = find (fun leaf : Params.Leaf => query =? L.leaf_name leaf) leaves
+store : P.SourceStore
+next_fuel : nat
+work : RewriteConstructorArguments.Params.Work
+query : nat
+found : option P.Leaf
+leaf : P.Leaf
+suffix : list P.Leaf
+Hrun : A.ParameterRun (P.source_step store) work (leaf :: suffix)
+remaining : P.Work
+observations : list nat
+Hnext :
+  P.next_with_fuel (P.source_step store) next_fuel work =
+  P.NextYield leaf remaining observations
+H :
+  match lookup_plain query None leaf with
+  | F.More accumulator' =>
+      F.plain store next_fuel (lookup_plain query) fuel remaining
+        accumulator'
+  | F.Stop accumulator' => Some accumulator'
+  end = Some found
+Hsuffix : A.ParameterRun (P.source_step store) remaining suffix
+H1 :
+  match lookup_plain query None leaf with
+  | F.More accumulator' =>
+      F.plain store next_fuel (lookup_plain query) fuel remaining
+        accumulator'
+  | F.Stop accumulator' => Some accumulator'
+  end = Some found
+Unable to unify "Some leaf" with "found".
+

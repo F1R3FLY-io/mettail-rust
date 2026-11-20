@@ -1,0 +1,70 @@
+Running as unit: run-p2089082-i10284705.scope; invocation ID: 7944651c8aff4400b555636e6cfec0ff
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering Dovetail.Lowering -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements Dovetail.Requirements -R /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime PrattailWpdaRuntime -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge RhoBridge -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar RuntimeGrammar /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v", line 345, characters 19-30:
+Error:
+In environment
+fuel : nat
+IH :
+  forall (store : P.SourceStore) (next_fuel : nat)
+    (work : RewriteConstructorArguments.Params.Work)
+    (leaves : list RewriteConstructorArguments.Params.Leaf) 
+    (query : nat) (found : option P.Leaf),
+  A.ParameterRun (P.source_step store) work leaves ->
+  F.plain store next_fuel (lookup_plain query) fuel work None = Some found ->
+  found = find (fun leaf : Params.Leaf => query =? L.leaf_name leaf) leaves
+store : P.SourceStore
+next_fuel : nat
+work : RewriteConstructorArguments.Params.Work
+query : nat
+found : option P.Leaf
+leaf : P.Leaf
+suffix : list P.Leaf
+Hrun : A.ParameterRun (P.source_step store) work (leaf :: suffix)
+remaining : P.Work
+observations : list nat
+Hnext :
+  P.next_with_fuel (P.source_step store) next_fuel work =
+  P.NextYield leaf remaining observations
+H :
+  match lookup_plain query None leaf with
+  | F.More accumulator' =>
+      F.plain store next_fuel (lookup_plain query) fuel remaining
+        accumulator'
+  | F.Stop accumulator' => Some accumulator'
+  end = Some found
+Hsuffix : A.ParameterRun (P.source_step store) remaining suffix
+H1 :
+  match lookup_plain query None leaf with
+  | F.More accumulator' =>
+      F.plain store next_fuel (lookup_plain query) fuel remaining
+        accumulator'
+  | F.Stop accumulator' => Some accumulator'
+  end = Some found
+Unable to unify "Some leaf" with "found".
+
+
+Command exited with non-zero status 1
+	Command being timed: "python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261120-field-layout-callbacks-r1/check.py --output /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof"
+	User time (seconds): 1.33
+	System time (seconds): 0.20
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.57
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 597800
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 83830
+	Voluntary context switches: 12
+	Involuntary context switches: 129
+	Swaps: 0
+	File system inputs: 64
+	File system outputs: 208
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

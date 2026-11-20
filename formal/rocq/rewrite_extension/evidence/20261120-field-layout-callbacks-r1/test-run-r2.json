@@ -1,0 +1,111 @@
+{
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/field_layout.rs": "77a32b8a8dd6639e66bfe569759c5b44fa863fd2cc37ac743eb903e544c50aee",
+    "prattail/src/wpda_rule_analysis/field_layout/tests.rs": "3f04510cc878394faf813fdb917430058f8ce5d1faeb98b61599b6fef434d302",
+    "grammar-core/docs/rewrite-families.md": "6cfc5cb07e5220c8f0fb8e154839f9ee3f9b1932bf8acd65533ff60f8eff0b7c",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v": "9604a0899806ddd1da244990667ad75640a560fa26aeed268fbbe87464c8212f",
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutCallbacks.json": "8a6728803a6e189efced37d5c918df7c92c225551a8530e5153c3ad43b42187e"
+  },
+  "results": [
+    {
+      "started_at": "2026-11-20T16:15:45.521138+00:00",
+      "completed_at": "2026-11-20T16:16:36.546821+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_rule_analysis::field_layout::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "tests-r2-0.log"
+    },
+    {
+      "started_at": "2026-11-20T16:16:36.550482+00:00",
+      "completed_at": "2026-11-20T16:16:36.786632+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_rule_analysis::authored::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "tests-r2-1.log"
+    },
+    {
+      "started_at": "2026-11-20T16:16:36.802202+00:00",
+      "completed_at": "2026-11-20T16:18:22.361723+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "macros",
+        "--lib",
+        "gen::capture::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "tests-r2-2.log"
+    },
+    {
+      "started_at": "2026-11-20T16:18:22.362257+00:00",
+      "completed_at": "2026-11-20T16:18:22.591429+00:00",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "/usr/bin/time",
+        "-v",
+        "cargo",
+        "test",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "term_param_walk::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "log": "tests-r2-3.log"
+    }
+  ]
+}

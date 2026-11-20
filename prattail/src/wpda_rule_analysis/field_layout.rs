@@ -2,11 +2,15 @@ use super::binder::optional::{
     BinderSyntaxObservation, BinderSyntaxReader, OptionalOperationObservation,
 };
 use super::binder::rule::{BinderRuleReader, MapZipObservation};
-use super::binder::term_param::{
-    TermParamLeafKind, TermParamLeaves, TermParamObservation, TermParamReader,
-};
+use super::binder::term_param::{TermParamLeafKind, TermParamObservation, TermParamReader};
 use mettail_ast::grammar::DelimitedRegionKind;
+use mettail_grammar_core::term_param_walk::{
+    try_fold_term_param_leaves, BinderPresenceError, TermParamWalkEvent,
+};
+use std::borrow::Cow;
 use std::collections::HashSet;
+use std::convert::Infallible;
+use std::ops::ControlFlow;
 
 #[derive(Debug, Clone, Copy)]
 pub enum FieldSlotSource<P, N> {
@@ -36,23 +40,73 @@ pub type ReaderSlot<'s, R> =
 pub type ReaderLayout<'s, R> =
     FieldLayout<<R as TermParamReader<'s>>::Param, <R as BinderSyntaxReader<'s>>::Name>;
 
+#[derive(Clone, Copy, Debug)]
+pub enum FieldLayoutEvent<P, S, N> {
+    Parameter(TermParamWalkEvent<P, S>),
+    ReadTopLength(S),
+    ReadTopIndex { params: S, index: usize },
+    ObserveTopParameter(P),
+    ReadSpelling(N),
+    ReserveText(usize),
+    CopyText(usize),
+    ReserveSlots(usize),
+    PushSlot,
+    ReadIdentity(P),
+    CompareIdentity,
+    CompareSpelling { candidate: N, query_bytes: usize },
+    CompareOptional { left: bool, right: bool },
+    AdvanceOrdinal,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FieldLayoutError<E> {
+    Admission(E),
+    Allocation,
+    InvalidParameterIndex { index: usize },
+    SizeOverflow,
+}
+
+pub type LayoutEventFor<'s, R> = FieldLayoutEvent<
+    <R as TermParamReader<'s>>::Param,
+    <R as TermParamReader<'s>>::Parameters,
+    <R as BinderSyntaxReader<'s>>::Name,
+>;
+
 pub fn selected_scope_param_in<'s, R: BinderRuleReader<'s>>(
     reader: &'s R,
     term_context: R::Parameters,
 ) -> Option<R::Param> {
-    let find = |multiple| {
-        (0..reader.params_len(term_context)).find_map(|index| {
+    infallible(try_selected_scope_param_in(reader, term_context, &mut |_| {
+        Ok::<_, Infallible>(())
+    }))
+}
+
+fn try_selected_scope_param_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    term_context: R::Parameters,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<Option<R::Param>, FieldLayoutError<E>> {
+    for multiple in [true, false] {
+        admit(FieldLayoutEvent::ReadTopLength(term_context))
+            .map_err(FieldLayoutError::Admission)?;
+        for index in 0..reader.params_len(term_context) {
+            admit(FieldLayoutEvent::ReadTopIndex { params: term_context, index })
+                .map_err(FieldLayoutError::Admission)?;
             let param = reader
                 .param_at(term_context, index)
-                .expect("parameter index is in bounds");
-            match (multiple, reader.param(param)) {
+                .ok_or(FieldLayoutError::InvalidParameterIndex { index })?;
+            admit(FieldLayoutEvent::ObserveTopParameter(param))
+                .map_err(FieldLayoutError::Admission)?;
+            if matches!(
+                (multiple, reader.param(param)),
                 (true, TermParamObservation::MultiAbstraction { .. })
-                | (false, TermParamObservation::Abstraction { .. }) => Some(param),
-                _ => None,
+                    | (false, TermParamObservation::Abstraction { .. })
+            ) {
+                return Ok(Some(param));
             }
-        })
-    };
-    find(true).or_else(|| find(false))
+        }
+    }
+    Ok(None)
 }
 
 pub fn field_layout_in<'s, R: BinderRuleReader<'s>>(
@@ -98,21 +152,48 @@ pub fn push_declaration_order_in<'s, R: BinderRuleReader<'s>>(
     optional: bool,
     out: &mut Vec<ReaderSlot<'s, R>>,
 ) {
-    for leaf in TermParamLeaves::new(reader, term_context, optional) {
-        let param = leaf.kind.param();
-        let name = match leaf.kind {
-            TermParamLeafKind::Simple { name, .. } | TermParamLeafKind::GuardBody { name, .. } => {
-                name
-            },
-            TermParamLeafKind::Abstraction { body, .. }
-            | TermParamLeafKind::MultiAbstraction { body, .. } => body,
-        };
-        out.push(FieldSlot {
-            name: name.to_string(),
-            source: FieldSlotSource::Param(param),
-            optional: leaf.is_optional,
-        });
-    }
+    *out = infallible(try_declaration_order_in(
+        reader,
+        term_context,
+        optional,
+        std::mem::take(out),
+        &mut |_| Ok::<_, Infallible>(()),
+    ));
+}
+
+fn try_declaration_order_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    term_context: R::Parameters,
+    optional: bool,
+    out: Vec<ReaderSlot<'s, R>>,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<Vec<ReaderSlot<'s, R>>, FieldLayoutError<E>> {
+    try_fold_term_param_leaves(
+        reader,
+        term_context,
+        optional,
+        out,
+        admit,
+        |admit, event| {
+            admit(FieldLayoutEvent::Parameter(event)).map_err(FieldLayoutError::Admission)
+        },
+        |admit, slots, leaf| {
+            let name = try_copy_name(reader, leaf_name(leaf.kind), admit)
+                .map_err(BinderPresenceError::Admission)?;
+            try_push_slot::<R, E>(
+                slots,
+                FieldSlot {
+                    name,
+                    source: FieldSlotSource::Param(leaf.kind.param()),
+                    optional: leaf.is_optional,
+                },
+                admit,
+            )
+            .map_err(BinderPresenceError::Admission)?;
+            Ok(ControlFlow::Continue(()))
+        },
+    )
+    .map_err(from_parameter_error)
 }
 
 pub fn find_param_in<'s, R: BinderRuleReader<'s>>(
@@ -120,19 +201,38 @@ pub fn find_param_in<'s, R: BinderRuleReader<'s>>(
     term_context: R::Parameters,
     name: &str,
 ) -> Option<(R::Param, bool)> {
-    for leaf in TermParamLeaves::new(reader, term_context, false) {
-        let candidate = match leaf.kind {
-            TermParamLeafKind::Simple { name, .. } | TermParamLeafKind::GuardBody { name, .. } => {
-                name
-            },
-            TermParamLeafKind::Abstraction { body, .. }
-            | TermParamLeafKind::MultiAbstraction { body, .. } => body,
-        };
-        if reader.name_matches_spelling(candidate, name) {
-            return Some((leaf.kind.param(), leaf.is_optional));
-        }
-    }
-    None
+    infallible(try_find_param_in(reader, term_context, name, &mut |_| Ok::<_, Infallible>(())))
+}
+
+fn try_find_param_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    term_context: R::Parameters,
+    name: &str,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<Option<(R::Param, bool)>, FieldLayoutError<E>> {
+    try_fold_term_param_leaves(
+        reader,
+        term_context,
+        false,
+        None,
+        admit,
+        |admit, event| {
+            admit(FieldLayoutEvent::Parameter(event)).map_err(FieldLayoutError::Admission)
+        },
+        |admit, found, leaf| {
+            let candidate = leaf_name(leaf.kind);
+            admit(FieldLayoutEvent::CompareSpelling { candidate, query_bytes: name.len() })
+                .map_err(FieldLayoutError::Admission)
+                .map_err(BinderPresenceError::Admission)?;
+            if reader.name_matches_spelling(candidate, name) {
+                *found = Some((leaf.kind.param(), leaf.is_optional));
+                Ok(ControlFlow::Break(()))
+            } else {
+                Ok(ControlFlow::Continue(()))
+            }
+        },
+    )
+    .map_err(from_parameter_error)
 }
 
 fn push_named_param_in<'s, R: BinderRuleReader<'s>>(
@@ -235,12 +335,128 @@ pub fn argument_ordinal_in<'s, R: BinderRuleReader<'s>>(
     term_context: R::Parameters,
     slot: &ReaderSlot<'s, R>,
 ) -> Option<usize> {
-    let FieldSlotSource::Param(param) = slot.source else {
-        return None;
-    };
-    TermParamLeaves::new(reader, term_context, false)
-        .enumerate()
-        .find(|(_, leaf)| reader.param_key(leaf.kind.param()) == reader.param_key(param))
-        .filter(|(_, leaf)| leaf.is_optional == slot.optional)
-        .map(|(ordinal, _)| ordinal)
+    infallible(try_argument_ordinal_in(reader, term_context, slot, |_| Ok::<_, Infallible>(())))
 }
+
+pub fn try_argument_ordinal_in<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    term_context: R::Parameters,
+    slot: &ReaderSlot<'s, R>,
+    mut admit: impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<Option<usize>, FieldLayoutError<E>> {
+    let FieldSlotSource::Param(param) = slot.source else {
+        return Ok(None);
+    };
+    try_fold_term_param_leaves(
+        reader,
+        term_context,
+        false,
+        (0usize, None),
+        &mut admit,
+        |admit, event| {
+            admit(FieldLayoutEvent::Parameter(event)).map_err(FieldLayoutError::Admission)
+        },
+        |admit, (ordinal, found), leaf| {
+            let matches = try_same_param(reader, leaf.kind.param(), param, admit)
+                .map_err(BinderPresenceError::Admission)?;
+            if matches {
+                admit(FieldLayoutEvent::CompareOptional {
+                    left: leaf.is_optional,
+                    right: slot.optional,
+                })
+                .map_err(FieldLayoutError::Admission)
+                .map_err(BinderPresenceError::Admission)?;
+                *found = (leaf.is_optional == slot.optional).then_some(*ordinal);
+                return Ok(ControlFlow::Break(()));
+            }
+            admit(FieldLayoutEvent::AdvanceOrdinal)
+                .map_err(FieldLayoutError::Admission)
+                .map_err(BinderPresenceError::Admission)?;
+            *ordinal = ordinal
+                .checked_add(1)
+                .ok_or(BinderPresenceError::Admission(FieldLayoutError::SizeOverflow))?;
+            Ok(ControlFlow::Continue(()))
+        },
+    )
+    .map(|(_, found)| found)
+    .map_err(from_parameter_error)
+}
+
+fn leaf_name<P, N, T>(kind: TermParamLeafKind<P, N, T>) -> N {
+    match kind {
+        TermParamLeafKind::Simple { name, .. } | TermParamLeafKind::GuardBody { name, .. } => name,
+        TermParamLeafKind::Abstraction { body, .. }
+        | TermParamLeafKind::MultiAbstraction { body, .. } => body,
+    }
+}
+
+fn try_copy_name<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    name: <R as BinderSyntaxReader<'s>>::Name,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<String, FieldLayoutError<E>> {
+    admit(FieldLayoutEvent::ReadSpelling(name)).map_err(FieldLayoutError::Admission)?;
+    match reader.name_spelling(name) {
+        Cow::Owned(value) => Ok(value),
+        Cow::Borrowed(value) => {
+            admit(FieldLayoutEvent::ReserveText(value.len()))
+                .map_err(FieldLayoutError::Admission)?;
+            let mut copied = String::new();
+            copied
+                .try_reserve_exact(value.len())
+                .map_err(|_| FieldLayoutError::Allocation)?;
+            admit(FieldLayoutEvent::CopyText(value.len())).map_err(FieldLayoutError::Admission)?;
+            copied.push_str(value);
+            Ok(copied)
+        },
+    }
+}
+
+fn try_push_slot<'s, R: BinderRuleReader<'s>, E>(
+    slots: &mut Vec<ReaderSlot<'s, R>>,
+    slot: ReaderSlot<'s, R>,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<(), FieldLayoutError<E>> {
+    admit(FieldLayoutEvent::ReserveSlots(1)).map_err(FieldLayoutError::Admission)?;
+    slots
+        .try_reserve(1)
+        .map_err(|_| FieldLayoutError::Allocation)?;
+    admit(FieldLayoutEvent::PushSlot).map_err(FieldLayoutError::Admission)?;
+    slots.push(slot);
+    Ok(())
+}
+
+fn try_same_param<'s, R: BinderRuleReader<'s>, E>(
+    reader: &'s R,
+    left: R::Param,
+    right: R::Param,
+    admit: &mut impl FnMut(LayoutEventFor<'s, R>) -> Result<(), E>,
+) -> Result<bool, FieldLayoutError<E>> {
+    admit(FieldLayoutEvent::ReadIdentity(left)).map_err(FieldLayoutError::Admission)?;
+    let left = reader.param_key(left);
+    admit(FieldLayoutEvent::ReadIdentity(right)).map_err(FieldLayoutError::Admission)?;
+    let right = reader.param_key(right);
+    admit(FieldLayoutEvent::CompareIdentity).map_err(FieldLayoutError::Admission)?;
+    Ok(left == right)
+}
+
+fn from_parameter_error<E>(error: BinderPresenceError<FieldLayoutError<E>>) -> FieldLayoutError<E> {
+    match error {
+        BinderPresenceError::Admission(error) => error,
+        BinderPresenceError::Allocation => FieldLayoutError::Allocation,
+        BinderPresenceError::InvalidParameterIndex { index } => {
+            FieldLayoutError::InvalidParameterIndex { index }
+        },
+    }
+}
+
+fn infallible<T>(result: Result<T, FieldLayoutError<Infallible>>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(FieldLayoutError::Admission(error)) => match error {},
+        Err(error) => panic!("field layout failed: {error:?}"),
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,32 @@
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering Dovetail.Lowering -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements Dovetail.Requirements -R /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime PrattailWpdaRuntime -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge RhoBridge -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar RuntimeGrammar /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/RewriteFieldLayoutCallbacks.v", line 214, characters 11-13:
+Error:
+In environment
+C : Type
+admit : Site -> C -> option C
+borrowed : nat -> bool
+spelling_bytes : nat -> nat
+handle : nat
+rest : list nat
+IH :
+  forall (store : Params.SourceStore) (root : nat) 
+    (multiple : bool) (index : nat) (context : C) 
+    (answer : option nat) (next : C),
+  checked_find_top store root multiple index rest context =
+  Some (answer, next) ->
+  answer =
+  find (if multiple then L.is_multiple store else L.is_single store) rest
+store : Params.SourceStore
+root, index : nat
+context : C
+answer : option nat
+next, after_sites : C
+H :
+  checked_find_top store root true (S index) rest after_sites =
+  Some (answer, next)
+Unable to unify
+ "?M1474 =
+  find (if ?M1471 then L.is_multiple ?M1469 else L.is_single ?M1469) rest"
+with "answer = find (L.is_multiple store) rest".
+
