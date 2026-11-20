@@ -1299,3 +1299,14 @@ Run the focused fold checks from the workspace root:
 ```sh
 cargo test -p mettail-grammar-core --lib term_param_walk::tests:: -- --test-threads=1
 ```
+
+Owned source graphs can repeat one parameter handle under different Optional groups.
+Reader validation checks references but does not require consistent Optional ancestry.
+Completion preserves the existing last matching scope slot.
+The argument query checks the first matching handle, then checks its Optional flag.
+A flag mismatch returns no argument ordinal.
+
+The [completion proof](../../formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCompletion.v) preserves this concrete loop without a consistency assumption.
+Its connection to the existing `produced_layout` model requires `SourceParameters` and `ConsistentDeclarations`.
+Those are existing proof premises, not new reader rejection rules.
+The shared-handle property and mixed-Optional example check this distinction.

@@ -803,4 +803,134 @@ mod tests {
             matches!(AuthoredRuleReader::new(&store), Err(AuthoredReaderError::KeyedPathMap { type_id }) if type_id == keyed)
         );
     }
+    fn check_shared_parameter_completion(
+        choices: &[usize],
+        prefix_optional: bool,
+        has_pattern: bool,
+        multiple: bool,
+    ) -> Vec<(bool, bool, Option<usize>)> {
+        use crate::wpda_rule_analysis::field_layout::{
+            argument_ordinal_in, field_layout_in, FieldSlotSource,
+        };
+
+        let mut store = AuthoredRuleStore::new();
+        let category = name(&mut store, "Expr", 1);
+        let binder = name(&mut store, "x", 2);
+        let body = name(&mut store, "body", 3);
+        let value = name(&mut store, "value", 4);
+        let base =
+            AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::Base(category))));
+        let arrow = AuthoredTypeId(push(
+            &mut store,
+            AuthoredNode::Type(AuthoredType::Arrow { domain: base, codomain: base }),
+        ));
+        let scope = AuthoredParamId(push(
+            &mut store,
+            AuthoredNode::Param(if multiple {
+                AuthoredParam::MultiAbstraction { binder, body, ty: arrow }
+            } else {
+                AuthoredParam::Abstraction { binder, body, ty: arrow }
+            }),
+        ));
+        let simple = AuthoredParamId(push(
+            &mut store,
+            AuthoredNode::Param(AuthoredParam::Simple { name: value, ty: base }),
+        ));
+        let children =
+            AuthoredParamsId(push(&mut store, AuthoredNode::Params(vec![scope, simple])));
+        let optional = AuthoredParamId(push(
+            &mut store,
+            AuthoredNode::Param(AuthoredParam::Optional { params: children }),
+        ));
+        let mut roster = if prefix_optional {
+            vec![optional, scope]
+        } else {
+            vec![scope]
+        };
+        roster.extend(
+            choices
+                .iter()
+                .map(|index| [scope, optional, simple][*index]),
+        );
+        let declarations: Vec<_> = roster
+            .iter()
+            .flat_map(|param| {
+                if *param == optional {
+                    vec![(scope, true), (simple, true)]
+                } else {
+                    vec![(*param, false)]
+                }
+            })
+            .collect();
+        let params = AuthoredParamsId(push(&mut store, AuthoredNode::Params(roster)));
+        let syntax = AuthoredSyntaxId(push(&mut store, AuthoredNode::Syntax(Vec::new())));
+        let reader = AuthoredRuleReader::new(&store).expect("shared handles remain valid");
+        let layout = field_layout_in(&reader, params, has_pattern.then_some(syntax));
+        let expected = if has_pattern {
+            let mut values: Vec<_> = declarations
+                .iter()
+                .copied()
+                .filter(|(param, _)| *param != scope)
+                .collect();
+            values.push(
+                *declarations
+                    .iter()
+                    .rev()
+                    .find(|(param, _)| *param == scope)
+                    .unwrap(),
+            );
+            values
+        } else {
+            declarations.clone()
+        };
+        assert_eq!(layout.slots.len(), expected.len());
+        let mut result = Vec::new();
+        for (slot, &(param, is_optional)) in layout.slots.iter().zip(&expected) {
+            assert!(matches!(slot.source, FieldSlotSource::Param(actual) if actual == param));
+            assert_eq!(slot.optional, is_optional);
+            assert_eq!(slot.name, if param == scope { "body" } else { "value" });
+            let ordinal = declarations
+                .iter()
+                .position(|(candidate, _)| *candidate == param)
+                .filter(|index| declarations[*index].1 == is_optional);
+            assert_eq!(argument_ordinal_in(&reader, params, slot), ordinal);
+            result.push((param == scope, is_optional, ordinal));
+        }
+        let consistent = declarations.iter().all(|(param, flag)| {
+            declarations
+                .iter()
+                .all(|(other, other_flag)| param != other || flag == other_flag)
+        });
+        if has_pattern && consistent {
+            assert_eq!(
+                result
+                    .last()
+                    .map(|(scope, optional, _)| (*scope, *optional)),
+                Some((true, false))
+            );
+        }
+        result
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn shared_parameter_completion_preserves_last_scope_and_source_ordinal(
+            choices in proptest::collection::vec(0usize..3, 0..20),
+            prefix_optional in proptest::bool::ANY,
+            has_pattern in proptest::bool::ANY,
+            multiple in proptest::bool::ANY,
+        ) {
+            check_shared_parameter_completion(&choices, prefix_optional, has_pattern, multiple);
+        }
+    }
+
+    #[test]
+    fn mixed_optional_shared_scope_keeps_last_flag_and_refuses_later_ordinal() {
+        assert_eq!(
+            check_shared_parameter_completion(&[1], false, true, false),
+            vec![(false, true, Some(2)), (true, true, None)],
+        );
+    }
 }

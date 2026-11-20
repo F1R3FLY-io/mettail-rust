@@ -1,0 +1,36 @@
+{
+  "task_id": 14523,
+  "proof": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCompletion.v",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-completion-r1/proof-result.json",
+  "properties": [
+    {
+      "declaration": "concrete_completion_preserves_prefix_and_last_selection",
+      "behavior_test": "shared_parameter_completion_preserves_last_scope_and_source_ordinal"
+    },
+    {
+      "declaration": "matching_source_slots_are_equal",
+      "behavior_test": "shared_parameter_completion_preserves_last_scope_and_source_ordinal"
+    },
+    {
+      "declaration": "last_selected_slot_is_stable",
+      "behavior_test": "shared_parameter_completion_preserves_last_scope_and_source_ordinal"
+    },
+    {
+      "declaration": "absent_selection_keeps_trailing",
+      "behavior_test": "gen::capture::shared_tests::top_level_scope_selection_distinguishes_absent_and_empty_patterns"
+    },
+    {
+      "declaration": "source_completion_is_existing_produced_layout",
+      "behavior_test": "shared_parameter_completion_preserves_last_scope_and_source_ordinal"
+    },
+    {
+      "declaration": "inconsistent_optional_occurrences_retain_the_last_scope",
+      "behavior_test": "mixed_optional_shared_scope_keeps_last_flag_and_refuses_later_ordinal"
+    }
+  ],
+  "boundary": [
+    "Concrete completion preserves every slot and the last selected occurrence without requiring consistent Optional ancestry.",
+    "The existing P06 produced_layout connection requires SourceParameters and ConsistentDeclarations.",
+    "The model does not add a reader rejection or certify the not-yet-implemented fallible layout entry."
+  ]
+}

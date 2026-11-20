@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-11-20T15:14:11.176992+00:00",
+  "completed_at": "2026-11-20T15:15:48.388205+00:00",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_rule_analysis::authored::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "stage": "concrete field layout completion",
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/authored.rs": "873e939bc4b96d40756bbada2d0797c5fee21901cccbb0a11c2d1e94e32a5ef4",
+    "prattail/src/wpda_rule_analysis/field_layout.rs": "5ec4dd48ac97eb1bef1de93d1e1991d103af8c5fb0d07e358dac433838228bea",
+    "grammar-core/docs/rewrite-families.md": "249603214c19a851e3e4481fea785cba4e3c5da12666e4ad38208620b0aafd00",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCompletion.v": "c53adf024f007a72423a0891e50ead36aea879832ad2ee4eee0597c212cebf29",
+    "formal/rocq/rewrite_extension/property-maps/FieldLayoutCompletion.json": "c0cb64803c1ddd64320cfe339b2d1468c2ef992204180e213c9a16e00e6d34b4"
+  }
+}
