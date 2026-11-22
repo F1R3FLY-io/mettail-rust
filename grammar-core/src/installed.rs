@@ -461,7 +461,7 @@ pub trait RuntimeParserFactory: Send + Sync {
 /// A prepared recognizer borrowing the original authorized lexical session.
 /// The session exposes the existing token decoder and native reduction worker;
 /// this interface neither rebinds host capabilities nor rebuilds descriptors.
-pub trait RuntimeParserBackend: Send + Sync {
+pub trait RuntimeParserBackend: std::any::Any + Send + Sync {
     fn parse(
         &self,
         session: &RuntimeLexicalSession<'_, '_, '_>,
@@ -1151,6 +1151,22 @@ impl InstalledLanguage {
     pub fn parser_image(&self) -> Option<&ParserImageV1> {
         match &self.parser {
             InstalledParser::Runtime { image, .. } => Some(image),
+            InstalledParser::Static(_) => None,
+        }
+    }
+
+    pub fn runtime_parser_context(
+        &self,
+    ) -> Option<(RuntimeParserAdmission<'_>, &dyn RuntimeParserBackend)> {
+        match &self.parser {
+            InstalledParser::Runtime { image, admission_limits, backend, .. } => Some((
+                RuntimeParserAdmission {
+                    grammar: &self.language.grammar,
+                    image,
+                    limits: *admission_limits,
+                },
+                backend.as_ref(),
+            )),
             InstalledParser::Static(_) => None,
         }
     }

@@ -301,6 +301,7 @@ impl<'store> BinderRuleReader<'store> for AuthoredRuleReader<'store> {
             Some(AuthoredNode::Type(
                 AuthoredType::Unsupported { .. }
                 | AuthoredType::MultiBinder { .. }
+                | AuthoredType::Multi { .. }
                 | AuthoredType::Refined { .. }
                 | AuthoredType::KeyedPathMap { .. },
             )) => BinderTypeObservation::Other(ty),
@@ -803,6 +804,27 @@ mod tests {
         assert!(
             matches!(reader.ty(keyed), BinderTypeObservation::Other(original) if original == keyed)
         );
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+        #[test]
+        fn generated_multi_raw_observations_preserve_original_handles(prefix in 0usize..24) {
+            let mut store = AuthoredRuleStore::new();
+            let category = name(&mut store, "Element", 0);
+            let mut child = AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::Base(category))));
+            for _ in 0..prefix {
+                child = AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::Collection { kind: CollectionKind::List, element: child })));
+            }
+            let canonical = AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::Multi { inner: child })));
+            let marker = AuthoredTypeId(push(&mut store, AuthoredNode::Type(AuthoredType::MultiBinder { inner: child })));
+            let reader = AuthoredRuleReader::new(&store).unwrap();
+            for ty in [canonical, marker] {
+                proptest::prop_assert!(matches!(reader.ty(ty), BinderTypeObservation::Other(original) if original == ty), "raw Other retains the exact handle");
+            }
+            proptest::prop_assert_ne!(canonical, marker);
+            proptest::prop_assert_ne!(store.get(canonical.0), store.get(marker.0));
+        }
     }
     fn check_shared_parameter_completion(
         choices: &[usize],

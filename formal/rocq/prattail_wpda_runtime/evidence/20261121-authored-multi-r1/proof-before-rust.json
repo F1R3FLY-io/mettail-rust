@@ -1,0 +1,120 @@
+{
+  "task_id": 14547,
+  "status": "passed",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredMultiTypeProjection.v",
+  "source_sha256": "7ff7c71ea2f093d941307f249e22d1af260a4efb7f4cbb45629355e51e361ec5",
+  "checked_at": "2026-11-22T17:30:29.479639+00:00",
+  "scope": "Local payload delta only. Existing capture scheduling and controller laws are unchanged.",
+  "dependencies": [
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredRuleStoreProjection.v",
+      "source_sha256": "a17d5598960819fdad645e3e6e808b9f9aa17bb5bd94aaf1c8a608b3f8530cda",
+      "object_sha256": "2def6174cdc13f21b105ec06fead3a36889406ac83238a264b822b6763cfc7d5"
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredRuleCaptureProjection.v",
+      "source_sha256": "b0799837477011ffa9e75ab41cec1d8127a277984bda27a5a9f8714fc8ddd2ea",
+      "object_sha256": "2f242c0fcf1bfe4e1de628bd6ad8c1fe49a5be26889993400e1218eae967ff53"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime/AuthoredMultiTypeProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.77
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime/AuthoredMultiTypeProjectionAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.359
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "PrattailWpdaRuntime.AuthoredMultiTypeProjection"
+      ],
+      "exit_code": 0,
+      "seconds": 14.03
+    }
+  ],
+  "log": "attempt-2.log",
+  "object_sha256": "33c07bb1c866fc1bdd27cc29fd280934836543c073a28e7ddd8333530bbed33d",
+  "declarations": [
+    "canonical_multi_retains_one_exact_type_child",
+    "macro_marker_retains_one_exact_type_child",
+    "valid_child_reuses_the_prior_typed_target",
+    "canonical_remap_preserves_constructor_and_child",
+    "macro_remap_preserves_constructor_and_child",
+    "unresolved_child_cannot_publish_a_payload",
+    "remap_keeps_exact_reference_count",
+    "both_raw_observations_keep_original_identity",
+    "source_payload_constructors_remain_disjoint",
+    "canonical_multi_keeps_list_semantics_in_both_contexts",
+    "explicit_multiple_scope_reads_the_macro_marker",
+    "macro_marker_cannot_supply_an_ordinary_list"
+  ],
+  "closed_assumptions": 12,
+  "elapsed_seconds": 15.162,
+  "log_sha256": "d04eb17b4363cf3c7aeacbbaba20b927d8ee056b3a0790e6fbfeea9897e06e21"
+}

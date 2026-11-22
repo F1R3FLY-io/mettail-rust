@@ -49,7 +49,8 @@ pub const GRAMMAR_CORE_ABI_V4: u16 = 4;
 pub const GRAMMAR_CORE_ABI_V5: u16 = 5;
 pub const GRAMMAR_CORE_ABI_V6: u16 = 6;
 pub const GRAMMAR_CORE_ABI_V7: u16 = 7;
-pub const GRAMMAR_CORE_ABI_CURRENT: u16 = GRAMMAR_CORE_ABI_V7;
+pub const GRAMMAR_CORE_ABI_V8: u16 = 8;
+pub const GRAMMAR_CORE_ABI_CURRENT: u16 = GRAMMAR_CORE_ABI_V8;
 
 /// A source rule retained with its immutable arena owner during frontend
 /// transport. Arena allocation identity is deliberately distinct from equality
@@ -176,7 +177,7 @@ impl GrammarCoreV1 {
         }
         let bytes = postcard::to_allocvec(&semantic)?;
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"mettail-grammar-core/7\0");
+        hasher.update(b"mettail-grammar-core/8\0");
         hasher.update(&bytes);
         Ok(*hasher.finalize().as_bytes())
     }
@@ -1367,6 +1368,7 @@ mod tests {
             GRAMMAR_CORE_ABI_V4,
             GRAMMAR_CORE_ABI_V5,
             GRAMMAR_CORE_ABI_V6,
+            GRAMMAR_CORE_ABI_V7,
         ] {
             let mut core = one_category_core();
             core.abi = abi;

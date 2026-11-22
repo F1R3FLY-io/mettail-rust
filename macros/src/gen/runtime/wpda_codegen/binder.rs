@@ -2489,38 +2489,9 @@ pub(crate) fn emit_binder_action_entry(
 // Task #139 — THE POSITIONAL GATE
 // ═══════════════════════════════════════════════════════════════════════════
 
-/// What a single AST-variant field IS, in the one vocabulary both the
-/// DEFINITION and the CONSTRUCTION can speak.
-#[derive(PartialEq, Eq, Debug, Clone)]
-pub(crate) enum FieldShapeTag {
-    /// A `v@Tok` capture's text — a bare `String`.
-    TokenText,
-    /// An `m:Ident` param's text — also a bare `String`, and therefore
-    /// positionally confusable with [`FieldShapeTag::TokenText`] unless the two
-    /// are told apart, which is why they are separate tags here.
-    IdentText,
-    /// A `*flt(…)` guest body — `Arc<FltNode>`.
-    GuestBody,
-    /// A parsed sub-term of the named category.
-    Term(String),
-    /// A collection slot: element category + container kind.
-    Collection(String, CollectionType),
-    /// A `?g:Guard` slot — `BehavioralPred`.
-    Predicate,
-    Scope,
-    /// A parameter type `classify_binder_in` does not model. Unreachable from
-    /// the gate (that classifier returns `None` for such a rule, so no action
-    /// entry and no gate call), and named rather than silently coerced so that a
-    /// future widening of the classifier shows up here instead of passing.
-    Unmodelled,
-}
-
-/// One field of a variant: its shape, and whether it is `Option`-wrapped.
-#[derive(PartialEq, Eq, Debug, Clone)]
-pub(crate) struct FieldShape {
-    pub(crate) tag: FieldShapeTag,
-    pub(crate) optional: bool,
-}
+pub(crate) use mettail_prattail::wpda_rule_analysis::binder_action_fields::{
+    FieldShape, FieldShapeTag,
+};
 
 pub(crate) fn constructed_field_shapes(
     rule: &GrammarRule,
@@ -2535,54 +2506,10 @@ pub(crate) fn constructed_field_shapes(
 /// them — read off the same [`crate::gen::capture::field_layout`] that
 /// `gen/types/enums.rs` consumes.
 pub(crate) fn declared_field_shapes(layout: &crate::gen::capture::FieldLayout) -> Vec<FieldShape> {
-    use crate::gen::capture::FieldSlotSource;
-    let mut out = Vec::with_capacity(layout.slots.len());
-    for slot in &layout.slots {
-        let tag = match &slot.source {
-            FieldSlotSource::TokenText { .. } => FieldShapeTag::TokenText,
-            FieldSlotSource::GuestBody { .. } => FieldShapeTag::GuestBody,
-            FieldSlotSource::Param(TermParam::GuardBody { .. }) => FieldShapeTag::Predicate,
-            FieldSlotSource::Param(
-                TermParam::Abstraction { .. } | TermParam::MultiAbstraction { .. },
-            ) => FieldShapeTag::Scope,
-            FieldSlotSource::Param(TermParam::Simple { ty, .. }) => {
-                if let Ok((_, ident)) = ty.physical_category() {
-                    let name = ident.to_string();
-                    match mettail_ast::grammar::NonTerminalKind::classify(&name) {
-                        mettail_ast::grammar::NonTerminalKind::Ident => FieldShapeTag::IdentText,
-                        _ => FieldShapeTag::Term(name),
-                    }
-                } else {
-                    match ty.without_refinement() {
-                        TypeExpr::Collection { coll_type, element } => {
-                            match element.physical_category() {
-                                Ok((_, elem)) => {
-                                    FieldShapeTag::Collection(elem.to_string(), coll_type.clone())
-                                },
-                                Err(_) => FieldShapeTag::Unmodelled,
-                            }
-                        },
-                        TypeExpr::Map { key, value } => {
-                            match (key.physical_category(), value.physical_category()) {
-                                (Ok((_, key)), Ok((_, value))) if key == value => {
-                                    FieldShapeTag::Collection(
-                                        key.to_string(),
-                                        CollectionType::HashMap,
-                                    )
-                                },
-                                _ => FieldShapeTag::Unmodelled,
-                            }
-                        },
-                        _ => FieldShapeTag::Unmodelled,
-                    }
-                }
-            },
-            // `field_layout` flattens opt-groups, so an `Optional` is never a slot.
-            FieldSlotSource::Param(TermParam::Optional { .. }) => FieldShapeTag::Unmodelled,
-        };
-        out.push(FieldShape { tag, optional: slot.optional });
-    }
-    out
+    mettail_prattail::wpda_rule_analysis::binder_action_fields::declared_field_shapes_in(
+        &MacroBinderSyntaxReader,
+        layout,
+    )
 }
 
 /// ★ THE GATE. `Some(message)` iff the variant the DEFINITION will write and the

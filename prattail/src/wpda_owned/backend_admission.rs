@@ -376,12 +376,63 @@ impl PreparationBudget {
         self.descriptors(&descriptors.synthesis)
     }
 
+    pub(super) fn action_observation_tariff<P>(
+        &mut self,
+        descriptors: &OwnedWpdaDescriptors<P>,
+    ) -> Result<(usize, usize), RuntimeError> {
+        let before = (self.slots, self.bytes);
+        self.actions_and_routing(descriptors)?;
+        let retained = retained_action_slots(&descriptors.synthesis)?;
+        let slots = before
+            .0
+            .checked_sub(self.slots)
+            .and_then(|slots| slots.checked_add(retained))
+            .ok_or_else(exhausted)?;
+        let bytes = retained_action_bytes(retained)?
+            .checked_add(before.1.checked_sub(self.bytes).ok_or_else(exhausted)?)
+            .ok_or_else(exhausted)?;
+        Ok((slots, bytes))
+    }
+
     /// Each owned prefix-index map, fixed-token key and route reference is
     /// charged before it is allocated. The keys borrow descriptor spellings,
     /// so no source-string payload is copied by this index.
     pub(super) fn prefix_route_slots(&mut self, count: usize) -> Result<(), RuntimeError> {
         self.slots(count)
     }
+}
+
+fn retained_action_row_slots(syntax: usize) -> Result<usize, RuntimeError> {
+    syntax
+        .checked_mul(2)
+        .and_then(|slots| slots.checked_add(2))
+        .ok_or_else(exhausted)
+}
+
+fn retained_action_bytes(slots: usize) -> Result<usize, RuntimeError> {
+    slots.checked_mul(13).ok_or_else(exhausted)
+}
+
+fn retained_action_slots<P>(synthesis: &AuthoredSynthesisOutput<P>) -> Result<usize, RuntimeError> {
+    synthesis
+        .per_category
+        .iter()
+        .flatten()
+        .try_fold(0usize, |total, payload| {
+            let Some(AuthoredNode::Rule(rule)) = synthesis.store.get(payload.rule.0) else {
+                return Err(exhausted());
+            };
+            let syntax = match rule.syntax_pattern {
+                Some(id) => match synthesis.store.get(id.0) {
+                    Some(AuthoredNode::Syntax(items)) => items.len(),
+                    _ => return Err(exhausted()),
+                },
+                None => 0,
+            };
+            total
+                .checked_add(retained_action_row_slots(syntax)?)
+                .ok_or_else(exhausted)
+        })
 }
 
 /// Count actual shallow vector entries and immediate arena references. A Rule
@@ -532,5 +583,59 @@ mod tests {
             .expect("two receipt occurrences");
         assert_eq!(once.bytes - twice.bytes, 2 * "Expr".len());
         assert_eq!(once.slots - twice.slots, 1);
+    }
+
+    #[test]
+    fn retained_action_tariff_refuses_arithmetic_overflow() {
+        let largest = (usize::MAX - 2) / 2;
+        assert_eq!(retained_action_row_slots(largest).unwrap(), 2 + 2 * largest);
+        assert!(retained_action_row_slots(largest + 1).is_err());
+        assert!(retained_action_row_slots(usize::MAX).is_err());
+        let width = 13;
+        assert_eq!(retained_action_bytes(usize::MAX / width).unwrap(), usize::MAX / width * width);
+        assert!(retained_action_bytes(usize::MAX / width + 1).is_err());
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn retained_action_tariff_covers_every_candidate_row(
+            lengths in proptest::collection::vec(proptest::option::of(0usize..32), 0..16),
+            repeats in 1usize..5,
+        ) {
+            use proptest::prelude::*;
+            use crate::wpda_rule_analysis::authored_synthesis::AuthoredRuleOrigin;
+            let mut store = AuthoredRuleStore::new();
+            let name = AuthoredNameId(store.try_push(AuthoredNode::Name(AuthoredName {
+                spelling: "Expr".into(), equality_class: 0,
+            })).unwrap());
+            let mut rows = Vec::new();
+            for (index, length) in lengths.iter().enumerate() {
+                let syntax_pattern = length.map(|length| mettail_grammar_core::AuthoredSyntaxId(
+                    store.try_push(AuthoredNode::Syntax(vec![AuthoredSyntax::Literal("x".into()); length])).unwrap(),
+                ));
+                let rule = AuthoredRuleId(store.try_push(AuthoredNode::Rule(AuthoredRule {
+                    label: name, category: name,
+                    source_body_present: SourceObservation::Known(false),
+                    explicit_fold: SourceObservation::Known(false),
+                    term_context: None, syntax_pattern, items: vec![],
+                })).unwrap());
+                rows.push(AuthoredRulePayload {
+                    rule,
+                    origin: if index % 2 == 0 { AuthoredRuleOrigin::Synthetic } else {
+                        AuthoredRuleOrigin::User { roster_index: index, production_index: 0 }
+                    },
+                });
+            }
+            let synthesis = AuthoredSynthesisOutput {
+                store, categories: vec!["Expr".into(); repeats],
+                per_category: vec![rows; repeats], source_order: vec![], policy: (),
+            };
+            let expected = repeats * lengths.iter().map(|length| 2 + 2 * length.unwrap_or(0)).sum::<usize>();
+            let slots = retained_action_slots(&synthesis).unwrap();
+            prop_assert_eq!(slots, expected);
+            prop_assert_eq!(retained_action_bytes(slots).unwrap(), expected * 13);
+        }
     }
 }

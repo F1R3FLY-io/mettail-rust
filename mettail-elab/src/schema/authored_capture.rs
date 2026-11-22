@@ -677,7 +677,7 @@ impl<'a> AuthoredCaptureSource for Source<'a, '_> {
                     domain: AuthoredTypeId(Handle::Type(domain)),
                     codomain: AuthoredTypeId(Handle::Type(codomain)),
                 },
-                TypeExpr::Multi(inner) => AuthoredType::MultiBinder {
+                TypeExpr::Multi(inner) => AuthoredType::Multi {
                     inner: AuthoredTypeId(Handle::Type(inner)),
                 },
                 TypeExpr::Collection(kind, key, value) => match (kind, value) {
@@ -860,6 +860,44 @@ mod tests {
     use super::*;
     use crate::canonical::{RhoValue, MAX_CANONICAL_STRING_BYTES};
     use std::collections::BTreeMap;
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+        #[test]
+        fn generated_canonical_multi_capture_preserves_source_role(salt in 0u16..1000, multiple in proptest::bool::ANY) {
+            let element = format!("Element{salt}");
+            let result = format!("Result{salt}");
+            let rules = [term(Some(vec![
+                Param::Plain { name: "values".into(), ty: TypeExpr::Multi(Box::new(TypeExpr::Base(element.clone()))) },
+                Param::Binder {
+                    binder: "x".into(), body: "body".into(), multiple,
+                    ty: TypeExpr::Arrow(Box::new(TypeExpr::Multi(Box::new(TypeExpr::Base(element.clone())))), Box::new(TypeExpr::Base(result.clone()))),
+                },
+            ]), TermBody::Judgement(vec![]))];
+            let captured = capture(&rules).unwrap();
+            let mut multis = 0;
+            let mut arrows = 0;
+            for id in 0..captured.store.len() as u32 {
+                match node(&captured.store, id) {
+                    AuthoredNode::Type(AuthoredType::Multi { inner }) => {
+                        multis += 1;
+                        let AuthoredNode::Type(AuthoredType::Base(name)) = node(&captured.store, inner.0) else { panic!("source element type") };
+                        proptest::prop_assert_eq!(&named(&captured.store, *name).spelling, &element);
+                    },
+                    AuthoredNode::Type(AuthoredType::MultiBinder { .. }) => proptest::prop_assert!(false, "canonical capture cannot produce a macro marker"),
+                    AuthoredNode::Type(AuthoredType::Arrow { domain, codomain }) => {
+                        arrows += 1;
+                        proptest::prop_assert!(matches!(node(&captured.store, domain.0), AuthoredNode::Type(AuthoredType::Multi { .. })), "canonical domain remains Multi");
+                        let AuthoredNode::Type(AuthoredType::Base(name)) = node(&captured.store, codomain.0) else { panic!("source result type") };
+                        proptest::prop_assert_eq!(&named(&captured.store, *name).spelling, &result);
+                    },
+                    _ => {},
+                }
+            }
+            proptest::prop_assert_eq!(multis, 2);
+            proptest::prop_assert_eq!(arrows, 1);
+        }
+    }
 
     fn header_fixture() -> LanguageSchema {
         let mut schema = super::super::decode(&RhoValue::Map(BTreeMap::from([
@@ -1832,7 +1870,7 @@ mod tests {
         }
         assert!((0..c.store.len() as u32).any(|id| matches!(
             node(&c.store, id),
-            AuthoredNode::Type(AuthoredType::MultiBinder { inner })
+            AuthoredNode::Type(AuthoredType::Multi { inner })
                 if matches!(node(&c.store, inner.0), AuthoredNode::Type(AuthoredType::Base(name))
                     if named(&c.store, *name).spelling == "Hidden")
         )));

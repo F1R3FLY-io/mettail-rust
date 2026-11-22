@@ -1,0 +1,7 @@
+Running as unit: run-p3339716-i74498008.scope; invocation ID: cd448634bcd0412c92b2756a40dfdbc2
+
+running 1 test
+test gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_refined_payload_and_unsupported_identity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 983 filtered out; finished in 0.01s
+

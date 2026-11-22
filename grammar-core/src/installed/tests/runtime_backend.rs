@@ -423,6 +423,40 @@ proptest::proptest! {
     #![proptest_config(proptest::test_runner::Config::with_cases(64))]
 
     #[test]
+    fn installed_context_borrows_exact_prepared_metadata(
+        repeats in 1usize..8,
+        epoch in proptest::num::u8::ANY,
+    ) {
+        use proptest::prelude::*;
+        let factory = Arc::new(RecordingFactory { epoch: [epoch; 32], ..Default::default() });
+        let table = InstalledLanguageTable::with_runtime_factory(factory.clone());
+        let grant = install(&table, LanguageRights::all());
+        let language = table.authorize(&grant.handle, LanguageRight::Observe).unwrap();
+        let before = crate::image::executable_verification_count();
+        let InstalledParser::Runtime { image, admission_limits, backend, .. } = &language.parser else {
+            panic!("runtime fixture");
+        };
+        for _ in 0..repeats {
+            let (admission, observed) = language.runtime_parser_context().unwrap();
+            prop_assert!(std::ptr::eq(admission.grammar(), language.core()));
+            prop_assert!(std::ptr::eq(admission.image(), image.as_ref()));
+            prop_assert_eq!(admission.limits(), *admission_limits);
+            prop_assert!(std::ptr::eq(observed, backend.as_ref()));
+            let concrete = (observed as &dyn std::any::Any).downcast_ref::<RecordingBackend>().unwrap();
+            prop_assert!(Arc::ptr_eq(&concrete.state, &factory.state));
+        }
+        prop_assert_eq!(factory.state.preparations.load(Ordering::SeqCst), 1);
+        prop_assert!(factory.state.invocations.lock().unwrap().is_empty());
+        prop_assert_eq!(crate::image::executable_verification_count(), before);
+        let static_grant = table.install_static(
+            core("StaticContext"), Arc::new(StaticAdapter), "typed-test/1", LanguageRights::all(),
+            "compile-time/1", UNICODE, "caps/1", [0; 32],
+        ).unwrap();
+        let static_language = table.authorize(&static_grant.handle, LanguageRight::Observe).unwrap();
+        prop_assert!(static_language.runtime_parser_context().is_none());
+    }
+
+    #[test]
     fn installed_admission_reuse_preserves_request_checks(
         repeats in 1usize..8,
         request_limit in 1u32..256,

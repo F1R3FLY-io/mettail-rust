@@ -31,6 +31,7 @@ pub mod authored_normalization;
 pub mod authored_prefix;
 pub mod authored_synthesis;
 pub mod binder;
+pub mod binder_action_fields;
 pub mod cast_participation;
 pub mod census;
 pub mod collection;

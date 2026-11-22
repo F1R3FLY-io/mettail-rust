@@ -961,6 +961,9 @@ mod tests {
             core::GRAMMAR_CORE_ABI_V2,
             core::GRAMMAR_CORE_ABI_V3,
             core::GRAMMAR_CORE_ABI_V4,
+            core::GRAMMAR_CORE_ABI_V5,
+            core::GRAMMAR_CORE_ABI_V6,
+            core::GRAMMAR_CORE_ABI_V7,
         ] {
             let mut old_grammar = language_core_to_value(&comprehensive_language()).unwrap();
             let RhoValue::Map(envelope) = &mut old_grammar else {

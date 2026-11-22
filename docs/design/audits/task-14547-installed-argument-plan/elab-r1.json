@@ -1,0 +1,59 @@
+{
+  "task_id": 14547,
+  "started_at": "2026-11-22T18:17:02.870795+00:00",
+  "completed_at": "2026-11-22T18:18:46.658392+00:00",
+  "seconds": 103.788,
+  "command": [
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-elab",
+    "--lib",
+    "--",
+    "generated_canonical_multi_capture_preserves_source_role",
+    "structural_arm_rejects_every_stale_identity_before_reinterpretation",
+    "--test-threads=1"
+  ],
+  "environment_overrides": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "RUST_TEST_THREADS": "1",
+    "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "resource_scope": {
+    "MemoryMax": "12G",
+    "MemorySwapMax": 0
+  },
+  "source_sha256": {
+    "prattail/src/wpda_rule_analysis/binder_action_fields.rs": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "bc4f2dc052aaa22e63ff8231cbf493ef2313171dd6614ce098bdffb4f3c9b1be",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs": "1a284796ab52f5e5584b1ce5d21fa9cd355fddb0a2d72a292589d5988546edec",
+    "rholang-runtime/src/installed_flt/argument_types.rs": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241",
+    "grammar-core/src/authored.rs": "feef59cf8c04e25452c1c86cdf76643b96b32b733e52e54d4f5ea70af694d786",
+    "grammar-core/src/authored_capture.rs": "0cf42a1553627856fbe942807c3344933636e1a2840d18db92e629a1d91396e3",
+    "grammar-core/src/core.rs": "eb57f808e5608805af01b529f0b8e601b7844b0fd26f8e13bef1946824952346",
+    "grammar-core/src/installed.rs": "30557a88759667eb3dfdf85757991d347f933c63e19f203ee1717e2d5c0e1d16",
+    "grammar-core/src/installed/tests/runtime_backend.rs": "643ca9e25ee55523d6d6420a38b39c4804b3979985a02e75bc082003c127ae1b",
+    "macros/src/gen/runtime/wpda_codegen/binder.rs": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be",
+    "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs": "fd500f25be573b82589fcea6a7b8c708330ca04fb33715753a3c46bed6ef5664",
+    "mettail-elab/src/core_value.rs": "b716351241bbd0d6b8b9b311057507a8425e6aebd9bed9ed52d4481b319af249",
+    "mettail-elab/src/schema/authored_capture.rs": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e",
+    "prattail/src/wpda_owned/backend.rs": "72111b1e28db1416ad5fc2a8decad9716b4f9de69fe1a185dbb2701de8fbe3f3",
+    "prattail/src/wpda_owned/backend_admission.rs": "add5e674f90f70e0ece453c96263afd0b6cd4dee7c6a201207e2c3e4d3f469b2",
+    "prattail/src/wpda_rule_analysis.rs": "a94dfaafe1824b0b69481a48d38d77b76289af12544a7b2aa18d4d219cfc6311",
+    "prattail/src/wpda_rule_analysis/authored.rs": "52ad8921b4b4160d01645e3f5e4551ae735dd42875e7bb0e19acde089c179e5b",
+    "rholang-runtime/src/installed_flt.rs": "394845a55017fac9d377ffdd45b82972f1a2a7db67ba515750dc2f44f3e4dacb"
+  },
+  "exit_code": 0,
+  "passed": 2,
+  "summary": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 282 filtered out; finished in 0.06s"
+  ],
+  "log": "elab-r1.log",
+  "log_sha256": "f3d5e9df91e04346f32ef11f69291005ae86ad526d8f820e637fb78ea96f6575"
+}

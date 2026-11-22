@@ -23,9 +23,9 @@ use crate::wpda_rule_analysis::{
 use crate::wpda_runtime::{ActionInvocationError, RealizationError, WpdaResolveResult};
 use crate::wpda_walker::{WalkerResourceError, WalkerResourceLimits, WpdaWalker};
 use mettail_grammar_core::{
-    CategoryId, KeywordReservation, ParseWeight, ParserImageAdmissionLimits, RuntimeError,
-    RuntimeLexicalSession, RuntimeParserAdmission, RuntimeParserBackend, RuntimeParserFactory,
-    RuntimePolicy, WeightedParse,
+    CategoryId, InstalledLanguage, KeywordReservation, ParseWeight, ParserImageAdmissionLimits,
+    RuntimeError, RuntimeLexicalSession, RuntimeParserAdmission, RuntimeParserBackend,
+    RuntimeParserFactory, RuntimePolicy, WeightedParse,
 };
 use std::sync::Arc;
 
@@ -39,10 +39,160 @@ struct PreparedBackend {
     primary: CategoryId,
     contextual_keywords: Vec<String>,
     admission: ParserImageAdmissionLimits,
+    observation_slots: usize,
+    observation_bytes: usize,
+}
+
+pub struct InstalledDescriptors<'a> {
+    pub admission: RuntimeParserAdmission<'a>,
+    pub descriptors: &'a OwnedWpdaDescriptors<()>,
+    pub observation_slots: usize,
+    pub observation_bytes: usize,
+}
+
+pub fn installed_descriptors(language: &InstalledLanguage) -> Option<InstalledDescriptors<'_>> {
+    let (admission, backend) = language.runtime_parser_context()?;
+    let backend = (backend as &dyn std::any::Any).downcast_ref::<PreparedBackend>()?;
+    Some(InstalledDescriptors {
+        admission,
+        descriptors: &backend.descriptors,
+        observation_slots: backend.observation_slots,
+        observation_bytes: backend.observation_bytes,
+    })
 }
 
 fn preparation_error(error: impl std::fmt::Debug) -> RuntimeError {
     RuntimeError::Image(format!("shared WPDA preparation: {error:?}"))
+}
+
+#[cfg(test)]
+mod observation_tests {
+    use super::*;
+    use mettail_grammar_core::*;
+    use proptest::prelude::*;
+
+    fn grammar(category: &str) -> GrammarCoreV1 {
+        let mut grammar = GrammarCoreV1::new("borrowed-backend");
+        grammar.categories.push(Category {
+            id: CategoryId(0),
+            name: category.into(),
+            carrier: Carrier::Dynamic,
+            primary: true,
+            admits_variables: false,
+        });
+        let mut store = AuthoredRuleStore::new();
+        let name = AuthoredNameId(
+            store
+                .try_push(AuthoredNode::Name(AuthoredName {
+                    spelling: category.into(),
+                    equality_class: 0,
+                }))
+                .unwrap(),
+        );
+        grammar.authored = Some(
+            store
+                .with_declarations(AuthoredDeclarations {
+                    categories: vec![AuthoredCategoryDeclaration {
+                        name,
+                        data_observation: SourceObservation::Known(true),
+                        native: None,
+                        collection: None,
+                        byte_observation: SourceObservation::Known(false),
+                        literal_observation: SourceObservation::Known(None),
+                        element_observation: SourceObservation::Known(None),
+                    }],
+                    tokens: vec![],
+                    global_tokens: vec![],
+                    modes: vec![],
+                })
+                .unwrap(),
+        );
+        grammar.authored_bindings = Some(AuthoredDeclarationBindings {
+            categories: vec![CategoryId(0)],
+            tokens: vec![],
+            modes: vec![],
+        });
+        grammar.wpda_original_occurrences = Some(vec![]);
+        grammar
+    }
+
+    fn install(category: &str, factory: Arc<dyn RuntimeParserFactory>) -> Arc<InstalledLanguage> {
+        let core = grammar(category);
+        let image = crate::runtime_backend::compile_parser_image(&core).unwrap();
+        let table = InstalledLanguageTable::with_runtime_factory(factory);
+        let grant = table
+            .install_runtime(
+                core,
+                image,
+                LanguageRights::from_rights([LanguageRight::Observe]),
+                RUNTIME_COMPILER_ABI,
+                RUNTIME_UNICODE_ABI,
+                "borrow-test/1",
+                [0; 32],
+            )
+            .unwrap();
+        table
+            .authorize(&grant.handle, LanguageRight::Observe)
+            .unwrap()
+    }
+
+    struct OtherBackend;
+
+    impl RuntimeParserBackend for OtherBackend {
+        fn parse(
+            &self,
+            _: &RuntimeLexicalSession<'_, '_, '_>,
+            _: Option<CategoryId>,
+            _: RuntimePolicy,
+        ) -> Result<Vec<WeightedParse>, RuntimeError> {
+            panic!("observation does not parse")
+        }
+    }
+
+    impl RuntimeParserFactory for OtherBackend {
+        fn semantic_commitment(&self) -> [u8; 32] {
+            [91; 32]
+        }
+
+        fn prepare(
+            &self,
+            _: RuntimeParserAdmission<'_>,
+        ) -> Result<Arc<dyn RuntimeParserBackend>, RuntimeError> {
+            Ok(Arc::new(OtherBackend))
+        }
+    }
+
+    #[test]
+    fn installed_descriptors_distinguish_other_runtime_backends() {
+        let language = install("Expr", Arc::new(OtherBackend));
+        assert!(language.runtime_parser_context().is_some());
+        assert!(installed_descriptors(&language).is_none());
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(32))]
+
+        #[test]
+        fn installed_descriptors_borrow_prepared_source_and_tariff(
+            category in "[A-Z][a-z]{0,5}",
+            repeats in 1usize..5,
+        ) {
+            let language = install(&category, Arc::new(SharedWpdaRuntimeFactory));
+            let (admission, backend) = language.runtime_parser_context().unwrap();
+            let prepared = (backend as &dyn std::any::Any).downcast_ref::<PreparedBackend>().unwrap();
+            let mut budget = PreparationBudget::new(admission.limits());
+            let expected = budget.action_observation_tariff(&prepared.descriptors).unwrap();
+            for _ in 0..repeats {
+                let observed = installed_descriptors(&language).unwrap();
+                prop_assert!(std::ptr::eq(observed.descriptors, &prepared.descriptors));
+                prop_assert!(std::ptr::eq(observed.admission.grammar(), language.core()));
+                prop_assert!(std::ptr::eq(observed.admission.image(), language.parser_image().unwrap()));
+                prop_assert_eq!(observed.admission.limits(), admission.limits());
+                prop_assert_eq!((observed.observation_slots, observed.observation_bytes), expected);
+                prop_assert_eq!(&observed.descriptors.synthesis.categories, &[category.clone()]);
+            }
+        }
+    }
 }
 
 impl RuntimeParserFactory for SharedWpdaRuntimeFactory {
@@ -112,7 +262,8 @@ impl RuntimeParserFactory for SharedWpdaRuntimeFactory {
             },
         )
         .map_err(preparation_error)?;
-        budget.actions_and_routing(&descriptors)?;
+        let (observation_slots, observation_bytes) =
+            budget.action_observation_tariff(&descriptors)?;
         let absorption = derive_absorption_rows_admitted(admitted_grammar, &descriptors)
             .map_err(preparation_error)?;
         let categories = authored_action_categories_admitted(admitted_grammar, &descriptors)
@@ -137,6 +288,8 @@ impl RuntimeParserFactory for SharedWpdaRuntimeFactory {
             primary,
             contextual_keywords,
             admission: limits,
+            observation_slots,
+            observation_bytes,
         }))
     }
 }

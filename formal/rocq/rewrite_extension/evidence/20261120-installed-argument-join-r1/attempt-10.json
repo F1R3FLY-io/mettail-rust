@@ -1,0 +1,543 @@
+{
+  "task_id": 14547,
+  "status": "passed",
+  "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+  "source_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+  "checked_at": "2026-11-20T21:50:59.908532+00:00",
+  "dependency_receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+  "dependency_receipt_sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49",
+  "unchanged_dependencies": [
+    {
+      "module": "PrattailWpdaRuntime.TermParamReaderProjection",
+      "source_sha256": "bcae187c2939d805eef44dcf822ad6188cf87055d6edcdfc157ae7a1b56f3389",
+      "object_sha256": "c5538221f861c127f91ef4342361bbf822e07ed01f1a5cc998dd2842084a4e0d"
+    },
+    {
+      "module": "PrattailWpdaRuntime.TermContextItemsProjection",
+      "source_sha256": "cb0fa4d832e69f7ce2f4ebb50fe7d1eab14c4072eb4935528c950c7a9b8834d3",
+      "object_sha256": "643e0611ceabe85b772806fec2dbaa1b58f1db5657d3d776c092ea4b9dcf92f0"
+    },
+    {
+      "module": "RuntimeGrammar.CapabilitySeparation",
+      "source_sha256": "a6b4d4926b1b662597e43d3174ebdd658855e669911b709623caf4b0964fe814",
+      "object_sha256": "a0edc7fe574914a3f4d12696b27975fa97b1ef029bdec0845f2cdac8b0e287e1"
+    },
+    {
+      "module": "RuntimeGrammar.InstalledLanguageAuthority",
+      "source_sha256": "a23e3041e96482d3c4fd0566555b4dc9b8e07a789d499e7eb2803ae96b2e1439",
+      "object_sha256": "51bd85c612c987065dfb8f92ec555d83aff66e30fa332336610652b0a910ebe5"
+    },
+    {
+      "module": "Dovetail.Requirements.MeTTaILRewriteCoverage",
+      "source_sha256": "e0f9186b58595d29c2ad71dc68277c64738f0ae9665cb504ef4910d31b1d04f3",
+      "object_sha256": "50a9b84cf2aa0fcb74e7c6b477be25f3440f073fd84aa28d84aabedd727ea38c"
+    },
+    {
+      "module": "Dovetail.Lowering.CollectionAcLowering",
+      "source_sha256": "d40008abfcc1a1148b9ebd43672b3239e84f804e8172256f75099c4e0a92eaed",
+      "object_sha256": "e30ac832955266cd8463face416cdcde76481167a05169205b5598475b966368"
+    },
+    {
+      "module": "RuntimeGrammar.CollectionComprehension",
+      "source_sha256": "75b60155e2fe0d863122662596e31dd6736daf50df1f0ffab4fbb52da053e9af",
+      "object_sha256": "3f1c162246f26f0e1d20f4bcfcda4f52675a33d9db882950fe174c145ed1d167"
+    },
+    {
+      "module": "RuntimeGrammar.SemanticTransitionKernel",
+      "source_sha256": "83e32c07ce9939bea3794970e8deae39026d2c6ce5af53054ee373691de0e92c",
+      "object_sha256": "eff6a04422675bb803174cc5da22fa253f2cff74e4362674de4ec8abafb91d3a"
+    },
+    {
+      "module": "RuntimeGrammar.InstalledFltJudgments",
+      "source_sha256": "cdb7e0e04fc35c1fc99fc410f78ed759e80d0cce03b89d52e318d348690f5764",
+      "object_sha256": "8d8cde885d90ad7a69746ea3886fcd30a898c0544183aa968e8f8d6330efc734"
+    },
+    {
+      "module": "RuntimeGrammar.ReflectedHeadEnrollment",
+      "source_sha256": "d2c90d07e0498e8752a2f810610adbeb596f3625e9b2052bd1b69bdf79def77c",
+      "object_sha256": "86cb23ed54986d6243ad37ffe2a70c44e53b8799885b252f5a8174f71d030d5b"
+    },
+    {
+      "module": "RuntimeGrammar.KernelOperatorMaterialization",
+      "source_sha256": "5c3a7c97bffbc78b6aa59d39043a5ddd0796daf8ca1120b8c6082b03c9b6d65f",
+      "object_sha256": "f5818e093a853d7627b5b543c828a90557ccf79a0268c8851fd4b10d5d505350"
+    },
+    {
+      "module": "IntegratedRewrite.NamedRewriteGraphs",
+      "source_sha256": "c2c5fa92b06cd886b9cf22d8c6e8718c5779565df22d8b00761d1e5788cc04db",
+      "object_sha256": "7baa7452bbb64089ab1fc5298470e7acba7b668d6de2a8ce0e92e62384a6e1a6"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyNormalization",
+      "source_sha256": "cdf13c500ab72ebd72d17f9f0f98bc17ddab8ff99be2b85bf54b18399667dc95",
+      "object_sha256": "a8aa508c5e50b10cbfcc8be7b8c33a1c53039735ea745b0d647c2ccf76317cfc"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyAllocator",
+      "source_sha256": "40a9e6a4adfbad244b0e3561352ff01fea1ba7a8d6687bf5b784842db44aa025",
+      "object_sha256": "9f9546a5266d49d352c025d4d58eacbdd64c655d65efaa658e1c87ccb747e377"
+    },
+    {
+      "module": "IntegratedRewrite.MonikerLeafOperations",
+      "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "object_sha256": "8d032f39a4e73b72df7858ae1681fa664a006ad65962152dbbc7997be01f2045"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyExtraction",
+      "source_sha256": "92e99bef2570e63366765c3a6476ff4e823b3df0ca60484b528350e6c78adccc",
+      "object_sha256": "5d06f69d4579c7f5efca1d39415cf3cc166eca830469d39ab9e16a0254f740a5"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyPremises",
+      "source_sha256": "0b96fd1dd20a51da12bd905115d6c41f2cb5fdb80ce6308406c9d43d2ccdde3c",
+      "object_sha256": "cceed3855bd384f1ef4556c6c429e3216b402164a04f0e64b8f2157da26919db"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyBoundary",
+      "source_sha256": "bb8038b2f806c219cd72f97af6e80bb54fa02fe8c81266873abaaeef4d98ef50",
+      "object_sha256": "5266a6aaf9454856b83336405c6dba1c0977c68f1eef11c8819c7b592271ffac"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyAuthored",
+      "source_sha256": "8fbbb4b08357ffcfd07cf2d0f52a20f6b386cf0abc9625902575bf0811d16355",
+      "object_sha256": "6d7bbe58688979324372ed338f680497155ec4db27dc78ac68b295cddfc71645"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyFocus",
+      "source_sha256": "06bf9e862104af673695f0e69382291e05c6a75fe9a13694dcff31d2d81ad56c",
+      "object_sha256": "73bca9fd78d68fab37fa8ebfb65b72c4d0c9d2801234d774f6056614f6885778"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFamilyDescriptors",
+      "source_sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "object_sha256": "3feaf997450e18477b512b0bbdd9692031498ae727af81970d75a837be9b7574"
+    },
+    {
+      "module": "RhoBridge.DeBruijnSubstTRS",
+      "source_sha256": "993fcae10c9d9231923295936042f54d6b06cabe8c3fa85a9845289732ff61fa",
+      "object_sha256": "a1f626b59a7f4618e989e4b18184351c1da08d797be42293d7cfb138a5b560e2"
+    },
+    {
+      "module": "RhoBridge.MonikerScopeInstantiation",
+      "source_sha256": "3f5581aac0277b96b2766aa8558297fb425c60f892961a55f11c731025840177",
+      "object_sha256": "4d6b855226648c9c227d23fb5e8afd00f9b3cb588a4b563df5069f53f80123cc"
+    },
+    {
+      "module": "IntegratedRewrite.TypedRewriteContext",
+      "source_sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "object_sha256": "32b4339fff65dd337bcf839cfbbd4cc65d2994a43fa02a212de0ef64f1f3ae2a"
+    },
+    {
+      "module": "RuntimeGrammar.ExecutableTheoryCore",
+      "source_sha256": "3335e94873e6a6a3372e16836bc5f16861b51a608114d5fcef5560a20d5aa1aa",
+      "object_sha256": "5f362503190d8f58c32fc946f8c19e3b4a3eb0dfe58fafbec059ec9693c4a4d9"
+    },
+    {
+      "module": "RuntimeGrammar.SemanticIntrinsics",
+      "source_sha256": "0c99f12bb942767a1e0e4aa7bd3fda03900024ce66a7a658f50999c4f2649a03",
+      "object_sha256": "fa653205d36bc9686eee9a9c128776d3c4d1eba1090275620a93704908cf0b60"
+    },
+    {
+      "module": "RuntimeGrammar.CanonicalSemanticTermImage",
+      "source_sha256": "3b4e97d3bee12c88d3493b2f30771481bca4cbc249614e467eaf13a6c6d082d5",
+      "object_sha256": "d5767d50a2be6479cbabfe6115f1e7820e624a1a4985eb6db7b5de3b83c3daf7"
+    },
+    {
+      "module": "RuntimeGrammar.AuthoredSourceExecution",
+      "source_sha256": "a7796aef0ab2967f317e17d109816e2de315771435187533f0077b806a636da4",
+      "object_sha256": "9fc14b7af37620db24927eaa966a1660fa262a3e9ecac36d2ccd2ba7f3b8adac"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidence",
+      "source_sha256": "8612168f29aac391aaaa8fb7bc72eddab1d3f341be5cc1f53207aa0e08d2859e",
+      "object_sha256": "10bc5ffa88f4109d2aab53bab579b157c6c2985865676348b7b48366505bbb0b"
+    },
+    {
+      "module": "RuntimeGrammar.StructuralProjectionImage",
+      "source_sha256": "9e22ad340ca578ffaebb32f98d6257bf6103171dc4e4cb4106f8aa12944d2d6e",
+      "object_sha256": "d52a58794eda6ac7b40cab5b7453b40f7a877f938382d953981d912225174353"
+    },
+    {
+      "module": "RuntimeGrammar.TaggedReconstructionDispatch",
+      "source_sha256": "78ee1f8e2c52b5df042332b54deaea02b25fe5477043f474a97df36d6ae0c390",
+      "object_sha256": "ce6bd3f16992151972dc41c8d6e015d38850057a3876e6c2542a7d9abe2af6ed"
+    },
+    {
+      "module": "RuntimeGrammar.TaggedReconstructionMachine",
+      "source_sha256": "94688414a0b323dd1cb64b4016052f4aa30d6d89f0cde3d2f36d92e71ac7566a",
+      "object_sha256": "1decd60c7da84b6a7f6e58b05fb2c945e5bf813405a779b0d265b6fdccf1be9f"
+    },
+    {
+      "module": "RuntimeGrammar.GeneratedSemanticAdapter",
+      "source_sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b",
+      "object_sha256": "9dbf7383bbcffe857e651765d793bda0a5212531d5e331ae8ebd2fa42bc9fbe3"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteEvidenceRepresentation",
+      "source_sha256": "4791b11b85dc54a4e0a4f35a2cac1fbdc4bd63f68e754c44f85b73cf4dc7a2c5",
+      "object_sha256": "42d1fa5e9164a052baf3513580e6bafd4f771dfdbfab13688e2ba3d83291ae97"
+    },
+    {
+      "module": "RuntimeGrammar.AuthoredTermConstruction",
+      "source_sha256": "44ef6399f267955bb2f927b13ab41450c915c3645f36830291f2365ad049623e",
+      "object_sha256": "c9564a4ddc2df302ea1a2041d81d2de67f82fb85e657c103edcb726612530652"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteSourceValueView",
+      "source_sha256": "ef2fb80aecbe44bf1dd8636c674e123bb29632346f9131342f58d52be5cf5123",
+      "object_sha256": "3936f860f0828d57f77101cde72600ef4c732311090680e760573bf223778ba3"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteObjectScopeView",
+      "source_sha256": "bd336f8d0d9d7009370b274c2780a3f5c032e4b490462de08ef36097e8b7b341",
+      "object_sha256": "8fe3bd9ee54fa8a1b260ad15af09f02c322b951c796c1be75d6af08dacf4581b"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteStructuralScopeReadback",
+      "source_sha256": "ac68b5c14ee4f3fb8e9841c1f6bbef46126daa91ce90f5851df94847ae3254ef",
+      "object_sha256": "93b2456dad3222a3df7a135bf20c58ab843b1670fac28bc30f61c10be96c7d93"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionRoots",
+      "source_sha256": "a7ff88911c4ad704956c80be68f3b7b28bccc53d5fd9d85a0eee0967ece7331f",
+      "object_sha256": "ab67beaa2e744df41cd082bab78020beb141044ddf4672921fdc525e320828c9"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionBytes",
+      "source_sha256": "544905ca6252bf4017800bff96066572e5d1136b6e7ccb9bbb94ea9fd88f4cf8",
+      "object_sha256": "aebf0c8cc23b74c35f78cc07d28ab1669d37639dbf5d4162947c9582407f6257"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionRows",
+      "source_sha256": "60494a55e7b9de49c6812ce2bc210f08221aa7d4f26816e682916f381b87dc8f",
+      "object_sha256": "cbea2609c713246cc960ba572f52ebc6b989fe11c05951f778fdc60be4690ab9"
+    },
+    {
+      "module": "RuntimeGrammar.KbestCompositionalSemanticKey",
+      "source_sha256": "c42f9ab950a82bdfafdf90e1a06862e6432b8b6e7382440590182f3568e24685",
+      "object_sha256": "a99bb3613cef4704ef8eae850592883729eff9d536e80815cfd7e69498810332"
+    },
+    {
+      "module": "PrattailWpdaRuntime.FacadeDriverFallThrough",
+      "source_sha256": "d7a741c7fa6663109a9d42d34a14f9336160a0e2aa92d561ba8dd9b09816c849",
+      "object_sha256": "40a72b11e0aa2cae7d4cdb1fb0e96ea1fc4b827b7485feb5f5ee7325ac805b78"
+    },
+    {
+      "module": "RuntimeGrammar.OwnedSemanticVisitor",
+      "source_sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "object_sha256": "1b3850185bef3373e482cbd3bec0cbcbe26d6fea867167ce83aae267a14e3c49"
+    },
+    {
+      "module": "RuntimeGrammar.InstalledFltHeadCodec",
+      "source_sha256": "67aee875affca7c98d43a612b838d6c0b7df4a61a2bdcfa24a31421119f37703",
+      "object_sha256": "d70fec52565a4f4f85e44f0daa19b7e11b82004fd365c803b39c04b598875ad0"
+    },
+    {
+      "module": "RuntimeGrammar.InstalledFltBindingEnrollment",
+      "source_sha256": "fd26aaa26ca1013d5ee32ca6fdcc3aa8c039b13954719e85d2a60c04b5628084",
+      "object_sha256": "d4085361d7709e85e787c9784f7daebfb6e731a72dc4dfedc81792238ead9828"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProducerBinding",
+      "source_sha256": "b170a3d5c03fc3ac14bc009cd6f429021d901a9f81f75a36d382649068d5f9d7",
+      "object_sha256": "91e2d8380697bc38c6e7791492213f3c90334009507b314b810ff395e5e1b047"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionEmission",
+      "source_sha256": "c507c9aedb7ac014bd70dcdb38c3a44b55274a3cc176a2988874c54fc591dbcf",
+      "object_sha256": "d4ef56d527a0903d0f4dcc5ffe2a1fa96a26daa271a7712dd0ed0ee75c86c6e8"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionComposition",
+      "source_sha256": "c2a81f56435b6dc660f8aafae3a1a64c9654dd47aa1f648a2d4ecbecd2fb5338",
+      "object_sha256": "cf12dbcdd2ed15cec6716afdb6f1489f57456284895de9e83f8af97e4a76df77"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionArena",
+      "source_sha256": "31b368dfaf77a7a2fc1b2c21ae003fc58f94e21d36d3131440091397194f8b56",
+      "object_sha256": "e2902a76a8e5a8ecf228dc96b6d796151903eea05c462318ffd0c496f5309c04"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionResources",
+      "source_sha256": "07cc8fd536d7ade7384653173c35f96b3816318263252aa39fc7b24aaca1c060",
+      "object_sha256": "c464202e3122a2a0294e43fc52905e614694738dcadccf259e1f98e3a8a6864f"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionPublication",
+      "source_sha256": "8e702c9249f42152462fc3bff02561a1a764fd3de82c5ef336cc1776ceccf568",
+      "object_sha256": "b0718684197f918ec43cecd4e9eafadcccf5dae0e8cc2520efa87d3e4a9efaa6"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionPreparation",
+      "source_sha256": "b1a8b82bb4720969e78cbb287fbff7e20ae4c9011763d855e65d1a6a62d94bc4",
+      "object_sha256": "cbc3d0dea15e0106a4f626cee9c509e16d4b4d0df2abd1a59d1129cf208a7090"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionFieldPreparation",
+      "source_sha256": "aee411bca8e6e90f91c285d2f876bfc207035674cd72258106bdbdf6478b12d1",
+      "object_sha256": "873795e3d335f83d9a79969f83d3343874f4543ab983d2259e4dcc4ded4a2dfb"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionFieldCases",
+      "source_sha256": "baef8a10809976d9dbd57015018a31970de364d898f481e676db1c50c89cf704",
+      "object_sha256": "8396de7b1b0f8a262f72927635628005df071e611c7ba8eb4fcfb92746e5144b"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionPairPreparation",
+      "source_sha256": "83afa2b1674e974ff347d65feaded04de400a5dab4c82032c34bb27d13fc6fdd",
+      "object_sha256": "7ca1b833d5f5cc4b459b585679d6ef7a6ea10ec9d907d08a8bb8af3f72526851"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionCollectionFields",
+      "source_sha256": "4d884269b9daed9c6183e324ace21c98e411e69e897e9c645181366e1dca77ba",
+      "object_sha256": "ca72f26aca167df43db8f7c58e1ac370b78c0021b7e36d2c5282ea7b3ad9f8e4"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionPathMapFields",
+      "source_sha256": "52fe92e2f9bb8f36a85229b2a4f2ca7708f105c60fc3c4d3e22698ff8b8989c2",
+      "object_sha256": "44533e5730b58ea6cd3c314eba018ed6621ca7962e7cac442a698f89688b5e50"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionParentComposition",
+      "source_sha256": "2a6661755d1befcc88e94283d586978be14afa3ec9fa585ef574fb8674878978",
+      "object_sha256": "7e1677fc6c7ab321a4cb6e4d014b86b7b9259cb82e9de4348e764d3d7a8d1d0e"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionFieldDispatch",
+      "source_sha256": "e08bb22281bf972036c3188005a9e477dbbff9810d3ff515ca7de3a22d6ac508",
+      "object_sha256": "69e34cdff86ce6f41d60924310a3a8d804d2415777dab40d2250aa0c750c9d69"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionFieldCompletion",
+      "source_sha256": "991f8c4df61dd341dea6725da4d7c814575b82fcb39eee77fa291600ea841956",
+      "object_sha256": "5c996cf65631912070e523f61f3a0d494655f70d6ae320e411829d22632e3de3"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionFieldLoop",
+      "source_sha256": "f6b5c1661844e10131de1e76fdccbd3438eddd6b275cfb2689e2acd098fb6709",
+      "object_sha256": "12c90de8bc33ca52056bb8097d3e48a849ba17635bf330aa4b612da216ca16c1"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionSourceCaller",
+      "source_sha256": "f711bb4ad6597147dd0e9bc57a8b222072c62d50d914da4ec7c61e16c1b1cae6",
+      "object_sha256": "3e62f1b111490f4167aa31875db6ca4dcccc579a8458db0886452d05e3cab870"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionSourceTraversal",
+      "source_sha256": "d90a652c33e3cb3fe6a170800255aff1226b11d6c19a89a27b8e6e0aabb65af8",
+      "object_sha256": "aec3cec9e328649c8b394a41f3309010479f1c0f8dc5f71461bd43e6b9b64e12"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionAdmission",
+      "source_sha256": "8b02e08cef2b6b7734e63b173a289668f3c6d5d07f3b5661f2c10b22101fa11a",
+      "object_sha256": "b02b4b33717da90b076c44f93c3d5c0e1c0e5d43af00fe1ce5df33fa01ed4e83"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionSourceEntry",
+      "source_sha256": "21535051b8c5b5b61896d360b867665662b342774301b2502b67ce535c344983",
+      "object_sha256": "ee9e7274eb6515f693dd54723aa9cf4a7d101298a54806429bb108f55857d9af"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionReferenceChecks",
+      "source_sha256": "8f7192422889401f1c9ca9cbbc51a88083114678773476ae3ff543110baa2cf7",
+      "object_sha256": "4e768ec839494d3f10d2486202fee12e7fc24682da6dcd359920c5147796de39"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteProjectionRowChecks",
+      "source_sha256": "462ded697eedba5689333cb60f83e925ab2daf439071c36e3fd50205a41de9e0",
+      "object_sha256": "20f5235425c33045a01ff2037b24535473350a5113c4b71a282c311d68f525f7"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteCanonicalFieldReadback",
+      "source_sha256": "1c698f502e916eeede6062851317409218612ea8e824057ed9a6450ee69f8c80",
+      "object_sha256": "fca391718505c4a3bff782e9feaadb1e8bfdebbc01c0f750c84398af67200cbd"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteBinderFieldBridge",
+      "source_sha256": "a4e5f3474fd2c7de9d3dd368c9756a126a1c239500068faa733a4ea264b99a90",
+      "object_sha256": "c788618a3365909595756207074f192fc3ca20b830bacd4308609388b1b9bdbf"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFieldOccurrences",
+      "source_sha256": "38d7395e62caf91315f04cd50579a7683a7a4b696ef66cfd4521065824a36124",
+      "object_sha256": "5ef20c0e147dc2c51c539772bbd25549138d54995c34003bcfc6ff6a47888aa0"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteSourceBoundTyping",
+      "source_sha256": "ca7c8532b88547152e5e7df2fe8d937268244b7d8f5c62534b1f889f311d0438",
+      "object_sha256": "a36e6c70ad83dc48bd6363aeb67d2e6d5e35013ae2f9c58642337fbe84556a82"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteConstructorArguments",
+      "source_sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+      "object_sha256": "43b6bcee2506a3a1c907c6eceed4c1c18cc957ef1e8849a2b7dcdd62688cdea5"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteVariantFieldLayout",
+      "source_sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "object_sha256": "5cbf6b000784c60db63dbada3f99137ce7dd0040fe97fe8041381bbd8fc1a0ca"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteOwnedFieldLayout",
+      "source_sha256": "ff532983cf5b308057d4b81b8e293cd960a4c53a208cab9d0dca2f2fe5e0e02e",
+      "object_sha256": "99be7f3596e3000f31e9c0447a2fe13b7b84b92762908d49511b464102d901e1"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFieldLayoutCompletion",
+      "source_sha256": "c53adf024f007a72423a0891e50ead36aea879832ad2ee4eee0597c212cebf29",
+      "object_sha256": "a9ceac09fa32c2192d83dd0a02e38c1bb9c08b196e4c8f95aac0c96aa4386718"
+    },
+    {
+      "module": "PrattailWpdaRuntime.BinderOptionalProjection",
+      "source_sha256": "2c1e9d9158e4ff738f744426b9b4c756277422e091bdf7dcb23677350d636fc2",
+      "object_sha256": "42be318e8f4d909d15c9d1e160d67145ac33217aa6e189538d15f7d503c16f47"
+    },
+    {
+      "module": "PrattailWpdaRuntime.BinderRuleProjection",
+      "source_sha256": "4f292eabbcfe7524a45b46cd13c4232ca02b5f70384093f478928837615bcf01",
+      "object_sha256": "a8e73b8e91e04eaf8868489ab416a356b70ece16be29e7fc1ce8dfcedcf7fd40"
+    },
+    {
+      "module": "PrattailWpdaRuntime.ReconstructionWorkBudget",
+      "source_sha256": "2c777150012b8cf72aba60dba1819a4d5a59739485f837322d1cefceb5e0edef",
+      "object_sha256": "16e1351042fdfb7abbcfda8c3c0ae68ab94a3a134b36fab1f03799bbeb4b94f5"
+    },
+    {
+      "module": "PrattailWpdaRuntime.BinderPresenceProjection",
+      "source_sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262",
+      "object_sha256": "c1dda287c5eab1713e89817edceedbe93bb438a029b4bcd213e826415fb6a3c4"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFieldLayoutFold",
+      "source_sha256": "bc1536d734f2d257c8af4f765cf449800188c2991fff21e4a74820a7b162eff3",
+      "object_sha256": "814ea38447fb16374c50ade75c369e897279bd1914bbb05f889ec346fb759717"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFieldLayoutCallbacks",
+      "source_sha256": "ce05086977b817952e3a83fe0d6b96f33b781da82c2938d8879445d644c8e793",
+      "object_sha256": "b3ede76d9d7ad0b209b1009b8f8e083f694b3414823ac71d904674e7a59b668c"
+    }
+  ],
+  "additional_dependencies": [
+    {
+      "module": "PrattailWpdaRuntime.AuthoredActionOccurrenceRetention",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+      "receipt_sha256": "2659839f881cbd8482a302a88f97b141a54bba827f65d35e44a8402d94fc3ece",
+      "source_sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a",
+      "object_sha256": "a25c7265fd7614f95d090a7558bd484b6c57a5612971de305cae37d4f8b03570"
+    },
+    {
+      "module": "IntegratedRewrite.RewriteFieldProvenance",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+      "source_sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+      "object_sha256": "bf3749f0cf278775e97bc77daba1a242ae7acfa9f364b0a75c0266649eea4f14"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/InstalledArgumentJoin.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.536
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite/InstalledArgumentJoinAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.242
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-field-layout-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "IntegratedRewrite.InstalledArgumentJoin"
+      ],
+      "exit_code": 0,
+      "seconds": 24.98
+    }
+  ],
+  "log": "attempt-10.log",
+  "object_sha256": "324137fc1d316252a661a44a84946e8b015e3b37594ee68bdfcfeb1efbc5eb62",
+  "declarations": [
+    "typed_source_retains_checked_original_authority",
+    "matching_handles_cannot_replace_source_prefix",
+    "untyped_original_cannot_acquire_typed_authority",
+    "parameter_join_derives_exact_association_and_domain",
+    "joined_parameter_retains_full_selected_path",
+    "captures_never_acquire_semantic_ordinals",
+    "legacy_occurrences_never_enter_typed_join",
+    "successful_traversal_keeps_every_row",
+    "input_join_retains_complete_top_level_group",
+    "non_input_outputs_preserve_distinct_kinds",
+    "typed_failure_never_retries_legacy",
+    "installed_typed_rows_use_checked_original_context",
+    "usable_parameter_mapping_keeps_semantic_coordinates",
+    "agreement_keeps_every_alternative_and_mapping",
+    "equal_alternatives_retain_order_and_multiplicity",
+    "a_late_conflict_prevents_publication",
+    "a_late_refusal_prevents_publication",
+    "publication_retains_the_complete_roster"
+  ],
+  "closed_assumptions": 18,
+  "elapsed_seconds": 27.76,
+  "log_sha256": "10579375452b2b1c2d54d4aa8f43bf4101db0bf2c2210010e890af3e158592ce"
+}

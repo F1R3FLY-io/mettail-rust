@@ -98,8 +98,21 @@ proptest! {
     ) {
         let installed = install_binding_core(&mixed(&positions, true));
         let image = installed.semantic_image().unwrap();
-        let exact = 13 * installed.core().categories.len() + 5 * image.sorts.len()
+        let index_bytes = 13 * installed.core().categories.len() + 5 * image.sorts.len()
             + 8 * installed.core().productions.len() + 20 * image.constructors.len();
+        let constructors: Vec<_> = image.constructors.iter()
+            .zip(&installed.language_core().theory.constructors)
+            .map(|(signature, source)| InstalledFltConstructor { signature, label: &source.name })
+            .collect();
+        prop_assert_eq!(constructors.len(), image.constructors.len());
+        let mut plan_work = 7;
+        let mut plan_cancel = || false;
+        let mut plan_budget = ReflectedCodecBudget::new(&mut plan_work, 1_000_000, 1_000_000, &mut plan_cancel);
+        let plans = argument_plan::build_plans(&installed, &constructors, &mut plan_budget).unwrap();
+        prop_assert_eq!(plans.len(), constructors.len());
+        prop_assert!(plans.iter().any(Option::is_some));
+        let plan_bytes = 1_000_000 - plan_budget.finish();
+        let exact = index_bytes + plan_bytes;
         let mut work = 7;
         let mut calls = 0;
         let mut cancel = || { calls += 1; false };
@@ -108,6 +121,12 @@ proptest! {
         prop_assert_eq!(budget.finish(), 0);
         let complete_work = work;
         let cancel_at = seed % calls + 1;
+        let mut work = 7;
+        let mut cancel = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, complete_work, exact, &mut cancel);
+        InstalledFltBindings::new(&installed, &mut budget).unwrap();
+        prop_assert_eq!(budget.work_used(), complete_work);
+        prop_assert_eq!(budget.finish(), 0);
         let mut calls = 0;
         let mut cancel = || { calls += 1; calls == cancel_at };
         let mut work = 7;

@@ -296,6 +296,9 @@ impl<I, K> AuthoredNode<I, K> {
                 AuthoredType::MultiBinder { inner } => AuthoredType::MultiBinder {
                     inner: reference!(Type, AuthoredTypeId, inner),
                 },
+                AuthoredType::Multi { inner } => AuthoredType::Multi {
+                    inner: reference!(Type, AuthoredTypeId, inner),
+                },
                 AuthoredType::Unsupported { tag } => AuthoredType::Unsupported { tag },
                 AuthoredType::Refined { variable, base, predicate } => AuthoredType::Refined {
                     variable: reference!(Name, AuthoredNameId, variable),
@@ -475,6 +478,46 @@ mod tests {
             spelling: spelling.into(),
             equality_class,
         })
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+        #[test]
+        fn generated_multi_capture_retains_constructors_and_refuses_atomically(reverse in proptest::bool::ANY, refusal in 0usize..32) {
+            let nodes = vec![
+                name("Element", 17),
+                AuthoredNode::Type(AuthoredType::Base(AuthoredNameId(0))),
+                AuthoredNode::Type(AuthoredType::Multi { inner: AuthoredTypeId(1) }),
+                AuthoredNode::Type(AuthoredType::MultiBinder { inner: AuthoredTypeId(1) }),
+            ];
+            let first = if reverse { 3 } else { 2 };
+            let second = if reverse { 2 } else { 3 };
+            let roots = [(AuthoredNodeTag::Type, first), (AuthoredNodeTag::Type, second), (AuthoredNodeTag::Type, first)];
+            let mut graph = Graph { nodes: nodes.clone(), reads: Vec::new() };
+            let mut events = 0;
+            let captured = capture_authored_nodes(&mut graph, &roots, |_, _| { events += 1; Ok(()) }).unwrap();
+            proptest::prop_assert_eq!(captured.roots[0], captured.roots[2]);
+            proptest::prop_assert_ne!(captured.roots[0], captured.roots[1]);
+            for (position, source) in [first, second, first].into_iter().enumerate() {
+                let expected = if source == 2 { AuthoredType::Multi { inner: AuthoredTypeId(1) } }
+                    else { AuthoredType::MultiBinder { inner: AuthoredTypeId(1) } };
+                let expected = AuthoredNode::Type(expected);
+                proptest::prop_assert_eq!(captured.store.get(captured.roots[position]), Some(&expected));
+            }
+            graph.reads.sort_unstable();
+            proptest::prop_assert_eq!(graph.reads, vec![0, 1, 2, 3]);
+            let mut graph = Graph { nodes: nodes.clone(), reads: Vec::new() };
+            let mut admitted = 0;
+            let stop = refusal % events;
+            let result = capture_authored_nodes(&mut graph, &roots, |_, _| {
+                let index = admitted;
+                admitted += 1;
+                if index == stop { Err("stop") } else { Ok(()) }
+            });
+            proptest::prop_assert!(result.is_err());
+            proptest::prop_assert_eq!(admitted, stop + 1);
+            proptest::prop_assert_eq!(graph.nodes, nodes);
+        }
     }
 
     fn graph() -> Graph {

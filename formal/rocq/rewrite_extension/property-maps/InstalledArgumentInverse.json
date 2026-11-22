@@ -1,0 +1,79 @@
+{
+  "task": 14547,
+  "model": "formal/rocq/rewrite_extension/theories/InstalledArgumentInverse.v",
+  "model_sha256": "eb57d7b083643743f0a554ccc19eec39dfed769bfebc03c41344aeb3e15d6869",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261122-installed-argument-inverse-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "65b03fbae4ebcfb7b35eca5ac72d6642909bde1dd529e3c78f913f95c722ef08",
+  "implementation": "rholang-runtime/src/installed_flt.rs",
+  "implementation_status": "implemented-mapped-tests-passed",
+  "test_file": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+  "mapping": [
+    {
+      "law": "checked_gather_restores_exact_physical_order",
+      "test": "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+      "kind": "proptest",
+      "status": "passed",
+      "behavior": "Convert reordered and repeated physical arguments to semantic order. Reflect the semantic children through the same ordinals and require the original complete reflected value.",
+      "premises": [
+        "The physical sort, ordinal, and physical value lists have equal lengths.",
+        "For each physical position p and selected ordinal a, semantic[a] equals physical[p]."
+      ],
+      "source_connection": "MappedChildren keeps the semantic child slice and advances one physical cursor. Each step reads the exact ordinal and sort at that cursor. Existing assembly consumes the complete physical result width.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    }
+  ],
+  "reuse": [
+    {
+      "module": "RewriteConstructorArguments",
+      "laws": [
+        "every_associated_storage_occurrence_has_the_declared_argument_value",
+        "repeated_storage_occurrences_cannot_disagree"
+      ],
+      "source_sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc"
+    },
+    {
+      "module": "InstalledFltHeadCodec",
+      "laws": [
+        "checked_entry_has_exact_inverses",
+        "restore_projected_constructor",
+        "project_restored_constructor",
+        "argument_plan_preserves_order_sorts_and_multiplicity"
+      ],
+      "source_sha256": "67aee875affca7c98d43a612b838d6c0b7df4a61a2bdcfa24a31421119f37703"
+    }
+  ],
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+  "limits": [
+    "The new law proves the finite indexed gather. It does not prove a new tree codec or a new allocation policy.",
+    "Existing association and value consistency supply the indexed equality premise. The forward conversion rejects inconsistent repeated arguments.",
+    "The existing head codec still controls constructor identity and nominal result sort. Its positional inverse laws do not establish the new gather by themselves.",
+    "The conversion remains restricted to supported complete whole-value plans. Optional groups, scopes, and auxiliary captures keep their existing refusal boundary.",
+    "The cursor implementation retains checked width and ordinal bounds. It uses existing charged stack operations and publishes no partial result.",
+    "The runtime-r2 stage had 19 passes and one reservation-total property failure. The named passes establish only the recorded property results."
+  ],
+  "status": "proof-and-mapped-tests-passed",
+  "test_evidence": [
+    {
+      "id": "runtime-r2",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.json",
+      "receipt_sha256": "50113275712f008a053f205533ec3200503dd2b263932e44051979afb8d2e2d2",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.log",
+      "log_sha256": "98420174c3c914072f715895929969cc51f488a99b7418d3c718d390c7b3f25d",
+      "stage_exit_code": 101,
+      "stage_summary": "test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 777 filtered out; finished in 669.05s",
+      "observed_passed_selectors": [
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates"
+      ],
+      "observed_failed_selectors": [
+        "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation"
+      ],
+      "scope": "Only the named passing selectors support this map. The runtime-r2 stage failed."
+    }
+  ],
+  "test_source_sha256": {
+    "rholang-runtime/src/installed_flt.rs": "394845a55017fac9d377ffdd45b82972f1a2a7db67ba515750dc2f44f3e4dacb",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs": "ab69bf7531366686c7f2424fd6fc8e64847c92ed67fc9c2199ef1f0bd3f43c95"
+  }
+}

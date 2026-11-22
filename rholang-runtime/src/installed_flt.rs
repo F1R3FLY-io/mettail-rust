@@ -26,6 +26,9 @@ use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use std::hash::Hash;
 
+mod argument_plan;
+mod argument_types;
+
 /// Logical payload schedule over 32-bit declaration coordinates, independent
 /// of host pointer size. This is not a wire encoding or physical allocation
 /// bound; hash-table control storage and allocator overhead are excluded.
@@ -86,6 +89,7 @@ pub(crate) struct InstalledFltBindings<'a> {
     sort_to_category: Vec<Option<&'a Category>>,
     constructors: Vec<InstalledFltConstructor<'a>>,
     forward: HashMap<(TheorySortId, &'a str), TheoryConstructorId>,
+    argument_plans: Vec<Option<argument_plan::InstalledArgumentPlan>>,
 }
 
 impl<'a> InstalledFltBindings<'a> {
@@ -229,12 +233,14 @@ impl<'a> InstalledFltBindings<'a> {
             }
             constructors.push(InstalledFltConstructor { signature, label: &source.name });
         }
+        let argument_plans = argument_plan::build_plans(installed, &constructors, budget)?;
         Ok(Self {
             image,
             category_to_sort,
             sort_to_category,
             constructors,
             forward,
+            argument_plans,
         })
     }
 
@@ -352,6 +358,7 @@ pub(crate) struct InstalledFltAdapter<'a> {
 enum OccurrenceTask<'a, R> {
     Visit(&'a R, TheorySortId),
     Children(&'a [R], &'a [TheorySortId]),
+    MappedChildren(&'a [R], &'a argument_plan::WholeArguments, usize),
     Assemble(InstalledFltConstructor<'a>, usize),
 }
 
@@ -361,6 +368,34 @@ enum OccurrenceTask<'a, R> {
 const TASK_SLOT_BYTES: usize = 33;
 const REFLECTED_VALUE_SLOT_BYTES: usize = 9;
 const CLASS_SLOT_BYTES: usize = 4;
+
+fn push_mapped_child<'a, R, C: FnMut() -> bool>(
+    tasks: &mut OccurrenceBuffer<OccurrenceTask<'a, R>>,
+    children: &'a [R],
+    plan: &'a argument_plan::WholeArguments,
+    cursor: usize,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledFltError> {
+    budget.charge(3, 0)?;
+    if plan.sorts.len() != plan.ordinals.len() || cursor > plan.sorts.len() {
+        return Err(InstalledFltError::UnsupportedOrMalformed("mapped child roster"));
+    }
+    if cursor == plan.sorts.len() {
+        return Ok(());
+    }
+    budget.charge(3, 0)?;
+    let sort = plan.sorts[cursor];
+    let child = children
+        .get(plan.ordinals[cursor])
+        .ok_or(InstalledFltError::UnsupportedOrMalformed("mapped child ordinal"))?;
+    push_occurrence(
+        tasks,
+        OccurrenceTask::MappedChildren(children, plan, cursor + 1),
+        TASK_SLOT_BYTES,
+        budget,
+    )?;
+    push_occurrence(tasks, OccurrenceTask::Visit(child, sort), TASK_SLOT_BYTES, budget)
+}
 
 impl<'a> InstalledFltAdapter<'a> {
     pub(crate) fn new<C: FnMut() -> bool>(
@@ -447,7 +482,25 @@ impl<'a> InstalledFltAdapter<'a> {
                     )?;
                     match self.bindings.constructor(sort, head.label(), budget)? {
                         Some(binding) => {
-                            if binding.signature.domain.len() != head.children().len() {
+                            budget.charge(1, 0)?;
+                            let plan = self
+                                .bindings
+                                .argument_plans
+                                .get(binding.signature.id.0 as usize)
+                                .and_then(Option::as_ref);
+                            let sorts = match plan {
+                                Some(plan) => {
+                                    &plan
+                                        .whole
+                                        .as_ref()
+                                        .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                            "authored field carrier",
+                                        ))?
+                                        .sorts
+                                },
+                                None => &binding.signature.domain,
+                            };
+                            if sorts.len() != head.children().len() {
                                 return Err(InstalledFltError::UnsupportedOrMalformed(
                                     "constructor arity",
                                 ));
@@ -460,10 +513,7 @@ impl<'a> InstalledFltAdapter<'a> {
                             )?;
                             push_occurrence(
                                 &mut tasks,
-                                OccurrenceTask::Children(
-                                    head.children(),
-                                    &binding.signature.domain,
-                                ),
+                                OccurrenceTask::Children(head.children(), sorts),
                                 TASK_SLOT_BYTES,
                                 budget,
                             )?;
@@ -499,6 +549,7 @@ impl<'a> InstalledFltAdapter<'a> {
                                 &TheoryImageOperatorV1::Literal { sort, value },
                                 &mut values,
                                 0,
+                                None,
                                 budget,
                             )?;
                             push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
@@ -529,8 +580,24 @@ impl<'a> InstalledFltAdapter<'a> {
                         },
                     }
                 },
+                OccurrenceTask::MappedChildren(children, plan, cursor) => {
+                    push_mapped_child(&mut tasks, children, plan, cursor, budget)?;
+                },
                 OccurrenceTask::Assemble(binding, base) => {
-                    let arity = binding.signature.domain.len();
+                    budget.charge(1, 0)?;
+                    let plan = self
+                        .bindings
+                        .argument_plans
+                        .get(binding.signature.id.0 as usize)
+                        .and_then(Option::as_ref);
+                    let whole = match plan {
+                        Some(plan) => Some(plan.whole.as_ref().ok_or(
+                            InstalledFltError::UnsupportedOrMalformed("authored field carrier"),
+                        )?),
+                        None => None,
+                    };
+                    let arity =
+                        whole.map_or(binding.signature.domain.len(), |plan| plan.sorts.len());
                     if values.len().checked_sub(base) != Some(arity) {
                         return Err(InstalledFltError::UnsupportedOrMalformed(
                             "input assembly frame",
@@ -541,6 +608,8 @@ impl<'a> InstalledFltAdapter<'a> {
                         &TheoryImageOperatorV1::Constructor(binding.signature.id),
                         &mut values,
                         arity,
+                        whole
+                            .map(|plan| (plan.ordinals.as_slice(), binding.signature.domain.len())),
                         budget,
                     )?;
                     push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
@@ -905,12 +974,25 @@ impl<'a> InstalledFltAdapter<'a> {
                                     TASK_SLOT_BYTES,
                                     budget,
                                 )?;
-                                push_occurrence(
-                                    &mut tasks,
-                                    OccurrenceTask::Children(children, &signature.domain),
-                                    TASK_SLOT_BYTES,
-                                    budget,
-                                )?;
+                                budget.charge(1, 0)?;
+                                let plan = self
+                                    .bindings
+                                    .argument_plans
+                                    .get(signature.id.0 as usize)
+                                    .and_then(Option::as_ref);
+                                let task = match plan {
+                                    Some(plan) => OccurrenceTask::MappedChildren(
+                                        children,
+                                        plan.whole.as_ref().ok_or(
+                                            InstalledFltError::UnsupportedOrMalformed(
+                                                "authored field carrier",
+                                            ),
+                                        )?,
+                                        0,
+                                    ),
+                                    None => OccurrenceTask::Children(children, &signature.domain),
+                                };
+                                push_occurrence(&mut tasks, task, TASK_SLOT_BYTES, budget)?;
                             },
                             TheoryPositionalNativeView::Literal { value, .. } => {
                                 let native = match value {
@@ -966,8 +1048,27 @@ impl<'a> InstalledFltAdapter<'a> {
                             },
                         }
                     },
+                    OccurrenceTask::MappedChildren(children, plan, cursor) => {
+                        push_mapped_child(&mut tasks, children, plan, cursor, budget)?;
+                    },
                     OccurrenceTask::Assemble(binding, base) => {
-                        let arity = binding.signature.domain.len();
+                        budget.charge(1, 0)?;
+                        let plan = self
+                            .bindings
+                            .argument_plans
+                            .get(binding.signature.id.0 as usize)
+                            .and_then(Option::as_ref);
+                        let arity = match plan {
+                            Some(plan) => plan
+                                .whole
+                                .as_ref()
+                                .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                    "authored field carrier",
+                                ))?
+                                .sorts
+                                .len(),
+                            None => binding.signature.domain.len(),
+                        };
                         if values.len().checked_sub(base) != Some(arity) {
                             return Err(InstalledFltError::UnsupportedOrMalformed(
                                 "output assembly frame",
@@ -1179,6 +1280,7 @@ fn insert_kernel_node<C: FnMut() -> bool>(
     operator: &TheoryImageOperatorV1,
     values: &mut OccurrenceBuffer<EClassId>,
     arity: usize,
+    mapping: Option<(&[usize], usize)>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<EClassId, InstalledFltError> {
     let base = values
@@ -1187,16 +1289,49 @@ fn insert_kernel_node<C: FnMut() -> bool>(
         .ok_or(InstalledFltError::UnsupportedOrMalformed("kernel assembly arity"))?;
     let encoding = TheoryPositionalNativeEncoding::new(operator)?
         .ok_or(InstalledFltError::UnsupportedOrMalformed("kernel operator encoding"))?;
-    let bytes = encoding.fresh_node_payload_bytes(arity)?;
+    let semantic_arity = mapping.map_or(arity, |(_, count)| count);
+    let bytes = encoding.fresh_node_payload_bytes(semantic_arity)?;
     budget.charge(bytes, bytes)?;
-    let mut children = reserve_occurrences(arity, CLASS_SLOT_BYTES, budget)?;
+    let mut children = reserve_occurrences(semantic_arity, CLASS_SLOT_BYTES, budget)?;
     for child in &values.as_slice()[base..] {
         budget.charge(1, 0)?;
         if graph.try_find(*child) != Some(*child) {
             return Err(InstalledFltError::UnsupportedOrMalformed("fresh child coordinate"));
         }
     }
-    children.extend(values.drain(base..));
+    if let Some((ordinals, count)) = mapping {
+        if ordinals.len() != arity {
+            return Err(InstalledFltError::UnsupportedOrMalformed("argument mapping width"));
+        }
+        let mut ordered = reserve_occurrences(count, CLASS_SLOT_BYTES + 1, budget)?;
+        ordered.resize(count, None);
+        for (ordinal, value) in ordinals.iter().zip(&values.as_slice()[base..]) {
+            budget.charge(1, 0)?;
+            let slot = ordered
+                .get_mut(*ordinal)
+                .ok_or(InstalledFltError::UnsupportedOrMalformed("argument mapping coordinate"))?;
+            match slot {
+                Some(previous) if previous != value => {
+                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                        "inconsistent repeated argument",
+                    ));
+                },
+                Some(_) => {},
+                None => *slot = Some(*value),
+            }
+        }
+        for value in ordered {
+            budget.charge(1, 0)?;
+            children.push(
+                value.ok_or(InstalledFltError::UnsupportedOrMalformed(
+                    "missing semantic argument",
+                ))?,
+            );
+        }
+        drop(values.drain(base..));
+    } else {
+        children.extend(values.drain(base..));
+    }
     graph
         .try_add_with_budget(ENode::new(encoding.encode()?, children))
         .ok_or_else(|| SemanticMatchUndetermined::InputLimitExceeded.into())
@@ -1341,3 +1476,6 @@ mod tests {
 
 #[cfg(test)]
 mod optional_grammar_tests;
+
+#[cfg(test)]
+mod argument_plan_tests;

@@ -1,0 +1,234 @@
+{
+  "task": 14547,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AuthoredMultiTypeProjection.v",
+  "model_sha256": "7ff7c71ea2f093d941307f249e22d1af260a4efb7f4cbb45629355e51e361ec5",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261121-authored-multi-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "b942614bbfbbefb9567396decaad0cab5cc4ef059fa11a086f4f3253dfe5a0ba",
+  "status": "proof-and-mapped-tests-passed",
+  "property_cases_per_test": 64,
+  "mapping": [
+    {
+      "laws": [
+        "canonical_multi_retains_one_exact_type_child",
+        "macro_marker_retains_one_exact_type_child",
+        "valid_child_reuses_the_prior_typed_target",
+        "canonical_remap_preserves_constructor_and_child",
+        "macro_remap_preserves_constructor_and_child",
+        "unresolved_child_cannot_publish_a_payload",
+        "remap_keeps_exact_reference_count",
+        "source_payload_constructors_remain_disjoint"
+      ],
+      "tests": [
+        "generated_multi_payload_edges_remap_and_refusal",
+        "generated_multi_capture_retains_constructors_and_refuses_atomically"
+      ],
+      "test_files": [
+        "grammar-core/src/authored.rs",
+        "grammar-core/src/authored_capture.rs"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "test_evidence": [
+        "core-r1"
+      ]
+    },
+    {
+      "laws": [
+        "both_raw_observations_keep_original_identity"
+      ],
+      "tests": [
+        "generated_multi_raw_observations_preserve_original_handles"
+      ],
+      "test_files": [
+        "prattail/src/wpda_rule_analysis/authored.rs"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "test_evidence": [
+        "prattail-r1"
+      ]
+    },
+    {
+      "laws": [
+        "canonical_multi_keeps_list_semantics_in_both_contexts"
+      ],
+      "tests": [
+        "generated_canonical_multi_capture_preserves_source_role",
+        "generated_multi_source_domains_are_distinct"
+      ],
+      "test_files": [
+        "mettail-elab/src/schema/authored_capture.rs",
+        "rholang-runtime/src/installed_flt/argument_types.rs"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "test_evidence": [
+        "elab-r1",
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "explicit_multiple_scope_reads_the_macro_marker",
+        "macro_marker_cannot_supply_an_ordinary_list"
+      ],
+      "tests": [
+        "generated_multi_source_domains_are_distinct"
+      ],
+      "test_files": [
+        "rholang-runtime/src/installed_flt/argument_types.rs"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    }
+  ],
+  "reuse": [
+    {
+      "model": "formal/rocq/rewrite_family/theories/RewriteFamilyDescriptors.v",
+      "sha256": "98b1d12a5677008e8f9bc78a54da31bf2afdc35824b91cbaaa15202c631cf967",
+      "laws": [
+        "registered_lookup_is_exact",
+        "unary_projection_is_exact",
+        "multiple_function_cannot_supply_unary_binders",
+        "collection_projection_is_exact",
+        "product_projection_is_exact"
+      ],
+      "tests": [
+        "generated_argument_nominal_function_checks",
+        "generated_argument_collection_checks",
+        "generated_guard_nominal_checks"
+      ]
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/TypedRewriteContext.v",
+      "sha256": "4ec6720e824527d318233bf5723f8b3dad6e840e50fbbe44db682673e489285a",
+      "laws": [
+        "legacy_function_view_retains_the_exact_domain_and_result",
+        "matching_function_shapes_do_not_determine_nominal_identity"
+      ],
+      "tests": [
+        "generated_argument_nominal_function_checks"
+      ]
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+      "laws": [
+        "source_arguments_retain_their_declared_semantic_sort",
+        "a_stored_argument_cannot_change_its_declared_semantic_sort"
+      ],
+      "tests": [
+        "generated_argument_nominal_function_checks",
+        "generated_argument_collection_checks",
+        "generated_guard_nominal_checks"
+      ]
+    }
+  ],
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+  "budget_tests": [
+    "generated_argument_type_first_refusal",
+    "generated_guard_nominal_checks"
+  ],
+  "retained_controls": [
+    "function_parameter_refined_variant_preserves_existing_wire_indices",
+    "stale_grammar_abi_is_rejected_before_fingerprinted_artifacts_are_admitted",
+    "structural_arm_rejects_every_stale_identity_before_reinterpretation",
+    "capture_macro_refined_payload_and_unsupported_identity",
+    "argument_types_refuse_invalid_handles_and_sort_ids"
+  ],
+  "source_hashes": {
+    "grammar-core/src/authored.rs": "feef59cf8c04e25452c1c86cdf76643b96b32b733e52e54d4f5ea70af694d786",
+    "grammar-core/src/authored_capture.rs": "0cf42a1553627856fbe942807c3344933636e1a2840d18db92e629a1d91396e3",
+    "grammar-core/src/core.rs": "eb57f808e5608805af01b529f0b8e601b7844b0fd26f8e13bef1946824952346",
+    "mettail-elab/src/core_value.rs": "b716351241bbd0d6b8b9b311057507a8425e6aebd9bed9ed52d4481b319af249",
+    "mettail-elab/src/schema/authored_capture.rs": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e",
+    "prattail/src/wpda_rule_analysis/authored.rs": "52ad8921b4b4160d01645e3f5e4551ae735dd42875e7bb0e19acde089c179e5b",
+    "rholang-runtime/src/installed_flt/argument_types.rs": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241"
+  },
+  "limits": [
+    "The new model proves only the two payload constructors, exact Type edge, remap, raw identity, and local semantic observations.",
+    "Existing capture scheduling and controller laws remain unchanged. This delta does not prove the complete Rust capture loop.",
+    "Nominal lookup and signature authority reuse the named checked models. The new model does not prove the whole type checker.",
+    "The mapped Rust properties, budget tests, and retained controls passed in the recorded shared stages.",
+    "Task 14525 retains complete carrier publication. This change does not add an execution engine or parser.",
+    "The runtime-r2 stage had 19 passes and one reservation-total property failure. The named passes establish only the recorded property results."
+  ],
+  "test_evidence": [
+    {
+      "id": "core-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/core-r1.json",
+      "receipt_sha256": "a25ad88fbf788cd4eaaf9a006769eb5bcfe25eb3595410e53db52ccaac07e580",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/core-r1.log",
+      "log_sha256": "e56b62824c8b6200b4b612bb858a00a5cf7a6005a8641657dd0ebdb62d98b065",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.10s",
+      "observed_passed_selectors": [
+        "authored::tests::function_parameter_refined_variant_preserves_existing_wire_indices",
+        "authored::tests::generated_multi_payload_edges_remap_and_refusal",
+        "authored_capture::tests::generated_multi_capture_retains_constructors_and_refuses_atomically",
+        "core::tests::stale_grammar_abi_is_rejected_before_fingerprinted_artifacts_are_admitted"
+      ]
+    },
+    {
+      "id": "prattail-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/prattail-r1.json",
+      "receipt_sha256": "a521254d39bc3de1ce7461eb3780ddd83a74a41617e5fbc3fb8e4ae2e83dc11f",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/prattail-r1.log",
+      "log_sha256": "c75f821510c7eafe5877130d38621dca7e21bfdc621ee130b65a660cfeaf9d34",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 4041 filtered out; finished in 0.22s",
+      "observed_passed_selectors": [
+        "wpda_rule_analysis::authored::tests::generated_multi_raw_observations_preserve_original_handles"
+      ]
+    },
+    {
+      "id": "elab-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/elab-r1.json",
+      "receipt_sha256": "87853b796dabb5414fb869cac602e36669d259b7d6a0cd28d80da49bad6e66b0",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/elab-r1.log",
+      "log_sha256": "f3d5e9df91e04346f32ef11f69291005ae86ad526d8f820e637fb78ea96f6575",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 282 filtered out; finished in 0.06s",
+      "observed_passed_selectors": [
+        "core_value::tests::structural_arm_rejects_every_stale_identity_before_reinterpretation",
+        "schema::authored_capture::tests::generated_canonical_multi_capture_preserves_source_role"
+      ]
+    },
+    {
+      "id": "macro-capture-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/macro-capture-r1.json",
+      "receipt_sha256": "59afa06d755c6d3bc479b54e2ad6c2efe6d810295bdf686c42202aab4eeea828",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/macro-capture-r1.log",
+      "log_sha256": "0610cb15947f4f2e34ad24d57393812623f5394fee9e3d33513d9e7da9f7bc7a",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 983 filtered out; finished in 0.01s",
+      "observed_passed_selectors": [
+        "gen::runtime::wpda_codegen::authored_capture::tests::capture_macro_refined_payload_and_unsupported_identity"
+      ]
+    },
+    {
+      "id": "runtime-r2",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.json",
+      "receipt_sha256": "50113275712f008a053f205533ec3200503dd2b263932e44051979afb8d2e2d2",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.log",
+      "log_sha256": "98420174c3c914072f715895929969cc51f488a99b7418d3c718d390c7b3f25d",
+      "stage_exit_code": 101,
+      "stage_summary": "test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 777 filtered out; finished in 669.05s",
+      "observed_passed_selectors": [
+        "installed_flt::argument_types::tests::argument_types_refuse_invalid_handles_and_sort_ids",
+        "installed_flt::argument_types::tests::generated_argument_collection_checks",
+        "installed_flt::argument_types::tests::generated_argument_nominal_function_checks",
+        "installed_flt::argument_types::tests::generated_argument_type_first_refusal",
+        "installed_flt::argument_types::tests::generated_guard_nominal_checks",
+        "installed_flt::argument_types::tests::generated_multi_source_domains_are_distinct"
+      ],
+      "observed_failed_selectors": [
+        "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation"
+      ],
+      "scope": "Only the named passing selectors support this map. The runtime-r2 stage failed."
+    }
+  ]
+}

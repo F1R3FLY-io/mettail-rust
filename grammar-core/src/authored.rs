@@ -94,6 +94,9 @@ pub enum AuthoredType<I = u32> {
         base: AuthoredTypeId<I>,
         predicate: String,
     },
+    Multi {
+        inner: AuthoredTypeId<I>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -432,7 +435,9 @@ impl<I: Copy, K> AuthoredNode<I, K> {
                     visit(Tag::Type, domain.0)?;
                     visit(Tag::Type, codomain.0)?;
                 },
-                AuthoredType::MultiBinder { inner } => visit(Tag::Type, inner.0)?,
+                AuthoredType::MultiBinder { inner } | AuthoredType::Multi { inner } => {
+                    visit(Tag::Type, inner.0)?;
+                },
                 AuthoredType::Unsupported { .. } => {},
                 AuthoredType::Refined { variable, base, .. } => {
                     visit(Tag::Name, variable.0)?;
@@ -730,6 +735,47 @@ mod tests {
     proptest::proptest! {
         #![proptest_config(proptest::test_runner::Config::with_cases(64))]
         #[test]
+        fn generated_multi_payload_edges_remap_and_refusal(offset in 0u32..100) {
+            for (payload, tag) in [
+                (AuthoredType::Multi { inner: AuthoredTypeId(2) }, 8u8),
+                (AuthoredType::MultiBinder { inner: AuthoredTypeId(2) }, 4u8),
+            ] {
+                let node: AuthoredNode = AuthoredNode::Type(payload.clone());
+                let mut edges = Vec::new();
+                node.try_for_each_reference(|kind, id| { edges.push((kind, id)); Ok::<_, ()>(()) }).unwrap();
+                proptest::prop_assert_eq!(&edges, &vec![(AuthoredNodeTag::Type, 2)]);
+                let mut remapped = Vec::new();
+                let mapped: AuthoredNode = node.clone().try_map_observations(
+                    |kind, id| { remapped.push((kind, id)); Ok::<_, ()>(id + offset) },
+                    Ok,
+                ).unwrap();
+                proptest::prop_assert_eq!(&remapped, &edges);
+                let expected = if tag == 8 {
+                    AuthoredType::Multi { inner: AuthoredTypeId(2 + offset) }
+                } else {
+                    AuthoredType::MultiBinder { inner: AuthoredTypeId(2 + offset) }
+                };
+                proptest::prop_assert_eq!(mapped, AuthoredNode::Type(expected));
+                let refused: Result<AuthoredNode, ()> = node.try_map_observations(|_, _| Err(()), Ok);
+                proptest::prop_assert!(refused.is_err());
+                let wire = postcard::to_allocvec(&payload).unwrap();
+                proptest::prop_assert_eq!(wire[0], tag);
+                proptest::prop_assert_eq!(postcard::from_bytes::<AuthoredType>(&wire).unwrap(), payload.clone());
+                let mut store = seed();
+                store.try_push(AuthoredNode::Type(payload)).unwrap();
+                let wire = postcard::to_allocvec(&store).unwrap();
+                proptest::prop_assert_eq!(postcard::from_bytes::<AuthoredRuleStore>(&wire).unwrap(), store.clone());
+                for inner in [0, store.len() as u32] {
+                    let before = store.clone();
+                    let bad = if tag == 8 { AuthoredType::Multi { inner: AuthoredTypeId(inner) } }
+                        else { AuthoredType::MultiBinder { inner: AuthoredTypeId(inner) } };
+                    proptest::prop_assert!(store.try_push(AuthoredNode::Type(bad)).is_err());
+                    proptest::prop_assert_eq!(&store, &before);
+                }
+            }
+        }
+
+        #[test]
         fn function_parameter_refined_payload_roundtrips_and_refuses_wrong_references(predicate in ".{0,40}", offset in 0u32..100, reject_at in 0usize..2) {
             let mut store = seed();
             let payload = AuthoredType::Refined { variable: AuthoredNameId(0), base: AuthoredTypeId(2), predicate: predicate.clone() };
@@ -797,6 +843,7 @@ mod tests {
                 base: AuthoredTypeId(2),
                 predicate: "p".into(),
             },
+            AuthoredType::Multi { inner: AuthoredTypeId(2) },
         ];
         for (index, value) in variants.iter().enumerate() {
             let wire = postcard::to_allocvec(value).unwrap();

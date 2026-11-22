@@ -151,7 +151,8 @@ The [proof receipt](../../formal/rocq/runtime_grammar/evidence/20261117-optional
 records the check before implementation.
 The [component result](../../formal/rocq/runtime_grammar/evidence/20261117-optional-grammar-r1/result.json)
 records the source hashes and passing runtime checks.
-The existing reservation schedule remains unchanged.
+The base index reservation schedule remains unchanged.
+The [authored argument plan](authored-action-occurrences.md#installed-argument-association) charges its additional observations and retained metadata separately.
 
 To reproduce the local proof, copy the three model files and the assumptions file into a build directory.
 Run the commands from that directory:

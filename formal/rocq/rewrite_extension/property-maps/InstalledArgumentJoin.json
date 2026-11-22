@@ -1,0 +1,312 @@
+{
+  "task": 14547,
+  "model": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+  "implementation": [
+    "rholang-runtime/src/installed_flt.rs",
+    "rholang-runtime/src/installed_flt/argument_plan.rs"
+  ],
+  "implementation_status": "implemented-mapped-tests-passed",
+  "test_file": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+  "status": "proof-and-mapped-tests-passed",
+  "mapping": [
+    {
+      "laws": [
+        "typed_source_retains_checked_original_authority",
+        "matching_handles_cannot_replace_source_prefix",
+        "untyped_original_cannot_acquire_typed_authority",
+        "installed_typed_rows_use_checked_original_context"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_original_source_authority"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "check_source and installed_join",
+      "behavior": "Verify the original production relation, admitted owner, source-store prefix, and typed selected-rule identity before original-context reads.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "parameter_join_derives_exact_association_and_domain",
+        "joined_parameter_retains_full_selected_path",
+        "successful_traversal_keeps_every_row",
+        "input_join_retains_complete_top_level_group"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "join_component and join_field",
+      "behavior": "Keep physical output p, action input k, full source path, source slot q, and semantic ordinal separate. Preserve every grouped component.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "captures_never_acquire_semantic_ordinals",
+        "legacy_occurrences_never_enter_typed_join",
+        "non_input_outputs_preserve_distinct_kinds"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+        "installed_flt::argument_plan_tests::generated_original_source_authority"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "join_component, join_field, and installed_join",
+      "behavior": "Preserve capture indices and auxiliary source kinds. Do not assign parameter ordinals to captures or legacy occurrences.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "usable_parameter_mapping_keeps_semantic_coordinates"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_function_and_optional_metadata"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "usable_component and usable_mapping",
+      "behavior": "Retain exact domain lookup, Optional state, component role, and carrier role in each usable mapping.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "agreement_keeps_every_alternative_and_mapping",
+        "equal_alternatives_retain_order_and_multiplicity",
+        "publication_retains_the_complete_roster"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_alternative_agreement"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "agree_all and publish with usable_mapping as the key",
+      "behavior": "Compare the complete physical width and ordered usable mapping. Retain every equal alternative and its separate source witnesses.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    },
+    {
+      "laws": [
+        "typed_failure_never_retries_legacy",
+        "a_late_conflict_prevents_publication",
+        "a_late_refusal_prevents_publication"
+      ],
+      "tests": [
+        "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+        "installed_flt::argument_plan_tests::generated_alternative_agreement"
+      ],
+      "kind": "proptest",
+      "status": "passed",
+      "model_boundary": "installed_join, agree_all, and publish",
+      "behavior": "Refuse typed join failures without a legacy retry. A late refusal or mapping conflict returns no published roster.",
+      "test_evidence": [
+        "runtime-r2"
+      ]
+    }
+  ],
+  "source_resolver_contract": [
+    "Instantiate lookup with the checked original admitted reader. An arbitrary resolver result does not establish source authority.",
+    "For binder paths, reuse the existing select_fields worker. Check the unique spelling owner and exact parameter identity.",
+    "Select nth Simple or Guard occurrences in physical order. Preserve unique binder and body paths and global path uniqueness.",
+    "Check the actual action kind and Optional state. Preserve each full path and its top-level action input.",
+    "For flat occurrences, use declaration_index for param_at and syntax_index for the exact syntax lookup.",
+    "Pair all retained storage-producing flat occurrences with the exact-width physical layout. Verify each parameter or capture payload.",
+    "Derive q from the physical enumeration. Do not derive q from the action input or declaration index.",
+    "Before attach, require exact source identity and Optional equality between the original lookup and selected slot.",
+    "Typed selected rules must equal their original rules after source-prefix, production, roster, and admitted-owner checks.",
+    "Determine legacy status from the original rule. Normalization cannot create typed provenance for an originally untyped rule."
+  ],
+  "reuse": [
+    {
+      "model": "AuthoredActionOccurrenceRetention",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+      "laws": [
+        "retained_parameter_selects_exact_original_payload",
+        "parameter_retains_all_three_coordinates",
+        "full_binder_witness_is_retained_without_projection"
+      ]
+    },
+    {
+      "model": "RewriteActionOccurrenceSelection",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+      "laws": [
+        "selection_retains_exact_named_occurrence_and_unique_path",
+        "optional_prefix_retains_occurrence_coordinate"
+      ]
+    },
+    {
+      "model": "RewriteFieldProvenance",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "laws": [
+        "attached_parameter_has_exact_identity_and_optionality",
+        "attached_field_uses_the_existing_argument_association",
+        "captures_cannot_acquire_parameter_ordinals"
+      ]
+    },
+    {
+      "model": "RewriteConstructorArguments",
+      "relation": "ArgumentAssociation",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json"
+    }
+  ],
+  "limits": [
+    "This model adds the finite source join and complete alternative agreement. Existing selector and reader laws supply the exact source lookup contract.",
+    "Whole values and nested components remain distinct. Scope binder and body components are not repeated whole argument values.",
+    "The runtime conversion accepts only supported whole-value carriers. Unsupported carriers retain their existing refusal outcome before publication.",
+    "Text carries a capture index. EmptySequence and Unit remain separate nonInput kinds.",
+    "The model does not add FieldPlanAt, typing, closure, allocation, or budget proofs.",
+    "The mapped Rust properties passed. Function-domain and carrier tests also cover reused laws outside this local model.",
+    "The runtime-r2 stage had 19 passes and one reservation-total property failure. The named passes establish only the recorded property results."
+  ],
+  "additional_controls": {
+    "existing_test_file": "rholang-runtime/src/installed_flt/optional_grammar_tests.rs",
+    "behavior": "Preserve unsupported carriers and the existing source-less or semantic-only behavior.",
+    "example": "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+    "status": "named-controls-passed",
+    "observed_passed_selectors": [
+      "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+      "installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses",
+      "installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs",
+      "installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available",
+      "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation"
+    ],
+    "test_evidence": [
+      "runtime-r2",
+      "runtime-r3"
+    ]
+  },
+  "model_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+  "proof_receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+  "test_evidence": [
+    {
+      "id": "core-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/core-r1.json",
+      "receipt_sha256": "a25ad88fbf788cd4eaaf9a006769eb5bcfe25eb3595410e53db52ccaac07e580",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/core-r1.log",
+      "log_sha256": "e56b62824c8b6200b4b612bb858a00a5cf7a6005a8641657dd0ebdb62d98b065",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.10s",
+      "observed_passed_selectors": [
+        "installed::tests::runtime_backend::absent_factory_refuses_runtime_installation_without_publication",
+        "installed::tests::runtime_backend::authority_checks_bracket_backend_execution",
+        "installed::tests::runtime_backend::backend_errors_are_not_cached_or_converted_to_no_parse",
+        "installed::tests::runtime_backend::direct_factory_admission_preserves_exact_borrows_and_limits",
+        "installed::tests::runtime_backend::direct_factory_admission_refuses_stale_malformed_abi_and_over_limit_inputs",
+        "installed::tests::runtime_backend::engine_epoch_is_part_of_installation_and_template_identity",
+        "installed::tests::runtime_backend::installed_admission_reuse_preserves_request_checks",
+        "installed::tests::runtime_backend::installed_context_borrows_exact_prepared_metadata",
+        "installed::tests::runtime_backend::invalid_category_and_input_budget_refuse_before_backend_invocation",
+        "installed::tests::runtime_backend::late_backend_preparation_failure_drops_unpublished_prefix",
+        "installed::tests::runtime_backend::lexical_session_admission_preserves_exact_grammar_borrow",
+        "installed::tests::runtime_backend::runtime_sessions_reuse_prepared_backend_and_preserve_weight_and_holes"
+      ]
+    },
+    {
+      "id": "prattail-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/prattail-r1.json",
+      "receipt_sha256": "a521254d39bc3de1ce7461eb3780ddd83a74a41617e5fbc3fb8e4ae2e83dc11f",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/prattail-r1.log",
+      "log_sha256": "c75f821510c7eafe5877130d38621dca7e21bfdc621ee130b65a660cfeaf9d34",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 4041 filtered out; finished in 0.22s",
+      "observed_passed_selectors": [
+        "wpda_owned::backend::observation_tests::installed_descriptors_borrow_prepared_source_and_tariff",
+        "wpda_owned::backend::observation_tests::installed_descriptors_distinguish_other_runtime_backends",
+        "wpda_owned::backend_admission::tests::retained_action_tariff_covers_every_candidate_row",
+        "wpda_owned::backend_admission::tests::retained_action_tariff_refuses_arithmetic_overflow",
+        "wpda_rule_analysis::binder_action_fields::tests::captures_keep_their_namespace_and_optional_path",
+        "wpda_rule_analysis::binder_action_fields::tests::field_shape_gate_preserves_first_refusal_without_publication",
+        "wpda_rule_analysis::binder_action_fields::tests::field_shape_gate_preserves_physical_kinds_identity_and_presence",
+        "wpda_rule_analysis::binder_action_fields::tests::first_admission_refusal_returns_no_fields_or_later_events",
+        "wpda_rule_analysis::binder_action_fields::tests::initial_refusal_precedes_the_rule_read",
+        "wpda_rule_analysis::binder_action_fields::tests::missing_reused_and_invalid_action_paths_refuse",
+        "wpda_rule_analysis::binder_action_fields::tests::same_spelling_distinct_source_parameters_cannot_replace_owners",
+        "wpda_rule_analysis::binder_action_fields::tests::scope_paths_preserve_mode_body_category_and_presence",
+        "wpda_rule_analysis::binder_action_fields::tests::selected_occurrences_preserve_source_order_identity_and_optional_paths"
+      ]
+    },
+    {
+      "id": "macros-r1",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/macros-r1.json",
+      "receipt_sha256": "e924b78193a01e7d9302fa8a999d03e699817758b9811c78dac209fb304b0d93",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/macros-r1.log",
+      "log_sha256": "09c80823a3b2f69af4b5d0fc581b9fb7f72d59a14f786cde54335f7814ca6a0a",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 966 filtered out; finished in 0.52s",
+      "observed_passed_selectors": [
+        "gen::runtime::wpda_codegen::binder::tests::a_rule_whose_orders_already_agree_does_not_move",
+        "gen::runtime::wpda_codegen::binder::tests::binder_action_entry_emits_the_index_when_the_category_is_declared",
+        "gen::runtime::wpda_codegen::binder::tests::binder_action_entry_refuses_an_unresolvable_category_naming_it_and_the_rule",
+        "gen::runtime::wpda_codegen::binder::tests::classifies_fraction_multi_param_rule",
+        "gen::runtime::wpda_codegen::binder::tests::classifies_lambda_lam_rule",
+        "gen::runtime::wpda_codegen::binder::tests::emits_binder_prefix_arm_for_lambda",
+        "gen::runtime::wpda_codegen::binder::tests::emits_binder_rule_body_for_fraction",
+        "gen::runtime::wpda_codegen::binder::tests::emits_binder_rule_body_for_lambda",
+        "gen::runtime::wpda_codegen::binder::tests::every_bundled_rule_defines_and_constructs_the_same_field_order",
+        "gen::runtime::wpda_codegen::binder::tests::literal_top_guard_only_follows_term_producing_params",
+        "gen::runtime::wpda_codegen::binder::tests::multi_rule_binder_prefix_fork_keeps_rule_identity_in_stack_and_state",
+        "gen::runtime::wpda_codegen::binder::tests::the_definition_follows_the_syntax_when_declaration_order_differs",
+        "gen::runtime::wpda_codegen::binder::tests::the_fixture_really_does_declare_and_write_its_parameters_in_different_orders",
+        "gen::runtime::wpda_codegen::binder::tests::the_gate_refuses_a_transposed_construction_naming_both_sequences",
+        "gen::runtime::wpda_codegen::binder::tests::the_refusal_is_not_the_old_index_zero_answer",
+        "gen::runtime::wpda_codegen::binder::tests::the_resolver_message_names_category_rule_site_and_declared_set",
+        "gen::runtime::wpda_codegen::binder::tests::the_resolver_resolves_a_declared_category",
+        "gen::runtime::wpda_codegen::binder::tests::the_shipped_guarded_input_rule_does_not_move"
+      ]
+    },
+    {
+      "id": "runtime-r2",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.json",
+      "receipt_sha256": "50113275712f008a053f205533ec3200503dd2b263932e44051979afb8d2e2d2",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.log",
+      "log_sha256": "98420174c3c914072f715895929969cc51f488a99b7418d3c718d390c7b3f25d",
+      "stage_exit_code": 101,
+      "stage_summary": "test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 777 filtered out; finished in 669.05s",
+      "observed_passed_selectors": [
+        "installed_flt::argument_plan_tests::generated_original_source_authority",
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+        "installed_flt::argument_plan_tests::generated_function_and_optional_metadata",
+        "installed_flt::argument_plan_tests::generated_alternative_agreement",
+        "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+        "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+        "installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses",
+        "installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs",
+        "installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available"
+      ],
+      "observed_failed_selectors": [
+        "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation"
+      ],
+      "scope": "Only the named passing selectors support this map. The runtime-r2 stage failed."
+    },
+    {
+      "id": "runtime-r3",
+      "receipt": "docs/design/audits/task-14547-installed-argument-plan/runtime-r3.json",
+      "receipt_sha256": "1559827dd4a80bac6ac8b4426b6072fbaa781c9592d62ee42611ba2da4bac919",
+      "log": "docs/design/audits/task-14547-installed-argument-plan/runtime-r3.log",
+      "log_sha256": "dbab8bf304fd5df09fe98313883fac4cc85d5db512f8f2b9e8838f6be0876dd8",
+      "stage_exit_code": 0,
+      "stage_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 796 filtered out; finished in 68.58s",
+      "observed_passed_selectors": [
+        "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation"
+      ],
+      "scope": "This retained control passed after its expected reservation total was corrected. The earlier runtime-r2 failure remains recorded."
+    }
+  ],
+  "test_source_sha256": {
+    "rholang-runtime/src/installed_flt.rs": "394845a55017fac9d377ffdd45b82972f1a2a7db67ba515750dc2f44f3e4dacb",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "bc4f2dc052aaa22e63ff8231cbf493ef2313171dd6614ce098bdffb4f3c9b1be",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs": "ab69bf7531366686c7f2424fd6fc8e64847c92ed67fc9c2199ef1f0bd3f43c95",
+    "rholang-runtime/src/installed_flt/optional_grammar_tests.rs": "26cbb996b78f0d60d683fa4c60dd44f19578870f7a335ce84c81a72f62f7417f"
+  }
+}
