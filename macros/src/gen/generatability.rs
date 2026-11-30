@@ -74,14 +74,6 @@ use crate::gen::term_ops::subst::{FieldInfo, OpaqueLeafKind, VariantKind};
 // ══════════════════════════════════════════════════════════════════════════════════════════
 
 /// Which generator is asking. A PARAMETER of [`generatability`], never a second copy of it.
-///
-/// ⚠ [`Self::RandomTerm`] and [`Self::ExhaustiveTerm`] route to the same classifier because they
-/// are MEASURED co-extensional over the corpus today, not because they are assumed to be:
-/// `term_gen/exhaustive.rs` has no counterpart to `random.rs:418`'s collection-arity gate, yet it
-/// drops the identical fifteen Rholang rules (verified against
-/// `target/generated/rholang/{random,term}_generation.rs`). They are kept as separate
-/// discriminants so that a future divergence must be spelled as a second arm, and the census's
-/// matrix will demand it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Generator {
     /// `test_gen/strategies.rs` — the proptest tape builder (`arb_<cat>`).
@@ -153,6 +145,7 @@ pub(crate) enum GeneratorGap {
     /// An `Optional` term param beside a collection — same arity mismatch, different cause, so a
     /// different discriminant. `random.rs:418`.
     OptionalCollectionArity,
+    CollectionFieldArity,
     /// A MultiAbstraction rule that also carries a collection: `Collection`+`MultiBinder` codegen
     /// does not exist. `random.rs:377`.
     MultiBinderWithCollection,
@@ -183,6 +176,7 @@ impl GeneratorGap {
             Self::MultiBinderVecBinder => "MultiBinderVecBinder",
             Self::Class2CollectionArity => "Class2CollectionArity",
             Self::OptionalCollectionArity => "OptionalCollectionArity",
+            Self::CollectionFieldArity => "CollectionFieldArity",
             Self::MultiBinderWithCollection => "MultiBinderWithCollection",
             Self::MandatoryGuardSlot => "MandatoryGuardSlot",
             Self::ClosedDataCategory => "ClosedDataCategory",
@@ -455,7 +449,9 @@ pub(crate) fn term_collection_arity_gap(rule: &GrammarRule) -> Option<GeneratorG
     if ctx.is_some_and(|ctx| ctx.iter().any(|p| matches!(p, TermParam::Optional { .. }))) {
         return Some(GeneratorGap::OptionalCollectionArity);
     }
-    None
+    crate::gen::term_gen::unary_collection_field(rule)
+        .is_none()
+        .then_some(GeneratorGap::CollectionFieldArity)
 }
 
 /// `random.rs:470` / `exhaustive.rs:769` — a TOP-LEVEL (mandatory) `?guard:Guard` slot.
@@ -470,29 +466,6 @@ pub(crate) fn term_guard_slot_gap(rule: &GrammarRule) -> Option<GeneratorGap> {
 }
 
 /// Whether a random / exhaustive term generator can build this rule at depth > 0.
-///
-/// ⚠ **THE COMPOSITION ORDER IS `random.rs`'s OWN, and it is load-bearing.** The generator
-/// applies its gates in this sequence:
-///
-/// ```text
-///   :360  is_multi_binder      ─▶ push a multi-binder case, or continue
-///   :410  has_collections && !class2 && !optional ─▶ push a COLLECTION constructor, continue
-///   :418  has_collections && (class2 || optional) ─▶ continue
-///   :433  non_terminals.is_empty()               ─▶ continue   (dispatch to depth 0)
-///   :446  single builtin non-terminal            ─▶ continue   (dispatch to depth 0)
-///   :470  has_guard_slot                         ─▶ continue
-/// ```
-///
-/// So a rule with BOTH a collection and a guard slot is PUSHED at `:410` and never reaches the
-/// guard check — it is buildable. Composing guard-first (the first draft of this function did)
-/// would have reported a gap for a rule the generator generates perfectly well, and the
-/// byte-identity control would have caught it as a diff in generated output. The order below
-/// mirrors the generator exactly, and the generator calls these same three functions at these
-/// same three positions.
-///
-/// `exhaustive.rs` applies the guard gate earlier and has no counterpart to `:418`; the two are
-/// nevertheless MEASURED co-extensional on the corpus (see [`Generator`]), and the census's
-/// matrix is what would report a divergence.
 pub(crate) fn term_rule_gap(rule: &GrammarRule, language: &LanguageDef) -> Option<GeneratorGap> {
     let is_data = |category: &syn::Ident| {
         language
@@ -596,6 +569,108 @@ mod tests {
     use super::*;
     use crate::gen::runtime::binder_congruence::tests::bundled_languages;
     use std::collections::{BTreeMap, BTreeSet};
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_unary_collection_eligibility_retains_complete_fields(
+            extra_kind in 0u8..5,
+            before in proptest::bool::ANY,
+            optional in proptest::bool::ANY,
+            repeated in proptest::bool::ANY,
+            container in 0usize..3,
+        ) {
+            use crate::gen::term_gen::{
+                generate_random_generation, generate_term_generation, unary_collection_field,
+            };
+            let container = ["Vec", "HashBag", "HashSet"][container];
+            let (parameter, surface) = match extra_kind {
+                0 => ("value:Expr", "value"),
+                1 => ("^x.body:[Expr -> Expr]", "x \":\" body"),
+                2 => ("^[xs].body:[Expr* -> Expr]", "xs.*sep(\",\") \":\" body"),
+                3 => ("", "word@Word"),
+                _ => ("other:Vec(Expr)", "other.*sep(\",\")"),
+            };
+            let parameter = if optional && !parameter.is_empty() {
+                format!("*opt({parameter})")
+            } else {
+                parameter.to_owned()
+            };
+            let surface = if optional {
+                format!("*opt(\"[\" {surface} \"]\")")
+            } else {
+                surface.to_owned()
+            };
+            let surface = if repeated {
+                format!("{surface} \";\" {surface}")
+            } else {
+                surface
+            };
+            let collection = "values.*sep(\",\")";
+            let syntax = if before {
+                format!("{surface} \";\" {collection}")
+            } else {
+                format!("{collection} \";\" {surface}")
+            };
+            let context = if parameter.is_empty() {
+                format!("values:{container}(Expr)")
+            } else {
+                format!("values:{container}(Expr), {parameter}")
+            };
+            let source = format!(r#"
+                name: CollectionEligibility,
+                types {{ Expr }},
+                tokens {{ Word = "[a-z]+"; }},
+                terms {{
+                    Unit . |- "unit" : Expr;
+                    Only . values:{container}(Expr)
+                        |- "only" "(" values.*sep(",") ")" : Expr;
+                    Maybe . *opt(values:{container}(Expr))
+                        |- "maybe" *opt("(" values.*sep(",") ")") : Expr;
+                    Mixed . {context}
+                        |- "mixed" "(" {syntax} ")" : Expr;
+                }},
+                equations {{}},
+                rewrites {{}},
+            "#);
+            let language: LanguageDef = syn::parse_str(&source).unwrap();
+            let rule = |label: &str| language.terms.iter()
+                .find(|rule| rule.label == label).unwrap();
+            let only = rule("Only");
+            let mixed = rule("Mixed");
+            let maybe = rule("Maybe");
+            let (element, actual_container) = unary_collection_field(only).unwrap();
+            proptest::prop_assert_eq!(element.to_string(), "Expr");
+            proptest::prop_assert_eq!(format!("{actual_container:?}"), container);
+            proptest::prop_assert_eq!(term_collection_arity_gap(only), None);
+            proptest::prop_assert!(unary_collection_field(mixed).is_none(), "extra field is retained");
+            proptest::prop_assert!(term_collection_arity_gap(mixed).is_some(), "mixed carrier has no unary emitter");
+            proptest::prop_assert!(term_rule_gap(mixed, &language).is_some(), "capability retains the gap");
+            proptest::prop_assert!(unary_collection_field(maybe).is_none(), "optional carrier is not bare");
+            if !optional && !repeated && extra_kind == 1 {
+                proptest::prop_assert_eq!(term_collection_arity_gap(mixed), Some(GeneratorGap::CollectionFieldArity));
+            }
+            if !optional && matches!(extra_kind, 0 | 4) {
+                proptest::prop_assert_eq!(term_collection_arity_gap(mixed), Some(GeneratorGap::Class2CollectionArity));
+            }
+            if optional && extra_kind != 3 {
+                proptest::prop_assert_eq!(term_collection_arity_gap(mixed), Some(GeneratorGap::OptionalCollectionArity));
+            }
+            for tokens in [generate_term_generation(&language), generate_random_generation(&language)] {
+                syn::parse2::<syn::File>(tokens.clone()).unwrap();
+                let output: String = tokens.to_string().split_whitespace().collect();
+                proptest::prop_assert!(output.contains("Expr::Only("), "sole collection remains generated");
+                proptest::prop_assert!(!output.contains("Expr::Mixed("), "mixed collection has no partial constructor");
+            }
+            let mut legacy = only.clone();
+            legacy.term_context = None;
+            legacy.syntax_pattern = None;
+            proptest::prop_assert!(unary_collection_field(&legacy).is_some(), "legacy sole carrier remains admitted");
+            legacy.items.push(GrammarItem::Binder { category: syn::parse_str("Expr").unwrap() });
+            proptest::prop_assert!(unary_collection_field(&legacy).is_none(), "legacy binder cannot disappear");
+        }
+    }
 
     /// One measured refusal. ★ THE KEY IS THE CAUSE: `(language, category, label, generator)`
     /// with the `gap` as the payload. Never a name prefix, a line number, or a comment.

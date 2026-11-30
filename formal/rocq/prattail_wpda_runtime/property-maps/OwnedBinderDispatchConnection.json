@@ -1,0 +1,413 @@
+{
+  "task": 14681,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v",
+  "model_sha256": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+  "proof_log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log",
+  "proof_log_sha256": "3ecd7ef1303836a7b12067ee7bf010ae8161e2022823069c88e62afb146112b1",
+  "status": "scoped-tests-passed-independent-census-tracked",
+  "property_cases_per_test": 64,
+  "mapping": [
+    {
+      "laws": [
+        "cached_dispatch_retains_the_complete_observation",
+        "cached_dispatch_calls_the_original_worker",
+        "shared_dispatch_requires_no_rederived_transition"
+      ],
+      "test": "generated_owned_binder_dispatch_observations",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "passed",
+      "oracle": "Compare independently derived original generated worker inputs with every cached owned input. Include worker kind, owner/rule, frame/position, body category, outer/child precedence, full ordered payload and typed resume. Call the same existing workers. The abstract model does not prove Rust derives these inputs.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-1.log",
+      "log_sha256": "81eecae362e6206bda4b23f049da293e21dd2031dfee289f8b8249fa9cd63f1a",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "laws": [
+        "classifier_failure_has_no_cached_rows"
+      ],
+      "test": "generated_owned_binder_admission_boundary",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "passed",
+      "oracle": "Inject classifier/category/marker refusal and test exact/one-under admitted capacity. No engine or provisional result is returned. Existing refusal and capacity laws supply the stage behavior. Truncated and extra cache dimensions refuse before indexing. Altered marker IDs refuse during preparation.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.log",
+      "log_sha256": "fb872098433b390cae7a65f43935f36cb846cea0f930f3b33919ec0e49808cb5",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "laws": [
+        "class3_scope_uses_the_exact_collection_slot",
+        "post_splice_keeps_frame_and_outer_slot",
+        "plain_list_never_emits_a_collection_splice"
+      ],
+      "test": "generated_owned_scope_slot_metadata",
+      "file": "prattail/src/wpda_owned/engine/binder.rs",
+      "result": "passed",
+      "oracle": "Use source frame/slot coordinates. Compare the generated collection-backed-list condition and index+2 post-splice row. Include class2/class3 siblings, repeated/reordered fields, plain lists, and wrong frame/slot controls.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r2-check-1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r2-check-1.log",
+      "log_sha256": "0749679d7b2443390fc0dc68805c64f8ce9b624821374340806b4f223c047b66",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r2-source-hashes.sha256"
+    },
+    {
+      "laws": [
+        "full_type_observation_retains_every_original_child",
+        "direct_arrow_observation_keeps_both_slots",
+        "canonical_collection_keeps_its_source_kind",
+        "finite_type_visits_keep_order_and_refusal",
+        "full_rule_observation_keeps_edges_marks_and_seeds",
+        "original_scope_worker_receives_the_exact_observation"
+      ],
+      "test": "generated_owned_scope_category_observations",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "passed",
+      "oracle": "Compare full source type children and exact rule graph/marks/seeds with authored observations. Include both Arrow children, collection/map children, Refined, nested Optional parameters, disconnected/cyclic category references, canonical Multi and keyed map raw child edges. Canonical extra source forms do not gain parser admission from this observer. The same relocated original closure worker must consume both input sets.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.log",
+      "log_sha256": "268fd20030aba79d612037525dfba269b699fee42f1a97b67a5e57d523d077c5",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    }
+  ],
+  "reused_invariants": [
+    {
+      "model": "BinderTraversalFrames.v",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-2.json",
+      "source_sha256": "eebb7e2ba2ab65e259b4fc4a62467f847d3793039722cf4d056aebbe2a04b7b8",
+      "laws": [
+        "generated_marker_decode_encode_identity",
+        "encoded_optional_binder_markers_disjoint",
+        "optional_marker_preserves_outer_bp",
+        "binder_marker_preserves_outer_bp",
+        "finish_enter_identity",
+        "last_binder_child_resumes_loop_head",
+        "nonlast_binder_child_resumes_next_position",
+        "nested_finish_restores_exact_parent_marker"
+      ],
+      "test": "generated_owned_optional_dispatch_continuations",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "passed",
+      "premise": "The existing checked marker table supplies exact owner/rule/frame/subposition identities. The runtime must use the original entry/completion workers and preserve TAKE-before-SKIP order.",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-2.log",
+      "log_sha256": "e7de57b272f6fd9fc64bea519fe86a97e9306dd63b5494493612a2402c575b74",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "model": "TransitionBodyRelocation.v",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-1.json",
+      "source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "laws": [
+        "equal_observations_preserve_complete_output",
+        "relocation_preserves_order_and_duplicates"
+      ],
+      "test": "generated_owned_binder_dispatch_observations",
+      "result": "passed",
+      "premise": "All actual source observations and callback order match. This is not a theorem about an arbitrary new Rust dispatcher.",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-1.log",
+      "log_sha256": "81eecae362e6206bda4b23f049da293e21dd2031dfee289f8b8249fa9cd63f1a",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "model": "TraversalMarkerProjection.v",
+      "laws": [
+        "generated_finite_table_roundtrip",
+        "checked_width_exact",
+        "allocation_preserves_all_rows",
+        "first_marker_failure_has_no_partial_table"
+      ],
+      "tests": [
+        "generated_owned_optional_dispatch_continuations",
+        "generated_owned_binder_admission_boundary"
+      ],
+      "result": "passed",
+      "premise": "Reuse the existing checked traversal and marker builder unchanged. Width validation precedes dispatch.",
+      "receipts": [
+        {
+          "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-2.json",
+          "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-2.log",
+          "log_sha256": "e7de57b272f6fd9fc64bea519fe86a97e9306dd63b5494493612a2402c575b74",
+          "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+        },
+        {
+          "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.json",
+          "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.log",
+          "log_sha256": "fb872098433b390cae7a65f43935f36cb846cea0f930f3b33919ec0e49808cb5",
+          "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+        }
+      ]
+    },
+    {
+      "model": "BinderNumericAdmission.v",
+      "laws": [
+        "representable_finish_is_original",
+        "final_arity_failure_publishes_no_shape"
+      ],
+      "test": "generated_owned_binder_admission_boundary",
+      "result": "passed",
+      "premise": "Reuse the original classifier and its width/error order. Caching retains that result and does not rerun classification.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.log",
+      "log_sha256": "fb872098433b390cae7a65f43935f36cb846cea0f930f3b33919ec0e49808cb5",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "model": "TermParamReaderProjection.v",
+      "laws": [
+        "shallow_parameter_correspondence",
+        "all_payload_handles_preserved"
+      ],
+      "test": "generated_owned_scope_category_observations",
+      "result": "passed",
+      "premise": "Use the original TermParamLeaves iterator over admitted source handles, including nested Optional parameters. This model does not prove full type traversal.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.log",
+      "log_sha256": "268fd20030aba79d612037525dfba269b699fee42f1a97b67a5e57d523d077c5",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "model": "AuthoredRuleStoreProjection.v",
+      "laws": [
+        "owned_arrow_retains_domain_and_codomain",
+        "owned_multi_binder_retains_child",
+        "captured_type_observation",
+        "captured_name_identity_and_spelling"
+      ],
+      "test": "generated_owned_scope_category_observations",
+      "result": "passed",
+      "premise": "The admitted source store retains raw child and name handles. The local model supplies the additional complete type observation, not a new type inference rule.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.log",
+      "log_sha256": "268fd20030aba79d612037525dfba269b699fee42f1a97b67a5e57d523d077c5",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "model": "OwnedBackendPreparation.v",
+      "laws": [
+        "stage_debits_share_one_remaining_capacity",
+        "exhausted_domain_precedes_stage_worker",
+        "later_failure_does_not_publish_earlier_private_state"
+      ],
+      "result": "passed",
+      "premise": "The same PreparationBudget pays the original descriptor stage and each added scope callback. Actual repeated Type and parameter visits, worklist/output slots, graph/set/queue rows, and result slots are charged before their work or allocation. Authored names are borrowed. Exact/one-under and zero balances return no partial result. Cached row containers cost category count plus rule count. Existing classifier payloads move into the cache without a second classifier run or clone.",
+      "source_sha256": "7f65f9b11b0be1912894d40d7902ea106d0587e6a57f825c502f85f51cd0b07e",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "source_manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "tests": [
+        "generated_owned_binder_admission_boundary",
+        "generated_owned_scope_category_observations"
+      ],
+      "receipts": [
+        {
+          "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.json",
+          "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-4.log",
+          "log_sha256": "fb872098433b390cae7a65f43935f36cb846cea0f930f3b33919ec0e49808cb5",
+          "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+        },
+        {
+          "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.json",
+          "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-3.log",
+          "log_sha256": "268fd20030aba79d612037525dfba269b699fee42f1a97b67a5e57d523d077c5",
+          "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "test": "owned_binder_optional_walker_preserves_action_observations",
+    "file": "macros/tests/support/owned_engine_parity.rs",
+    "result": "passed",
+    "oracle": "Use the real WpdaWalker with an independent action observer. Retain ordered BinderScope, Optional, capture, term-category and collection observations for nested/sibling scopes. This is independent of synthesized value construction14682.",
+    "limits": "Task14584 retains all six R5 failures and its actual OwnedTerm-to-WeightedParse primary-DDL integration gate.",
+    "prior_failure": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-5.log",
+      "log_sha256": "199d2cbe23c24d7e6bde760e1540ae0d7bad67529dfd3f7b53f135fa4fe70c93",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256",
+      "cause": "The oracle omitted the original TerminalKeyword input token for A/B. The independent action observer retains that input."
+    },
+    "original_contract": [
+      "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs::emit_action_entry_arm gives TerminalKeyword arity 1 with ANY_CAT.",
+      "emit_terminal_keyword_action ignores the input token when it constructs the nullary AST variant.",
+      "prattail/src/wpda_transitions/prefix.rs::singleton_atomic sets CaptureForBuilder.",
+      "prattail/src/wpda_walker.rs::realize_node_leave converts the retained terminal to ActionArg::Token.",
+      "The independent BinderDispatchActions observer preserves that token. Each expected A/B child includes its known literal."
+    ],
+    "retained_r4_failure": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-check-1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-check-1.log",
+      "log_sha256": "0403856b4cb9fb64950f48e6abd14de8713ba73d37c34414ce4ba79c73b4e97b",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-source-hashes.sha256",
+      "cause": "Bare nested also admits the original EVar lexical alternative. The old observer asserted the Nested payload for every root without checking its rule identity.",
+      "correction": "Check every root category and rule. Require a full declared-rule result. Permit only the exact EVar/token alternative for bare nested. No target payload assertion was removed."
+    },
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-check-1.json",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-check-1.log",
+    "log_sha256": "b2cc1121bb57565808cd90d9d71db1547c20e3cd44a806ddbf9042934571c5f0",
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-source-hashes.sha256"
+  },
+  "source_inputs": {
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log": "3ecd7ef1303836a7b12067ee7bf010ae8161e2022823069c88e62afb146112b1",
+    "formal/rocq/prattail_wpda_runtime/theories/BinderTraversalFrames.v": "eebb7e2ba2ab65e259b4fc4a62467f847d3793039722cf4d056aebbe2a04b7b8",
+    "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "prattail/src/wpda_owned/engine.rs": "9aa463bf59a3dbbd7983bbfaa9187fb3c1252e36b5b1060e06443d7d389c14d1",
+    "prattail/src/wpda_rule_analysis/authored_descriptors.rs": "5ce6eca808c50bf7ea9ea390e53f758688d289233ff7429afb161365a5442ce2",
+    "macros/src/gen/runtime/wpda_codegen/binder.rs": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be",
+    "macros/src/gen/runtime/wpda_codegen/collection.rs": "a9be3df8fe3368a77bdae83925fbc8c13312ec725894c788dfa1f2332c356acc",
+    "prattail/src/wpda_owned/backend_admission.rs": "add5e674f90f70e0ece453c96263afd0b6cd4dee7c6a201207e2c3e4d3f469b2"
+  },
+  "scope_limits": [
+    "The cache theorem starts from a complete original dispatch observation. Rust source correspondence and the generated property must establish that observation.",
+    "The type walker models finite execution with explicit fuel. It does not add a production depth cap or prove all-input termination.",
+    "The model retains canonical Multi and keyed map child edges. It does not reinterpret them as macro binder markers or admit unsupported grammar forms.",
+    "The scope worker is the unchanged original finite closure worker. Equality of its inputs is proved. Its graph algorithm is not re-proved.",
+    "No source closing, binding algebra, parser completeness, synthesized value construction, or whole14584 completion is claimed.",
+    "No allocation-bound model was added. Existing preparation laws and concrete before-allocation size accounting remain required."
+  ],
+  "rust_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-source-manifest.json",
+  "shared_source_limits": "The source manifest binds the full working files for testing. The final component commit must exclude unrelated pending14584 hunks in backend.rs, _CoqProject, and owned_engine_parity.rs.",
+  "dependency": "The real lexical-source test requires the existing identifier-token selector repair in grammar-core/src/normalize.rs. The parent owns its independent completion boundary.",
+  "test_commands": [
+    "cargo test -p prattail --lib generated_owned_scope_slot_metadata -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_binder_dispatch_observations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_optional_dispatch_continuations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_scope_category_observations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_binder_admission_boundary -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity owned_binder_optional_walker_preserves_action_observations -- --nocapture",
+    "cargo test -p prattail --lib wpda_rule_analysis::binder::traversal::tests -- --nocapture",
+    "cargo test -p macros --lib complete_owned_descriptor_artifact -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity owned_and_generated_engines_drive_the_same_walker_to_real_terms -- --nocapture",
+    "cargo test -p macros --lib generated_unary_collection_eligibility_retains_complete_fields -- --nocapture"
+  ],
+  "collection_eligibility": {
+    "reuse_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/collection-eligibility-proof-reuse.json",
+    "property": "gen::generatability::tests::generated_unary_collection_eligibility_retains_complete_fields",
+    "file": "macros/src/gen/generatability.rs",
+    "cases": 64,
+    "result": "passed",
+    "source_worker": "macros/src/gen/term_gen/mod.rs::unary_collection_field",
+    "original_workers": [
+      "macros/src/gen/term_ops/subst.rs::variant_kind_from_term_context",
+      "macros/src/gen/term_ops/subst.rs::variant_kind_from_items"
+    ],
+    "consumers": [
+      "macros/src/gen/term_gen/exhaustive.rs::generate_collection_constructor_case",
+      "macros/src/gen/term_gen/random.rs::generate_random_collection_constructor",
+      "macros/src/gen/generatability.rs::term_collection_arity_gap"
+    ],
+    "proof_reuse": [
+      {
+        "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+        "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/traversal-proof-before-rust.json",
+        "receipt_sha256": "d7af339751342dd8f4f8b8ca1e0aa412836f71d9c815062227c1fab1ee928fd6",
+        "laws": [
+          "completion_retains_every_walk_position",
+          "complete_metadata_projection_retains_each_exact_slot",
+          "metadata_projection_cannot_reorder_or_deduplicate_sources",
+          "a_selected_trailing_arrow_scope_preserves_every_prefix_field"
+        ],
+        "premise": "Use the existing variant_kind_from_term_context classifier and its complete FieldLayout. Preserve all extra fields and the selected trailing scope. The legacy route reuses variant_kind_from_items."
+      },
+      {
+        "source": "formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v",
+        "sha256": "d7727aad3a1538a3bf3c9095db61e7bef655ad07621748f367529c1f436fd477",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-generation-r1/proof-before-rust.json",
+        "receipt_sha256": "6d5eec1fda42cd87a1280693cb8070dce571e5a6e49d656db8d17453252a90bc",
+        "laws": [
+          "optional_dispatch_preserves_position_without_sampling",
+          "required_dispatch_retains_the_exact_original_call"
+        ],
+        "premise": "A required bare collection and an optional collection have distinct stored payloads. Do not send an optional field to the bare collection emitter. Existing accepted collection sampling remains unchanged."
+      }
+    ],
+    "oracle": "Generate complete physical field inputs with ordinary children, single/multiple scopes, token captures, second collections, source orders, repeated positions, and optional fields. Call both public emitters. Require sole Vec/HashBag/HashSet constructor calls and no partial mixed constructor. Preserve the legacy sole collection control.",
+    "limits": "Mixed collection term generation remains unsupported. The existing parser fixture retains Collected(Vec, Scope). No parser or sampling worker was removed or replaced.",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-9.json",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-9.log",
+    "log_sha256": "1007168929f26bc38ebe9dc6c8be761c2ee71e064117dffe643d37a570582449",
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+  },
+  "retained_compile_failures": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r1-check-1.json",
+      "cause": "Generic scope graph lookup inferred Borrow<str>. The correction selects get::<N>."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r2-check-2.json",
+      "cause": "The admission test needed an explicit Result type. The unary collection emitter omitted the stored Scope field. Both corrections retain the test assertions."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-check-2.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-check-2.log",
+      "log_sha256": "7b12d69cd86842c3a699b4956fe075d1b4305cacea78f8c3c8722a061c886be1",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r4-source-hashes.sha256",
+      "cause": "The unused-import cleanup removed PatternOp and SyntaxExpr from existing tests. Both imports now reside in the existing test module. The census test did not run."
+    }
+  ],
+  "retained_controls": [
+    {
+      "selector": "wpda_rule_analysis::binder::traversal::tests",
+      "result": "passed",
+      "tests": 4,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-6.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-6.log",
+      "log_sha256": "55ec42d3ac55adb7476acb01a131e0b27f62af3a9eeeb082b51f46930432c33e",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "selector": "complete_owned_descriptor_artifact",
+      "result": "passed",
+      "tests": 2,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-7.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-7.log",
+      "log_sha256": "70b696eb611f91cd3e52171f28aa9bd6c42d9da1b492cd39c08beae587f6504d",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    },
+    {
+      "selector": "owned_and_generated_engines_drive_the_same_walker_to_real_terms",
+      "result": "passed",
+      "tests": 1,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-check-8.log",
+      "log_sha256": "5adb2d8b7d2e184782a01df8c651ffb1096bee5414d92d6997f5fa5e9e4b7a74",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r3-source-hashes.sha256"
+    }
+  ],
+  "pending_controls": [],
+  "generation_census": {
+    "owner_public_id": "mettail-generator-gap-census-drift",
+    "owner_id": 8395,
+    "owner_milestone_id": 7398,
+    "owner_progress_note": 31328,
+    "attribution": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/census-attribution.json",
+    "relative_classifier_row_delta": 0,
+    "component_blocker": false,
+    "selector": "the_intersection_matrix_is_computed_not_written_down",
+    "result": "failed",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-check-2.json",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-check-2.log",
+    "log_sha256": "4b46c282df8e5d643a2cf5b29d2fc43f4fa7c86b88dabd68e8fd90e177d64b70",
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-source-hashes.sha256",
+    "actual": [
+      91,
+      183,
+      114,
+      87,
+      31,
+      58
+    ],
+    "expected": [
+      79,
+      168,
+      101,
+      75,
+      20,
+      45
+    ],
+    "limit": "No census expectation changed. Exact before/after classified rule evidence is required before any correction."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "task": 14681,
+  "result": "pass",
+  "checked_at": "2026-11-28T10:31:46.883900+00:00",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v",
+  "source_sha256": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+  "input_hashes": {
+    "formal/rocq/prattail_wpda_runtime/theories/BinderTraversalFrames.v": "eebb7e2ba2ab65e259b4fc4a62467f847d3793039722cf4d056aebbe2a04b7b8",
+    "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3"
+  },
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Exact cached dispatch input, frame-specific collection slot, full authored type observation, and original scope-worker input correspondence. Existing marker and transition laws are reused. Rust and parser execution remain pending.",
+  "rust_status": "not-implemented",
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/BinderTraversalFrames.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/TransitionBodyRelocation.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/OwnedBinderDispatchConnection.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/Assumptions.v"
+    ],
+    [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "OwnedBinderDispatch.OwnedBinderDispatchConnection"
+    ]
+  ],
+  "declarations": [
+    "cached_dispatch_retains_the_complete_observation",
+    "cached_dispatch_calls_the_original_worker",
+    "shared_dispatch_requires_no_rederived_transition",
+    "classifier_failure_has_no_cached_rows",
+    "class3_scope_uses_the_exact_collection_slot",
+    "post_splice_keeps_frame_and_outer_slot",
+    "plain_list_never_emits_a_collection_splice",
+    "full_type_observation_retains_every_original_child",
+    "direct_arrow_observation_keeps_both_slots",
+    "canonical_collection_keeps_its_source_kind",
+    "finite_type_visits_keep_order_and_refusal",
+    "full_rule_observation_keeps_edges_marks_and_seeds",
+    "original_scope_worker_receives_the_exact_observation"
+  ],
+  "closed_assumption_count": 13,
+  "object_sha256": "54678f1a4fe7973c1dd17be0f64979b7c104c42489d212717b388b1a3f7b0a1e",
+  "checker_sha256": "ecba852de0253fa843c8fe4de123e9f9acd910a3f1470c26d3347cfde0b16a40",
+  "elapsed_seconds": 13.726,
+  "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log",
+  "log_sha256": "3ecd7ef1303836a7b12067ee7bf010ae8161e2022823069c88e62afb146112b1"
+}

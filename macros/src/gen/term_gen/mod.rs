@@ -270,6 +270,24 @@ pub(crate) fn constructor_expression(
     }
 }
 
+pub(crate) fn unary_collection_field(
+    rule: &mettail_ast::grammar::GrammarRule,
+) -> Option<(Ident, mettail_ast::types::CollectionType)> {
+    use crate::gen::term_ops::subst::{
+        variant_kind_from_items, variant_kind_from_term_context, VariantKind,
+    };
+    let variant = match &rule.term_context {
+        Some(ctx) => {
+            variant_kind_from_term_context(&rule.label, ctx, rule.syntax_pattern.as_deref())
+        },
+        None => variant_kind_from_items(&rule.label, &rule.items, &rule.bindings),
+    };
+    match variant {
+        VariantKind::Collection { element_cat, coll_type, .. } => Some((element_cat, coll_type)),
+        _ => None,
+    }
+}
+
 pub(crate) fn required_field_categories(layout: &FieldLayout<'_>) -> syn::Result<Vec<Ident>> {
     layout
         .slots

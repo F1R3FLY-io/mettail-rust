@@ -1,0 +1,69 @@
+{
+  "task": 14681,
+  "public_id": "mettail-m1-owned-binder-optional-dispatch",
+  "status": "scoped-tests-passed-independent-census-tracked",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+  "property_map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedBinderDispatchConnection.json",
+  "property_map_sha256": "1efe68405bf6d09106fe49fcbd5bbfca5a863e3ba87b6c4f5f5de9a6a8813fc6",
+  "documentation": "docs/work-logs/2026-11-28-owned-binder-dispatch-connection.md",
+  "documentation_sha256": "6df878331f018d3c76f7c2bd62d7149622a6267f1e59def8dfd5069c6a86d049",
+  "census_attribution": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/census-attribution.json",
+  "census_attribution_sha256": "d3d78bbf6e66a7e50991812ee1477a188c5a1d1276c3dc1e783c6d8864aaa301",
+  "census_owner": "mettail-generator-gap-census-drift",
+  "census_owner_progress_note": 31328,
+  "sources": {
+    "macros/src/gen/runtime/wpda_codegen/collection.rs": "32cf0e5a60ca2f9cd5aa4e9a9b94e28a7e1a5c21556f3a584286d5993280f462",
+    "macros/tests/support/owned_engine_parity.rs": "919f9b71433c9db527d73e4270ac70df9221da7ebb6a233e8dbf98f648b8a6b0",
+    "prattail/src/wpda_owned/backend.rs": "eceb6de4b2a06659c82ee51bbb5897c2467be08004dd890e81109a06755b2b27",
+    "prattail/src/wpda_owned/backend_admission.rs": "a08eab970f4d95a423fdbe823ae39400a6ad274041ed458016f9c7d28590e227",
+    "prattail/src/wpda_owned/engine.rs": "62a574f488720e156cef55061b4ecd03825ada90a68710c36aa4586004660ee2",
+    "prattail/src/wpda_owned/engine/binder.rs": "0eb591c0a0c034dce1615864115d7921d874db7fb539bf0b50b94b66e9b6c349",
+    "prattail/src/wpda_rule_analysis/authored_descriptors.rs": "05b0cef5096478e1aa53cdc05a88a734dc0b1f0a05539cc0a43607b2a98af91d",
+    "prattail/src/wpda_rule_analysis/binder.rs": "c36e24095e4a24a91302cdec4c7efa084fa7eca5785721827a995306841b8f72",
+    "prattail/src/wpda_rule_analysis/binder/scope_categories.rs": "0c3bb7f0e57846f75f2e45f030fafe2679434be4501eef66a311540a0bea89f7",
+    "prattail/src/wpda_rule_analysis/binder/traversal.rs": "77171ca262f7a3c7de357a033806ef5c478a8880d3620159985818e6309718e5",
+    "macros/src/gen/generatability.rs": "67a4dc32a4ecfb61b3265c714cb16751388eb5943edcc23bea62911211db9a0b",
+    "macros/src/gen/term_gen/mod.rs": "1f026fc47f2be0cd1b2f67f0c268539a375c8adc5962f84cf59553943f918a56",
+    "macros/src/gen/term_gen/exhaustive.rs": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+    "macros/src/gen/term_gen/random.rs": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6"
+  },
+  "scope": "These hashes bind the full working files for the shared test batch. They do not define a complete staged commit.",
+  "commit_exclusions": {
+    "prattail/src/wpda_owned/backend.rs": "Exclude the pending14584 WeightedParse.source hunk.",
+    "prattail/src/wpda_owned/backend_admission.rs": "The current fixture includes14682 synthetic_role:None. Its owner controls that hunk.",
+    "formal/rocq/prattail_wpda_runtime/_CoqProject": "Include only the OwnedBinderDispatchConnection.v registration.",
+    "macros/tests/support/owned_engine_parity.rs": "Include the retained_source_fixture grammar, retained_source_grammar, and BinderDispatchPolicy-through-walker block. Exclude the five14584 retained-source properties and its live provider parser test."
+  },
+  "dependency": {
+    "public_id": "mettail-m1-runtime-identifier-selection",
+    "source": "grammar-core/src/normalize.rs",
+    "reason": "The real owned lexical source uses the committed original identifier-token observation fallback.",
+    "commit": "ce967fc408a7755609cd77e0282d65fe158ee6b8"
+  },
+  "checks": {
+    "rustfmt": "passed",
+    "diff_check": "passed",
+    "rust_tests": "Fourteen distinct tests passed across retained rust-r2, rust-r3, and rust-r5 receipts. The rust-r5 generation census failed its recorded count tuple. Exact classified rule evidence is required before a count correction.",
+    "generated_property_count": 6,
+    "cases_per_property": 64,
+    "walker_tests": 1,
+    "walker_inputs": 9,
+    "passing_distinct_tests": 14,
+    "census": "independent-failure-tracked-under8395-zero-component-row-delta"
+  },
+  "test_commands": [
+    "cargo test -p prattail --lib generated_owned_scope_slot_metadata -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_binder_dispatch_observations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_optional_dispatch_continuations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_scope_category_observations -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity generated_owned_binder_admission_boundary -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity owned_binder_optional_walker_preserves_action_observations -- --nocapture",
+    "cargo test -p prattail --lib wpda_rule_analysis::binder::traversal::tests -- --nocapture",
+    "cargo test -p macros --lib complete_owned_descriptor_artifact -- --nocapture",
+    "cargo test -p macros --test owned_engine_parity owned_and_generated_engines_drive_the_same_walker_to_real_terms -- --nocapture",
+    "cargo test -p macros --lib generated_unary_collection_eligibility_retains_complete_fields -- --nocapture"
+  ],
+  "collection_eligibility_reuse_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/collection-eligibility-proof-reuse.json",
+  "collection_eligibility_reuse_receipt_sha256": "b90dedeec065a391c8321d19f2a8ae6fb1096d9808bb68d87f57e4b34296de3f"
+}

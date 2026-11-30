@@ -18,6 +18,42 @@ use mettail_prattail::wpda_walker::{RealizeRequestMode, WpdaWalker};
 use mettail_runtime::Language;
 use std::convert::Infallible;
 
+mod retained_source_fixture {
+    mettail_macros::language! {
+        name: OwnedRetainedSource,
+        options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+        types { Expr },
+        tokens { Word = "[a-z]+"; },
+        terms {
+            A . |- "A" : Expr;
+            B . |- "B" : Expr;
+            Marked . ^x.body:[Expr -> Expr]
+                |- "marked" "(" first@Word "," x ":" body "," last@Word ")" : Expr;
+            Many . ^[xs].body:[Expr* -> Expr]
+                |- "many" "(" xs.*sep(",") ":" body ")" : Expr;
+            Nested . *opt(*opt(^x.body:[Expr -> Expr]))
+                |- "nested" *opt("{" mark@Word *opt("(" x ":" body ")") "}") : Expr;
+            Siblings . ^x.left:[Expr -> Expr], item:Expr, ^[ys].right:[Expr* -> Expr]
+                |- "siblings" "(" tag@Word "," ys.*sep(",") ":" right "," item "," x ":" left "," item ")" : Expr;
+            Collected . values:Vec(Expr), ^x.body:[Expr -> Expr]
+                |- "collected" "(" values.*sep(",") ";" x ":" body ")" : Expr;
+        },
+        equations {},
+        rewrites {},
+    }
+}
+
+fn retained_source_grammar() -> core::GrammarCoreV1 {
+    let metadata = retained_source_fixture::OwnedRetainedSourceLanguage.metadata();
+    postcard::from_bytes(
+        metadata
+            .generated_semantic_artifacts_v1()
+            .unwrap()
+            .grammar_core_postcard,
+    )
+    .unwrap()
+}
+
 mod fixture {
     mettail_macros::language! {
         name: OwnedEngineParity,
@@ -605,6 +641,602 @@ enum TreeNode {
 }
 
 type Tree = Vec<TreeNode>;
+
+type BinderDispatchPolicy = for<'event> fn(
+    mettail_prattail::wpda_rule_analysis::authored_synthesis::AuthoredSynthesisEvent<'event>,
+) -> Result<(), Infallible>;
+
+fn binder_dispatch_policy(
+    _: mettail_prattail::wpda_rule_analysis::authored_synthesis::AuthoredSynthesisEvent<'_>,
+) -> Result<(), Infallible> {
+    Ok(())
+}
+
+fn binder_dispatch_descriptors(
+    grammar: &core::GrammarCoreV1,
+) -> mettail_prattail::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors<
+    BinderDispatchPolicy,
+> {
+    let occurrences: Vec<_> = grammar
+        .wpda_original_occurrences
+        .as_ref()
+        .unwrap()
+        .iter()
+        .map(|id| id.0 as usize)
+        .collect();
+    let synthesis = derive_authored_rules(
+        grammar,
+        &occurrences,
+        binder_dispatch_policy as BinderDispatchPolicy,
+    )
+    .unwrap();
+    derive_authored_descriptors(
+        grammar,
+        &occurrences,
+        synthesis,
+        DescriptorOptions {
+            crosscat_lex_compat_gate: true,
+            prefix_factoring: false,
+            mixfix_factoring: false,
+            accept_continue: false,
+            recovery_base: 0xFE00,
+            max_mixfix_slice: usize::MAX,
+        },
+        |_, _, _, _| Ok::<_, Infallible>(()),
+        |_, _| Ok::<_, Infallible>(false),
+    )
+    .unwrap()
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum BinderDispatchObservation {
+    Token(String),
+    Ident(String),
+    Binder(Vec<String>, u16),
+    Term(u16, u16, Vec<BinderDispatchObservation>),
+    Optional(Option<Vec<BinderDispatchObservation>>),
+    Collection(Vec<BinderDispatchObservation>),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct BinderDispatchTerm {
+    category: u16,
+    rule: u16,
+    arguments: Vec<BinderDispatchObservation>,
+}
+
+struct BinderDispatchActions;
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_owned_scope_category_observations(
+        wrappers in proptest::collection::vec(0u8..8, 0..8),
+        optional_depth in 0usize..4,
+        refined_scope in proptest::bool::ANY,
+        cycle_to_owner in proptest::bool::ANY,
+    ) {
+        use core::{
+            AuthoredName, AuthoredNameId, AuthoredNode as N, AuthoredParam as P,
+            AuthoredParamId, AuthoredParamsId, AuthoredRule, AuthoredRuleId,
+            AuthoredRuleStore, AuthoredType as T, AuthoredTypeId, SourceObservation,
+        };
+        use mettail_prattail::wpda_rule_analysis::authored::AuthoredRuleReader;
+        use mettail_prattail::wpda_rule_analysis::binder::scope_categories::{
+            authored_rule_scope_observation, authored_type_base_categories,
+            category_is_binder_scoped, RuleScopeObservation,
+            try_authored_rule_scope_observation, try_category_is_binder_scoped,
+            ScopeObservationError,
+        };
+        use mettail_prattail::wpda_walker::WpdaEngine;
+        fn name(store: &mut AuthoredRuleStore, text: &str) -> AuthoredNameId {
+            let equality_class = store.len() as u32;
+            AuthoredNameId(store.try_push(N::Name(AuthoredName { spelling: text.into(), equality_class })).unwrap())
+        }
+        fn ty(store: &mut AuthoredRuleStore, value: T) -> AuthoredTypeId {
+            AuthoredTypeId(store.try_push(N::Type(value)).unwrap())
+        }
+        fn rule(
+            store: &mut AuthoredRuleStore, category: AuthoredNameId, label: AuthoredNameId,
+            params: Vec<AuthoredParamId>,
+        ) -> AuthoredRuleId {
+            let params = AuthoredParamsId(store.try_push(N::Params(params)).unwrap());
+            AuthoredRuleId(store.try_push(N::Rule(AuthoredRule {
+                label, category, term_context: Some(params), syntax_pattern: None, items: vec![],
+                source_body_present: SourceObservation::Unavailable,
+                explicit_fold: SourceObservation::Unavailable,
+            })).unwrap())
+        }
+        let mut store = AuthoredRuleStore::new();
+        let categories: Vec<String> = ["Owner", "Left", "Right", "Pattern", "Body", "Leaf", "Unused"]
+            .into_iter().map(str::to_owned).collect();
+        let names: Vec<_> = categories.iter().map(|text| name(&mut store, text)).collect();
+        let bases: Vec<_> = names.iter().map(|name| ty(&mut store, T::Base(*name))).collect();
+        let variable = name(&mut store, "x");
+        let body_name = name(&mut store, "body");
+        let mut full = bases[1];
+        let mut expected = vec!["Left".to_owned()];
+        for wrapper in wrappers {
+            full = match wrapper {
+                0 => ty(&mut store, T::Arrow { domain: bases[2], codomain: full }),
+                1 => ty(&mut store, T::Map { key: full, value: bases[2] }),
+                2 => ty(&mut store, T::Collection { kind: core::CollectionKind::List, element: full }),
+                3 => ty(&mut store, T::MultiBinder { inner: full }),
+                4 => ty(&mut store, T::Refined { variable, base: full, predicate: "true".into() }),
+                5 => ty(&mut store, T::Multi { inner: full }),
+                6 => ty(&mut store, T::KeyedPathMap { key: bases[2], value: full }),
+                _ => ty(&mut store, T::Arrow { domain: full, codomain: full }),
+            };
+            match wrapper {
+                0 | 6 => expected.insert(0, "Right".into()),
+                1 => expected.push("Right".into()),
+                7 => expected.extend(expected.clone()),
+                _ => {},
+            }
+        }
+        proptest::prop_assert_eq!(authored_type_base_categories(&store, full).unwrap(), expected.clone());
+        let plain = AuthoredParamId(store.try_push(N::Param(P::Simple { name: variable, ty: full })).unwrap());
+        let arrow = ty(&mut store, T::Arrow { domain: bases[3], codomain: bases[4] });
+        let scope_ty = if refined_scope {
+            ty(&mut store, T::Refined { variable, base: arrow, predicate: "true".into() })
+        } else {
+            arrow
+        };
+        let mut scope = AuthoredParamId(store.try_push(N::Param(P::Abstraction {
+            binder: variable, body: body_name, ty: scope_ty,
+        })).unwrap());
+        for _ in 0..optional_depth {
+            let params = AuthoredParamsId(store.try_push(N::Params(vec![scope])).unwrap());
+            scope = AuthoredParamId(store.try_push(N::Param(P::Optional { params })).unwrap());
+        }
+        let owner = rule(&mut store, names[0], variable, vec![plain, scope]);
+        let body_param = AuthoredParamId(store.try_push(N::Param(P::Simple { name: variable, ty: bases[5] })).unwrap());
+        let body = rule(&mut store, names[4], variable, vec![body_param]);
+        let leaf_param = AuthoredParamId(store.try_push(N::Param(P::Simple {
+            name: variable, ty: if cycle_to_owner { bases[0] } else { bases[4] },
+        })).unwrap());
+        let leaf = rule(&mut store, names[5], variable, vec![leaf_param]);
+        let reader = AuthoredRuleReader::new(&store).unwrap();
+        let rows: Vec<_> = [owner, body, leaf].into_iter()
+            .map(|rule| authored_rule_scope_observation(&reader, &store, rule).unwrap().unwrap()).collect();
+        let has_right = expected.iter().any(|name| name == "Right");
+        expected.extend(["Pattern".into(), "Body".into()]);
+        let expected_row = RuleScopeObservation {
+            category: "Owner", references: expected.iter().map(String::as_str).collect(), opens_scope: true,
+            domains: if refined_scope { vec![] } else { vec!["Pattern".into()] },
+            codomains: if refined_scope { vec![] } else { vec!["Body".into()] },
+        };
+        proptest::prop_assert_eq!(&rows[0], &expected_row);
+        let actual = category_is_binder_scoped(&categories, rows);
+        let expected = if refined_scope {
+            vec![true, false, false, false, false, false, false]
+        } else {
+            vec![true, cycle_to_owner, cycle_to_owner && has_right, true, true, true, false]
+        };
+        proptest::prop_assert_eq!(&actual, &expected);
+        let mut total = 0usize;
+        {
+            let mut admit = |slots| { total += slots; Ok::<_, &'static str>(()) };
+            let rows: Vec<_> = [owner, body, leaf].into_iter()
+                .map(|rule| try_authored_rule_scope_observation(&reader, &store, rule, &mut admit).unwrap().unwrap()).collect();
+            proptest::prop_assert_eq!(try_category_is_binder_scoped(&categories, rows, &mut admit).unwrap(), expected.clone());
+        }
+        proptest::prop_assert!(total > store.len());
+        for limit in [total, total - 1, 0] {
+            let mut remaining = limit;
+            let mut admitted = 0usize;
+            let mut admit = |slots| -> Result<(), &'static str> {
+                remaining = remaining.checked_sub(slots).ok_or("scope capacity")?;
+                admitted += slots;
+                Ok(())
+            };
+            let result = (|| {
+                let mut rows = Vec::new();
+                for rule in [owner, body, leaf] {
+                    rows.push(try_authored_rule_scope_observation(&reader, &store, rule, &mut admit)?.unwrap());
+                }
+                try_category_is_binder_scoped(&categories, rows, &mut admit).map_err(ScopeObservationError::Admission)
+            })();
+            proptest::prop_assert_eq!(result.is_ok(), limit == total);
+            proptest::prop_assert!(admitted <= limit);
+            if let Ok(result) = result {
+                proptest::prop_assert_eq!(result, expected.clone());
+            }
+        }
+        proptest::prop_assert!(authored_type_base_categories(&store, AuthoredTypeId(u32::MAX)).is_err());
+        proptest::prop_assert!(authored_type_base_categories(&store, AuthoredTypeId(variable.0)).is_err());
+        with_binder_dispatch("A", |descriptors, _, engine| {
+            for category in 0..descriptors.synthesis.categories.len() {
+                assert_eq!(engine.category_is_binder_scoped(category as u16),
+                    retained_source_fixture::OwnedRetainedSourceWpdaEngine.category_is_binder_scoped(category as u16));
+            }
+        });
+    }
+}
+
+impl mettail_prattail::wpda_owned::engine::OwnedEngineActions for BinderDispatchActions {
+    fn action_signature(
+        &self,
+        category: u16,
+        rule: u16,
+    ) -> Option<mettail_prattail::wpda_runtime::ActionSignature<'_>> {
+        use mettail_prattail::wpda_walker::WpdaEngine;
+        retained_source_fixture::OwnedRetainedSourceWpdaEngine.action_signature(category, rule)
+    }
+
+    fn execute_action(
+        &self,
+        category: u16,
+        rule: u16,
+        builder: &mut mettail_prattail::wpda_runtime::SemanticBuilder,
+        args: Vec<mettail_prattail::wpda_runtime::ActionArg>,
+    ) -> Result<(), mettail_prattail::wpda_runtime::ActionInvocationError> {
+        fn observe(
+            arg: &mettail_prattail::wpda_runtime::ActionArg,
+            builder: &mut mettail_prattail::wpda_runtime::SemanticBuilder,
+        ) -> BinderDispatchObservation {
+            use mettail_prattail::wpda_runtime::ActionArg;
+            match arg {
+                ActionArg::Token { text, .. } => BinderDispatchObservation::Token(text.clone()),
+                ActionArg::Ident { name, .. } => BinderDispatchObservation::Ident(name.clone()),
+                ActionArg::BinderScope(handle) => {
+                    BinderDispatchObservation::Binder(handle.names.clone(), handle.depth)
+                },
+                ActionArg::Term { value, .. } => {
+                    let child = value.downcast_ref::<BinderDispatchTerm>().unwrap();
+                    BinderDispatchObservation::Term(
+                        child.category,
+                        child.rule,
+                        child.arguments.clone(),
+                    )
+                },
+                ActionArg::Optional(args) => BinderDispatchObservation::Optional(
+                    args.as_ref()
+                        .map(|args| args.iter().map(|arg| observe(arg, builder)).collect()),
+                ),
+                ActionArg::CollectionId(id) => {
+                    let args = builder.drain_collection(*id);
+                    BinderDispatchObservation::Collection(
+                        args.iter().map(|arg| observe(arg, builder)).collect(),
+                    )
+                },
+                ActionArg::SelectedCollection(items) => BinderDispatchObservation::Collection(
+                    items
+                        .items()
+                        .iter()
+                        .map(|arg| observe(arg, builder))
+                        .collect(),
+                ),
+                other => panic!("unexpected observer input {other:?}"),
+            }
+        }
+        let arguments = args.iter().map(|arg| observe(arg, builder)).collect();
+        builder.push_term(BinderDispatchTerm { category, rule, arguments });
+        Ok(())
+    }
+
+    fn term_category(&self, value: &(dyn std::any::Any + Send + Sync)) -> Option<u16> {
+        value
+            .downcast_ref::<BinderDispatchTerm>()
+            .map(|term| term.category)
+    }
+}
+
+fn with_binder_dispatch<T>(
+    input: &str,
+    test: impl FnOnce(
+        &mettail_prattail::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors<
+            BinderDispatchPolicy,
+        >,
+        &OwnedTokenSource,
+        &OwnedWpdaEngine<'_, BinderDispatchPolicy>,
+    ) -> T,
+) -> T {
+    let grammar = retained_source_grammar();
+    let descriptors = binder_dispatch_descriptors(&grammar);
+    let image = compile_parser_image(&grammar).unwrap();
+    let host = FixtureHost(grammar.fingerprint().unwrap());
+    let parser = core::RuntimeParser::new(
+        &grammar,
+        &image,
+        RUNTIME_COMPILER_ABI,
+        RUNTIME_UNICODE_ABI,
+        &host,
+    )
+    .unwrap();
+    let session = parser.lexical_session(input).unwrap();
+    let source = OwnedTokenSource::from_admitted_session(
+        &session,
+        SourceAdapterLimits {
+            nodes: 1024,
+            edges: 4096,
+            text_bytes: 65536,
+        },
+    )
+    .unwrap();
+    let absorption = derive_absorption_rows(&grammar, &descriptors).unwrap();
+    let actions = BinderDispatchActions;
+    let engine =
+        OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption, |_| Ok(()), |_| Ok(()))
+            .unwrap();
+    test(&descriptors, &source, &engine)
+}
+
+fn assert_original_binder_step(
+    engine: &OwnedWpdaEngine<'_, BinderDispatchPolicy>,
+    source: &OwnedTokenSource,
+    state: mettail_prattail::wpda_runtime::WpdaState,
+    symbol: mettail_prattail::wpda_runtime::StackSymbolV2,
+    pos: usize,
+) {
+    use mettail_prattail::wpda_walker::WpdaEngine;
+    let gss = mettail_prattail::gss::WpdaGss::new();
+    let top = mettail_prattail::gss::WpdaGssNode { pos, symbol };
+    let original = retained_source_fixture::OwnedRetainedSourceWpdaEngine.step(
+        &state,
+        &gss,
+        Some(&top),
+        pos,
+        source,
+        mettail_prattail::wpda_runtime::FrameCtx::EMPTY,
+    );
+    let actual = engine.step(
+        &state,
+        &gss,
+        Some(&top),
+        pos,
+        source,
+        mettail_prattail::wpda_runtime::FrameCtx::EMPTY,
+    );
+    assert_eq!(format!("{actual:?}"), format!("{original:?}"), "state {state:?}, top {top:?}");
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_owned_binder_dispatch_observations(
+        bp in proptest::num::u8::ANY, word in "[a-z]{1,8}", pos in 0usize..4,
+    ) {
+        use mettail_prattail::wpda_runtime::{StackSymbolV2, WpdaState};
+        with_binder_dispatch(&format!("many({word},{word}:A)"), |descriptors, source, engine| {
+            for (category, rows) in descriptors.binder_shapes.iter().enumerate() {
+                for (rule, shape) in rows.iter().enumerate() {
+                    let Some(shape) = shape else { continue };
+                    for position in 1..=shape.positions.len() + 1 {
+                        assert_original_binder_step(engine, source, WpdaState::BinderRule {
+                            result_src_idx: category as u16, rule_idx: rule as u16,
+                            body_src_idx: 0, outer_bp: bp,
+                        }, StackSymbolV2::rule_at(category as u16, rule as u16, position as u8, Some(bp)), pos);
+                    }
+                }
+            }
+            for &(marker, category, rule, frame, sub_pos) in &descriptors.traversal_markers.binder_metadata {
+                assert_original_binder_step(engine, source, WpdaState::BinderListLoop {
+                    result_src_idx: category, rule_idx: rule, frame_idx: frame, outer_bp: bp, sub_pos,
+                }, StackSymbolV2::binder_list_loop_at(marker, bp), pos);
+                assert_original_binder_step(engine, source, WpdaState::Unwinding,
+                    StackSymbolV2::binder_list_loop_at(marker, bp), pos);
+            }
+        });
+    }
+
+    #[test]
+    fn generated_owned_optional_dispatch_continuations(
+        bp in proptest::num::u8::ANY, word in "[a-z]{1,8}", present in proptest::bool::ANY,
+    ) {
+        use mettail_prattail::wpda_runtime::{StackSymbolV2, WpdaState};
+        let input = if present { format!("nested{{{word}({word}:A)}}") } else { "nested".into() };
+        with_binder_dispatch(&input, |descriptors, source, engine| {
+            for &(marker, category, rule, group, sub_pos) in &descriptors.traversal_markers.optional_metadata {
+                assert_original_binder_step(engine, source, WpdaState::OptionalGroup {
+                    result_src_idx: category, rule_idx: rule, group_idx: group, sub_pos, outer_bp: bp,
+                }, StackSymbolV2::optional_group_at(marker, bp), 0);
+                assert_original_binder_step(engine, source, WpdaState::Unwinding,
+                    StackSymbolV2::optional_group_at(marker, bp), 0);
+            }
+        });
+    }
+
+    #[test]
+    fn generated_owned_binder_admission_boundary(choice in 0usize..32) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineError;
+        let grammar = retained_source_grammar();
+        let mut descriptors = binder_dispatch_descriptors(&grammar);
+        let absorption = derive_absorption_rows(&grammar, &descriptors).unwrap();
+        let actions = BinderDispatchActions;
+        let mut spent = 0usize;
+        let engine = OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |slots| { spent += slots; Ok(()) });
+        proptest::prop_assert!(engine.is_ok());
+        drop(engine);
+        proptest::prop_assert!(spent > 0);
+        let removed = descriptors.binder_shapes.pop().unwrap();
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_shapes.push(removed);
+        descriptors.binder_shapes.push(vec![]);
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_shapes.pop();
+        let removed = descriptors.binder_shapes[0].pop().unwrap();
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_shapes[0].push(removed);
+        descriptors.binder_shapes[0].push(None);
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_shapes[0].pop();
+        let removed = descriptors.binder_scoped_categories.pop().unwrap();
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_scoped_categories.push(removed);
+        descriptors.binder_scoped_categories.push(false);
+        proptest::prop_assert!(OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(())).is_err());
+        descriptors.binder_scoped_categories.pop();
+        for budget in [spent, spent - 1] {
+            let mut remaining = budget;
+            let result = OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+                |_| Ok(()), |slots| {
+                    remaining = remaining.checked_sub(slots).ok_or_else(|| OwnedEngineError::Source("capacity".into()))?;
+                    Ok(())
+                });
+            proptest::prop_assert_eq!(result.is_ok(), budget == spent);
+        }
+        let keys: Vec<_> = descriptors.traversal_markers.ids.keys().copied().collect();
+        let removed = descriptors.traversal_markers.ids.remove(&keys[choice % keys.len()]).unwrap();
+        let result = OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(()));
+        proptest::prop_assert!(result.is_err());
+        drop(result);
+        descriptors.traversal_markers.ids.insert(keys[choice % keys.len()], removed);
+        descriptors.traversal_markers.ids.insert(keys[choice % keys.len()], u32::MAX);
+        let result = OwnedWpdaEngine::new(&descriptors, &actions, 0, &[], &absorption,
+            |_| Ok(()), |_| Ok(()));
+        proptest::prop_assert!(result.is_err());
+        drop(result);
+        descriptors.traversal_markers.ids.insert(keys[choice % keys.len()], removed);
+        {
+            use mettail_prattail::wpda_rule_analysis::binder::traversal::{
+                TraversalBuildError, TraversalMarkerTable,
+            };
+            let shape = descriptors.binder_shapes.iter().flatten().flatten().next().unwrap();
+            let fail_at = choice % 4;
+            let source_rows = vec![vec![0usize, 1, 2, 3]];
+            let mut calls = Vec::new();
+            let mut retained = Vec::new();
+            let result = TraversalMarkerTable::try_build_with_retained(&source_rows, |index| {
+                calls.push(*index);
+                if *index == fail_at { Err("classification") } else { Ok(Some(shape)) }
+            }, |category, rule, _| retained.push((category, rule)));
+            proptest::prop_assert!(matches!(result, Err(TraversalBuildError::Classify("classification"))), "first classifier refusal");
+            proptest::prop_assert_eq!(calls, (0..=fail_at).collect::<Vec<_>>());
+            proptest::prop_assert_eq!(retained, (0..fail_at).map(|rule| (0, rule)).collect::<Vec<_>>());
+            let mut wide = shape.clone();
+            wide.positions = (0..256).map(|_| mettail_prattail::wpda_rule_analysis::binder::BinderPosition::Literal("x".into())).collect();
+            let mut calls = 0;
+            let result = TraversalMarkerTable::try_build_with(&source_rows, |_| {
+                calls += 1;
+                Ok::<_, Infallible>(Some(&wide))
+            });
+            proptest::prop_assert!(matches!(result, Err(TraversalBuildError::Width(_))), "original width refusal");
+            proptest::prop_assert_eq!(calls, 1);
+        }
+        let result = OwnedWpdaEngine::new(&descriptors, &actions, u16::MAX, &[], &absorption,
+            |_| Ok(()), |_| Ok(()));
+        proptest::prop_assert!(matches!(result, Err(OwnedEngineError::MissingCategory(_))), "invalid category refuses");
+    }
+}
+
+#[test]
+fn owned_binder_optional_walker_preserves_action_observations() {
+    use BinderDispatchObservation as O;
+    let inputs = [
+        "marked(first,x:A,last)",
+        "many(:A)",
+        "many(x:A)",
+        "many(x,y:A)",
+        "nested",
+        "nested{tag}",
+        "nested{tag(x:A)}",
+        "siblings(tag,y,z:B,A,x:A,A)",
+        "collected(A,B;x:A)",
+    ];
+    for input in inputs {
+        with_binder_dispatch(input, |descriptors, source, engine| {
+            let actions = BinderDispatchActions;
+            let absorption =
+                derive_absorption_rows(&retained_source_grammar(), descriptors).unwrap();
+            let observer_engine = OwnedWpdaEngine::new(
+                descriptors,
+                &actions,
+                0,
+                &[],
+                &absorption,
+                |_| Ok(()),
+                |_| Ok(()),
+            )
+            .unwrap();
+            let mut walker = WpdaWalker::new_for_category(observer_engine, 0, 0);
+            walker.run_to_end_of_input(10_000, source).unwrap();
+            let resolved = walker.resolve_at_end_of_input(source);
+            let WpdaResolveResult::Accepted { roots, .. } = resolved else {
+                panic!("owned binder observer must accept {input}: {resolved:?}");
+            };
+            let a = descriptors.label_index[&("Expr".into(), "A".into())].1;
+            let b = descriptors.label_index[&("Expr".into(), "B".into())].1;
+            let expected_label = match input {
+                "marked(first,x:A,last)" => "Marked",
+                "many(:A)" | "many(x:A)" | "many(x,y:A)" => "Many",
+                "nested" | "nested{tag}" | "nested{tag(x:A)}" => "Nested",
+                "siblings(tag,y,z:B,A,x:A,A)" => "Siblings",
+                _ => "Collected",
+            };
+            let expected_rule = descriptors.label_index[&("Expr".into(), expected_label.into())].1;
+            let variable_rule = descriptors.label_index[&("Expr".into(), "EVar".into())].1;
+            let term = |rule, literal: &str| O::Term(0, rule, vec![O::Token(literal.into())]);
+            let expected = match input {
+                "marked(first,x:A,last)" => vec![
+                    O::Token("first".into()),
+                    O::Binder(vec!["x".into()], 0),
+                    term(a, "A"),
+                    O::Token("last".into()),
+                ],
+                "many(:A)" => vec![O::Binder(vec![], 0), term(a, "A")],
+                "many(x:A)" => vec![O::Binder(vec!["x".into()], 0), term(a, "A")],
+                "many(x,y:A)" => vec![O::Binder(vec!["x".into(), "y".into()], 0), term(a, "A")],
+                "nested" => vec![O::Optional(None)],
+                "nested{tag}" => {
+                    vec![O::Optional(Some(vec![O::Token("tag".into()), O::Optional(None)]))]
+                },
+                "nested{tag(x:A)}" => vec![O::Optional(Some(vec![
+                    O::Token("tag".into()),
+                    O::Optional(Some(vec![O::Binder(vec!["x".into()], 0), term(a, "A")])),
+                ]))],
+                "siblings(tag,y,z:B,A,x:A,A)" => vec![
+                    O::Token("tag".into()),
+                    O::Binder(vec!["y".into(), "z".into()], 0),
+                    term(b, "B"),
+                    term(a, "A"),
+                    O::Binder(vec!["x".into()], 0),
+                    term(a, "A"),
+                    term(a, "A"),
+                ],
+                _ => vec![
+                    O::Collection(vec![term(a, "A"), term(b, "B")]),
+                    O::Binder(vec!["x".into()], 0),
+                    term(a, "A"),
+                ],
+            };
+            let mut count = 0;
+            for root in roots {
+                for (value, _) in walker
+                    .realize_root_to_terms_with_weights(
+                        root,
+                        Some(128),
+                        RealizeRequestMode::BoundedEnumeration,
+                    )
+                    .unwrap()
+                {
+                    let value = value.downcast_ref::<BinderDispatchTerm>().unwrap();
+                    assert_eq!(value.category, 0);
+                    if value.rule == expected_rule {
+                        assert_eq!(value.arguments, expected, "{input}: root rule {}", value.rule);
+                        count += 1;
+                    } else {
+                        assert_eq!(input, "nested", "unexpected root rule {}", value.rule);
+                        assert_eq!(value.rule, variable_rule);
+                        assert_eq!(value.arguments, vec![O::Token("nested".into())]);
+                    }
+                }
+            }
+            assert!(count > 0, "{input}");
+            let _ = engine;
+        });
+    }
+}
 
 struct FixtureHost([u8; 32]);
 impl core::RuntimeHost for FixtureHost {

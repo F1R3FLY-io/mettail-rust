@@ -242,6 +242,7 @@ impl RuntimeParserFactory for SharedWpdaRuntimeFactory {
             source_order,
             policy: (),
         };
+        budget.descriptors(&synthesis)?;
         let descriptors = derive_authored_descriptors_admitted(
             admitted_grammar,
             &occurrences,
@@ -254,7 +255,8 @@ impl RuntimeParserFactory for SharedWpdaRuntimeFactory {
                 recovery_base: 0xFE00,
                 max_mixfix_slice: usize::MAX,
             },
-            |_, _, synthesis, _| budget.descriptors(synthesis),
+            |_, _, _, _| Ok(()),
+            |slots| budget.scope_observation_slots(slots),
             |_, _| {
                 Err(RuntimeError::Image(
                     "cast source observation is unavailable in this descriptor profile".into(),

@@ -1,0 +1,43 @@
+{
+  "task": 14681,
+  "result": "fail",
+  "checked_at": "2026-11-28T10:31:35.552699+00:00",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v",
+  "source_sha256": "c6c86a619aa39f30b07a39d7219707b43cc8e22707fd74fbb6b4d73d6298c185",
+  "input_hashes": {
+    "formal/rocq/prattail_wpda_runtime/theories/BinderTraversalFrames.v": "eebb7e2ba2ab65e259b4fc4a62467f847d3793039722cf4d056aebbe2a04b7b8",
+    "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "c6c86a619aa39f30b07a39d7219707b43cc8e22707fd74fbb6b4d73d6298c185"
+  },
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Exact cached dispatch input, frame-specific collection slot, full authored type observation, and original scope-worker input correspondence. Existing marker and transition laws are reused. Rust and parser execution remain pending.",
+  "rust_status": "not-implemented",
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/BinderTraversalFrames.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/TransitionBodyRelocation.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681",
+      "OwnedBinderDispatch",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/OwnedBinderDispatchConnection.v"
+    ]
+  ],
+  "error": "command exited 1: coqc",
+  "elapsed_seconds": 0.741,
+  "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-1.log",
+  "log_sha256": "0358eb04fedfd18e3996c7c7f4cf1fccdc0b4a0f45726f253800e51ed38a5605"
+}

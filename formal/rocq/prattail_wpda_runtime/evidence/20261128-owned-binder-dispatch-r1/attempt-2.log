@@ -1,0 +1,28 @@
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681 OwnedBinderDispatch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/BinderTraversalFrames.v
+exit_code=0
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681 OwnedBinderDispatch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/TransitionBodyRelocation.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit_code=0
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681 OwnedBinderDispatch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/OwnedBinderDispatchConnection.v
+exit_code=0
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681 OwnedBinderDispatch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681/Assumptions.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit_code=0
+$ coqchk -silent -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-binder-dispatch-14681 OwnedBinderDispatch OwnedBinderDispatch.OwnedBinderDispatchConnection
+exit_code=0

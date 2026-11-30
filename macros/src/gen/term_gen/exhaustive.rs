@@ -1184,59 +1184,13 @@ fn generate_collection_constructor_case(
 ) -> TokenStream {
     let label = &rule.label;
 
-    // Phase 4 #1 (2026-05-11): exhaustive term-gen for multi-
-    // collection-slot rules is out of scope; the existing logic
-    // only handles a single Collection item. Generating
-    // `Cat::Label(bag1, bag2, ...)` with N args requires a separate
-    // codegen pathway. Skip rules with more than one Collection
-    // item; multi-slot grammars can still be exercised by hand-
-    // written property tests using the WPDS parser entry points.
-    let collection_count = rule
-        .items
-        .iter()
-        .filter(|item| matches!(item, GrammarItem::Collection { .. }))
-        .count();
-    if collection_count > 1 {
+    if crate::gen::generatability::term_collection_arity_gap(rule).is_some() {
         return quote! {};
     }
-
-    // Find the collection field
-    let (collection_idx, element_cat, coll_type) = rule
-        .items
-        .iter()
-        .enumerate()
-        .find_map(|(i, item)| match item {
-            GrammarItem::Collection { element_type, coll_type, .. } => {
-                Some((i, element_type.clone(), coll_type.clone()))
-            },
-            _ => None,
-        })
-        .expect("Collection constructor must have a collection field");
-
-    // Check if there are other (non-collection) fields
-    let other_fields: Vec<(usize, Ident)> = rule
-        .items
-        .iter()
-        .enumerate()
-        .filter_map(|(i, item)| {
-            if i == collection_idx {
-                return None;
-            }
-            match item {
-                GrammarItem::NonTerminal { ident: cat, .. } => Some((i, cat.clone())),
-                _ => None,
-            }
-        })
-        .collect();
-
-    if other_fields.is_empty() {
-        // Pure collection constructor (e.g., PPar(HashBag<Proc>))
-        generate_pure_collection_case(cat_name, label, &element_cat, &coll_type, language)
-    } else {
-        // Mixed constructor (e.g., PAmb(Name, Proc) where Proc is a collection)
-        // For now, skip these as they're more complex
-        quote! {}
-    }
+    let Some((element_cat, coll_type)) = crate::gen::term_gen::unary_collection_field(rule) else {
+        return quote! {};
+    };
+    generate_pure_collection_case(cat_name, label, &element_cat, &coll_type, language)
 }
 
 /// Generate a pure collection constructor (only one field, which is a collection)

@@ -1,0 +1,37 @@
+{
+  "task": 14681,
+  "status": "proof-reuse-confirmed-before-rust",
+  "new_models": 0,
+  "new_proof_runs": 0,
+  "scope": "Authorize the existing unary collection emitter only for its complete required single collection field. Keep mixed collection shapes unsupported by term generation.",
+  "sources": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/traversal-proof-before-rust.json",
+      "receipt_sha256": "d7af339751342dd8f4f8b8ca1e0aa412836f71d9c815062227c1fab1ee928fd6",
+      "laws": [
+        "completion_retains_every_walk_position",
+        "complete_metadata_projection_retains_each_exact_slot",
+        "metadata_projection_cannot_reorder_or_deduplicate_sources",
+        "a_selected_trailing_arrow_scope_preserves_every_prefix_field"
+      ],
+      "premise": "Use the existing variant_kind_from_term_context classifier and its complete FieldLayout. Preserve all extra fields and the selected trailing scope. The legacy route reuses variant_kind_from_items."
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v",
+      "sha256": "d7727aad3a1538a3bf3c9095db61e7bef655ad07621748f367529c1f436fd477",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-generation-r1/proof-before-rust.json",
+      "receipt_sha256": "6d5eec1fda42cd87a1280693cb8070dce571e5a6e49d656db8d17453252a90bc",
+      "laws": [
+        "optional_dispatch_preserves_position_without_sampling",
+        "required_dispatch_retains_the_exact_original_call"
+      ],
+      "premise": "A required bare collection and an optional collection have distinct stored payloads. Do not send an optional field to the bare collection emitter. Existing accepted collection sampling remains unchanged."
+    }
+  ],
+  "property": "gen::generatability::tests::generated_unary_collection_eligibility_retains_complete_fields",
+  "result": "Rust property pending. This receipt records exact reuse, not a new proof check.",
+  "plan": "Reuse the existing complete-field classifiers through unary_collection_field. Apply the result to both collection emitters and the capability classifier. Preserve existing gap labels and add CollectionFieldArity for missing physical-field mismatches. Keep the Collected parser fixture and generator output enabled.",
+  "tracker": "The parent reported a pgmcp readiness timeout. Record this bounded plan later without blocking the source correction."
+}

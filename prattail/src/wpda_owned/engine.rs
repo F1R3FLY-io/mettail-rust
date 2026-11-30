@@ -9,11 +9,11 @@ use crate::binding_power::IterAbsorbSpec;
 use crate::gss::{WpdaGss, WpdaGssNode};
 use crate::wpda_rule_analysis::atomic_prefix::UnifiedDescriptor;
 use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
-use crate::wpda_rule_analysis::authored_binder::derive_authored_binder;
 use crate::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors;
 use crate::wpda_rule_analysis::binder::optional::{BinderSyntaxObservation, BinderSyntaxReader};
 use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
-use crate::wpda_rule_analysis::binder::term_param::{TermParamObservation, TermParamReader};
+use crate::wpda_rule_analysis::binder::term_param::TermParamLeafKind;
+use crate::wpda_rule_analysis::binder::traversal::TraversalSites;
 use crate::wpda_rule_analysis::binder::{
     binder_initial_body_cat, required_top_cat_after_position, BinderPosition, BinderShape,
 };
@@ -38,6 +38,9 @@ use crate::wpda_transitions::{
 use crate::wpda_walker::{ForkActionKind, ForkBranch, TriggerMode, WpdaEngine, WpdaStepAction};
 use std::any::Any;
 use std::collections::BTreeMap;
+
+#[path = "engine/binder.rs"]
+mod binder_dispatch;
 
 /// Contextual action execution is supplied by the installed semantic adapter.
 /// There is no missing-action or guessed-category default.
@@ -109,7 +112,8 @@ pub enum OwnedEngineError {
 }
 
 struct Rule<'grammar> {
-    binder: Option<BinderShape>,
+    binder: Option<&'grammar BinderShape>,
+    sites: Option<TraversalSites<'grammar>>,
     trigger: Option<&'grammar str>,
     nullary: Option<Vec<&'grammar str>>,
     leading_literal: bool,
@@ -216,6 +220,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
         }
         let reader = AuthoredRuleReader::new(&descriptors.synthesis.store)
             .map_err(|error| OwnedEngineError::Source(error.to_string()))?;
+        binder_dispatch::validate_markers(descriptors)?;
         let mut rules = Vec::with_capacity(categories.len());
         for (category, source_rules) in descriptors.synthesis.per_category.iter().enumerate() {
             let category = u16::try_from(category).expect("descriptor category admission");
@@ -226,70 +231,52 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                     return Err(OwnedEngineError::MissingAction { category, rule });
                 }
                 if let Some(params) = reader.term_context(payload.rule) {
-                    for index in 0..reader.params_len(params) {
-                        if !matches!(
-                            reader.param(
-                                reader
-                                    .param_at(params, index)
-                                    .expect("parameter index is in bounds")
-                            ),
-                            TermParamObservation::Simple { .. }
-                        ) {
-                            return Err(unsupported(
-                                category,
-                                rule,
-                                "scope/guard/optional action metadata",
-                            ));
-                        }
-                    }
-                }
-                let shape = derive_authored_binder(&reader, payload.rule, |_, _, _| {
-                    Ok::<_, std::convert::Infallible>(())
-                })
-                .map_err(|error| OwnedEngineError::Source(format!("{error:?}")))?;
-                if let Some(shape) = &shape {
-                    if shape.has_binder || shape.is_multi {
-                        return Err(unsupported(category, rule, "binder scope/list routing"));
-                    }
-                    for position in &shape.positions {
-                        match position {
-                            BinderPosition::Literal(_)
-                            | BinderPosition::IdentTextCapture { .. }
-                            | BinderPosition::TokenKindCapture { .. } => {},
-                            BinderPosition::ParamParse { cat, collection } => {
-                                if !categories.contains(cat) {
-                                    return Err(OwnedEngineError::Source(format!(
-                                        "unknown operand category {cat}"
-                                    )));
-                                }
-                                if let Some(info) = collection {
-                                    if !descriptors
-                                        .collections
-                                        .iter()
-                                        .any(|row| row.key == (category, rule, info.slot_idx))
-                                    {
-                                        return Err(unsupported(
-                                            category,
-                                            rule,
-                                            "missing original collection slot descriptor",
-                                        ));
-                                    }
-                                }
-                            },
-                            _ => {
-                                return Err(unsupported(
+                    use mettail_grammar_core::term_param_walk::{
+                        try_fold_term_param_leaves, BinderPresenceError, TermParamWalkEvent,
+                    };
+                    try_fold_term_param_leaves(
+                        &reader,
+                        params,
+                        false,
+                        (),
+                        &mut admit_prefix_slot,
+                        |admit, event| {
+                            admit(1)?;
+                            if let TermParamWalkEvent::ReserveFrames(count) = event {
+                                admit(count)?;
+                            }
+                            Ok(())
+                        },
+                        |_, _, leaf| {
+                            if matches!(leaf.kind, TermParamLeafKind::GuardBody { .. }) {
+                                return Err(BinderPresenceError::Admission(unsupported(
                                     category,
                                     rule,
-                                    "nested binder/collection/guest position",
-                                ))
-                            },
-                        }
-                    }
+                                    "guard action metadata",
+                                )));
+                            }
+                            Ok(std::ops::ControlFlow::Continue(()))
+                        },
+                    )
+                    .map_err(|error| match error {
+                        BinderPresenceError::Admission(error) => error,
+                        other => OwnedEngineError::Source(format!("{other:?}")),
+                    })?;
                 }
+                let shape =
+                    descriptors.binder_shapes[usize::from(category)][usize::from(rule)].as_ref();
+                let sites = binder_dispatch::prepare_sites(
+                    descriptors,
+                    category,
+                    rule,
+                    shape,
+                    &mut admit_prefix_slot,
+                )?;
                 let trigger = rule_observation::leading_literal(&reader, payload.rule);
                 let min_terminal_span = rule_observation::min_terminal_span(&reader, payload.rule);
                 rows.push(Rule {
                     binder: shape,
+                    sites,
                     trigger,
                     nullary: None,
                     leading_literal: trigger.is_some(),
@@ -331,7 +318,6 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         row.represented = true;
                         let body = row
                             .binder
-                            .as_ref()
                             .and_then(binder_initial_body_cat)
                             .and_then(|name| {
                                 categories.iter().position(|candidate| candidate == name)
@@ -1380,10 +1366,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
         let SymbolKind::RuleAt(position) = node.symbol.kind else {
             return WpdaStepAction::Idle;
         };
-        let Some(shape) = self
-            .row(*category, *rule)
-            .and_then(|row| row.binder.as_ref())
-        else {
+        let Some(shape) = self.row(*category, *rule).and_then(|row| row.binder) else {
             return WpdaStepAction::Idle;
         };
         if usize::from(position) == shape.positions.len() + 1 {
@@ -1462,6 +1445,12 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                     lex_w_alt_with_len,
                 )
             },
+            BinderPosition::BinderListLoop { .. } => {
+                self.binder_list_entry(*category, *rule, *bp, item)
+            },
+            BinderPosition::OptionalGroup { group_idx, .. } => {
+                binder::rule_optional(*category, *rule, *group_idx, *bp)
+            },
             _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }
@@ -1487,7 +1476,9 @@ impl<P> WpdaEngine<LexicographicWeight> for OwnedWpdaEngine<'_, P> {
             WpdaState::Unwinding => unwinding::unwinding_step(self, top, pos, tokens, one,
                 |cat, text| self.category_recognizes_operator(cat, text),
                 |cat, rule| self.parts_len(cat, rule), |cat, rule, part| self.part(cat, rule, part),
-                |_| None, |_, _, _, _| None, |_| None),
+                |marker| self.binder_marker_metadata(marker),
+                |category, rule, frame, sub_pos| self.binder_post_splice(category, rule, frame, sub_pos),
+                |marker| self.optional_marker_metadata(marker)),
             WpdaState::InfixLoop { cur_bp } => infix::infix_loop::<_, false>(self.primary, cur_bp, top, pos, tokens,
                 |cat, rule, slot| self.collection_spec(cat, rule, slot), |from, to| from == to || self.descriptors.category_reachability.contains(&(from, to)),
                 |cat| lexical_fork::infix(cat, cur_bp, pos, tokens, frame,
@@ -1513,7 +1504,10 @@ impl<P> WpdaEngine<LexicographicWeight> for OwnedWpdaEngine<'_, P> {
             WpdaState::CollectionOpenParen { result_src_idx, rule_idx, element_src_idx, outer_bp } => control::collection_open_paren(result_src_idx, rule_idx, element_src_idx, outer_bp, pos, tokens, one),
             WpdaState::AmbiguityFanout { .. } => WpdaStepAction::Error("engine.step called with AmbiguityFanout; walker should drive this state via step_fanout".into()),
             WpdaState::CollectionLoop { result_src_idx, rule_idx, element_src_idx, outer_bp, accumulator_id, slot_idx, kv_phase } => collection_loop::collection_loop_step(self, result_src_idx, rule_idx, element_src_idx, outer_bp, accumulator_id, slot_idx, kv_phase, pos, tokens, cost, |cat, kind| self.collection_element_can_start(cat, kind)),
-            WpdaState::BinderListLoop { .. } | WpdaState::OptionalGroup { .. } => WpdaStepAction::Error("state is outside the admitted owned routing domain".into()),
+            WpdaState::BinderListLoop { result_src_idx, rule_idx, frame_idx, outer_bp, sub_pos } => self.binder_list_step(
+                *result_src_idx, *rule_idx, *frame_idx, *outer_bp, *sub_pos, pos, tokens),
+            WpdaState::OptionalGroup { result_src_idx, rule_idx, group_idx, sub_pos, outer_bp } => self.optional_step(
+                *result_src_idx, *rule_idx, *group_idx, *sub_pos, *outer_bp, pos, tokens),
             WpdaState::Saturating { .. } | WpdaState::Accepted | WpdaState::Error { .. } => WpdaStepAction::Idle,
         }
     }
@@ -1572,8 +1566,12 @@ impl<P> WpdaEngine<LexicographicWeight> for OwnedWpdaEngine<'_, P> {
         self.row(category, rule)
             .map_or(0, |row| row.min_terminal_span)
     }
-    fn category_is_binder_scoped(&self, _: u16) -> bool {
-        false
+    fn category_is_binder_scoped(&self, category: u16) -> bool {
+        self.descriptors
+            .binder_scoped_categories
+            .get(usize::from(category))
+            .copied()
+            .unwrap_or(false)
     }
     fn collection_spec(
         &self,
@@ -1597,8 +1595,13 @@ impl<P> WpdaEngine<LexicographicWeight> for OwnedWpdaEngine<'_, P> {
     }
     fn is_binder_internal_collection(&self, category: u16, rule: u16) -> bool {
         self.row(category, rule)
-            .and_then(|row| row.binder.as_ref())
+            .and_then(|row| row.binder)
             .is_some_and(|shape| has_binder_internal_collection_slot(&shape.positions))
+    }
+    fn is_class3_collection_per_slot(&self, category: u16, rule: u16, slot: u8) -> bool {
+        self.row(category, rule)
+            .and_then(|row| row.sites.as_ref())
+            .is_some_and(|sites| binder_dispatch::class3_collection(sites, slot))
     }
     fn chain_atom_rules_for_token(
         &self,

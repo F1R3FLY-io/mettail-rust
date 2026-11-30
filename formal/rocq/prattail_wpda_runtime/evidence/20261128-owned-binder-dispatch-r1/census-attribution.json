@@ -1,0 +1,32 @@
+{
+  "task": 14681,
+  "kind": "source-diff-and-row-set-attribution",
+  "base_commit": "ce967fc408a7755609cd77e0282d65fe158ee6b8",
+  "source": "macros/src/gen/generatability.rs",
+  "base_source_sha256": "e5ba2cf516f0f3a65e59c7df3024cb808dc5ff71da1e4d10c1eeac5b9566d6b2",
+  "current_source_sha256": "67a4dc32a4ecfb61b3265c714cb16751388eb5943edcc23bea62911211db9a0b",
+  "production_diff_sha256": "9ce8bd7d4df9081b9bb062cbd9a23332c25a4577c73c4638637ead29cf735186",
+  "receipt": "rust-r5-check-2.json",
+  "log": "rust-r5-check-2.log",
+  "log_sha256": "4b46c282df8e5d643a2cf5b29d2fc43f4fa7c86b88dabd68e8fd90e177d64b70",
+  "new_gap": "CollectionFieldArity",
+  "reported_new_gap_rows": 0,
+  "relative_classifier_row_delta": 0,
+  "derivation": [
+    "The only classifier behavior change replaces a final None with CollectionFieldArity after unchanged earlier gates.",
+    "Reversing that addition restores the previous production source after documentation and empty lines are excluded.",
+    "The unchanged ledger stores every nonempty classifier result. The unchanged renderer prints every present gap.",
+    "The complete R5 report contains zero CollectionFieldArity entries. The changed row set is empty.",
+    "TapeBuilder and UnitTest classifier paths are unchanged. The aggregate count mismatch is independent of this repair."
+  ],
+  "limit": "This compares classifier behavior on the current corpus. It is not a historical corpus run or justification for new expected counts.",
+  "owner": {
+    "id": 8395,
+    "public_id": "mettail-generator-gap-census-drift",
+    "milestone_id": 7398,
+    "milestone": "M2",
+    "status": "triage",
+    "progress_note": 31328
+  },
+  "component_result": "Fourteen scoped tests passed. The independent census failure remains with its existing owner."
+}

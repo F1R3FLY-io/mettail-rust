@@ -68,6 +68,8 @@ pub struct OwnedWpdaDescriptors<P> {
     pub hole_prefixes: Vec<Vec<HolePrefixRow>>,
     pub grouping_sources: Vec<Vec<u16>>,
     pub traversal_markers: TraversalMarkerTable,
+    pub binder_shapes: Vec<Vec<Option<BinderShape>>>,
+    pub binder_scoped_categories: Vec<bool>,
     pub collections: Vec<GeneratedCollectionSpecArm>,
     pub first_sets: Vec<Vec<FirstToken<NeutralPattern>>>,
     pub structural_delimiters: (BTreeSet<String>, BTreeSet<String>),
@@ -88,6 +90,7 @@ pub enum AuthoredDescriptorsError<E> {
     Traversal(TraversalBuildError<AuthoredPrefixError<E>>),
     Collection(CollectionAssemblyError<AuthoredPrefixError<E>>),
     Cast(E),
+    Scope(String),
     Factoring(FactoringEmissionError),
     EmissionRefusals(Vec<String>),
     UnresolvedCoercions(Vec<(String, String)>),
@@ -156,6 +159,7 @@ pub fn derive_authored_descriptors<P, E>(
         synthesis,
         options,
         admit,
+        |_| Ok(()),
         cast_participates,
         || AuthoredDeclarationReader::new(core),
     )
@@ -172,6 +176,7 @@ pub(crate) fn derive_authored_descriptors_admitted<P, E>(
         &AuthoredSynthesisOutput<P>,
         DescriptorOptions,
     ) -> Result<(), E>,
+    admit_scope: impl FnMut(usize) -> Result<(), E>,
     cast_participates: impl FnMut(&AuthoredRuleReader<'_>, AuthoredRulePayload) -> Result<bool, E>,
 ) -> Result<OwnedWpdaDescriptors<P>, AuthoredDescriptorsError<E>> {
     derive_authored_descriptors_with_reader(
@@ -180,6 +185,7 @@ pub(crate) fn derive_authored_descriptors_admitted<P, E>(
         synthesis,
         options,
         admit,
+        admit_scope,
         cast_participates,
         || AuthoredDeclarationReader::new_admitted(admitted),
     )
@@ -196,6 +202,7 @@ fn derive_authored_descriptors_with_reader<'core, P, E>(
         &AuthoredSynthesisOutput<P>,
         DescriptorOptions,
     ) -> Result<(), E>,
+    mut admit_scope: impl FnMut(usize) -> Result<(), E>,
     mut cast_participates: impl FnMut(&AuthoredRuleReader<'_>, AuthoredRulePayload) -> Result<bool, E>,
     make_reader: impl FnOnce()
         -> Result<AuthoredDeclarationReader<'core>, AuthoredDeclarationReaderError>,
@@ -287,11 +294,33 @@ fn derive_authored_descriptors_with_reader<'core, P, E>(
                 },
             )?);
         }
+        let mut binder_shapes: Vec<Vec<Option<BinderShape>>> = synthesis
+            .per_category
+            .iter()
+            .map(|rows| rows.iter().map(|_| None).collect())
+            .collect();
         let traversal_markers =
-            TraversalMarkerTable::try_build_with(&synthesis.per_category, |rule| {
-                context.binder_shape(*rule)
-            })
+            TraversalMarkerTable::try_build_with_retained(&synthesis.per_category,
+                |rule| context.binder_shape(*rule),
+                |category, rule, shape| binder_shapes[category][rule] = shape)
             .map_err(Error::Traversal)?;
+        let mut scope_observations = Vec::new();
+        for rules in &synthesis.per_category {
+            for payload in rules {
+                if let Some(row) = super::binder::scope_categories::try_authored_rule_scope_observation(
+                    context.rules, &synthesis.store, payload.rule, &mut admit_scope,
+                ).map_err(|error| match error {
+                    super::binder::scope_categories::ScopeObservationError::Source(message) => Error::Scope(message),
+                    super::binder::scope_categories::ScopeObservationError::Admission(error) => Error::Admission(error),
+                })? {
+                    admit_scope(1).map_err(Error::Admission)?;
+                    scope_observations.push(row);
+                }
+            }
+        }
+        let binder_scoped_categories = super::binder::scope_categories::try_category_is_binder_scoped(
+            &categories, scope_observations, &mut admit_scope,
+        ).map_err(Error::Admission)?;
         let collections = try_build_collection_specs(&categories, &synthesis.per_category, context)
             .map_err(Error::Collection)?;
         // These are the original collection-prefix predicate and delimiter
@@ -471,6 +500,8 @@ fn derive_authored_descriptors_with_reader<'core, P, E>(
             hole_prefixes,
             grouping_sources,
             traversal_markers,
+            binder_shapes,
+            binder_scoped_categories,
             collections,
             first_sets,
             structural_delimiters,
@@ -494,6 +525,8 @@ fn derive_authored_descriptors_with_reader<'core, P, E>(
         hole_prefixes,
         grouping_sources,
         traversal_markers,
+        binder_shapes,
+        binder_scoped_categories,
         collections,
         first_sets,
         structural_delimiters,
@@ -518,6 +551,8 @@ fn derive_authored_descriptors_with_reader<'core, P, E>(
         hole_prefixes,
         grouping_sources,
         traversal_markers,
+        binder_shapes,
+        binder_scoped_categories,
         collections,
         first_sets,
         structural_delimiters,

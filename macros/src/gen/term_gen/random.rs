@@ -1246,17 +1246,9 @@ fn generate_random_collection_constructor(
 
     let label = &rule.label;
 
-    // Find the collection field and its type
-    let (element_cat, coll_type) = rule
-        .items
-        .iter()
-        .find_map(|item| match item {
-            GrammarItem::Collection { element_type, coll_type, .. } => {
-                Some((element_type.clone(), coll_type.clone()))
-            },
-            _ => None,
-        })
-        .expect("Collection constructor must have a collection field");
+    let Some((element_cat, coll_type)) = crate::gen::term_gen::unary_collection_field(rule) else {
+        return quote! {};
+    };
 
     if !is_lang_type(&element_cat, language) {
         return quote! { panic!("Non-type collection element category") };

@@ -128,7 +128,15 @@ impl TraversalMarkerTable {
     /// accepted directly; classification is called exactly once per reached row.
     pub fn try_build_with<R, S: Borrow<BinderShape>, E>(
         per_cat: &[Vec<R>],
+        classify: impl FnMut(&R) -> Result<Option<S>, E>,
+    ) -> Result<Self, TraversalBuildError<E>> {
+        Self::try_build_with_retained(per_cat, classify, |_, _, _| {})
+    }
+
+    pub fn try_build_with_retained<R, S: Borrow<BinderShape>, E>(
+        per_cat: &[Vec<R>],
         mut classify: impl FnMut(&R) -> Result<Option<S>, E>,
+        mut retain: impl FnMut(usize, usize, Option<S>),
     ) -> Result<Self, TraversalBuildError<E>> {
         let mut ids = HashMap::new();
         let mut optional_metadata = Vec::new();
@@ -138,12 +146,12 @@ impl TraversalMarkerTable {
         for (cat_i, rules) in per_cat.iter().enumerate() {
             for (rule_i, rule) in rules.iter().enumerate() {
                 let Some(shape) = classify(rule).map_err(TraversalBuildError::Classify)? else {
+                    retain(cat_i, rule_i, None);
                     continue;
                 };
                 let result_src_idx = checked_u16(cat_i, TraversalWidth::CategoryIndex)?;
                 let rule_idx = checked_u16(rule_i, TraversalWidth::RuleIndex)?;
-                let shape = shape.borrow();
-                let sites = try_traversal_sites(&shape.positions)?;
+                let sites = try_traversal_sites(&shape.borrow().positions)?;
                 for OptionalSite { positions, group_idx, .. } in sites.optionals {
                     let final_sub_pos =
                         checked_u32_after(positions.len(), 1, TraversalWidth::OptionalMarkerCount)?;
@@ -182,6 +190,7 @@ impl TraversalMarkerTable {
                         ));
                     }
                 }
+                retain(cat_i, rule_i, Some(shape));
             }
         }
 

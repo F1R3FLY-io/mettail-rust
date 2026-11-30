@@ -12,7 +12,7 @@
 //! collection-loop state machine: open → element-loop → close →
 //! arity-1 action that pushes the constructed collection.
 
-use mettail_ast::grammar::{GrammarRule, PatternOp, SyntaxExpr, TermParam};
+use mettail_ast::grammar::{GrammarRule, TermParam};
 use mettail_ast::language::{CollectionDelimiters, LanguageDef};
 use mettail_ast::types::{CollectionType, TypeExpr};
 use proc_macro2::TokenStream;
@@ -682,55 +682,35 @@ fn try_category_is_binder_scoped_lookup(
         }
         Ok(())
     }
-
-    let mut ref_graph: std::collections::BTreeMap<String, BTreeSet<String>> =
-        std::collections::BTreeMap::new();
-    let mut marked: BTreeSet<String> = BTreeSet::new(); // (a)+(b) direct marks
-    let mut seed: BTreeSet<String> = BTreeSet::new(); // (c) closure seeds (body+pattern slots)
-    for rules in per_cat.iter() {
-        for rule in rules.iter() {
+    use mettail_prattail::wpda_rule_analysis::binder::scope_categories::{
+        category_is_binder_scoped, RuleScopeObservation,
+    };
+    let mut observations = Vec::new();
+    for rules in per_cat {
+        for rule in rules {
             let Some(params) = rule.term_context.as_ref() else {
                 continue;
             };
-            let cat = rule.category.to_string();
-            let mut refs = Vec::new();
-            rule_ref_cats(params, &mut refs)?;
-            let entry = ref_graph.entry(cat.clone()).or_default();
-            for r in refs {
-                entry.insert(r);
+            let mut references = Vec::new();
+            rule_ref_cats(params, &mut references)?;
+            let opens_scope = opens_scope(params);
+            let (mut domains, mut codomains) = (Vec::new(), Vec::new());
+            if opens_scope {
+                scope_slot_cats(params, &mut domains, &mut codomains)?;
             }
-            if opens_scope(params) {
-                marked.insert(cat.clone()); // (a) result category
-                let (mut dom, mut cod) = (Vec::new(), Vec::new());
-                scope_slot_cats(params, &mut dom, &mut cod)?;
-                for d in dom {
-                    marked.insert(d.clone()); // (b) pattern category
-                    seed.insert(d); // (c) seed: pattern slot
-                }
-                for c in cod {
-                    seed.insert(c); // (c) seed: body slot
-                }
-            }
+            observations.push(RuleScopeObservation {
+                category: rule.category.to_string(),
+                references,
+                opens_scope,
+                domains,
+                codomains,
+            });
         }
     }
-    // (c) closure: BFS from the body+pattern slot seeds over the ref graph.
-    let mut queue: std::collections::VecDeque<String> = seed.iter().cloned().collect();
-    let mut reached: BTreeSet<String> = seed;
-    while let Some(cur) = queue.pop_front() {
-        marked.insert(cur.clone());
-        if let Some(neigh) = ref_graph.get(&cur) {
-            for n in neigh {
-                if reached.insert(n.clone()) {
-                    queue.push_back(n.clone());
-                }
-            }
-        }
-    }
-    // Map marked category NAMES → runtime `src_idx` via the categories slice
-    // (per_cat + categories share the runtime `category_src_idx` ordering).
+    let marked = category_is_binder_scoped(categories, observations);
     let mut arms = Vec::new();
-    for (idx, name) in categories.iter().enumerate() {
-        if marked.contains(name) {
+    for (idx, scoped) in marked.into_iter().enumerate() {
+        if scoped {
             let sidx = idx as u16;
             arms.push(quote! { #sidx => true, });
         }
@@ -815,7 +795,7 @@ pub(crate) fn emit_is_binder_internal_collection_lookup(
 mod tests {
     use super::*;
     include!("../../../../tests/support/owned_collection_reuse.rs");
-    use mettail_ast::grammar::{rule_fixture, GrammarRule};
+    use mettail_ast::grammar::{rule_fixture, GrammarRule, PatternOp, SyntaxExpr};
     use mettail_ast::language::CollectionCategory;
     use mettail_ast::types::CollectionType;
     use proc_macro2::Span;

@@ -322,6 +322,8 @@ impl PreparationBudget {
         rows = rows
             .checked_add(rules.checked_mul(domain).ok_or_else(exhausted)?)
             .ok_or_else(exhausted)?;
+        let cached_shapes = categories.checked_add(rules).ok_or_else(exhausted)?;
+        rows = rows.checked_add(cached_shapes).ok_or_else(exhausted)?;
         self.slots(rows)?;
         self.store(&synthesis.store)?;
         // Each charged string slot copies a member of the original spelling
@@ -398,6 +400,10 @@ impl PreparationBudget {
     /// charged before it is allocated. The keys borrow descriptor spellings,
     /// so no source-string payload is copied by this index.
     pub(super) fn prefix_route_slots(&mut self, count: usize) -> Result<(), RuntimeError> {
+        self.slots(count)
+    }
+
+    pub(super) fn scope_observation_slots(&mut self, count: usize) -> Result<(), RuntimeError> {
         self.slots(count)
     }
 }
