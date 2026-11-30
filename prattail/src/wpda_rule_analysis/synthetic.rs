@@ -43,11 +43,22 @@ pub struct CollectionRecipe<K> {
     pub separator: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SyntheticRole {
+    Literal,
+    Collection,
+    Variable,
+    Apply,
+    MApply,
+    Lam,
+}
+
 /// Structural fields of an original synthetic rule.
 ///
 /// The remaining metadata has the original fixed synthetic defaults. Static
 /// materialization supplies those defaults without inspecting user syntax.
 pub struct SyntheticRule<K> {
+    pub role: Option<SyntheticRole>,
     pub label: String,
     pub category: String,
     pub items: Vec<LegacyAtomicItem>,
@@ -441,6 +452,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
             kind: LegacyAtomicKind::Category,
         });
         let synthetic = SyntheticRule {
+            role: Some(SyntheticRole::Literal),
             label,
             category,
             items,
@@ -495,6 +507,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
             ty: SyntheticType::Collection { kind, element: element_cat_str },
         });
         let synthetic = SyntheticRule {
+            role: Some(SyntheticRole::Collection),
             label: label_str,
             category,
             items,
@@ -545,6 +558,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
             kind: LegacyAtomicKind::Var,
         });
         let synthetic = SyntheticRule {
+            role: Some(SyntheticRole::Variable),
             label,
             category,
             items,
@@ -633,6 +647,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
                 syntax.push(InfixSyntaxShape::Param(copy(&mut adapter, "x")?));
                 syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, ")")?));
                 let apply_rule = SyntheticRule {
+                    role: Some(SyntheticRole::Apply),
                     label: apply_label,
                     category,
                     items,
@@ -663,6 +678,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
                 });
                 syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, ")")?));
                 let mapply_rule = SyntheticRule {
+                    role: Some(SyntheticRole::MApply),
                     label: mapply_label,
                     category,
                     items,
@@ -710,6 +726,7 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
                 syntax.push(InfixSyntaxShape::Param(copy(&mut adapter, "p")?));
                 syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "}")?));
                 let lam_rule = SyntheticRule {
+                    role: Some(SyntheticRole::Lam),
                     label: lam_label,
                     category,
                     items,

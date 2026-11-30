@@ -27,6 +27,7 @@ mod synthetic_token_capture {
         );
         syntax.push(InfixSyntaxShape::Literal("tail".into()));
         SyntheticRule {
+            role: None,
             label: "Capture".into(),
             category: "Expr".into(),
             items: vec![],

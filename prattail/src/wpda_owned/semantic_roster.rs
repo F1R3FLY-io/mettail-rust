@@ -1,32 +1,20 @@
-//! Checked borrowed observations for the original typed-AST variant roster.
-//!
-//! Source map: `subst::collect_category_variants` supplies the shared assembly;
-//! `rule_to_variant_kind` reads Var/Literal first, then capture/context/items.
-//! This adapter admits only capture-free Simple(Base)/Simple(List(Base)) source
-//! contexts. In that subset `field_infos_from_term_param` emits one field per
-//! parameter, in order; `variant_kind_from_term_context` chooses Nullary,
-//! Regular, or the single Collection arm. No other shape is inferred here.
-//! The transparent check is the exact admitted SimpleProjectionShape predicate
-//! in ast/grammar_shapes.rs: one Simple(Base) parameter, one matching Param,
-//! and unequal categories. Ranked rows are additionally refused as transparent.
-//! Original semantic_hash builds its transparent-label set across categories;
-//! duplicate authored labels across categories therefore make this per-row
-//! profile unavailable. The original global macro behavior is left unchanged.
-//!
-//! Unsupported observations return no key profile, never remove parser rows.
-//! The checked ReductionPlan/source-slot correspondence is part of admission;
-//! neither WPDA rule indices nor global semantic discriminants provide tags.
-
 use crate::wpda_rule_analysis::{
-    authored::AuthoredRuleReader, authored_action::authored_action_categories,
+    authored::AuthoredRuleReader,
+    authored_action::authored_action_categories,
     authored_descriptors::OwnedWpdaDescriptors,
+    authored_synthesis::{AuthoredRuleOrigin, AuthoredRulePayload},
+    binder::rule::BinderRuleReader,
+    binder_action_fields::{declared_field_shapes_in, FieldShapeTag},
+    field_layout::{field_layout_in, FieldSlotSource},
+    synthetic::SyntheticRole,
 };
 use mettail_grammar_core::{
-    term_param_walk::try_declares_binder, variant_roster::complete_category_variants,
+    term_param_walk::{try_declares_binder, TermParamLeafKind, TermParamLeaves},
+    variant_roster::complete_category_variants,
     AuthoredLegacyItem, AuthoredNameId, AuthoredNode, AuthoredParam, AuthoredRule,
-    AuthoredRuleStore, AuthoredSyntax, AuthoredType, CategoryId, CollectionKind, ConstructorId,
-    FieldSource, GrammarCoreV1, NativeKind, NonTerminalKind, Production, SourceObservation,
-    SyntaxItem,
+    AuthoredRuleStore, AuthoredSyntax, AuthoredType, AuthoredTypeId, CategoryId, CollectionKind,
+    ConstructorId, FieldSource, GrammarCoreV1, NativeKind, NonTerminalKind, Production,
+    SourceObservation, SyntaxItem,
 };
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -63,13 +51,51 @@ pub struct OwnedSemanticRoster {
     /// Same order as the original WPDA category census, not Core ID order.
     pub categories: Vec<SemanticCategory>,
     pub constructors: BTreeMap<(CategoryId, ConstructorId), SemanticConstructor>,
+    pub source_rules: BTreeMap<(u16, u16), SourceSemanticConstructor>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SourceSemanticFieldKind {
+    Term(CategoryId),
+    Collection {
+        category: CategoryId,
+        kind: CollectionKind,
+    },
+    Text,
+    GuestBody,
+    Predicate,
+    Scope {
+        domain: CategoryId,
+        body: CategoryId,
+        multiple: bool,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SourceSemanticField {
+    pub kind: SourceSemanticFieldKind,
+    pub optional: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SourceSemanticConstructor {
+    pub local_tag: u8,
+    pub transparent: bool,
+    pub fields: Vec<SourceSemanticField>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Variant {
-    Authored(usize),
+    Authored {
+        occurrence: usize,
+        role: Option<SyntheticRole>,
+    },
     Var,
     Literal,
+    Lam(CategoryId),
+    MLam(CategoryId),
+    Apply(CategoryId),
+    MApply(CategoryId),
 }
 
 fn name(store: &AuthoredRuleStore, id: AuthoredNameId) -> Option<&str> {
@@ -187,20 +213,308 @@ fn constructor_fields(
     Some((fields, transparent))
 }
 
-/// The caller's existing descriptor/action admission prepays this finite view.
-/// A missing or unsupported source observation is explicitly unavailable.
 pub fn derive<P>(
     core: &GrammarCoreV1,
     descriptors: &OwnedWpdaDescriptors<P>,
 ) -> Option<OwnedSemanticRoster> {
-    let core_categories = authored_action_categories(core, descriptors).ok()?;
-    derive_roster(core, &descriptors.original_occurrences, &core_categories)
+    let categories = authored_action_categories(core, descriptors).ok()?;
+    derive_roster_in(
+        core,
+        &descriptors.original_occurrences,
+        &categories,
+        Some((&descriptors.synthesis.store, &descriptors.synthesis.per_category)),
+    )
 }
 
+#[cfg(test)]
 fn derive_roster(
     core: &GrammarCoreV1,
     occurrences: &[usize],
+    categories: &[CategoryId],
+) -> Option<OwnedSemanticRoster> {
+    derive_roster_in(core, occurrences, categories, None)
+}
+
+fn special_role(rule: &AuthoredRule) -> Option<SyntheticRole> {
+    match rule.items.as_slice() {
+        [AuthoredLegacyItem::NonTerminal { kind: NonTerminalKind::Var, .. }] => {
+            Some(SyntheticRole::Variable)
+        },
+        [AuthoredLegacyItem::NonTerminal { kind, .. }] if kind.is_literal() => {
+            Some(SyntheticRole::Literal)
+        },
+        _ => None,
+    }
+}
+
+fn terminal_category(
+    store: &AuthoredRuleStore,
+    mut ty: AuthoredTypeId,
+    categories: &BTreeMap<&str, CategoryId>,
+) -> Option<CategoryId> {
+    loop {
+        ty = match store.get(ty.0)? {
+            AuthoredNode::Type(AuthoredType::Base(category)) => {
+                return categories.get(name(store, *category)?).copied();
+            },
+            AuthoredNode::Type(AuthoredType::Arrow { codomain, .. }) => *codomain,
+            AuthoredNode::Type(AuthoredType::Collection { element, .. }) => *element,
+            AuthoredNode::Type(AuthoredType::Map { value, .. }) => *value,
+            AuthoredNode::Type(AuthoredType::MultiBinder { inner }) => *inner,
+            AuthoredNode::Type(AuthoredType::Refined { base, .. }) => *base,
+            _ => return None,
+        };
+    }
+}
+
+fn source_fields(
+    store: &AuthoredRuleStore,
+    reader: &AuthoredRuleReader<'_>,
+    rule: &AuthoredRule,
+    categories: &BTreeMap<&str, CategoryId>,
+) -> Option<Vec<SourceSemanticField>> {
+    if special_role(rule).is_some() {
+        return Some(Vec::new());
+    }
+    let Some(params) = rule.term_context else {
+        let mut fields = Vec::new();
+        for item in &rule.items {
+            let kind = match item {
+                AuthoredLegacyItem::Terminal(_) => continue,
+                AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category } => {
+                    SourceSemanticFieldKind::Term(*categories.get(name(store, *ident)?)?)
+                },
+                AuthoredLegacyItem::Collection { kind, element, .. } => {
+                    SourceSemanticFieldKind::Collection {
+                        category: *categories.get(name(store, *element)?)?,
+                        kind: *kind,
+                    }
+                },
+                _ => return None,
+            };
+            fields.push(SourceSemanticField { kind, optional: false });
+        }
+        return Some(fields);
+    };
+    let layout = field_layout_in(reader, params, rule.syntax_pattern);
+    let shapes = declared_field_shapes_in(reader, &layout);
+    layout
+        .slots
+        .iter()
+        .zip(shapes)
+        .map(|(slot, shape)| {
+            let kind = match shape.tag {
+                FieldShapeTag::Term(category) => {
+                    SourceSemanticFieldKind::Term(*categories.get(category.as_str())?)
+                },
+                FieldShapeTag::Collection(category, kind) => {
+                    let kind = match kind {
+                        mettail_ast::types::CollectionType::Vec => CollectionKind::List,
+                        mettail_ast::types::CollectionType::HashBag => CollectionKind::Bag,
+                        mettail_ast::types::CollectionType::HashSet => CollectionKind::Set,
+                        mettail_ast::types::CollectionType::HashMap => CollectionKind::Map,
+                        mettail_ast::types::CollectionType::PathMap => CollectionKind::PathMap,
+                    };
+                    SourceSemanticFieldKind::Collection {
+                        category: *categories.get(category.as_str())?,
+                        kind,
+                    }
+                },
+                FieldShapeTag::TokenText | FieldShapeTag::IdentText => {
+                    SourceSemanticFieldKind::Text
+                },
+                FieldShapeTag::GuestBody => SourceSemanticFieldKind::GuestBody,
+                FieldShapeTag::Predicate => SourceSemanticFieldKind::Predicate,
+                FieldShapeTag::Scope => {
+                    let FieldSlotSource::Param(param) = slot.source else {
+                        return None;
+                    };
+                    let (ty, multiple) = match store.get(param.0)? {
+                        AuthoredNode::Param(AuthoredParam::Abstraction { ty, .. }) => (*ty, false),
+                        AuthoredNode::Param(AuthoredParam::MultiAbstraction { ty, .. }) => {
+                            (*ty, true)
+                        },
+                        _ => return None,
+                    };
+                    let AuthoredNode::Type(AuthoredType::Arrow { domain, codomain }) =
+                        store.get(ty.0)?
+                    else {
+                        return None;
+                    };
+                    let body = reader.value_category(*codomain)?.to_string();
+                    SourceSemanticFieldKind::Scope {
+                        domain: terminal_category(store, *domain, categories)?,
+                        body: *categories.get(body.as_str())?,
+                        multiple,
+                    }
+                },
+                FieldShapeTag::Unmodelled => return None,
+            };
+            Some(SourceSemanticField { kind, optional: shape.optional })
+        })
+        .collect()
+}
+
+fn hol_demand(
+    store: &AuthoredRuleStore,
+    reader: &AuthoredRuleReader<'_>,
+    rules: &[mettail_grammar_core::AuthoredRuleId],
+) -> Option<bool> {
+    if try_declares_binder(reader, rules.iter().copied(), |_| Ok::<_, Infallible>(())).ok()? {
+        return Some(true);
+    }
+    for rule in rules {
+        let AuthoredNode::Rule(rule) = store.get(rule.0)? else {
+            return None;
+        };
+        let Some(params) = rule.term_context else {
+            continue;
+        };
+        for leaf in TermParamLeaves::new(reader, params, false) {
+            let ty = match leaf.kind {
+                TermParamLeafKind::Simple { ty, .. }
+                | TermParamLeafKind::Abstraction { ty, .. }
+                | TermParamLeafKind::MultiAbstraction { ty, .. } => ty,
+                TermParamLeafKind::GuardBody { .. } => continue,
+            };
+            let mut work = vec![ty];
+            while let Some(ty) = work.pop() {
+                match store.get(ty.0)? {
+                    AuthoredNode::Type(AuthoredType::Arrow { .. }) => return Some(true),
+                    AuthoredNode::Type(AuthoredType::Base(_)) => {},
+                    AuthoredNode::Type(AuthoredType::Collection { element, .. }) => {
+                        work.push(*element)
+                    },
+                    AuthoredNode::Type(
+                        AuthoredType::MultiBinder { inner } | AuthoredType::Multi { inner },
+                    ) => work.push(*inner),
+                    AuthoredNode::Type(AuthoredType::Refined { base, .. }) => work.push(*base),
+                    AuthoredNode::Type(
+                        AuthoredType::Map { key, value }
+                        | AuthoredType::KeyedPathMap { key, value },
+                    ) => {
+                        work.push(*value);
+                        work.push(*key);
+                    },
+                    _ => return None,
+                }
+            }
+        }
+    }
+    Some(false)
+}
+
+fn flat_plan(
+    core: &GrammarCoreV1,
+    production: &Production,
+    fields: &[SemanticField],
+) -> Option<()> {
+    let plan = core.reductions.get(production.reduction as usize)?;
+    if plan.output_category != production.result || plan.constructor != production.constructor
+        || usize::from(plan.input_arity) != fields.len() || plan.fields.len() != fields.len()
+        || plan.evaluation.is_some()
+        || plan.fields.iter().enumerate().any(|(index, field)| !matches!(field, FieldSource::Input(input) if usize::from(*input) == index))
+    { return None; }
+    Some(())
+}
+
+fn synthetic_variant(
+    store: &AuthoredRuleStore,
+    reader: &AuthoredRuleReader<'_>,
+    rule: &AuthoredRule,
+    role: SyntheticRole,
+    home: CategoryId,
+    categories: &BTreeMap<&str, CategoryId>,
+) -> Option<(Variant, Vec<SourceSemanticField>)> {
+    if role == SyntheticRole::Literal {
+        let [AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category }] =
+            rule.items.as_slice()
+        else {
+            return None;
+        };
+        if rule.term_context.is_some()
+            || rule.syntax_pattern.is_some()
+            || categories.get(name(store, *ident)?).copied() != Some(home)
+        {
+            return None;
+        }
+        return Some((Variant::Literal, Vec::new()));
+    }
+    let fields = source_fields(store, reader, rule, categories)?;
+    let term = |category| SourceSemanticField {
+        kind: SourceSemanticFieldKind::Term(category),
+        optional: false,
+    };
+    let variant = match role {
+        SyntheticRole::Variable if fields.is_empty() && special_role(rule) == Some(role) => {
+            Variant::Var
+        },
+        SyntheticRole::Collection
+            if matches!(
+                fields.as_slice(),
+                [SourceSemanticField {
+                    kind: SourceSemanticFieldKind::Collection { .. },
+                    optional: false
+                }]
+            ) =>
+        {
+            Variant::Literal
+        },
+        SyntheticRole::Apply => {
+            let [first, SourceSemanticField {
+                kind: SourceSemanticFieldKind::Term(domain),
+                optional: false,
+            }] = fields.as_slice()
+            else {
+                return None;
+            };
+            if *first != term(home) {
+                return None;
+            }
+            Variant::Apply(*domain)
+        },
+        SyntheticRole::MApply => {
+            let [first, SourceSemanticField {
+                kind:
+                    SourceSemanticFieldKind::Collection {
+                        category: domain,
+                        kind: CollectionKind::List,
+                    },
+                optional: false,
+            }] = fields.as_slice()
+            else {
+                return None;
+            };
+            if *first != term(home) {
+                return None;
+            }
+            Variant::MApply(*domain)
+        },
+        SyntheticRole::Lam => {
+            if fields.as_slice()
+                != [SourceSemanticField {
+                    kind: SourceSemanticFieldKind::Scope {
+                        domain: home,
+                        body: home,
+                        multiple: false,
+                    },
+                    optional: false,
+                }]
+            {
+                return None;
+            }
+            Variant::Lam(home)
+        },
+        _ => return None,
+    };
+    Some((variant, fields))
+}
+
+fn derive_roster_in(
+    core: &GrammarCoreV1,
+    occurrences: &[usize],
     core_categories: &[CategoryId],
+    selected: Option<(&AuthoredRuleStore, &[Vec<AuthoredRulePayload>])>,
 ) -> Option<OwnedSemanticRoster> {
     let store = core.authored.as_ref()?;
     let header = store.declarations()?;
@@ -213,12 +527,9 @@ fn derive_roster(
         .iter()
         .map(|&index| core.productions.get(index)?.authored)
         .collect::<Option<Vec<_>>>()?;
-    // semantic_hash.rs's transparent_labels is global by source label spelling.
-    // Per-row transparency is equivalent only in this checked unique-category
-    // label domain. Refuse the key profile, not any production or parse reading.
     let mut label_categories = BTreeMap::new();
-    for rule_id in &rules {
-        let AuthoredNode::Rule(rule) = store.get(rule_id.0)? else {
+    for id in &rules {
+        let AuthoredNode::Rule(rule) = store.get(id.0)? else {
             return None;
         };
         let category = name(store, rule.category)?;
@@ -229,8 +540,8 @@ fn derive_roster(
             return None;
         }
     }
-    // Reuse the original HOL demand gate; no binder means no HOL variants.
-    if try_declares_binder(&reader, rules.iter().copied(), |_| Ok::<_, Infallible>(())).ok()? {
+    let hol = hol_demand(store, &reader, &rules)?;
+    if hol && selected.is_none() {
         return None;
     }
     let categories = header
@@ -239,11 +550,38 @@ fn derive_roster(
         .zip(&bindings.categories)
         .map(|(source, &bound)| Some((name(store, source.name)?, bound)))
         .collect::<Option<BTreeMap<_, _>>>()?;
+    let allows = |category| {
+        let index = bindings
+            .categories
+            .iter()
+            .position(|&bound| bound == category)?;
+        let SourceObservation::Known(data) = header.categories[index].data_observation else {
+            return None;
+        };
+        core.categories
+            .iter()
+            .find(|entry| entry.id == category)
+            .map(|entry| !data && entry.admits_variables)
+    };
+    let domains = bindings
+        .categories
+        .iter()
+        .copied()
+        .filter(|&category| allows(category) == Some(true))
+        .collect::<Vec<_>>();
+    let selected_reader = selected
+        .map(|(store, _)| AuthoredRuleReader::new(store))
+        .transpose()
+        .ok()?;
+    if selected.is_some_and(|(_, rows)| rows.len() != core_categories.len()) {
+        return None;
+    }
     let mut output = OwnedSemanticRoster {
         categories: Vec::new(),
         constructors: BTreeMap::new(),
+        source_rules: BTreeMap::new(),
     };
-    for &category in core_categories {
+    for (engine_category, &category) in core_categories.iter().enumerate() {
         let source_index = bindings
             .categories
             .iter()
@@ -252,48 +590,56 @@ fn derive_roster(
         let SourceObservation::Known(data_role) = declaration.data_observation else {
             return None;
         };
-        if declaration.byte_observation != SourceObservation::Known(false)
-            || declaration.element_observation != SourceObservation::Known(None)
-            || declaration.native.is_some_and(|kind| {
-                !kind.is_integer() && !matches!(kind, NativeKind::Str | NativeKind::Bool)
-            })
-        {
-            return None;
-        }
         let mut authored = Vec::new();
-        for (&index, &rule_id) in occurrences.iter().zip(&rules) {
+        for (occurrence, (&index, &id)) in occurrences.iter().zip(&rules).enumerate() {
             let production = &core.productions[index];
             if production.result != category {
                 continue;
             }
-            let AuthoredNode::Rule(rule) = store.get(rule_id.0)? else {
+            let AuthoredNode::Rule(rule) = store.get(id.0)? else {
                 return None;
             };
             if categories.get(name(store, rule.category)?).copied() != Some(category) {
                 return None;
             }
-            // Explicit Var/Literal AST arms need a dedicated execution relation;
-            // the supported native leaf relation is the original implicit arm.
-            if matches!(rule.items.as_slice(), [AuthoredLegacyItem::NonTerminal { kind, .. }]
-                if *kind == NonTerminalKind::Var || kind.is_literal())
-            {
-                return None;
-            }
-            authored.push(Variant::Authored(index));
+            authored.push(Variant::Authored { occurrence, role: special_role(rule) });
         }
         let roster = complete_category_variants(
             authored,
-            |variant| matches!(variant, Variant::Var),
-            || !data_role,
+            |entry| {
+                matches!(
+                    entry,
+                    Variant::Authored { role: Some(SyntheticRole::Variable), .. } | Variant::Var
+                )
+            },
+            || allows(category) == Some(true),
             || Variant::Var,
-            |variants| {
-                if declaration.native.is_some() {
-                    variants.push(Variant::Literal);
+            |entries| {
+                if declaration.native.is_some()
+                    && !entries.iter().any(|entry| {
+                        matches!(
+                            entry,
+                            Variant::Authored { role: Some(SyntheticRole::Literal), .. }
+                                | Variant::Literal
+                        )
+                    })
+                {
+                    entries.push(Variant::Literal);
                 }
             },
-            |_| {}, // Original declares_binder gate above proved the HOL roster empty.
+            |entries| {
+                if hol && !data_role {
+                    for &domain in &domains {
+                        entries.extend([
+                            Variant::Lam(domain),
+                            Variant::MLam(domain),
+                            Variant::Apply(domain),
+                            Variant::MApply(domain),
+                        ]);
+                    }
+                }
+            },
         );
-        // Original semantic_hash refuses more than 255 category-local variants.
         if roster.len() > usize::from(u8::MAX) {
             return None;
         }
@@ -303,36 +649,134 @@ fn derive_roster(
             literal_tag: None,
             variable: false,
         };
-        for (index, variant) in roster.into_iter().enumerate() {
-            let local_tag = u8::try_from(index).ok()?;
+        let mut authored_rows = BTreeMap::new();
+        for (tag, variant) in roster.iter().copied().enumerate() {
+            let local_tag = u8::try_from(tag).ok()?;
             match variant {
                 Variant::Var => summary.variable = true,
                 Variant::Literal => summary.literal_tag = Some(local_tag),
-                Variant::Authored(index) => {
-                    let production = &core.productions[index];
-                    let AuthoredNode::Rule(rule) = store.get(production.authored?.0)? else {
+                Variant::Authored { occurrence, role } => {
+                    if role == Some(SyntheticRole::Variable) {
+                        summary.variable = true;
+                    }
+                    if role == Some(SyntheticRole::Literal) {
+                        summary.literal_tag = Some(local_tag);
+                    }
+                    let production = &core.productions[occurrences[occurrence]];
+                    let AuthoredNode::Rule(rule) = store.get(rules[occurrence].0)? else {
                         return None;
                     };
-                    let (fields, transparent) =
-                        constructor_fields(store, rule, production, &categories)?;
-                    let plan = core.reductions.get(production.reduction as usize)?;
-                    if plan.output_category != category || plan.constructor != production.constructor
-                        || usize::from(plan.input_arity) != fields.len()
-                        || plan.fields.len() != fields.len() || plan.evaluation.is_some()
-                        || plan.fields.iter().enumerate().any(|(index, field)|
-                            !matches!(field, FieldSource::Input(input) if usize::from(*input) == index))
-                    { return None; }
-                    if output
-                        .constructors
-                        .insert(
-                            (category, production.constructor),
-                            SemanticConstructor { local_tag, transparent, fields },
-                        )
-                        .is_some()
-                    {
+                    let flat = constructor_fields(store, rule, production, &categories).and_then(
+                        |(fields, transparent)| {
+                            flat_plan(core, production, &fields)?;
+                            Some((fields, transparent))
+                        },
+                    );
+                    let transparent = flat.as_ref().is_some_and(|(_, transparent)| *transparent);
+                    if let Some((fields, transparent)) = flat {
+                        if output
+                            .constructors
+                            .insert(
+                                (category, production.constructor),
+                                SemanticConstructor { local_tag, transparent, fields },
+                            )
+                            .is_some()
+                        {
+                            return None;
+                        }
+                    } else if selected.is_none() {
                         return None;
                     }
+                    authored_rows.insert(occurrence, (local_tag, transparent));
                 },
+                _ => {},
+            }
+        }
+        if let Some((selected_store, selected_rows)) = selected {
+            let selected_reader = selected_reader.as_ref()?;
+            for (engine_rule, payload) in selected_rows[engine_category].iter().enumerate() {
+                let AuthoredNode::Rule(rule) = selected_store.get(payload.rule.0)? else {
+                    return None;
+                };
+                if categories
+                    .get(name(selected_store, rule.category)?)
+                    .copied()
+                    != Some(category)
+                {
+                    return None;
+                }
+                let row = match payload.origin {
+                    AuthoredRuleOrigin::User { roster_index, production_index } => {
+                        if payload.synthetic_role.is_some()
+                            || occurrences.get(roster_index) != Some(&production_index)
+                        {
+                            return None;
+                        }
+                        let (local_tag, transparent) = *authored_rows.get(&roster_index)?;
+                        let AuthoredNode::Rule(original) = store.get(rules[roster_index].0)? else {
+                            return None;
+                        };
+                        let fields = if original.term_context.is_some()
+                            || special_role(original).is_some()
+                        {
+                            source_fields(store, &reader, original, &categories)?
+                        } else {
+                            source_fields(selected_store, selected_reader, rule, &categories)?
+                        };
+                        SourceSemanticConstructor { local_tag, transparent, fields }
+                    },
+                    AuthoredRuleOrigin::Synthetic => {
+                        let role = payload.synthetic_role?;
+                        let (variant, fields) = synthetic_variant(
+                            selected_store,
+                            selected_reader,
+                            rule,
+                            role,
+                            category,
+                            &categories,
+                        )?;
+                        if role == SyntheticRole::Literal
+                            && (declaration.native.is_none() || declaration.collection.is_some())
+                        {
+                            return None;
+                        }
+                        if role == SyntheticRole::Collection {
+                            let collection = declaration.collection.as_ref()?;
+                            let SourceObservation::Known(Some(element)) =
+                                declaration.element_observation
+                            else {
+                                return None;
+                            };
+                            let expected = SourceSemanticField {
+                                kind: SourceSemanticFieldKind::Collection {
+                                    category: *categories.get(name(store, element)?)?,
+                                    kind: collection.kind,
+                                },
+                                optional: false,
+                            };
+                            if fields.as_slice() != [expected] {
+                                return None;
+                            }
+                        }
+                        let local_tag = u8::try_from(roster.iter().position(|entry| {
+                            *entry == variant
+                                || (variant == Variant::Literal
+                                    && matches!(
+                                        entry,
+                                        Variant::Authored {
+                                            role: Some(SyntheticRole::Literal),
+                                            ..
+                                        }
+                                    ))
+                        })?)
+                        .ok()?;
+                        SourceSemanticConstructor { local_tag, transparent: false, fields }
+                    },
+                };
+                output.source_rules.insert(
+                    (u16::try_from(engine_category).ok()?, u16::try_from(engine_rule).ok()?),
+                    row,
+                );
             }
         }
         output.categories.push(summary);

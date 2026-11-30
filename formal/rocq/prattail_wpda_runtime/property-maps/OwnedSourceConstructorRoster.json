@@ -1,0 +1,215 @@
+{
+  "task": 14695,
+  "public_id": "mettail-m1-owned-source-constructor-roster",
+  "parent_task": 14682,
+  "parent_public_id": "mettail-m1-owned-synthesized-actions",
+  "implementation_status": "implemented-scoped-tests-passed",
+  "reuse_checkpoints": [31297, 31324],
+  "new_proof_run": false,
+  "source": [
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "sha256": "fac3adf7527e02c90fc1febadb49bbae3bb5ce8bfe650b48fa88a938f40f333d"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "sha256": "05e9dc808cc8c69a02ee3d7808cda371a22037ec49724d1e0584eb5a1844ce0b"
+    }
+  ],
+  "policy_sources": [
+    "grammar-core/src/variant_roster.rs::complete_category_variants",
+    "macros/src/gen/term_ops/subst.rs::collect_category_variants_using",
+    "macros/src/gen/mod.rs::category_emits_implicit_var",
+    "macros/src/logic/common.rs::has_hol_demand",
+    "macros/src/logic/common.rs::compute_hol_domain_pairs"
+  ],
+  "proof_reuse": [
+    {
+      "module": "OwnedSemanticVisitor",
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "source_sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "object_sha256": "3ea4f45b4d8002d0f2cf2e8ad4f7d20860becd6ea55b123a15d808fc4a4883c0",
+      "manifest": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "manifest_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "receipt_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18",
+      "laws": [
+        "roster_preserves_order_and_callback_state",
+        "explicit_variable_skips_implicit_probe"
+      ]
+    },
+    {
+      "module": "AuthoredSynthesisComposition",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredSynthesisComposition.v",
+      "source_sha256": "ea8f81f47d7dfd63f4af5380278f619f46ab3db149eba53ff2cfea7ff5da36cb",
+      "object_sha256": "f15a6e0257a962e30e84ccb897ff34514dfc234326c1616878af79857af6e21f",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "evidence_scope": "Retained dependency source and object hashes. The inline-capture result is not a direct new kernel check of this module. Reuse follows checkpoints 31297 and 31324.",
+      "laws": [
+        "admitted_user_retains_exact_source_occurrence",
+        "original_roster_keeps_order_and_duplicates",
+        "replacing_current_preserves_origin_and_all_source_metadata",
+        "local_ordinal_selects_payload_not_global_production",
+        "synthetic_payload_has_no_fabricated_production"
+      ]
+    },
+    {
+      "module": "OwnedSynthesizedActions",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "object_sha256": "f40a8a976324d7c3cd6f49ffed70f7cb66034137508077550dc8b181955f8316",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/attempt-5.log",
+      "evidence_scope": "The receipt checks 31 closed laws before Rust. This leaf reuses only the three role and origin laws listed here. Runtime action construction remains a parent obligation.",
+      "laws": [
+        "authorized_role_is_the_exact_insertion",
+        "changed_role_cannot_use_another_receipt",
+        "synthetic_construction_has_no_production"
+      ]
+    },
+    {
+      "module": "RewriteFieldLayoutSyntax",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutSyntax.v",
+      "source_sha256": "58ba48cefbdadc5b6114eb5c38f37e198070bfa0cf09e74b3eebcb7402b4501d",
+      "object_sha256": "684be0cb75e9c8f6b596812aebcafeed1a1de5ddb1d739ca0933e52f3bbb046c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "receipt_sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49",
+      "before_rust": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/before-rust.json",
+      "laws": ["checked_complete_publishes_exact_concrete_layout"],
+      "evidence_scope": "The roster uses the existing infallible layout wrapper and shape observations. This reuse does not add a resource guarantee to the roster or assume unconditional agreement with abstract P06 completion."
+    }
+  ],
+  "mapping": [
+    {
+      "invariant": "original-variant-order",
+      "laws": [
+        "OwnedSemanticVisitor.roster_preserves_order_and_callback_state",
+        "OwnedSemanticVisitor.explicit_variable_skips_implicit_probe"
+      ],
+      "implementation": ["derive_roster_in", "hol_demand"],
+      "tests": [
+        "generated_source_roster_preserves_macro_tag_order",
+        "roster_uses_source_occurrence_order_not_constructor_ids_or_wpda_coordinates"
+      ],
+      "existing_worker_controls": [
+        "grammar-core/src/variant_roster.rs::tests::original_roster_keeps_authored_var_literal_hol_order_and_callback_state",
+        "grammar-core/src/variant_roster.rs::tests::explicit_var_short_circuits_scan_and_never_probes_implicit_authority"
+      ],
+      "oracle": "The generated property constructs the original AST category policy and computes explicit tag offsets in declaration order. MLam retains a tag position. The reused worker owns explicit-variable probe suppression."
+    },
+    {
+      "invariant": "exact-selected-source-row",
+      "laws": [
+        "AuthoredSynthesisComposition.admitted_user_retains_exact_source_occurrence",
+        "AuthoredSynthesisComposition.original_roster_keeps_order_and_duplicates",
+        "AuthoredSynthesisComposition.replacing_current_preserves_origin_and_all_source_metadata",
+        "AuthoredSynthesisComposition.local_ordinal_selects_payload_not_global_production"
+      ],
+      "implementation": ["derive", "derive_roster_in"],
+      "tests": [
+        "generated_source_roster_preserves_macro_tag_order",
+        "roster_uses_source_occurrence_order_not_constructor_ids_or_wpda_coordinates"
+      ],
+      "oracle": "Actual synthesis supplies selected rows and origins. The property rotates original occurrences and changes category order. Exact engine coordinates select metadata, while original local order determines tags.",
+      "premise": "The existing synthesis laws supply origin and duplicate-occurrence preservation. This property does not independently vary duplicate source-production occurrences."
+    },
+    {
+      "invariant": "typed-role-authority",
+      "laws": [
+        "OwnedSynthesizedActions.authorized_role_is_the_exact_insertion",
+        "OwnedSynthesizedActions.changed_role_cannot_use_another_receipt",
+        "OwnedSynthesizedActions.synthetic_construction_has_no_production",
+        "AuthoredSynthesisComposition.synthetic_payload_has_no_fabricated_production"
+      ],
+      "implementation": ["synthetic_variant", "derive_roster_in"],
+      "tests": [
+        "generated_source_roster_preserves_macro_tag_order",
+        "generated_source_roster_rejects_role_context_mismatch"
+      ],
+      "oracle": "The property uses actual synthetic payloads and their selected contexts. It changes Lam to incompatible roles and requires whole-profile refusal. Synthetic rows do not fabricate a Core production.",
+      "premise": "The caller supplies the admitted descriptor and synthesis context. Labels or equal numeric handles alone do not establish authority. This leaf observes metadata rather than constructing runtime values."
+    },
+    {
+      "invariant": "complete-physical-field-observations",
+      "laws": ["RewriteFieldLayoutSyntax.checked_complete_publishes_exact_concrete_layout"],
+      "implementation": ["source_fields", "field_layout_in", "declared_field_shapes_in"],
+      "tests": ["generated_source_roster_retains_selected_field_shapes"],
+      "oracle": "An independent expected vector preserves repeated ordinary fields, token and guest captures, scope domain and body, multiplicity, and the Optional flag. The shared layout worker owns source identity and physical order."
+    },
+    {
+      "invariant": "existing-flat-profile-boundary",
+      "laws": [],
+      "implementation": ["constructor_fields", "flat_plan", "derive_roster_in", "source_fields"],
+      "tests": [
+        "roster_refuses_nonidentity_plans_mismatched_slots_and_ranked_transparency",
+        "roster_refuses_overflow_instead_of_truncating_original_local_tags",
+        "cross_category_duplicate_label_disables_only_the_key_profile",
+        "generated_source_roster_rejects_role_context_mismatch"
+      ],
+      "oracle": "The existing controls retain exact flat-plan refusal, tag bounds, and duplicate-label behavior. The new control rejects an unknown source field instead of omitting it. Parser productions and reductions remain unchanged.",
+      "evidence_scope": "These are executable compatibility controls. This map does not claim a new formal theorem for them."
+    }
+  ],
+  "test_file": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+  "tests": [
+    {"name": "roster_uses_source_occurrence_order_not_constructor_ids_or_wpda_coordinates", "kind": "fixed", "status": "passed"},
+    {"name": "roster_refuses_nonidentity_plans_mismatched_slots_and_ranked_transparency", "kind": "fixed", "status": "passed"},
+    {"name": "roster_refuses_overflow_instead_of_truncating_original_local_tags", "kind": "fixed", "status": "passed"},
+    {"name": "cross_category_duplicate_label_disables_only_the_key_profile", "kind": "fixed", "status": "passed"},
+    {"name": "generated_source_roster_preserves_macro_tag_order", "kind": "property", "cases": 64, "status": "passed"},
+    {"name": "generated_source_roster_retains_selected_field_shapes", "kind": "property", "cases": 64, "status": "passed"},
+    {"name": "generated_source_roster_rejects_role_context_mismatch", "kind": "property", "cases": 64, "status": "passed"}
+  ],
+  "test_command": "cargo test --locked -p prattail --lib wpda_owned::semantic_roster::tests:: -- --test-threads=1",
+  "test_result": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-2.json",
+    "receipt_sha256": "776bb0813437473df1b76fcb8bc773ef28e061b3ad4df74a6db6f2eef885ad73",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-2.log",
+    "log_sha256": "e87b7d3be955b2311fc773c0c4d8099413b3a1912752a066fe6497ececfb73af",
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-source-hashes.sha256",
+    "source_manifest_sha256": "d66179d59b4b4a082167e8e6c055eac926324c121650c3054cb1b643dcc20560",
+    "passed": 7,
+    "failed": 0,
+    "ignored": 0,
+    "exit_code": 0
+  },
+  "test_history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-2.json",
+      "receipt_sha256": "dc017bc12c2611c32c232b769b82729c265b59d952668e0c11eed2408d2c0e34",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-2.log",
+      "log_sha256": "815e49023ce8f964d47252135de40d0e9a1a303314efaeacbb982908749d80f4",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-source-hashes.sha256",
+      "source_manifest_sha256": "973b2a672969a01500e8a3d934befc499e49efbc712ff00e0b37d62378b5a43b",
+      "passed": 5,
+      "failed": 2,
+      "exit_code": 101,
+      "cause": "The two synthesis properties reused sparse constructor IDs. Real Core admission requires the distinct constructor set to be dense.",
+      "correction": "Only the two synthesis properties use fixture_with_dense_constructors. It maps production constructors and referenced reductions to [2,1,3,0]. The original sparse direct-roster controls, production validation, source occurrence order, and tag oracle remain unchanged."
+    }
+  ],
+  "commit_boundary": {
+    "complete_rust_files": [
+      "prattail/src/wpda_owned/semantic_roster.rs",
+      "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "prattail/src/wpda_rule_analysis/authored_prefix.rs",
+      "prattail/src/wpda_rule_analysis/authored_synthesis/tests.rs",
+      "prattail/src/wpda_owned/backend_admission.rs",
+      "macros/tests/support/synthetic_token_capture.rs"
+    ],
+    "partial_rust_file": "prattail/src/wpda_owned/semantic_keys.rs",
+    "included_hunk": "Add source_rules: std::collections::BTreeMap::new() to the existing OwnedSemanticRoster test literal.",
+    "excluded_hunk": "The separate OwnedTerm source: None field belongs to carrier integration."
+  },
+  "remaining_parent_obligations": [
+    "complete runtime carrier publication",
+    "source-backed closed value view",
+    "runtime equality, hashing, collection normalization, and cache behavior",
+    "mixed source and DynamicValue lifecycle",
+    "application, beta behavior, and readback integration"
+  ]
+}

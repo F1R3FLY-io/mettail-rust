@@ -263,6 +263,7 @@ fn authored_synthesis_terminal_only_normalization_preserves_original_handle() {
     assert_eq!(
         output.per_category,
         [vec![AuthoredRulePayload {
+            synthetic_role: None,
             rule: id,
             origin: AuthoredRuleOrigin::User { roster_index: 0, production_index: 0 },
         }]]
@@ -563,6 +564,7 @@ fn source_order_is_recorded_during_grouped_normalization_without_rescan() {
 #[test]
 fn normalized_source_slots_are_checked_write_once_and_never_partially_finalized() {
     let payload = |roster_index, production_index| AuthoredRulePayload {
+        synthetic_role: None,
         rule: AuthoredRuleId(7),
         origin: AuthoredRuleOrigin::User { roster_index, production_index },
     };
@@ -592,6 +594,7 @@ fn normalized_source_slots_are_checked_write_once_and_never_partially_finalized(
             &[5, 5],
             &mut slots,
             AuthoredRulePayload {
+                synthetic_role: None,
                 rule: AuthoredRuleId(8),
                 origin: AuthoredRuleOrigin::Synthetic,
             },
@@ -619,6 +622,7 @@ fn normalized_source_slots_are_checked_write_once_and_never_partially_finalized(
 #[test]
 fn source_order_admission_refusal_precedes_write_and_finalization_copy() {
     let payload = AuthoredRulePayload {
+        synthetic_role: None,
         rule: AuthoredRuleId(7),
         origin: AuthoredRuleOrigin::User { roster_index: 0, production_index: 5 },
     };

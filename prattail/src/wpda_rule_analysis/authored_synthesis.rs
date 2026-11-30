@@ -59,6 +59,7 @@ pub struct AuthoredSourceOccurrence {
 pub struct AuthoredRulePayload {
     pub rule: AuthoredRuleId,
     pub origin: AuthoredRuleOrigin,
+    pub synthetic_role: Option<super::synthetic::SyntheticRole>,
 }
 
 pub struct AuthoredSynthesisOutput<P> {
@@ -421,6 +422,7 @@ where
         occurrence: &AuthoredSourceOccurrence,
     ) -> Outcome<AuthoredRulePayload, E> {
         Ok(AuthoredRulePayload {
+            synthetic_role: None,
             rule: self.source.productions[occurrence.production_index]
                 .authored
                 .expect("selected source occurrence was checked"),
@@ -444,7 +446,7 @@ where
         let (session, current) = session
             .normalize(rule.rule, |event| policy(AuthoredSynthesisEvent::Normalization(event)))
             .map_err(AuthoredSynthesisError::Normalization)?;
-        let updated = AuthoredRulePayload { rule: current, origin: rule.origin };
+        let updated = AuthoredRulePayload { rule: current, ..*rule };
         record_normalized(original_occurrences, &mut normalized_source, updated, &mut policy)?;
         *rule = updated;
         Ok(Self {
@@ -472,6 +474,7 @@ where
         self,
         recipe: SyntheticRule<CollectionKind>,
     ) -> Outcome<(Self, AuthoredRulePayload), E> {
+        let synthetic_role = recipe.role;
         let Self {
             source,
             reader,
@@ -499,6 +502,7 @@ where
             AuthoredRulePayload {
                 rule,
                 origin: AuthoredRuleOrigin::Synthetic,
+                synthetic_role,
             },
         ))
     }

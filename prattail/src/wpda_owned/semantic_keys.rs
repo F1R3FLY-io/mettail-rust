@@ -222,6 +222,7 @@ mod tests {
     fn borrowed_variable_projection_uses_original_bytes_and_keeps_category_frame() {
         let keys = OwnedSemanticKeys {
             roster: OwnedSemanticRoster {
+                source_rules: std::collections::BTreeMap::new(),
                 categories: vec![
                     SemanticCategory {
                         category: CategoryId(0),

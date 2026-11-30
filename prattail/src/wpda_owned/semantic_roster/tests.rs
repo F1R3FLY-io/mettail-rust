@@ -203,11 +203,8 @@ fn roster_uses_source_occurrence_order_not_constructor_ids_or_wpda_coordinates()
     }
     let text = &roster.categories[0];
     assert_eq!(text.category, CategoryId(1));
-    assert!(
-        text.variable,
-        "source non-data Var occupies its original AST slot even when Core variables are forbidden"
-    );
-    assert_eq!(text.literal_tag, Some(1));
+    assert!(!text.variable);
+    assert_eq!(text.literal_tag, Some(0));
     assert!(!grammar.categories[1].admits_variables);
     let project = &roster.constructors[&(CategoryId(0), ConstructorId(9))];
     assert!(project.transparent);
@@ -323,4 +320,290 @@ fn cross_category_duplicate_label_disables_only_the_key_profile() {
     assert_eq!(grammar.productions, productions, "all parser rows remain available");
     assert_eq!(grammar.reductions, reductions);
     assert_eq!(grammar.authored, authored);
+}
+
+fn replace_header(
+    grammar: &mut core::GrammarCoreV1,
+    change: impl FnOnce(&mut core::AuthoredDeclarations),
+) {
+    let store = grammar.authored.take().unwrap();
+    let mut header = store.declarations().unwrap().clone();
+    change(&mut header);
+    let nodes = (0..store.len())
+        .map(|index| store.get(index as u32).unwrap().clone())
+        .collect();
+    grammar.authored = Some(
+        AuthoredRuleStore::from_nodes(nodes)
+            .unwrap()
+            .with_declarations(header)
+            .unwrap(),
+    );
+}
+
+fn add_scope(
+    grammar: &mut core::GrammarCoreV1,
+    optional: bool,
+    multiple: bool,
+    capture: bool,
+    repeated: bool,
+) {
+    let store = grammar.authored.as_mut().unwrap();
+    let core::AuthoredNode::Rule(mut rule) = store
+        .get(grammar.productions[2].authored.unwrap().0)
+        .unwrap()
+        .clone()
+    else {
+        panic!()
+    };
+    let core::AuthoredNode::Params(params) =
+        store.get(rule.term_context.unwrap().0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let core::AuthoredNode::Param(core::AuthoredParam::Simple { name: body, ty: expr }) =
+        store.get(params[0].0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let core::AuthoredNode::Param(core::AuthoredParam::Simple { name: value, ty: text }) =
+        store.get(params[1].0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let binder = core::AuthoredNameId(
+        store
+            .try_push(AuthoredNode::Name(core::AuthoredName {
+                spelling: "scope_binder".into(),
+                equality_class: store.len() as u32,
+            }))
+            .unwrap(),
+    );
+    let arrow = core::AuthoredTypeId(
+        store
+            .try_push(AuthoredNode::Type(AuthoredType::Arrow { domain: text, codomain: expr }))
+            .unwrap(),
+    );
+    let scope = core::AuthoredParamId(
+        store
+            .try_push(AuthoredNode::Param(if multiple {
+                AuthoredParam::MultiAbstraction { binder, body, ty: arrow }
+            } else {
+                AuthoredParam::Abstraction { binder, body, ty: arrow }
+            }))
+            .unwrap(),
+    );
+    let mut context = vec![params[1], scope];
+    if optional {
+        let inner =
+            core::AuthoredParamsId(store.try_push(AuthoredNode::Params(vec![scope])).unwrap());
+        let outer = core::AuthoredParamId(
+            store
+                .try_push(AuthoredNode::Param(AuthoredParam::Optional { params: inner }))
+                .unwrap(),
+        );
+        context[1] = outer;
+    }
+    rule.term_context =
+        Some(core::AuthoredParamsId(store.try_push(AuthoredNode::Params(context)).unwrap()));
+    let mut syntax = vec![AuthoredSyntax::Param(value)];
+    if repeated {
+        syntax.push(AuthoredSyntax::Param(value));
+    }
+    if capture {
+        syntax.push(AuthoredSyntax::TokenKind { name: value, bind: Some(value) });
+        syntax.push(AuthoredSyntax::GuestBody {
+            open: binder,
+            close: value,
+            bind: body,
+            kind: core::AuthoredDelimitedRegionKind::Flt,
+        });
+    }
+    if optional {
+        let inner = core::AuthoredSyntaxId(
+            store
+                .try_push(AuthoredNode::Syntax(vec![AuthoredSyntax::Param(body)]))
+                .unwrap(),
+        );
+        let opt = core::AuthoredOperationId(
+            store
+                .try_push(AuthoredNode::Operation(core::AuthoredOperation::Opt { inner }))
+                .unwrap(),
+        );
+        syntax.push(AuthoredSyntax::Op(opt));
+    } else {
+        syntax.push(AuthoredSyntax::Param(body));
+    }
+    rule.syntax_pattern =
+        Some(core::AuthoredSyntaxId(store.try_push(AuthoredNode::Syntax(syntax)).unwrap()));
+    grammar.productions[2].authored =
+        Some(core::AuthoredRuleId(store.try_push(AuthoredNode::Rule(rule)).unwrap()));
+}
+
+fn fixture_with_dense_constructors() -> core::GrammarCoreV1 {
+    let mut grammar = fixture();
+    for (production, constructor) in grammar.productions.iter_mut().zip([2, 1, 3, 0]) {
+        production.constructor = ConstructorId(constructor);
+        grammar.reductions[production.reduction as usize].constructor = ConstructorId(constructor);
+    }
+    grammar
+}
+
+fn source_output(
+    grammar: &core::GrammarCoreV1,
+    occurrences: &[usize],
+) -> (AuthoredRuleStore, Vec<Vec<AuthoredRulePayload>>, Vec<CategoryId>) {
+    grammar
+        .validate()
+        .expect("source synthesis fixture is valid");
+    let output = crate::wpda_rule_analysis::authored_synthesis::derive_authored_rules(
+        grammar,
+        occurrences,
+        |_| Ok::<_, Infallible>(()),
+    )
+    .unwrap();
+    let categories = output
+        .categories
+        .iter()
+        .map(|name| {
+            grammar
+                .categories
+                .iter()
+                .find(|category| category.name == *name)
+                .unwrap()
+                .id
+        })
+        .collect();
+    (output.store, output.per_category, categories)
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_source_roster_preserves_macro_tag_order(
+        offset in 0usize..4,
+        reverse_domains in proptest::bool::ANY,
+        text_variables in proptest::bool::ANY,
+        data_text in proptest::bool::ANY,
+        has_scope in proptest::bool::ANY,
+    ) {
+        let mut grammar = fixture_with_dense_constructors();
+        grammar.categories[1].admits_variables = text_variables && !data_text;
+        replace_header(&mut grammar, |header| {
+            header.categories[1].data_observation = SourceObservation::Known(data_text);
+            if reverse_domains { header.categories.reverse(); }
+        });
+        if reverse_domains { grammar.authored_bindings.as_mut().unwrap().categories.reverse(); }
+        if has_scope { add_scope(&mut grammar, false, false, false, false); }
+        let mut occurrences = vec![0, 1, 2, 3];
+        occurrences.rotate_left(offset);
+        let (store, rows, categories) = source_output(&grammar, &occurrences);
+        let roster = derive_roster_in(&grammar, &occurrences, &categories, Some((&store, &rows))).unwrap();
+        let header = grammar.authored.as_ref().unwrap().declarations().unwrap();
+        let bindings = &grammar.authored_bindings.as_ref().unwrap().categories;
+        let policy = header.categories.iter().zip(bindings).map(|(declaration, &category)| {
+            let SourceObservation::Known(data) = declaration.data_observation else { panic!() };
+            let original = mettail_ast::language::LangType {
+                name: syn::parse_str(name(grammar.authored.as_ref().unwrap(), declaration.name).unwrap()).unwrap(),
+                role: if data { mettail_ast::language::CategoryRole::Data } else { mettail_ast::language::CategoryRole::Object },
+                admits_variables: grammar.categories[category.0 as usize].admits_variables,
+                native_type: None,
+                collection_kind: None,
+            };
+            (category, original.admits_variables(), data)
+        }).collect::<Vec<_>>();
+        let domains = policy.iter().filter(|(_, permits, _)| *permits).map(|(category, _, _)| *category).collect::<Vec<_>>();
+        for (engine_category, category_rows) in rows.iter().enumerate() {
+            let home = categories[engine_category];
+            let (_, variables, data) = policy.iter().find(|(category, _, _)| *category == home).unwrap();
+            proptest::prop_assert_eq!(roster.categories[engine_category].variable, *variables);
+            let authored_count = if home == CategoryId(0) { 4 } else { 0 };
+            let literal_count = usize::from(home == CategoryId(1));
+            let hol_start = authored_count + usize::from(*variables) + literal_count;
+            if home == CategoryId(1) { proptest::prop_assert_eq!(roster.categories[engine_category].literal_tag, Some(u8::from(*variables))); }
+            for (engine_rule, payload) in category_rows.iter().enumerate() {
+                let row = &roster.source_rules[&(engine_category as u16, engine_rule as u16)];
+                match payload.origin {
+                    AuthoredRuleOrigin::User { roster_index, .. } => proptest::prop_assert_eq!(usize::from(row.local_tag), roster_index),
+                    AuthoredRuleOrigin::Synthetic => {
+                        let expected = match payload.synthetic_role.unwrap() {
+                            SyntheticRole::Variable => authored_count,
+                            SyntheticRole::Literal => authored_count + usize::from(*variables),
+                            SyntheticRole::Lam => hol_start + 4 * domains.iter().position(|category| *category == home).unwrap(),
+                            SyntheticRole::Apply | SyntheticRole::MApply => {
+                                let AuthoredNode::Rule(selected) = store.get(payload.rule.0).unwrap() else { panic!() };
+                                let AuthoredNode::Params(params) = store.get(selected.term_context.unwrap().0).unwrap() else { panic!() };
+                                let AuthoredNode::Param(AuthoredParam::Simple { ty, .. }) = store.get(params[1].0).unwrap() else { panic!() };
+                                let (domain_name, expected_kind) = match store.get(ty.0).unwrap() {
+                                    AuthoredNode::Type(AuthoredType::Base(domain)) => (*domain, None),
+                                    AuthoredNode::Type(AuthoredType::Collection { kind, element }) => {
+                                        let AuthoredNode::Type(AuthoredType::Base(domain)) = store.get(element.0).unwrap() else { panic!() };
+                                        (*domain, Some(*kind))
+                                    },
+                                    _ => panic!(),
+                                };
+                                let domain = grammar.categories.iter().find(|category| category.name == name(&store, domain_name).unwrap()).unwrap().id;
+                                let expected_field = match expected_kind {
+                                    None => SourceSemanticFieldKind::Term(domain),
+                                    Some(kind) => SourceSemanticFieldKind::Collection { category: domain, kind },
+                                };
+                                proptest::prop_assert_eq!(row.fields[1], SourceSemanticField { kind: expected_field, optional: false }, "the field retains the selected source type");
+                                hol_start + 4 * domains.iter().position(|category| *category == domain).unwrap() + if payload.synthetic_role == Some(SyntheticRole::Apply) { 2 } else { 3 }
+                            },
+                            SyntheticRole::Collection => panic!(),
+                        };
+                        proptest::prop_assert_eq!(usize::from(row.local_tag), expected);
+                        if matches!(payload.synthetic_role, Some(SyntheticRole::Lam | SyntheticRole::Apply | SyntheticRole::MApply)) { proptest::prop_assert!(!data); }
+                    },
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn generated_source_roster_retains_selected_field_shapes(
+        optional in proptest::bool::ANY,
+        multiple in proptest::bool::ANY,
+        capture in proptest::bool::ANY,
+        repeated in proptest::bool::ANY,
+    ) {
+        let mut grammar = fixture();
+        add_scope(&mut grammar, optional, multiple, capture, repeated);
+        let store = grammar.authored.as_ref().unwrap();
+        let reader = AuthoredRuleReader::new(store).unwrap();
+        let AuthoredNode::Rule(rule) = store.get(grammar.productions[2].authored.unwrap().0).unwrap() else { panic!() };
+        let categories = BTreeMap::from([("Expr", CategoryId(0)), ("Text", CategoryId(1))]);
+        let actual = source_fields(store, &reader, rule, &categories).unwrap();
+        let mut expected = vec![SourceSemanticField { kind: SourceSemanticFieldKind::Term(CategoryId(1)), optional: false }];
+        if repeated { expected.push(expected[0]); }
+        if capture {
+            expected.push(SourceSemanticField { kind: SourceSemanticFieldKind::Text, optional: false });
+            expected.push(SourceSemanticField { kind: SourceSemanticFieldKind::GuestBody, optional: false });
+        }
+        expected.push(SourceSemanticField { kind: SourceSemanticFieldKind::Scope { domain: CategoryId(1), body: CategoryId(0), multiple }, optional });
+        proptest::prop_assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn generated_source_roster_rejects_role_context_mismatch(offset in 0usize..4, wrong_role in 0usize..3) {
+        let mut grammar = fixture_with_dense_constructors();
+        add_scope(&mut grammar, false, false, false, false);
+        let mut occurrences = vec![0, 1, 2, 3];
+        occurrences.rotate_left(offset);
+        let (store, mut rows, categories) = source_output(&grammar, &occurrences);
+        proptest::prop_assert!(derive_roster_in(&grammar, &occurrences, &categories, Some((&store, &rows))).is_some());
+        let payload = rows.iter_mut().flatten().find(|payload| payload.synthetic_role == Some(SyntheticRole::Lam)).unwrap();
+        payload.synthetic_role = Some([SyntheticRole::Apply, SyntheticRole::MApply, SyntheticRole::Literal][wrong_role]);
+        proptest::prop_assert!(derive_roster_in(&grammar, &occurrences, &categories, Some((&store, &rows))).is_none());
+        let mut fresh = fixture();
+        let source = fresh.authored.as_mut().unwrap();
+        let mut rule = match source.get(fresh.productions[0].authored.unwrap().0).unwrap() { AuthoredNode::Rule(rule) => rule.clone(), _ => panic!() };
+        let unknown = core::AuthoredNameId(source.try_push(AuthoredNode::Name(core::AuthoredName { spelling: format!("Absent{offset}"), equality_class: source.len() as u32 })).unwrap());
+        rule.term_context = None;
+        rule.syntax_pattern = None;
+        rule.items = vec![AuthoredLegacyItem::NonTerminal { ident: unknown, kind: NonTerminalKind::Category }];
+        let reader = AuthoredRuleReader::new(source).unwrap();
+        let categories = BTreeMap::from([("Expr", CategoryId(0)), ("Text", CategoryId(1))]);
+        proptest::prop_assert!(source_fields(source, &reader, &rule, &categories).is_none());
+    }
 }

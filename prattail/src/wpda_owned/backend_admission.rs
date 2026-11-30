@@ -628,6 +628,7 @@ mod tests {
                     term_context: None, syntax_pattern, items: vec![],
                 })).unwrap());
                 rows.push(AuthoredRulePayload {
+                    synthetic_role: None,
                     rule,
                     origin: if index % 2 == 0 { AuthoredRuleOrigin::Synthetic } else {
                         AuthoredRuleOrigin::User { roster_index: index, production_index: 0 }

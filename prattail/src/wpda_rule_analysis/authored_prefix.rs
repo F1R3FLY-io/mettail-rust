@@ -171,7 +171,7 @@ pub(super) fn with_authored_context_reader<'store, P, E, T>(
                 return Err(Error::InvalidRule);
             }
         }
-        originals.push(AuthoredRulePayload { rule, origin });
+        originals.push(AuthoredRulePayload { rule, origin, synthetic_role: None });
     }
     for (category_index, rows) in synthesis.per_category.iter().enumerate() {
         if rows.len() > usize::from(u16::MAX) + 1 {
