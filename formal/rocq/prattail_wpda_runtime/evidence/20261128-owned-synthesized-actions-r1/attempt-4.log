@@ -1,0 +1,48 @@
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime PrattailWpdaRuntime /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.v", line 328, characters 67-78:
+Error:
+In environment
+fuel : nat
+IH :
+  forall (graph : Handle -> option LocalNode) (pending seen : list Handle)
+    (weight final : nat) (visited : list Handle),
+  NoDup seen ->
+  heap_scan fuel graph pending seen weight = Some (final, visited) ->
+  NoDup visited
+graph : Handle -> option LocalNode
+handle : Handle
+rest, seen : list Handle
+weight, final : nat
+visited : list Handle
+N : NoDup seen
+n : ~ In handle seen
+l : LocalNode
+H :
+  heap_scan fuel graph (child_handles l ++ rest) (handle :: seen)
+    (weight + retained_capacity l) =
+  Some (final, visited)
+Unable to unify "Some (?final, visited)" with
+ "(fix heap_scan
+     (fuel : nat) (graph : Handle -> option LocalNode)
+     (pending seen : list Handle) (weight : nat) {struct fuel} :
+       option (nat * list Handle) :=
+     match pending with
+     | [] => Some (weight, seen)
+     | handle :: rest =>
+         match fuel with
+         | 0 => None
+         | S remaining =>
+             if in_dec handle_eq_dec handle seen
+             then heap_scan remaining graph rest seen weight
+             else
+              match graph handle with
+              | Some node =>
+                  heap_scan remaining graph (child_handles node ++ rest)
+                    (handle :: seen) (weight + retained_capacity node)
+              | None => None
+              end
+         end
+     end)
+    fuel ?graph ?pending seen ?weight".
+

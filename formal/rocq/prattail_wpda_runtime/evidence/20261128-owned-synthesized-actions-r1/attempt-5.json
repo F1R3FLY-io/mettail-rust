@@ -1,0 +1,103 @@
+{
+  "task_id": 14682,
+  "status": "passed",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+  "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "checked_at": "2026-11-29T19:03:10.107021+00:00",
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+  "reuse_receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+  "unchanged_dependencies": [
+    {
+      "module": "IntegratedRewrite.MonikerLeafOperations",
+      "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "object_sha256": "8d032f39a4e73b72df7858ae1681fa664a006ad65962152dbbc7997be01f2045"
+    }
+  ],
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "temporary_directory": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/tmp",
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.476
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActionsAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.267
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.OwnedSynthesizedActions"
+      ],
+      "exit_code": 0,
+      "seconds": 12.092
+    }
+  ],
+  "log": "attempt-5.log",
+  "declarations": [
+    "authorized_role_is_the_exact_insertion",
+    "changed_role_cannot_use_another_receipt",
+    "synthetic_construction_has_no_production",
+    "apply_keeps_both_ordered_children",
+    "mapply_keeps_the_complete_ordered_roster",
+    "lam_keeps_actual_pattern_and_body",
+    "physical_fields_keep_the_exact_plan_positions",
+    "reorder_repeat_drop_and_constants_use_the_original_plan",
+    "missing_input_refuses_the_complete_projection",
+    "native_result_does_not_replace_syntax",
+    "native_value_uses_its_distinct_projection",
+    "runtime_collection_uses_the_existing_normalized_result",
+    "equal_closed_observations_keep_collection_normalization",
+    "closed_view_uses_the_original_leaf_worker",
+    "exact_argument_precedes_optional_prefix",
+    "absent_optional_prefix_has_no_child",
+    "source_schedule_is_the_exact_selected_field_schedule",
+    "selected_value_keeps_its_inherited_frame",
+    "selected_scope_uses_its_exact_roster_and_body",
+    "absent_scope_has_no_body_visit",
+    "complete_source_schedule_preserves_order_and_multiplicity",
+    "framed_body_does_not_use_pointer_only_cache",
+    "source_clone_preserves_graph_and_handle",
+    "shared_handle_adds_no_second_heap_charge",
+    "mixed_node_charges_capacity_and_queues_all_children",
+    "complete_heap_scan_keeps_unique_node_ownership",
+    "dropping_shared_source_does_not_visit_descendants",
+    "unique_mixed_drop_only_schedules_detached_children",
+    "refused_action_has_no_source_publication",
+    "insufficient_admission_has_no_source_publication",
+    "successful_publication_keeps_the_complete_carrier"
+  ],
+  "object_sha256": "f40a8a976324d7c3cd6f49ffed70f7cb66034137508077550dc8b181955f8316",
+  "closed_assumptions": 31,
+  "elapsed_seconds": 12.836,
+  "log_sha256": "199b4a3fcf6fb2d262a7e046fe3bba32f88e968d946279b0e2057d43f41cb75a"
+}

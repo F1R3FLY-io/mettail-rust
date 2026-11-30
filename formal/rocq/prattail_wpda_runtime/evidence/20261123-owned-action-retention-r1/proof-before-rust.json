@@ -1,0 +1,92 @@
+{
+  "task": 14584,
+  "result": "pass",
+  "checked_at": "2026-11-23T18:59:14.396924+00:00",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Exact selected payload retention and original constructor result, ordered complete assembly, and atomic source transport. Scope closing, canonical export, runtime lifecycle, and budget bounds remain outside this model.",
+  "rust_status": "pending",
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/IndexedScope",
+      "IndexedScope",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/IndexedScope/RewriteScopeActionAssociation.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/IndexedScope",
+      "IndexedScope",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/PrattailWpdaRuntime/OwnedActionSourceRetention.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/IndexedScope",
+      "IndexedScope",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/Assumptions.v"
+    ],
+    [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/IndexedScope",
+      "IndexedScope",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/PrattailWpdaRuntime",
+      "PrattailWpdaRuntime",
+      "PrattailWpdaRuntime.OwnedActionSourceRetention"
+    ]
+  ],
+  "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+  "reused": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "source_sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-scope-action-association-r1/proof-before-rust.json",
+      "receipt_sha256": "340b1c658d3d2558638b7938094b30d4bda22b4529dca7aed416359421cc5a56",
+      "mode": "unchanged source import"
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "object_sha256": "3abec256c7a9faf1764a243dc8ef68f0dd37be07c7487663c1a0abcc433dcb34",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "mode": "checked source/object pair"
+    }
+  ],
+  "elapsed_seconds": 13.557,
+  "log_sha256": "e1056962a0d5e81d0e7ee4f33ea198b8f6471ed90f1a16d569a60811380b350e",
+  "declarations": [
+    "reads_preserve_every_exact_source_payload",
+    "a_missing_selected_path_refuses_the_field",
+    "present_absence_is_not_a_missing_source",
+    "retention_uses_the_original_constructor_result",
+    "retained_fields_keep_exact_paths_payloads_and_construction",
+    "scope_retention_keeps_binder_and_body_separate",
+    "capture_retention_keeps_the_actual_source_payload",
+    "complete_retention_erases_to_the_original_assembly",
+    "complete_retention_preserves_order_and_multiplicity",
+    "complete_retention_has_no_unobserved_field",
+    "one_refused_source_field_prevents_complete_publication",
+    "the_actual_return_preserves_the_complete_source",
+    "retention_preserves_original_fault_trace_and_state",
+    "original_reduction_failure_publishes_no_source_carrier",
+    "native_result_cannot_replace_the_retained_syntax_or_source"
+  ],
+  "closed_assumption_count": 15,
+  "object_sha256": "2eacb72ba6efef672fe8967b01dc02607d52caa5734346ac8c632389fc3c3d76"
+}

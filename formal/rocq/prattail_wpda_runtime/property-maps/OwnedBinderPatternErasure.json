@@ -1,0 +1,177 @@
+{
+  "task": 14584,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+  "model_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+  "proof_receipt_sha256": "75012f1034111d9368f4ed8b2d1ef3c5e656a7350e357036ad40e66fd6626caa",
+  "status": "proof-passed-runtime-incomplete",
+  "property_cases_per_test": 64,
+  "mapping": [
+    {
+      "laws": [
+        "materialization_preserves_roster_length",
+        "materialization_calls_each_name_once_in_order",
+        "single_erasure_preserves_the_actual_identity",
+        "multiple_erasure_preserves_order_and_multiplicity",
+        "every_pattern_occupies_one_raw_slot",
+        "retention_preserves_original_state_and_interner_calls"
+      ],
+      "oracle": "Use independent ordered names and a stateful interner spy for explicit Core Binder. Compare the generated pattern roster with retained variables and its one NativeVariable or Sequence raw slot. Check repeated names and empty multiple binders.",
+      "test": "generated_owned_binder_pattern_erasure",
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "result": "passed",
+      "prior_result": "passed",
+      "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-1.json",
+      "prior_log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-1.log",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-7.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-7.log"
+    },
+    {
+      "laws": [
+        "invalid_single_roster_refuses_before_interning",
+        "mismatched_optional_presence_refuses"
+      ],
+      "oracle": "The first invalid single roster or mismatched Optional pair returns no source or parser result. Invalid single cardinality invokes no interner.",
+      "test": "generated_owned_source_first_refusal",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "failed-before-action-invocation",
+      "retained_controls": [
+        "generated_owned_binder_pattern_erasure"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+    },
+    {
+      "laws": [
+        "absent_optional_preserves_state_and_performs_no_interning",
+        "optional_presence_keeps_pattern_body_and_one_wrapper"
+      ],
+      "oracle": "Compare outer absence, inner absence, and nested presence with the existing Optional wrapper on each raw binder and body slot. A multiple binder with zero names remains a present empty roster.",
+      "test": "generated_owned_source_scope_pairing",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "failed-before-action-invocation",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+    }
+  ],
+  "source_anchors": [
+    "macros/src/gen/runtime/wpda_codegen/binder.rs::emit_binder_action_entry",
+    "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs::SelectedField::construct",
+    "grammar-core/src/native_variable.rs::get_or_create_var",
+    "grammar-core/src/runtime.rs::RuntimeRuleSemantic::EmptyOptional",
+    "grammar-core/src/runtime.rs::RuntimeRuleSemantic::PresentOptional",
+    "prattail/src/grammar_core_bridge.rs::collect_slots",
+    "mettail-elab/src/schema.rs::collect_core_slots"
+  ],
+  "reused_premises": [
+    "BinderHandle carries names and depth. The worker does not discard a prior Core category value.",
+    "The existing selected field path and declared Core slot provide category and ownership authority.",
+    "The original single-binder action requires exactly one name before it calls the native identity worker.",
+    "The original multiple-binder action interns every name once in source order.",
+    "The body is already realized before the action constructs the pattern. Its raw Optional wrapper uses the existing runtime rule.",
+    "The existing generated binder semantic-key refusal remains unchanged."
+  ],
+  "limits": [
+    "This model proves a new explicit raw erasure contract at the original generated pattern construction point.",
+    "It does not prove parity with the legacy Core parser.",
+    "It does not prove scope closing, category authority, source selection, or body evaluation.",
+    "For explicit Core Binder, a single pattern projects to one NativeVariable slot. A multiple pattern projects to one ordered Sequence slot.",
+    "Optional presence wraps that raw slot once. Raw source metadata retains Optional presence and scope/body pairing separately.",
+    "No BinderHandle, SPPF, parser, or evaluator change is required.",
+    "The current stateful binder erasure property passed in R5. The macro properties and actual parser control failed before retained action invocation.",
+    "Macro BinderCollection lowers to Repeat and retains its original Collection(List, Text) raw value. OwnedIdentifierRepeatConnection proves that separate connection."
+  ],
+  "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-source-inputs.json",
+  "existing_worker_correspondence": [
+    {
+      "source": "grammar-core/src/runtime.rs",
+      "worker": "RuntimeRuleSemantic::EmptyOptional",
+      "equation": "Each absent raw slot is Sequence([])."
+    },
+    {
+      "source": "grammar-core/src/runtime.rs",
+      "worker": "RuntimeRuleSemantic::PresentOptional",
+      "equation": "Each present syntax/value slot is Sequence([original]). Nested wrappers apply from the innermost prefix outward."
+    },
+    {
+      "source": "macros/src/gen/runtime/wpda_codegen/binder_action_fields.rs",
+      "worker": "SelectedField::construct",
+      "equation": "Read the selected binder and body paths. Intern each selected name once in field order. Retain the same identities for the raw projection."
+    },
+    {
+      "source": "prattail/src/grammar_core_bridge.rs",
+      "worker": "collect_slots",
+      "equation": "Each binder occupies one raw Core input slot. The selected semantic Scope field remains separate from raw slot arity."
+    }
+  ],
+  "reused_laws": [
+    {
+      "model": "RewriteScopeActionAssociation",
+      "laws": [
+        "a_selected_action_retains_its_exact_source_name_and_path",
+        "optional_path_prefix_retains_the_original_coordinate",
+        "present_scope_retains_its_own_pattern_and_body_once",
+        "absent_required_and_mismatched_presence_are_refused",
+        "wrong_body_category_and_single_binder_arity_are_refused",
+        "successful_assembly_preserves_the_supplied_layout_order"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-scope-action-association-r1/proof-before-rust.json",
+      "premise": "The shared admitted reader, layout, selector, and shape agreement check establish the representable source shape."
+    },
+    {
+      "model": "RholangScopeConstructionRecipe",
+      "source": "formal/rocq/rho_bridge/theories/RholangScopeConstructionRecipe.v",
+      "laws": [
+        "recipe_preserves_roster_and_dispatch_order",
+        "constructor_preserves_pattern"
+      ],
+      "premise": "Reuse only the original construction order and pattern observations. Raw retention does not invoke the closing worker or establish a closed Scope."
+    }
+  ],
+  "additional_properties": [
+    {
+      "test": "generated_owned_source_reordered_sibling_fields",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "cases": 64,
+      "result": "failed-before-action-invocation",
+      "oracle": "Use the original selector with two sibling scopes, reversed source/declaration order, repeated ordinary fields, independent A/B body values, and actual intervening capture text.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+    }
+  ],
+  "identifier_repeat_connection": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedIdentifierRepeatConnection.json",
+  "prior_macro_results": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-2.log",
+      "result": "failed-before-provider",
+      "selectors": "parity::generated_owned_source_",
+      "count": 5,
+      "cause": "EngineNormalization(MissingIdentifierToken)"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-3.log",
+      "result": "failed-before-provider",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "EngineNormalization(MissingIdentifierToken)"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log",
+      "result": "failed-before-action-invocation",
+      "selectors": "parity::generated_owned_source_",
+      "count": 5,
+      "cause": "OwnedActionProvider rejects synthesized binder rows without a Core production."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.log",
+      "result": "failed-during-installation",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "install_runtime uses DefaultRuntimeHost, which has no builtin/boolean capability."
+    }
+  ]
+}

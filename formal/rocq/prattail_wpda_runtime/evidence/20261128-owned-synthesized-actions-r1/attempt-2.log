@@ -1,0 +1,5 @@
+
+coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite IntegratedRewrite -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime PrattailWpdaRuntime /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.v", line 126, characters 29-53:
+Error: Found no subterm matching "Input index" in the current goal.
+

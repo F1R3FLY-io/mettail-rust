@@ -1,0 +1,315 @@
+{
+  "task": 14682,
+  "public_id": "mettail-m1-owned-synthesized-actions",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+  "status": "proof-passed-role-metadata-staged",
+  "property_cases_per_test": 64,
+  "obligations": [
+    {
+      "id": "role-authority",
+      "contract": "Each generated action uses the exact admitted synthesis receipt. The receipt retains its owner, category, selected row, authored row, and role. Synthetic actions have no Core production."
+    },
+    {
+      "id": "source-view-correspondence",
+      "contract": "The shared closed view follows the actual reduction fields and selected source paths. The view preserves syntax, value, collection normalization, and lexical frames."
+    },
+    {
+      "id": "lifecycle-publication",
+      "contract": "A complete admitted result owns one shared source graph. Clone, heap weight, and drop use the existing ownership rules and one mixed worklist."
+    }
+  ],
+  "mapping": [
+    {
+      "obligation": "role-authority",
+      "laws": [
+        "authorized_role_is_the_exact_insertion",
+        "changed_role_cannot_use_another_receipt",
+        "synthetic_construction_has_no_production",
+        "apply_keeps_both_ordered_children",
+        "mapply_keeps_the_complete_ordered_roster",
+        "lam_keeps_actual_pattern_and_body"
+      ],
+      "file": "prattail/src/wpda_owned/actions/tests.rs",
+      "test": "generated_owned_synthesized_role_authority",
+      "inputs": "Generate admitted home/domain pairs, ordered children, empty and repeated MApply arguments, and a single realized binder. Mutate each receipt coordinate separately.",
+      "oracle": "Compare the actual provider result with the original generated Variable, Apply, MApply, and Lam constructors. Check complete children and the exact binder/body. A changed receipt refuses before publication. No synthetic result fabricates a Core production.",
+      "result": "planned"
+    },
+    {
+      "obligation": "source-view-correspondence",
+      "laws": [
+        "physical_fields_keep_the_exact_plan_positions",
+        "reorder_repeat_drop_and_constants_use_the_original_plan",
+        "missing_input_refuses_the_complete_projection"
+      ],
+      "file": "prattail/src/wpda_owned/actions/tests.rs",
+      "test": "generated_owned_reduction_source_projection",
+      "inputs": "Generate actual ReductionPlan fields with reordered, repeated, omitted, and missing inputs. Include Text, EmptySequence, and Unit at varied positions.",
+      "oracle": "Compare the retained closed view with the original ReductionPlan::apply result for every physical field. Check exact width, order, multiplicity, and constants. Missing inputs preserve refusal.",
+      "result": "planned"
+    },
+    {
+      "obligation": "source-view-correspondence",
+      "laws": [
+        "native_result_does_not_replace_syntax",
+        "native_value_uses_its_distinct_projection"
+      ],
+      "file": "prattail/src/wpda_owned/actions/tests.rs",
+      "test": "generated_owned_syntax_value_projection",
+      "inputs": "Generate an ordinary native reduction whose syntax and value differ. Nest that result below a synthesized action and an ordinary reduction.",
+      "oracle": "Check both actual returned projections against the existing reduction worker. Source sharing must not identify syntax with native value. Keep the original native call count and error.",
+      "result": "planned"
+    },
+    {
+      "obligation": "source-view-correspondence",
+      "laws": [
+        "runtime_collection_uses_the_existing_normalized_result",
+        "equal_closed_observations_keep_collection_normalization"
+      ],
+      "file": "grammar-core/src/dynamic.rs",
+      "test": "generated_owned_closed_collection_normalization",
+      "inputs": "Generate List, Bag, Set, and Map values with source-backed terms, reordered entries, repeated values, equal keys, and distinct syntax/value projections.",
+      "oracle": "Use the existing collection worker and runtime closed observations. Compare original order, normalized order, deduplication, map-key behavior, and refusal. Inspect raw source order separately. Portable encoding refusal must not reject an admitted runtime collection.",
+      "result": "planned"
+    },
+    {
+      "obligation": "source-view-correspondence",
+      "laws": [
+        "closed_view_uses_the_original_leaf_worker",
+        "exact_argument_precedes_optional_prefix",
+        "absent_optional_prefix_has_no_child",
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "absent_scope_has_no_body_visit",
+        "complete_source_schedule_preserves_order_and_multiplicity"
+      ],
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "test": "generated_owned_closed_source_schedule",
+      "inputs": "Generate nested actual scopes, shadowing, repeated binder names, empty multiple binders, sibling fields, and paired nested Optional states.",
+      "oracle": "Compare the shared source view with the original macro constructor and closing worker. Preserve exact selected paths, ordered identities, body, depth/slot, and Optional presence. Compare actual returned parser values, not an isolated substitute.",
+      "result": "planned"
+    },
+    {
+      "obligation": "source-view-correspondence",
+      "laws": [
+        "framed_body_does_not_use_pointer_only_cache"
+      ],
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "test": "generated_owned_closed_semantic_keys",
+      "inputs": "Use a shared body under different lexical frames and alpha-equivalent scopes with different pattern identities. Include ordinary wrapper reductions and collection members.",
+      "oracle": "Compare exact equality and Hash with the original exact scope observations. Compare semantic keys with the original arity/body observations and variant order. Test parser deduplication and the existing pre-reflection comparison. A pointer-only cache cannot reuse a framed body.",
+      "result": "planned"
+    },
+    {
+      "obligation": "lifecycle-publication",
+      "laws": [
+        "source_clone_preserves_graph_and_handle",
+        "shared_handle_adds_no_second_heap_charge",
+        "mixed_node_charges_capacity_and_queues_all_children",
+        "complete_heap_scan_keeps_unique_node_ownership",
+        "dropping_shared_source_does_not_visit_descendants",
+        "unique_mixed_drop_only_schedules_detached_children"
+      ],
+      "file": "grammar-core/src/runtime_source.rs",
+      "test": "generated_owned_shared_carrier_lifecycle",
+      "inputs": "Generate deep mixed DynamicValue/source chains, diamonds, repeated child handles, native payloads, and shared roots. Vary retained capacities.",
+      "oracle": "Clone keeps the graph and handle. Heap weight visits each shared source node once and includes each retained allocation. Shared drop leaves descendants owned. Unique drop detaches all child kinds onto one worklist. Check bounded-stack destruction in the existing stack harness.",
+      "result": "planned"
+    },
+    {
+      "obligation": "lifecycle-publication",
+      "laws": [
+        "refused_action_has_no_source_publication",
+        "insufficient_admission_has_no_source_publication",
+        "successful_publication_keeps_the_complete_carrier"
+      ],
+      "file": "prattail/src/wpda_owned/actions/tests.rs",
+      "test": "generated_owned_synthesized_first_refusal",
+      "inputs": "Generate exact and one-under preparation/action budgets, wrong categories, invalid single binder cardinality, missing fields, and native errors.",
+      "oracle": "The actual provider publishes a complete source-backed result only after its existing admission and construction succeed. Preserve the original error and native-call trace. Test actual budget and capability checks. There is no cancellation callback.",
+      "result": "planned"
+    }
+  ],
+  "premises": [
+    "The synthesis worker creates each receipt at its existing insertion branch. Receipt validation uses the admitted owner and exact descriptor roster. A label or numeric handle alone is not authority.",
+    "Role preserves existing Variable, Apply, MApply, and Lam admission. The plan does not synthesize new MLam rows or extend parser syntax.",
+    "The constructor model uses opaque child handles. Implementation must retain actual ActionArg children and the original action-time binder roster. It must not replace a scope with its body.",
+    "The source view records the actual ReductionPlan.fields projection. The current raw input roster in provider.rs is insufficient for reorder, repetition, omission, or constants.",
+    "Input and Text coordinates use the original reduction worker. Checked machine conversions preserve each natural index or return the existing refusal.",
+    "The source view selects SyntaxProjection or ValueProjection at every child. Action.native_value replaces only the value projection. Leaf syntax and value remain distinct.",
+    "Collection normalization is the existing worker applied to the same closed runtime observations. The local law does not prove a new sorting, deduplication, or map algorithm.",
+    "Collection source order remains source evidence. The view must consume the actual normalized syntax/value roster or the exact existing normalization result.",
+    "Full paths resolve through RuntimeSource::argument. An exact argument precedes absent Optional prefixes. Only paired binder/body absence permits an absent scope.",
+    "select_fields_in and existing occurrence laws supply the exact selected paths. The local model does not reprove the classifier or field selector.",
+    "Frames list inner scopes first. The view applies the original checked leaf-closing operation at each depth. Existing Bound leaves remain unchanged.",
+    "Scope construction uses the original ordered identities once. The view does not repeat interning or execute native reduction again.",
+    "Exact scope observations retain pattern then body. Semantic scope observations retain arity then body. Existing variant order, spans, and unaffected equality behavior remain unchanged.",
+    "The shared source graph is immutable and acyclic. The model assumes the existing reference-count operation correctly reports shared or unique ownership.",
+    "LocalNode includes every child across DynamicValue, RuntimeSource, Leaf projections, and native_value. One worklist prevents mutual recursive delegation.",
+    "Heap weight includes local capacities and child payloads. Checked or saturating implementation arithmetic must conservatively represent the model charge.",
+    "Heap scan fuel bounds the modeled worklist. The model proves ownership and charging steps. It does not prove allocator behavior or elapsed time.",
+    "Publication uses the existing admission and action boundaries. A failed action cannot publish a partial carrier. No new cancellation interface is assumed.",
+    "The model proves local schedule correspondence. The Rust view must use these same transitions at each visited node and preserve the existing complete traversal order."
+  ],
+  "reuse": [
+    {
+      "model": "MonikerLeafOperations",
+      "source": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "laws": [
+        "checked_close_success_matches_reference",
+        "first_matching_identity_wins_despite_later_duplicates",
+        "already_bound_close_is_unchanged"
+      ],
+      "status": "imported-and-kernel-checked",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json"
+    },
+    {
+      "model": "OwnedActionSourceRetention",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "laws": [
+        "complete_retention_erases_to_the_original_assembly",
+        "native_result_cannot_replace_the_retained_syntax_or_source",
+        "one_refused_source_field_prevents_complete_publication"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+      "premise": "The original constructor and exact source lookup are unchanged. This proof does not supply the missing physical reduction schedule."
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+      "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+      "laws": [
+        "materialization_calls_each_name_once_in_order",
+        "retention_preserves_original_state_and_interner_calls",
+        "invalid_single_roster_refuses_before_interning",
+        "optional_presence_keeps_pattern_body_and_one_wrapper"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "premise": "Use the same original action-time interner and already realized body."
+    },
+    {
+      "model": "OwnedActionAdapter",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "laws": [
+        "owned_reduction_calls_the_original_composition",
+        "argument_projection_preserves_each_position",
+        "native_receives_values_once_after_both_applications",
+        "failure_remains_failure_with_no_carrier"
+      ],
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json"
+    },
+    {
+      "model": "AuthoredSynthesisComposition",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredSynthesisComposition.v",
+      "source_sha256": "ea8f81f47d7dfd63f4af5380278f619f46ab3db149eba53ff2cfea7ff5da36cb",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "premise": "Keep existing synthesis admission and insertion order. Add role evidence at each original branch."
+    },
+    {
+      "model": "RewriteIndexedScopeIdentity",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "source_sha256": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284",
+      "laws": [
+        "present_exact_scope_keeps_its_pattern_then_body",
+        "semantic_scope_retains_arity_and_body_without_pattern_identity",
+        "indexed_scope_events_keep_existing_forward_field_order",
+        "optional_presence_cannot_equal_absence"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-identity-r1/proof-before-rust.json"
+    },
+    {
+      "model": "InstalledStoredFieldTransport",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "source_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "laws": [
+        "selected_close_matches_original_ordered_worker",
+        "source_body_and_original_close_remain_linked",
+        "closed_reference_keeps_both_coordinates"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "premise": "Task 14586 consumes the same source and closed-view recipe. Its transport laws do not implement this source view."
+    },
+    {
+      "model": "RewriteActionOccurrenceSelection",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+      "source_sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+      "laws": [
+        "selection_retains_exact_named_occurrence_and_unique_path",
+        "optional_prefix_retains_occurrence_coordinate"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json"
+    }
+  ],
+  "resource_contracts": [
+    {
+      "source": "formal/rocq/runtime_grammar/theories/ResourceBounds.v",
+      "laws": [
+        "admitted_execution_never_exceeds_host_budget",
+        "fifo_insertion_preserves_symbolic_cache_budget"
+      ],
+      "mapping": "Charge retained source capacities through the existing usage and cache-weight boundaries. No new limit or cancellation mechanism is introduced."
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/IterativeDropDispatch.v",
+      "laws": [
+        "split_preserves_exact_push_order",
+        "split_preserves_every_existing_tail"
+      ],
+      "mapping": "Retain the existing iterative dispatch contract. The new local model supplies mixed source/dynamic child scheduling and shared-owner behavior."
+    }
+  ],
+  "implementation": [
+    {
+      "file": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "functions": "Existing Variable, Apply, MApply, and Lam synthesis branches",
+      "change": "Attach a typed role to the actual inserted descriptor. Preserve all current filters and insertion order."
+    },
+    {
+      "file": "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "functions": "SyntheticRule materialization and AuthoredRuleOrigin",
+      "change": "Carry the role receipt with the exact selected authored row. Keep synthetic production absence."
+    },
+    {
+      "file": "prattail/src/wpda_owned/actions/provider.rs",
+      "functions": "OwnedActionProvider::new, source_origin, collection, execute_action_with_context",
+      "change": "Validate and invoke existing synthesized roles. Retain the actual reduction field schedule and normalized collection projections."
+    },
+    {
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "functions": "Existing selected Value/Scope assembly",
+      "change": "Retain actual binder/body inputs and use the shared closed view. Preserve the existing selector and interner."
+    },
+    {
+      "file": "grammar-core/src/runtime_source.rs",
+      "functions": "RuntimeSource node projection, clone, heap weight, and drop",
+      "change": "Store one immutable local graph. Add the shared closed view and mixed worklist traversal within the existing carrier."
+    },
+    {
+      "file": "grammar-core/src/dynamic.rs",
+      "functions": "DynamicValue equality, Hash, semantic_key, collection, clone, and drop",
+      "change": "Consume the source-backed closed view. Preserve projection selection, exact equality, runtime semantic keys, and collection normalization."
+    },
+    {
+      "file": "prattail/src/wpda_owned/semantic_roster.rs",
+      "functions": "OwnedSemanticRoster admission and existing variant roster",
+      "change": "Use original admitted role and scope metadata. Preserve macro semantic variant order."
+    },
+    {
+      "file": "prattail/src/wpda_owned/semantic_keys.rs",
+      "functions": "Existing OwnedSemanticKeys traversal",
+      "change": "Use the shared closed view. Avoid pointer-only reuse under a lexical frame."
+    }
+  ],
+  "integration_boundary": [
+    "Task 14681 supplies the existing binder/list/Optional traversal. Its action API remains unchanged.",
+    "Task 14584 must pass its actual returned-source parser tests after both prerequisites are complete.",
+    "Task 14586 consumes the same source graph for complete stored Scope/Bound transport and the C(f) -> D(f) integration property.",
+    "This task adds no beta evaluator, readback, witness protocol, public remap, or generated semantic artifact bridge."
+  ]
+}

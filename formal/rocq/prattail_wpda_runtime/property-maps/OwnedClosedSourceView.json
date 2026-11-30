@@ -1,0 +1,208 @@
+{
+  "task": 14696,
+  "public_id": "mettail-m1-owned-closed-source-view",
+  "parent": 14682,
+  "status": "validation-passed-ready-for-scoped-commit",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+  "proof_status": "31 closed laws checked before Rust. The view uses laws 7–22. Existing storage uses the source-only instances of laws 23–28.",
+  "test_file": "grammar-core/src/runtime_source/view/tests.rs",
+  "test_filter": "runtime_source::view::tests::",
+  "property_cases_per_test": 64,
+  "rust_result": "passed: four view properties and three storage tests",
+  "mapping": [
+    {
+      "laws": [
+        "closed_view_uses_the_original_leaf_worker",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "framed_body_does_not_use_pointer_only_cache"
+      ],
+      "test": "generated_source_view_closes_original_rosters",
+      "inputs": "Nested ordered rosters include empty rosters, repeated identities, equal names with different identities, and a shared body under different frames.",
+      "oracle": "Compare the actual view with nested moniker::Scope::new results. Check exact pattern order and Bound depth/slot. A later unframed visit preserves the original FreeVar.",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json"
+    },
+    {
+      "laws": [
+        "physical_fields_keep_the_exact_plan_positions",
+        "reorder_repeat_drop_and_constants_use_the_original_plan",
+        "native_result_does_not_replace_syntax",
+        "native_value_uses_its_distinct_projection",
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "complete_source_schedule_preserves_order_and_multiplicity"
+      ],
+      "test": "generated_source_view_preserves_reduction_schedule",
+      "inputs": "Actual ReductionPlan fields include Input(1), Input(0), Input(1), generated input choices, Text captures, EmptySequence, and Unit. Child syntax and value differ.",
+      "oracle": "Compare complete view events with ReductionPlan::apply for each projection. A native result replaces only value. The retained argument roster remains complete.",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json"
+    },
+    {
+      "laws": [
+        "runtime_collection_uses_the_existing_normalized_result",
+        "equal_closed_observations_keep_collection_normalization"
+      ],
+      "test": "generated_source_view_keeps_projection_and_collection_order",
+      "inputs": "List, Bag, Set, Map, and PathMap entries contain repeated values, duplicate keys, and distinct syntax/value orders.",
+      "oracle": "The same existing collection worker supplies normalized entries and retained indices. Compare collection and collection_with_order results, exact retained-index selection, both views, raw source order, and duplicate-key refusal.",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json"
+    },
+    {
+      "laws": [
+        "missing_input_refuses_the_complete_projection",
+        "exact_argument_precedes_optional_prefix",
+        "absent_optional_prefix_has_no_child",
+        "absent_scope_has_no_body_visit"
+      ],
+      "test": "generated_source_view_refuses_missing_or_mismatched_fields",
+      "inputs": "Missing late fields, invalid binder payloads, invalid single cardinality, name/identity width mismatch, unpaired Optional state, invalid collection indices, and native overrides.",
+      "oracle": "Complete collection of iterator events returns Err on invalid source. The iterator stops after its first error. Exact paths precede absent prefixes. Paired absent scopes emit Optional(false) without a body visit.",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json"
+    }
+  ],
+  "implementation": [
+    {
+      "file": "grammar-core/src/runtime_source.rs",
+      "functions": [
+        "RuntimeSource::new",
+        "RuntimeSource::argument",
+        "RuntimeSource::clone",
+        "RuntimeSource::retained_heap_weight",
+        "RuntimeSource::drop",
+        "RuntimeSource::eq"
+      ],
+      "contract": "Include the complete existing immutable source storage. Retain local payloads, child handles, exact heads, selected fields, and separate normalized collection indices. Preserve iterative equality, weight, and destruction."
+    },
+    {
+      "file": "grammar-core/src/runtime_source/view.rs",
+      "functions": [
+        "RuntimeSource::view",
+        "RuntimeSourceView::step",
+        "RuntimeSourceView::variable",
+        "RuntimeSourceView::validate_field"
+      ],
+      "contract": "Traverse borrowed source nodes with an explicit worklist and frame arena. Use original Moniker leaf closing. Preserve distinct syntax/value projections and selected field order."
+    },
+    {
+      "file": "grammar-core/src/dynamic.rs",
+      "functions": [
+        "DynamicValue::collection",
+        "DynamicValue::collection_with_order",
+        "DynamicValue::collection_projection"
+      ],
+      "contract": "Retain source indices in the original normalization worker. The ordinary collection entrypoint does not allocate an index output vector."
+    },
+    {
+      "file": "grammar-core/src/lib.rs",
+      "functions": [
+        "runtime_source module declaration",
+        "runtime_source public exports"
+      ],
+      "contract": "Export the storage and view from grammar-core. No runtime or provider consumer is required."
+    }
+  ],
+  "premises": [
+    "RuntimeSource is an immutable acyclic graph. Existing admitted source selection supplies exact paths and original action-time identities.",
+    "The view consumes retained metadata. Task 14700 owns provider-level reduction projection and its actual action integration properties.",
+    "The iterator can emit events before a later error. Consumers must accept only a complete successful traversal before publication.",
+    "The frame arena contains temporary ordered Binder identities. The view does not intern names or invoke native reduction.",
+    "The Moniker worker chooses the first matching identity. Empty frames still contribute to lexical depth. Index conversion refuses overflow.",
+    "Exact pattern observations and source provenance are not semantic equality. Parent tasks supply equality, hashing, runtime keys, and parser publication.",
+    "Collection source indices come from the original normalization pass for each projection. The view does not infer normalized order from raw source order.",
+    "The direct ordinary provider passes no captures to reduce and refuses Text before source construction. The retained authored route passes actual captures.",
+    "The Text property exercises the real ReductionPlan::apply worker with captures. It does not claim new capture admission in the direct provider route.",
+    "Mixed DynamicValue/source lifecycle and source-backed runtime collection keys remain parent 14682 work. This component adds no DynamicValue carrier variant.",
+    "The five-file source boundary uses existing HEAD grammar-core types, Moniker, and native_variable. It includes complete RuntimeSource storage and excludes all provider construction.",
+    "Task 14584 retains provider source selection and parser publication. Committing its existing storage here does not claim those integration tests passed."
+  ],
+  "reuse": [
+    {
+      "model": "MonikerLeafOperations",
+      "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "laws": [
+        "checked_close_success_matches_reference",
+        "first_matching_identity_wins_despite_later_duplicates",
+        "already_bound_close_is_unchanged"
+      ],
+      "status": "imported by the checked parent model"
+    },
+    {
+      "model": "OwnedActionSourceRetention",
+      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+      "premise": "Original source retention supplies local arguments and distinct syntax/value leaves."
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "premise": "The same ordered action-time identities supply the scope pattern."
+    }
+  ],
+  "rust_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json",
+  "source_boundary": [
+    "grammar-core/src/runtime_source.rs",
+    "grammar-core/src/runtime_source/view.rs",
+    "grammar-core/src/runtime_source/view/tests.rs",
+    "grammar-core/src/lib.rs",
+    "grammar-core/src/dynamic.rs"
+  ],
+  "storage_mapping": [
+    {
+      "model": "OwnedSynthesizedActions",
+      "laws": [
+        "source_clone_preserves_graph_and_handle"
+      ],
+      "test": "generated_owned_source_owner_and_result_equality",
+      "selector": "runtime_source::tests::generated_owned_source_owner_and_result_equality",
+      "file": "grammar-core/src/runtime_source.rs",
+      "oracle": "The same shared root and an independently built equal chain compare equally. Changed grammar owner or leaf result compares differently.",
+      "cases": 64,
+      "prior_result": "passed",
+      "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-1.json",
+      "current_result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+    },
+    {
+      "model": "OwnedSynthesizedActions",
+      "laws": [
+        "shared_handle_adds_no_second_heap_charge",
+        "mixed_node_charges_capacity_and_queues_all_children",
+        "complete_heap_scan_keeps_unique_node_ownership",
+        "dropping_shared_source_does_not_visit_descendants",
+        "unique_mixed_drop_only_schedules_detached_children"
+      ],
+      "test": "owned_source_deep_chain_weight_is_linear",
+      "selector": "runtime_source::tests::owned_source_deep_chain_weight_is_linear",
+      "file": "grammar-core/src/runtime_source.rs",
+      "oracle": "Fixed local source storage has linear retained weight. A cloned root preserves the graph after the other handle drops. A 6000-node chain supports equality and destruction on a 128 KiB stack.",
+      "premise": "These are source-only instances. DynamicValue has no source-backed variant. Full mixed-edge lifecycle properties remain parent 14682 work.",
+      "prior_result": "passed",
+      "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-1.json",
+      "current_result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+    },
+    {
+      "model": "OwnedActionSourceRetention",
+      "laws": [
+        "reads_preserve_every_exact_source_payload",
+        "present_absence_is_not_a_missing_source"
+      ],
+      "test": "owned_source_optional_queries_preserve_exact_selected_paths",
+      "selector": "runtime_source::tests::owned_source_optional_queries_preserve_exact_selected_paths",
+      "file": "grammar-core/src/runtime_source.rs",
+      "oracle": "Exact Optional marker lookup, an absent selected descendant, and a missing path remain distinct. Present binder/body paths retain their actual payloads.",
+      "prior_result": "passed",
+      "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-1.json",
+      "current_result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+    }
+  ],
+  "storage_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+}

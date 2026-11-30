@@ -1,0 +1,102 @@
+{
+  "task": 14696,
+  "status": "validation-passed-ready-for-scoped-commit",
+  "owned_files": [
+    "grammar-core/src/runtime_source.rs",
+    "grammar-core/src/runtime_source/view.rs",
+    "grammar-core/src/runtime_source/view/tests.rs",
+    "grammar-core/src/lib.rs",
+    "grammar-core/src/dynamic.rs",
+    "formal/rocq/prattail_wpda_runtime/property-maps/OwnedClosedSourceView.json",
+    "docs/work-logs/2026-11-30-owned-closed-source-view.md",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/closed-view-component.json"
+  ],
+  "owned_shared_hunks": [
+    {
+      "file": "grammar-core/src/lib.rs",
+      "hunks": "Only mod runtime_source and pub use runtime_source::*.",
+      "dependency": "Existing HEAD grammar-core types and native_variable already satisfy all storage and view imports."
+    },
+    {
+      "file": "grammar-core/src/dynamic.rs",
+      "hunks": "Only collection, collection_with_order, and collection_projection. Retain exact normalized source indices through the original worker.",
+      "dependency": "Existing DynamicValue representation is unchanged."
+    }
+  ],
+  "excluded": [
+    "prattail/src/wpda_owned/actions/provider.rs",
+    "prattail/src/wpda_owned/actions/provider/retained.rs",
+    "WeightedParse source transport and installed cache changes",
+    "Parent role receipt changes",
+    "14695 semantic roster files and source_rules fixture wiring",
+    "14584 provider source retention and parser publication",
+    "14700 provider-level reduction projection",
+    "DynamicValue source carrier and mixed lifecycle",
+    "Synthesized dispatch",
+    "Stored transport, beta, readback, and witnesses"
+  ],
+  "proof_dependency": {
+    "file": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+    "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+    "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+    "owner": 14682,
+    "change": "none",
+    "source_storage_laws": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "view_laws": "7–22",
+    "registration": "Root will register only OwnedSynthesizedActions.v. Exclude the unrelated pending OwnedActionSourceRetention.v registration hunk."
+  },
+  "sources": [
+    {
+      "file": "grammar-core/src/runtime_source.rs",
+      "sha256": "e000981188b6bd52a80a76e732c7b24897a2080e8a2b5035469983ade087681c"
+    },
+    {
+      "file": "grammar-core/src/runtime_source/view.rs",
+      "sha256": "90b8cb1e3004dca9a9ffddca962d68074750483919a6ba52c665c8603fe81fc2"
+    },
+    {
+      "file": "grammar-core/src/runtime_source/view/tests.rs",
+      "sha256": "2b20b0587ce4b0b925f188c3f70faf1eb44c97cf17fa03c1a0c56f667e541f29"
+    },
+    {
+      "file": "grammar-core/src/dynamic.rs",
+      "sha256": "9f9fe5a6341b873f7073549d59afb27c611dcb6adaca7d98d57aa24144291393"
+    },
+    {
+      "file": "grammar-core/src/lib.rs",
+      "sha256": "22324d74f11b30fdd1cce70ce53acf2c27ab271dbb1594baf175594653268f37"
+    }
+  ],
+  "staging": "No staging or commit by this agent. Root owns storage validation, registration, final receipts, and the five-file component commit.",
+  "view_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r1-check-1.json",
+  "view_result": "passed: four properties, zero failures",
+  "storage_result": "passed: three existing storage tests, zero failures",
+  "source_files": [
+    "grammar-core/src/runtime_source.rs",
+    "grammar-core/src/runtime_source/view.rs",
+    "grammar-core/src/runtime_source/view/tests.rs",
+    "grammar-core/src/lib.rs",
+    "grammar-core/src/dynamic.rs"
+  ],
+  "storage_boundary": "Include the complete existing runtime_source.rs storage and its three tests. No provider or installed runtime change is needed to compile this component at HEAD.",
+  "storage_validation": {
+    "filter": "runtime_source::tests::",
+    "tests": [
+      "generated_owned_source_owner_and_result_equality",
+      "owned_source_deep_chain_weight_is_linear",
+      "owned_source_optional_queries_preserve_exact_selected_paths"
+    ],
+    "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r1-check-1.json",
+    "status": "passed",
+    "current_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+  },
+  "storage_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r2-check-1.json"
+}

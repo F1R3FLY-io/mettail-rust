@@ -35,6 +35,7 @@ pub use rewrite_registration::{
     TheoryRewriteBindingV1, TheoryRewriteContextV1, TheoryRewriteRegistrationV1,
 };
 mod runtime;
+mod runtime_source;
 mod semantic_machine;
 mod semantic_term;
 mod source_equation_section;
@@ -73,6 +74,7 @@ pub use normalize::*;
 pub use precedence::production_precedence_valid;
 pub use projection_core::*;
 pub use runtime::*;
+pub use runtime_source::*;
 pub use semantic_machine::*;
 pub use semantic_term::*;
 pub use source_equation_section::*;

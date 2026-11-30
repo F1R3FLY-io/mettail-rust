@@ -1,0 +1,305 @@
+{
+  "task": 14586,
+  "model": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+  "model_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+  "status": "proof-checked-implementation-and-properties-pending",
+  "implementation_status": "not-started-source-freeze",
+  "mapping": [
+    {
+      "laws": [
+        "selected_scope_keeps_actual_paths_and_payload",
+        "absent_scope_requires_both_original_components",
+        "selected_close_matches_original_ordered_worker",
+        "selected_field_preserves_kind_arity_and_body",
+        "source_body_and_original_close_remain_linked",
+        "closed_reference_keeps_both_coordinates"
+      ],
+      "tests": [
+        "installed_flt::stored_field_tests::generated_original_scope_transport"
+      ],
+      "kind": "proptest",
+      "status": "planned",
+      "model_boundary": "argument, select_scope, close_selected_scope, closed_reference_field",
+      "behavior": "Use actual installed source fields. Check exact binder/body paths, Optional pairing, ordered identities, arity, body, and both reference coordinates."
+    },
+    {
+      "laws": [
+        "decimal_round_trip",
+        "decimal_success_is_canonical",
+        "field_round_trip",
+        "field_success_retains_exact_label",
+        "field_encoding_is_injective",
+        "wrong_owner_refuses",
+        "legacy_labels_remain_distinct",
+        "field_marker_round_trip",
+        "field_marker_must_match_children"
+      ],
+      "tests": [
+        "reflected_codec::tests::generated_stored_field_codec",
+        "installed_flt::stored_field_tests::generated_complete_scope_forwarding"
+      ],
+      "kind": "proptest",
+      "status": "planned",
+      "model_boundary": "read_decimal, parse_field, read_field, read_marked_field",
+      "behavior": "Generate exact canonical labels, copied values, and malformed variants. Preserve owner checks, child widths, legacy labels, and hereditary Bound markers."
+    },
+    {
+      "laws": [
+        "head_round_trip",
+        "head_success_has_exact_domain_payload",
+        "old_operator_domain_refuses",
+        "head_encoding_is_injective",
+        "head_payload_widths",
+        "head_success_retains_exact_child_width",
+        "field_to_head_preserves_nominal_sort_and_payload",
+        "copied_field_adopts_the_same_exact_head"
+      ],
+      "tests": [
+        "semantic_transition_kernel::tests::generated_stored_head_codec",
+        "installed_flt::stored_field_tests::generated_complete_scope_forwarding"
+      ],
+      "kind": "proptest",
+      "status": "planned",
+      "model_boundary": "head_payload, head_observation, parse_payload, read_head, field_head",
+      "behavior": "Check exact stored-domain bytes, nominal sorts, payload widths, child widths, and copied field adoption. Compare unchanged primitive operator bytes and behavior."
+    },
+    {
+      "laws": [
+        "scope_head_cannot_replace_expected_nominal_sort",
+        "checked_scope_uses_exact_function_descriptor",
+        "indexed_lookup_refines_nearest_frame",
+        "checked_bound_has_exact_nominal_binding",
+        "frame_paths_survive_append",
+        "pushing_frame_preserves_nominal_roster",
+        "naked_bound_refuses",
+        "closed_scope_accepts_its_first_reference",
+        "empty_scope_still_adds_one_depth",
+        "visits_keep_nominal_sort_and_frame"
+      ],
+      "tests": [
+        "semantic_transition_kernel::tests::generated_stored_scope_frames",
+        "installed_flt::stored_field_tests::generated_complete_scope_forwarding"
+      ],
+      "kind": "proptest",
+      "status": "planned",
+      "model_boundary": "check_scope_head, check_scope, FramePath, lookup_frame, check_bound, visited_key",
+      "behavior": "Generate nested frames and distinct nominal sorts sharing a category. Check zero arity, second slots, outer depth, shared classes, and dangling-reference refusal."
+    }
+  ],
+  "implementation": [
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "functions": [
+        "construct_template_with_budget"
+      ],
+      "change": "Consume the actual RuntimeSource and original argument plan before source fields disappear. Produce complete fields in the returned Par."
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "functions": [
+        "ReflectedPositionalContext::assemble",
+        "ReflectedPositionalContext::view",
+        "ReflectedPositionalContext::head"
+      ],
+      "change": "Add strict local field labels and a checked marker-aware view. Preserve the existing ground-only view contract."
+    },
+    {
+      "path": "rholang-codegen/src/rho_net_lower.rs",
+      "functions": [
+        "is_marked_object_label",
+        "assemble_positional_node"
+      ],
+      "change": "Recognize complete field labels. Bound marks false. Scope inherits its body marker."
+    },
+    {
+      "path": "rholang-codegen/src/rho_net_flt.rs",
+      "functions": [
+        "host_oshift"
+      ],
+      "change": "Recognize complete fields in the existing shift traversal. Preserve slot and increment cutoff once for each Scope body."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "functions": [
+        "InstalledFltAdapter::to_kernel",
+        "OccurrenceTask",
+        "syntax_literal",
+        "insert_kernel_node"
+      ],
+      "change": "Carry exact expected sorts and parent frames. Consume complete fields before syntax-only dispatch. Keep original accounted graph insertion."
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "functions": [
+        "prepare_semantic_results"
+      ],
+      "change": "Pass the checked nominal input sort directly to the internal traversal. Check its physical binding without selecting another category-derived sort."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "functions": [
+        "stored-head codec beside theory_operator_to_machine",
+        "view_ground",
+        "validate_ground_term"
+      ],
+      "change": "Decode exact private stored heads. Validate nominal Scope and Bound fields. Expose admitted heads as inert applications."
+    }
+  ],
+  "reuse": [
+    {
+      "model": "RewriteInstalledValueAdoption",
+      "laws": [
+        "completed_adoption_joins_the_source_root_to_the_exact_published_input",
+        "late_accounting_failure_cannot_return_a_partial_input",
+        "late_kernel_refusal_cannot_return_a_partial_input",
+        "adoption_charge_preserves_prior_work_and_exact_payload_use",
+        "a_late_failed_charge_preserves_the_consumed_prefix"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261103-p08b1-r1/result.json",
+      "checked_sources": "formal/rocq/rewrite_extension/evidence/20261103-p08b1-r1/checked-sources.json",
+      "source_sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+      "verification": "The current source matches the passed receipt. The historical build directory is absent. This turn did not recompile this publication model.",
+      "purpose": "Reuse existing complete publication and cumulative failure accounting. Do not add another publication mechanism.",
+      "tests": [
+        "installed_flt::stored_field_tests::generated_stored_field_first_refusal"
+      ],
+      "test_status": "planned"
+    },
+    {
+      "model": "InstalledArgumentJoin",
+      "laws": [
+        "typed_source_retains_checked_original_authority",
+        "joined_parameter_retains_full_selected_path"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "purpose": "Original owner, production, source prefix, selected rule, and exact parameter paths."
+    },
+    {
+      "model": "InstalledArgumentInverse",
+      "laws": [
+        "checked_gather_restores_exact_physical_order"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261122-installed-argument-inverse-r1/proof-before-rust.json",
+      "purpose": "Keep physical field positions and semantic ordinals separate."
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "laws": [
+        "materialization_calls_each_name_once_in_order",
+        "single_erasure_preserves_the_actual_identity",
+        "multiple_erasure_preserves_order_and_multiplicity",
+        "retention_preserves_original_state_and_interner_calls",
+        "optional_presence_keeps_pattern_body_and_one_wrapper"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "purpose": "Use the original action-time interner exactly once. Do not reconstruct identities from spelling."
+    },
+    {
+      "model": "MonikerLeafOperations",
+      "laws": [
+        "checked_close_success_matches_reference",
+        "bounded_roster_close_is_total_and_matches_reference",
+        "first_matching_identity_wins_despite_later_duplicates",
+        "already_bound_close_is_unchanged"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "purpose": "Reuse ordered identity lookup, exact slot selection, and existing Bound preservation."
+    },
+    {
+      "model": "RewriteProjectionBytes",
+      "laws": [
+        "bounded_little_endian_encoding_recovers_its_value",
+        "bounded_little_endian_encoding_is_injective",
+        "complete_framed_operator_observation_is_injective"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "purpose": "Reuse fixed-width integer and segment framing foundations."
+    },
+    {
+      "model": "NativeReflectionCodec",
+      "laws": [
+        "decode_encoded_integer",
+        "encode_decoded_integer"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "purpose": "Reuse canonical decimal conversion. The new wrapper restricts values to unsigned 32-bit coordinates."
+    },
+    {
+      "model": "RewriteExpectedScopeTyping",
+      "laws": [
+        "reference_carrier_uses_the_exact_lexical_binding",
+        "expected_reference_derives_typing_from_its_binding",
+        "one_reference_cannot_change_its_expected_nominal_sort"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "purpose": "Refine indexed frames to the exact nominal binding. Do not derive multiple application from the unary Scope theorem."
+    },
+    {
+      "model": "RewriteObjectScopeView",
+      "laws": [
+        "an_empty_frame_still_increases_outer_scope_depth",
+        "canonical_bound_references_match_existing_nearest_frame_lookup"
+      ],
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "purpose": "Reuse lexical frame semantics. The runtime refinement keeps the nominal domain separate from the physical category."
+    }
+  ],
+  "source_premises": [
+    "RuntimeSource must come from the admitted installed producer. Check its exact grammar owner, original production, and original authored rule.",
+    "Reuse the existing admitted selector and InstalledArgumentJoin. A matching numeric handle does not replace full source authority.",
+    "Use RuntimeSource::argument with the selected full binder and body paths. Preserve the first exact match and absent Optional prefix behavior.",
+    "Use the same action-time FreeVar identities and their original order. Never intern names again or select a binder by spelling.",
+    "ScheduledLeaf represents the original body's source-order leaf visits. Its depth comes from the original binding traversal, starting at zero for Scope closing.",
+    "Only a selected nested Scope body increments closing depth. Ordinary children and siblings keep their inherited depth.",
+    "The new leaf composition does not prove a new source walker. Reuse the existing structural traversal and check its concrete source correspondence.",
+    "source_body_and_original_close_remain_linked checks the body handle before closing. It does not permit an arbitrary body resolver.",
+    "selected_depth retains the engine source coordinate. It is not the initial Moniker close depth.",
+    "The original constructor and physical field mapping remain authoritative. Body handles denote the selected child occurrence, not a semantic ordinal.",
+    "The source check supplies the exact Function descriptor. Refined descriptors must retain their original declared sort through existing checked projection.",
+    "Use field_head with the checked expected nominal sort. Do not recover a sort through sort_for_category.",
+    "FramePath connects each runtime parent link to its actual logical roster. Each roster binding must have that exact nominal domain.",
+    "Scope arity and depth limits, integer conversions, and all task allocations remain subject to existing checked admission.",
+    "The reflected owner tag and canonical protobuf envelope remain authoritative. The model proves the new local field label codec.",
+    "Keep primitive Abstraction, Substitution, TheoryImageOperatorV1, and their serialized ABI unchanged.",
+    "Reuse private graph admission and existing aggregate budget laws. No intermediate field, graph, or success result may publish after refusal."
+  ],
+  "execution_requirement": {
+    "status": "planned-actual-integration-required",
+    "test": "installed_flt::stored_field_tests::generated_complete_scope_forwarding",
+    "sequence": [
+      "Construct through the installed authored producer.",
+      "Copy or serialize the returned Par.",
+      "Adopt the copied Par through prepare_semantic_results.",
+      "Run an actual registered C(f)->D(f) rule.",
+      "Check the resulting constructor and exact complete scope key."
+    ],
+    "assertions": [
+      "Preserve arity, multiple kind, body, outer depth, and second-slot references.",
+      "Forward direct Function roots under their selected nominal sort.",
+      "Accept closed Scope fields with a false hereditary marker.",
+      "Reject naked Bound, wrong frame, wrong sort, wrong slot, and forged markers.",
+      "Check exact and one-under budgets, cancellation, and late refusal without publication."
+    ],
+    "unchanged_execution": [
+      "SetAutomaton::search_eclass_bounded and PatternState::Var",
+      "project_automaton_substitution",
+      "instantiate_rule_term Slot and construction_lookup",
+      "materialize_horn_substitution Ground"
+    ],
+    "excluded": [
+      "Scope application, beta, and destructuring:12365",
+      "Final public result readback:14196",
+      "Witness validation:12351",
+      "M2 generated canonical exporter:14585"
+    ]
+  },
+  "notes": [
+    "All generated properties remain planned. This formal receipt is not a Rust test result.",
+    "The new stored Scope is an inert complete value. It is not the primitive two-child Abstraction operator.",
+    "The false field marker means hereditary Bound presence. It does not mean lexical invalidity.",
+    "Unknown free identities require existing authoritative lexical evidence. This task does not add an ambient registry.",
+    "Consume local source nodes and child handles once. Do not retain a second complete descendant tree."
+  ]
+}

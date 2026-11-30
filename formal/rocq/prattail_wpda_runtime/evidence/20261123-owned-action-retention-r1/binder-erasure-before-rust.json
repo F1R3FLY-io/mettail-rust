@@ -1,0 +1,52 @@
+{
+  "task": 14584,
+  "result": "pass",
+  "checked_at": "2026-11-23T19:28:41.704706+00:00",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+  "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Raw erasure of the original generated binder pattern after one ordered action-time interning pass. This is not legacy Core parser parity or a scope-closing theorem.",
+  "rust_status": "pending",
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/binder-erasure",
+      "OwnedBinderErasure",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/binder-erasure/OwnedBinderPatternErasure.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/binder-erasure",
+      "OwnedBinderErasure",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/binder-erasure/Assumptions.v"
+    ],
+    [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/binder-erasure",
+      "OwnedBinderErasure",
+      "OwnedBinderErasure.OwnedBinderPatternErasure"
+    ]
+  ],
+  "declarations": [
+    "materialization_preserves_roster_length",
+    "materialization_calls_each_name_once_in_order",
+    "single_erasure_preserves_the_actual_identity",
+    "multiple_erasure_preserves_order_and_multiplicity",
+    "every_pattern_occupies_one_raw_slot",
+    "retention_preserves_original_state_and_interner_calls",
+    "invalid_single_roster_refuses_before_interning",
+    "absent_optional_preserves_state_and_performs_no_interning",
+    "optional_presence_keeps_pattern_body_and_one_wrapper",
+    "mismatched_optional_presence_refuses"
+  ],
+  "closed_assumption_count": 10,
+  "object_sha256": "e00cf8abdd3eab8720bfd84a5f760b255abcad08337bc8fb2b62796c6d23ea5e",
+  "elapsed_seconds": 12.512,
+  "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-attempt-2.log",
+  "log_sha256": "7fe53b0e5dfa99428e1080e03d36344174cdb537d827b116674475205b1469f7"
+}

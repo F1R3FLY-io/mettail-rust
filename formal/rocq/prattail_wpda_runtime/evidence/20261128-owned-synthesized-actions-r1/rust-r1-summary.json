@@ -1,0 +1,84 @@
+[
+  {
+    "task": 14682,
+    "components": [
+      14695,
+      14696
+    ],
+    "label": "rust-r1-check-1",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+    "started_at": "2026-11-30T17:23:26Z",
+    "finished_at": "2026-11-30T17:23:41Z",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "--lib",
+      "runtime_source::view::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "expected_tests": 4,
+    "status": "passed",
+    "test_summary": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 279 filtered out; finished in 0.02s",
+    "source_unchanged": true,
+    "source_manifest": "rust-r1-source-hashes.sha256",
+    "log": "rust-r1-check-1.log",
+    "log_sha256": "09d99640cb1e14c5f5a654d831cc7627b6d91abe9f0e677a805020c4064f1beb",
+    "resource_scope": {
+      "MemoryMax": "14G",
+      "MemorySwapMax": 0
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": 1,
+      "CARGO_INCREMENTAL": 0,
+      "CARGO_PROFILE_DEV_DEBUG": 0,
+      "CARGO_PROFILE_TEST_DEBUG": 0,
+      "RUST_TEST_THREADS": 1
+    }
+  },
+  {
+    "task": 14682,
+    "components": [
+      14695,
+      14696
+    ],
+    "label": "rust-r1-check-2",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+    "started_at": "2026-11-30T17:23:41Z",
+    "finished_at": "2026-11-30T17:25:10Z",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "wpda_owned::semantic_roster::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 101,
+    "expected_tests": 7,
+    "status": "failed",
+    "test_summary": "test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 4055 filtered out; finished in 0.01s",
+    "source_unchanged": true,
+    "source_manifest": "rust-r1-source-hashes.sha256",
+    "log": "rust-r1-check-2.log",
+    "log_sha256": "815e49023ce8f964d47252135de40d0e9a1a303314efaeacbb982908749d80f4",
+    "resource_scope": {
+      "MemoryMax": "14G",
+      "MemorySwapMax": 0
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": 1,
+      "CARGO_INCREMENTAL": 0,
+      "CARGO_PROFILE_DEV_DEBUG": 0,
+      "CARGO_PROFILE_TEST_DEBUG": 0,
+      "RUST_TEST_THREADS": 1
+    }
+  }
+]

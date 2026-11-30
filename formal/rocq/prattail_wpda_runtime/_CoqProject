@@ -186,9 +186,11 @@ theories/StructuralTerminalRoster.v
 theories/RegexCharacterProfile.v
 theories/TerminalOccurrence.v
 theories/OwnedActionAdapter.v
+theories/OwnedActionSourceRetention.v
 theories/OwnedBinderPatternErasure.v
 theories/OwnedIdentifierRepeatConnection.v
 theories/OwnedBinderDispatchConnection.v
+theories/OwnedSynthesizedActions.v
 theories/LiteralActionAdmission.v
 theories/ActionContextDispatch.v
 theories/OwnedCollectionAction.v

@@ -157,17 +157,37 @@ impl DynamicValue {
 
     pub fn collection(
         kind: CollectionKind,
-        mut entries: Vec<DynamicValue>,
+        entries: Vec<DynamicValue>,
     ) -> Result<Self, DynamicCollectionError> {
+        Self::collection_projection::<false>(kind, entries).map(|(value, _)| value)
+    }
+
+    pub fn collection_with_order(
+        kind: CollectionKind,
+        entries: Vec<DynamicValue>,
+    ) -> Result<(Self, Vec<usize>), DynamicCollectionError> {
+        Self::collection_projection::<true>(kind, entries)
+    }
+
+    fn collection_projection<const RETAIN: bool>(
+        kind: CollectionKind,
+        mut entries: Vec<DynamicValue>,
+    ) -> Result<(Self, Vec<usize>), DynamicCollectionError> {
+        let mut order = Vec::new();
         match kind {
-            CollectionKind::List => {},
+            CollectionKind::List => {
+                if RETAIN {
+                    order.extend(0..entries.len());
+                }
+            },
             CollectionKind::Bag | CollectionKind::Set => {
                 let mut keyed = entries
                     .into_iter()
-                    .map(|value| {
+                    .enumerate()
+                    .map(|(index, value)| {
                         value
                             .semantic_key()
-                            .map(|key| (key, value))
+                            .map(|key| (key, value, index))
                             .map_err(DynamicCollectionError::from)
                     })
                     .collect::<Result<Vec<_>, _>>()?;
@@ -175,12 +195,21 @@ impl DynamicValue {
                 if kind == CollectionKind::Set {
                     keyed.dedup_by(|left, right| left.0 == right.0);
                 }
-                entries = keyed.into_iter().map(|(_, value)| value).collect();
+                entries = keyed
+                    .into_iter()
+                    .map(|(_, value, index)| {
+                        if RETAIN {
+                            order.push(index);
+                        }
+                        value
+                    })
+                    .collect();
             },
             CollectionKind::Map | CollectionKind::PathMap => {
                 let mut keyed = entries
                     .into_iter()
-                    .map(|entry| {
+                    .enumerate()
+                    .map(|(index, entry)| {
                         let DynamicValue::Sequence(pair) = &entry else {
                             return Err(DynamicCollectionError::InvalidMapEntry);
                         };
@@ -189,7 +218,7 @@ impl DynamicValue {
                         }
                         pair[0]
                             .semantic_key()
-                            .map(|key| (key, entry))
+                            .map(|key| (key, entry, index))
                             .map_err(DynamicCollectionError::from)
                     })
                     .collect::<Result<Vec<_>, _>>()?;
@@ -197,10 +226,18 @@ impl DynamicValue {
                 if keyed.windows(2).any(|pair| pair[0].0 == pair[1].0) {
                     return Err(DynamicCollectionError::DuplicateMapKey);
                 }
-                entries = keyed.into_iter().map(|(_, value)| value).collect();
+                entries = keyed
+                    .into_iter()
+                    .map(|(_, value, index)| {
+                        if RETAIN {
+                            order.push(index);
+                        }
+                        value
+                    })
+                    .collect();
             },
         }
-        Ok(Self::Collection { kind, entries })
+        Ok((Self::Collection { kind, entries }, order))
     }
 
     pub fn append_collection(
