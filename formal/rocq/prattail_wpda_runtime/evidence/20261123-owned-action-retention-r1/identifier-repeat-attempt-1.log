@@ -1,0 +1,5 @@
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat PrattailWpdaRuntime /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedBinderPatternErasure.v
+$ coqc -Q /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat PrattailWpdaRuntime /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedIdentifierRepeatConnection.v
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedIdentifierRepeatConnection.v", line 135, characters 2-35:
+Error: No such goal.
+

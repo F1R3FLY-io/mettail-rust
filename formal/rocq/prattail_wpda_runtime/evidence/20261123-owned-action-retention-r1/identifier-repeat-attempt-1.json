@@ -1,0 +1,39 @@
+{
+  "task": 14584,
+  "result": "fail",
+  "checked_at": "2026-11-23T20:19:15.757493+00:00",
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Existing built-in selection plus exact retained identifier rows. The original Repeat text-list raw value remains separate from ordered generated binder identities. No lexer, parser, source-selector, scope-closing, or category-inference proof.",
+  "rust_status": "pending",
+  "models": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+      "sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedIdentifierRepeatConnection.v",
+      "sha256": "fc0c0003a571951f8c713c97b3000daa2c97d4e96caf00f08d39a5e86e786633"
+    }
+  ],
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedBinderPatternErasure.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedIdentifierRepeatConnection.v"
+    ]
+  ],
+  "error": "command exited 1: coqc",
+  "elapsed_seconds": 0.657,
+  "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-attempt-1.log",
+  "log_sha256": "8036363ed0d78f1db875ab283844c5ece1025373effdae7bd782d23b4209d80b"
+}

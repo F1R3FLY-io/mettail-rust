@@ -1,0 +1,71 @@
+{
+  "task": 14584,
+  "result": "pass",
+  "checked_at": "2026-11-23T20:19:30.849092+00:00",
+  "memory_limit_bytes": 536870912,
+  "swap_limit_bytes": 0,
+  "scope": "Existing built-in selection plus exact retained identifier rows. The original Repeat text-list raw value remains separate from ordered generated binder identities. No lexer, parser, source-selector, scope-closing, or category-inference proof.",
+  "rust_status": "pending",
+  "models": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+      "sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedIdentifierRepeatConnection.v",
+      "sha256": "773694bed848c2eea8d99725118be4378b9232bbca9d8bffe2bf70ec095e0785"
+    }
+  ],
+  "commands": [
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedBinderPatternErasure.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/OwnedIdentifierRepeatConnection.v"
+    ],
+    [
+      "coqc",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat/Assumptions.v"
+    ],
+    [
+      "coqchk",
+      "-silent",
+      "-Q",
+      "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/owned-action-retention-14584/identifier-repeat",
+      "PrattailWpdaRuntime",
+      "PrattailWpdaRuntime.OwnedIdentifierRepeatConnection"
+    ]
+  ],
+  "declarations": [
+    "builtin_selection_is_unchanged",
+    "missing_metadata_is_not_a_default",
+    "wrong_metadata_length_refuses",
+    "retained_selection_has_exact_source_row",
+    "missing_or_other_rows_cannot_select",
+    "retained_selection_preserves_the_whole_token",
+    "exact_repeat_uses_one_original_slot",
+    "accepted_repeat_has_exact_shape",
+    "unproved_decoder_or_evaluation_refuses",
+    "repeat_text_list_matches_original_collection",
+    "repeat_keeps_original_interned_identities",
+    "repeat_retains_original_pattern_and_state",
+    "repeat_interns_each_original_name_once",
+    "empty_repeat_is_a_present_empty_list"
+  ],
+  "closed_assumption_count": 14,
+  "object_sha256": "70c198a2c7840f232fd3ca1a4bd8480407441afdd6ce9fe0513efd8d149f8e28",
+  "elapsed_seconds": 12.585,
+  "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-attempt-2.log",
+  "log_sha256": "1f17a9b05c0cf6140c34be1b54a7494f71e1b0559b9b114c6275d3a26f690fb4"
+}

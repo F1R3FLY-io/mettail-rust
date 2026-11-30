@@ -65,6 +65,41 @@ fn specification(native: Option<&str>) -> LanguageSpec {
     )
 }
 
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_identifier_capture_keeps_configured_lexing(word in "[a-z]{1,6}") {
+        use crate::runtime_backend::{compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI};
+        use mettail_grammar_core as core;
+        let mut spec = specification(None);
+        spec.literal_patterns.ident = format!("[a-z]{{{}}}", word.len());
+        spec.rules[0].syntax = vec![SyntaxItemSpec::IdentCapture { param_name: "name".into() }];
+        let grammar = spec.to_grammar_core().unwrap();
+        let selected = core::runtime_identifier_token(&grammar).unwrap();
+        let expected_pattern = core::TokenPattern::Regex(spec.literal_patterns.ident.clone());
+        proptest::prop_assert_eq!(&selected.pattern, &expected_pattern);
+        let image = compile_parser_image(&grammar).unwrap();
+        let host = ObservationHost(grammar.fingerprint().unwrap());
+        let parser = core::RuntimeParser::new(&grammar, &image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI, &host).unwrap();
+        let output = parser.parse(&word).unwrap();
+        proptest::prop_assert!(!output.is_empty());
+        for parsed in output {
+            let core::DynamicValue::Term(term) = &parsed.syntax else { panic!() };
+            let expected_fields = vec![core::DynamicValue::Text(word.clone())];
+            proptest::prop_assert_eq!(&term.fields, &expected_fields);
+            proptest::prop_assert_eq!(&parsed.syntax, &parsed.value);
+        }
+        let extended = format!("{word}a");
+        proptest::prop_assert!(parser.parse(&extended).is_err());
+        let mut missing = grammar.clone();
+        missing.wpda_token_observations = None;
+        proptest::prop_assert!(matches!(compile_parser_image(&missing),
+            Err(crate::runtime_backend::RuntimeCompileError::EngineNormalization(
+                core::EngineNormalizationError::MissingIdentifierToken))));
+    }
+}
+
 fn custom(name: &str) -> CustomTokenSpec {
     CustomTokenSpec {
         name: name.into(),

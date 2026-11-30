@@ -17,6 +17,23 @@ pub fn builtin_token_pattern(token: BuiltinToken) -> Option<&'static str> {
     }
 }
 
+pub fn runtime_identifier_token(grammar: &GrammarCoreV1) -> Option<&crate::TokenDefinition> {
+    if let Some(token) = grammar
+        .tokens
+        .iter()
+        .find(|token| matches!(token.pattern, TokenPattern::Builtin(BuiltinToken::Identifier)))
+    {
+        return Some(token);
+    }
+    let rows = grammar.wpda_token_observations.as_ref()?;
+    if rows.len() != grammar.tokens.len() {
+        return None;
+    }
+    grammar.tokens.iter().find(|token| {
+        matches!(rows.get(token.id.0 as usize), Some(Some(crate::WpdaTokenObservation::Ident)))
+    })
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineNormalizationError {
     InvalidGrammar(Vec<ValidationError>),
@@ -78,10 +95,7 @@ impl<'a> EngineNormalizer<'a> {
                 _ => None,
             })
             .collect();
-        let identifier = grammar.tokens.iter().find_map(|token| {
-            matches!(token.pattern, TokenPattern::Builtin(BuiltinToken::Identifier))
-                .then_some(token.id)
-        });
+        let identifier = runtime_identifier_token(grammar).map(|token| token.id);
         Ok(Self {
             grammar,
             default_cost,
@@ -534,4 +548,57 @@ fn slot_count(items: &[SyntaxItem]) -> Result<u16, EngineNormalizationError> {
         }
     }
     Ok(count)
+}
+
+#[cfg(test)]
+mod identifier_tests {
+    use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(64))]
+
+        #[test]
+        fn generated_identifier_selection_preserves_original_token(
+            observations in proptest::collection::vec(proptest::option::of(any::<bool>()), 1..12),
+            builtin in proptest::option::of(0usize..24),
+            pattern in "[a-z]{1,8}",
+            metadata in 0usize..4,
+        ) {
+            let mut grammar = GrammarCoreV1::new("IdentifierSelection");
+            let builtin = builtin.map(|index| index % observations.len());
+            grammar.tokens = observations.iter().enumerate().map(|(index, _)| crate::TokenDefinition {
+                id: TokenId(index as u32),
+                name: if index == 0 { "Identifier".into() } else { format!("renamed-{index}") },
+                pattern: if builtin == Some(index) { TokenPattern::Builtin(BuiltinToken::Identifier) }
+                    else { TokenPattern::Regex(pattern.clone()) },
+                category: None,
+                evaluation: None,
+                priority: index as i16,
+                mode: crate::ModeId(0),
+                channel: "main".into(),
+                transition: crate::ModeTransition::default(),
+                decoder: crate::TokenDecoder::Text,
+                reservation: crate::Reservation::None,
+            }).collect();
+            let mut rows: Vec<_> = observations.iter().map(|row| row.map(|ident|
+                if ident { crate::WpdaTokenObservation::Ident }
+                else { crate::WpdaTokenObservation::Custom("Identifier".into()) })).collect();
+            grammar.wpda_token_observations = match metadata {
+                0 => None,
+                1 => { rows.pop(); Some(rows) },
+                2 => { rows.push(Some(crate::WpdaTokenObservation::Ident)); Some(rows) },
+                _ => Some(rows),
+            };
+            let before = grammar.clone();
+            let expected = builtin.or_else(|| (metadata == 3).then(||
+                observations.iter().position(|row| *row == Some(true))).flatten());
+            let actual = runtime_identifier_token(&grammar);
+            prop_assert_eq!(actual.map(|token| token.id), expected.map(|index| TokenId(index as u32)));
+            if let (Some(token), Some(index)) = (actual, expected) {
+                prop_assert!(std::ptr::eq(token, &grammar.tokens[index]));
+            }
+            prop_assert_eq!(grammar, before);
+        }
+    }
 }

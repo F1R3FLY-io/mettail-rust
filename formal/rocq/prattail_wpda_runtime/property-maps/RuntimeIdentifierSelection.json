@@ -1,0 +1,51 @@
+{
+  "task": 14692,
+  "status": "scoped-properties-passed",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedIdentifierRepeatConnection.v",
+  "model_sha256": "773694bed848c2eea8d99725118be4378b9232bbca9d8bffe2bf70ec095e0785",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-before-rust.json",
+  "proof_receipt_sha256": "71bdea52f17d62c37ff96cda348771c57033ae3fb39419f425918dfe5338dfbd",
+  "proof_before_rust": true,
+  "mapping": [
+    {
+      "laws": [
+        "builtin_selection_is_unchanged",
+        "missing_metadata_is_not_a_default",
+        "wrong_metadata_length_refuses",
+        "retained_selection_has_exact_source_row",
+        "missing_or_other_rows_cannot_select",
+        "retained_selection_preserves_the_whole_token"
+      ],
+      "implementation": "grammar-core/src/normalize.rs::runtime_identifier_token",
+      "test": "generated_identifier_selection_preserves_original_token",
+      "test_file": "grammar-core/src/normalize.rs",
+      "cases": 64,
+      "result": "passed",
+      "oracle": "Select the original first built-in Identifier. Otherwise select only an exact retained Ident row from a complete table. Compare the selected token reference and the unchanged grammar.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-1.json"
+    }
+  ],
+  "integration": {
+    "test": "generated_identifier_capture_keeps_configured_lexing",
+    "test_file": "prattail/src/wpda_owned/token_bindings/tests.rs",
+    "cases": 64,
+    "result": "passed",
+    "oracle": "Build the actual normalized parser with the configured regex. Preserve captured text, reject a longer identifier, and reject missing token observations.",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-2.json"
+  },
+  "tested_source_sha256": {
+    "grammar-core/src/normalize.rs": "f5756bceae38288df9cf2d508ddd6d7495b349dcfa1e05765af7e190ee65a1f5",
+    "prattail/src/wpda_owned/token_bindings/tests.rs": "94b4614217fa5491cf6007c7dc8401ba0f1f6b606894390afd31c6f0f81d1916"
+  },
+  "premises": [
+    "The existing grammar admission validates token IDs and the producer observation table.",
+    "The original grammar producer records Ident at the exact token append position.",
+    "The normalizer reads the selected original token ID and preserves its existing missing-token error."
+  ],
+  "limits": [
+    "Only the six identifier laws apply to this leaf. Repeat and binder materialization remain task14584.",
+    "This map reuses checked proofs and matching successful source receipts. It adds no new foundational proof.",
+    "The existing receipts contain other in-progress files. This leaf claims only the named selector and lexical-image properties.",
+    "Full owned carrier and synthesized-action integration remains open."
+  ]
+}
