@@ -870,3 +870,134 @@ fn synthesized_variable(
     .unwrap()
     .unwrap()
 }
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_owned_synthesized_role_authority(seed in 0u32..1024, count in 0usize..6, reverse in proptest::bool::ANY) {
+        use crate::wpda_rule_analysis::synthetic::SyntheticRole;
+        let grammar = synthesized_provider_grammar();
+        with_authored_action_source(&grammar, &[0, 1], "x", |source, descriptors| {
+            let provider = OwnedActionProvider::new(source, descriptors, |_| Ok(())).unwrap();
+            for home in 0..2u16 {
+                let name = format!("v{seed}");
+                let function = synthesized_variable(&provider, descriptors, source, home, &name);
+                for domain in 0..2u16 {
+                    let argument = synthesized_variable(&provider, descriptors, source, domain, &format!("a{seed}"));
+                    let domain_name = &descriptors.synthesis.categories[usize::from(domain)];
+                    let home_name = &descriptors.synthesis.categories[usize::from(home)];
+                    let apply_rule = descriptors.label_index[&(home_name.clone(), format!("Apply{domain_name}"))].1;
+                    let applied = synthesized_invoke(&provider, home, apply_rule,
+                        vec![synthesized_term(&function), synthesized_term(&argument)], vec![], synthesized_context(source, home)).unwrap().unwrap();
+                    assert_eq!(applied.production, None);
+                    let source_node = applied.source.as_ref().unwrap().node();
+                    assert_eq!(source_node.origin.production, None);
+                    assert_eq!(source_node.origin.authored, None);
+                    assert_eq!(source_node.origin.engine_rule, Some(apply_rule));
+                    let core::RuntimeSourceKind::Action { head, arguments, fields, .. } = &source_node.kind else { panic!() };
+                    assert_eq!(*head, core::RuntimeSourceHead::Apply { domain: argument.source.as_ref().unwrap().node().origin.category });
+                    assert_eq!(fields.len(), 2);
+                    for (actual, expected) in arguments.iter().zip([&function, &argument]) {
+                        let core::RuntimeSourcePayload::Term(child) = &actual.payload else { panic!() };
+                        assert!(std::ptr::eq(child.node(), expected.source.as_ref().unwrap().node()));
+                    }
+                    let native_argument = OwnedTerm {
+                        source: None, value: DynamicValue::Integer(i128::from(seed)),
+                        ..argument.clone()
+                    };
+                    let native_parent = synthesized_invoke(&provider, home, apply_rule,
+                        vec![synthesized_term(&function), synthesized_term(&native_argument)], vec![], synthesized_context(source, home)).unwrap().unwrap();
+                    let native_values = native_parent.value.view().filter(|event| matches!(event,
+                        Ok(core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Scalar(DynamicValue::Integer(value)))) if *value == i128::from(seed))).count();
+                    let syntax_values = native_parent.syntax.view().filter(|event| matches!(event,
+                        Ok(core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Scalar(DynamicValue::Integer(_)))))).count();
+                    assert_eq!(native_values, 1);
+                    assert_eq!(syntax_values, 0);
+                    let mut ordered: Vec<_> = (0..count).map(|index| if index % 2 == 0 { argument.clone() } else {
+                        synthesized_variable(&provider, descriptors, source, domain, &format!("b{seed}"))
+                    }).collect();
+                    if reverse { ordered.reverse(); }
+                    let mapply_rule = descriptors.label_index[&(home_name.clone(), format!("MApply{domain_name}"))].1;
+                    let applied = synthesized_invoke(&provider, home, mapply_rule,
+                        vec![synthesized_term(&function), ActionArg::CollectionId(0)],
+                        vec![ordered.iter().map(synthesized_term).collect()], synthesized_context(source, home)).unwrap().unwrap();
+                    assert_eq!(applied.production, None);
+                    let core::RuntimeSourceKind::Action { arguments, .. } = &applied.source.as_ref().unwrap().node().kind else { panic!() };
+                    let core::RuntimeSourcePayload::Term(collection) = &arguments[1].payload else { panic!() };
+                    let core::RuntimeSourceKind::Collection { kind, items, syntax_order, value_order } = &collection.node().kind else { panic!() };
+                    assert_eq!(*kind, core::CollectionKind::List);
+                    assert_eq!(items.len(), ordered.len());
+                    assert_eq!(*syntax_order, (0..count).collect::<Vec<_>>());
+                    assert_eq!(syntax_order, value_order);
+                    for (actual, expected) in items.iter().zip(&ordered) { assert!(std::ptr::eq(actual.node(), expected.source.as_ref().unwrap().node())); }
+                }
+                let lam_rule = descriptors.synthesis.per_category[usize::from(home)].iter()
+                    .position(|row| row.synthetic_role == Some(SyntheticRole::Lam)).unwrap() as u16;
+                let lambda = synthesized_invoke(&provider, home, lam_rule,
+                    vec![ActionArg::BinderScope(crate::wpda_runtime::BinderHandle::single(name.clone(), 3)), synthesized_term(&function)],
+                    vec![], synthesized_context(source, home)).unwrap().unwrap();
+                assert_eq!(lambda.production, None);
+                let core::RuntimeSourceKind::Action { arguments, fields, .. } = &lambda.source.as_ref().unwrap().node().kind else { panic!() };
+                let core::RuntimeSourcePayload::Binder { names, variables, depth, .. } = &arguments[0].payload else { panic!() };
+                assert_eq!(names, &[name.clone()]);
+                assert_eq!(variables, &[core::native_variable::get_or_create_var(&name)]);
+                assert_eq!(*depth, 3);
+                assert_eq!(fields, &[core::RuntimeSourceField::Scope { binder: vec![0], body: vec![1], multiple: false, optional: false }]);
+                let mut bound = 0;
+                for event in lambda.syntax.view() {
+                    if let core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::BoundVariable { variable, .. }) = event.unwrap() {
+                        assert_eq!(variable.scope, moniker::ScopeOffset(0));
+                        assert_eq!(variable.binder, moniker::BinderIndex(0));
+                        bound += 1;
+                    }
+                }
+                assert_eq!(bound, 1);
+            }
+        });
+    }
+
+    #[test]
+    fn generated_owned_synthesized_first_refusal(seed in 0u32..1024, count in 0usize..6) {
+        use crate::wpda_owned::backend_admission::PreparationBudget;
+        use crate::wpda_rule_analysis::synthetic::SyntheticRole;
+        let grammar = synthesized_provider_grammar();
+        with_authored_action_source(&grammar, &[0, 1], "x", |source, descriptors| {
+            let provider = OwnedActionProvider::new(source, descriptors, |_| Ok(())).unwrap();
+            let function = synthesized_variable(&provider, descriptors, source, 0, &format!("v{seed}"));
+            let wrong = synthesized_variable(&provider, descriptors, source, 1, &format!("v{seed}"));
+            let home = descriptors.synthesis.categories[0].clone();
+            let apply = descriptors.label_index[&(home.clone(), format!("Apply{home}"))].1;
+            let mapply = descriptors.label_index[&(home.clone(), format!("MApply{home}"))].1;
+            let lam = descriptors.synthesis.per_category[0].iter().position(|row| row.synthetic_role == Some(SyntheticRole::Lam)).unwrap() as u16;
+            for args in [vec![synthesized_term(&wrong), synthesized_term(&function)], vec![synthesized_term(&function), synthesized_term(&wrong)]] {
+                assert!(synthesized_invoke(&provider, 0, apply, args, vec![], synthesized_context(source, 0)).unwrap().is_none());
+            }
+            for names in [vec![], vec!["x".into(), "y".into()]] {
+                assert!(synthesized_invoke(&provider, 0, lam,
+                    vec![ActionArg::BinderScope(crate::wpda_runtime::BinderHandle::new(names, 0)), synthesized_term(&function)],
+                    vec![], synthesized_context(source, 0)).unwrap().is_none());
+            }
+            assert!(synthesized_invoke(&provider, 0, lam,
+                vec![ActionArg::BinderScope(crate::wpda_runtime::BinderHandle::single("x".into(), 0)), synthesized_term(&wrong)],
+                vec![], synthesized_context(source, 0)).unwrap().is_none());
+            let mut elements: Vec<_> = (0..count).map(|_| synthesized_term(&function)).collect();
+            elements.push(synthesized_term(&wrong));
+            assert!(synthesized_invoke(&provider, 0, mapply,
+                vec![synthesized_term(&function), ActionArg::CollectionId(0)], vec![elements], synthesized_context(source, 0)).unwrap().is_none());
+            drop(provider);
+            let original = descriptors.synthesis.per_category[0][usize::from(lam)];
+            descriptors.synthesis.per_category[0][usize::from(lam)].synthetic_role = Some(SyntheticRole::Apply);
+            assert!(OwnedActionProvider::new(source, descriptors, |_| Ok(())).is_err());
+            descriptors.synthesis.per_category[0][usize::from(lam)] = original;
+            let other = descriptors.synthesis.per_category[1].iter().find(|row| row.synthetic_role == Some(SyntheticRole::Lam)).copied().unwrap();
+            descriptors.synthesis.per_category[0][usize::from(lam)].rule = other.rule;
+            assert!(OwnedActionProvider::new(source, descriptors, |_| Ok(())).is_err());
+            descriptors.synthesis.per_category[0][usize::from(lam)] = original;
+            let mut budget = PreparationBudget::new(core::ParserImageAdmissionLimits { max_runtime_symbols: 0, ..Default::default() });
+            assert!(OwnedActionProvider::new(source, descriptors, |rows| budget.actions_and_routing(rows)
+                .map_err(|error| provider::OwnedActionBuildError::Source(format!("{error:?}")))).is_err());
+            assert!(OwnedActionProvider::new(source, descriptors, |_| Ok(())).is_ok());
+        });
+    }
+}

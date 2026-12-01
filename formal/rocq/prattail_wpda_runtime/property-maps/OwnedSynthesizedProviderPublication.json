@@ -1,0 +1,279 @@
+{
+  "task": 14702,
+  "public_id": "mettail-m1-owned-synthesized-provider-publication",
+  "parent": 14682,
+  "implementation_status": "implemented-scoped-checks-passed",
+  "plan_progress": 31451,
+  "root_approval_progress": 31453,
+  "applied_progress": 31482,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+  "proof_status": "Reuse the checked parent model. Its 31 declarations were closed and kernel-checked before Rust. This component maps six role/construction laws and three publication laws.",
+  "new_proof": false,
+  "new_property_count": 2,
+  "property_cases_per_test": 64,
+  "test_file": "prattail/src/wpda_owned/actions/tests.rs",
+  "test_filter": "wpda_owned::actions::tests::generated_owned_synthesized_",
+  "mapping": [
+    {
+      "laws": [
+        "authorized_role_is_the_exact_insertion",
+        "synthetic_construction_has_no_production",
+        "apply_keeps_both_ordered_children",
+        "mapply_keeps_the_complete_ordered_roster",
+        "lam_keeps_actual_pattern_and_body",
+        "successful_publication_keeps_the_complete_carrier"
+      ],
+      "property": "generated_owned_synthesized_role_authority",
+      "cases": 64,
+      "inputs": "Two admitted home categories and both domain choices. Generated names, zero to five MApply children, alternating repeated handles, and optional roster reversal.",
+      "oracle": "Invoke the actual provider through SemanticBuilder::invoke_action_with. Check exact Apply head/domain, ordered child pointers, no production/authored identity, retained MApply order and multiplicity, distinct native child syntax/value, Lam binder identity/depth, exact Scope paths, and closed depth/slot.",
+      "premise": "The expected roles and coordinates come from the admitted source fixture and original constructor policy. The property does not compare two parsers or call a replacement evaluator.",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "laws": [
+        "changed_role_cannot_use_another_receipt",
+        "refused_action_has_no_source_publication",
+        "insufficient_admission_has_no_source_publication"
+      ],
+      "property": "generated_owned_synthesized_first_refusal",
+      "cases": 64,
+      "inputs": "Wrong function and argument categories, invalid zero/two-name Lam rosters, wrong body category, a late invalid MApply child, changed role, a foreign selected row, and zero preparation capacity.",
+      "oracle": "Require no OwnedTerm from failed invocation and Err from failed provider construction. Restore the exact selected row and require admission again.",
+      "premise": "The zero-capacity case uses the existing PreparationBudget::actions_and_routing callback before classification. Existing exact/one-under tariff controls remain separate. No new cancellation contract is claimed.",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    }
+  ],
+  "reuse": [
+    {
+      "model": "OwnedBinderPatternErasure",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+      "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "receipt_sha256": "75012f1034111d9368f4ed8b2d1ef3c5e656a7350e357036ad40e66fd6626caa",
+      "laws": [
+        "materialization_calls_each_name_once_in_order",
+        "retention_preserves_original_state_and_interner_calls",
+        "invalid_single_roster_refuses_before_interning"
+      ],
+      "implementation": "execute_synthetic checks one binder and the body before its single call to the unchanged retained::pattern worker. That worker uses the original get_or_create_var callback.",
+      "properties": [
+        "generated_owned_synthesized_role_authority",
+        "generated_owned_synthesized_first_refusal"
+      ],
+      "premise": "The generated properties inspect actual identities and refusal. They do not instrument interner call counts. The call-order claim reuses the unchanged worker and its checked law."
+    },
+    {
+      "model": "OwnedBackendPreparation",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedBackendPreparation.v",
+      "source_sha256": "7f65f9b11b0be1912894d40d7902ea106d0587e6a57f825c502f85f51cd0b07e",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "source_manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "laws": [
+        "stage_debits_share_one_remaining_capacity",
+        "exhausted_domain_precedes_stage_worker",
+        "later_failure_does_not_publish_earlier_private_state"
+      ],
+      "reuse_map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedBinderDispatchConnection.json",
+      "premise": "Preserve the existing complete-domain admission callback and private provider assembly. The retained manifest is a dependency pin, not a new kernel-check receipt."
+    },
+    {
+      "component": 14695,
+      "map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedSourceConstructorRoster.json",
+      "premise": "synthetic_action_fields delegates to the existing synthetic_variant validator. Provider admission does not require a complete semantic-key profile."
+    },
+    {
+      "component": 14696,
+      "map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedClosedSourceView.json",
+      "premise": "The selected view closes the same action-time binder identity and retained body. This leaf does not modify closing."
+    }
+  ],
+  "implementation": [
+    {
+      "file": "prattail/src/wpda_owned/actions/provider.rs",
+      "functions": [
+        "OwnedActionProvider::new",
+        "OwnedActionProvider::prepare_synthetic",
+        "OwnedActionProvider::execute_synthetic",
+        "OwnedActionProvider::execute_action_with_context"
+      ],
+      "contract": "Admit exact roles and source fields. Preserve original Variable/Literal workers. Construct Apply, MApply, and Lam from actual ActionArg values and publish one complete shared source."
+    },
+    {
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "functions": [
+        "BinderProjection",
+        "pattern"
+      ],
+      "contract": "Visibility-only reuse for synthetic dispatch. The raw/selected reduction implementation in this file remains task14700."
+    },
+    {
+      "file": "prattail/src/wpda_owned/semantic_roster.rs",
+      "functions": [
+        "synthetic_action_fields",
+        "synthetic_variant"
+      ],
+      "contract": "Expose the existing selected-row validator without requiring semantic-key profile availability."
+    },
+    {
+      "file": "prattail/src/wpda_owned/actions/tests.rs",
+      "functions": [
+        "synthesized_provider_grammar",
+        "generated_owned_synthesized_role_authority",
+        "generated_owned_synthesized_first_refusal"
+      ],
+      "contract": "Use actual admitted source, descriptor derivation, provider admission, and invocation."
+    }
+  ],
+  "premises": [
+    "Typed SyntheticRole and exact admitted category/selected row authorize construction. Production labels alone are not authority.",
+    "Apply retains function then argument. MApply uses the existing CollectionId drain and ordered List worker, including empty and repeated children.",
+    "Lam checks the single binder and body before interning. It retains the actual names, identities, depth, and body through one selected Scope field.",
+    "Synthetic nodes retain production None, authored None, and reduction None. They have no fabricated Core constructor or ReductionPlan.",
+    "The same source root supplies selected Syntax and Value projections. Existing native children keep their distinct projections.",
+    "The existing invocation boundary publishes no result for invalid arguments. Provider construction returns no partial rows after admission or source failure.",
+    "Provider assembly uses existing preparation and key-budget boundaries. The new properties do not claim a new runtime budget or cancellation mechanism.",
+    "Task14700 owns raw reduction projection and native compatibility. Task14701 owns semantic-key traversal. Task14584 owns combined parser integration, and task14586 owns installed publication.",
+    "Both component properties and the six listed action controls passed. The shared R7 action-group failures remain in history and task14700 records their passing R8 rerun. This map claims no complete M1 acceptance."
+  ],
+  "existing_controls": [
+    {
+      "filter": "wpda_owned::actions::tests::native_variable_action_reuses_original_identity_and_argument_projection",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::actions::tests::reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::actions::tests::reduction_apply_failure_skips_native_and_is_not_an_empty_action",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::actions::tests::native_failure_and_revalidation_failure_survive_existing_invocation_boundary",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::actions::tests::owned_walker_publishes_native_failure_and_capability_revocation_as_errors",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::actions::provider::tests::synthetic_literal_admission_checks_original_home_witness_before_decoding",
+      "result": "passed",
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    },
+    {
+      "filter": "wpda_owned::backend_admission::tests::collection_defaults_are_paid_before_later_recipe_copies",
+      "coverage": "Existing exact/one-under preparation tariff control.",
+      "result": "not claimed by this map"
+    },
+    {
+      "filter": "wpda_owned::backend_admission::tests::contextual_keywords_pay_exact_utf8_payload_and_vector_slots",
+      "coverage": "Existing exact/one-under slot and byte control.",
+      "result": "not claimed by this map"
+    }
+  ],
+  "source_snapshot_sha256": {
+    "prattail/src/wpda_owned/actions/provider.rs": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d",
+    "prattail/src/wpda_owned/actions/provider/retained.rs": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145",
+    "prattail/src/wpda_owned/semantic_roster.rs": "ef802505746324123181696e0b44776802cdcb055151eebc9f6c5f07cf50f86c",
+    "prattail/src/wpda_owned/actions/tests.rs": "d6fda38e9a0acef5645655c6a27c86e4ad9d8ba3facf6e3714acac807fc10f39"
+  },
+  "source_snapshot_scope": "Exact R7 source capture. These component files remain unchanged through R8. Shared provider files also contain task14700 changes.",
+  "validation": {
+    "status": "scoped-checks-passed",
+    "new_tests": 2,
+    "cases_per_test": 64,
+    "scoped_properties": [
+      "generated_owned_synthesized_role_authority",
+      "generated_owned_synthesized_first_refusal"
+    ],
+    "shared_actions_result": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json",
+      "receipt_sha256": "ad71e46606b6bc5f09f84eb2b4ecb6da41fed876732961a24aa6a0a420cebdd6",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 19,
+      "test_summary": "test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 4048 filtered out; finished in 61.52s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.log",
+      "log_sha256": "831352f2f52c222f78f3c52e30d90d2dc92d14bac7b724da33f45ac76f44bde5"
+    },
+    "boundary": "Both task14702 properties and its six listed action controls passed. R7 also contains two failed task14700 projection properties. R8 reran those two successfully without changing this component. No single all-passing R7 action run is claimed.",
+    "projection_rerun": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.json",
+      "receipt_sha256": "99c4700dc5af1e3dfa2ec8307ee60dd0287290ba48a89032331a6167ac8380bf",
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 2,
+      "test_summary": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4065 filtered out; finished in 100.73s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.log",
+      "log_sha256": "853557d3c970b9ef611738c21005e50513a623759532ee089408444e8a15a11e"
+    }
+  },
+  "validation_history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-check-1.json",
+      "receipt_sha256": "2e9fe1942063eb9ecf3d64d91979701ac9a56100ee32bb3f077630380cc8225c",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 17,
+      "test_summary": "",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-check-1.log",
+      "log_sha256": "a40f69d7de693b9de257691539aa5bdccb0a0d7c9e38cba117dcdaff7f1f97c1"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-1.json",
+      "receipt_sha256": "3b9c32ea33cb2a75c84d999d98c2a6476e88ad2b16e0a418cbd6eab1f1ce77dc",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 17,
+      "test_summary": "test result: FAILED. 14 passed; 5 failed; 0 ignored; 0 measured; 4048 filtered out; finished in 1.23s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-1.log",
+      "log_sha256": "3d3d3822b03403f76f6e51dbb16163ac1a94e63fdd331d2c306b3df51c386cb9"
+    }
+  ],
+  "supporting_prior_checks": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-2.json",
+      "receipt_sha256": "2c293522b854e91b21c8345246c36b8e65b2bcd742831fb43c6920fd3e3bb854",
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 7,
+      "test_summary": "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 4060 filtered out; finished in 0.08s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-2.log",
+      "log_sha256": "2bb1948b144c6fa2a9a86ecfa20101d92ae47d7ac3e59ffb20f877e9f3e16ac3"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-3.json",
+      "receipt_sha256": "6d3c0748db7639902e68fd19eba2215fe0cbc1ce3fc7cee4dda6a6a7cdb4fc68",
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 1,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4066 filtered out; finished in 0.00s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-3.log",
+      "log_sha256": "57f8a636759da87c385fa57694458baa8d7eb6b4e546f0dd40d7c6fa3878e339"
+    }
+  ]
+}
