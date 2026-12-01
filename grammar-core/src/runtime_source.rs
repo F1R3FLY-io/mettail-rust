@@ -1,6 +1,6 @@
 use crate::{
-    AuthoredRuleId, CategoryId, CollectionKind, ConstructorId, DynamicValue, ProductionId,
-    SourceSpan,
+    AuthoredRuleId, CategoryId, CollectionKind, ConstructorId, DynamicTerm, DynamicValue,
+    ProductionId, SourceSpan,
 };
 use moniker::FreeVar;
 use std::collections::HashSet;
@@ -134,107 +134,255 @@ impl RuntimeSource {
     }
 
     pub fn retained_heap_weight(&self) -> usize {
-        let mut weight = 0usize;
-        let mut pending = vec![self];
-        let mut visited = HashSet::new();
-        while let Some(source) = pending.pop() {
-            let root = source.0.as_ref().expect("live source handle");
-            if !visited.insert(Arc::as_ptr(root)) {
-                continue;
-            }
-            weight = weight
-                .saturating_add(std::mem::size_of::<RuntimeSourceNode>())
-                .saturating_add(2 * std::mem::size_of::<usize>());
-            match &root.kind {
-                RuntimeSourceKind::Leaf { syntax, value } => {
-                    weight = weight
-                        .saturating_add(syntax.retained_heap_weight())
-                        .saturating_add(value.retained_heap_weight());
-                },
-                RuntimeSourceKind::Collection { items, syntax_order, value_order, .. } => {
-                    weight = weight.saturating_add(
-                        items
-                            .capacity()
-                            .saturating_mul(std::mem::size_of::<RuntimeSource>()),
-                    );
-                    weight = weight.saturating_add(
-                        syntax_order
-                            .capacity()
-                            .saturating_add(value_order.capacity())
-                            .saturating_mul(std::mem::size_of::<usize>()),
-                    );
-                    pending.extend(items);
-                },
-                RuntimeSourceKind::Action { arguments, fields, native_value, .. } => {
-                    weight = weight
-                        .saturating_add(
-                            arguments
-                                .capacity()
-                                .saturating_mul(std::mem::size_of::<RuntimeSourceArgument>()),
-                        )
-                        .saturating_add(
-                            fields
-                                .capacity()
-                                .saturating_mul(std::mem::size_of::<RuntimeSourceField>()),
-                        );
-                    if let Some(value) = native_value {
-                        weight = weight.saturating_add(value.retained_heap_weight());
-                    }
-                    for field in fields {
-                        let paths = match field {
-                            RuntimeSourceField::Value { path } => path.capacity(),
-                            RuntimeSourceField::Scope { binder, body, .. } => {
-                                binder.capacity().saturating_add(body.capacity())
-                            },
-                            RuntimeSourceField::Text { value, .. } => {
-                                weight = weight.saturating_add(value.capacity());
-                                0
-                            },
-                            RuntimeSourceField::EmptySequence | RuntimeSourceField::Unit => 0,
-                        };
-                        weight = weight
-                            .saturating_add(paths.saturating_mul(std::mem::size_of::<usize>()));
-                    }
-                    for argument in arguments {
-                        weight = weight.saturating_add(
-                            argument
-                                .path
-                                .capacity()
-                                .saturating_mul(std::mem::size_of::<usize>()),
-                        );
-                        match &argument.payload {
-                            RuntimeSourcePayload::Term(child) => pending.push(child),
-                            RuntimeSourcePayload::Binder { names, variables, .. } => {
-                                weight = weight
-                                    .saturating_add(
-                                        names
-                                            .capacity()
-                                            .saturating_mul(std::mem::size_of::<String>()),
-                                    )
-                                    .saturating_add(
-                                        variables
-                                            .capacity()
-                                            .saturating_mul(std::mem::size_of::<FreeVar<String>>()),
-                                    );
-                                for name in names {
-                                    weight = weight.saturating_add(name.capacity());
-                                }
-                                for variable in variables {
-                                    if let Some(name) = &variable.pretty_name {
-                                        weight = weight.saturating_add(name.capacity());
-                                    }
-                                }
-                            },
-                            RuntimeSourcePayload::Text { text, .. } => {
-                                weight = weight.saturating_add(text.capacity());
-                            },
-                            RuntimeSourcePayload::Optional { .. } => {},
-                        }
-                    }
-                },
+        let mut heap = RetainedHeap::new();
+        heap.add_source(self);
+        heap.finish()
+    }
+
+    pub(crate) fn detach(&mut self, pending: &mut Vec<MixedOwned>) {
+        if let Some(root) = self.0.take() {
+            pending.push(MixedOwned::Source(root));
+        }
+    }
+}
+
+pub(crate) enum HeapValue<'a> {
+    Dynamic(&'a DynamicValue),
+    Source(&'a RuntimeSource),
+}
+
+pub(crate) struct RetainedHeap<'a> {
+    pending: Vec<HeapValue<'a>>,
+    visited: HashSet<*const RuntimeSourceNode>,
+    weight: usize,
+}
+
+impl<'a> RetainedHeap<'a> {
+    pub(crate) fn new() -> Self {
+        Self {
+            pending: Vec::new(),
+            visited: HashSet::new(),
+            weight: 0,
+        }
+    }
+
+    pub(crate) fn add_dynamic(&mut self, value: &'a DynamicValue) {
+        self.pending.push(HeapValue::Dynamic(value));
+    }
+
+    pub(crate) fn add_source(&mut self, value: &'a RuntimeSource) {
+        self.pending.push(HeapValue::Source(value));
+    }
+
+    pub(crate) fn finish(mut self) -> usize {
+        while let Some(value) = self.pending.pop() {
+            match value {
+                HeapValue::Dynamic(value) => self.dynamic(value),
+                HeapValue::Source(source) => self.source(source),
             }
         }
-        weight
+        self.weight
+    }
+
+    fn dynamic(&mut self, value: &'a DynamicValue) {
+        match value {
+            DynamicValue::Source { source, .. } => self.pending.push(HeapValue::Source(source)),
+            DynamicValue::Term(term) => {
+                self.weight = self
+                    .weight
+                    .saturating_add(std::mem::size_of::<DynamicTerm>())
+                    .saturating_add(
+                        term.fields
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<DynamicValue>()),
+                    );
+                self.pending
+                    .extend(term.fields.iter().map(HeapValue::Dynamic));
+            },
+            DynamicValue::Sequence(values) => {
+                self.weight = self.weight.saturating_add(
+                    values
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<DynamicValue>()),
+                );
+                self.pending.extend(values.iter().map(HeapValue::Dynamic));
+            },
+            DynamicValue::Collection { entries, .. } => {
+                self.weight = self.weight.saturating_add(
+                    entries
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<DynamicValue>()),
+                );
+                self.pending.extend(entries.iter().map(HeapValue::Dynamic));
+            },
+            DynamicValue::Text(text) => self.weight = self.weight.saturating_add(text.capacity()),
+            DynamicValue::NativeVariable { variable, .. } => {
+                if let Some(name) = &variable.pretty_name {
+                    self.weight = self.weight.saturating_add(name.capacity());
+                }
+            },
+            DynamicValue::Bytes(bytes) => {
+                self.weight = self.weight.saturating_add(bytes.capacity())
+            },
+            DynamicValue::BigInt(bytes) => {
+                self.weight = self.weight.saturating_add(bytes.capacity())
+            },
+            DynamicValue::BigRat { numerator, denominator } => {
+                self.weight = self
+                    .weight
+                    .saturating_add(numerator.capacity())
+                    .saturating_add(denominator.capacity());
+            },
+            DynamicValue::FixedPoint { unscaled, .. } => {
+                self.weight = self.weight.saturating_add(unscaled.capacity())
+            },
+            DynamicValue::TemplateHole { .. }
+            | DynamicValue::Integer(_)
+            | DynamicValue::Boolean(_)
+            | DynamicValue::Unit => {},
+        }
+    }
+
+    fn source(&mut self, source: &'a RuntimeSource) {
+        let root = source.0.as_ref().expect("live source handle");
+        if !self.visited.insert(Arc::as_ptr(root)) {
+            return;
+        }
+        self.weight = self
+            .weight
+            .saturating_add(std::mem::size_of::<RuntimeSourceNode>())
+            .saturating_add(2 * std::mem::size_of::<usize>());
+        match &root.kind {
+            RuntimeSourceKind::Leaf { syntax, value } => {
+                self.pending.push(HeapValue::Dynamic(syntax));
+                self.pending.push(HeapValue::Dynamic(value));
+            },
+            RuntimeSourceKind::Collection { items, syntax_order, value_order, .. } => {
+                self.weight = self.weight.saturating_add(
+                    items
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<RuntimeSource>()),
+                );
+                self.weight = self.weight.saturating_add(
+                    syntax_order
+                        .capacity()
+                        .saturating_add(value_order.capacity())
+                        .saturating_mul(std::mem::size_of::<usize>()),
+                );
+                self.pending.extend(items.iter().map(HeapValue::Source));
+            },
+            RuntimeSourceKind::Action { arguments, fields, native_value, .. } => {
+                self.weight = self
+                    .weight
+                    .saturating_add(
+                        arguments
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<RuntimeSourceArgument>()),
+                    )
+                    .saturating_add(
+                        fields
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<RuntimeSourceField>()),
+                    );
+                if let Some(value) = native_value {
+                    self.pending.push(HeapValue::Dynamic(value));
+                }
+                for field in fields {
+                    let paths = match field {
+                        RuntimeSourceField::Value { path } => path.capacity(),
+                        RuntimeSourceField::Scope { binder, body, .. } => {
+                            binder.capacity().saturating_add(body.capacity())
+                        },
+                        RuntimeSourceField::Text { value, .. } => {
+                            self.weight = self.weight.saturating_add(value.capacity());
+                            0
+                        },
+                        RuntimeSourceField::EmptySequence | RuntimeSourceField::Unit => 0,
+                    };
+                    self.weight = self
+                        .weight
+                        .saturating_add(paths.saturating_mul(std::mem::size_of::<usize>()));
+                }
+                for argument in arguments {
+                    self.weight = self.weight.saturating_add(
+                        argument
+                            .path
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<usize>()),
+                    );
+                    match &argument.payload {
+                        RuntimeSourcePayload::Term(child) => {
+                            self.pending.push(HeapValue::Source(child))
+                        },
+                        RuntimeSourcePayload::Binder { names, variables, .. } => {
+                            self.weight = self
+                                .weight
+                                .saturating_add(
+                                    names
+                                        .capacity()
+                                        .saturating_mul(std::mem::size_of::<String>()),
+                                )
+                                .saturating_add(
+                                    variables
+                                        .capacity()
+                                        .saturating_mul(std::mem::size_of::<FreeVar<String>>()),
+                                );
+                            for name in names {
+                                self.weight = self.weight.saturating_add(name.capacity());
+                            }
+                            for variable in variables {
+                                if let Some(name) = &variable.pretty_name {
+                                    self.weight = self.weight.saturating_add(name.capacity());
+                                }
+                            }
+                        },
+                        RuntimeSourcePayload::Text { text, .. } => {
+                            self.weight = self.weight.saturating_add(text.capacity());
+                        },
+                        RuntimeSourcePayload::Optional { .. } => {},
+                    }
+                }
+            },
+        }
+    }
+}
+
+pub(crate) enum MixedOwned {
+    Dynamic(DynamicValue),
+    Source(Arc<RuntimeSourceNode>),
+}
+
+pub(crate) fn drop_mixed(mut pending: Vec<MixedOwned>) {
+    while let Some(value) = pending.pop() {
+        match value {
+            MixedOwned::Dynamic(mut value) => value.detach_children(&mut pending),
+            MixedOwned::Source(root) => {
+                let Some(mut node) = Arc::into_inner(root) else {
+                    continue;
+                };
+                match &mut node.kind {
+                    RuntimeSourceKind::Leaf { syntax, value } => {
+                        syntax.detach_children(&mut pending);
+                        value.detach_children(&mut pending);
+                    },
+                    RuntimeSourceKind::Action { arguments, native_value, .. } => {
+                        if let Some(value) = native_value {
+                            value.detach_children(&mut pending);
+                        }
+                        for argument in arguments {
+                            if let RuntimeSourcePayload::Term(child) = &mut argument.payload {
+                                child.detach(&mut pending);
+                            }
+                        }
+                    },
+                    RuntimeSourceKind::Collection { items, .. } => {
+                        for child in items {
+                            child.detach(&mut pending);
+                        }
+                    },
+                }
+            },
+        }
     }
 }
 
@@ -255,38 +403,73 @@ impl fmt::Debug for RuntimeSource {
 
 impl Drop for RuntimeSource {
     fn drop(&mut self) {
-        let Some(root) = self.0.take() else {
-            return;
-        };
-        let mut pending = vec![root];
-        while let Some(root) = pending.pop() {
-            let Some(mut node) = Arc::into_inner(root) else {
-                continue;
-            };
-            match &mut node.kind {
-                RuntimeSourceKind::Action { arguments, .. } => {
-                    for argument in arguments {
-                        if let RuntimeSourcePayload::Term(child) = &mut argument.payload {
-                            pending.extend(child.0.take());
-                        }
-                    }
-                },
-                RuntimeSourceKind::Collection { items, .. } => {
-                    for child in items {
-                        pending.extend(child.0.take());
-                    }
-                },
-                RuntimeSourceKind::Leaf { .. } => {},
-            }
-        }
+        let mut pending = Vec::new();
+        self.detach(&mut pending);
+        drop_mixed(pending);
     }
 }
 
 impl PartialEq for RuntimeSource {
     fn eq(&self, other: &Self) -> bool {
-        let mut pending = vec![(self, other)];
+        enum Pair<'a> {
+            Source(&'a RuntimeSource, &'a RuntimeSource),
+            Dynamic(&'a DynamicValue, &'a DynamicValue),
+        }
+        let mut pending = vec![Pair::Source(self, other)];
         let mut visited = HashSet::new();
-        while let Some((left, right)) = pending.pop() {
+        while let Some(pair) = pending.pop() {
+            let (left, right) = match pair {
+                Pair::Source(left, right) => (left, right),
+                Pair::Dynamic(left, right) => {
+                    match (left, right) {
+                        (
+                            DynamicValue::Source { source: left, projection: lp },
+                            DynamicValue::Source { source: right, projection: rp },
+                        ) if lp == rp => pending.push(Pair::Source(left, right)),
+                        (DynamicValue::Term(left), DynamicValue::Term(right))
+                            if left.category == right.category
+                                && left.constructor == right.constructor
+                                && left.span == right.span
+                                && left.fields.len() == right.fields.len() =>
+                        {
+                            pending.extend(
+                                left.fields
+                                    .iter()
+                                    .zip(&right.fields)
+                                    .map(|(l, r)| Pair::Dynamic(l, r)),
+                            )
+                        },
+                        (DynamicValue::Sequence(left), DynamicValue::Sequence(right))
+                            if left.len() == right.len() =>
+                        {
+                            pending.extend(left.iter().zip(right).map(|(l, r)| Pair::Dynamic(l, r)))
+                        },
+                        (
+                            DynamicValue::Collection { kind: lk, entries: left },
+                            DynamicValue::Collection { kind: rk, entries: right },
+                        ) if lk == rk && left.len() == right.len() => {
+                            pending.extend(left.iter().zip(right).map(|(l, r)| Pair::Dynamic(l, r)))
+                        },
+                        (
+                            DynamicValue::Source { .. }
+                            | DynamicValue::Term(_)
+                            | DynamicValue::Sequence(_)
+                            | DynamicValue::Collection { .. },
+                            _,
+                        )
+                        | (
+                            _,
+                            DynamicValue::Source { .. }
+                            | DynamicValue::Term(_)
+                            | DynamicValue::Sequence(_)
+                            | DynamicValue::Collection { .. },
+                        ) => return false,
+                        _ if left == right => {},
+                        _ => return false,
+                    }
+                    continue;
+                },
+            };
             let left_root = left.0.as_ref().expect("live source handle");
             let right_root = right.0.as_ref().expect("live source handle");
             if Arc::ptr_eq(left_root, right_root)
@@ -303,7 +486,10 @@ impl PartialEq for RuntimeSource {
                 (
                     RuntimeSourceKind::Leaf { syntax: ls, value: lv },
                     RuntimeSourceKind::Leaf { syntax: rs, value: rv },
-                ) if ls == rs && lv == rv => {},
+                ) => {
+                    pending.push(Pair::Dynamic(ls, rs));
+                    pending.push(Pair::Dynamic(lv, rv));
+                },
                 (
                     RuntimeSourceKind::Collection {
                         kind: lk,
@@ -318,7 +504,7 @@ impl PartialEq for RuntimeSource {
                         value_order: rv,
                     },
                 ) if lk == rk && ls == rs && lv == rv && li.len() == ri.len() => {
-                    pending.extend(li.iter().zip(ri))
+                    pending.extend(li.iter().zip(ri).map(|(l, r)| Pair::Source(l, r)))
                 },
                 (
                     RuntimeSourceKind::Action {
@@ -333,14 +519,19 @@ impl PartialEq for RuntimeSource {
                         fields: rf,
                         native_value: rn,
                     },
-                ) if lh == rh && lf == rf && ln == rn && la.len() == ra.len() => {
+                ) if lh == rh && lf == rf && la.len() == ra.len() => {
+                    match (ln, rn) {
+                        (Some(left), Some(right)) => pending.push(Pair::Dynamic(left, right)),
+                        (None, None) => {},
+                        _ => return false,
+                    }
                     for (left, right) in la.iter().zip(ra) {
                         if left.path != right.path {
                             return false;
                         }
                         match (&left.payload, &right.payload) {
                             (RuntimeSourcePayload::Term(l), RuntimeSourcePayload::Term(r)) => {
-                                pending.push((l, r));
+                                pending.push(Pair::Source(l, r));
                             },
                             (
                                 RuntimeSourcePayload::Binder {
@@ -503,3 +694,6 @@ mod tests {
             .unwrap();
     }
 }
+
+#[cfg(test)]
+mod carrier_tests;

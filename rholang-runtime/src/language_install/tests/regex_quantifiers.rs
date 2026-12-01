@@ -499,6 +499,11 @@ fn variable_free(value: &DynamicValue) -> bool {
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
         match value {
+            DynamicValue::Source { .. } => {
+                if value.view().any(|event| matches!(event, Err(_) | Ok(mettail_grammar_core::RuntimeSourceViewEvent::Value(mettail_grammar_core::RuntimeSourceViewValue::FreeVariable { .. } | mettail_grammar_core::RuntimeSourceViewValue::BoundVariable { .. })))) {
+                    return false;
+                }
+            },
             DynamicValue::NativeVariable { .. } => return false,
             DynamicValue::Term(term) => pending.extend(&term.fields),
             DynamicValue::Sequence(values) | DynamicValue::Collection { entries: values, .. } => {

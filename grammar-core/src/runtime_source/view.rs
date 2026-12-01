@@ -1,7 +1,7 @@
 use super::*;
 use moniker::{Binder, BoundVar, OnFreeFn, ScopeState};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RuntimeSourceViewError {
     MissingArgument,
     InvalidField,
@@ -88,7 +88,7 @@ impl RuntimeSource {
 }
 
 impl<'a> RuntimeSourceView<'a> {
-    pub(crate) fn dynamic(value: &'a DynamicValue) -> Self {
+    pub fn dynamic(value: &'a DynamicValue) -> Self {
         Self {
             pending: vec![Task::Dynamic(value, None, None)],
             frames: Vec::new(),
@@ -231,6 +231,9 @@ impl<'a> RuntimeSourceView<'a> {
                     }
                 },
                 Task::Dynamic(value, origin, frame) => match value {
+                    DynamicValue::Source { source, projection } => {
+                        self.pending.push(Task::Source(source, *projection, frame));
+                    },
                     DynamicValue::Term(term) => {
                         self.pending.push(Task::End);
                         self.pending.extend(

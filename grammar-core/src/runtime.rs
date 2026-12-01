@@ -51,6 +51,7 @@ impl ParseWeight {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WeightedParse {
+    pub source: Option<crate::RuntimeSource>,
     /// Recognition witness before native evaluation. Constructor and hole
     /// provenance lives here even when `value` is evaluated to a scalar.
     pub syntax: DynamicValue,
@@ -121,6 +122,12 @@ impl From<crate::DynamicValueEncodingError> for RuntimeError {
     fn from(error: crate::DynamicValueEncodingError) -> Self {
         match error {
             crate::DynamicValueEncodingError::NativeVariable => Self::NativeVariablePublication,
+            crate::DynamicValueEncodingError::Source => {
+                Self::DynamicValueEncoding("source value has no portable projection".into())
+            },
+            crate::DynamicValueEncodingError::SourceView(error) => {
+                Self::DynamicValueEncoding(format!("invalid source view: {error:?}"))
+            },
             crate::DynamicValueEncodingError::Encode(error) => {
                 Self::DynamicValueEncoding(error.to_string())
             },
@@ -822,6 +829,7 @@ fn normalize_weighted_output(
             && left.2 == right.2
             && left.3 == right.3
             && left.4 == right.4
+            && left.5.source == right.5.source
     });
     let output = keyed
         .into_iter()
@@ -841,13 +849,21 @@ pub(crate) fn consistent_template_parses(
     holes: &[RuntimeTemplateHole],
 ) -> Result<Vec<WeightedParse>, RuntimeError> {
     let mut conflict = None;
+    let mut invalid_source = None;
     output.retain(|result| match validate_template_hole_categories(&result.syntax, holes) {
         Ok(()) => true,
-        Err(id) => {
+        Err(RuntimeError::TemplateHoleCategoryConflict { id }) => {
             conflict.get_or_insert(id);
             false
         },
+        Err(error) => {
+            invalid_source.get_or_insert(error);
+            false
+        },
     });
+    if let Some(error) = invalid_source {
+        return Err(error);
+    }
     if output.is_empty() {
         Err(match conflict {
             Some(id) => RuntimeError::TemplateHoleCategoryConflict { id },
@@ -861,47 +877,68 @@ pub(crate) fn consistent_template_parses(
 fn validate_template_hole_categories(
     value: &DynamicValue,
     holes: &[RuntimeTemplateHole],
-) -> Result<(), u32> {
+) -> Result<(), RuntimeError> {
     let mut inferred = vec![None; holes.len()];
+    let mut check_hole = |id: u32, category: CategoryId| {
+        let declaration = holes
+            .get(id as usize)
+            .filter(|declaration| declaration.id == id)
+            .ok_or(RuntimeError::TemplateHoleCategoryConflict { id })?;
+        if declaration
+            .category
+            .is_some_and(|expected| expected != category)
+        {
+            return Err(RuntimeError::TemplateHoleCategoryConflict { id });
+        }
+        match inferred[id as usize] {
+            Some(previous) if previous != category => {
+                return Err(RuntimeError::TemplateHoleCategoryConflict { id });
+            },
+            Some(_) => {},
+            None => inferred[id as usize] = Some(category),
+        }
+        Ok(())
+    };
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
         match value {
-            DynamicValue::Term(term) => pending.extend(term.fields.iter()),
-            DynamicValue::TemplateHole { id, category } => {
-                let declaration = holes
-                    .get(*id as usize)
-                    .filter(|declaration| declaration.id == *id)
-                    .ok_or(*id)?;
-                if declaration
-                    .category
-                    .is_some_and(|expected| expected != *category)
-                {
-                    return Err(*id);
+            DynamicValue::Source { source, projection } => {
+                let mut conflict = None;
+                for event in source.view(*projection) {
+                    let event = event.map_err(|error| {
+                        RuntimeError::from(crate::DynamicValueEncodingError::SourceView(error))
+                    })?;
+                    if let crate::RuntimeSourceViewEvent::Value(
+                        crate::RuntimeSourceViewValue::Scalar(DynamicValue::TemplateHole {
+                            id,
+                            category,
+                        }),
+                    ) = event
+                    {
+                        if conflict.is_none() {
+                            conflict = check_hole(*id, *category).err();
+                        }
+                    }
                 }
-                match inferred[*id as usize] {
-                    Some(previous) if previous != *category => return Err(*id),
-                    Some(_) => {},
-                    None => inferred[*id as usize] = Some(*category),
+                if let Some(error) = conflict {
+                    return Err(error);
                 }
             },
+            DynamicValue::Term(term) => pending.extend(term.fields.iter()),
+            DynamicValue::TemplateHole { id, category } => check_hole(*id, *category)?,
             DynamicValue::Sequence(values) => pending.extend(values.iter()),
             DynamicValue::Collection { entries, .. } => pending.extend(entries.iter()),
-            DynamicValue::Text(_)
-            | DynamicValue::NativeVariable { .. }
-            | DynamicValue::Integer(_)
-            | DynamicValue::BigInt(_)
-            | DynamicValue::BigRat { .. }
-            | DynamicValue::FixedPoint { .. }
-            | DynamicValue::Boolean(_)
-            | DynamicValue::Bytes(_)
-            | DynamicValue::Unit => {},
+            _ => {},
         }
     }
+
     inferred
         .iter()
         .enumerate()
         .find(|(_, category)| category.is_none())
-        .map_or(Ok(()), |(id, _)| Err(id as u32))
+        .map_or(Ok(()), |(id, _)| {
+            Err(RuntimeError::TemplateHoleCategoryConflict { id: id as u32 })
+        })
 }
 
 fn lexer_transition(lexer: &crate::LexerImage, state: u32, byte: u8) -> Option<u32> {
@@ -1483,6 +1520,7 @@ impl<'a, 'b> ForestBuilder<'a, 'b> {
             for path in self.realize(root, &mut realization)? {
                 if path.values.len() == 1 {
                     output.push(WeightedParse {
+                        source: None,
                         syntax: path.values[0].syntax.clone(),
                         value: path.values[0].value.clone(),
                         weight: ParseWeight::Exact { cost: path.cost, rank: path.rank },
@@ -2294,13 +2332,125 @@ mod tests {
         RuntimeRuleSemantic, RuntimeSymbol, TokenDefinition,
     };
 
+    fn source_template_value(value: DynamicValue, malformed: bool) -> DynamicValue {
+        let origin = crate::RuntimeSourceOrigin {
+            grammar_fingerprint: [2; 32],
+            category: CategoryId(0),
+            engine_category: 0,
+            engine_rule: Some(0),
+            production: Some(ProductionId(0)),
+            authored: None,
+            span: SourceSpan::default(),
+        };
+        let leaf = crate::RuntimeSource::new(crate::RuntimeSourceNode {
+            origin: origin.clone(),
+            kind: crate::RuntimeSourceKind::Leaf { syntax: value, value: DynamicValue::Unit },
+        });
+        let source = if malformed {
+            crate::RuntimeSource::new(crate::RuntimeSourceNode {
+                origin,
+                kind: crate::RuntimeSourceKind::Action {
+                    head: crate::RuntimeSourceHead::Constructor(ConstructorId(0)),
+                    arguments: vec![crate::RuntimeSourceArgument {
+                        path: vec![0],
+                        payload: crate::RuntimeSourcePayload::Term(leaf),
+                    }],
+                    fields: vec![
+                        crate::RuntimeSourceField::Value { path: vec![0] },
+                        crate::RuntimeSourceField::Value { path: vec![1] },
+                    ],
+                    native_value: None,
+                },
+            })
+        } else {
+            leaf
+        };
+        DynamicValue::Source {
+            source,
+            projection: crate::RuntimeSourceProjection::Syntax,
+        }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_source_template_holes_preserve_the_single_conflict(category in 0u32..32, depth in 0usize..16, conflict in proptest::prelude::any::<bool>()) {
+            let holes = [RuntimeTemplateHole { id: 0, category: Some(CategoryId(category)) }];
+            let mut plain = DynamicValue::TemplateHole { id: 0, category: CategoryId(category + u32::from(conflict)) };
+            for _ in 0..depth {
+                plain = DynamicValue::Sequence(vec![DynamicValue::Text("prefix".into()), plain]);
+            }
+            let source = source_template_value(plain.clone(), false);
+            let expected = if conflict { Err(RuntimeError::TemplateHoleCategoryConflict { id: 0 }) } else { Ok(()) };
+            proptest::prop_assert_eq!(validate_template_hole_categories(&plain, &holes), expected.clone());
+            proptest::prop_assert_eq!(validate_template_hole_categories(&source, &holes), expected);
+        }
+    }
+
     #[test]
-    fn native_variable_publication_is_not_no_parse_or_silently_pruned() {
+    fn ordinary_template_holes_keep_reverse_first_error() {
+        let holes = [
+            RuntimeTemplateHole { id: 0, category: Some(CategoryId(0)) },
+            RuntimeTemplateHole { id: 1, category: Some(CategoryId(0)) },
+        ];
+        let value = DynamicValue::Sequence(vec![
+            DynamicValue::TemplateHole { id: 0, category: CategoryId(1) },
+            DynamicValue::TemplateHole { id: 1, category: CategoryId(1) },
+        ]);
+        assert_eq!(
+            validate_template_hole_categories(&value, &holes),
+            Err(RuntimeError::TemplateHoleCategoryConflict { id: 1 })
+        );
+    }
+
+    #[test]
+    fn malformed_source_template_refuses_the_complete_result() {
+        let holes = [RuntimeTemplateHole { id: 0, category: Some(CategoryId(0)) }];
+        for reverse in [false, true] {
+            for conflict_prefix in [false, true] {
+                let valid = DynamicValue::TemplateHole { id: 0, category: CategoryId(0) };
+                let prefix = if conflict_prefix {
+                    DynamicValue::TemplateHole { id: 0, category: CategoryId(1) }
+                } else {
+                    DynamicValue::Unit
+                };
+                let malformed = source_template_value(prefix, true);
+                let mut values = vec![valid, malformed];
+                if reverse {
+                    values.reverse();
+                }
+                let output = values
+                    .into_iter()
+                    .map(|syntax| WeightedParse {
+                        source: None,
+                        syntax,
+                        value: DynamicValue::Unit,
+                        weight: ParseWeight::Exact {
+                            cost: ExactParseCost::one(),
+                            rank: DerivationRank::default(),
+                        },
+                        production: None,
+                    })
+                    .collect();
+                assert_eq!(
+                    consistent_template_parses(output, &holes),
+                    Err(RuntimeError::DynamicValueEncoding(
+                        "invalid source view: MissingArgument".into()
+                    ))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn native_runtime_keys_remain_separate_from_portable_publication() {
         let native = DynamicValue::NativeVariable {
             category: CategoryId(0),
             variable: crate::native_variable::get_or_create_var("runtime-native-publication"),
         };
         let result = |value: DynamicValue| WeightedParse {
+            source: None,
             syntax: value.clone(),
             value,
             weight: ParseWeight::Exact {
@@ -2309,12 +2459,13 @@ mod tests {
             },
             production: None,
         };
-        assert_eq!(
-            normalize_weighted_output(
-                [result(DynamicValue::Unit), result(native.clone())].into_iter()
-            ),
-            Err(RuntimeError::NativeVariablePublication),
-        );
+        let normalized = normalize_weighted_output(
+            [result(DynamicValue::Unit), result(native.clone())].into_iter(),
+        )
+        .unwrap();
+        assert_eq!(normalized.len(), 2);
+        assert!(normalized.iter().any(|result| result.value == native));
+        assert!(postcard::to_allocvec(&native).is_err());
         let collections = [
             DynamicValue::Collection {
                 kind: crate::CollectionKind::Set,
@@ -2325,10 +2476,10 @@ mod tests {
                 entries: vec![],
             },
         ];
-        assert_eq!(
-            default_evaluate(&NativeEvaluation::Operator("concat".into()), &collections),
-            Err(crate::DynamicValueEncodingError::NativeVariable.to_string()),
-        );
+        let concatenated =
+            default_evaluate(&NativeEvaluation::Operator("concat".into()), &collections).unwrap();
+        assert_eq!(concatenated, collections[0]);
+        assert!(postcard::to_allocvec(&concatenated).is_err());
     }
 
     #[test]

@@ -44,6 +44,7 @@ fn native_variable_action_reuses_original_identity_and_argument_projection() {
 #[test]
 fn grouping_boundary_clears_only_production_top() {
     let original = OwnedTerm {
+        source: None,
         category: 7,
         production: Some(core::ProductionId(12)),
         syntax: DynamicValue::Text("recognized syntax".into()),
@@ -248,6 +249,7 @@ fn reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluati
         ];
         let inputs = [
             OwnedTerm {
+                source: None,
                 category: 0,
                 production: None,
                 syntax: DynamicValue::Text("left".into()),
@@ -255,6 +257,7 @@ fn reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluati
                 span: SPAN,
             },
             OwnedTerm {
+                source: None,
                 category: 0,
                 production: None,
                 syntax: DynamicValue::Text("right".into()),

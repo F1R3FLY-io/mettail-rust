@@ -256,6 +256,7 @@ mod tests {
         let leaf = |category| DynamicValue::NativeVariable { category, variable: variable.clone() };
         let carrier = |category, syntax: DynamicValue| -> Arc<dyn Any + Send + Sync> {
             Arc::new(OwnedTerm {
+                source: None,
                 category,
                 production: None,
                 value: syntax.clone(),

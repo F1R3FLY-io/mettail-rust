@@ -1,0 +1,261 @@
+{
+  "task": 14699,
+  "public_id": "mettail-m1-owned-source-value-carrier",
+  "implementation_status": "validation-passed-ready-for-scoped-commit",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+  "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+  "pre_edit_progress": 31390,
+  "plan_progress": 31371,
+  "new_proof": false,
+  "mapping": [
+    {
+      "laws": [
+        "source_clone_preserves_graph_and_handle",
+        "shared_handle_adds_no_second_heap_charge",
+        "mixed_node_charges_capacity_and_queues_all_children",
+        "complete_heap_scan_keeps_unique_node_ownership",
+        "dropping_shared_source_does_not_visit_descendants",
+        "unique_mixed_drop_only_schedules_detached_children"
+      ],
+      "file": "grammar-core/src/runtime_source/carrier_tests.rs",
+      "property": "generated_owned_shared_carrier_lifecycle",
+      "cases": 64,
+      "controls": [
+        "mixed_heap_counts_retained_action_storage_and_shared_diamonds_once",
+        "mixed_source_dynamic_chain_uses_a_small_stack",
+        "installed::tests::symbolic_template_cache_counts_shared_carriers_once_across_results"
+      ],
+      "oracle": "Check Arc identity and weak ownership. Count known retained capacities independently. Compare mixed views with ordinary exact values. Use one expected shared allocation charge across roots.",
+      "result": "passed",
+      "receipts": [
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-3.json"
+      ]
+    },
+    {
+      "laws": [
+        "runtime_collection_uses_the_existing_normalized_result",
+        "equal_closed_observations_keep_collection_normalization"
+      ],
+      "file": "grammar-core/src/runtime_source/carrier_tests.rs",
+      "property": "generated_owned_closed_collection_normalization",
+      "cases": 64,
+      "controls": [
+        "legacy_semantic_bytes_stay_exact_with_source_wrappers",
+        "malformed_source_views_have_total_exact_identity_and_refuse_keys"
+      ],
+      "oracle": "Compare ordinary inputs and Source-wrapped inputs through the existing collection worker. Compare legacy bytes with an independent preexisting node schema. Preserve exact order vectors, duplicate-map refusal, closed scope normalization, and portable refusal.",
+      "result": "passed",
+      "receipts": [
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.json"
+      ]
+    },
+    {
+      "component": 14696,
+      "laws": [
+        "closed_view_uses_the_original_leaf_worker",
+        "missing_input_refuses_the_complete_projection"
+      ],
+      "file": "grammar-core/src/runtime.rs",
+      "property": "generated_source_template_holes_preserve_the_single_conflict",
+      "cases": 64,
+      "controls": [
+        "ordinary_template_holes_keep_reverse_first_error",
+        "malformed_source_template_refuses_the_complete_result"
+      ],
+      "oracle": "Preserve the original ordinary stack traversal and its reverse first-conflict selection. Compare ordinary and Source-wrapped values only when one possible conflict gives the same diagnostic. Place a malformed Source before and after a valid parse, with and without an earlier hole conflict, and require complete-result refusal.",
+      "scope": "Reuse the checked complete view for Source traversal. No new template-hole law or ordinary traversal theorem is claimed.",
+      "result": "passed",
+      "receipts": [
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-1.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-2.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-3.json"
+      ]
+    }
+  ],
+  "reuse": [
+    {
+      "component": 14696,
+      "contract": "The closed view preserves selected paths, lexical frames, Syntax/Value projections, and complete errors."
+    },
+    {
+      "model": "RewriteIndexedScopeIdentity",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "source_sha256": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-identity-r1/proof-before-rust.json",
+      "contract": "Exact scope observations retain the pattern and body. Semantic scope observations retain arity and body. Optional presence remains distinct."
+    }
+  ],
+  "premises": [
+    "The immutable shared source graph is acyclic. Arc supplies the existing shared or unique ownership result.",
+    "The mixed scan includes every DynamicValue and Source child and every retained capacity. Saturating arithmetic preserves conservative charging.",
+    "The existing collection worker remains the normalization authority. These laws do not prove a new sorting algorithm.",
+    "Exact Eq/Hash preserves spans and native identity. Runtime semantic keys erase spans and use the existing free-name and closed-coordinate policy.",
+    "A malformed view contributes its emitted prefix and terminal error to exact Eq/Hash. Runtime key construction returns the error without bytes.",
+    "Source provenance comparison remains separate from DynamicValue equality.",
+    "Portable encoding does not admit Source or native variable payloads.",
+    "Provider construction and the generated owned semantic visitor are outside this component.",
+    "Template-hole checking retains the original ordinary traversal and declaration checks. Only Source edges consume the checked 14696 complete view. A Source branch retains its first hole conflict while completing the view.",
+    "The Source iterator can emit a prefix before its terminal error. Template parsing must reject the entire result on that error, including when another parse is valid."
+  ],
+  "checks": [
+    {
+      "filter": "runtime_source::carrier_tests::",
+      "new_tests": 6,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.json",
+      "executed_filter": "runtime_source::"
+    },
+    {
+      "filter": "installed::tests::symbolic_template_cache_counts_shared_carriers_once_across_results",
+      "new_tests": 1,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-3.json",
+      "executed_filter": "installed::tests::symbolic_template_cache_"
+    },
+    {
+      "filter": "dynamic::tests::",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-2.json",
+      "executed_filter": "dynamic::tests::"
+    },
+    {
+      "filter": "runtime_source::view::tests::",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.json",
+      "executed_filter": "runtime_source::"
+    },
+    {
+      "filter": "installed::tests::symbolic_template_cache_",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-3.json",
+      "executed_filter": "installed::tests::symbolic_template_cache_"
+    },
+    {
+      "filter": "runtime::tests::native_runtime_keys_remain_separate_from_portable_publication",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-4.json",
+      "executed_filter": "runtime::tests::native_runtime_keys_remain_separate_from_portable_publication"
+    },
+    {
+      "filter": "runtime::tests::generated_source_template_holes_preserve_the_single_conflict",
+      "new_tests": 1,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-1.json",
+      "executed_filter": "runtime::tests::generated_source_template_holes_preserve_the_single_conflict"
+    },
+    {
+      "filter": "runtime::tests::ordinary_template_holes_keep_reverse_first_error",
+      "new_tests": 1,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-2.json",
+      "executed_filter": "runtime::tests::ordinary_template_holes_keep_reverse_first_error"
+    },
+    {
+      "filter": "runtime::tests::malformed_source_template_refuses_the_complete_result",
+      "new_tests": 1,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-3.json",
+      "executed_filter": "runtime::tests::malformed_source_template_refuses_the_complete_result"
+    }
+  ],
+  "validation": {
+    "distinct_tests_passed": 29,
+    "failed": 0,
+    "ignored": 0,
+    "new_generated_properties": 3,
+    "cases_per_generated_property": 64,
+    "new_fixed_controls": 7,
+    "counting": "Count each executed test once. The check filters above overlap within the same receipt. Existing controls bring the total to 29.",
+    "scope": "Only rust-r3 checks 1\u20134 and rust-r4 checks 1\u20133 support this component. No 14701 result or full M1 completion is claimed.",
+    "receipts": [
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.json",
+        "receipt_sha256": "3130c1fccb4106e2e21dcb251e117e553b1e6acaf7f98815cc077f96bec016bc",
+        "tests_passed": 13,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-source-hashes.sha256",
+        "source_manifest_sha256": "d432793293535fdffe59e08aa4c65cd919e925e1312091231de4e5a8ee457f98",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-1.log",
+        "log_sha256": "8fa27e5fe2ae937052de677f9e3208c12095d2133cf4b987091a56b356a79fc3"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-2.json",
+        "receipt_sha256": "5f38504d819150303be83433dda3d5cd162ed1856ff32131f2f352bbaa25787a",
+        "tests_passed": 7,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-source-hashes.sha256",
+        "source_manifest_sha256": "d432793293535fdffe59e08aa4c65cd919e925e1312091231de4e5a8ee457f98",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-2.log",
+        "log_sha256": "c5d5c65b0034b2e510c455aa2addfee4a82f6537acdfa57785ed19c74d96e842"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-3.json",
+        "receipt_sha256": "006354ec43f2c551c603348aa2824a6e59d5b841951293bc5999f661b515f542",
+        "tests_passed": 5,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-source-hashes.sha256",
+        "source_manifest_sha256": "d432793293535fdffe59e08aa4c65cd919e925e1312091231de4e5a8ee457f98",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-3.log",
+        "log_sha256": "4bcc98230ddab0ab03f0cba69dc771650286b5236d9cabbdf60736e421c8f7b7"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-4.json",
+        "receipt_sha256": "8349a6b039d422433fcae4da4965ed694d27047b337ad15a790800d7e9240ad3",
+        "tests_passed": 1,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-source-hashes.sha256",
+        "source_manifest_sha256": "d432793293535fdffe59e08aa4c65cd919e925e1312091231de4e5a8ee457f98",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-4.log",
+        "log_sha256": "9f270797129acd63864cf2442219457cb96a9fadf6d51bd5a2732eca3ed9cda7"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-1.json",
+        "receipt_sha256": "9134ac8a91f5cbcf060b087bf52e704470d380ba5cfc4176f8f7f77d37c23ee3",
+        "tests_passed": 1,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-source-hashes.sha256",
+        "source_manifest_sha256": "cbd2f7d40cc6e2cb2d5cfe555d666184cf79ff74e19edea4b534b9e8b03f020b",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-1.log",
+        "log_sha256": "f7e9c890072a56a31b516e97c271220b0d4f47e211cc0fdc8eb2873309f85ff9"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-2.json",
+        "receipt_sha256": "9d438835fe2c3ffaff14893abe8fe296f1a32da2dc4516d58220d0b6f73d34b6",
+        "tests_passed": 1,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-source-hashes.sha256",
+        "source_manifest_sha256": "cbd2f7d40cc6e2cb2d5cfe555d666184cf79ff74e19edea4b534b9e8b03f020b",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-2.log",
+        "log_sha256": "bf4a7aed9e285aefa3704f6f3e7d303095f47c9440cc0e221e3e32ddc117c4ec"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-3.json",
+        "receipt_sha256": "4f766b210a7178f2786e0ddbba0b15aee32198d207ff9690eb3442c9914a2413",
+        "tests_passed": 1,
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-source-hashes.sha256",
+        "source_manifest_sha256": "cbd2f7d40cc6e2cb2d5cfe555d666184cf79ff74e19edea4b534b9e8b03f020b",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-3.log",
+        "log_sha256": "4ab02a82c46e654ce677e65555370966e4c32fad45d82091303dbb77b11de497"
+      }
+    ]
+  },
+  "final_carrier_source_hashes": {
+    "grammar-core/src/dynamic.rs": "9837c5a59ebdc5f1299888021443c044acdabc0ad65a4a0eb4a369e3e92465ec",
+    "grammar-core/src/runtime_source.rs": "70c2168eea14cd6048751c79b07aab57187f5141de3a8b226840556a9bdd19fb",
+    "grammar-core/src/runtime_source/view.rs": "3dd4a9eb0f4eb13227dcf28053d796a91d3a11935c62f53c4f8772df13004e74",
+    "grammar-core/src/runtime_source/carrier_tests.rs": "0caf8beb69a73575f128ecac84044827652c971fdcbae2f474670fe7c7b76f2c",
+    "grammar-core/src/runtime.rs": "1f4665ae6ba009928ca97e4e6c65a66b1d8cf503ccd2ba9d3974f199c1b306c2",
+    "grammar-core/src/installed.rs": "560aed89e362d879036f4f388c1d21e22a85fb35f2bca15109d840ad28183817",
+    "grammar-core/src/installed/tests/runtime_backend.rs": "4ed1e71e3f4537c0119b11a5c440839479f5bb2fb20d98e96276300dd7c7dce7",
+    "prattail/src/wpda_owned/actions.rs": "5a75d7944548f8881e04eceefa5fe36f756300dda5d3f225191379db7ebd6d14",
+    "prattail/src/wpda_owned/actions/tests.rs": "16da1738dc9549eecf05c3b8055776f483582c11dc6174288ad6dbfc1153c934",
+    "prattail/src/wpda_owned/backend.rs": "eceb6de4b2a06659c82ee51bbb5897c2467be08004dd890e81109a06755b2b27",
+    "rholang-codegen/src/dynamic_reflection.rs": "b6831c9a23397207b19b2ee0b94130c6b579f40da6ac79d9ae5fde68580e510f",
+    "rholang-runtime/src/language_install/tests/regex_quantifiers.rs": "bb8f95ff044c5116e25c15cdb88b8694d98e4ccc79097588966d07bfd01abe0e"
+  },
+  "source_boundary": "The final hashes use the rust-r4 source manifest. The r3 receipts retain their original runtime.rs hash before the hole delta. Supporting source fields and None initializers do not include retained provider construction or 14701 semantic-key changes."
+}

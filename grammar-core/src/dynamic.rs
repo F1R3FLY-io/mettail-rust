@@ -1,6 +1,8 @@
 use crate::{
     is_canonical_big_rational, is_canonical_signed_big_endian, CategoryId, CollectionKind,
-    ConstructorId, EvaluationMode, NativeEvaluation, TierDirective,
+    ConstructorId, EvaluationMode, NativeEvaluation, RuntimeSource, RuntimeSourceHead,
+    RuntimeSourceProjection, RuntimeSourceView, RuntimeSourceViewError, RuntimeSourceViewEvent,
+    RuntimeSourceViewValue, TierDirective,
 };
 use serde::{de::Error as _, ser::Error as _, Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
@@ -13,6 +15,10 @@ pub struct SourceSpan {
 }
 
 pub enum DynamicValue {
+    Source {
+        source: RuntimeSource,
+        projection: RuntimeSourceProjection,
+    },
     Term(Box<DynamicTerm>),
     /// Actual native free-variable identity. This ephemeral leaf is not a
     /// template hole and has no canonical semantic-image/wire projection yet.
@@ -54,6 +60,8 @@ pub enum DynamicValue {
 
 #[derive(Debug)]
 pub enum DynamicValueEncodingError {
+    Source,
+    SourceView(RuntimeSourceViewError),
     NativeVariable,
     InvalidNativeLiteral,
     Encode(postcard::Error),
@@ -62,6 +70,8 @@ pub enum DynamicValueEncodingError {
 impl fmt::Display for DynamicValueEncodingError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Source => formatter.write_str("source value has no portable projection"),
+            Self::SourceView(error) => write!(formatter, "invalid source view: {error:?}"),
             Self::NativeVariable => {
                 formatter.write_str("native variable has no portable identity projection")
             },
@@ -75,6 +85,8 @@ impl std::error::Error for DynamicValueEncodingError {}
 
 #[derive(Debug)]
 pub enum DynamicCollectionError {
+    Source,
+    SourceView(RuntimeSourceViewError),
     Encode(postcard::Error),
     NativeVariable,
     InvalidNativeLiteral,
@@ -86,6 +98,8 @@ pub enum DynamicCollectionError {
 impl From<DynamicValueEncodingError> for DynamicCollectionError {
     fn from(error: DynamicValueEncodingError) -> Self {
         match error {
+            DynamicValueEncodingError::Source => Self::Source,
+            DynamicValueEncodingError::SourceView(error) => Self::SourceView(error),
             DynamicValueEncodingError::NativeVariable => Self::NativeVariable,
             DynamicValueEncodingError::InvalidNativeLiteral => Self::InvalidNativeLiteral,
             DynamicValueEncodingError::Encode(error) => Self::Encode(error),
@@ -94,60 +108,16 @@ impl From<DynamicValueEncodingError> for DynamicCollectionError {
 }
 
 impl DynamicValue {
+    pub fn view(&self) -> RuntimeSourceView<'_> {
+        RuntimeSourceView::dynamic(self)
+    }
     /// Retained heap weight used by bounded symbolic-template memoization.
     /// Traversal is iterative, and every owned buffer is charged by capacity
     /// rather than length so spare allocation cannot evade the cache budget.
     pub(crate) fn retained_heap_weight(&self) -> usize {
-        let mut weight = 0usize;
-        let mut pending = vec![self];
-        while let Some(value) = pending.pop() {
-            match value {
-                Self::Term(term) => {
-                    weight = weight
-                        .saturating_add(std::mem::size_of::<DynamicTerm>())
-                        .saturating_add(
-                            term.fields
-                                .capacity()
-                                .saturating_mul(std::mem::size_of::<DynamicValue>()),
-                        );
-                    pending.extend(term.fields.iter());
-                },
-                Self::Sequence(values) => {
-                    weight = weight.saturating_add(
-                        values
-                            .capacity()
-                            .saturating_mul(std::mem::size_of::<DynamicValue>()),
-                    );
-                    pending.extend(values.iter());
-                },
-                Self::Collection { entries, .. } => {
-                    weight = weight.saturating_add(
-                        entries
-                            .capacity()
-                            .saturating_mul(std::mem::size_of::<DynamicValue>()),
-                    );
-                    pending.extend(entries.iter());
-                },
-                Self::Text(text) => weight = weight.saturating_add(text.capacity()),
-                Self::NativeVariable { variable, .. } => {
-                    if let Some(name) = &variable.pretty_name {
-                        weight = weight.saturating_add(name.capacity());
-                    }
-                },
-                Self::Bytes(bytes) => weight = weight.saturating_add(bytes.capacity()),
-                Self::BigInt(bytes) => weight = weight.saturating_add(bytes.capacity()),
-                Self::BigRat { numerator, denominator } => {
-                    weight = weight
-                        .saturating_add(numerator.capacity())
-                        .saturating_add(denominator.capacity());
-                },
-                Self::FixedPoint { unscaled, .. } => {
-                    weight = weight.saturating_add(unscaled.capacity())
-                },
-                Self::TemplateHole { .. } | Self::Integer(_) | Self::Boolean(_) | Self::Unit => {},
-            }
-        }
-        weight
+        let mut heap = crate::runtime_source::RetainedHeap::new();
+        heap.add_dynamic(self);
+        heap.finish()
     }
 
     pub fn semantic_key(&self) -> Result<Vec<u8>, DynamicValueEncodingError> {
@@ -176,6 +146,11 @@ impl DynamicValue {
         let mut order = Vec::new();
         match kind {
             CollectionKind::List => {
+                for entry in &entries {
+                    for event in entry.view() {
+                        event.map_err(DynamicCollectionError::SourceView)?;
+                    }
+                }
                 if RETAIN {
                     order.extend(0..entries.len());
                 }
@@ -210,16 +185,24 @@ impl DynamicValue {
                     .into_iter()
                     .enumerate()
                     .map(|(index, entry)| {
-                        let DynamicValue::Sequence(pair) = &entry else {
-                            return Err(DynamicCollectionError::InvalidMapEntry);
-                        };
-                        if pair.len() != 2 {
-                            return Err(DynamicCollectionError::InvalidMapEntry);
+                        let mut view = entry.view();
+                        match view.next() {
+                            Some(Ok(RuntimeSourceViewEvent::Value(
+                                RuntimeSourceViewValue::Sequence(2),
+                            ))) => {},
+                            Some(Err(error)) => {
+                                return Err(DynamicCollectionError::SourceView(error))
+                            },
+                            _ => return Err(DynamicCollectionError::InvalidMapEntry),
                         }
-                        pair[0]
-                            .semantic_key()
-                            .map(|key| (key, entry, index))
-                            .map_err(DynamicCollectionError::from)
+                        let key = SemanticFlatValueV1::from_events(&mut view, true)
+                            .map_err(DynamicCollectionError::from)?;
+                        for event in view {
+                            event.map_err(DynamicCollectionError::SourceView)?;
+                        }
+                        let key =
+                            postcard::to_allocvec(&key).map_err(DynamicCollectionError::Encode)?;
+                        Ok((key, entry, index))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 keyed.sort_by(|left, right| left.0.cmp(&right.0));
@@ -263,37 +246,25 @@ impl DynamicValue {
         }
     }
 
-    fn move_children_to(&mut self, pending: &mut Vec<DynamicValue>) {
+    pub(crate) fn detach_children(&mut self, pending: &mut Vec<crate::runtime_source::MixedOwned>) {
+        use crate::runtime_source::MixedOwned;
         match self {
-            Self::Term(term) => pending.append(&mut term.fields),
-            Self::Sequence(values) => pending.append(values),
-            Self::Collection { entries, .. } => pending.append(entries),
-            Self::TemplateHole { .. }
-            | Self::NativeVariable { .. }
-            | Self::Text(_)
-            | Self::Integer(_)
-            | Self::Boolean(_)
-            | Self::Bytes(_)
-            | Self::BigInt(_)
-            | Self::BigRat { .. }
-            | Self::FixedPoint { .. }
-            | Self::Unit => {},
+            Self::Source { source, .. } => source.detach(pending),
+            Self::Term(term) => pending.extend(term.fields.drain(..).map(MixedOwned::Dynamic)),
+            Self::Sequence(values) => pending.extend(values.drain(..).map(MixedOwned::Dynamic)),
+            Self::Collection { entries, .. } => {
+                pending.extend(entries.drain(..).map(MixedOwned::Dynamic))
+            },
+            _ => {},
         }
     }
 }
 
-/// Dropping a deeply nested run-time term must consume the Rust stack at a
-/// constant depth. Children are detached before each node is dropped, leaving
-/// the authoritative pushdown traversal in this heap-backed work vector.
 impl Drop for DynamicValue {
     fn drop(&mut self) {
         let mut pending = Vec::new();
-        self.move_children_to(&mut pending);
-        while let Some(mut value) = pending.pop() {
-            value.move_children_to(&mut pending);
-            // `value` now contains no owned child values. Its nested `drop`
-            // invocation therefore has constant depth and an empty work list.
-        }
+        self.detach_children(&mut pending);
+        crate::runtime_source::drop_mixed(pending);
     }
 }
 
@@ -316,6 +287,10 @@ impl Clone for DynamicValue {
         while let Some(task) = tasks.pop() {
             match task {
                 Task::Visit(value) => match value {
+                    Self::Source { source, projection } => values.push(Self::Source {
+                        source: source.clone(),
+                        projection: *projection,
+                    }),
                     Self::Term(term) => {
                         tasks.push(Task::Term {
                             category: term.category,
@@ -395,65 +370,76 @@ impl Clone for DynamicValue {
     }
 }
 
+#[derive(PartialEq, Eq, Hash)]
+enum ExactViewEvent<'a> {
+    Term(CategoryId, RuntimeSourceHead, SourceSpan, usize),
+    Sequence(usize),
+    Collection(CollectionKind, usize),
+    Scope(&'a [moniker::FreeVar<String>], bool),
+    Optional(bool),
+    FreeVariable(CategoryId, &'a moniker::FreeVar<String>),
+    BoundVariable(CategoryId, moniker::BoundVar<String>),
+    TemplateHole(u32, CategoryId),
+    Text(&'a str),
+    Integer(i128),
+    Boolean(bool),
+    Bytes(&'a [u8]),
+    Unit,
+    BigInt(&'a [u8]),
+    BigRat(&'a [u8], &'a [u8]),
+    FixedPoint(&'a [u8], u32),
+    End,
+    Error(RuntimeSourceViewError),
+}
+
+fn exact_event(
+    event: Result<RuntimeSourceViewEvent<'_>, RuntimeSourceViewError>,
+) -> ExactViewEvent<'_> {
+    use RuntimeSourceViewValue as V;
+    match event {
+        Err(error) => ExactViewEvent::Error(error),
+        Ok(RuntimeSourceViewEvent::End) => ExactViewEvent::End,
+        Ok(RuntimeSourceViewEvent::Value(value)) => match value {
+            V::Term { category, head, span, fields, .. } => {
+                ExactViewEvent::Term(category, head, span, fields)
+            },
+            V::Sequence(length) => ExactViewEvent::Sequence(length),
+            V::Collection { kind, length } => ExactViewEvent::Collection(kind, length),
+            V::Scope { variables, multiple } => ExactViewEvent::Scope(variables, multiple),
+            V::Optional(present) => ExactViewEvent::Optional(present),
+            V::FreeVariable { category, variable } => {
+                ExactViewEvent::FreeVariable(category, variable)
+            },
+            V::BoundVariable { category, variable } => {
+                ExactViewEvent::BoundVariable(category, variable)
+            },
+            V::Text(text) => ExactViewEvent::Text(text),
+            V::Unit => ExactViewEvent::Unit,
+            V::Scalar(value) => match value {
+                DynamicValue::TemplateHole { id, category } => {
+                    ExactViewEvent::TemplateHole(*id, *category)
+                },
+                DynamicValue::Integer(value) => ExactViewEvent::Integer(*value),
+                DynamicValue::Boolean(value) => ExactViewEvent::Boolean(*value),
+                DynamicValue::Bytes(value) => ExactViewEvent::Bytes(value),
+                DynamicValue::BigInt(value) => ExactViewEvent::BigInt(value),
+                DynamicValue::BigRat { numerator, denominator } => {
+                    ExactViewEvent::BigRat(numerator, denominator)
+                },
+                DynamicValue::FixedPoint { unscaled, scale } => {
+                    ExactViewEvent::FixedPoint(unscaled, *scale)
+                },
+                _ => unreachable!("the closed view emits only scalar dynamic leaves"),
+            },
+        },
+    }
+}
+
 impl PartialEq for DynamicValue {
     fn eq(&self, other: &Self) -> bool {
-        let mut pending = vec![(self, other)];
-        while let Some((left, right)) = pending.pop() {
-            match (left, right) {
-                (Self::Term(left), Self::Term(right)) => {
-                    if left.category != right.category
-                        || left.constructor != right.constructor
-                        || left.span != right.span
-                        || left.fields.len() != right.fields.len()
-                    {
-                        return false;
-                    }
-                    pending.extend(left.fields.iter().zip(&right.fields));
-                },
-                (
-                    Self::TemplateHole { id: left_id, category: left_category },
-                    Self::TemplateHole { id: right_id, category: right_category },
-                ) if left_id == right_id && left_category == right_category => {},
-                (
-                    Self::NativeVariable { category: left_category, variable: left },
-                    Self::NativeVariable {
-                        category: right_category,
-                        variable: right,
-                    },
-                ) if left_category == right_category && left == right => {},
-                (Self::Sequence(left), Self::Sequence(right)) => {
-                    if left.len() != right.len() {
-                        return false;
-                    }
-                    pending.extend(left.iter().zip(right));
-                },
-                (
-                    Self::Collection { kind: left_kind, entries: left },
-                    Self::Collection { kind: right_kind, entries: right },
-                ) => {
-                    if left_kind != right_kind || left.len() != right.len() {
-                        return false;
-                    }
-                    pending.extend(left.iter().zip(right));
-                },
-                (Self::Text(left), Self::Text(right)) if left == right => {},
-                (Self::Integer(left), Self::Integer(right)) if left == right => {},
-                (Self::Boolean(left), Self::Boolean(right)) if left == right => {},
-                (Self::Bytes(left), Self::Bytes(right)) if left == right => {},
-                (Self::BigInt(left), Self::BigInt(right)) if left == right => {},
-                (
-                    Self::BigRat { numerator: ln, denominator: ld },
-                    Self::BigRat { numerator: rn, denominator: rd },
-                ) if ln == rn && ld == rd => {},
-                (
-                    Self::FixedPoint { unscaled: lu, scale: ls },
-                    Self::FixedPoint { unscaled: ru, scale: rs },
-                ) if lu == ru && ls == rs => {},
-                (Self::Unit, Self::Unit) => {},
-                _ => return false,
-            }
-        }
-        true
+        self.view()
+            .map(exact_event)
+            .eq(other.view().map(exact_event))
     }
 }
 
@@ -461,70 +447,8 @@ impl Eq for DynamicValue {}
 
 impl Hash for DynamicValue {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        let mut pending = vec![self];
-        while let Some(value) = pending.pop() {
-            match value {
-                Self::Term(term) => {
-                    0u8.hash(state);
-                    term.category.hash(state);
-                    term.constructor.hash(state);
-                    term.span.hash(state);
-                    term.fields.len().hash(state);
-                    pending.extend(term.fields.iter().rev());
-                },
-                Self::TemplateHole { id, category } => {
-                    1u8.hash(state);
-                    id.hash(state);
-                    category.hash(state);
-                },
-                Self::Sequence(values) => {
-                    2u8.hash(state);
-                    values.len().hash(state);
-                    pending.extend(values.iter().rev());
-                },
-                Self::Collection { kind, entries } => {
-                    3u8.hash(state);
-                    kind.hash(state);
-                    entries.len().hash(state);
-                    pending.extend(entries.iter().rev());
-                },
-                Self::Text(value) => {
-                    4u8.hash(state);
-                    value.hash(state);
-                },
-                Self::Integer(value) => {
-                    5u8.hash(state);
-                    value.hash(state);
-                },
-                Self::Boolean(value) => {
-                    6u8.hash(state);
-                    value.hash(state);
-                },
-                Self::Bytes(value) => {
-                    7u8.hash(state);
-                    value.hash(state);
-                },
-                Self::Unit => 8u8.hash(state),
-                Self::NativeVariable { category, variable } => {
-                    9u8.hash(state);
-                    category.hash(state);
-                    variable.hash(state);
-                },
-                Self::BigInt(value) => {
-                    10u8.hash(state);
-                    value.hash(state);
-                },
-                Self::BigRat { numerator, denominator } => {
-                    11u8.hash(state);
-                    numerator.hash(state);
-                    denominator.hash(state);
-                },
-                Self::FixedPoint { unscaled, scale } => {
-                    12u8.hash(state);
-                    unscaled.hash(state);
-                    scale.hash(state);
-                },
-            }
+        for event in self.view() {
+            exact_event(event).hash(state);
         }
     }
 }
@@ -541,6 +465,9 @@ impl fmt::Debug for DynamicValue {
             match task {
                 Task::Text(text) => formatter.write_str(text)?,
                 Task::Value(value) => match value {
+                    Self::Source { source, projection } => {
+                        write!(formatter, "Source({source:?}, {projection:?})")?
+                    },
                     Self::Term(term) => {
                         write!(
                             formatter,
@@ -647,6 +574,7 @@ impl FlatDynamicValueV1 {
         let mut pending = vec![value];
         while let Some(value) = pending.pop() {
             nodes.push(match value {
+                DynamicValue::Source { .. } => return Err(DynamicValueEncodingError::Source),
                 DynamicValue::Term(term) => {
                     pending.extend(term.fields.iter().rev());
                     FlatDynamicNodeV1::Term {
@@ -837,41 +765,118 @@ enum SemanticFlatNodeV1 {
         unscaled: Vec<u8>,
         scale: u32,
     },
+    Synthetic {
+        category: CategoryId,
+        role: u8,
+        domain: CategoryId,
+        children: u32,
+    },
+    Scope {
+        arity: usize,
+        multiple: bool,
+    },
+    Optional(bool),
+    FreeVariable {
+        category: CategoryId,
+        name: Option<String>,
+    },
+    BoundVariable {
+        category: CategoryId,
+        scope: u32,
+        binder: u32,
+    },
 }
 
 impl SemanticFlatValueV1 {
     fn from_value(value: &DynamicValue) -> Result<Self, DynamicValueEncodingError> {
+        Self::from_events(&mut value.view(), false)
+    }
+
+    fn from_events<'a>(
+        events: &mut impl Iterator<Item = Result<RuntimeSourceViewEvent<'a>, RuntimeSourceViewError>>,
+        one: bool,
+    ) -> Result<Self, DynamicValueEncodingError> {
         let mut nodes = Vec::new();
-        let mut pending = vec![value];
-        while let Some(value) = pending.pop() {
-            nodes.push(match value {
-                DynamicValue::Term(term) => {
-                    pending.extend(term.fields.iter().rev());
-                    SemanticFlatNodeV1::Term {
-                        category: term.category,
-                        constructor: term.constructor,
-                        children: u32::try_from(term.fields.len()).unwrap_or(u32::MAX),
+        let mut depth = 0usize;
+        for event in events {
+            let event = event.map_err(DynamicValueEncodingError::SourceView)?;
+            match event {
+                RuntimeSourceViewEvent::End => {
+                    depth -= 1;
+                    if one && depth == 0 {
+                        break;
                     }
                 },
+                RuntimeSourceViewEvent::Value(value) => {
+                    depth += 1;
+                    nodes.push(Self::node(value)?);
+                },
+            }
+        }
+        Ok(Self {
+            version: FLAT_DYNAMIC_VALUE_VERSION,
+            nodes,
+        })
+    }
+
+    fn node(
+        value: RuntimeSourceViewValue<'_>,
+    ) -> Result<SemanticFlatNodeV1, DynamicValueEncodingError> {
+        use RuntimeSourceViewValue as V;
+        Ok(match value {
+            V::Term {
+                category,
+                head: RuntimeSourceHead::Constructor(constructor),
+                fields,
+                ..
+            } => SemanticFlatNodeV1::Term {
+                category,
+                constructor,
+                children: u32::try_from(fields).unwrap_or(u32::MAX),
+            },
+            V::Term { category, head, fields, .. } => {
+                let (role, domain) = match head {
+                    RuntimeSourceHead::Apply { domain } => (0, domain),
+                    RuntimeSourceHead::MApply { domain } => (1, domain),
+                    RuntimeSourceHead::Lam { domain } => (2, domain),
+                    RuntimeSourceHead::Constructor(_) => unreachable!(),
+                };
+                SemanticFlatNodeV1::Synthetic {
+                    category,
+                    role,
+                    domain,
+                    children: u32::try_from(fields).unwrap_or(u32::MAX),
+                }
+            },
+            V::Sequence(length) => {
+                SemanticFlatNodeV1::Sequence(u32::try_from(length).unwrap_or(u32::MAX))
+            },
+            V::Collection { kind, length } => SemanticFlatNodeV1::Collection {
+                kind,
+                children: u32::try_from(length).unwrap_or(u32::MAX),
+            },
+            V::Scope { variables, multiple } => {
+                SemanticFlatNodeV1::Scope { arity: variables.len(), multiple }
+            },
+            V::Optional(present) => SemanticFlatNodeV1::Optional(present),
+            V::FreeVariable { category, variable } => SemanticFlatNodeV1::FreeVariable {
+                category,
+                name: variable.pretty_name.clone(),
+            },
+            V::BoundVariable { category, variable } => SemanticFlatNodeV1::BoundVariable {
+                category,
+                scope: variable.scope.0,
+                binder: variable.binder.0,
+            },
+            V::Text(value) => SemanticFlatNodeV1::Text(value.to_owned()),
+            V::Unit => SemanticFlatNodeV1::Unit,
+            V::Scalar(value) => match value {
                 DynamicValue::TemplateHole { id, category } => {
                     SemanticFlatNodeV1::TemplateHole { id: *id, category: *category }
                 },
-                DynamicValue::Sequence(values) => {
-                    pending.extend(values.iter().rev());
-                    SemanticFlatNodeV1::Sequence(u32::try_from(values.len()).unwrap_or(u32::MAX))
-                },
-                DynamicValue::Collection { kind, entries } => {
-                    pending.extend(entries.iter().rev());
-                    SemanticFlatNodeV1::Collection {
-                        kind: *kind,
-                        children: u32::try_from(entries.len()).unwrap_or(u32::MAX),
-                    }
-                },
-                DynamicValue::Text(value) => SemanticFlatNodeV1::Text(value.clone()),
                 DynamicValue::Integer(value) => SemanticFlatNodeV1::Integer(*value),
                 DynamicValue::Boolean(value) => SemanticFlatNodeV1::Boolean(*value),
                 DynamicValue::Bytes(value) => SemanticFlatNodeV1::Bytes(value.clone()),
-                DynamicValue::Unit => SemanticFlatNodeV1::Unit,
                 DynamicValue::BigInt(value) => {
                     if !is_canonical_signed_big_endian(value) {
                         return Err(DynamicValueEncodingError::InvalidNativeLiteral);
@@ -896,14 +901,8 @@ impl SemanticFlatValueV1 {
                         scale: *scale,
                     }
                 },
-                DynamicValue::NativeVariable { .. } => {
-                    return Err(DynamicValueEncodingError::NativeVariable)
-                },
-            });
-        }
-        Ok(Self {
-            version: FLAT_DYNAMIC_VALUE_VERSION,
-            nodes,
+                _ => unreachable!("the closed view emits only scalar dynamic leaves"),
+            },
         })
     }
 }
@@ -1008,7 +1007,7 @@ mod tests {
         value.clone().hash(&mut second);
         assert_eq!(first.finish(), second.finish());
         let nested = DynamicValue::Sequence(vec![value.clone()]);
-        assert!(matches!(nested.semantic_key(), Err(DynamicValueEncodingError::NativeVariable)));
+        assert!(nested.semantic_key().is_ok());
         assert!(postcard::to_allocvec(&nested).is_err());
         assert!(matches!(
             FlatDynamicValueV1::from_value(&nested),
@@ -1017,19 +1016,14 @@ mod tests {
         let list = DynamicValue::collection(CollectionKind::List, vec![value.clone()]).unwrap();
         assert_eq!(list, list.clone());
         for kind in [CollectionKind::Bag, CollectionKind::Set] {
-            assert!(matches!(
-                DynamicValue::collection(kind, vec![value.clone()]),
-                Err(DynamicCollectionError::NativeVariable)
-            ));
+            assert!(DynamicValue::collection(kind, vec![value.clone()]).is_ok());
         }
         for kind in [CollectionKind::Map, CollectionKind::PathMap] {
-            assert!(matches!(
-                DynamicValue::collection(
-                    kind,
-                    vec![DynamicValue::Sequence(vec![value.clone(), DynamicValue::Unit])]
-                ),
-                Err(DynamicCollectionError::NativeVariable)
-            ));
+            assert!(DynamicValue::collection(
+                kind,
+                vec![DynamicValue::Sequence(vec![value.clone(), DynamicValue::Unit])]
+            )
+            .is_ok());
         }
     }
 

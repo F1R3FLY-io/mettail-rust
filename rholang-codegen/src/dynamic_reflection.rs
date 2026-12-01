@@ -31,6 +31,7 @@ pub(crate) const PATHMAP_LABEL: &str = "^dynamic-pathmap";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DynamicReflectionError {
+    SourceValuePublication,
     NativeVariablePublication,
     InvalidNativeLiteral,
     UnknownConstructor(u32),
@@ -54,6 +55,9 @@ pub enum DynamicReflectionError {
 impl std::fmt::Display for DynamicReflectionError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::SourceValuePublication => {
+                formatter.write_str("source value has no portable projection")
+            },
             Self::NativeVariablePublication => {
                 formatter.write_str("native variable has no portable identity projection")
             },
@@ -141,6 +145,9 @@ pub fn dynamic_template_hole_categories(
             },
             DynamicValue::Sequence(values) => pending.extend(values.iter()),
             DynamicValue::Collection { entries, .. } => pending.extend(entries.iter()),
+            DynamicValue::Source { .. } => {
+                return Err(DynamicReflectionError::SourceValuePublication)
+            },
             DynamicValue::NativeVariable { .. } => {
                 return Err(DynamicReflectionError::NativeVariablePublication)
             },
@@ -210,6 +217,9 @@ pub fn dynamic_syntax_to_ground_term(
     while let Some(task) = tasks.pop() {
         match task {
             Task::Visit(value) => match value {
+                DynamicValue::Source { .. } => {
+                    return Err(DynamicReflectionError::SourceValuePublication)
+                },
                 DynamicValue::NativeVariable { .. } => {
                     return Err(DynamicReflectionError::NativeVariablePublication)
                 },

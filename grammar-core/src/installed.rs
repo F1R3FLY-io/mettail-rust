@@ -637,13 +637,16 @@ fn symbolic_template_weight(parses: &Vec<WeightedParse>) -> usize {
     let mut weight = parses
         .capacity()
         .saturating_mul(std::mem::size_of::<WeightedParse>());
+    let mut heap = crate::runtime_source::RetainedHeap::new();
     for parse in parses {
-        weight = weight
-            .saturating_add(parse.syntax.retained_heap_weight())
-            .saturating_add(parse.value.retained_heap_weight())
-            .saturating_add(parse.weight.retained_heap_weight());
+        heap.add_dynamic(&parse.syntax);
+        heap.add_dynamic(&parse.value);
+        if let Some(source) = &parse.source {
+            heap.add_source(source);
+        }
+        weight = weight.saturating_add(parse.weight.retained_heap_weight());
     }
-    weight
+    weight.saturating_add(heap.finish())
 }
 
 /// Check structural composition once before either image becomes immutable
@@ -3358,6 +3361,7 @@ mod tests {
             _policy: RuntimePolicy,
         ) -> Result<Vec<WeightedParse>, RuntimeError> {
             Ok(vec![WeightedParse {
+                source: None,
                 syntax: crate::DynamicValue::Unit,
                 value: crate::DynamicValue::Unit,
                 weight: crate::ParseWeight::Exact {
@@ -3523,8 +3527,74 @@ mod tests {
         std::mem::forget(grammar);
     }
 
+    #[test]
+    fn symbolic_template_cache_counts_retained_source() {
+        let mut parses = vec![unit_weighted_parse()];
+        let original = symbolic_template_weight(&parses);
+        let source = crate::RuntimeSource::new(crate::RuntimeSourceNode {
+            origin: crate::RuntimeSourceOrigin {
+                grammar_fingerprint: [7; 32],
+                category: crate::CategoryId(0),
+                engine_category: 0,
+                engine_rule: Some(0),
+                production: Some(crate::ProductionId(0)),
+                authored: None,
+                span: crate::SourceSpan::default(),
+            },
+            kind: crate::RuntimeSourceKind::Leaf {
+                syntax: crate::DynamicValue::Text("source payload".repeat(32)),
+                value: crate::DynamicValue::Integer(7),
+            },
+        });
+        let retained = source.retained_heap_weight();
+        assert!(retained > 0);
+        parses[0].source = Some(source);
+        assert_eq!(symbolic_template_weight(&parses), original + retained);
+    }
+
+    #[test]
+    fn symbolic_template_cache_counts_shared_carriers_once_across_results() {
+        let mut text = String::with_capacity(97);
+        text.push_str("shared");
+        let source_weight = std::mem::size_of::<crate::RuntimeSourceNode>()
+            + 2 * std::mem::size_of::<usize>()
+            + text.capacity();
+        let source = crate::RuntimeSource::new(crate::RuntimeSourceNode {
+            origin: crate::RuntimeSourceOrigin {
+                grammar_fingerprint: [7; 32],
+                category: crate::CategoryId(0),
+                engine_category: 0,
+                engine_rule: Some(0),
+                production: Some(crate::ProductionId(0)),
+                authored: None,
+                span: crate::SourceSpan::default(),
+            },
+            kind: crate::RuntimeSourceKind::Leaf {
+                syntax: crate::DynamicValue::Text(text),
+                value: crate::DynamicValue::Integer(7),
+            },
+        });
+        let mut parses = Vec::with_capacity(5);
+        for _ in 0..3 {
+            let mut parse = unit_weighted_parse();
+            parse.source = Some(source.clone());
+            parse.syntax = crate::DynamicValue::Source {
+                source: source.clone(),
+                projection: crate::RuntimeSourceProjection::Syntax,
+            };
+            parse.value = crate::DynamicValue::Source {
+                source: source.clone(),
+                projection: crate::RuntimeSourceProjection::Value,
+            };
+            parses.push(parse);
+        }
+        let expected = parses.capacity() * std::mem::size_of::<WeightedParse>() + source_weight;
+        assert_eq!(symbolic_template_weight(&parses), expected);
+    }
+
     fn unit_weighted_parse() -> WeightedParse {
         WeightedParse {
+            source: None,
             syntax: crate::DynamicValue::Unit,
             value: crate::DynamicValue::Unit,
             weight: crate::ParseWeight::Exact {
@@ -3943,6 +4013,7 @@ mod tests {
                 .revoke(authority)
                 .expect("revocation during parse");
             Ok(vec![WeightedParse {
+                source: None,
                 syntax: crate::DynamicValue::Unit,
                 value: crate::DynamicValue::Unit,
                 weight: crate::ParseWeight::Exact {

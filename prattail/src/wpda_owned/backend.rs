@@ -394,6 +394,7 @@ impl RuntimeParserBackend for PreparedBackend {
                     ));
                 }
                 output.push(WeightedParse {
+                    source: term.source.clone(),
                     syntax: term.syntax.clone(),
                     value: term.value.clone(),
                     weight: ParseWeight::SharedWpda(weight),

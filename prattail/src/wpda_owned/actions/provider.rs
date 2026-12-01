@@ -453,6 +453,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
             DynamicValue::collection(kind, items.iter().map(|item| item.value.clone()).collect())
                 .map_err(Self::collection_error)?;
         Ok(Some(OwnedTerm {
+            source: None,
             category: ANY_CAT,
             production: None,
             syntax,

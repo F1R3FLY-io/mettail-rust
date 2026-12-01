@@ -1789,6 +1789,7 @@ proptest::proptest! {
                 vec![generated_arg], |builder, args| engine.execute_action_with_context(0, 0, builder, args, context)).unwrap();
             let owned_arg = ActionArg::Term {
                 value: Arc::new(OwnedTerm {
+                    source: None,
                     category: if wrong_category { 0 } else { 1 }, production: None,
                     syntax: core::DynamicValue::Text(text.clone()), value: core::DynamicValue::Text(text.clone()),
                     span: core::SourceSpan { start: 0, end: 1 },

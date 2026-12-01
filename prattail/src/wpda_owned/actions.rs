@@ -24,6 +24,7 @@ pub use provider::{OwnedActionBuildError, OwnedActionProvider};
 /// recognized constructor or structural holes retained in `syntax`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OwnedTerm {
+    pub source: Option<mettail_grammar_core::RuntimeSource>,
     pub category: u16,
     /// Exact authored production when one fired; tokens/holes and transparent
     /// unranked boundaries carry None, never a fabricated grouping production.
@@ -55,6 +56,7 @@ fn native_variable(
     let variable = mettail_grammar_core::native_variable::get_or_create_var(name);
     let value = DynamicValue::NativeVariable { category: core_category, variable };
     OwnedTerm {
+        source: None,
         category,
         production: None,
         syntax: value.clone(),
@@ -98,6 +100,7 @@ pub fn decode_token(
         .decode_token(token, text)
         .map_err(ActionInvocationError::RuntimeSemantic)?;
     Ok(OwnedTerm {
+        source: None,
         category,
         production: None,
         syntax: value.clone(),
@@ -117,6 +120,7 @@ pub fn structural_hole(
 ) -> OwnedTerm {
     let value = DynamicValue::TemplateHole { id, category: core_category };
     OwnedTerm {
+        source: None,
         category,
         production: None,
         syntax: value.clone(),
@@ -167,6 +171,7 @@ pub fn reduce(
         DynamicValue::Term(Box::new(semantic_term))
     };
     Ok(OwnedTerm {
+        source: None,
         category,
         production: None,
         syntax: DynamicValue::Term(Box::new(syntax_term)),

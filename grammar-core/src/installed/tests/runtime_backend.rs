@@ -110,6 +110,7 @@ impl RuntimeParserBackend for RecordingBackend {
             category: hole.category.expect("fixture declares its hole category"),
         });
         Ok(vec![WeightedParse {
+            source: None,
             syntax: value.clone(),
             value,
             weight: ParseWeight::SharedWpda(original_weight()),

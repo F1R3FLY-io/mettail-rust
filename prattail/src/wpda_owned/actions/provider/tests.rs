@@ -608,6 +608,7 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
     };
     let item = |number| ActionArg::Term {
         value: std::sync::Arc::new(OwnedTerm {
+            source: None,
             category: 0,
             production: None,
             syntax: DynamicValue::Text(format!("s{number}")),
