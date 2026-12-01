@@ -74,17 +74,17 @@ fn grouping_boundary_clears_only_production_top() {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum Call {
+pub(super) enum Call {
     Decode(String),
     Evaluate(Vec<DynamicValue>, SourceSpan),
 }
 
 #[derive(Default)]
-struct RecordingHost {
-    calls: Mutex<Vec<Call>>,
-    fail_native: bool,
-    revoke_native: bool,
-    changed: AtomicBool,
+pub(super) struct RecordingHost {
+    pub(super) calls: Mutex<Vec<Call>>,
+    pub(super) fail_native: bool,
+    pub(super) revoke_native: bool,
+    pub(super) changed: AtomicBool,
 }
 
 impl core::RuntimeHost for RecordingHost {
@@ -191,7 +191,7 @@ fn grammar() -> core::GrammarCoreV1 {
     grammar
 }
 
-fn with_session<T>(
+pub(super) fn with_session<T>(
     host: &dyn core::RuntimeHost,
     run: impl FnOnce(&RuntimeLexicalSession<'_, '_, '_>, &ReductionPlan) -> T,
 ) -> T {
@@ -558,4 +558,315 @@ fn owned_walker_publishes_native_failure_and_capability_revocation_as_errors() {
             vec![Call::Evaluate(vec![], SPAN)]
         );
     }
+}
+
+pub(super) type TestDescriptors =
+    crate::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors<
+        for<'event> fn(
+            crate::wpda_rule_analysis::authored_synthesis::AuthoredSynthesisEvent<'event>,
+        ) -> Result<(), std::convert::Infallible>,
+    >;
+
+pub(super) fn with_authored_action_source(
+    grammar: &core::GrammarCoreV1,
+    occurrences: &[usize],
+    input: &str,
+    test: impl FnOnce(
+        &crate::wpda_owned::source::OwnedTokenSource<'_, '_, '_, '_>,
+        &mut TestDescriptors,
+    ),
+) {
+    use crate::wpda_owned::source::{OwnedTokenSource, SourceAdapterLimits};
+    use crate::wpda_rule_analysis::authored_descriptors::{
+        derive_authored_descriptors, DescriptorOptions,
+    };
+    use crate::wpda_rule_analysis::authored_synthesis::{
+        derive_authored_rules, AuthoredSynthesisEvent,
+    };
+    use std::convert::Infallible;
+    let policy: for<'event> fn(AuthoredSynthesisEvent<'event>) -> Result<(), Infallible> =
+        |_| Ok(());
+    let synthesis = derive_authored_rules(grammar, occurrences, policy).unwrap();
+    let mut descriptors = derive_authored_descriptors(
+        grammar,
+        occurrences,
+        synthesis,
+        DescriptorOptions {
+            crosscat_lex_compat_gate: true,
+            prefix_factoring: false,
+            mixfix_factoring: false,
+            accept_continue: false,
+            recovery_base: 0xFE00,
+            max_mixfix_slice: usize::MAX,
+        },
+        |_, _, _, _| Ok::<_, Infallible>(()),
+        |_, _| Ok::<_, Infallible>(false),
+    )
+    .unwrap();
+    let image = compile_parser_image(grammar).unwrap();
+    let host = RecordingHost::default();
+    let parser =
+        core::RuntimeParser::new(grammar, &image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI, &host)
+            .unwrap();
+    let session = parser.lexical_session(input).unwrap();
+    let source = OwnedTokenSource::from_admitted_session(
+        &session,
+        SourceAdapterLimits {
+            nodes: 1024,
+            edges: 4096,
+            text_bytes: 65536,
+        },
+    )
+    .unwrap();
+    test(&source, &mut descriptors);
+}
+
+pub(super) fn synthesized_provider_grammar() -> core::GrammarCoreV1 {
+    use core::{
+        AuthoredNameId, AuthoredNode as N, AuthoredParam, AuthoredRule, AuthoredSyntax,
+        AuthoredType, SourceObservation as O,
+    };
+    let mut grammar = core::GrammarCoreV1::new("SynthesizedProvider");
+    for (index, name) in ["Expr", "Arg"].into_iter().enumerate() {
+        grammar.categories.push(core::Category {
+            id: CategoryId(index as u32),
+            name: name.into(),
+            carrier: core::Carrier::Dynamic,
+            primary: index == 0,
+            admits_variables: true,
+        });
+    }
+    for (index, (name, pattern)) in [
+        ("Ident", core::TokenPattern::Builtin(core::BuiltinToken::Identifier)),
+        ("Bind", core::TokenPattern::Literal("bind".into())),
+        ("Colon", core::TokenPattern::Literal(":".into())),
+        ("Atom", core::TokenPattern::Literal("A".into())),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        grammar.tokens.push(core::TokenDefinition {
+            id: TokenId(index as u32),
+            name: name.into(),
+            pattern,
+            category: None,
+            evaluation: None,
+            priority: if index == 0 { 1 } else { 2 },
+            mode: core::ModeId(0),
+            channel: "main".into(),
+            transition: core::ModeTransition::default(),
+            decoder: core::TokenDecoder::Text,
+            reservation: core::Reservation::None,
+        });
+        grammar.modes[0].token_ids.push(TokenId(index as u32));
+    }
+    grammar.wpda_token_observations = Some(vec![
+        Some(core::WpdaTokenObservation::Ident),
+        Some(core::WpdaTokenObservation::Fixed("bind".into())),
+        Some(core::WpdaTokenObservation::Fixed(":".into())),
+        Some(core::WpdaTokenObservation::Fixed("A".into())),
+    ]);
+    let mut store = core::AuthoredRuleStore::new();
+    let mut add_name = |text: &str| {
+        AuthoredNameId(
+            store
+                .try_push(N::Name(core::AuthoredName {
+                    spelling: text.into(),
+                    equality_class: store.len() as u32,
+                }))
+                .unwrap(),
+        )
+    };
+    let expr = add_name("Expr");
+    let arg = add_name("Arg");
+    let binder = add_name("x");
+    let body = add_name("body");
+    let bind = add_name("Bind");
+    let atom = add_name("Atom");
+    let expr_ty = core::AuthoredTypeId(store.try_push(N::Type(AuthoredType::Base(expr))).unwrap());
+    let arrow = core::AuthoredTypeId(
+        store
+            .try_push(N::Type(AuthoredType::Arrow { domain: expr_ty, codomain: expr_ty }))
+            .unwrap(),
+    );
+    let scope = core::AuthoredParamId(
+        store
+            .try_push(N::Param(AuthoredParam::Abstraction { binder, body, ty: arrow }))
+            .unwrap(),
+    );
+    let params = core::AuthoredParamsId(store.try_push(N::Params(vec![scope])).unwrap());
+    let syntax = core::AuthoredSyntaxId(
+        store
+            .try_push(N::Syntax(vec![
+                AuthoredSyntax::Literal("bind".into()),
+                AuthoredSyntax::Param(binder),
+                AuthoredSyntax::Literal(":".into()),
+                AuthoredSyntax::Param(body),
+            ]))
+            .unwrap(),
+    );
+    let bind_rule = core::AuthoredRuleId(
+        store
+            .try_push(N::Rule(AuthoredRule {
+                label: bind,
+                category: expr,
+                source_body_present: O::Known(false),
+                explicit_fold: O::Known(false),
+                term_context: Some(params),
+                syntax_pattern: Some(syntax),
+                items: vec![],
+            }))
+            .unwrap(),
+    );
+    let atom_rule = core::AuthoredRuleId(
+        store
+            .try_push(N::Rule(AuthoredRule {
+                label: atom,
+                category: expr,
+                source_body_present: O::Known(false),
+                explicit_fold: O::Known(false),
+                term_context: None,
+                syntax_pattern: None,
+                items: vec![core::AuthoredLegacyItem::Terminal("A".into())],
+            }))
+            .unwrap(),
+    );
+    for (index, label, rule, syntax, arity) in [
+        (
+            0,
+            "Bind",
+            bind_rule,
+            vec![
+                core::SyntaxItem::Token(TokenId(1)),
+                core::SyntaxItem::Binder {
+                    slot: "x".into(),
+                    category: CategoryId(0),
+                    multiple: false,
+                },
+                core::SyntaxItem::Token(TokenId(2)),
+                core::SyntaxItem::Category {
+                    category: CategoryId(0),
+                    slot: "body".into(),
+                },
+            ],
+            2,
+        ),
+        (1, "Atom", atom_rule, vec![core::SyntaxItem::Token(TokenId(3))], 0),
+    ] {
+        grammar.productions.push(core::Production {
+            authored: Some(rule),
+            id: core::ProductionId(index),
+            constructor: core::ConstructorId(index),
+            label: label.into(),
+            result: CategoryId(0),
+            syntax,
+            precedence: core::Precedence::default(),
+            classification: core::ProductionClass::default(),
+            reduction: index,
+            provenance: None,
+        });
+        grammar.reductions.push(ReductionPlan {
+            output_category: CategoryId(0),
+            constructor: core::ConstructorId(index),
+            input_arity: arity,
+            fields: (0..arity).map(core::FieldSource::Input).collect(),
+            evaluation: None,
+            evaluation_mode: None,
+            tier: None,
+        });
+    }
+    grammar.authored = Some(
+        store
+            .with_declarations(core::AuthoredDeclarations {
+                categories: [expr, arg]
+                    .into_iter()
+                    .map(|name| core::AuthoredCategoryDeclaration {
+                        name,
+                        native: None,
+                        collection: None,
+                        data_observation: O::Known(false),
+                        byte_observation: O::Known(false),
+                        literal_observation: O::Known(None),
+                        element_observation: O::Known(None),
+                    })
+                    .collect(),
+                tokens: vec![],
+                global_tokens: vec![],
+                modes: vec![],
+            })
+            .unwrap(),
+    );
+    grammar.authored_bindings = Some(core::AuthoredDeclarationBindings {
+        categories: vec![CategoryId(0), CategoryId(1)],
+        tokens: vec![],
+        modes: vec![],
+    });
+    grammar
+}
+
+fn synthesized_context(
+    source: &crate::wpda_owned::source::OwnedTokenSource<'_, '_, '_, '_>,
+    category: u16,
+) -> crate::wpda_runtime::ActionContext {
+    use crate::wpda_runtime::WpdaTokenSource;
+    crate::wpda_runtime::ActionContext {
+        source_positions: Some((0, source.next_pos(0, 0).unwrap() as u32)),
+        result_category: Some(category),
+    }
+}
+
+fn synthesized_invoke(
+    provider: &OwnedActionProvider<'_, '_, '_, '_, '_>,
+    category: u16,
+    rule: u16,
+    args: Vec<ActionArg>,
+    collections: Vec<Vec<ActionArg>>,
+    context: crate::wpda_runtime::ActionContext,
+) -> Result<Option<OwnedTerm>, ActionInvocationError> {
+    use crate::wpda_owned::engine::OwnedEngineActions;
+    let result = SemanticBuilder::invoke_action_with(
+        provider.action_signature(category, rule).unwrap(),
+        args,
+        collections,
+        |builder, args| {
+            provider.execute_action_with_context(category, rule, builder, args, context)
+        },
+    )?;
+    Ok(result.and_then(|arg| arg.into_term::<OwnedTerm>()))
+}
+
+fn synthesized_term(term: &OwnedTerm) -> ActionArg {
+    ActionArg::Term {
+        value: Arc::new(term.clone()),
+        type_name: std::any::type_name::<OwnedTerm>(),
+    }
+}
+
+fn synthesized_variable(
+    provider: &OwnedActionProvider<'_, '_, '_, '_, '_>,
+    descriptors: &TestDescriptors,
+    source: &crate::wpda_owned::source::OwnedTokenSource<'_, '_, '_, '_>,
+    category: u16,
+    name: &str,
+) -> OwnedTerm {
+    use crate::wpda_rule_analysis::synthetic::SyntheticRole;
+    let rule = descriptors.synthesis.per_category[usize::from(category)]
+        .iter()
+        .position(|row| row.synthetic_role == Some(SyntheticRole::Variable))
+        .unwrap() as u16;
+    synthesized_invoke(
+        provider,
+        category,
+        rule,
+        vec![ActionArg::Token {
+            kind: crate::automata::TokenKind::Ident,
+            text: name.into(),
+            pos: 0,
+            occurrence: None,
+        }],
+        vec![],
+        synthesized_context(source, category),
+    )
+    .unwrap()
+    .unwrap()
 }

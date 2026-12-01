@@ -725,7 +725,12 @@ impl<'a> RuntimeParser<'a> {
         let NativeEvaluation::Handler(capability) = evaluation else {
             return match evaluation {
                 NativeEvaluation::Operator(_) | NativeEvaluation::Carrier { .. } => {
-                    default_evaluate(evaluation, inputs).map_err(RuntimeError::Reduction)
+                    let inputs = inputs
+                        .iter()
+                        .map(|input| input.clone_for_native(true))
+                        .collect::<Result<Vec<_>, _>>()
+                        .map_err(|error| RuntimeError::Reduction(format!("{error:?}")))?;
+                    default_evaluate(evaluation, &inputs).map_err(RuntimeError::Reduction)
                 },
                 NativeEvaluation::Source { .. } => Err(RuntimeError::NativeSourceForbidden),
                 NativeEvaluation::Handler(_) => unreachable!("matched above"),
@@ -734,7 +739,12 @@ impl<'a> RuntimeParser<'a> {
         let key =
             RuntimeCapabilityKey::native_evaluator(self.image.core_fingerprint, capability.clone());
         let manifest = self.authorize_capability(&key, 0, inputs.len())?;
-        let result = self.host.evaluate(evaluation, inputs, span);
+        let inputs = inputs
+            .iter()
+            .map(|input| input.clone_for_native(true))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| RuntimeError::Reduction(format!("{error:?}")))?;
+        let result = self.host.evaluate(evaluation, &inputs, span);
         self.revalidate_capability(&key, &manifest)?;
         result.map_err(RuntimeError::Reduction)
     }
@@ -2359,6 +2369,7 @@ mod tests {
                         crate::RuntimeSourceField::Value { path: vec![0] },
                         crate::RuntimeSourceField::Value { path: vec![1] },
                     ],
+                    reduction: None,
                     native_value: None,
                 },
             })

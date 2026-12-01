@@ -1,0 +1,373 @@
+{
+  "task": 14700,
+  "public_id": "mettail-m1-owned-reduction-source-projection",
+  "parent": 14682,
+  "status": "implemented-scoped-checks-passed",
+  "r7_selected_field_oracle_correction": {
+    "cause": "The test assumed Scope was always the first selected field. The original layout puts a selected top-level Scope last, after the capture.",
+    "non_optional_fields": "Value([2]), Scope(binder=[0], body=[1], multiple=false, optional=false)",
+    "optional_fields": "Scope(binder=[0,0], body=[0,1], multiple=false, optional=true), Value([0,2])",
+    "optional_contract": "An Optional top-level parameter is not a selected trailing Scope. Its body occurrence keeps syntax order. Each selected field has its own Optional wrapper.",
+    "correction": "Compare exact field rosters and complete selected event sequences. Keep both raw equality assertions and all native/refusal assertions unchanged.",
+    "reuse": [
+      "raw_and_selected_schedules_compose_without_equal_width",
+      "source_schedule_is_the_exact_selected_field_schedule",
+      "complete_source_schedule_preserves_order_and_multiplicity",
+      "selected_scope_uses_its_exact_roster_and_body",
+      "absent_scope_has_no_body_visit"
+    ],
+    "source_sha256": "9e456a0ff378e1db8fcc3bf456fa010d2feb67f352c0b8bb82eafa3b778656cd",
+    "status": "Test-only correction applied. Formatting and scoped diff checks passed. Both R8 projection properties passed with unchanged sources."
+  },
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+  "model_sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+  "proof_status": "Passed: 11 closed laws and kernel check under 512 MiB, with no swap. Rust results are recorded separately below.",
+  "api": {
+    "RuntimeSourceProjection::Syntax/Value": "Keep the existing selected constructor schedule and closed Scope observations.",
+    "RuntimeSourceProjection::ReductionSyntax/ReductionValue": "Observe the exact original raw reduction schedule. Input children recursively use raw projections. Optional raw slots retain Sequence wrappers.",
+    "RuntimeSourceKind::Action.reduction": "Add Option<RuntimeSourceReduction>. Retain local input_paths, capture_paths, and original fields. Ordinary rows with equal schedules reuse existing fields.",
+    "RuntimeSourceReduction": "Store Vec<Vec<usize>> input_paths, Vec<Vec<usize>> capture_paths, and Vec<FieldSource> fields. Store no descendant DynamicValue trees.",
+    "RuntimeSourcePayload::Binder.raw": "Retain Option<DynamicValue> from the same original pattern result. This local payload contains only the materialized binder slot. It contains no body copy.",
+    "OwnedTerm.syntax/value": "Publish shared raw Source projections after original reduction success. Keep an actual native result in its original DynamicValue variant.",
+    "OwnedTerm.source": "Keep the same source root for selected Syntax/Value consumers, including the semantic visitor and task14586.",
+    "DynamicValue clone": "Keep ordinary Clone shared. Add one private native-input mode to the existing iterative reconstruction worker.",
+    "RuntimeParser::evaluate_native": "Use temporary reconstructed inputs at the existing dispatch boundary. Preserve original authorization, native call, revalidation, and result ordering."
+  },
+  "mapping": [
+    {
+      "laws": [
+        "restored_field_uses_the_original_coordinate",
+        "restoring_raw_fields_equals_the_original_plan",
+        "raw_children_keep_the_requested_projection",
+        "raw_and_selected_schedules_compose_without_equal_width"
+      ],
+      "test": "generated_owned_reduction_source_projection",
+      "file": "prattail/src/wpda_owned/actions/projection_tests.rs",
+      "status": "passed",
+      "oracle": "Invoke the actual provider and original ReductionPlan::apply on the same generated inputs. Compare complete raw observations, exact captures, reorder/repeat/drop, EmptySequence, Unit, spans, and constructor IDs. A selected Scope remains one field while its raw binder/body slots remain separate. Include nested raw children and Optional wrappers.",
+      "cases": 64,
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.json"
+    },
+    {
+      "laws": [
+        "publication_uses_one_source_and_raw_public_roles",
+        "native_publication_keeps_the_actual_result"
+      ],
+      "test": "generated_owned_syntax_value_projection",
+      "file": "prattail/src/wpda_owned/actions/projection_tests.rs",
+      "status": "passed",
+      "oracle": "Inspect actual returned OwnedTerm values and retained source. Non-native projections share one source root. The native result retains its concrete variant. Syntax and evaluated value stay distinct. Compare selected Scope observations with the original generated construction.",
+      "cases": 64,
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.json"
+    },
+    {
+      "laws": [
+        "temporary_native_inputs_preserve_every_old_variant",
+        "native_boundary_preserves_original_result_error_state_and_one_call",
+        "new_synthetic_input_keeps_its_shared_representation",
+        "incomplete_restore_does_not_call_native_or_change_state",
+        "reconstruction_uses_no_callback_or_interner"
+      ],
+      "test": "generated_owned_native_input_projection",
+      "file": "prattail/src/wpda_owned/actions/native_projection_tests.rs",
+      "status": "passed",
+      "oracle": "A recording RuntimeHost inspects actual enum variants and nested fields. Compare with original reduce on concrete inputs. Include nested Term, Sequence, Collection, exact spans, repeated FreeVar identities, reordered/dropped fields, and distinct syntax/value payloads. Equality through Source-aware PartialEq alone is insufficient. Check one invocation, exact host error, capability revalidation error, and concrete native output used by a following built-in. New synthetic edges retain their actual source handle without a fabricated constructor ID. Malformed raw source prevents callback publication.",
+      "cases": 64,
+      "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json"
+    }
+  ],
+  "premises": [
+    "ExactOldInput explicitly assumes legacy(handle) restores the exact old concrete value. The generic callback theorem does not prove the reconstruction implementation.",
+    "restoring_raw_fields_equals_the_original_plan discharges the local field selection step. Child denotes the recursively correct raw child observation.",
+    "The Rust behavior properties must establish ExactOldInput for real nested values. They must inspect variants and fields rather than compare the restore_all model with itself.",
+    "No checked DynamicValue clone reconstruction theorem was found. TaggedReconstructionMachine proves a different typed derivation machine and is not claimed as direct reuse.",
+    "The existing clone worker retains its iterative Visit, Term, Sequence, and Collection assembly. The new mode only expands raw source edges at native dispatch.",
+    "The original provider validates source ownership, paths, Optional state, and action arity before publication. Existing source-retention laws supply that premise.",
+    "The direct ordinary provider supplies no captures and refuses Text before source construction. The retained route supplies the actual capture vector and matching source paths.",
+    "Binder.raw comes from the same original pattern call that supplies retained identities. Viewing or native restoration does not call the interner.",
+    "Raw restoration never closes scopes. Selected Scope observations use the existing closed view. Their widths need not equal raw reduction widths.",
+    "Old concrete input compatibility applies to actual Core constructors, leaves, and collections. New synthetic Apply, MApply, and Lam have no old Core constructor ID.",
+    "New synthetic source edges remain shared during native input reconstruction. This rule adds no generic refusal and does not claim compatibility with a nonexistent old representation.",
+    "Temporary native inputs are local to the existing evaluation call. They do not become a second retained tree or enter a cache.",
+    "Native outputs remain independent local payloads. Do not wrap scalar native results in Source.",
+    "RuntimeHost capability admission and revalidation remain unchanged. Reconstruction must not move a callback before either original ReductionPlan application.",
+    "No new cancellation, parser, evaluator, public adapter, or persistent representation is introduced.",
+    "The map claims source correspondence and bounded local composition only. It does not claim parser publication, beta reduction, readback, or witness completion."
+  ],
+  "reuse": [
+    {
+      "model": "OwnedSynthesizedActions",
+      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "laws": [
+        "physical_fields_keep_the_exact_plan_positions",
+        "reorder_repeat_drop_and_constants_use_the_original_plan",
+        "missing_input_refuses_the_complete_projection",
+        "native_result_does_not_replace_syntax",
+        "native_value_uses_its_distinct_projection",
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "complete_source_schedule_preserves_order_and_multiplicity"
+      ]
+    },
+    {
+      "model": "OwnedActionAdapter",
+      "source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "laws": [
+        "owned_reduction_calls_the_original_composition",
+        "argument_projection_preserves_each_position",
+        "native_receives_values_once_after_both_applications",
+        "failure_remains_failure_with_no_carrier"
+      ]
+    },
+    {
+      "model": "OwnedActionSourceRetention",
+      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+      "laws": [
+        "complete_retention_erases_to_the_original_assembly",
+        "retention_preserves_original_fault_trace_and_state",
+        "native_result_cannot_replace_the_retained_syntax_or_source"
+      ]
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "laws": [
+        "materialization_calls_each_name_once_in_order",
+        "multiple_erasure_preserves_order_and_multiplicity",
+        "every_pattern_occupies_one_raw_slot",
+        "retention_preserves_original_state_and_interner_calls"
+      ]
+    }
+  ],
+  "implementation": [
+    {
+      "file": "prattail/src/wpda_owned/actions/provider.rs",
+      "functions": [
+        "OwnedActionProvider::execute_action_with_context"
+      ],
+      "contract": "Keep original reduce invocation and failure order. Attach exact local source schedule. Publish raw shared projections only after complete success."
+    },
+    {
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "functions": [
+        "prepare",
+        "pattern",
+        "OwnedActionProvider::execute_retained"
+      ],
+      "contract": "Retain exact raw input paths, actual capture paths, original plan fields, and the same binder raw result. Keep selected fields separate."
+    },
+    {
+      "file": "grammar-core/src/runtime_source.rs",
+      "functions": [
+        "RuntimeSourceProjection",
+        "RuntimeSourceKind::Action",
+        "RuntimeSourcePayload::Binder",
+        "retained heap and mixed drop workers"
+      ],
+      "contract": "Add only local raw metadata. Account for its capacities and binder payload. Keep one shared source graph."
+    },
+    {
+      "file": "grammar-core/src/runtime_source/view.rs",
+      "functions": [
+        "RuntimeSourceView::step"
+      ],
+      "contract": "Dispatch raw roles through original raw fields and raw child projections. Preserve selected role behavior."
+    },
+    {
+      "file": "grammar-core/src/dynamic.rs",
+      "functions": [
+        "DynamicValue::clone",
+        "private native-input clone mode"
+      ],
+      "contract": "Reuse the iterative reconstruction worker. Ordinary Clone keeps Source shared. Native mode restores old raw shapes temporarily and preserves new synthetic edges."
+    },
+    {
+      "file": "grammar-core/src/runtime.rs",
+      "functions": [
+        "RuntimeParser::evaluate_native"
+      ],
+      "contract": "Reconstruct temporary inputs at the existing native boundary. Retain direct native results and original capability checks."
+    }
+  ],
+  "unchanged_worker": "prattail/src/wpda_owned/actions.rs::reduce",
+  "existing_controls": [
+    "wpda_owned::actions::tests::reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
+    "wpda_owned::actions::tests::reduction_apply_failure_skips_native_and_is_not_an_empty_action",
+    "wpda_owned::actions::tests::native_failure_and_revalidation_failure_survive_existing_invocation_boundary",
+    "wpda_owned::actions::tests::owned_walker_publishes_native_failure_and_capability_revocation_as_errors"
+  ],
+  "shared_core_dependency": "Task14699 is committed at26d19adf. This component extends the shared lifecycle implementation and retains its existing controls.",
+  "rust_result": "All three generated component properties passed: native projection in R7 and two raw/selected projection properties in R8. R7 also passed13 runtime_source tests and7 DynamicValue tests. Prior failures remain in history.",
+  "lifecycle_extension": {
+    "model": "OwnedSynthesizedActions",
+    "model_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+    "test_source_sha256": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+    "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+    "laws": [
+      "mixed_node_charges_capacity_and_queues_all_children",
+      "shared_handle_adds_no_second_heap_charge",
+      "complete_heap_scan_keeps_unique_node_ownership",
+      "dropping_shared_source_does_not_visit_descendants",
+      "unique_mixed_drop_only_schedules_detached_children"
+    ],
+    "file": "grammar-core/src/runtime_source/carrier_tests.rs",
+    "test": "mixed_heap_counts_retained_action_storage_and_shared_diamonds_once",
+    "oracle": "Independently count spare capacities in reduction input_paths, capture_paths, fields, and Binder.raw Sequence. Two raw handles share the existing child across Term, native, and collection edges. Count that source allocation once and retain the weak-owner destruction checks.",
+    "premise": "The existing laws quantify the complete child list and local retained capacity. Reduction metadata is local scalar/path storage. Binder.raw enters the same mixed DynamicValue worklist. No new foundation proof is needed.",
+    "new_tests": 0,
+    "result": "passed",
+    "result_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-2.json"
+  },
+  "proof_receipt_sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706",
+  "source_snapshot_sha256": {
+    "grammar-core/src/dynamic.rs": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d",
+    "grammar-core/src/runtime.rs": "98b23eca2848b32594734d7dcfac179f3d5405d899965e33bd2c98c7724970ed",
+    "grammar-core/src/runtime_source.rs": "3a15ac33bd00a7eb0a4afa272613db4a60553489699b08c3c1ce29a9c8c0e6b2",
+    "grammar-core/src/runtime_source/carrier_tests.rs": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572",
+    "grammar-core/src/runtime_source/view.rs": "60e2489ab4614174866f07773c34c64921c6f009caa3498e0be073ed4ba19cae",
+    "grammar-core/src/runtime_source/view/tests.rs": "44ccceb9fc0678c1b55d0210e9809ca4903cebdf1ca8d227054fbd62e0db7746",
+    "prattail/src/wpda_owned/actions.rs": "d056d9fd4379b52be57ea1b917c956fd1601f8dfd631cc47613c6e269da4bf0e",
+    "prattail/src/wpda_owned/actions/provider.rs": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d",
+    "prattail/src/wpda_owned/actions/provider/retained.rs": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145",
+    "prattail/src/wpda_owned/actions/projection_tests.rs": "9e456a0ff378e1db8fcc3bf456fa010d2feb67f352c0b8bb82eafa3b778656cd",
+    "prattail/src/wpda_owned/actions/native_projection_tests.rs": "ddef96df05f256a44c0b9a3c99bbc332c2ccd8212014b287f27b2be8826534ef"
+  },
+  "source_snapshot_scope": "Exact R8 capture. Only projection_tests.rs changed between R7 and R8 in this component roster. The correction changes the selected-field oracle, not production or the checked model.",
+  "validation": {
+    "status": "scoped-checks-passed",
+    "new_properties": 3,
+    "cases_per_property": 64,
+    "scoped_results": [
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json",
+        "receipt_sha256": "ad71e46606b6bc5f09f84eb2b4ecb6da41fed876732961a24aa6a0a420cebdd6",
+        "status": "failed",
+        "exit_code": 101,
+        "expected_tests": 19,
+        "test_summary": "test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 4048 filtered out; finished in 61.52s",
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-source-hashes.sha256",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.log",
+        "log_sha256": "831352f2f52c222f78f3c52e30d90d2dc92d14bac7b724da33f45ac76f44bde5"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-2.json",
+        "receipt_sha256": "983476487dee7aa787e2abc410f65a621d268741a25de4031c9739baf0a81b70",
+        "status": "passed",
+        "exit_code": 0,
+        "expected_tests": 13,
+        "test_summary": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 280 filtered out; finished in 0.17s",
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-source-hashes.sha256",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-2.log",
+        "log_sha256": "058d0ace45dc5e597be499f9cd6e10b3bc865544f6dbb94fb9f630263def2a1c"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-3.json",
+        "receipt_sha256": "9dc86ad39cc96b86742b05bd546770b79d608256089d93e4cd46b03084cd01f4",
+        "status": "passed",
+        "exit_code": 0,
+        "expected_tests": 7,
+        "test_summary": "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 286 filtered out; finished in 0.13s",
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-source-hashes.sha256",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-3.log",
+        "log_sha256": "813ce6926e1608f29664b457b69657d16874481471950b25b319b39b15ab3ded"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.json",
+        "receipt_sha256": "99c4700dc5af1e3dfa2ec8307ee60dd0287290ba48a89032331a6167ac8380bf",
+        "status": "passed",
+        "exit_code": 0,
+        "expected_tests": 2,
+        "test_summary": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4065 filtered out; finished in 100.73s",
+        "source_unchanged": true,
+        "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-source-hashes.sha256",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-3.log",
+        "log_sha256": "853557d3c970b9ef611738c21005e50513a623759532ee089408444e8a15a11e"
+      }
+    ],
+    "boundary": "Reuse the17 passing R7 action tests. R8 passes the two previously failed projection properties. This supplies19 distinct action checks, plus13 runtime_source and7 DynamicValue checks. These39 checks are shared component controls, not39 new properties. No full M1 acceptance is claimed."
+  },
+  "validation_history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-check-1.json",
+      "receipt_sha256": "2e9fe1942063eb9ecf3d64d91979701ac9a56100ee32bb3f077630380cc8225c",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 17,
+      "test_summary": "",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r5-check-1.log",
+      "log_sha256": "a40f69d7de693b9de257691539aa5bdccb0a0d7c9e38cba117dcdaff7f1f97c1"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-1.json",
+      "receipt_sha256": "3b9c32ea33cb2a75c84d999d98c2a6476e88ad2b16e0a418cbd6eab1f1ce77dc",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 17,
+      "test_summary": "test result: FAILED. 14 passed; 5 failed; 0 ignored; 0 measured; 4048 filtered out; finished in 1.23s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-1.log",
+      "log_sha256": "3d3d3822b03403f76f6e51dbb16163ac1a94e63fdd331d2c306b3df51c386cb9"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-4.json",
+      "receipt_sha256": "77de9b6b3ff96357c7482da536893f0ab3f25166405231bb5f2a4af7dacd0ca1",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 13,
+      "test_summary": "",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-4.log",
+      "log_sha256": "2e10484874017c041d7f0062ca87940f06e71297e4c24d63681f185f1b7bddb5"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.json",
+      "receipt_sha256": "ad71e46606b6bc5f09f84eb2b4ecb6da41fed876732961a24aa6a0a420cebdd6",
+      "status": "failed",
+      "exit_code": 101,
+      "expected_tests": 19,
+      "test_summary": "test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 4048 filtered out; finished in 61.52s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-1.log",
+      "log_sha256": "831352f2f52c222f78f3c52e30d90d2dc92d14bac7b724da33f45ac76f44bde5"
+    }
+  ],
+  "supporting_prior_checks": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-2.json",
+      "receipt_sha256": "2c293522b854e91b21c8345246c36b8e65b2bcd742831fb43c6920fd3e3bb854",
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 7,
+      "test_summary": "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 4060 filtered out; finished in 0.08s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-2.log",
+      "log_sha256": "2bb1948b144c6fa2a9a86ecfa20101d92ae47d7ac3e59ffb20f877e9f3e16ac3"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-3.json",
+      "receipt_sha256": "6d3c0748db7639902e68fd19eba2215fe0cbc1ce3fc7cee4dda6a6a7cdb4fc68",
+      "status": "passed",
+      "exit_code": 0,
+      "expected_tests": 1,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4066 filtered out; finished in 0.00s",
+      "source_unchanged": true,
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-source-hashes.sha256",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-3.log",
+      "log_sha256": "57f8a636759da87c385fa57694458baa8d7eb6b4e546f0dd40d7c6fa3878e339"
+    }
+  ]
+}

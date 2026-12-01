@@ -58,6 +58,7 @@ fn scoped(variable: FreeVar<String>, optional: bool, present: bool) -> DynamicVa
                     names: vec![variable.pretty_name.clone().unwrap()],
                     variables: vec![variable.clone()],
                     depth: 0,
+                    raw: None,
                 },
             },
             RuntimeSourceArgument {
@@ -86,6 +87,7 @@ fn scoped(variable: FreeVar<String>, optional: bool, present: bool) -> DynamicVa
                     multiple: false,
                     optional,
                 }],
+                reduction: None,
                 native_value: None,
             },
         }),
@@ -234,6 +236,7 @@ fn malformed_source_views_have_total_exact_identity_and_refuse_keys() {
                     head: RuntimeSourceHead::Constructor(ConstructorId(5)),
                     arguments: vec![],
                     fields: fields.clone(),
+                    reduction: None,
                     native_value: None,
                 },
             }),
@@ -374,6 +377,51 @@ fn mixed_heap_counts_retained_action_storage_and_shared_diamonds_once() {
     names.push("binder".to_owned());
     let mut variables = Vec::with_capacity(4);
     variables.push(variable);
+    let mut raw_values = Vec::with_capacity(5);
+    raw_values.extend([
+        DynamicValue::Source {
+            source: child.clone(),
+            projection: RuntimeSourceProjection::Syntax,
+        },
+        DynamicValue::Source {
+            source: child.clone(),
+            projection: RuntimeSourceProjection::Value,
+        },
+    ]);
+    let raw_weight = raw_values.capacity() * std::mem::size_of::<DynamicValue>();
+    let mut first_input = Vec::with_capacity(4);
+    first_input.push(0);
+    let mut second_input = Vec::with_capacity(6);
+    second_input.push(1);
+    let mut input_paths = Vec::with_capacity(5);
+    input_paths.extend([first_input, second_input]);
+    let mut capture = Vec::with_capacity(7);
+    capture.push(2);
+    let mut capture_paths = Vec::with_capacity(3);
+    capture_paths.push(capture);
+    let mut reduction_fields = Vec::with_capacity(10);
+    reduction_fields.extend([
+        FieldSource::Input(1),
+        FieldSource::Input(0),
+        FieldSource::Input(1),
+        FieldSource::Text(0),
+        FieldSource::EmptySequence,
+        FieldSource::Unit,
+    ]);
+    let reduction_weight = (input_paths.capacity() + capture_paths.capacity())
+        * std::mem::size_of::<Vec<usize>>()
+        + input_paths
+            .iter()
+            .chain(&capture_paths)
+            .map(|path| path.capacity())
+            .sum::<usize>()
+            * std::mem::size_of::<usize>()
+        + reduction_fields.capacity() * std::mem::size_of::<FieldSource>();
+    let reduction = RuntimeSourceReduction {
+        input_paths,
+        capture_paths,
+        fields: reduction_fields,
+    };
     let mut arguments = Vec::with_capacity(7);
     arguments.push(RuntimeSourceArgument {
         path: vec![0],
@@ -381,7 +429,12 @@ fn mixed_heap_counts_retained_action_storage_and_shared_diamonds_once() {
     });
     arguments.push(RuntimeSourceArgument {
         path: vec![1],
-        payload: RuntimeSourcePayload::Binder { names, variables, depth: 0 },
+        payload: RuntimeSourcePayload::Binder {
+            names,
+            variables,
+            depth: 0,
+            raw: Some(DynamicValue::Sequence(raw_values)),
+        },
     });
     arguments.push(RuntimeSourceArgument {
         path: vec![2],
@@ -409,6 +462,8 @@ fn mixed_heap_counts_retained_action_storage_and_shared_diamonds_once() {
         RuntimeSourceField::Unit,
     ];
     let mut local_weight = node_charge()
+        + raw_weight
+        + reduction_weight
         + arguments.capacity() * std::mem::size_of::<RuntimeSourceArgument>()
         + fields.capacity() * std::mem::size_of::<RuntimeSourceField>();
     local_weight += arguments
@@ -444,6 +499,7 @@ fn mixed_heap_counts_retained_action_storage_and_shared_diamonds_once() {
             head: RuntimeSourceHead::Constructor(ConstructorId(4)),
             arguments,
             fields,
+            reduction: Some(reduction),
             native_value: Some(DynamicValue::Source {
                 source: child.clone(),
                 projection: RuntimeSourceProjection::Value,

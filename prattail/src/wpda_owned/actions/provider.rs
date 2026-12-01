@@ -6,22 +6,28 @@ use crate::wpda_owned::{engine::OwnedEngineActions, source::OwnedTokenSource};
 use crate::wpda_rule_analysis::{
     atomic_prefix::UnifiedDescriptor,
     authored_action::{
-        authored_action_categories_admitted, derive_authored_action_shapes_admitted,
-        AuthoredActionInput, AuthoredActionShape,
+        authored_action_categories_admitted, try_observe_authored_actions_admitted,
+        AuthoredActionInput, AuthoredActionObservation, AuthoredActionShape,
     },
     authored_descriptors::OwnedWpdaDescriptors,
     authored_synthesis::AuthoredRuleOrigin,
     prefix_bucket::PrefixBuckets,
     prefix_pattern::NeutralPattern,
+    synthetic::SyntheticRole,
 };
 use crate::wpda_runtime::{
     ActionArg, ActionContext, ActionInvocationError, ActionSignature, SemanticBuilder, ANY_CAT,
 };
 use mettail_grammar_core::{
     CategoryId, CollectionKind, DynamicValue, ProductionId, ReductionPlan, RuntimeError,
-    SourceSpan, SyntaxItem, TokenId,
+    RuntimeSource, RuntimeSourceArgument, RuntimeSourceField, RuntimeSourceKind, RuntimeSourceNode,
+    RuntimeSourceOrigin, RuntimeSourcePayload, RuntimeSourceProjection, SourceSpan, SyntaxItem,
+    TokenId,
 };
 use std::any::Any;
+use std::collections::BTreeMap;
+
+mod retained;
 
 #[derive(Debug)]
 pub enum OwnedActionBuildError {
@@ -54,6 +60,14 @@ struct Row<'grammar> {
     inputs: Vec<Input>,
     production: Option<ProductionId>,
     category_children: Vec<usize>,
+    retained: Option<retained::RetainedAction>,
+    synthetic: Option<SyntheticAction>,
+}
+
+enum SyntheticAction {
+    Apply { domain: u16, core_domain: CategoryId },
+    MApply { domain: u16, core_domain: CategoryId },
+    Lam { binder: Vec<usize>, body: Vec<usize> },
 }
 
 enum Input {
@@ -126,14 +140,51 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
         }
         let admitted = source.session().admitted_grammar();
         let grammar = admitted.grammar();
-        let shapes = derive_authored_action_shapes_admitted(admitted, descriptors)
-            .map_err(|error| OwnedActionBuildError::Source(format!("{error:?}")))?;
         let core_categories = authored_action_categories_admitted(admitted, descriptors)
             .map_err(|error| OwnedActionBuildError::Source(format!("{error:?}")))?;
+        let category_names: BTreeMap<_, _> = descriptors
+            .synthesis
+            .categories
+            .iter()
+            .map(String::as_str)
+            .zip(core_categories.iter().copied())
+            .collect();
+        let shapes = try_observe_authored_actions_admitted(
+            admitted, descriptors, |_, _| Ok::<_, OwnedActionBuildError>(()),
+            |context, observation| {
+                let synthetic = Self::prepare_synthetic(
+                    &context, &observation, &descriptors.synthesis.store,
+                    &category_names, &core_categories,
+                )?;
+                let retained = if synthetic.is_some() {
+                    None
+                } else if let AuthoredActionObservation::Binder(shape) = &observation {
+                    if shape.action_args.iter().any(|kind| !matches!(
+                        kind,
+                        crate::wpda_rule_analysis::binder::ActionArgKind::Term(_)
+                            | crate::wpda_rule_analysis::binder::ActionArgKind::CollectionDrain { .. }
+                    )) {
+                        let AuthoredRuleOrigin::User { production_index, .. } = context.selected_rule.origin else {
+                            return Err(OwnedActionBuildError::Source("retained synthetic action".into()));
+                        };
+                        let production = grammar.productions.get(production_index)
+                            .ok_or(OwnedActionBuildError::InvalidProduction(production_index))?;
+                        Some(retained::prepare(
+                            &context, shape, production, grammar, &descriptors.synthesis.categories, &core_categories,
+                        )?)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                Ok((observation.into_shape(), retained, synthetic))
+            },
+        ).map_err(|error| OwnedActionBuildError::Source(format!("{error:?}")))?;
         let mut rows = Vec::with_capacity(shapes.len());
         for (cat, shapes) in shapes.into_iter().enumerate() {
             let mut category_rows = Vec::with_capacity(shapes.len());
-            for (rule, shape) in shapes.into_iter().enumerate() {
+            for (rule, (shape, retained, synthetic)) in shapes.into_iter().enumerate() {
                 let category = cat as u16;
                 let local_rule = rule as u16;
                 let unsupported = |feature| OwnedActionBuildError::Unsupported {
@@ -142,6 +193,29 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     feature,
                 };
                 let origin = descriptors.synthesis.per_category[cat][rule].origin;
+                if let Some(synthetic) = synthetic {
+                    let expected = match &synthetic {
+                        SyntheticAction::Apply { domain, .. } => vec![category, *domain],
+                        SyntheticAction::MApply { .. } => vec![category, ANY_CAT],
+                        SyntheticAction::Lam { .. } => vec![ANY_CAT, category],
+                    };
+                    category_rows.push(Row {
+                        plan: None,
+                        expected,
+                        ignore_keyword: false,
+                        decode_literal: false,
+                        variable_category: None,
+                        literal_category: None,
+                        literal_token: None,
+                        literal_home_patterns: Vec::new(),
+                        inputs: Vec::new(),
+                        production: None,
+                        category_children: Vec::new(),
+                        retained: None,
+                        synthetic: Some(synthetic),
+                    });
+                    continue;
+                }
                 if origin == AuthoredRuleOrigin::Synthetic
                     && matches!(shape, AuthoredActionShape::Variable)
                 {
@@ -165,6 +239,8 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         inputs: Vec::new(),
                         production: None,
                         category_children: Vec::new(),
+                        retained: None,
+                        synthetic: None,
                     });
                     continue;
                 }
@@ -187,6 +263,8 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         inputs: Vec::new(),
                         production: None,
                         category_children: Vec::new(),
+                        retained: None,
+                        synthetic: None,
                     });
                     continue;
                 }
@@ -215,62 +293,74 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         .map(|index| index as u16)
                         .ok_or(OwnedActionBuildError::MissingCategory(name))
                 };
-                let (expected, ignore_keyword) = match shape {
-                    AuthoredActionShape::Variable => {
-                        return Err(unsupported("nonsynthetic variable action"))
-                    },
-                    AuthoredActionShape::Literal => {
-                        let [SyntaxItem::CaptureToken { token, .. }] = production.syntax.as_slice()
-                        else {
-                            return Err(unsupported("authored literal token binding"));
-                        };
-                        literal_token = Some(*token);
-                        (vec![ANY_CAT], false)
-                    },
-                    AuthoredActionShape::Inputs(shapes) => {
-                        let mut expected = Vec::with_capacity(shapes.len());
-                        for (index, shape) in shapes.into_iter().enumerate() {
-                            match shape {
-                                AuthoredActionInput::Term(name) => {
-                                    let category = lookup(name)?;
-                                    expected.push(category);
-                                    inputs.push(Input::Term(category));
-                                },
-                                AuthoredActionInput::Collection { category: name, kind } => {
-                                    if matches!(kind, CollectionKind::Map | CollectionKind::PathMap)
-                                    {
-                                        return Err(unsupported("key/value collection action"));
-                                    }
-                                    let category = lookup(name)?;
-                                    let Some((element, actual_kind)) = production
-                                        .syntax
-                                        .iter()
-                                        .filter(|item| !matches!(item, SyntaxItem::Token(_)))
-                                        .nth(index)
-                                        .and_then(collection_action_slot)
-                                    else {
-                                        return Err(unsupported(
-                                            "collection requires exact authored slot",
-                                        ));
-                                    };
-                                    if *element != core_categories[usize::from(category)]
-                                        || *actual_kind != kind
-                                    {
-                                        return Err(unsupported(
-                                            "collection slot differs from original action",
-                                        ));
-                                    }
-                                    expected.push(ANY_CAT);
-                                    inputs.push(Input::Collection { category, kind });
-                                },
+                let (expected, ignore_keyword) = if let Some(retained) = &retained {
+                    (retained.expected.clone(), false)
+                } else {
+                    match shape {
+                        AuthoredActionShape::Variable => {
+                            return Err(unsupported("nonsynthetic variable action"))
+                        },
+                        AuthoredActionShape::Literal => {
+                            let [SyntaxItem::CaptureToken { token, .. }] =
+                                production.syntax.as_slice()
+                            else {
+                                return Err(unsupported("authored literal token binding"));
+                            };
+                            literal_token = Some(*token);
+                            (vec![ANY_CAT], false)
+                        },
+                        AuthoredActionShape::Inputs(shapes) => {
+                            let mut expected = Vec::with_capacity(shapes.len());
+                            for (index, shape) in shapes.into_iter().enumerate() {
+                                match shape {
+                                    AuthoredActionInput::Term(name) => {
+                                        let category = lookup(name)?;
+                                        expected.push(category);
+                                        inputs.push(Input::Term(category));
+                                    },
+                                    AuthoredActionInput::Collection { category: name, kind } => {
+                                        if matches!(
+                                            kind,
+                                            CollectionKind::Map | CollectionKind::PathMap
+                                        ) {
+                                            return Err(unsupported("key/value collection action"));
+                                        }
+                                        let category = lookup(name)?;
+                                        let Some((element, actual_kind)) = production
+                                            .syntax
+                                            .iter()
+                                            .filter(|item| !matches!(item, SyntaxItem::Token(_)))
+                                            .nth(index)
+                                            .and_then(collection_action_slot)
+                                        else {
+                                            return Err(unsupported(
+                                                "collection requires exact authored slot",
+                                            ));
+                                        };
+                                        if *element != core_categories[usize::from(category)]
+                                            || *actual_kind != kind
+                                        {
+                                            return Err(unsupported(
+                                                "collection slot differs from original action",
+                                            ));
+                                        }
+                                        expected.push(ANY_CAT);
+                                        inputs.push(Input::Collection { category, kind });
+                                    },
+                                }
                             }
-                        }
-                        (expected, false)
-                    },
-                    AuthoredActionShape::Keyword => (vec![ANY_CAT], true),
-                    AuthoredActionShape::Unsupported(feature) => return Err(unsupported(feature)),
+                            (expected, false)
+                        },
+                        AuthoredActionShape::Keyword => (vec![ANY_CAT], true),
+                        AuthoredActionShape::Unsupported(feature) => {
+                            return Err(unsupported(feature))
+                        },
+                    }
                 };
-                let actual = if ignore_keyword { 0 } else { expected.len() };
+                let actual = retained.as_ref().map_or_else(
+                    || if ignore_keyword { 0 } else { expected.len() },
+                    retained::RetainedAction::raw_arity,
+                );
                 if actual != usize::from(plan.input_arity) || expected.len() > usize::from(u8::MAX)
                 {
                     return Err(OwnedActionBuildError::Arity {
@@ -323,6 +413,8 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     inputs,
                     production: Some(production.id),
                     category_children,
+                    retained,
+                    synthetic: None,
                 });
             }
             rows.push(category_rows);
@@ -337,8 +429,240 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
         })
     }
 
+    fn prepare_synthetic(
+        context: &crate::wpda_rule_analysis::authored_action::AuthoredActionContext<'_, '_>,
+        observation: &AuthoredActionObservation<'_>,
+        store: &mettail_grammar_core::AuthoredRuleStore,
+        categories: &BTreeMap<&str, CategoryId>,
+        core_categories: &[CategoryId],
+    ) -> Result<Option<SyntheticAction>, OwnedActionBuildError> {
+        use crate::wpda_owned::semantic_roster::{self, SourceSemanticFieldKind as F};
+        use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
+        use crate::wpda_rule_analysis::binder::ActionArgKind;
+        use crate::wpda_rule_analysis::binder_action_fields::{self, SelectedActionField};
+        let invalid =
+            || OwnedActionBuildError::Source("synthetic source observation mismatch".into());
+        let payload = context.selected_rule;
+        if payload.origin != AuthoredRuleOrigin::Synthetic {
+            if payload.synthetic_role.is_some() {
+                return Err(invalid());
+            }
+            return Ok(None);
+        }
+        let role = payload.synthetic_role.ok_or_else(invalid)?;
+        if !matches!(
+            role,
+            SyntheticRole::Variable
+                | SyntheticRole::Apply
+                | SyntheticRole::MApply
+                | SyntheticRole::Lam
+        ) {
+            return Ok(None);
+        }
+        let home = *core_categories
+            .get(context.category_index)
+            .ok_or_else(invalid)?;
+        let fields = semantic_roster::synthetic_action_fields(
+            store,
+            context.reader,
+            payload,
+            home,
+            categories,
+        )
+        .ok_or_else(invalid)?;
+        let lookup = |category| {
+            core_categories
+                .iter()
+                .position(|value| *value == category)
+                .and_then(|index| u16::try_from(index).ok())
+                .ok_or_else(invalid)
+        };
+        match role {
+            SyntheticRole::Variable => {
+                if !matches!(
+                    observation,
+                    AuthoredActionObservation::Atomic {
+                        shape: crate::wpda_rule_analysis::atomic::AtomicDescriptor::VarRule { .. },
+                        ..
+                    }
+                ) {
+                    return Err(invalid());
+                }
+                Ok(None)
+            },
+            SyntheticRole::Apply | SyntheticRole::MApply => {
+                let [first, second] = fields.as_slice() else {
+                    return Err(invalid());
+                };
+                if first.optional || second.optional || first.kind != F::Term(home) {
+                    return Err(invalid());
+                }
+                let (domain, multiple) = match (role, second.kind) {
+                    (SyntheticRole::Apply, F::Term(domain)) => (domain, false),
+                    (
+                        SyntheticRole::MApply,
+                        F::Collection { category, kind: CollectionKind::List },
+                    ) => (category, true),
+                    _ => return Err(invalid()),
+                };
+                let AuthoredActionObservation::Binder(shape) = observation else {
+                    return Err(invalid());
+                };
+                let [ActionArgKind::Term(function), argument] = shape.action_args.as_slice() else {
+                    return Err(invalid());
+                };
+                if categories.get(function.as_str()).copied() != Some(home)
+                    || shape.action_arity != 2
+                {
+                    return Err(invalid());
+                }
+                match (multiple, argument) {
+                    (false, ActionArgKind::Term(name))
+                        if categories.get(name.as_str()).copied() == Some(domain) => {},
+                    (true, ActionArgKind::CollectionDrain { elem_cat, coll_kind })
+                        if categories.get(elem_cat.as_str()).copied() == Some(domain)
+                            && *coll_kind == mettail_ast::types::CollectionType::Vec => {},
+                    _ => return Err(invalid()),
+                }
+                let engine_domain = lookup(domain)?;
+                Ok(Some(if multiple {
+                    SyntheticAction::MApply {
+                        domain: engine_domain,
+                        core_domain: domain,
+                    }
+                } else {
+                    SyntheticAction::Apply {
+                        domain: engine_domain,
+                        core_domain: domain,
+                    }
+                }))
+            },
+            SyntheticRole::Lam => {
+                let AuthoredActionObservation::Binder(shape) = observation else {
+                    return Err(invalid());
+                };
+                let [ActionArgKind::BinderName, ActionArgKind::Term(body_category)] =
+                    shape.action_args.as_slice()
+                else {
+                    return Err(invalid());
+                };
+                if shape.action_arity != 2
+                    || categories.get(body_category.as_str()).copied() != Some(home)
+                {
+                    return Err(invalid());
+                }
+                let parameters = context
+                    .reader
+                    .term_context(payload.rule)
+                    .ok_or_else(invalid)?;
+                let layout = crate::wpda_rule_analysis::field_layout::field_layout_in(
+                    context.reader,
+                    parameters,
+                    context.reader.syntax_pattern(payload.rule),
+                );
+                let selected = binder_action_fields::select_fields_in(
+                    context.reader,
+                    payload.rule,
+                    &layout,
+                    shape,
+                )
+                .map_err(|_| invalid())?;
+                let [SelectedActionField::Scope {
+                    binder,
+                    body,
+                    multiple: false,
+                    optional: false,
+                }] = selected.as_slice()
+                else {
+                    return Err(invalid());
+                };
+                if binder.as_slice() != [0] || body.as_slice() != [1] {
+                    return Err(invalid());
+                }
+                Ok(Some(SyntheticAction::Lam {
+                    binder: binder.clone(),
+                    body: body.clone(),
+                }))
+            },
+            _ => Err(invalid()),
+        }
+    }
+
     fn row(&self, category: u16, rule: u16) -> Option<&Row<'grammar>> {
         self.rows.get(usize::from(category))?.get(usize::from(rule))
+    }
+
+    fn source_origin(
+        &self,
+        category: u16,
+        rule: Option<u16>,
+        production: Option<ProductionId>,
+        span: SourceSpan,
+    ) -> Result<RuntimeSourceOrigin, ActionInvocationError> {
+        let core_category = self
+            .core_categories
+            .get(usize::from(category))
+            .copied()
+            .ok_or(ActionInvocationError::InvalidActionContext)?;
+        let authored = match production {
+            Some(id) => {
+                let definition = self
+                    .source
+                    .session()
+                    .grammar()
+                    .productions
+                    .get(id.0 as usize)
+                    .filter(|definition| definition.id == id)
+                    .ok_or(ActionInvocationError::InvalidActionContext)?;
+                if definition.result != core_category {
+                    return Err(ActionInvocationError::InvalidActionContext);
+                }
+                definition.authored
+            },
+            None => None,
+        };
+        Ok(RuntimeSourceOrigin {
+            grammar_fingerprint: self.source.session().image().core_fingerprint,
+            category: core_category,
+            engine_category: category,
+            engine_rule: rule,
+            production,
+            authored,
+            span,
+        })
+    }
+
+    fn source_of(&self, term: &OwnedTerm) -> Result<RuntimeSource, ActionInvocationError> {
+        if let Some(source) = &term.source {
+            if source.node().origin.grammar_fingerprint
+                != self.source.session().image().core_fingerprint
+            {
+                return Err(ActionInvocationError::InvalidActionContext);
+            }
+            return Ok(source.clone());
+        }
+        Ok(RuntimeSource::new(RuntimeSourceNode {
+            origin: self.source_origin(term.category, None, term.production, term.span)?,
+            kind: RuntimeSourceKind::Leaf {
+                syntax: term.syntax.clone(),
+                value: term.value.clone(),
+            },
+        }))
+    }
+
+    fn attach_leaf(
+        &self,
+        mut term: OwnedTerm,
+        rule: Option<u16>,
+    ) -> Result<OwnedTerm, ActionInvocationError> {
+        term.source = Some(RuntimeSource::new(RuntimeSourceNode {
+            origin: self.source_origin(term.category, rule, term.production, term.span)?,
+            kind: RuntimeSourceKind::Leaf {
+                syntax: term.syntax.clone(),
+                value: term.value.clone(),
+            },
+        }));
+        Ok(term)
     }
 
     fn span(&self, context: ActionContext) -> Result<SourceSpan, ActionInvocationError> {
@@ -425,10 +749,12 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 return Err(ActionInvocationError::InvalidTokenOccurrence);
             }
         }
-        decode_token(self.source.session(), category, edge.token, text, span).map(Some)
+        let term = decode_token(self.source.session(), category, edge.token, text, span)?;
+        self.attach_leaf(term, None).map(Some)
     }
 
     fn collection(
+        &self,
         category: u16,
         kind: CollectionKind,
         drained: Vec<ActionArg>,
@@ -446,20 +772,174 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
             return Ok(None);
         }
         // Exact FinalizeCollection projection order: syntax, then values.
-        let syntax =
-            DynamicValue::collection(kind, items.iter().map(|item| item.syntax.clone()).collect())
-                .map_err(Self::collection_error)?;
-        let value =
-            DynamicValue::collection(kind, items.iter().map(|item| item.value.clone()).collect())
-                .map_err(Self::collection_error)?;
+        let (syntax, syntax_order) = DynamicValue::collection_with_order(
+            kind,
+            items.iter().map(|item| item.syntax.clone()).collect(),
+        )
+        .map_err(Self::collection_error)?;
+        let (value, value_order) = DynamicValue::collection_with_order(
+            kind,
+            items.iter().map(|item| item.value.clone()).collect(),
+        )
+        .map_err(Self::collection_error)?;
+        let sources = items
+            .iter()
+            .map(|item| self.source_of(item))
+            .collect::<Result<Vec<_>, _>>()?;
+        let source = RuntimeSource::new(RuntimeSourceNode {
+            origin: self.source_origin(category, None, None, span)?,
+            kind: RuntimeSourceKind::Collection {
+                kind,
+                items: sources,
+                syntax_order,
+                value_order,
+            },
+        });
         Ok(Some(OwnedTerm {
-            source: None,
+            source: Some(source),
             category: ANY_CAT,
             production: None,
             syntax,
             value,
             span,
         }))
+    }
+
+    fn execute_synthetic(
+        &self,
+        category: u16,
+        rule: u16,
+        action: &SyntheticAction,
+        builder: &mut SemanticBuilder,
+        args: &[ActionArg],
+        span: SourceSpan,
+    ) -> Result<(), ActionInvocationError> {
+        use mettail_grammar_core::{RuntimeSourceHead, RuntimeSourceProjection};
+        let child = |index: usize, expected: u16| {
+            let ActionArg::Term { value, .. } = args.get(index)? else {
+                return None;
+            };
+            let term = value.downcast_ref::<OwnedTerm>()?;
+            (term.category == expected).then_some(term)
+        };
+        let term_arg = |path, source| RuntimeSourceArgument {
+            path,
+            payload: RuntimeSourcePayload::Term(source),
+        };
+        let value_fields = || {
+            vec![
+                RuntimeSourceField::Value { path: vec![0] },
+                RuntimeSourceField::Value { path: vec![1] },
+            ]
+        };
+        let (head, arguments, fields) = match action {
+            SyntheticAction::Apply { domain, core_domain } => {
+                let (Some(function), Some(argument)) = (child(0, category), child(1, *domain))
+                else {
+                    return Ok(());
+                };
+                (
+                    RuntimeSourceHead::Apply { domain: *core_domain },
+                    vec![
+                        term_arg(vec![0], self.source_of(function)?),
+                        term_arg(vec![1], self.source_of(argument)?),
+                    ],
+                    value_fields(),
+                )
+            },
+            SyntheticAction::MApply { domain, core_domain } => {
+                let Some(function) = child(0, category) else {
+                    return Ok(());
+                };
+                let Some(id) = args.get(1).and_then(ActionArg::as_collection_id) else {
+                    return Ok(());
+                };
+                let function = self.source_of(function)?;
+                let drained = builder.drain_collection(id);
+                let Some(arguments) =
+                    self.collection(*domain, CollectionKind::List, drained, span)?
+                else {
+                    return Ok(());
+                };
+                (
+                    RuntimeSourceHead::MApply { domain: *core_domain },
+                    vec![
+                        term_arg(vec![0], function),
+                        term_arg(vec![1], self.source_of(&arguments)?),
+                    ],
+                    value_fields(),
+                )
+            },
+            SyntheticAction::Lam { binder, body } => {
+                let Some(ActionArg::BinderScope(handle)) = args.first() else {
+                    return Ok(());
+                };
+                let Some(body_term) = child(1, category) else {
+                    return Ok(());
+                };
+                if handle.names.len() != 1 {
+                    return Ok(());
+                }
+                let body_source = self.source_of(body_term)?;
+                let domain = self.core_categories[usize::from(category)];
+                let Some((variables, _)) = retained::pattern(
+                    &handle.names,
+                    false,
+                    retained::BinderProjection::Category(domain),
+                    |name| mettail_grammar_core::native_variable::get_or_create_var(name),
+                ) else {
+                    return Ok(());
+                };
+                (
+                    RuntimeSourceHead::Lam { domain },
+                    vec![
+                        RuntimeSourceArgument {
+                            path: binder.clone(),
+                            payload: RuntimeSourcePayload::Binder {
+                                names: handle.names.clone(),
+                                variables,
+                                depth: handle.depth,
+                                raw: None,
+                            },
+                        },
+                        term_arg(body.clone(), body_source),
+                    ],
+                    vec![RuntimeSourceField::Scope {
+                        binder: binder.clone(),
+                        body: body.clone(),
+                        multiple: false,
+                        optional: false,
+                    }],
+                )
+            },
+        };
+        let source = RuntimeSource::new(RuntimeSourceNode {
+            origin: self.source_origin(category, Some(rule), None, span)?,
+            kind: RuntimeSourceKind::Action {
+                head,
+                arguments,
+                fields,
+                native_value: None,
+                reduction: None,
+            },
+        });
+        let syntax = DynamicValue::Source {
+            source: source.clone(),
+            projection: RuntimeSourceProjection::Syntax,
+        };
+        let value = DynamicValue::Source {
+            source: source.clone(),
+            projection: RuntimeSourceProjection::Value,
+        };
+        builder.push_term(OwnedTerm {
+            source: Some(source),
+            category,
+            production: None,
+            syntax,
+            value,
+            span,
+        });
+        Ok(())
     }
 
     fn collection_error(
@@ -573,7 +1053,8 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
                 return Err(ActionInvocationError::InvalidActionContext);
             }
             let span = self.span(context)?;
-            builder.push_term(super::structural_hole(category, edge.id, edge.category, span));
+            let term = super::structural_hole(category, edge.id, edge.category, span);
+            builder.push_term(self.attach_leaf(term, None)?);
             return Ok(());
         }
         let span = self.span(context)?;
@@ -586,9 +1067,16 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
                 actual: args.len(),
             });
         }
+        if let Some(synthetic) = &row.synthetic {
+            return self.execute_synthetic(category, rule, synthetic, builder, &args, span);
+        }
+        if let Some(retained) = &row.retained {
+            return self.execute_retained(category, rule, row, retained, builder, &args, span);
+        }
         let mut inputs = Vec::new();
         if let Some(core_category) = row.variable_category {
-            builder.push_term(super::native_variable(category, core_category, args, span));
+            let term = super::native_variable(category, core_category, args, span);
+            builder.push_term(self.attach_leaf(term, Some(rule))?);
             return Ok(());
         }
         if row.decode_literal {
@@ -639,7 +1127,7 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
             // Original reverse-site loop: drain and immediately materialize.
             for (index, id, category, kind) in collections.into_iter().rev() {
                 let drained = builder.drain_collection(id);
-                let Some(value) = Self::collection(category, kind, drained, span)? else {
+                let Some(value) = self.collection(category, kind, drained, span)? else {
                     return Ok(());
                 };
                 values[index] = Some(value);
@@ -666,6 +1154,52 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
             .expect("admitted non-TokenValue rows retain their exact production plan");
         let mut term = reduce(self.source.session(), category, plan, &inputs, &[], span)?;
         term.production = row.production;
+        let arguments = inputs
+            .iter()
+            .enumerate()
+            .map(|(index, input)| {
+                Ok(RuntimeSourceArgument {
+                    path: vec![index],
+                    payload: RuntimeSourcePayload::Term(self.source_of(input)?),
+                })
+            })
+            .collect::<Result<Vec<_>, ActionInvocationError>>()?;
+        let source = RuntimeSource::new(RuntimeSourceNode {
+            origin: self.source_origin(category, Some(rule), row.production, span)?,
+            kind: RuntimeSourceKind::Action {
+                head: mettail_grammar_core::RuntimeSourceHead::Constructor(plan.constructor),
+                arguments,
+                fields: plan
+                    .fields
+                    .iter()
+                    .map(|field| match field {
+                        mettail_grammar_core::FieldSource::Input(index) => {
+                            Ok(RuntimeSourceField::Value { path: vec![usize::from(*index)] })
+                        },
+                        mettail_grammar_core::FieldSource::Text(_) => {
+                            Err(ActionInvocationError::InvalidActionContext)
+                        },
+                        mettail_grammar_core::FieldSource::EmptySequence => {
+                            Ok(RuntimeSourceField::EmptySequence)
+                        },
+                        mettail_grammar_core::FieldSource::Unit => Ok(RuntimeSourceField::Unit),
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
+                native_value: plan.evaluation.as_ref().map(|_| term.value.clone()),
+                reduction: None,
+            },
+        });
+        term.syntax = DynamicValue::Source {
+            source: source.clone(),
+            projection: RuntimeSourceProjection::ReductionSyntax,
+        };
+        if plan.evaluation.is_none() {
+            term.value = DynamicValue::Source {
+                source: source.clone(),
+                projection: RuntimeSourceProjection::ReductionValue,
+            };
+        }
+        term.source = Some(source);
         builder.push_term(term);
         Ok(())
     }

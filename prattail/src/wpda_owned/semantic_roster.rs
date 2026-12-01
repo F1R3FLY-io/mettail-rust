@@ -510,6 +510,26 @@ fn synthetic_variant(
     Some((variant, fields))
 }
 
+pub(super) fn synthetic_action_fields(
+    store: &AuthoredRuleStore,
+    reader: &AuthoredRuleReader<'_>,
+    payload: AuthoredRulePayload,
+    home: CategoryId,
+    categories: &BTreeMap<&str, CategoryId>,
+) -> Option<Vec<SourceSemanticField>> {
+    if payload.origin != AuthoredRuleOrigin::Synthetic {
+        return None;
+    }
+    let AuthoredNode::Rule(rule) = store.get(payload.rule.0)? else {
+        return None;
+    };
+    if categories.get(name(store, rule.category)?).copied() != Some(home) {
+        return None;
+    }
+    synthetic_variant(store, reader, rule, payload.synthetic_role?, home, categories)
+        .map(|(_, fields)| fields)
+}
+
 fn derive_roster_in(
     core: &GrammarCoreV1,
     occurrences: &[usize],

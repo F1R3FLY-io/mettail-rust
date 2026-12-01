@@ -78,6 +78,7 @@ fn action(
             head: RuntimeSourceHead::Constructor(ConstructorId(11)),
             arguments,
             fields,
+            reduction: None,
             native_value,
         },
     })
@@ -95,6 +96,7 @@ fn scope(variables: Vec<FreeVar<String>>, body: RuntimeSource) -> RuntimeSource 
                         .collect(),
                     variables,
                     depth: 0,
+                    raw: None,
                 },
             },
             RuntimeSourceArgument {
@@ -276,7 +278,7 @@ proptest! {
                 let variables = vec![FreeVar::fresh_named("x".to_owned()); if case == 2 { 2 } else { 1 }];
                 arguments.push(RuntimeSourceArgument {
                     path: vec![1],
-                    payload: RuntimeSourcePayload::Binder { names: if case == 2 { vec!["x".into(); 2] } else { vec![] }, variables, depth: 0 },
+                    payload: RuntimeSourcePayload::Binder { names: if case == 2 { vec!["x".into(); 2] } else { vec![] }, variables, depth: 0, raw: None },
                 });
                 fields.push(RuntimeSourceField::Scope { binder: vec![1], body: vec![0], multiple: false, optional: false });
             },
@@ -285,7 +287,7 @@ proptest! {
                 fields.push(RuntimeSourceField::Scope { binder: vec![1, 0], body: vec![0], multiple: true, optional: true });
             },
             _ => {
-                arguments.push(RuntimeSourceArgument { path: vec![1], payload: RuntimeSourcePayload::Binder { names: vec![], variables: vec![], depth: 0 } });
+                arguments.push(RuntimeSourceArgument { path: vec![1], payload: RuntimeSourcePayload::Binder { names: vec![], variables: vec![], depth: 0, raw: None } });
                 fields.push(RuntimeSourceField::Value { path: vec![1] });
             },
         }

@@ -1,6 +1,6 @@
 use crate::{
     AuthoredRuleId, CategoryId, CollectionKind, ConstructorId, DynamicTerm, DynamicValue,
-    ProductionId, SourceSpan,
+    FieldSource, ProductionId, SourceSpan,
 };
 use moniker::FreeVar;
 use std::collections::HashSet;
@@ -16,6 +16,39 @@ pub use view::*;
 pub enum RuntimeSourceProjection {
     Syntax,
     Value,
+    ReductionSyntax,
+    ReductionValue,
+}
+
+impl RuntimeSourceProjection {
+    pub(crate) fn is_reduction(self) -> bool {
+        matches!(self, Self::ReductionSyntax | Self::ReductionValue)
+    }
+
+    pub(crate) fn is_value(self) -> bool {
+        matches!(self, Self::Value | Self::ReductionValue)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuntimeSourceReduction {
+    pub input_paths: Vec<Vec<usize>>,
+    pub capture_paths: Vec<Vec<usize>>,
+    pub fields: Vec<FieldSource>,
+}
+
+pub(crate) enum ReductionFieldRef<'a> {
+    Input(&'a [usize]),
+    Text(&'a str),
+    EmptySequence,
+    Unit,
+}
+
+pub(crate) enum ReductionInputRef<'a> {
+    Source(&'a RuntimeSource),
+    Dynamic(&'a DynamicValue),
+    Text(&'a str),
+    Absent,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -69,6 +102,7 @@ pub enum RuntimeSourcePayload {
         names: Vec<String>,
         variables: Vec<FreeVar<String>>,
         depth: u16,
+        raw: Option<DynamicValue>,
     },
     Text {
         text: String,
@@ -92,6 +126,7 @@ pub enum RuntimeSourceKind {
         arguments: Vec<RuntimeSourceArgument>,
         fields: Vec<RuntimeSourceField>,
         native_value: Option<DynamicValue>,
+        reduction: Option<RuntimeSourceReduction>,
     },
     Collection {
         kind: CollectionKind,
@@ -131,6 +166,83 @@ impl RuntimeSource {
             }
         }
         None
+    }
+
+    pub(crate) fn reduction_width(&self) -> Result<usize, RuntimeSourceViewError> {
+        match &self.node().kind {
+            RuntimeSourceKind::Action { fields, reduction, .. } => Ok(reduction
+                .as_ref()
+                .map_or(fields.len(), |plan| plan.fields.len())),
+            _ => Err(RuntimeSourceViewError::InvalidField),
+        }
+    }
+
+    pub(crate) fn reduction_field(
+        &self,
+        index: usize,
+    ) -> Result<ReductionFieldRef<'_>, RuntimeSourceViewError> {
+        let RuntimeSourceKind::Action { fields, reduction, .. } = &self.node().kind else {
+            return Err(RuntimeSourceViewError::InvalidField);
+        };
+        if let Some(plan) = reduction {
+            return match plan.fields.get(index) {
+                Some(FieldSource::Input(input)) => plan
+                    .input_paths
+                    .get(usize::from(*input))
+                    .map(|path| ReductionFieldRef::Input(path))
+                    .ok_or(RuntimeSourceViewError::MissingArgument),
+                Some(FieldSource::Text(capture)) => {
+                    let path = plan
+                        .capture_paths
+                        .get(usize::from(*capture))
+                        .ok_or(RuntimeSourceViewError::MissingArgument)?;
+                    match self.argument(path) {
+                        Some(Some(RuntimeSourcePayload::Text { text, .. })) => {
+                            Ok(ReductionFieldRef::Text(text))
+                        },
+                        _ => Err(RuntimeSourceViewError::MissingArgument),
+                    }
+                },
+                Some(FieldSource::EmptySequence) => Ok(ReductionFieldRef::EmptySequence),
+                Some(FieldSource::Unit) => Ok(ReductionFieldRef::Unit),
+                None => Err(RuntimeSourceViewError::MissingArgument),
+            };
+        }
+        match fields.get(index) {
+            Some(RuntimeSourceField::Value { path }) => Ok(ReductionFieldRef::Input(path)),
+            Some(RuntimeSourceField::Text { value, .. }) => Ok(ReductionFieldRef::Text(value)),
+            Some(RuntimeSourceField::EmptySequence) => Ok(ReductionFieldRef::EmptySequence),
+            Some(RuntimeSourceField::Unit) => Ok(ReductionFieldRef::Unit),
+            _ => Err(RuntimeSourceViewError::InvalidField),
+        }
+    }
+
+    pub(crate) fn reduction_input(
+        &self,
+        path: &[usize],
+    ) -> Result<(usize, ReductionInputRef<'_>), RuntimeSourceViewError> {
+        if path.is_empty() {
+            return Err(RuntimeSourceViewError::MissingArgument);
+        }
+        let mut wrappers = 0;
+        for depth in 1..path.len() {
+            match self.argument(&path[..depth]) {
+                Some(Some(RuntimeSourcePayload::Optional { present: true })) => wrappers += 1,
+                Some(Some(RuntimeSourcePayload::Optional { present: false })) | Some(None) => {
+                    return Ok((wrappers, ReductionInputRef::Absent));
+                },
+                _ => return Err(RuntimeSourceViewError::InvalidField),
+            }
+        }
+        let value = match self.argument(path) {
+            Some(Some(RuntimeSourcePayload::Term(source))) => ReductionInputRef::Source(source),
+            Some(Some(RuntimeSourcePayload::Binder { raw: Some(value), .. })) => {
+                ReductionInputRef::Dynamic(value)
+            },
+            Some(Some(RuntimeSourcePayload::Text { text, .. })) => ReductionInputRef::Text(text),
+            _ => return Err(RuntimeSourceViewError::MissingArgument),
+        };
+        Ok((wrappers, value))
     }
 
     pub fn retained_heap_weight(&self) -> usize {
@@ -271,7 +383,13 @@ impl<'a> RetainedHeap<'a> {
                 );
                 self.pending.extend(items.iter().map(HeapValue::Source));
             },
-            RuntimeSourceKind::Action { arguments, fields, native_value, .. } => {
+            RuntimeSourceKind::Action {
+                arguments,
+                fields,
+                native_value,
+                reduction,
+                ..
+            } => {
                 self.weight = self
                     .weight
                     .saturating_add(
@@ -286,6 +404,30 @@ impl<'a> RetainedHeap<'a> {
                     );
                 if let Some(value) = native_value {
                     self.pending.push(HeapValue::Dynamic(value));
+                }
+                if let Some(plan) = reduction {
+                    self.weight = self
+                        .weight
+                        .saturating_add(
+                            plan.fields
+                                .capacity()
+                                .saturating_mul(std::mem::size_of::<FieldSource>()),
+                        )
+                        .saturating_add(
+                            plan.input_paths
+                                .capacity()
+                                .saturating_mul(std::mem::size_of::<Vec<usize>>()),
+                        )
+                        .saturating_add(
+                            plan.capture_paths
+                                .capacity()
+                                .saturating_mul(std::mem::size_of::<Vec<usize>>()),
+                        );
+                    for path in plan.input_paths.iter().chain(&plan.capture_paths) {
+                        self.weight = self.weight.saturating_add(
+                            path.capacity().saturating_mul(std::mem::size_of::<usize>()),
+                        );
+                    }
                 }
                 for field in fields {
                     let paths = match field {
@@ -314,7 +456,10 @@ impl<'a> RetainedHeap<'a> {
                         RuntimeSourcePayload::Term(child) => {
                             self.pending.push(HeapValue::Source(child))
                         },
-                        RuntimeSourcePayload::Binder { names, variables, .. } => {
+                        RuntimeSourcePayload::Binder { names, variables, raw, .. } => {
+                            if let Some(raw) = raw {
+                                self.pending.push(HeapValue::Dynamic(raw));
+                            }
                             self.weight = self
                                 .weight
                                 .saturating_add(
@@ -370,8 +515,12 @@ pub(crate) fn drop_mixed(mut pending: Vec<MixedOwned>) {
                             value.detach_children(&mut pending);
                         }
                         for argument in arguments {
-                            if let RuntimeSourcePayload::Term(child) = &mut argument.payload {
-                                child.detach(&mut pending);
+                            match &mut argument.payload {
+                                RuntimeSourcePayload::Term(child) => child.detach(&mut pending),
+                                RuntimeSourcePayload::Binder { raw: Some(raw), .. } => {
+                                    raw.detach_children(&mut pending);
+                                },
+                                _ => {},
                             }
                         }
                     },
@@ -512,14 +661,16 @@ impl PartialEq for RuntimeSource {
                         arguments: la,
                         fields: lf,
                         native_value: ln,
+                        reduction: lr,
                     },
                     RuntimeSourceKind::Action {
                         head: rh,
                         arguments: ra,
                         fields: rf,
                         native_value: rn,
+                        reduction: rr,
                     },
-                ) if lh == rh && lf == rf && la.len() == ra.len() => {
+                ) if lh == rh && lf == rf && lr == rr && la.len() == ra.len() => {
                     match (ln, rn) {
                         (Some(left), Some(right)) => pending.push(Pair::Dynamic(left, right)),
                         (None, None) => {},
@@ -538,13 +689,21 @@ impl PartialEq for RuntimeSource {
                                     names: ln,
                                     variables: lv,
                                     depth: ld,
+                                    raw: lr,
                                 },
                                 RuntimeSourcePayload::Binder {
                                     names: rn,
                                     variables: rv,
                                     depth: rd,
+                                    raw: rr,
                                 },
-                            ) if ln == rn && lv == rv && ld == rd => {},
+                            ) if ln == rn && lv == rv && ld == rd => match (lr, rr) {
+                                (Some(left), Some(right)) => {
+                                    pending.push(Pair::Dynamic(left, right))
+                                },
+                                (None, None) => {},
+                                _ => return false,
+                            },
                             (
                                 RuntimeSourcePayload::Text {
                                     text: lt,
@@ -611,6 +770,7 @@ mod tests {
                         payload: RuntimeSourcePayload::Term(source),
                     }],
                     fields: vec![RuntimeSourceField::Value { path: vec![0] }],
+                    reduction: None,
                     native_value: None,
                 },
             });
@@ -644,6 +804,7 @@ mod tests {
                         names: vec!["x".into()],
                         variables: vec![crate::native_variable::get_or_create_var("x")],
                         depth: 3,
+                        raw: None,
                     },
                 });
                 arguments.push(RuntimeSourceArgument {
@@ -662,6 +823,7 @@ mod tests {
                         multiple: false,
                         optional: true,
                     }],
+                    reduction: None,
                     native_value: None,
                 },
             });

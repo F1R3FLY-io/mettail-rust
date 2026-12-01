@@ -182,3 +182,8 @@ pub fn reduce(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod native_projection_tests;
+#[cfg(test)]
+mod projection_tests;

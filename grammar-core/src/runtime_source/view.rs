@@ -62,6 +62,8 @@ enum Task<'a> {
         RuntimeSourceProjection,
         Option<usize>,
     ),
+    RawField(&'a RuntimeSource, usize, RuntimeSourceProjection, Option<usize>),
+    RawInput(ReductionInputRef<'a>, usize, RuntimeSourceProjection, Option<usize>),
     Scope {
         variables: &'a [FreeVar<String>],
         body: &'a RuntimeSource,
@@ -163,18 +165,34 @@ impl<'a> RuntimeSourceView<'a> {
                     let node = source.node();
                     match &node.kind {
                         RuntimeSourceKind::Leaf { syntax, value } => {
-                            let value = match projection {
-                                RuntimeSourceProjection::Syntax => syntax,
-                                RuntimeSourceProjection::Value => value,
-                            };
+                            let value = if projection.is_value() { value } else { syntax };
                             self.pending
                                 .push(Task::Dynamic(value, Some(&node.origin), frame));
                         },
-                        RuntimeSourceKind::Action { head, arguments: _, fields, native_value } => {
-                            if projection == RuntimeSourceProjection::Value {
+                        RuntimeSourceKind::Action { head, fields, native_value, .. } => {
+                            let projection = if matches!(head, RuntimeSourceHead::Constructor(_)) {
+                                projection
+                            } else if projection.is_value() {
+                                RuntimeSourceProjection::Value
+                            } else {
+                                RuntimeSourceProjection::Syntax
+                            };
+                            let raw = projection.is_reduction()
+                                && matches!(head, RuntimeSourceHead::Constructor(_));
+                            if projection.is_value() {
                                 if let Some(value) = native_value {
-                                    for field in fields {
-                                        Self::validate_field(source, field)?;
+                                    if raw {
+                                        for index in 0..source.reduction_width()? {
+                                            if let ReductionFieldRef::Input(path) =
+                                                source.reduction_field(index)?
+                                            {
+                                                source.reduction_input(path)?;
+                                            }
+                                        }
+                                    } else {
+                                        for field in fields {
+                                            Self::validate_field(source, field)?;
+                                        }
                                     }
                                     self.pending.push(Task::Dynamic(
                                         value,
@@ -184,20 +202,33 @@ impl<'a> RuntimeSourceView<'a> {
                                     continue;
                                 }
                             }
+                            let width = if raw {
+                                source.reduction_width()?
+                            } else {
+                                fields.len()
+                            };
                             self.pending.push(Task::End);
-                            self.pending.extend(
-                                fields
-                                    .iter()
-                                    .rev()
-                                    .map(|field| Task::Field(source, field, projection, frame)),
-                            );
+                            if raw {
+                                self.pending.extend(
+                                    (0..width).rev().map(|index| {
+                                        Task::RawField(source, index, projection, frame)
+                                    }),
+                                );
+                            } else {
+                                self.pending.extend(
+                                    fields
+                                        .iter()
+                                        .rev()
+                                        .map(|field| Task::Field(source, field, projection, frame)),
+                                );
+                            }
                             return Ok(Some(RuntimeSourceViewEvent::Value(
                                 RuntimeSourceViewValue::Term {
                                     origin: Some(&node.origin),
                                     category: node.origin.category,
                                     head: *head,
                                     span: node.origin.span,
-                                    fields: fields.len(),
+                                    fields: width,
                                 },
                             )));
                         },
@@ -207,9 +238,10 @@ impl<'a> RuntimeSourceView<'a> {
                             syntax_order,
                             value_order,
                         } => {
-                            let order = match projection {
-                                RuntimeSourceProjection::Syntax => syntax_order,
-                                RuntimeSourceProjection::Value => value_order,
+                            let order = if projection.is_value() {
+                                value_order
+                            } else {
+                                syntax_order
                             };
                             if order.iter().any(|&index| index >= items.len()) {
                                 return Err(RuntimeSourceViewError::MissingCollectionItem);
@@ -290,6 +322,48 @@ impl<'a> RuntimeSourceView<'a> {
                         return Ok(Some(self.leaf(RuntimeSourceViewValue::Unit)));
                     },
                     _ => return Ok(Some(self.leaf(RuntimeSourceViewValue::Scalar(value)))),
+                },
+                Task::RawField(source, index, projection, frame) => {
+                    match source.reduction_field(index)? {
+                        ReductionFieldRef::Input(path) => {
+                            let (wrappers, input) = source.reduction_input(path)?;
+                            self.pending
+                                .push(Task::RawInput(input, wrappers, projection, frame));
+                        },
+                        ReductionFieldRef::Text(text) => {
+                            return Ok(Some(self.leaf(RuntimeSourceViewValue::Text(text))));
+                        },
+                        ReductionFieldRef::EmptySequence => {
+                            return Ok(Some(self.leaf(RuntimeSourceViewValue::Sequence(0))));
+                        },
+                        ReductionFieldRef::Unit => {
+                            return Ok(Some(self.leaf(RuntimeSourceViewValue::Unit)));
+                        },
+                    }
+                },
+                Task::RawInput(input, wrappers, projection, frame) => {
+                    if wrappers > 0 {
+                        self.pending.push(Task::End);
+                        self.pending
+                            .push(Task::RawInput(input, wrappers - 1, projection, frame));
+                        return Ok(Some(RuntimeSourceViewEvent::Value(
+                            RuntimeSourceViewValue::Sequence(1),
+                        )));
+                    }
+                    match input {
+                        ReductionInputRef::Source(child) => {
+                            self.pending.push(Task::Source(child, projection, frame))
+                        },
+                        ReductionInputRef::Dynamic(value) => {
+                            self.pending.push(Task::Dynamic(value, None, frame))
+                        },
+                        ReductionInputRef::Text(text) => {
+                            return Ok(Some(self.leaf(RuntimeSourceViewValue::Text(text))));
+                        },
+                        ReductionInputRef::Absent => {
+                            return Ok(Some(self.leaf(RuntimeSourceViewValue::Sequence(0))));
+                        },
+                    }
                 },
                 Task::Field(source, selected, projection, frame) => match selected {
                     RuntimeSourceField::Value { path } => {

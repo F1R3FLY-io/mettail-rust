@@ -158,6 +158,8 @@ fn synthetic_literal_admission_checks_original_home_witness_before_decoding() {
                 inputs: vec![],
                 production: None,
                 category_children: vec![],
+                retained: None,
+                synthetic: None,
             }]],
         };
         let argument = || ActionArg::Token {
@@ -440,6 +442,8 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             inputs: Vec::new(),
             production: Some(core::ProductionId(0)),
             category_children: Vec::new(),
+            retained: None,
+            synthetic: None,
         }]],
     };
     let args = || {
@@ -477,10 +481,15 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
     let (value, _) = builder.top_term().expect("published carrier");
     let term = value.downcast_ref::<OwnedTerm>().expect("owned term");
     assert_eq!(term.span, SourceSpan { start: 0, end: 4 });
-    let core::DynamicValue::Term(ref syntax) = term.syntax else {
+    let mut syntax = term.syntax.view();
+    let Some(Ok(core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Term {
+        span,
+        ..
+    }))) = syntax.next()
+    else {
         panic!("constructor")
     };
-    assert_eq!(syntax.span, term.span);
+    assert_eq!(span, term.span);
     let mut invalid = SemanticBuilder::new();
     assert!(matches!(
         provider.execute_action_with_context(
@@ -513,6 +522,8 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             inputs: Vec::new(),
             production: None,
             category_children: Vec::new(),
+            retained: None,
+            synthetic: None,
         }]],
     };
     let context = ActionContext {
@@ -604,6 +615,8 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             ],
             production: Some(core::ProductionId(0)),
             category_children: Vec::new(),
+            retained: None,
+            synthetic: None,
         }]],
     };
     let item = |number| ActionArg::Term {
@@ -632,12 +645,15 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
     .try_into_term::<OwnedTerm>()
     .unwrap();
     assert_eq!(result.production, Some(core::ProductionId(0)));
-    let DynamicValue::Term(ref value) = result.value else {
-        panic!("reduction")
-    };
+    let expected = |fields| DynamicValue::Term(Box::new(core::DynamicTerm {
+        category: plan.output_category,
+        constructor: plan.constructor,
+        fields,
+        span: SourceSpan { start: 0, end: 4 },
+    }));
     assert_eq!(
-        value.fields,
-        vec![
+        result.value,
+        expected(vec![
             DynamicValue::Collection {
                 kind: CollectionKind::List,
                 entries: vec![
@@ -650,14 +666,11 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
                 kind: CollectionKind::List,
                 entries: vec![DynamicValue::Integer(3)]
             },
-        ]
+        ])
     );
-    let DynamicValue::Term(ref syntax) = result.syntax else {
-        panic!("syntax")
-    };
     assert_eq!(
-        syntax.fields,
-        vec![
+        result.syntax,
+        expected(vec![
             DynamicValue::Collection {
                 kind: CollectionKind::List,
                 entries: vec![
@@ -670,6 +683,6 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
                 kind: CollectionKind::List,
                 entries: vec![DynamicValue::Text("s3".into())]
             },
-        ]
+        ])
     );
 }

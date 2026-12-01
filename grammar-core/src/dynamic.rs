@@ -270,8 +270,18 @@ impl Drop for DynamicValue {
 
 impl Clone for DynamicValue {
     fn clone(&self) -> Self {
+        self.clone_for_native(false)
+            .expect("shared clone has no fallible source traversal")
+    }
+}
+
+impl DynamicValue {
+    pub(crate) fn clone_for_native(&self, restore: bool) -> Result<Self, RuntimeSourceViewError> {
+        use crate::runtime_source::{ReductionFieldRef, ReductionInputRef, RuntimeSourceKind};
         enum Task<'a> {
             Visit(&'a DynamicValue),
+            Source(&'a RuntimeSource, RuntimeSourceProjection),
+            RawField(&'a RuntimeSource, usize, RuntimeSourceProjection),
             Term {
                 category: CategoryId,
                 constructor: ConstructorId,
@@ -287,10 +297,16 @@ impl Clone for DynamicValue {
         while let Some(task) = tasks.pop() {
             match task {
                 Task::Visit(value) => match value {
-                    Self::Source { source, projection } => values.push(Self::Source {
-                        source: source.clone(),
-                        projection: *projection,
-                    }),
+                    Self::Source { source, projection } => {
+                        if restore && projection.is_reduction() {
+                            tasks.push(Task::Source(source, *projection));
+                        } else {
+                            values.push(Self::Source {
+                                source: source.clone(),
+                                projection: *projection,
+                            });
+                        }
+                    },
                     Self::Term(term) => {
                         tasks.push(Task::Term {
                             category: term.category,
@@ -332,6 +348,97 @@ impl Clone for DynamicValue {
                     }),
                     Self::Unit => values.push(Self::Unit),
                 },
+                Task::Source(source, projection) => {
+                    let node = source.node();
+                    match &node.kind {
+                        RuntimeSourceKind::Leaf { syntax, value } => {
+                            tasks.push(Task::Visit(if projection.is_value() {
+                                value
+                            } else {
+                                syntax
+                            }));
+                        },
+                        RuntimeSourceKind::Action {
+                            head: RuntimeSourceHead::Constructor(constructor),
+                            native_value,
+                            ..
+                        } => {
+                            let width = source.reduction_width()?;
+                            if projection.is_value() {
+                                if let Some(value) = native_value {
+                                    for index in 0..width {
+                                        if let ReductionFieldRef::Input(path) =
+                                            source.reduction_field(index)?
+                                        {
+                                            source.reduction_input(path)?;
+                                        }
+                                    }
+                                    tasks.push(Task::Visit(value));
+                                    continue;
+                                }
+                            }
+                            tasks.push(Task::Term {
+                                category: node.origin.category,
+                                constructor: *constructor,
+                                span: node.origin.span,
+                                children: width,
+                            });
+                            tasks.extend(
+                                (0..width)
+                                    .rev()
+                                    .map(|index| Task::RawField(source, index, projection)),
+                            );
+                        },
+                        RuntimeSourceKind::Action { .. } => {
+                            values.push(Self::Source { source: source.clone(), projection });
+                        },
+                        RuntimeSourceKind::Collection {
+                            kind,
+                            items,
+                            syntax_order,
+                            value_order,
+                        } => {
+                            let order = if projection.is_value() {
+                                value_order
+                            } else {
+                                syntax_order
+                            };
+                            if order.iter().any(|&index| index >= items.len()) {
+                                return Err(RuntimeSourceViewError::MissingCollectionItem);
+                            }
+                            tasks.push(Task::Collection(*kind, order.len()));
+                            tasks.extend(
+                                order
+                                    .iter()
+                                    .rev()
+                                    .map(|&index| Task::Source(&items[index], projection)),
+                            );
+                        },
+                    }
+                },
+                Task::RawField(source, index, projection) => {
+                    match source.reduction_field(index)? {
+                        ReductionFieldRef::Input(path) => {
+                            let (wrappers, input) = source.reduction_input(path)?;
+                            tasks.extend((0..wrappers).map(|_| Task::Sequence(1)));
+                            match input {
+                                ReductionInputRef::Source(child) => {
+                                    tasks.push(Task::Source(child, projection))
+                                },
+                                ReductionInputRef::Dynamic(value) => tasks.push(Task::Visit(value)),
+                                ReductionInputRef::Text(text) => {
+                                    values.push(Self::Text(text.to_owned()))
+                                },
+                                ReductionInputRef::Absent => {
+                                    values.push(Self::Sequence(Vec::new()))
+                                },
+                            }
+                        },
+                        ReductionFieldRef::Text(text) => values.push(Self::Text(text.to_owned())),
+                        ReductionFieldRef::EmptySequence => values.push(Self::Sequence(Vec::new())),
+                        ReductionFieldRef::Unit => values.push(Self::Unit),
+                    }
+                },
                 Task::Term { category, constructor, span, children } => {
                     let first = values
                         .len()
@@ -364,9 +471,9 @@ impl Clone for DynamicValue {
             }
         }
         debug_assert_eq!(values.len(), 1);
-        values
+        Ok(values
             .pop()
-            .expect("a dynamic value always clones to one root")
+            .expect("a dynamic value always clones to one root"))
     }
 }
 

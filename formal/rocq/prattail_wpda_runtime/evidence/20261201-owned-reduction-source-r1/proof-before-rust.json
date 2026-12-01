@@ -1,0 +1,88 @@
+{
+  "task_id": 14700,
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-01T11:17:45.409726+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+  "source_sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+  "reuse_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+  "unchanged_dependencies": [
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.vo",
+      "sha256": "f40a8a976324d7c3cd6f49ffed70f7cb66034137508077550dc8b181955f8316"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite/MonikerLeafOperations.vo",
+      "sha256": "8d032f39a4e73b72df7858ae1681fa664a006ad65962152dbbc7997be01f2045"
+    }
+  ],
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedReductionSourceProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.35
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedReductionSourceProjectionAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.26
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.OwnedReductionSourceProjection"
+      ],
+      "exit_code": 0,
+      "seconds": 12.299
+    }
+  ],
+  "declarations": [
+    "restored_field_uses_the_original_coordinate",
+    "restoring_raw_fields_equals_the_original_plan",
+    "raw_children_keep_the_requested_projection",
+    "raw_and_selected_schedules_compose_without_equal_width",
+    "publication_uses_one_source_and_raw_public_roles",
+    "native_publication_keeps_the_actual_result",
+    "temporary_native_inputs_preserve_every_old_variant",
+    "new_synthetic_input_keeps_its_shared_representation",
+    "native_boundary_preserves_original_result_error_state_and_one_call",
+    "incomplete_restore_does_not_call_native_or_change_state",
+    "reconstruction_uses_no_callback_or_interner"
+  ],
+  "closed_assumptions": 11,
+  "log": "attempt-2.log",
+  "log_sha256": "790438907a811f2a7d950a7eba10e91a180ada30261554d1be5df9d8f4e7e62e",
+  "native_boundary_premise": "ExactOldInput requires exact restoration of each original concrete value. Generated implementation properties must establish this premise for nested values and callback observations.",
+  "object_sha256": "791fbb3b8d494b0b2bca62a8570b42b9399298a4f02df9abb9fa1d9f4462ec17"
+}

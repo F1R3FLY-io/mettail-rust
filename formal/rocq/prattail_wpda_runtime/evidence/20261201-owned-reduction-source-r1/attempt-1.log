@@ -1,0 +1,13 @@
+["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedReductionSourceProjection.v"]
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedReductionSourceProjection.v", line 189, characters 2-29:
+Error: Cannot infer the implicit parameter B of pair whose type is 
+"Type" in
+environment:
+Value : Type
+Fault : Type
+State : Type
+legacy : nat -> option Value
+synthetic : nat -> Value
+inputs : list Input
+values : list Value
+
