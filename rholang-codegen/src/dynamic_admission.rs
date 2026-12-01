@@ -964,18 +964,7 @@ impl<'a> AdmissionBuilder<'a> {
                         values.push(vec![self.category_states[category.0 as usize]]);
                     },
                     SyntaxItem::CaptureIdent { .. } => {
-                        let token = self
-                            .core
-                            .tokens
-                            .iter()
-                            .find(|token| {
-                                matches!(
-                                    token.pattern,
-                                    mettail_grammar_core::TokenPattern::Builtin(
-                                        mettail_grammar_core::BuiltinToken::Identifier
-                                    )
-                                )
-                            })
+                        let token = mettail_grammar_core::runtime_identifier_token(self.core)
                             .ok_or(DynamicAdmissionCompileError::MissingIdentifierToken)?;
                         values.push(vec![self.token_state(token)]);
                     },
@@ -1263,6 +1252,55 @@ mod tests {
     };
 
     const FP: &str = "dynamic-admission-test";
+
+    #[test]
+    fn retained_identifier_repeat_admits_only_the_original_text_list() {
+        let mut core = grammar();
+        core.tokens.push(TokenDefinition {
+            id: TokenId(0),
+            name: "renamed-original-identifier".into(),
+            pattern: TokenPattern::Regex("[a-z]+".into()),
+            category: None,
+            evaluation: None,
+            priority: 0,
+            mode: ModeId(0),
+            channel: "main".into(),
+            transition: ModeTransition::default(),
+            decoder: TokenDecoder::Text,
+            reservation: Reservation::None,
+        });
+        core.wpda_token_observations =
+            Some(vec![Some(mettail_grammar_core::WpdaTokenObservation::Ident)]);
+        core.productions[1].syntax = vec![SyntaxItem::Repeat {
+            body: vec![SyntaxItem::CaptureIdent { slot: "names".into() }],
+            separator: ",".into(),
+            kind: CollectionKind::List,
+        }];
+        let admission = DynamicSyntaxAdmission::compile(&core).unwrap();
+        let text = GroundTerm::nullary(format!("{TEXT_LABEL}61"));
+        for entries in [vec![], vec![text.clone()], vec![text.clone(), text.clone()]] {
+            let list = GroundTerm::new(LIST_LABEL, entries.clone());
+            assert_eq!(
+                decision(&admission, &GroundTerm::new("Wrap", vec![list]), 0),
+                DynamicAdmissionDecision::Admitted
+            );
+            let sequence = GroundTerm::new(SEQUENCE_LABEL, entries);
+            assert_eq!(
+                decision(&admission, &GroundTerm::new("Wrap", vec![sequence]), 0),
+                DynamicAdmissionDecision::Rejected
+            );
+        }
+        let wrong = GroundTerm::new(LIST_LABEL, vec![GroundTerm::nullary("Zero")]);
+        assert_eq!(
+            decision(&admission, &GroundTerm::new("Wrap", vec![wrong]), 0),
+            DynamicAdmissionDecision::Rejected
+        );
+        core.wpda_token_observations = None;
+        assert!(matches!(
+            DynamicSyntaxAdmission::compile(&core),
+            Err(DynamicAdmissionCompileError::MissingIdentifierToken)
+        ));
+    }
 
     #[test]
     fn strict_reflected_codec_rejects_noncanonical_private_names_without_changing_admission() {

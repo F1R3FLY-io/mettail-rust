@@ -1,0 +1,47 @@
+{
+  "task": 14584,
+  "status": "component-complete-parent-open",
+  "component": "Identifier-repeat dynamic admission",
+  "behavior": "Identifier capture admission uses the original token selector. Repeat admission preserves ordered List entries with Text payloads. It rejects Sequence fields and non-Text entries.",
+  "implementation": "rholang-codegen/src/dynamic_admission.rs",
+  "source_sha256": "d74cf95326f16e3b2c93bf026ddfc5192f0473b54f529e66c8801d0c2e1dceb9",
+  "proof": {
+    "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedIdentifierRepeatConnection.v",
+    "sha256": "773694bed848c2eea8d99725118be4378b9232bbca9d8bffe2bf70ec095e0785",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-before-rust.json"
+  },
+  "mapping": [
+    {
+      "laws": [
+        "builtin_selection_is_unchanged",
+        "missing_metadata_is_not_a_default",
+        "wrong_metadata_length_refuses",
+        "retained_selection_has_exact_source_row",
+        "missing_or_other_rows_cannot_select",
+        "retained_selection_preserves_the_whole_token"
+      ],
+      "property": "generated_identifier_selection_preserves_original_token",
+      "file": "grammar-core/src/normalize.rs",
+      "integration_control": "retained_identifier_repeat_admits_only_the_original_text_list",
+      "integration_file": "rholang-codegen/src/dynamic_admission.rs"
+    },
+    {
+      "laws": [
+        "repeat_text_list_matches_original_collection",
+        "empty_repeat_is_a_present_empty_list"
+      ],
+      "property": "generated_owned_repeat_text_projection",
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "limit": "The separate retained-provider implementation remains uncommitted and incomplete. This component claims only dynamic admission."
+    }
+  ],
+  "test": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-4.json",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-4.log",
+    "log_sha256": "c424703f56a95e46f7073d919ecbe953859a596f1220b098f705d6291d127a27",
+    "passed": 1,
+    "source_hash_rechecked": "2026-12-01",
+    "rerun": false
+  },
+  "remaining": "Task14584 still requires the five retained-provider properties and the actual primary DDL parser control. No task closure or full parser acceptance is claimed."
+}
