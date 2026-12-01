@@ -4194,7 +4194,12 @@ fn try_variant_kind_from_term_context<'a>(
     // the bare collection carrier.  An optional sole collection has the
     // distinct payload `Option<Collection>` and must stay `Regular` so every
     // generated term operation observes and reconstructs the Option boundary.
-    if !has_capture && fields.len() == 1 && fields[0].is_collection && !fields[0].is_optional {
+    if !has_capture
+        && fields.len() == 1
+        && fields[0].is_collection
+        && !fields[0].is_optional
+        && fields[0].coll_type != Some(CollectionType::HashMap)
+    {
         return Ok(VariantKind::Collection {
             label: label.clone(),
             element_cat: fields[0].category.clone(),
@@ -4240,6 +4245,7 @@ fn variant_kind_from_items_with_source<'a>(
         .collect();
 
     if collections.len() == 1
+        && collections[0].3 != CollectionType::HashMap
         && items
             .iter()
             .filter(|i| !matches!(i, GrammarItem::Terminal(_)))

@@ -1,0 +1,64 @@
+{
+  "task_id": 14733,
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-01T18:52:40.012027+00:00",
+  "source": "formal/rocq/rewrite_extension/theories/SoleMapPairDispatch.v",
+  "source_sha256": "4d4d5be16ed4b95a254423d35930e8f457c17f2da53b12c3805713d18ac24be9",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "declarations": [
+    "dispatch_retains_exact_metadata",
+    "map_dispatch_uses_the_original_regular_field",
+    "non_map_dispatch_is_unchanged",
+    "regular_dispatch_preserves_order_and_repetitions",
+    "reuse_preserves_each_original_field_position",
+    "existing_field_worker_receives_identical_metadata",
+    "flatten_helper_requires_same_category_and_bag",
+    "existing_bag_helper_is_unchanged",
+    "maps_never_reach_the_bag_flatten_helper",
+    "pair_sampling_remains_unavailable"
+  ],
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14733-map-dispatch-proof",
+        "MapDispatch",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14733-map-dispatch-proof/SoleMapPairDispatch.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.259
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14733-map-dispatch-proof",
+        "MapDispatch",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14733-map-dispatch-proof/SoleMapPairDispatchAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.223
+    },
+    {
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14733-map-dispatch-proof",
+        "MapDispatch",
+        "MapDispatch.SoleMapPairDispatch"
+      ],
+      "exit_code": 0,
+      "seconds": 11.727
+    }
+  ],
+  "log": "attempt-1.log",
+  "scope": "Local dispatch and flatten eligibility only. Existing pair algorithms and metadata producer proofs are reused without recompilation.",
+  "closed_assumptions": 10,
+  "object_sha256": "a5f5bc003248615345335c5959ad5c7da5fee4a9e7658772d8d3a81a02750ea0",
+  "elapsed_seconds": 12.211,
+  "log_sha256": "28c102df00aa69557a13268b5be4e5017940c32a1f0d95373368c37199678a22"
+}

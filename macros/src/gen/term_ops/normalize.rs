@@ -80,21 +80,12 @@ use crate::gen::native_carrier::NativeRecursiveCarrier;
 /// multiset carriers. One predicate decides both the emission (`generate_flatten_helpers`)
 /// and every call (the tagged normalize assemble, the rebuild kernel and the typed inverse),
 /// so no site can call a helper that was not emitted.
-///
-/// Transcribes `helper_applies` in
-/// `formal/rocq/rho_bridge/theories/BinderFloatCanonicalization.v` Part 5:
-/// `helper_applies_only_when_well_typed`, `every_call_has_an_emitted_well_typed_helper`, and
-/// `new_gate_equals_the_old_gate_on_same_category` (a same-category bag keeps its helper).
 pub(crate) fn collection_flatten_helper_applies(
     owner: &Ident,
     element: &Ident,
     coll_type: &CollectionType,
 ) -> bool {
-    element == owner
-        && matches!(
-            coll_type,
-            CollectionType::HashBag | CollectionType::HashMap | CollectionType::PathMap
-        )
+    element == owner && *coll_type == CollectionType::HashBag
 }
 
 /// For each constructor with a collection field, generates a helper function that automatically flattens nested collections of the same type.

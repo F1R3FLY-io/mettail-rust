@@ -1,0 +1,216 @@
+{
+  "task_id": 14733,
+  "public_id": "mettail-m1-sole-map-pair-dispatch",
+  "parent_task_id": 14701,
+  "status": "proof-and-scoped-tests-passed",
+  "proof": {
+    "source": "formal/rocq/rewrite_extension/theories/SoleMapPairDispatch.v",
+    "source_sha256": "4d4d5be16ed4b95a254423d35930e8f457c17f2da53b12c3805713d18ac24be9",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261201-sole-map-dispatch-r1/proof-before-rust.json",
+    "receipt_sha256": "5f59513b96a7f9922335c5bc1421a34afa595f2dc94d53c191433444610e0bbd",
+    "closed_assumptions": 10,
+    "coqchk": "passed",
+    "memory_cap_bytes": 536870912,
+    "swap_cap_bytes": 0,
+    "elapsed_seconds": 12.211
+  },
+  "reuse": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+      "laws": [
+        "complete_metadata_projection_retains_each_exact_slot",
+        "metadata_projection_cannot_reorder_or_deduplicate_sources",
+        "classification_retains_the_complete_original_metadata"
+      ],
+      "premise": "The existing complete FieldLayout and FieldInfo producer remain unchanged. The local refinement changes only the Map worker dispatch. The original required_single_collections_keep_the_collection_shape theorem describes the pre-refinement route."
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v",
+      "sha256": "748429e84627b74778465f2a474029bb244d320a4118e6b6b0759e1f11a0eef3",
+      "receipt": "pgmcp task11947 progress25092 and25115",
+      "checked_commit": "dd9a1ab22e7ad55be83a13f846ce3228fc7a8f7d",
+      "mapping": "docs/design/test-framework.md B1-B5",
+      "premise": "The existing semantic Map key worker preserves exact key/value pair boundaries. This patch does not change its algorithm."
+    }
+  ],
+  "source_correspondence": [
+    {
+      "path": "macros/src/gen/term_ops/subst.rs",
+      "draft_sha256": "f80384a4594d5d313088dc3d5763618f31c22ad68c34565d7d826ceae0373505",
+      "functions": [
+        "variant_kind_from_term_context_with_source",
+        "variant_kind_from_items_with_source"
+      ],
+      "change": "Required sole HashMap fields retain their original FieldInfo in the Regular route. Existing regular field visit and reconstruction use 2*N ordered key/value slots."
+    },
+    {
+      "path": "macros/src/gen/term_ops/normalize.rs",
+      "draft_sha256": "4780130da63cb95b6427351f8d209af542a3a6389453a50a2889329d3fe173d0",
+      "functions": [
+        "collection_flatten_helper_applies",
+        "generate_flatten_helpers",
+        "emit_tagged_regular_frame_bindings",
+        "emit_reg_field_extract"
+      ],
+      "change": "Only a same-category HashBag can use the existing HashBag flatten helper. The existing regular Map pair worker is unchanged."
+    },
+    {
+      "path": "macros/src/gen/generatability.rs",
+      "draft_sha256": "001fedc32bba99d569b165d21401cc0333876c004fff27883d1f4ffa4cd19f64",
+      "functions": [
+        "term_collection_arity_gap",
+        "generated_sole_map_dispatch_preserves_pair_fields"
+      ],
+      "change": "CollectionPairSampling names the unavailable required sole Map sampler. Earlier mixed and Optional gaps remain unchanged."
+    }
+  ],
+  "invariants": [
+    {
+      "law": "dispatch_retains_exact_metadata",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "map_dispatch_uses_the_original_regular_field",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "non_map_dispatch_is_unchanged",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "regular_dispatch_preserves_order_and_repetitions",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "reuse_preserves_each_original_field_position",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "existing_field_worker_receives_identical_metadata",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/subst.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "flatten_helper_requires_same_category_and_bag",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/normalize.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "existing_bag_helper_is_unchanged",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/normalize.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "maps_never_reach_the_bag_flatten_helper",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/term_ops/normalize.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    },
+    {
+      "law": "pair_sampling_remains_unavailable",
+      "property": "gen::generatability::tests::generated_sole_map_dispatch_preserves_pair_fields",
+      "property_cases": 64,
+      "status": "passed",
+      "implementation": "macros/src/gen/generatability.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json"
+    }
+  ],
+  "checks": [
+    {
+      "selector": "generated_sole_map_dispatch_preserves_pair_fields",
+      "command": "cargo test --locked -p macros --lib generated_sole_map_dispatch_preserves_pair_fields -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "actual_tests": 1,
+      "property_cases": 64,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.json",
+      "receipt_sha256": "10103fadd7cc000d42ad1578fced7cc766f2884c4c23be2ce90fef0610a1eb1a",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-4.log",
+      "log_sha256": "b97bbc717289e0a88ef8bb8feb9c542a7df81f532dcb0f67a593e382f30d41f4"
+    },
+    {
+      "selector": "generated_owned_closed_semantic_keys",
+      "command": "cargo test --locked -p macros --test owned_engine_parity generated_owned_closed_semantic_keys -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "role": "Actual generated Map AST oracle. Empty, nonempty and reordered entries retain exact pair keys. Malformed pair shapes refuse without cache publication.",
+      "actual_tests": 1,
+      "passed_tests": 1,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-3.json",
+      "receipt_sha256": "353596b7cfe1a77b457d88eaedb58e79326d53899a6e95614e9250228d023113",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-3.log",
+      "log_sha256": "a4226c969207bb21e73da595fba094a6708b0aa6bf1cfa1c283d977b4c2d07b4",
+      "observed": "The actual generated AST property passed all 64 cases, including homogeneous Map pairs and malformed pair refusal.",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "property_cases": 64
+    }
+  ],
+  "retained_failure": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-4.json",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-4.log",
+    "result": "Compilation failed with 12 generated Map-as-HashBag errors. No selected test ran."
+  },
+  "retained_test_compile_failure": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-4.json",
+    "receipt_sha256": "82f96229ab077b0418c5d5e1446aaeb0038c0e952eafc7ab2fb7a1871d4a946e",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r7-check-4.log",
+    "log_sha256": "b28cd51db0f605e7c5494e3d5583121339c75d042249b8015291dd54c1c2816b",
+    "result": "E0507 in the property assertion moved a non-Copy collection type from a shared field. No selected test ran.",
+    "correction": "The assertion borrows both operands. Expected values and production behavior are unchanged. The generated Map properties have no other identified shared-field move.",
+    "rerun_status": "passed_in_rust_r8_check_4"
+  },
+  "limits": [
+    "Regular collection matching keeps its existing explicit refusal. No Map pattern matcher is added.",
+    "Random and exhaustive Map term sampling remain unavailable. No generator algorithm is added.",
+    "The local proof covers dispatch and metadata transport. It does not reprove field production or pair algorithms.",
+    "PathMap semantic keys remain unavailable in the owned visitor. No PathMap mode is inferred.",
+    "Task14701 is now a parent with blocker14733. Final M1 acceptance remains separate."
+  ],
+  "retained_ast_setup_failure": {
+    "selector": "generated_owned_closed_semantic_keys",
+    "command": "cargo test --locked -p macros --test owned_engine_parity generated_owned_closed_semantic_keys -- --test-threads=1",
+    "expected_tests": 1,
+    "status": "failed_fixture_setup",
+    "role": "Actual generated Map AST oracle. Empty, nonempty and reordered entries retain exact pair keys. Malformed pair shapes refuse without cache publication.",
+    "actual_tests": 1,
+    "passed_tests": 0,
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-5.json",
+    "receipt_sha256": "337bb435ea8d56f04ca47c4df5630d1c0b78063b46630d08cb81782994e8b152",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-5.log",
+    "log_sha256": "f15716e91c098b169949c0d94ed2b2ed965ccef91fa22f6e274825247be84fad",
+    "observed": "The generated Map fixture compiled. generated_semantic_artifacts_v1 returned None during with_keys setup at owned_closed_semantic_keys.rs188. No generated AST key comparison ran."
+  }
+}

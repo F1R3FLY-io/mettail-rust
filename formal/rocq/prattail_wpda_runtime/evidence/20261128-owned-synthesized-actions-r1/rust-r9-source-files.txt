@@ -1,0 +1,14 @@
+Cargo.lock
+Cargo.toml
+macros/src/gen/generatability.rs
+macros/src/gen/runtime/metadata.rs
+macros/src/gen/term_ops/normalize.rs
+macros/src/gen/term_ops/subst.rs
+macros/tests/support/owned_closed_semantic_keys.rs
+macros/tests/support/owned_engine_parity.rs
+prattail/src/wpda_owned.rs
+prattail/src/wpda_owned/semantic_keys.rs
+runtime/src/collection_semantic_hash_pda.rs
+runtime/src/metadata.rs
+semantic-key/src/collection_semantic_hash_pda.rs
+semantic-key/src/lib.rs

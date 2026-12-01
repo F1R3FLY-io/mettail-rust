@@ -1,0 +1,1853 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:54:8
+   |
+54 - name = "formula_pda_depth_probe"
+54 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+   Compiling mettail-grammar-core v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core)
+warning: method `retained_heap_weight` is never used
+   --> grammar-core/src/dynamic.rs:117:19
+    |
+110 | impl DynamicValue {
+    | ----------------- method in this implementation
+...
+117 |     pub(crate) fn retained_heap_weight(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mettail-grammar-core` (lib) generated 1 warning
+   Compiling ast v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/ast)
+   Compiling prattail v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail)
+warning: function `derive_authored_action_shapes_admitted` is never used
+   --> prattail/src/wpda_rule_analysis/authored_action.rs:104:15
+    |
+104 | pub(crate) fn derive_authored_action_shapes_admitted<P>(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21925:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21925 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+
+warning: `prattail` (lib) generated 2 warnings
+warning: `prattail` (lib) generated 2 warnings (2 duplicates)
+   Compiling runtime v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/runtime)
+   Compiling rholang-codegen v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen)
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+warning: unused import: `CollectionSepInfo`
+   --> macros/src/gen/runtime/wpda_codegen/binder.rs:173:49
+    |
+173 |     ActionArgKind, BinderPosition, BinderShape, CollectionSepInfo,
+    |                                                 ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `Generator` is never used
+  --> macros/src/gen/generatability.rs:78:17
+   |
+78 | pub(crate) enum Generator {
+   |                 ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `ALL` and `as_str` are never used
+  --> macros/src/gen/generatability.rs:91:22
+   |
+89 | impl Generator {
+   | -------------- associated items in this implementation
+90 |     /// Every generator, so the census cannot range over a subset by omission.
+91 |     pub(crate) const ALL: [Generator; 4] =
+   |                      ^^^
+...
+95 |     pub(crate) const fn as_str(self) -> &'static str {
+   |                         ^^^^^^
+
+warning: variants `NoStaticLeafForField`, `CollectionElementSetup`, and `MultiBinderVecBinder` are never constructed
+   --> macros/src/gen/generatability.rs:134:5
+    |
+111 | pub(crate) enum GeneratorGap {
+    |                 ------------ variants in this enum
+...
+134 |     NoStaticLeafForField,
+    |     ^^^^^^^^^^^^^^^^^^^^
+...
+137 |     CollectionElementSetup,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+...
+140 |     MultiBinderVecBinder,
+    |     ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `GeneratorGap` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `as_str` is never used
+   --> macros/src/gen/generatability.rs:166:25
+    |
+164 | impl GeneratorGap {
+    | ----------------- method in this implementation
+165 |     /// The stable, assertable spelling.
+166 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: enum `Generatability` is never used
+   --> macros/src/gen/generatability.rs:192:17
+    |
+192 | pub(crate) enum Generatability {
+    |                 ^^^^^^^^^^^^^^
+
+warning: method `gap` is never used
+   --> macros/src/gen/generatability.rs:201:25
+    |
+199 | impl Generatability {
+    | ------------------- method in this implementation
+200 |     /// The gap, when refused.
+201 |     pub(crate) const fn gap(self) -> Option<GeneratorGap> {
+    |                         ^^^
+
+warning: function `generatability` is never used
+   --> macros/src/gen/generatability.rs:218:15
+    |
+218 | pub(crate) fn generatability(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `unit_variant_gap` is never used
+   --> macros/src/gen/generatability.rs:380:15
+    |
+380 | pub(crate) fn unit_variant_gap(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:496:16
+    |
+484 | pub(crate) struct CommRewrite {
+    |                   ----------- field in this struct
+...
+496 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `CommRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:811:16
+    |
+801 | pub(crate) struct StructuralAcRewrite {
+    |                   ------------------- field in this struct
+...
+811 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `StructuralAcRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `source` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:102:5
+    |
+ 98 | pub(crate) struct SemanticFieldLayout<'src> {
+    |                   ------------------- field in this struct
+...
+102 |     source: FieldSource<'src>,
+    |     ^^^^^^
+    |
+    = note: `SemanticFieldLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `source` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:118:19
+    |
+105 | impl<'src> SemanticFieldLayout<'src> {
+    | ------------------------------------ method in this implementation
+...
+118 |     pub(crate) fn source(&self) -> FieldSource<'src> {
+    |                   ^^^^^^
+
+warning: field `provenance` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:131:5
+    |
+125 | pub(crate) struct SemanticVariantLayout<'src> {
+    |                   --------------------- field in this struct
+...
+131 |     provenance: VariantProvenance<'src>,
+    |     ^^^^^^^^^^
+    |
+    = note: `SemanticVariantLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `provenance` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:139:19
+    |
+134 | impl<'src> SemanticVariantLayout<'src> {
+    | -------------------------------------- method in this implementation
+...
+139 |     pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+    |                   ^^^^^^^^^^
+
+warning: methods `position`, `positions`, `refusals`, and `refusal_errors` are never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- methods in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn positions(&self) -> &[WithheldPosition] {
+    |                   ^^^^^^^^^
+...
+165 |     pub(crate) fn refusals(&self) -> &[WithholdingRefusal] {
+    |                   ^^^^^^^^
+...
+199 |     pub(crate) fn refusal_errors(&self) -> Vec<proc_macro2::TokenStream> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `emit_action_for_body` is never used
+   --> macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:131:8
+    |
+131 | pub fn emit_action_for_body(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1671:4
+     |
+1671 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1838:4
+     |
+1838 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1876:4
+     |
+1876 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1955:4
+     |
+1955 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `slot`, `argument`, and `optional` are never read
+    --> macros/src/gen/term_ops/subst.rs:3741:9
+     |
+3740 |     Authored {
+     |     -------- fields in this variant
+3741 |         slot: crate::gen::capture::FieldSlotSource<'a>,
+     |         ^^^^
+3742 |         argument: Option<usize>,
+     |         ^^^^^^^^
+3743 |         optional: bool,
+     |         ^^^^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `index` and `item` are never read
+    --> macros/src/gen/term_ops/subst.rs:3746:9
+     |
+3745 |     Item {
+     |     ---- fields in this variant
+3746 |         index: usize,
+     |         ^^^^^
+3747 |         item: &'a GrammarItem,
+     |         ^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `binder_index`, `body_index`, and `items` are never read
+    --> macros/src/gen/term_ops/subst.rs:3750:9
+     |
+3749 |     ItemScope {
+     |     --------- fields in this variant
+3750 |         binder_index: usize,
+     |         ^^^^^^^^^^^^
+3751 |         body_index: usize,
+     |         ^^^^^^^^^^
+3752 |         items: &'a [GrammarItem],
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `index` is never read
+    --> macros/src/gen/term_ops/subst.rs:3755:9
+     |
+3754 |     Generated {
+     |     --------- field in this variant
+3755 |         index: usize,
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `rule` and `generated_ordinal` are never read
+    --> macros/src/gen/term_ops/subst.rs:3792:16
+     |
+3791 | pub(crate) struct VariantProvenance<'a> {
+     |                   ----------------- fields in this struct
+3792 |     pub(crate) rule: Option<&'a GrammarRule>,
+     |                ^^^^
+3793 |     pub(crate) generated_ordinal: Option<usize>,
+     |                ^^^^^^^^^^^^^^^^^
+     |
+     = note: `VariantProvenance` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib) generated 30 warnings (run `cargo fix --lib -p macros` to apply 1 suggestion)
+   Compiling mettail-elab v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/mettail-elab)
+warning: field `0` is never read
+  --> mettail-elab/src/schema/rule_context.rs:11:14
+   |
+11 |     Ordinary(&'a RhoValue),
+   |     -------- ^^^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `DecodedRuleContext` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+11 -     Ordinary(&'a RhoValue),
+11 +     Ordinary(()),
+   |
+
+warning: field `uses` is never read
+   --> mettail-elab/src/theory_compile/rewrite_family.rs:626:9
+    |
+623 | pub(crate) struct ClassifiedRewriteBinding {
+    |                   ------------------------ field in this struct
+...
+626 |     pub uses: Vec<BindingUse>,
+    |         ^^^^
+    |
+    = note: `ClassifiedRewriteBinding` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `owner` is never read
+ --> mettail-elab/src/theory_compile/source_registration.rs:6:9
+  |
+5 | pub(super) struct SourceRegistration<'a> {
+  |                   ------------------ field in this struct
+6 |     pub owner: &'a core::TheoryCoreV1,
+  |         ^^^^^
+  |
+  = note: `SourceRegistration` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `mettail-elab` (lib) generated 3 warnings
+  linting grammar `OwnedClosedKeys`
+  COMP-07: 1 WPDS-dead rules confirmed in decision trees (phantom entries)
+  INT-02: 1 WPDS-dead rules recorded for codegen suppression
+warning[G08] (OwnedClosedKeys): no value-flow path from category `View` to primary category `Expr`
+  = in category `View`
+  = hint: add a cast/cross-category rule or syntax embedding from `View` to `Expr` or an intermediate category
+warning[W05] (OwnedClosedKeys): 14 ambiguities resolved by tropical shortest path
+  Expr: Kw_41→Atom (vs VarExpr wt 11.00); Kw_62_61_67→Bag (vs VarExpr wt 11.00); Kw_6d_61_70→Map (vs VarExpr wt 11.00); Kw_73_65_74→Set (vs VarExpr wt 11.00); Kw_6d_61_6e_79→Many (vs VarExpr wt 11.00); Kw_6d_61_79_62_65→Maybe (vs VarExpr wt 11.00); Kw_73_69_6e_67_6c_65→Single (vs VarExpr wt 11.00)
+  View: Kw_41→Lift (vs VarView wt 11.00); Kw_62_61_67→Lift (vs VarView wt 11.00); Kw_6d_61_70→Lift (vs VarView wt 11.00); Kw_73_65_74→Lift (vs VarView wt 11.00); Kw_6d_61_6e_79→Lift (vs VarView wt 11.00); Kw_6d_61_79_62_65→Lift (vs VarView wt 11.00); Kw_73_69_6e_67_6c_65→Lift (vs VarView wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[W13] (OwnedClosedKeys): rule `Lift` in category `View` is unreachable via WPDS stack-aware analysis
+  witness trace:
+    View has no path from any reachable category
+  --> <macro>:26:12
+  = in category `View`, rule `Lift`
+  = hint: this rule's category is not reachable from the root via any valid call/return path; consider adding a cross-category reference or removing the rule
+  summary (OwnedClosedKeys): 0 error(s), 3 warning(s), 12 note(s), 3 info(s) [3 shown, 15 hidden by PRATTAIL_LINT_LEVEL]
+note[FORK-ORD] (OwnedClosedKeys): 2 multi-bucket-ambiguous rule(s) resolved to the site-2 fallback 0 (zero K-C movement); inventory in WPDA_FORK_EMISSION_ORDINAL's doc comment
+  linting grammar `OwnedRetainedSource`
+warning[W05] (OwnedRetainedSource): 7 ambiguities resolved by tropical shortest path
+  Expr: Kw_41→A (vs VarExpr wt 11.00); Kw_42→B (vs VarExpr wt 11.00); Kw_6d_61_6e_79→Many (vs VarExpr wt 11.00); Kw_6d_61_72_6b_65_64→Marked (vs VarExpr wt 11.00); Kw_6e_65_73_74_65_64→Nested (vs VarExpr wt 11.00); Kw_73_69_62_6c_69_6e_67_73→Siblings (vs VarExpr wt 11.00); Kw_63_6f_6c_6c_65_63_74_65_64→Collected (vs VarExpr wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+  summary (OwnedRetainedSource): 0 error(s), 1 warning(s), 6 note(s), 1 info(s) [1 shown, 7 hidden by PRATTAIL_LINT_LEVEL]
+  linting grammar `OwnedEngineParity`
+warning[W05] (OwnedEngineParity): 4 ambiguities resolved by tropical shortest path
+  Expr: Kw_41→A (vs VarExpr wt 11.00); Kw_42→B (vs VarExpr wt 11.00); Kw_77→Wrap (vs VarExpr wt 11.00); Kw_70_61_69_72→Pair (vs VarExpr wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[A01] (OwnedEngineParity): rule `Add` has 2 self-referential nonterminals with 1 terminal(s) — potential unbounded term growth under repeated rewriting
+  --> <macro>:481:12
+  = in category `Expr`, rule `Add`
+  = hint: orient the rules around a well-founded decreasing measure, remove redundant growth rules, or isolate the recursive family into an independently measured rewrite stratum
+  summary (OwnedEngineParity): 0 error(s), 2 warning(s), 6 note(s), 1 info(s) [2 shown, 7 hidden by PRATTAIL_LINT_LEVEL]
+  linting grammar `GeneratedNativeScalar`
+warning[G01] (GeneratedNativeScalar): left-recursive rule `PConcat` in category `Pattern` (first item is NonTerminal of same category)
+  --> <macro>:505:12
+  = in category `Pattern`, rule `PConcat`
+  = hint: convert to infix/postfix pattern for Pratt handling, or restructure to avoid same-category leading NonTerminal
+warning[W01] (GeneratedNativeScalar): warning: rule PConcat in category Pattern is unreachable (dead code) — no token in FIRST(Pattern) dispatches to it via prediction WFST
+  --> <macro>:505:12
+  = in category `Pattern`, rule `PConcat`
+  = hint: remove the rule or add a unique dispatch token
+warning[W05] (GeneratedNativeScalar): 2-way ambiguity at DFA state 6: 2 derivations
+  - Token::StringLit → rule ScalarLit (weight 8.00)
+  - Token::Ident → rule VarScalar (weight 11.00)
+  Resolved by tropical shortest path → ScalarLit
+  = in category `Scalar`
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+warning[A01] (GeneratedNativeScalar): 2 rules have potential unbounded term growth: Pattern(PAlt, PConcat)
+  = hint: orient the rules around a well-founded decreasing measure, remove redundant growth rules, or isolate the recursive family into an independently measured rewrite stratum
+  summary (GeneratedNativeScalar): 0 error(s), 4 warning(s), 12 note(s), 3 info(s) [4 shown, 15 hidden by PRATTAIL_LINT_LEVEL]
+  linting grammar `OwnedGroupingPostfix`
+warning[W05] (OwnedGroupingPostfix): 2-way ambiguity at DFA state 5: 2 derivations
+  - Token::Kw_41 → rule A (weight 0.00)
+  - Token::Ident → rule VarExpr (weight 11.00)
+  Resolved by tropical shortest path → A
+  = in category `Expr`
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+  summary (OwnedGroupingPostfix): 0 error(s), 1 warning(s), 1 note(s), 1 info(s) [1 shown, 2 hidden by PRATTAIL_LINT_LEVEL]
+warning: unexpected `cfg` condition value: `strategies`
+  --> macros/tests/support/owned_closed_semantic_keys.rs:12:5
+   |
+12 | /     mettail_macros::language! {
+13 | |         name: OwnedClosedKeys,
+14 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+15 | |         types { Expr; View; },
+...  |
+29 | |         rewrites {},
+30 | |     }
+   | |_____^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+   = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+   = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/random_generation.rs:255:13
+    |
+255 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/random_generation.rs:280:33
+    |
+280 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast.rs:63:51
+   |
+63 | pub use __mettail_ownedclosedkeys_var_inference::{VarCategory, InferredType};
+   |                                                   ^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/wpda.rs:4450:13
+     |
+4450 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/wpda.rs:4452:31
+     |
+4452 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/wpda.rs:6332:9
+     |
+6332 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/wpda.rs:7656:9
+     |
+7656 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+  --> macros/tests/support/owned_engine_parity.rs:25:5
+   |
+25 | /     mettail_macros::language! {
+26 | |         name: OwnedRetainedSource,
+27 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+28 | |         types { Expr },
+...  |
+45 | |         rewrites {},
+46 | |     }
+   | |_____^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+   = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/ast.rs:63:55
+   |
+63 | pub use __mettail_ownedretainedsource_var_inference::{VarCategory, InferredType};
+   |                                                       ^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/wpda.rs:2660:13
+     |
+2660 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/wpda.rs:2662:51
+     |
+2662 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                                                   ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/wpda.rs:4263:9
+     |
+4263 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+   --> macros/tests/support/owned_engine_parity.rs:472:5
+    |
+472 | /     mettail_macros::language! {
+473 | |         name: OwnedEngineParity,
+474 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+475 | |         types { Expr },
+...   |
+487 | |         rewrites {},
+488 | |     }
+    | |_____^
+    |
+    = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/ast.rs:63:53
+   |
+63 | pub use __mettail_ownedengineparity_var_inference::{VarCategory, InferredType};
+   |                                                     ^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/wpda.rs:1602:13
+     |
+1602 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/wpda.rs:1604:31
+     |
+1604 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedengineparity/wpda.rs:2880:9
+     |
+2880 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+   --> macros/tests/support/owned_engine_parity.rs:492:5
+    |
+492 | /     mettail_macros::language! {
+493 | |         name: GeneratedNativeScalar,
+494 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+495 | |         types { Pattern ![String] as Scalar },
+...   |
+509 | |         rewrites {},
+510 | |     }
+    | |_____^
+    |
+    = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/random_generation.rs:165:13
+    |
+165 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/random_generation.rs:190:33
+    |
+190 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/ast.rs:63:57
+   |
+63 | pub use __mettail_generatednativescalar_var_inference::{VarCategory, InferredType};
+   |                                                         ^^^^^^^^^^^
+
+warning: unused import: `StackSymbolV2`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/wpda.rs:1324:46
+     |
+1324 |         use mettail_prattail::wpda_runtime::{StackSymbolV2, WpdaState};
+     |                                              ^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/wpda.rs:1327:13
+     |
+1327 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/wpda.rs:1329:31
+     |
+1329 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/wpda.rs:2728:9
+     |
+2728 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/wpda.rs:4052:9
+     |
+4052 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+   --> macros/tests/support/owned_engine_parity.rs:919:5
+    |
+919 | /     mettail_macros::language! {
+920 | |         name: OwnedGroupingPostfix,
+921 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+922 | |         types { Expr },
+...   |
+928 | |         rewrites {},
+929 | |     }
+    | |_____^
+    |
+    = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/ast.rs:63:56
+   |
+63 | pub use __mettail_ownedgroupingpostfix_var_inference::{VarCategory, InferredType};
+   |                                                        ^^^^^^^^^^^
+
+warning: unused import: `StackSymbolV2`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/wpda.rs:844:46
+    |
+844 |         use mettail_prattail::wpda_runtime::{StackSymbolV2, WpdaState};
+    |                                              ^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/wpda.rs:847:13
+    |
+847 |         use mettail_prattail::automata::semiring::Semiring;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/wpda.rs:849:31
+    |
+849 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+    |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedgroupingpostfix/wpda.rs:2056:9
+     |
+2056 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/flatten.rs:40:37
+   |
+40 |                         for _ in 0..count {
+   |                                     ^^^^^ expected integer, found `&Expr`
+
+error[E0277]: a value of type `std::vec::Vec<usize>` cannot be built from an iterator over elements of type `&owned_closed_semantic_keys::fixture::Expr`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/normalize.rs:1385:18
+     |
+1385 |                 .collect();
+     |                  ^^^^^^^ value of type `std::vec::Vec<usize>` cannot be built from `std::iter::Iterator<Item=&owned_closed_semantic_keys::fixture::Expr>`
+     |
+help: the trait `FromIterator<&owned_closed_semantic_keys::fixture::Expr>` is not implemented for `std::vec::Vec<usize>`
+      but trait `FromIterator<usize>` is implemented for it
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4040:1
+     |
+4040 | impl<T> FromIterator<T> for Vec<T> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `usize`, found `&owned_closed_semantic_keys::fixture::Expr`
+note: required by a bound in `collect`
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2073:19
+     |
+2073 |     fn collect<B: FromIterator<Self::Item>>(self) -> B
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Iterator::collect`
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/normalize.rs:1403:76
+     |
+1403 |                 __MettailDovetailRebuildValue::CategoryValueExpr(Expr::Map(new_bag)),
+     |                                                                  --------- ^^^^^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+     |                                                                  |
+     |                                                                  arguments to this enum variant are incorrect
+     |
+     = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+                found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+     |
+  22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+     |     ^^^
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/subst.rs:479:33
+     |
+ 479 |                 counts_vec.push(count);
+     |                            ---- ^^^^^ expected `usize`, found `&Expr`
+     |                            |
+     |                            arguments to this method are incorrect
+     |
+note: method defined here
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:1003:12
+     |
+1003 |     pub fn push(&mut self, value: T) {
+     |            ^^^^
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/subst.rs:1694:75
+     |
+1694 |                     results[slot] = Some(AnySubstTerm::WrapExpr(Expr::Map(bag)));
+     |                                                                 --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+     |                                                                 |
+     |                                                                 arguments to this enum variant are incorrect
+     |
+     = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+                found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+     |
+  22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+     |     ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/term_generation.rs:341:42
+    |
+341 |                     terms.push(Expr::Map(bag));
+    |                                --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<_>`
+    |                                |
+    |                                arguments to this enum variant are incorrect
+    |
+    = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+               found struct `mettail_runtime::HashBag<_>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+    |
+ 22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+    |     ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/term_generation.rs:348:54
+    |
+348 | ...                   terms.push(Expr::Map(bag));
+    |                                  --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+    |                                  |
+    |                                  arguments to this enum variant are incorrect
+    |
+    = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+               found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+    |
+ 22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+    |     ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/term_generation.rs:362:66
+    |
+362 | ...                   terms.push(Expr::Map(bag));
+    |                                  --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+    |                                  |
+    |                                  arguments to this enum variant are incorrect
+    |
+    = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+               found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+    |
+ 22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+    |     ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/term_generation.rs:383:78
+    |
+383 | ...                   terms.push(Expr::Map(bag));
+    |                                  --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+    |                                  |
+    |                                  arguments to this enum variant are incorrect
+    |
+    = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+               found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+    |
+ 22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+    |     ^^^
+
+error[E0308]: mismatched types
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/random_generation.rs:230:35
+    |
+230 |                         Expr::Map(bag)
+    |                         --------- ^^^ expected `HashMapLit<Expr, Expr>`, found `HashBag<Expr>`
+    |                         |
+    |                         arguments to this enum variant are incorrect
+    |
+    = note: expected struct `HashMapLit<owned_closed_semantic_keys::fixture::Expr, owned_closed_semantic_keys::fixture::Expr>`
+               found struct `mettail_runtime::HashBag<owned_closed_semantic_keys::fixture::Expr>`
+note: tuple variant defined here
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/ast_enums.rs:22:5
+    |
+ 22 |     Map(mettail_runtime::HashMapLit<Expr, Expr>),
+    |     ^^^
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/match_pattern.rs:179:80
+     |
+ 179 |                 .flat_map(|(elem, count)| std::iter::repeat(elem.clone()).take(count))
+     |                                                                           ---- ^^^^^ expected `usize`, found `&Expr`
+     |                                                                           |
+     |                                                                           arguments to this method are incorrect
+     |
+note: method defined here
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:1447:8
+     |
+1447 |     fn take(self, n: usize) -> Take<Self>
+     |        ^^^^
+
+error[E0308]: mismatched types
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/match_pattern.rs:183:80
+     |
+ 183 |                 .flat_map(|(elem, count)| std::iter::repeat(elem.clone()).take(count))
+     |                                                                           ---- ^^^^^ expected `usize`, found `&Expr`
+     |                                                                           |
+     |                                                                           arguments to this method are incorrect
+     |
+note: method defined here
+    --> /home/dylon/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:1447:8
+     |
+1447 |     fn take(self, n: usize) -> Take<Self>
+     |        ^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedclosedkeys/term_wrapper.rs:220:13
+    |
+220 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/generatednativescalar/term_wrapper.rs:222:13
+    |
+222 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `d`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/term_generation.rs:81:17
+   |
+81 |             let d = depth - 1;
+   |                 ^ help: if this is intentional, prefix it with an underscore: `_d`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `d`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedretainedsource/term_generation.rs:140:17
+    |
+140 |             let d = depth - 1;
+    |                 ^ help: if this is intentional, prefix it with an underscore: `_d`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+warning: `macros` (test "owned_engine_parity") generated 82 warnings
+error: could not compile `macros` (test "owned_engine_parity") due to 12 previous errors; 82 warnings emitted
+Command exited with non-zero status 101
+	Command being timed: "cargo test --locked -p macros --test owned_engine_parity generated_owned_closed_semantic_keys -- --test-threads=1"
+	User time (seconds): 113.58
+	System time (seconds): 4.92
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:00.40
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2724244
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 55
+	Minor (reclaiming a frame) page faults: 1341673
+	Voluntary context switches: 2562
+	Involuntary context switches: 17990
+	Swaps: 0
+	File system inputs: 12488
+	File system outputs: 1402080
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 101

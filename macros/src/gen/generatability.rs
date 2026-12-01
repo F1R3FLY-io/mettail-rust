@@ -146,6 +146,7 @@ pub(crate) enum GeneratorGap {
     /// different discriminant. `random.rs:418`.
     OptionalCollectionArity,
     CollectionFieldArity,
+    CollectionPairSampling,
     /// A MultiAbstraction rule that also carries a collection: `Collection`+`MultiBinder` codegen
     /// does not exist. `random.rs:377`.
     MultiBinderWithCollection,
@@ -177,6 +178,7 @@ impl GeneratorGap {
             Self::Class2CollectionArity => "Class2CollectionArity",
             Self::OptionalCollectionArity => "OptionalCollectionArity",
             Self::CollectionFieldArity => "CollectionFieldArity",
+            Self::CollectionPairSampling => "CollectionPairSampling",
             Self::MultiBinderWithCollection => "MultiBinderWithCollection",
             Self::MandatoryGuardSlot => "MandatoryGuardSlot",
             Self::ClosedDataCategory => "ClosedDataCategory",
@@ -449,8 +451,29 @@ pub(crate) fn term_collection_arity_gap(rule: &GrammarRule) -> Option<GeneratorG
     if ctx.is_some_and(|ctx| ctx.iter().any(|p| matches!(p, TermParam::Optional { .. }))) {
         return Some(GeneratorGap::OptionalCollectionArity);
     }
-    crate::gen::term_gen::unary_collection_field(rule)
-        .is_none()
+    let variant = match &rule.term_context {
+        Some(context) => crate::gen::term_ops::subst::variant_kind_from_term_context(
+            &rule.label,
+            context,
+            rule.syntax_pattern.as_deref(),
+        ),
+        None => crate::gen::term_ops::subst::variant_kind_from_items(
+            &rule.label,
+            &rule.items,
+            &rule.bindings,
+        ),
+    };
+    if let VariantKind::Regular { fields, .. } = &variant {
+        if let [field] = fields.as_slice() {
+            if field.is_collection
+                && !field.is_optional
+                && field.coll_type == Some(mettail_ast::types::CollectionType::HashMap)
+            {
+                return Some(GeneratorGap::CollectionPairSampling);
+            }
+        }
+    }
+    (!matches!(variant, VariantKind::Collection { .. }))
         .then_some(GeneratorGap::CollectionFieldArity)
 }
 
@@ -669,6 +692,138 @@ mod tests {
             proptest::prop_assert!(unary_collection_field(&legacy).is_some(), "legacy sole carrier remains admitted");
             legacy.items.push(GrammarItem::Binder { category: syn::parse_str("Expr").unwrap() });
             proptest::prop_assert!(unary_collection_field(&legacy).is_none(), "legacy binder cannot disappear");
+        }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_sole_map_dispatch_preserves_pair_fields(
+            extra in proptest::bool::ANY,
+            before in proptest::bool::ANY,
+            optional in proptest::bool::ANY,
+        ) {
+            use crate::gen::term_ops::{normalize, subst, match_pattern};
+            use mettail_ast::types::CollectionType;
+            let map_param = if optional {
+                "*opt(values:HashMap(Expr, Expr))"
+            } else {
+                "values:HashMap(Expr, Expr)"
+            };
+            let map_syntax = if optional {
+                "*opt(\"[\" values.*sep(\",\") \"]\")"
+            } else {
+                "\"[\" values.*sep(\",\") \"]\""
+            };
+            let context = if extra {
+                format!("{map_param}, value:Expr")
+            } else {
+                map_param.to_owned()
+            };
+            let syntax = match (extra, before) {
+                (true, true) => format!("value {map_syntax}"),
+                (true, false) => format!("{map_syntax} value"),
+                _ => map_syntax.to_owned(),
+            };
+            let source = format!(r#"
+                name: MapDispatch,
+                types {{ Expr }},
+                terms {{
+                    Atom . |- "A" : Expr;
+                    Mapped . {context} |- "map" {syntax} : Expr;
+                }},
+                equations {{}},
+                rewrites {{}},
+            "#);
+            let language: LanguageDef = syn::parse_str(&source).unwrap();
+            let rule = language.terms.iter().find(|rule| rule.label == "Mapped").unwrap();
+            let variant = subst::rule_to_variant_kind(rule, &language);
+            let VariantKind::Regular { fields, .. } = variant else {
+                proptest::prop_assert!(false, "Map uses the exact regular field worker");
+                unreachable!()
+            };
+            proptest::prop_assert_eq!(fields.len(), 1 + usize::from(extra));
+            let map_index = usize::from(extra && before);
+            for (index, field) in fields.iter().enumerate() {
+                proptest::prop_assert_eq!(field.category.to_string(), "Expr");
+                proptest::prop_assert_eq!(field.is_collection, index == map_index);
+                proptest::prop_assert_eq!(field.is_optional, index == map_index && optional);
+                proptest::prop_assert_eq!(
+                    &field.coll_type,
+                    &(index == map_index).then_some(CollectionType::HashMap)
+                );
+            }
+            if !extra && !optional {
+                proptest::prop_assert_eq!(
+                    term_collection_arity_gap(rule),
+                    Some(GeneratorGap::CollectionPairSampling)
+                );
+                let legacy = subst::variant_kind_from_items(&rule.label, &rule.items, &rule.bindings);
+                proptest::prop_assert!(matches!(legacy, VariantKind::Regular { .. }), "legacy Map also uses regular fields");
+            }
+            let compact = |tokens: proc_macro2::TokenStream| {
+                syn::parse2::<syn::File>(tokens.clone()).unwrap();
+                tokens.to_string().split_whitespace().collect::<String>()
+            };
+            let flatten = compact(normalize::generate_flatten_helpers(&language));
+            proptest::prop_assert!(!flatten.contains("insert_into_mapped"), "Map has no bag flatten helper");
+            for tokens in [
+                normalize::generate_normalize_functions(&language, &[]),
+                subst::generate_substitution(&language),
+            ] {
+                let output = compact(tokens);
+                proptest::prop_assert!(output.contains("Expr::Mapped("), "the actual constructor is emitted");
+                proptest::prop_assert!(!output.contains("HashBag::new()"), "pair carrier is never a bag");
+                proptest::prop_assert!(!output.contains("counts_vec.push(count)"), "pair values are not counts");
+                if !optional {
+                    proptest::prop_assert!(output.contains("HashMapLit::default()"), "existing map rebuild is emitted");
+                    proptest::prop_assert!(output.contains("entry_idx*2+1"), "both pair slots are reconstructed");
+                    proptest::prop_assert!(output.contains(".insert(k,v)"), "key/value order reaches the existing insertion");
+                }
+            }
+            for tokens in [
+                crate::gen::term_gen::generate_term_generation(&language),
+                crate::gen::term_gen::generate_random_generation(&language),
+            ] {
+                let output = compact(tokens);
+                proptest::prop_assert!(!output.contains("Expr::Mapped("), "pair sampling remains unavailable");
+            }
+            let matching = compact(match_pattern::generate_match_pattern(&language));
+            proptest::prop_assert!(!matching.contains(".take(count)"), "Map values never become bag counts");
+            for (container, kind) in [
+                ("Vec", CollectionType::Vec),
+                ("HashBag", CollectionType::HashBag),
+                ("HashSet", CollectionType::HashSet),
+            ] {
+                let source = format!(r#"
+                    name: UnaryControl,
+                    types {{ Expr }},
+                    terms {{
+                        Atom . |- "A" : Expr;
+                        Only . values:{container}(Expr) |- "only" "[" values.*sep(",") "]" : Expr;
+                    }},
+                    equations {{}},
+                    rewrites {{}},
+                "#);
+                let language: LanguageDef = syn::parse_str(&source).unwrap();
+                let rule = language.terms.iter().find(|rule| rule.label == "Only").unwrap();
+                let variant = subst::rule_to_variant_kind(rule, &language);
+                proptest::prop_assert!(matches!(variant, VariantKind::Collection { coll_type, .. } if coll_type == kind), "unary controls keep their original route");
+                let owner = syn::parse_str("Expr").unwrap();
+                let other = syn::parse_str("Other").unwrap();
+                proptest::prop_assert_eq!(
+                    normalize::collection_flatten_helper_applies(&owner, &owner, &kind),
+                    kind == CollectionType::HashBag
+                );
+                proptest::prop_assert!(!normalize::collection_flatten_helper_applies(&owner, &other, &kind), "cross-category helper remains absent");
+                for tokens in [
+                    crate::gen::term_gen::generate_term_generation(&language),
+                    crate::gen::term_gen::generate_random_generation(&language),
+                ] {
+                    proptest::prop_assert!(compact(tokens).contains("Expr::Only("), "original unary sampling remains");
+                }
+            }
         }
     }
 
