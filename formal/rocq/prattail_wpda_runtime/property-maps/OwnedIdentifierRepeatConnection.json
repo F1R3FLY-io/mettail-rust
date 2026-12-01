@@ -1,0 +1,252 @@
+{
+  "task": 14584,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedIdentifierRepeatConnection.v",
+  "model_sha256": "773694bed848c2eea8d99725118be4378b9232bbca9d8bffe2bf70ec095e0785",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-before-rust.json",
+  "proof_receipt_sha256": "71bdea52f17d62c37ff96cda348771c57033ae3fb39419f425918dfe5338dfbd",
+  "proof_log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/identifier-repeat-attempt-2.log",
+  "status": "proof-and-scoped-tests-passed",
+  "property_cases_per_test": 64,
+  "mapping": [
+    {
+      "laws": [
+        "builtin_selection_is_unchanged",
+        "missing_metadata_is_not_a_default",
+        "wrong_metadata_length_refuses",
+        "retained_selection_has_exact_source_row",
+        "missing_or_other_rows_cannot_select",
+        "retained_selection_preserves_the_whole_token"
+      ],
+      "test": "generated_identifier_selection_preserves_original_token",
+      "file": "grammar-core/src/normalize.rs",
+      "result": "passed",
+      "oracle": "Select the original first Builtin identifier. Otherwise use only an exact retained Ident row in a complete table. Preserve the whole token definition and grammar.",
+      "additional_tests": [
+        "generated_identifier_capture_keeps_configured_lexing",
+        "retained_identifier_repeat_admits_only_the_original_text_list"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-1.log"
+    },
+    {
+      "laws": [
+        "exact_repeat_uses_one_original_slot",
+        "accepted_repeat_has_exact_shape",
+        "unproved_decoder_or_evaluation_refuses"
+      ],
+      "test": "generated_owned_source_constructor_projection",
+      "file": "macros/tests/support/owned_engine_parity.rs",
+      "result": "passed",
+      "oracle": "The original BinderCollection producer supplies one List Repeat with one named CaptureIdent slot. The shared reader and selector provide its exact source coordinate.",
+      "additional_tests": [
+        "generated_owned_source_reordered_sibling_fields",
+        "retained_identifier_repeat_admits_only_the_original_text_list"
+      ],
+      "source_guards": "retained::prepare accepts only ActionArgKind::BinderList paired with Repeat(List, [CaptureIdent]) at the same slot name. The original selected token must decode Text without evaluation.",
+      "property_limit": "The provider properties exercise the accepted producer shape. The exact shape and decoder refusal branches are checked in the local model and source guards. These properties do not independently mutate every guard.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
+    },
+    {
+      "laws": [
+        "repeat_text_list_matches_original_collection",
+        "repeat_keeps_original_interned_identities",
+        "repeat_retains_original_pattern_and_state",
+        "repeat_interns_each_original_name_once",
+        "empty_repeat_is_a_present_empty_list"
+      ],
+      "test": "generated_owned_repeat_text_projection",
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "result": "passed",
+      "oracle": "Compare the raw Collection(List, Text) against the source names. Compare the retained FreeVars with the ordered stateful interner result. Preserve repeated names and an empty present list.",
+      "additional_tests": [
+        "retained_identifier_repeat_admits_only_the_original_text_list",
+        "generated_owned_source_constructor_projection",
+        "generated_owned_source_reordered_sibling_fields"
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-3.log"
+    }
+  ],
+  "runtime_checks": [
+    {
+      "test": "generated_identifier_selection_preserves_original_token",
+      "file": "grammar-core/src/normalize.rs",
+      "cases": 64,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-1.log"
+    },
+    {
+      "test": "generated_identifier_capture_keeps_configured_lexing",
+      "file": "prattail/src/wpda_owned/token_bindings/tests.rs",
+      "cases": 64,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-2.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-2.log"
+    },
+    {
+      "test": "generated_owned_repeat_text_projection",
+      "file": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "cases": 64,
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-3.log"
+    },
+    {
+      "test": "retained_identifier_repeat_admits_only_the_original_text_list",
+      "file": "rholang-codegen/src/dynamic_admission.rs",
+      "result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-4.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-4.log"
+    }
+  ],
+  "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-source-inputs.json",
+  "source_anchors": [
+    {
+      "source": "prattail/src/grammar_core_bridge.rs",
+      "worker": "add_builtin_tokens",
+      "premise": "The original token producer retains the Ident observation at the exact append position. Its configured regex remains authoritative."
+    },
+    {
+      "source": "grammar-core/src/normalize.rs",
+      "worker": "runtime_identifier_token",
+      "premise": "Builtin selection precedes exact retained observation lookup. No token name or regex inference is added."
+    },
+    {
+      "source": "grammar-core/src/normalize.rs",
+      "worker": "EngineNormalizer::collection_aux",
+      "premise": "The original Empty, Singleton, Append, and FinalizeCollection schedule builds the List field."
+    },
+    {
+      "source": "grammar-core/src/runtime.rs",
+      "worker": "DynamicValue::collection and ReductionPlan::apply",
+      "premise": "The List field contains ordered decoded Text values. The reduction copies that one raw field unchanged."
+    },
+    {
+      "source": "rholang-codegen/src/dynamic_admission.rs",
+      "worker": "AdmissionBuilder::lower_items",
+      "premise": "CaptureIdent uses the shared token selector. Repeat admission checks the original List and Text shape."
+    },
+    {
+      "source": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "worker": "prepare and pattern",
+      "premise": "The exact selected Repeat slot uses Text for its raw value and the same one-time ordered interning for retained identities."
+    }
+  ],
+  "reused_laws": [
+    {
+      "model": "TokenKindBindingObservation",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "laws": [
+        "exact_append_site_observation",
+        "absent_is_not_a_default",
+        "out_of_bounds_is_not_a_default",
+        "shared_writer_observation"
+      ],
+      "premise": "Use the existing token producer observation without recomputing a token kind from text."
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "laws": [
+        "materialization_preserves_roster_length",
+        "materialization_calls_each_name_once_in_order",
+        "retention_preserves_original_state_and_interner_calls"
+      ],
+      "premise": "Reuse the original ordered materialization once. Repeat retains the same identities and state without replacing its Text raw field."
+    },
+    {
+      "model": "RewriteActionOccurrenceSelection",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+      "laws": [
+        "selection_retains_exact_named_occurrence_and_unique_path",
+        "optional_prefix_retains_occurrence_coordinate"
+      ],
+      "premise": "The admitted reader and original field selector establish the exact action path and named Core slot."
+    }
+  ],
+  "limits": [
+    "The local model checks fourteen selector and Repeat connection laws. It does not prove the lexer, parser, source selector, or scope closing.",
+    "The configured identifier regex, decoder, mode, and ID remain unchanged.",
+    "Only the exact Text decoder without evaluation has the retained Repeat connection. Unsupported representations refuse.",
+    "Explicit Core Binder uses its separate NativeVariable or Sequence projection. Repeat preserves Collection(List, Text).",
+    "Optional wrappers remain separate from the raw Repeat list. A present empty list does not become absent.",
+    "The source carrier retains raw binder identities and bodies. It does not establish a closed Scope.",
+    "Existing semantic-key equivalence and binder-profile refusal remain unchanged.",
+    "The selector, configured lexing, Repeat projection, fixed admission, and five macro provider controls passed. The actual parser control passed in R9."
+  ],
+  "prior_macro_results": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-2.log",
+      "result": "failed-before-provider",
+      "selectors": "parity::generated_owned_source_",
+      "count": 5,
+      "cause": "EngineNormalization(MissingIdentifierToken)"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r3-check-3.log",
+      "result": "failed-before-provider",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "EngineNormalization(MissingIdentifierToken)"
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log",
+      "result": "failed-before-action-invocation",
+      "selectors": "parity::generated_owned_source_",
+      "count": 5,
+      "cause": "OwnedActionProvider rejects synthesized binder rows without a Core production."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.log",
+      "result": "failed-during-installation",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "install_runtime uses DefaultRuntimeHost, which has no builtin/boolean capability."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.log",
+      "result": "failed-before-parser-execution",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "The fixture requested Parse without the Reduce right required by its actual host manifest."
+    }
+  ],
+  "compile_history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-2.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r4-check-2.log",
+      "result": "failed-before-tests",
+      "cause": "Two test assertion diagnostics rejected embedded format syntax. The correction binds intermediate values and preserves assertions."
+    }
+  ],
+  "integration_evidence": {
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-source-hashes.sha256",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+    "receipt_sha256": "a937e1bd02ec6115b1a50ebd515fe00f27e576cd3610896645d4e4703466ca55",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log",
+    "log_sha256": "e46e97a52e99217db32deb6744f21fdccb8b2c3f5b0e92253c5c6a3acef1436b",
+    "observed_tests": [
+      "generated_owned_source_paths_and_payloads",
+      "generated_owned_source_constructor_projection",
+      "generated_owned_source_scope_pairing",
+      "generated_owned_source_first_refusal",
+      "generated_owned_source_reordered_sibling_fields"
+    ],
+    "passed": 5,
+    "cases_per_property": 64,
+    "actual_parser_result": "passed",
+    "source_after_test": "R9 passed the actual parser and both scoped budget controls after the fixture received its required Reduce right. The five R8 generated properties are unchanged.",
+    "actual_parser_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.json",
+    "actual_parser_receipt_sha256": "6710820e4957fd843e9329ae1ae9cd2d6924011af96a580a8917c4fa53cc4a14",
+    "actual_parser_log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.log",
+    "actual_parser_log_sha256": "3fdf4911ad0f96732bbd85c000e71b3fbac4e3d31541eecd464532500070fb86",
+    "actual_parser_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256"
+  }
+}

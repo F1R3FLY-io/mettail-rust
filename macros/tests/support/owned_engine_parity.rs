@@ -13,7 +13,7 @@ use mettail_prattail::wpda_rule_analysis::authored_descriptors::{
     derive_authored_descriptors, DescriptorOptions,
 };
 use mettail_prattail::wpda_rule_analysis::authored_synthesis::derive_authored_rules;
-use mettail_prattail::wpda_runtime::WpdaResolveResult;
+use mettail_prattail::wpda_runtime::{WpdaResolveResult, WpdaTokenSource};
 use mettail_prattail::wpda_walker::{RealizeRequestMode, WpdaWalker};
 use mettail_runtime::Language;
 use std::convert::Infallible;
@@ -55,6 +55,450 @@ fn retained_source_grammar() -> core::GrammarCoreV1 {
             .grammar_core_postcard,
     )
     .unwrap()
+}
+
+fn with_retained_source_action<T>(
+    label: &str,
+    test: impl FnOnce(
+        &core::GrammarCoreV1,
+        &OwnedActionProvider<'_, '_, '_, '_, '_>,
+        u16,
+        u16,
+        mettail_prattail::wpda_runtime::ActionContext,
+    ) -> T,
+) -> T {
+    let grammar = retained_source_grammar();
+    let occurrences: Vec<_> = grammar
+        .wpda_original_occurrences
+        .as_ref()
+        .unwrap()
+        .iter()
+        .map(|id| id.0 as usize)
+        .collect();
+    let synthesis =
+        derive_authored_rules(&grammar, &occurrences, |_| Ok::<_, Infallible>(())).unwrap();
+    let descriptors = derive_authored_descriptors(
+        &grammar,
+        &occurrences,
+        synthesis,
+        DescriptorOptions {
+            crosscat_lex_compat_gate: true,
+            prefix_factoring: false,
+            mixfix_factoring: false,
+            accept_continue: false,
+            recovery_base: 0xFE00,
+            max_mixfix_slice: usize::MAX,
+        },
+        |_, _, _, _| Ok::<_, Infallible>(()),
+        |_, _| Ok::<_, Infallible>(false),
+    )
+    .unwrap();
+    let image = compile_parser_image(&grammar).unwrap();
+    let host = FixtureHost(grammar.fingerprint().unwrap());
+    let parser = core::RuntimeParser::new(
+        &grammar,
+        &image,
+        RUNTIME_COMPILER_ABI,
+        RUNTIME_UNICODE_ABI,
+        &host,
+    )
+    .unwrap();
+    let session = parser.lexical_session("a").unwrap();
+    let source = OwnedTokenSource::from_admitted_session(
+        &session,
+        SourceAdapterLimits {
+            nodes: 1024,
+            edges: 4096,
+            text_bytes: 65536,
+        },
+    )
+    .unwrap();
+    let actions = OwnedActionProvider::new(&source, &descriptors, |_| Ok(())).unwrap();
+    let &(category, rule) = descriptors
+        .label_index
+        .get(&("Expr".into(), label.into()))
+        .unwrap();
+    let end = source.next_pos(0, 0).unwrap();
+    test(
+        &grammar,
+        &actions,
+        category,
+        rule,
+        mettail_prattail::wpda_runtime::ActionContext {
+            source_positions: Some((0, end as u32)),
+            result_category: Some(category),
+        },
+    )
+}
+
+fn retained_body(
+    grammar: &core::GrammarCoreV1,
+    category: u16,
+) -> mettail_prattail::wpda_runtime::ActionArg {
+    retained_body_named(grammar, category, "A")
+}
+
+fn retained_body_named(
+    grammar: &core::GrammarCoreV1,
+    category: u16,
+    label: &str,
+) -> mettail_prattail::wpda_runtime::ActionArg {
+    let production = grammar
+        .productions
+        .iter()
+        .find(|production| production.label == label)
+        .unwrap();
+    let value = core::DynamicValue::Term(Box::new(core::DynamicTerm {
+        category: production.result,
+        constructor: production.constructor,
+        fields: vec![],
+        span: core::SourceSpan { start: 0, end: 1 },
+    }));
+    mettail_prattail::wpda_runtime::ActionArg::Term {
+        value: std::sync::Arc::new(OwnedTerm {
+            source: None,
+            category,
+            production: Some(production.id),
+            syntax: value.clone(),
+            value,
+            span: core::SourceSpan { start: 0, end: 1 },
+        }),
+        type_name: std::any::type_name::<OwnedTerm>(),
+    }
+}
+
+fn retained_capture(text: &str) -> mettail_prattail::wpda_runtime::ActionArg {
+    mettail_prattail::wpda_runtime::ActionArg::Token {
+        kind: mettail_prattail::automata::TokenKind::Ident,
+        text: text.into(),
+        pos: 0,
+        occurrence: Some(0),
+    }
+}
+
+fn retained_expected_value(
+    grammar: &core::GrammarCoreV1,
+    label: &str,
+    fields: Vec<core::DynamicValue>,
+) -> core::DynamicValue {
+    let production = grammar
+        .productions
+        .iter()
+        .find(|production| production.label == label)
+        .unwrap();
+    let plan = &grammar.reductions[production.reduction as usize];
+    core::DynamicValue::Term(Box::new(core::DynamicTerm {
+        category: plan.output_category,
+        constructor: plan.constructor,
+        fields,
+        span: core::SourceSpan { start: 0, end: 1 },
+    }))
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_owned_source_paths_and_payloads(
+        first in "[a-z]{1,8}", last in "[a-z]{1,8}", name in "[a-z]{1,8}", depth in 0u16..32,
+    ) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+        use mettail_prattail::wpda_runtime::{ActionArg, BinderHandle, SemanticBuilder};
+        with_retained_source_action("Marked", |grammar, actions, category, rule, context| {
+            let body = retained_body(grammar, category);
+            let mut builder = SemanticBuilder::new();
+            actions.execute_action_with_context(category, rule, &mut builder, vec![
+                retained_capture(&first),
+                ActionArg::BinderScope(BinderHandle::new(vec![name.clone()], depth)),
+                body,
+                retained_capture(&last),
+            ], context).unwrap();
+            let term = builder.take_result::<OwnedTerm>().unwrap();
+            let source = term.source.as_ref().unwrap();
+            assert_eq!(source.node().origin.grammar_fingerprint, grammar.fingerprint().unwrap());
+            assert_eq!(source.node().origin.engine_rule, Some(rule));
+            assert_eq!(source.node().origin.production, term.production);
+            let core::RuntimeSourceKind::Action { arguments, fields, .. } = &source.node().kind else { panic!() };
+            assert_eq!(arguments.iter().map(|arg| arg.path.clone()).collect::<Vec<_>>(),
+                vec![vec![0], vec![1], vec![2], vec![3]]);
+            assert!(fields.iter().any(|field| matches!(field,
+                core::RuntimeSourceField::Scope { binder, body, multiple: false, optional: false }
+                if binder == &[1] && body == &[2])));
+            let Some(Some(core::RuntimeSourcePayload::Binder { names, variables, depth: actual_depth, .. })) =
+                source.argument(&[1]) else { panic!() };
+            assert_eq!(names, &[name.clone()]);
+            assert_eq!(*actual_depth, depth);
+            assert_eq!(variables, &[core::native_variable::get_or_create_var(&name)]);
+            for (path, text) in [([0], &first), ([3], &last)] {
+                let Some(Some(core::RuntimeSourcePayload::Text { text: actual, .. })) = source.argument(&path) else { panic!() };
+                assert_eq!(actual, text);
+            }
+            assert_eq!(term.syntax, retained_expected_value(grammar, "Marked", vec![
+                core::DynamicValue::Text(first.clone()),
+                core::DynamicValue::NativeVariable {
+                    category: grammar.productions[0].result,
+                    variable: core::native_variable::get_or_create_var(&name),
+                },
+                retained_expected_value(grammar, "A", vec![]),
+                core::DynamicValue::Text(last.clone()),
+            ]));
+            let Some(Some(core::RuntimeSourcePayload::Term(body))) = source.argument(&[2]) else { panic!() };
+            assert_eq!(body.node().origin.production, Some(grammar.productions[0].id));
+            assert_eq!(term.value, term.syntax);
+        });
+    }
+
+    #[test]
+    fn generated_owned_source_constructor_projection(names in proptest::collection::vec("[a-z]{1,4}", 0..6)) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+        use mettail_prattail::wpda_runtime::{ActionArg, BinderHandle, SemanticBuilder};
+        with_retained_source_action("Many", |grammar, actions, category, rule, context| {
+            let mut builder = SemanticBuilder::new();
+            actions.execute_action_with_context(category, rule, &mut builder, vec![
+                ActionArg::BinderScope(BinderHandle::new(names.clone(), 3)),
+                retained_body(grammar, category),
+            ], context).unwrap();
+            let term = builder.take_result::<OwnedTerm>().unwrap();
+            let source = term.source.as_ref().unwrap();
+            let Some(Some(core::RuntimeSourcePayload::Binder { names: actual, variables, .. })) = source.argument(&[0]) else { panic!() };
+            assert_eq!(actual, &names);
+            let expected: Vec<_> = names.iter().map(core::native_variable::get_or_create_var).collect();
+            assert_eq!(variables, &expected);
+            assert_eq!(term.syntax, retained_expected_value(grammar, "Many", vec![
+                core::DynamicValue::Collection {
+                    kind: core::CollectionKind::List,
+                    entries: names.iter().cloned().map(core::DynamicValue::Text).collect(),
+                },
+                retained_expected_value(grammar, "A", vec![]),
+            ]));
+            let core::RuntimeSourceKind::Action { fields, .. } = &source.node().kind else { panic!() };
+            assert_eq!(fields, &[core::RuntimeSourceField::Scope {
+                binder: vec![0], body: vec![1], multiple: true, optional: false,
+            }]);
+        });
+    }
+
+    #[test]
+    fn generated_owned_source_scope_pairing(mark in "[a-z]{1,8}", name in "[a-z]{1,8}", presence in 0usize..3) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+        use mettail_prattail::wpda_runtime::{ActionArg, BinderHandle, SemanticBuilder};
+        with_retained_source_action("Nested", |grammar, actions, category, rule, context| {
+            let inner = (presence == 2).then(|| vec![
+                ActionArg::BinderScope(BinderHandle::single(name.clone(), 1)),
+                retained_body(grammar, category),
+            ]);
+            let outer = (presence > 0).then(|| vec![retained_capture(&mark), ActionArg::Optional(inner)]);
+            let mut builder = SemanticBuilder::new();
+            actions.execute_action_with_context(category, rule, &mut builder,
+                vec![ActionArg::Optional(outer)], context).unwrap();
+            let term = builder.take_result::<OwnedTerm>().unwrap();
+            let source = term.source.as_ref().unwrap();
+            assert!(matches!(source.argument(&[0]), Some(Some(core::RuntimeSourcePayload::Optional { present })) if *present == (presence > 0)));
+            let capture = core::DynamicValue::Sequence(
+                (presence > 0).then(|| core::DynamicValue::Text(mark.clone())).into_iter().collect(),
+            );
+            let wrap = |value| if presence == 0 {
+                core::DynamicValue::Sequence(vec![])
+            } else {
+                core::DynamicValue::Sequence(vec![core::DynamicValue::Sequence(
+                    (presence == 2).then_some(value).into_iter().collect(),
+                )])
+            };
+            assert_eq!(term.syntax, retained_expected_value(grammar, "Nested", vec![
+                capture,
+                wrap(core::DynamicValue::NativeVariable {
+                    category: grammar.productions[0].result,
+                    variable: core::native_variable::get_or_create_var(&name),
+                }),
+                wrap(retained_expected_value(grammar, "A", vec![])),
+            ]));
+            if presence < 2 {
+                assert!(matches!(source.argument(&[0, 1, 0]), Some(None)));
+                assert!(matches!(source.argument(&[0, 1, 1]), Some(None)));
+            } else {
+                let Some(Some(core::RuntimeSourcePayload::Binder { variables, .. })) = source.argument(&[0, 1, 0]) else { panic!() };
+                assert_eq!(variables, &[core::native_variable::get_or_create_var(&name)]);
+                assert!(matches!(source.argument(&[0, 1, 1]), Some(Some(core::RuntimeSourcePayload::Term(_)))));
+            }
+        });
+    }
+
+    #[test]
+    fn generated_owned_source_first_refusal(names in proptest::collection::vec("[a-z]{1,4}", 0..5), bad_category in 1u16..100) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+        use mettail_prattail::wpda_runtime::{ActionArg, BinderHandle, SemanticBuilder};
+        with_retained_source_action("Marked", |grammar, actions, category, rule, context| {
+            for wrong_body in [false, true] {
+                let mut builder = SemanticBuilder::new();
+                let binder_names = if wrong_body { vec!["valid".into()] } else { names.clone() };
+                let valid = !wrong_body && binder_names.len() == 1;
+                actions.execute_action_with_context(category, rule, &mut builder, vec![
+                    retained_capture("first"),
+                    ActionArg::BinderScope(BinderHandle::new(binder_names, 0)),
+                    retained_body(grammar, if wrong_body { bad_category } else { category }),
+                    retained_capture("last"),
+                ], context).unwrap();
+                assert_eq!(builder.take_result::<OwnedTerm>().is_some(), valid);
+            }
+        });
+        with_retained_source_action("Nested", |grammar, actions, category, rule, context| {
+            for malformed in 0..4 {
+                let binder = ActionArg::BinderScope(BinderHandle::single("binder".into(), 1));
+                let body = retained_body(grammar, category);
+                let inner = match malformed {
+                    0 => vec![binder],
+                    1 => vec![body],
+                    2 => vec![ActionArg::Optional(None), body],
+                    _ => vec![binder, ActionArg::Optional(None)],
+                };
+                let mut builder = SemanticBuilder::new();
+                actions.execute_action_with_context(category, rule, &mut builder, vec![
+                    ActionArg::Optional(Some(vec![
+                        retained_capture("mark"), ActionArg::Optional(Some(inner)),
+                    ])),
+                ], context).unwrap();
+                assert!(builder.take_result::<OwnedTerm>().is_none());
+            }
+        });
+    }
+
+    #[test]
+    fn generated_owned_source_reordered_sibling_fields(
+        name in "[a-z]{1,5}",
+        names in proptest::collection::vec("[a-z]{1,5}", 0..6),
+        capture in "[a-z]{1,8}",
+        reverse in proptest::bool::ANY,
+    ) {
+        use mettail_prattail::wpda_owned::engine::OwnedEngineActions;
+        use mettail_prattail::wpda_runtime::{ActionArg, BinderHandle, SemanticBuilder};
+        with_retained_source_action("Siblings", |grammar, actions, category, rule, context| {
+            let (left, right) = if reverse { ("B", "A") } else { ("A", "B") };
+            let mut builder = SemanticBuilder::new();
+            actions.execute_action_with_context(category, rule, &mut builder, vec![
+                retained_capture(&capture),
+                ActionArg::BinderScope(BinderHandle::new(names.clone(), 2)),
+                retained_body_named(grammar, category, right),
+                retained_body_named(grammar, category, left),
+                ActionArg::BinderScope(BinderHandle::single(name.clone(), 3)),
+                retained_body_named(grammar, category, left),
+                retained_body_named(grammar, category, right),
+            ], context).unwrap();
+            let term = builder.take_result::<OwnedTerm>().unwrap();
+            let source = term.source.as_ref().unwrap();
+            let core::RuntimeSourceKind::Action { arguments, fields, .. } = &source.node().kind else { panic!() };
+            assert_eq!(arguments.iter().map(|arg| arg.path.clone()).collect::<Vec<_>>(),
+                (0..7).map(|index| vec![index]).collect::<Vec<_>>());
+            let scopes: Vec<_> = fields.iter().filter(|field|
+                matches!(field, core::RuntimeSourceField::Scope { .. })).collect();
+            assert_eq!(scopes.len(), 2);
+            assert!(scopes.contains(&&core::RuntimeSourceField::Scope {
+                binder: vec![1], body: vec![2], multiple: true, optional: false,
+            }));
+            assert!(scopes.contains(&&core::RuntimeSourceField::Scope {
+                binder: vec![4], body: vec![5], multiple: false, optional: false,
+            }));
+            for path in [vec![3], vec![6]] {
+                assert!(fields.contains(&core::RuntimeSourceField::Value { path }));
+            }
+            assert_eq!(term.syntax, retained_expected_value(grammar, "Siblings", vec![
+                core::DynamicValue::Text(capture.clone()),
+                core::DynamicValue::Collection {
+                    kind: core::CollectionKind::List,
+                    entries: names.iter().cloned().map(core::DynamicValue::Text).collect(),
+                },
+                retained_expected_value(grammar, right, vec![]),
+                retained_expected_value(grammar, left, vec![]),
+                core::DynamicValue::NativeVariable {
+                    category: grammar.productions[0].result,
+                    variable: core::native_variable::get_or_create_var(&name),
+                },
+                retained_expected_value(grammar, left, vec![]),
+                retained_expected_value(grammar, right, vec![]),
+            ]));
+            for (slot, label) in [(2, right), (3, left), (5, left), (6, right)] {
+                let expected = grammar.productions.iter().find(|production| production.label == label).unwrap();
+                let Some(Some(core::RuntimeSourcePayload::Term(child))) = source.argument(&[slot]) else { panic!() };
+                assert_eq!(child.node().origin.production, Some(expected.id));
+            }
+            let Some(Some(core::RuntimeSourcePayload::Binder { names: actual_names, variables, .. })) =
+                source.argument(&[1]) else { panic!() };
+            assert_eq!(actual_names, &names);
+            assert_eq!(variables, &names.iter().map(core::native_variable::get_or_create_var).collect::<Vec<_>>());
+            let Some(Some(core::RuntimeSourcePayload::Binder { variables, .. })) = source.argument(&[4]) else { panic!() };
+            assert_eq!(variables, &[core::native_variable::get_or_create_var(&name)]);
+            assert_eq!(term.syntax, term.value);
+        });
+    }
+
+}
+
+#[test]
+fn owned_parser_returns_nested_binder_capture_source() {
+    use mettail_prattail::wpda_owned::backend::SharedWpdaRuntimeFactory;
+    let grammar = retained_source_grammar();
+    let owner = grammar.fingerprint().unwrap();
+    let image = compile_parser_image(&grammar).unwrap();
+    let host = FixtureHost(owner);
+    let table = core::InstalledLanguageTable::with_runtime_factory(std::sync::Arc::new(
+        SharedWpdaRuntimeFactory,
+    ));
+    let grant = table
+        .install_runtime_with_host(
+            grammar,
+            image,
+            core::LanguageRights::from_rights([
+                core::LanguageRight::Parse,
+                core::LanguageRight::Reduce,
+            ]),
+            RUNTIME_COMPILER_ABI,
+            RUNTIME_UNICODE_ABI,
+            "owned-source-test/1",
+            [0; 32],
+            &host,
+        )
+        .unwrap();
+    let parses = table
+        .parse(
+            &grant.handle,
+            "marked(first,x:marked(inner,y:x,last),outer)",
+            None,
+            &host,
+            core::RuntimePolicy::default(),
+        )
+        .unwrap();
+    assert!(!parses.is_empty());
+    for parse in parses {
+        let source = parse.source.as_ref().unwrap();
+        assert_eq!(source.node().origin.grammar_fingerprint, owner);
+        let Some(Some(core::RuntimeSourcePayload::Text { text, .. })) = source.argument(&[0])
+        else {
+            panic!()
+        };
+        assert_eq!(text, "first");
+        let Some(Some(core::RuntimeSourcePayload::Binder { variables, .. })) =
+            source.argument(&[1])
+        else {
+            panic!()
+        };
+        let outer_variable = variables[0].clone();
+        let Some(Some(core::RuntimeSourcePayload::Term(inner))) = source.argument(&[2]) else {
+            panic!()
+        };
+        let Some(Some(core::RuntimeSourcePayload::Text { text, .. })) = inner.argument(&[0]) else {
+            panic!()
+        };
+        assert_eq!(text, "inner");
+        let Some(Some(core::RuntimeSourcePayload::Term(body))) = inner.argument(&[2]) else {
+            panic!()
+        };
+        let core::RuntimeSourceKind::Leaf { syntax, .. } = &body.node().kind else {
+            panic!()
+        };
+        assert!(
+            matches!(syntax, core::DynamicValue::NativeVariable { variable, .. } if *variable == outer_variable)
+        );
+        assert_eq!(parse.value, parse.syntax);
+    }
 }
 
 mod fixture {

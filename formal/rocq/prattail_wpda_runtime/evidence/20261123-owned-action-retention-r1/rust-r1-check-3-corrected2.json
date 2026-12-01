@@ -1,0 +1,58 @@
+{
+  "task_id": 14584,
+  "scope": "ordinary source retention; binder success remains pending",
+  "command": [
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_owned::actions",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "started_at": "2026-11-23T19:28:48.210042+00:00",
+  "seconds": 89.95,
+  "exit_code": 0,
+  "test_summary": [
+    [
+      "ok",
+      "12",
+      "0"
+    ]
+  ],
+  "source_sha256": {
+    "grammar-core/src/installed.rs": "7c18d1c2bb07afe28c9b7560093fec2699b6b6ddf8f48ae0300d401d627c6b86",
+    "grammar-core/src/installed/tests/runtime_backend.rs": "4ed1e71e3f4537c0119b11a5c440839479f5bb2fb20d98e96276300dd7c7dce7",
+    "grammar-core/src/lib.rs": "22324d74f11b30fdd1cce70ce53acf2c27ab271dbb1594baf175594653268f37",
+    "grammar-core/src/runtime.rs": "5b76e790a89dc68f9da2dd1130fccfe735e9f8671b94e56739ae7d689c06acaa",
+    "grammar-core/src/runtime_source.rs": "8de53a0f455b60d81daab619e7b56fd43c0c2a2f735a5759bf9f9506830f084a",
+    "macros/tests/support/owned_engine_parity.rs": "fdd72162c2e76c7d46765fa328b19415349819d543ad6da4f2c7c427f438a019",
+    "prattail/src/wpda_owned/actions.rs": "5a75d7944548f8881e04eceefa5fe36f756300dda5d3f225191379db7ebd6d14",
+    "prattail/src/wpda_owned/actions/provider.rs": "1505c2d70f837a89bb27e3c69f934cc672a3249152e1929110b253b52b7da6b3",
+    "prattail/src/wpda_owned/actions/provider/tests.rs": "59a70b5b39b7ab43ee827b77d932001967c3466a4eb864dfd17d12a525cba533",
+    "prattail/src/wpda_owned/actions/tests.rs": "16da1738dc9549eecf05c3b8055776f483582c11dc6174288ad6dbfc1153c934",
+    "prattail/src/wpda_owned/backend.rs": "f22756411058b890c467320be7fe4ca88b45aae061b9ebde804dc99553350908",
+    "prattail/src/wpda_owned/semantic_keys.rs": "998c7f709f9450b866c141cbee1c3881d2db3766c79958ef508ced9395f9c77e"
+  },
+  "source_unchanged": true,
+  "environment_overrides": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "RUST_TEST_THREADS": "1",
+    "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "log": "rust-r1-check-3-corrected2.log",
+  "log_sha256": "a2eb25510edddc8563f9362f33a6e203a72204c2b11cb055ecf9f61e495df573",
+  "correction": "Explicit command uses -p prattail."
+}

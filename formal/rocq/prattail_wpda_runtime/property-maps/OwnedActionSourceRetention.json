@@ -4,7 +4,7 @@
   "model_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
   "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
   "proof_receipt_sha256": "1f0b2e313b17d15dcfa21f7ce319e90030bb764b3b7ae13f6524523121d8ac82",
-  "status": "proof-passed-runtime-incomplete",
+  "status": "proof-and-scoped-tests-passed",
   "property_cases_per_test": 64,
   "mapping": [
     {
@@ -18,12 +18,12 @@
       "oracle": "Compare each retained source path and payload with the original ActionArg input and original selected field paths.",
       "test": "generated_owned_source_paths_and_payloads",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "additional_tests": [
         "generated_owned_source_reordered_sibling_fields"
       ],
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     },
     {
       "laws": [
@@ -34,12 +34,12 @@
       "oracle": "Compare exact selected binder/body paths and each raw wrapper. Missing data and present absence remain distinct.",
       "test": "generated_owned_source_scope_pairing",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "additional_tests": [
         "generated_owned_source_reordered_sibling_fields"
       ],
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     },
     {
       "laws": [
@@ -49,12 +49,12 @@
       "oracle": "Compare both source captures and raw reduction slots against the actual ActionArg strings. Neither capture shifts binder or body coordinates.",
       "test": "generated_owned_source_paths_and_payloads",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "additional_tests": [
         "generated_owned_source_reordered_sibling_fields"
       ],
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     },
     {
       "laws": [
@@ -67,7 +67,7 @@
       "oracle": "Compare the original Repeat Collection(List, Text) raw slot with its exact input names. Compare retained identities with the original native identity worker. The original reduce worker remains unchanged.",
       "test": "generated_owned_source_constructor_projection",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "retained_controls": [
         "reduction_keeps_order_captures_span_and_distinct_syntax_after_native_evaluation",
         "native_failure_and_revalidation_failure_survive_existing_invocation_boundary",
@@ -76,8 +76,8 @@
       "additional_tests": [
         "generated_owned_source_reordered_sibling_fields"
       ],
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     },
     {
       "laws": [
@@ -89,13 +89,13 @@
       "oracle": "The existing action frame returns no owned result or source carrier for malformed source inputs.",
       "test": "generated_owned_source_first_refusal",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "retained_controls": [
         "reduction_apply_failure_skips_native_and_is_not_an_empty_action",
         "native_failure_and_revalidation_failure_survive_existing_invocation_boundary"
       ],
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     },
     {
       "laws": [
@@ -105,9 +105,17 @@
       "oracle": "Inspect the returned WeightedParse source root and nested source nodes. Check its admitted grammar fingerprint, original rule/production, paths, binder identities, and capture payloads.",
       "test": "owned_parser_returns_nested_binder_capture_source",
       "file": "macros/tests/support/owned_engine_parity.rs",
-      "result": "failed-before-action-invocation",
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-6.log"
+      "result": "passed",
+      "last_observed_result": "failed-before-parser-execution",
+      "last_observed_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.json",
+      "last_observed_log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.log",
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.json",
+      "receipt_sha256": "6710820e4957fd843e9329ae1ae9cd2d6924011af96a580a8917c4fa53cc4a14",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.log",
+      "log_sha256": "3fdf4911ad0f96732bbd85c000e71b3fbac4e3d31541eecd464532500070fb86",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "actual_tests": 1
     }
   ],
   "retained_controls": [
@@ -193,7 +201,7 @@
     }
   ],
   "limits": [
-    "Four core source/cache controls, earlier action controls, the typed unary control, and current selector/Repeat unit controls passed. The five provider properties and actual parser control failed in R5.",
+    "The five generated source properties passed in R8. The actual parser return and two scoped budget controls passed in R9. Earlier core, cache, typed unary, action, and selector/Repeat results remain attached.",
     "The local model treats the original constructor as a parameter. Rust correspondence must establish the same extraction and refusal policy.",
     "The source graph retains local raw payloads and child-source references. It must not retain complete descendant OwnedTerm projections.",
     "Only independent leaf or native output payloads may own complete DynamicValue values.",
@@ -252,32 +260,52 @@
       "test": "generated_owned_source_reordered_sibling_fields",
       "file": "macros/tests/support/owned_engine_parity.rs",
       "cases": 64,
-      "result": "failed-before-action-invocation",
+      "result": "passed",
       "oracle": "Use the original selector with two sibling scopes, reversed source/declaration order, repeated ordinary fields, independent A/B body values, and actual intervening capture text.",
-      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.json",
-      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/rust-r5-check-5.log"
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log"
     }
   ],
   "retained_budget_controls": [
     {
       "selector": "wpda_owned::source::tests::source_limits_accept_exact_census_and_reject_each_one_below_before_observation",
       "scope": "The unchanged source adapter checks exact and one-below limits before observation.",
-      "current_batch_result": "not-run"
+      "current_batch_result": "passed",
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-5.json",
+      "receipt_sha256": "a4ae8e05a8eb616218df3fb44156e88be7cc5ed159a4d98028d0b87108006d77",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-5.log",
+      "log_sha256": "1bc2a965f750e48950a8720b41272a505f72fb73344ee6d61e68383c47d74182",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "actual_tests": 1
     },
     {
       "selector": "wpda_owned::backend_admission::tests::retained_action_tariff_covers_every_candidate_row",
       "scope": "The unchanged generated control checks every admitted row tariff.",
-      "current_batch_result": "not-run"
+      "current_batch_result": "passed",
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-6.json",
+      "receipt_sha256": "60d2b24311365b4ad240ae027e2ff333c95a45fa8bc6fb582c581b793748cad6",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-6.log",
+      "log_sha256": "142e19a043ef9232fbd2a8c069a02a3c00bd19976afcdb4f60899716e2aa5985",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "actual_tests": 1
     },
     {
       "selector": "wpda_walker::tests::installed_descriptor_limits_stop_before_callbacks_and_refuse_publication",
       "scope": "The unchanged walker stops before the next callback and publishes no result at the resource boundary.",
-      "current_batch_result": "not-run"
+      "current_batch_result": "not-run",
+      "retained_result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/leading-resource-controls-attempt1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/leading-resource-controls-attempt1.log"
     },
     {
       "selector": "wpda_walker::tests::installed_forest_limit_propagates_before_next_engine_call_or_link",
       "scope": "The unchanged walker refuses the next forest allocation.",
-      "current_batch_result": "not-run"
+      "current_batch_result": "not-run",
+      "retained_result": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/leading-forest-controls-attempt1.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261112-leading-call-r1/leading-forest-controls-attempt1.log"
     }
   ],
   "identifier_repeat_connection": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedIdentifierRepeatConnection.json",
@@ -313,6 +341,59 @@
       "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
       "count": 1,
       "cause": "install_runtime uses DefaultRuntimeHost, which has no builtin/boolean capability."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.json",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-9.log",
+      "result": "failed-before-parser-execution",
+      "selectors": "parity::owned_parser_returns_nested_binder_capture_source",
+      "count": 1,
+      "cause": "The fixture requested Parse without the Reduce right required by its actual host manifest."
+    }
+  ],
+  "integration_evidence": {
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-source-hashes.sha256",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.json",
+    "receipt_sha256": "a937e1bd02ec6115b1a50ebd515fe00f27e576cd3610896645d4e4703466ca55",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-8.log",
+    "log_sha256": "e46e97a52e99217db32deb6744f21fdccb8b2c3f5b0e92253c5c6a3acef1436b",
+    "observed_tests": [
+      "generated_owned_source_paths_and_payloads",
+      "generated_owned_source_constructor_projection",
+      "generated_owned_source_scope_pairing",
+      "generated_owned_source_first_refusal",
+      "generated_owned_source_reordered_sibling_fields"
+    ],
+    "passed": 5,
+    "cases_per_property": 64,
+    "actual_parser_result": "passed",
+    "source_after_test": "R9 passed the actual parser and both scoped budget controls after the fixture received its required Reduce right. The five R8 generated properties are unchanged.",
+    "actual_parser_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.json",
+    "actual_parser_receipt_sha256": "6710820e4957fd843e9329ae1ae9cd2d6924011af96a580a8917c4fa53cc4a14",
+    "actual_parser_log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-4.log",
+    "actual_parser_log_sha256": "3fdf4911ad0f96732bbd85c000e71b3fbac4e3d31541eecd464532500070fb86",
+    "actual_parser_source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256"
+  },
+  "committed_support": [
+    {
+      "commit": "4111d286",
+      "scope": "Preserve the original identifier admission for repeated fields."
+    },
+    {
+      "commit": "5ec473e4",
+      "scope": "Connect owned binder and Optional observations to the original transition workers."
+    },
+    {
+      "commit": "26d19adf",
+      "scope": "Preserve the shared source carrier, iterative lifecycle, equality, and heap accounting."
+    },
+    {
+      "commit": "e614f1d5",
+      "scope": "Preserve raw ReductionPlan projections and native input shapes while retaining the selected source fields."
+    },
+    {
+      "commit": "eb90688d",
+      "scope": "Use original synthesized role authority and atomic provider publication without fabricated Core productions."
     }
   ]
 }

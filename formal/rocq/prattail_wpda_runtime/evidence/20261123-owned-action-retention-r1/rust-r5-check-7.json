@@ -1,0 +1,68 @@
+{
+  "task_ids": [
+    14584
+  ],
+  "command": [
+    "/usr/bin/time",
+    "-v",
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "generated_owned_binder_pattern_erasure",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "started_at": "2026-11-23T20:38:03.703117+00:00",
+  "seconds": 0.18,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "expected_tests": 1,
+  "test_summary": [
+    [
+      "ok",
+      "1",
+      "0"
+    ]
+  ],
+  "source_sha256": {
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/Cargo.lock": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/Cargo.toml": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/installed.rs": "7c18d1c2bb07afe28c9b7560093fec2699b6b6ddf8f48ae0300d401d627c6b86",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/installed/tests/runtime_backend.rs": "4ed1e71e3f4537c0119b11a5c440839479f5bb2fb20d98e96276300dd7c7dce7",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/lib.rs": "22324d74f11b30fdd1cce70ce53acf2c27ab271dbb1594baf175594653268f37",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/normalize.rs": "f5756bceae38288df9cf2d508ddd6d7495b349dcfa1e05765af7e190ee65a1f5",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime.rs": "5b76e790a89dc68f9da2dd1130fccfe735e9f8671b94e56739ae7d689c06acaa",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs": "8de53a0f455b60d81daab619e7b56fd43c0c2a2f735a5759bf9f9506830f084a",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros/tests/support/owned_engine_parity.rs": "2bc606dbfd6dbeebe60b0996be153d9030da28285c296915afe03d7ba4d7a26e",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions.rs": "5a75d7944548f8881e04eceefa5fe36f756300dda5d3f225191379db7ebd6d14",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider.rs": "a21617a44b47e65559a80b3bf327839d305a3f9e3cd9586c9e6f84da7680fb7f",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/retained.rs": "db82e56a89520e12055c1cdcedf5f6a9ab10a592e2e08d4f63248f003b18bc79",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/provider/tests.rs": "d8358b4ee0f2d1303f9f0147a1ed23faffa40f63d069a5f8e833aa098e6977f9",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/actions/tests.rs": "16da1738dc9549eecf05c3b8055776f483582c11dc6174288ad6dbfc1153c934",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/backend.rs": "f22756411058b890c467320be7fe4ca88b45aae061b9ebde804dc99553350908",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/semantic_keys.rs": "998c7f709f9450b866c141cbee1c3881d2db3766c79958ef508ced9395f9c77e",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/prattail/src/wpda_owned/token_bindings/tests.rs": "94b4614217fa5491cf6007c7dc8401ba0f1f6b606894390afd31c6f0f81d1916",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/rholang-codegen/src/dynamic_admission.rs": "d74cf95326f16e3b2c93bf026ddfc5192f0473b54f529e66c8801d0c2e1dceb9"
+  },
+  "source_unchanged": true,
+  "environment_overrides": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "RUST_TEST_THREADS": "1",
+    "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp"
+  },
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "log": "rust-r5-check-7.log",
+  "log_sha256": "945475152bb5dac8fac741869006b81e887f01c11cc4b53103b0fa599af208fd",
+  "status": "passed"
+}

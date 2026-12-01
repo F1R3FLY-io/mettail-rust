@@ -1,0 +1,46 @@
+{
+  "task": 14682,
+  "components": [
+    14584,
+    14700,
+    14701,
+    14702,
+    14733,
+    14734
+  ],
+  "label": "rust-r9-check-6",
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "started_at": "2026-12-01T21:22:31Z",
+  "finished_at": "2026-12-01T21:22:31Z",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_owned::backend_admission::tests::retained_action_tariff_covers_every_candidate_row",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "expected_tests": 1,
+  "status": "passed",
+  "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4066 filtered out; finished in 0.01s",
+  "source_unchanged": true,
+  "source_manifest": "rust-r9-source-hashes.sha256",
+  "log": "rust-r9-check-6.log",
+  "log_sha256": "142e19a043ef9232fbd2a8c069a02a3c00bd19976afcdb4f60899716e2aa5985",
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": 1,
+    "CARGO_INCREMENTAL": 0,
+    "CARGO_PROFILE_DEV_DEBUG": 0,
+    "CARGO_PROFILE_TEST_DEBUG": 0,
+    "RUST_TEST_THREADS": 1
+  }
+}
