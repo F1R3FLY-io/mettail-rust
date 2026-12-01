@@ -6,7 +6,7 @@ pub mod actions;
 pub mod backend;
 mod backend_admission;
 pub mod engine;
-mod semantic_keys;
+pub mod semantic_keys;
 pub mod semantic_roster;
 pub mod source;
 pub mod structural;

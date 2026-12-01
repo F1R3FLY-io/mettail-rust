@@ -1,0 +1,118 @@
+{
+  "task": 14701,
+  "public_id": "mettail-m1-owned-closed-semantic-keys",
+  "status": "scoped_checks_passed",
+  "model": {
+    "source": "formal/rocq/prattail_wpda_runtime/theories/IndependentGrammarPublication.v",
+    "sha256": "a0b6d24cac5e5a4ba2078eb4e7525b9e463c42256124e7fdee2419580702ee65",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-independent-grammar-publication-r1/proof-before-rust.json",
+    "receipt_sha256": "2b4dbdca7c4119c0624428307178a1f8154965fb696beec58b9f99fd1a0f47a0",
+    "law": "independent_grammar_publication_is_exact",
+    "closed_assumptions": 1
+  },
+  "reuse": {
+    "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredRuleTransportProjection.v",
+    "sha256": "5f5e82df16ac711049dd6ca287a852c2120fc8e2080dd4eea02e5c53d936a6b8",
+    "object_sha256": "da7eaef7699896d41dcc88aaf192d9950f9ffc76e7567a51251eb723856e99d5",
+    "verification_record_commit": "69e1c20107b0ac83df6e62696f8ff457c3afae51",
+    "dependency_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+    "dependency_manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+    "laws": [
+      "transport_preserves_exact_reference",
+      "transport_preserves_order_and_multiplicity",
+      "same_owner_is_accepted",
+      "distinct_owners_are_rejected",
+      "semantic_projection_preserves_store",
+      "semantic_projection_preserves_rule_references",
+      "full_language_retains_grammar_component"
+    ],
+    "premise": "The existing grammar producer and postcard encoder remain unchanged. The dependency manifest pins the prior proof inputs. It is not a new transport kernel receipt."
+  },
+  "contract": {
+    "success": "generated_grammar_core_v1 returns the exact existing encoded GrammarCore through a borrowed static byte literal.",
+    "failure": "generated_grammar_core_refusal_v1 returns the exact grammar producer error or existing encoding error format. It publishes no grammar bytes.",
+    "defaults": "Both trait getters return None by default.",
+    "semantic_result": "The full semantic artifact getter and refusal retain their existing computation and result.",
+    "authority": "Bytes are data. The getter performs no validation, installation, allocation, decoding, or grant of authority."
+  },
+  "source_correspondence": [
+    {
+      "source": "runtime/src/metadata.rs",
+      "function": "LanguageMetadata::generated_grammar_core_v1 / generated_grammar_core_refusal_v1",
+      "projection": "Optional borrowed byte/error fields."
+    },
+    {
+      "source": "macros/src/gen/runtime/metadata.rs",
+      "function": "generate_grammar_core_methods",
+      "projection": "Existing language_def_to_spec -> to_grammar_core -> postcard::to_allocvec Result, then exact success/error method emission."
+    },
+    {
+      "source": "macros/src/gen/runtime/metadata.rs",
+      "function": "generate_metadata",
+      "projection": "Independent grammar methods beside unchanged semantic artifact methods."
+    },
+    {
+      "source": "macros/tests/support/owned_closed_semantic_keys.rs",
+      "function": "with_keys",
+      "projection": "Use exact GrammarCore bytes without requiring full semantic machine export. Preserve Set/Map syntax and explicit semantic refusal."
+    }
+  ],
+  "properties": [
+    {
+      "selector": "generated_grammar_publication_preserves_bytes_and_semantic_refusal",
+      "cases": 64,
+      "status": "passed",
+      "law": "independent_grammar_publication_is_exact",
+      "oracle": "Compare the emitted byte literal with the existing producer and encoder. Decode and compare the complete GrammarCore. Vary language identity, literal payload, and Set/Map presence. Check unchanged semantic success/refusal and exact grammar errors without a byte getter.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-1.json",
+      "receipt_sha256": "239a4e69f0dbf2f18f0a661f80e22520c86afeef2f4f016b255849037365a3b6"
+    }
+  ],
+  "checks": [
+    {
+      "command": "cargo test --locked -p macros --lib generated_grammar_publication_preserves_bytes_and_semantic_refusal -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-1.json",
+      "receipt_sha256": "239a4e69f0dbf2f18f0a661f80e22520c86afeef2f4f016b255849037365a3b6"
+    },
+    {
+      "command": "cargo test --locked -p macros --test owned_engine_parity generated_owned_closed_semantic_keys -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-3.json",
+      "receipt_sha256": "353596b7cfe1a77b457d88eaedb58e79326d53899a6e95614e9250228d023113"
+    },
+    {
+      "command": "cargo test --locked -p macros --lib metadata_embeds_checked_source_neutral_semantic_artifacts -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-2.json",
+      "receipt_sha256": "5674da83972e5a733c624652003307d4e50aacdb704e642abac3b20e8ccb8f8a"
+    }
+  ],
+  "history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-5.json",
+      "status": "failed",
+      "cause": "The fixture required the complete semantic artifact triple. Set correctly refused semantic export before the key cases ran."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-independent-grammar-publication-r1/attempt-1.json",
+      "status": "failed_before_proof",
+      "cause": "The service PATH omitted the installed coqc binary."
+    }
+  ],
+  "limits": [
+    "The local theorem proves result projection only. It does not prove postcard, a new grammar translation, hashing, or semantic machine admission.",
+    "Runtime grammar validation is a separate check and is not presented as formal proof.",
+    "Full semantic export refusal for the Set/Map fixture remains required."
+  ],
+  "source_sha256": {
+    "runtime/src/metadata.rs": "d53c0796ab7895f66cd77b2b32e1f211e67fd153f6fce9e83e90105001422cc1",
+    "macros/src/gen/runtime/metadata.rs": "b144e553b47e85d4cf5eb42be4129235a22851957944e7e4e0a7f996af0fb41b",
+    "macros/tests/support/owned_closed_semantic_keys.rs": "aaaa5c3993a2f5ce137518baefe1398fec877cbb1f2eaa6dbcd6ebdb58fc0262"
+  },
+  "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+  "source_manifest_sha256": "3d27b544e7b2797eb859939b6ef1a7bf5e28b5e96902495afaaa53fed2ffb36c"
+}

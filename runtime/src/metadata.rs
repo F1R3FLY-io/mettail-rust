@@ -53,6 +53,14 @@ pub trait LanguageMetadata: 'static + Send + Sync {
         None
     }
 
+    fn generated_grammar_core_v1(&self) -> Option<&'static [u8]> {
+        None
+    }
+
+    fn generated_grammar_core_refusal_v1(&self) -> Option<&'static str> {
+        None
+    }
+
     /// Source-neutral semantic artifacts derived and checked by the language
     /// generator.  These compact bytes are cache artifacts, not authority;
     /// consumers must decode and validate them against their committed ABI and

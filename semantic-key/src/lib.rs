@@ -14,6 +14,7 @@
 use rustc_hash::FxHashMap as HashMap;
 mod framed;
 pub use framed::FramedSemanticKeyHasher;
+pub mod collection_semantic_hash_pda;
 pub mod visitor;
 use std::any::{Any, TypeId};
 use std::cmp::Ordering;

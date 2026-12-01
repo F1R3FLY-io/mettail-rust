@@ -1,0 +1,203 @@
+{
+  "task": 14701,
+  "public_id": "mettail-m1-owned-closed-semantic-keys",
+  "status": "scoped_checks_passed",
+  "plan_progress": 31393,
+  "model": {
+    "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+    "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+    "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716"
+  },
+  "reuse": [
+    {
+      "source": "formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v",
+      "sha256": "748429e84627b74778465f2a474029bb244d320a4118e6b6b0759e1f11a0eef3",
+      "task": 11947,
+      "progress": [
+        25092,
+        25115
+      ],
+      "commit": "dd9a1ab22e7ad55be83a13f846ce3228fc7a8f7d",
+      "result": "102 closed declarations and coqchk passed before production",
+      "mapping": "docs/design/test-framework.md B1-B5",
+      "premise": "Relocate the existing collection worker without changing its algorithm or key format."
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteIndexedScopeIdentity.v",
+      "sha256": "7ea46edd46976f84871b44e3f6d98a851e5ebd51d34b2064d9ef49283b99e284",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-identity-r1/proof-before-rust.json"
+    }
+  ],
+  "properties": [
+    {
+      "selector": "generated_owned_closed_semantic_keys",
+      "cases": 64,
+      "status": "passed",
+      "laws": [
+        "framed_body_does_not_use_pointer_only_cache",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "absent_scope_has_no_body_visit",
+        "complete_source_schedule_preserves_order_and_multiplicity",
+        "semantic_scope_retains_arity_and_body_without_pattern_identity",
+        "indexed_scope_events_keep_existing_forward_field_order",
+        "optional_presence_cannot_equal_absence",
+        "borrowed_worker_preserves_each_write_and_pending_task",
+        "shared_child_composition_preserves_original_stream",
+        "key_error_is_not_no_key",
+        "authorized_role_is_the_exact_insertion",
+        "changed_role_cannot_use_another_receipt",
+        "transparent_has_no_discriminant",
+        "regular_retains_child_order",
+        "ordered_list_hashes_length_before_first_child",
+        "failed_key_construction_cannot_publish_candidates"
+      ],
+      "oracle": "Compare the existing generated AST key consumer with the owned closed-view consumer. Keep shared bodies, different lexical frames, alpha-renamed scopes, field order, wrappers, List/Bag/Set/Map, and cache limits. Map uses the original homogeneous HashMap constructor. Refuse malformed pair lengths and non-pair entries without cache publication.",
+      "source": "macros/tests/support/owned_closed_semantic_keys.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-3.json",
+      "receipt_sha256": "353596b7cfe1a77b457d88eaedb58e79326d53899a6e95614e9250228d023113"
+    },
+    {
+      "selector": "generated_grammar_publication_preserves_bytes_and_semantic_refusal",
+      "cases": 64,
+      "status": "passed",
+      "laws": [
+        "IndependentGrammarPublication.independent_grammar_publication_is_exact"
+      ],
+      "source": "macros/src/gen/runtime/metadata.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-1.json",
+      "oracle": "Compare exact emitted bytes and decoded GrammarCore with the unchanged producer/encoder. Check semantic success/refusal and exact producer error. Preserve the Set/Map refusal."
+    }
+  ],
+  "limits": [
+    "The reused laws overlap at consumer boundaries.",
+    "The closed view supplies exact source observations. These laws do not create missing source observations.",
+    "Exact source provenance equality is separate from semantic equivalence.",
+    "No parser integration, provider dispatch, installed transport, or final campaign audit is claimed."
+  ],
+  "source_sha256": {
+    "prattail/src/wpda_owned.rs": "0525c7dc408dfec5454525e7d925af4006c12d08dbc09cdc96d7824d4f4094ef",
+    "prattail/src/wpda_owned/semantic_keys.rs": "ed06b25384a1b05e9bc177caea882f8a80491fe997a6bc12d5e672f7f9fb31a8",
+    "semantic-key/src/lib.rs": "a54dc0f829a9decedb043516c7eacde1fea3ff5e2169a0a6f093f47d14e8d42a",
+    "semantic-key/src/collection_semantic_hash_pda.rs": "d5596d314366fe09fc8bb5c475c98708459e138816094d7f98856e9f2cb4f43e",
+    "runtime/src/collection_semantic_hash_pda.rs": "e58278aab5a0635093ac98fca06223788e40de3c0ab36eb79226731a4829c38e",
+    "macros/tests/support/owned_engine_parity.rs": "9694c88144ac1a670b9d6e64b1efa8402406df02424e3f25f61f3d45ad2587af",
+    "macros/tests/support/owned_closed_semantic_keys.rs": "aaaa5c3993a2f5ce137518baefe1398fec877cbb1f2eaa6dbcd6ebdb58fc0262",
+    "runtime/src/metadata.rs": "d53c0796ab7895f66cd77b2b32e1f211e67fd153f6fce9e83e90105001422cc1",
+    "macros/src/gen/runtime/metadata.rs": "b144e553b47e85d4cf5eb42be4129235a22851957944e7e4e0a7f996af0fb41b"
+  },
+  "consumer_premises": [
+    "OwnedTerm.source supplies the selected Syntax view. Raw reduction syntax and values do not replace selected Scope fields.",
+    "The source roster supplies category-local tags. The authority table retains each original production or exact synthesized role.",
+    "Every Term event checks grammar fingerprint, category, head, production, authored handle, and selected row before it uses the tag.",
+    "Source traversal caches only a complete immutable root. It does not cache a descendant by pointer under inherited lexical frames.",
+    "Scope arity is one for a validated single binder and the exact roster length for multiple binders. The body follows arity.",
+    "binder_action_fields.rs reads both Map type categories. It emits Collection(HashMap) only when reader.names_equal succeeds. Heterogeneous maps produce Unmodelled and roster derivation returns None.",
+    "The source view lacks the PathMap mode. PathMap profiles retain preparation-time no-key behavior. The consumer does not infer mode from length.",
+    "GuestBody, Predicate, and structural-hole profiles retain no-key behavior. A construction error remains Err.",
+    "Collection production code is unchanged except its crate import. All original runtime collection tests are retained byte-for-byte.",
+    "Key transactions commit only after complete category framing fits the existing key byte limit."
+  ],
+  "scoped_checks": [
+    {
+      "command": "cargo test -p runtime --lib collection_semantic_hash_pda::tests",
+      "expected_tests": 13,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-5.json",
+      "source_reuse": "The collection worker, reexport module, and semantic-key crate root remain byte-identical to the R3 source manifest."
+    },
+    {
+      "command": "cargo test -p prattail --lib wpda_owned::semantic_keys::tests",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-3.json",
+      "source_reuse": "The key worker and module registration remain byte-identical to the R6 source manifest. R3 also passed this one test; it is not counted twice."
+    },
+    {
+      "command": "cargo test -p macros --test owned_engine_parity generated_owned_closed_semantic_keys",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-3.json",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "receipt_sha256": "353596b7cfe1a77b457d88eaedb58e79326d53899a6e95614e9250228d023113"
+    },
+    {
+      "command": "cargo test -p macros --test owned_engine_parity generated_exact_keys_are_independent_of_cache_capacity",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-6.json",
+      "source_reuse": "Retain the R8 scoped pass. The containing file changed for the separate actual-parser rights fixture. This is not a claim of whole-file hash identity."
+    },
+    {
+      "command": "cargo test -p macros --test owned_engine_parity generated_native_scalar_preserves_original_semantic_equivalence",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-7.json",
+      "source_reuse": "Retain the R8 scoped pass. The containing file changed for the separate actual-parser rights fixture. This is not a claim of whole-file hash identity."
+    },
+    {
+      "command": "cargo test --locked -p macros --lib generated_grammar_publication_preserves_bytes_and_semantic_refusal -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-1.json",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "receipt_sha256": "239a4e69f0dbf2f18f0a661f80e22520c86afeef2f4f016b255849037365a3b6"
+    },
+    {
+      "command": "cargo test --locked -p macros --lib metadata_embeds_checked_source_neutral_semantic_artifacts -- --test-threads=1",
+      "expected_tests": 1,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-check-2.json",
+      "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+      "receipt_sha256": "5674da83972e5a733c624652003307d4e50aacdb704e642abac3b20e8ccb8f8a"
+    }
+  ],
+  "checks_without_builds": {
+    "scoped_diff_check": "passed",
+    "rustfmt": "passed",
+    "collection_relocation": {
+      "production_unchanged": true,
+      "tests_unchanged": true
+    }
+  },
+  "metadata_publication": {
+    "property_map": "formal/rocq/prattail_wpda_runtime/property-maps/IndependentGrammarPublication.json",
+    "model_source": "formal/rocq/prattail_wpda_runtime/theories/IndependentGrammarPublication.v",
+    "model_sha256": "a0b6d24cac5e5a4ba2078eb4e7525b9e463c42256124e7fdee2419580702ee65",
+    "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-independent-grammar-publication-r1/proof-before-rust.json",
+    "proof_receipt_sha256": "2b4dbdca7c4119c0624428307178a1f8154965fb696beec58b9f99fd1a0f47a0",
+    "law": "independent_grammar_publication_is_exact",
+    "scope": "Expose the existing producer/encoder result independently. Preserve exact bytes or error and the unchanged semantic result. No new codec or translation."
+  },
+  "validation": {
+    "distinct_passes": 19,
+    "pending_tests": 0,
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r9-source-hashes.sha256",
+    "supporting_roster_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r6-check-2.json",
+    "supporting_roster_tests": 7,
+    "supporting_roster_counted_in_total": false,
+    "other_task_checks": "R9 checks4-6 belong to14584 and are not counted here.",
+    "acceptance": "Final campaign acceptance remains separate.",
+    "source_manifest_sha256": "3d27b544e7b2797eb859939b6ef1a7bf5e28b5e96902495afaaa53fed2ffb36c"
+  },
+  "failure_history": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r3-check-7.json",
+      "cause": "The fixture used commas in the type block. The test did not run."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r4-check-4.json",
+      "cause": "The generated sole Map constructor reached HashBag-only operations. Task14733 owns the checked dispatch correction."
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-5.json",
+      "cause": "The fixture requested full semantic artifacts before key cases. Set correctly refused full semantic export."
+    }
+  ]
+}

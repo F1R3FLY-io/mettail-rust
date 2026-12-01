@@ -1,31 +1,39 @@
-//! Borrowed owned-value observations for the original semantic visitor.
-//!
-//! The roster admits the non-evaluating, non-folded source profile and original
-//! constructor/field order. Syntax is therefore the same parse-time carrier
-//! observed by the generated visitor. Span and production bookkeeping are not
-//! encoded. Transparent rows are unranked, preserving the admitted precedence
-//! observations when the original variable/projection quotient merges them.
-//!
-//! A session with structural holes retains the original no-key/push-all hook:
-//! no generated AST encoder for a hole is invented. Missing profile support is
-//! decided before key construction. Construction errors always remain Err.
-//! The portable DynamicValue key/serialization APIs are never called.
-
 use super::actions::OwnedTerm;
-use super::semantic_roster::{self, OwnedSemanticRoster, SemanticFieldKind};
+use super::semantic_roster::{
+    self, OwnedSemanticRoster, SemanticField, SemanticFieldKind, SourceSemanticField,
+    SourceSemanticFieldKind,
+};
 use super::source::OwnedTokenSource;
 use crate::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors;
-use mettail_grammar_core::{CategoryId, CollectionKind, DynamicValue, NativeKind};
+use crate::wpda_rule_analysis::authored_synthesis::AuthoredRuleOrigin;
+use crate::wpda_rule_analysis::synthetic::SyntheticRole;
+use mettail_grammar_core::{
+    AuthoredRuleId, CategoryId, CollectionKind, DynamicValue, NativeKind, ProductionId,
+    RuntimeSourceHead, RuntimeSourceProjection, RuntimeSourceView, RuntimeSourceViewEvent,
+    RuntimeSourceViewValue,
+};
+use mettail_semantic_key::collection_semantic_hash_pda::{
+    CollectionSemanticHashItem, CollectionSemanticHashPda, CollectionSemanticHashStep,
+};
 use mettail_semantic_key::visitor::{self, ComposingSemanticSink, SemanticSink};
 use mettail_semantic_key::{
     ContentKey, ContentKeyCache, ContentKeyCacheError, ContentKeyNodeIdentity, SemanticKeyBuilder,
 };
 use std::any::Any;
+use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-pub(super) struct OwnedSemanticKeys {
+pub struct OwnedSemanticKeys {
     roster: OwnedSemanticRoster,
+    fingerprint: Option<[u8; 32]>,
+    authority: BTreeMap<(u16, u16), SourceAuthority>,
+}
+
+struct SourceAuthority {
+    head: Option<RuntimeSourceHead>,
+    production: Option<ProductionId>,
+    authored: Option<AuthoredRuleId>,
 }
 
 enum Task<'value> {
@@ -41,7 +49,7 @@ enum Task<'value> {
 }
 
 impl OwnedSemanticKeys {
-    pub(super) fn new<P>(
+    pub fn new<P>(
         source: &OwnedTokenSource<'_, '_, '_, '_>,
         descriptors: &OwnedWpdaDescriptors<P>,
     ) -> Option<Self> {
@@ -54,11 +62,80 @@ impl OwnedSemanticKeys {
         {
             return None;
         }
-        semantic_roster::derive(source.session().grammar(), descriptors)
-            .map(|roster| Self { roster })
+        let roster = semantic_roster::derive(source.session().grammar(), descriptors)?;
+        if roster.source_rules.values().any(|row| {
+            row.fields.iter().any(|field| {
+                matches!(
+                    field.kind,
+                    SourceSemanticFieldKind::GuestBody
+                        | SourceSemanticFieldKind::Predicate
+                        | SourceSemanticFieldKind::Collection { kind: CollectionKind::PathMap, .. }
+                )
+            })
+        }) {
+            return None;
+        }
+        let mut authority = BTreeMap::new();
+        for (category, rows) in descriptors.synthesis.per_category.iter().enumerate() {
+            for (rule, payload) in rows.iter().enumerate() {
+                let coordinate = (u16::try_from(category).ok()?, u16::try_from(rule).ok()?);
+                let row = roster.source_rules.get(&coordinate)?;
+                let entry = match payload.origin {
+                    AuthoredRuleOrigin::User { production_index, .. } => {
+                        let production = source
+                            .session()
+                            .grammar()
+                            .productions
+                            .get(production_index)?;
+                        SourceAuthority {
+                            head: Some(RuntimeSourceHead::Constructor(production.constructor)),
+                            production: Some(production.id),
+                            authored: production.authored,
+                        }
+                    },
+                    AuthoredRuleOrigin::Synthetic => {
+                        let head = match payload.synthetic_role? {
+                            SyntheticRole::Apply => {
+                                let SourceSemanticFieldKind::Term(domain) = row.fields.get(1)?.kind
+                                else {
+                                    return None;
+                                };
+                                Some(RuntimeSourceHead::Apply { domain })
+                            },
+                            SyntheticRole::MApply => {
+                                let SourceSemanticFieldKind::Collection {
+                                    category: domain,
+                                    kind: CollectionKind::List,
+                                } = row.fields.get(1)?.kind
+                                else {
+                                    return None;
+                                };
+                                Some(RuntimeSourceHead::MApply { domain })
+                            },
+                            SyntheticRole::Lam => {
+                                let SourceSemanticFieldKind::Scope { domain, .. } =
+                                    row.fields.first()?.kind
+                                else {
+                                    return None;
+                                };
+                                Some(RuntimeSourceHead::Lam { domain })
+                            },
+                            _ => None,
+                        };
+                        SourceAuthority { head, production: None, authored: None }
+                    },
+                };
+                authority.insert(coordinate, entry);
+            }
+        }
+        Some(Self {
+            roster,
+            fingerprint: Some(source.session().grammar().fingerprint().ok()?),
+            authority,
+        })
     }
 
-    pub(super) fn content_key(
+    pub fn content_key(
         &self,
         term: &Arc<dyn Any + Send + Sync>,
         cache: &mut ContentKeyCache,
@@ -72,19 +149,34 @@ impl OwnedSemanticKeys {
             .get(usize::from(owner.category))
             .ok_or(ContentKeyCacheError::ConstructionInvariant)?
             .category;
+        let limit = cache.max_key_bytes();
         let mut transaction = cache.transaction_for_root(owner.clone());
-        // SAFETY: tasks borrow only immutable syntax descendants of owner.
-        // Each physical value has one source-checked category/field observation;
-        // the transaction retains owner while this traversal borrows descendants.
-        let mut sink = unsafe { ComposingSemanticSink::new(&mut transaction) };
-        self.walk(&owner.syntax, category, &mut sink)?;
-        let term_key = sink.into_result()?;
-        transaction.commit();
-        // Original generated WpdaEngine root framing, after category key commit.
-        let mut builder = SemanticKeyBuilder::with_max_bytes(cache.max_key_bytes());
+        let term_key = if let Some(source) = &owner.source {
+            if let Some(key) = transaction.get(&owner) {
+                key
+            } else {
+                let key =
+                    self.closed_key(source.view(RuntimeSourceProjection::Syntax), category, limit)?;
+                transaction.stage(owner.clone(), key)?
+            }
+        } else if contains_source(&owner.syntax) {
+            if let Some(key) = transaction.get_borrowed(&owner.syntax) {
+                key
+            } else {
+                let key = self.closed_key(owner.syntax.view(), category, limit)?;
+                unsafe { transaction.stage_borrowed(&owner.syntax, key)? }
+            }
+        } else {
+            let mut sink = unsafe { ComposingSemanticSink::new(&mut transaction) };
+            self.walk(&owner.syntax, category, &mut sink)?;
+            sink.into_result()?
+        };
+        let mut builder = SemanticKeyBuilder::with_max_bytes(limit);
         builder.write_u16(owner.category);
         builder.push_key(term_key);
-        Ok(Some(builder.into_key()?))
+        let key = builder.into_key()?;
+        transaction.commit();
+        Ok(Some(key))
     }
 
     fn walk<H: SemanticSink>(
@@ -211,6 +303,462 @@ impl OwnedSemanticKeys {
     }
 }
 
+#[derive(Clone, Copy)]
+enum ClosedExpectation {
+    Category(CategoryId),
+    Field(SourceSemanticField),
+    Pair(CategoryId),
+}
+
+enum ClosedFields<'a> {
+    Source(&'a [SourceSemanticField]),
+    Flat(&'a [SemanticField]),
+}
+
+impl ClosedFields<'_> {
+    fn len(&self) -> usize {
+        match self {
+            Self::Source(fields) => fields.len(),
+            Self::Flat(fields) => fields.len(),
+        }
+    }
+
+    fn get(&self, index: usize) -> Option<ClosedExpectation> {
+        match self {
+            Self::Source(fields) => fields.get(index).copied().map(ClosedExpectation::Field),
+            Self::Flat(fields) => fields.get(index).map(|field| {
+                ClosedExpectation::Field(SourceSemanticField {
+                    optional: false,
+                    kind: match field.kind {
+                        SemanticFieldKind::Term => SourceSemanticFieldKind::Term(field.category),
+                        SemanticFieldKind::OrderedList => SourceSemanticFieldKind::Collection {
+                            category: field.category,
+                            kind: CollectionKind::List,
+                        },
+                    },
+                })
+            }),
+        }
+    }
+}
+
+enum ClosedKey {
+    Value(ContentKey),
+    Pair(ContentKey, ContentKey),
+}
+
+enum ClosedFrameKind<'a> {
+    Fields {
+        fields: ClosedFields<'a>,
+        next: usize,
+    },
+    Children {
+        expected: ClosedExpectation,
+        remaining: usize,
+    },
+    Collection {
+        category: CategoryId,
+        kind: CollectionKind,
+        remaining: usize,
+        entries: Vec<ClosedKey>,
+    },
+    Pair {
+        category: CategoryId,
+        remaining: usize,
+        keys: Vec<ContentKey>,
+    },
+    Leaf,
+}
+
+struct ClosedFrame<'a> {
+    kind: ClosedFrameKind<'a>,
+    key: SemanticKeyBuilder,
+}
+
+impl ClosedFrame<'_> {
+    fn expected(&self) -> Option<ClosedExpectation> {
+        match &self.kind {
+            ClosedFrameKind::Fields { fields, next } => fields.get(*next),
+            ClosedFrameKind::Children { expected, remaining } if *remaining > 0 => Some(*expected),
+            ClosedFrameKind::Collection { category, kind, remaining, .. } if *remaining > 0 => {
+                Some(if *kind == CollectionKind::Map {
+                    ClosedExpectation::Pair(*category)
+                } else {
+                    ClosedExpectation::Category(*category)
+                })
+            },
+            ClosedFrameKind::Pair { category, remaining, .. } if *remaining > 0 => {
+                Some(ClosedExpectation::Category(*category))
+            },
+            _ => None,
+        }
+    }
+
+    fn accept(&mut self, key: ClosedKey) -> Result<(), ContentKeyCacheError> {
+        let invalid = ContentKeyCacheError::ConstructionInvariant;
+        match &mut self.kind {
+            ClosedFrameKind::Fields { fields, next } if *next < fields.len() => {
+                let ClosedKey::Value(key) = key else {
+                    return Err(invalid);
+                };
+                self.key.push_key(key);
+                *next += 1;
+            },
+            ClosedFrameKind::Children { remaining, .. } if *remaining > 0 => {
+                let ClosedKey::Value(key) = key else {
+                    return Err(invalid);
+                };
+                self.key.push_key(key);
+                *remaining -= 1;
+            },
+            ClosedFrameKind::Collection { entries, remaining, .. } if *remaining > 0 => {
+                entries.push(key);
+                *remaining -= 1;
+            },
+            ClosedFrameKind::Pair { keys, remaining, .. } if *remaining > 0 => {
+                let ClosedKey::Value(key) = key else {
+                    return Err(invalid);
+                };
+                keys.push(key);
+                *remaining -= 1;
+            },
+            _ => return Err(invalid),
+        }
+        Ok(())
+    }
+
+    fn finish(mut self) -> Result<ClosedKey, ContentKeyCacheError> {
+        let invalid = ContentKeyCacheError::ConstructionInvariant;
+        match self.kind {
+            ClosedFrameKind::Fields { fields, next } if fields.len() != next => {
+                return Err(invalid)
+            },
+            ClosedFrameKind::Children { remaining, .. } if remaining != 0 => return Err(invalid),
+            ClosedFrameKind::Pair { remaining, mut keys, .. } => {
+                if remaining != 0 || keys.len() != 2 {
+                    return Err(invalid);
+                }
+                let value = keys.pop().ok_or_else(|| invalid.clone())?;
+                let key = keys.pop().ok_or(invalid)?;
+                return Ok(ClosedKey::Pair(key, value));
+            },
+            ClosedFrameKind::Collection { kind, remaining, entries, .. } => {
+                if remaining != 0 {
+                    return Err(invalid);
+                }
+                let items = entries
+                    .iter()
+                    .map(|entry| match (kind, entry) {
+                        (CollectionKind::Map, ClosedKey::Pair(key, value)) => {
+                            Ok(CollectionSemanticHashItem::pair(key, value))
+                        },
+                        (CollectionKind::Bag, ClosedKey::Value(key)) => {
+                            Ok(CollectionSemanticHashItem::repeated(key, 1))
+                        },
+                        (CollectionKind::Set, ClosedKey::Value(key)) => {
+                            Ok(CollectionSemanticHashItem::unary(key))
+                        },
+                        _ => Err(invalid.clone()),
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                let limit = self.key.max_key_bytes();
+                let mut worker = match kind {
+                    CollectionKind::Bag => {
+                        CollectionSemanticHashPda::bag_with_max_bytes(entries.len(), items, limit)
+                    },
+                    CollectionKind::Set => {
+                        CollectionSemanticHashPda::set_with_max_bytes(items, limit)
+                    },
+                    CollectionKind::Map => {
+                        CollectionSemanticHashPda::map_with_max_bytes(items, limit)
+                    },
+                    _ => return Err(invalid),
+                };
+                loop {
+                    match worker.resume() {
+                        CollectionSemanticHashStep::Hash { value, state, .. } => unsafe {
+                            (*state).push_key((&*value.cast::<ContentKey>()).clone());
+                        },
+                        CollectionSemanticHashStep::WriteU8(value) => self.key.write_u8(value),
+                        CollectionSemanticHashStep::WriteUsize(value) => {
+                            Hash::hash(&value, &mut self.key)
+                        },
+                        CollectionSemanticHashStep::WriteKey(key) => self.key.push_framed_key(key),
+                        CollectionSemanticHashStep::Error(error) => return Err(error),
+                        CollectionSemanticHashStep::Done => break,
+                    }
+                }
+            },
+            _ => {},
+        }
+        self.key.into_key().map(ClosedKey::Value)
+    }
+}
+
+fn contains_source(value: &DynamicValue) -> bool {
+    let mut pending = vec![value];
+    while let Some(value) = pending.pop() {
+        match value {
+            DynamicValue::Source { .. } => return true,
+            DynamicValue::Term(term) => pending.extend(&term.fields),
+            DynamicValue::Sequence(values) | DynamicValue::Collection { entries: values, .. } => {
+                pending.extend(values);
+            },
+            _ => {},
+        }
+    }
+    false
+}
+
+impl OwnedSemanticKeys {
+    fn closed_key(
+        &self,
+        view: RuntimeSourceView<'_>,
+        category: CategoryId,
+        limit: usize,
+    ) -> Result<ContentKey, ContentKeyCacheError> {
+        let invalid = ContentKeyCacheError::ConstructionInvariant;
+        let mut frames: Vec<ClosedFrame<'_>> = Vec::new();
+        let mut result = None;
+        for event in view {
+            match event.map_err(|_| invalid.clone())? {
+                RuntimeSourceViewEvent::Value(value) => {
+                    if result.is_some() {
+                        return Err(invalid);
+                    }
+                    let expected = match frames.last() {
+                        Some(frame) => frame.expected().ok_or_else(|| invalid.clone())?,
+                        None => ClosedExpectation::Category(category),
+                    };
+                    frames.push(self.closed_frame(value, expected, limit)?);
+                },
+                RuntimeSourceViewEvent::End => {
+                    let key = frames.pop().ok_or_else(|| invalid.clone())?.finish()?;
+                    if let Some(parent) = frames.last_mut() {
+                        parent.accept(key)?;
+                    } else {
+                        let ClosedKey::Value(key) = key else {
+                            return Err(invalid);
+                        };
+                        if result.replace(key).is_some() {
+                            return Err(invalid);
+                        }
+                    }
+                },
+            }
+        }
+        if !frames.is_empty() {
+            return Err(invalid);
+        }
+        result.ok_or(invalid)
+    }
+
+    fn closed_frame(
+        &self,
+        value: RuntimeSourceViewValue<'_>,
+        expected: ClosedExpectation,
+        limit: usize,
+    ) -> Result<ClosedFrame<'_>, ContentKeyCacheError> {
+        let invalid = ContentKeyCacheError::ConstructionInvariant;
+        let mut key = SemanticKeyBuilder::with_max_bytes(limit);
+        let category = match expected {
+            ClosedExpectation::Pair(category) => {
+                if !matches!(value, RuntimeSourceViewValue::Sequence(2)) {
+                    return Err(invalid);
+                }
+                return Ok(ClosedFrame {
+                    kind: ClosedFrameKind::Pair { category, remaining: 2, keys: Vec::new() },
+                    key,
+                });
+            },
+            ClosedExpectation::Field(mut field) if field.optional => {
+                let RuntimeSourceViewValue::Optional(present) = value else {
+                    return Err(invalid);
+                };
+                key.write_u8(u8::from(present));
+                field.optional = false;
+                return Ok(ClosedFrame {
+                    kind: ClosedFrameKind::Children {
+                        expected: ClosedExpectation::Field(field),
+                        remaining: usize::from(present),
+                    },
+                    key,
+                });
+            },
+            ClosedExpectation::Field(field) => match field.kind {
+                SourceSemanticFieldKind::Term(category) => category,
+                SourceSemanticFieldKind::Text => {
+                    let RuntimeSourceViewValue::Text(text) = value else {
+                        return Err(invalid);
+                    };
+                    Hash::hash(text, &mut key);
+                    return Ok(ClosedFrame { kind: ClosedFrameKind::Leaf, key });
+                },
+                SourceSemanticFieldKind::Scope { body, multiple, .. } => {
+                    let RuntimeSourceViewValue::Scope { variables, multiple: actual } = value
+                    else {
+                        return Err(invalid);
+                    };
+                    if actual != multiple || (!multiple && variables.len() != 1) {
+                        return Err(invalid);
+                    }
+                    Hash::hash(&variables.len(), &mut key);
+                    return Ok(ClosedFrame {
+                        kind: ClosedFrameKind::Children {
+                            expected: ClosedExpectation::Category(body),
+                            remaining: 1,
+                        },
+                        key,
+                    });
+                },
+                SourceSemanticFieldKind::Collection { category, kind } => {
+                    let length = match value {
+                        RuntimeSourceViewValue::Collection { kind: actual, length }
+                            if actual == kind =>
+                        {
+                            length
+                        },
+                        RuntimeSourceViewValue::Sequence(0) if kind == CollectionKind::List => 0,
+                        _ => return Err(invalid),
+                    };
+                    let frame = if kind == CollectionKind::List {
+                        Hash::hash(&length, &mut key);
+                        ClosedFrameKind::Children {
+                            expected: ClosedExpectation::Category(category),
+                            remaining: length,
+                        }
+                    } else if matches!(
+                        kind,
+                        CollectionKind::Bag | CollectionKind::Set | CollectionKind::Map
+                    ) {
+                        ClosedFrameKind::Collection {
+                            category,
+                            kind,
+                            remaining: length,
+                            entries: Vec::new(),
+                        }
+                    } else {
+                        return Err(invalid);
+                    };
+                    return Ok(ClosedFrame { kind: frame, key });
+                },
+                _ => return Err(invalid),
+            },
+            ClosedExpectation::Category(category) => category,
+        };
+        let declaration = self
+            .roster
+            .categories
+            .iter()
+            .find(|entry| entry.category == category)
+            .ok_or_else(|| invalid.clone())?;
+        let kind = match value {
+            RuntimeSourceViewValue::Term {
+                origin, category: actual, head, fields, ..
+            } => {
+                if actual != category {
+                    return Err(invalid);
+                }
+                let (observed, tag, transparent) = if let Some(origin) = origin {
+                    if self.fingerprint != Some(origin.grammar_fingerprint)
+                        || origin.category != category
+                        || self
+                            .roster
+                            .categories
+                            .get(usize::from(origin.engine_category))
+                            .is_none_or(|entry| entry.category != category)
+                    {
+                        return Err(invalid);
+                    }
+                    let coordinate = (
+                        origin.engine_category,
+                        origin.engine_rule.ok_or_else(|| invalid.clone())?,
+                    );
+                    let authority = self
+                        .authority
+                        .get(&coordinate)
+                        .ok_or_else(|| invalid.clone())?;
+                    if authority.head != Some(head)
+                        || authority.production != origin.production
+                        || authority.authored != origin.authored
+                    {
+                        return Err(invalid);
+                    }
+                    let row = self
+                        .roster
+                        .source_rules
+                        .get(&coordinate)
+                        .ok_or_else(|| invalid.clone())?;
+                    (ClosedFields::Source(&row.fields), row.local_tag, row.transparent)
+                } else {
+                    let RuntimeSourceHead::Constructor(constructor) = head else {
+                        return Err(invalid);
+                    };
+                    let row = self
+                        .roster
+                        .constructors
+                        .get(&(category, constructor))
+                        .ok_or_else(|| invalid.clone())?;
+                    (ClosedFields::Flat(&row.fields), row.local_tag, row.transparent)
+                };
+                if observed.len() != fields {
+                    return Err(invalid);
+                }
+                if transparent {
+                    if fields != 1
+                        || !matches!(
+                            observed.get(0),
+                            Some(ClosedExpectation::Field(SourceSemanticField {
+                                optional: false,
+                                kind: SourceSemanticFieldKind::Term(_),
+                            }))
+                        )
+                    {
+                        return Err(invalid);
+                    }
+                } else {
+                    key.write_u8(tag);
+                }
+                ClosedFrameKind::Fields { fields: observed, next: 0 }
+            },
+            RuntimeSourceViewValue::FreeVariable { category: actual, variable }
+                if actual == category && declaration.variable =>
+            {
+                visitor::variable(&mut key, |key| {
+                    visitor::free_variable(key, || variable.pretty_name.as_deref())
+                });
+                ClosedFrameKind::Leaf
+            },
+            RuntimeSourceViewValue::BoundVariable { category: actual, variable }
+                if actual == category && declaration.variable =>
+            {
+                visitor::variable(&mut key, |key| {
+                    visitor::bound_variable(
+                        key,
+                        |key| Hash::hash(&variable.scope, key),
+                        |key| Hash::hash(&variable.binder, key),
+                    )
+                });
+                ClosedFrameKind::Leaf
+            },
+            RuntimeSourceViewValue::Text(text) if declaration.native == Some(NativeKind::Str) => {
+                visitor::literal(&mut key, declaration.literal_tag.ok_or(invalid)?, text);
+                ClosedFrameKind::Leaf
+            },
+            RuntimeSourceViewValue::Scalar(value) => {
+                let mut pending = Vec::new();
+                self.visit(value, category, &mut pending, &mut key)?;
+                if !pending.is_empty() {
+                    return Err(invalid);
+                }
+                ClosedFrameKind::Leaf
+            },
+            _ => return Err(invalid),
+        };
+        Ok(ClosedFrame { kind, key })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::semantic_roster::{SemanticCategory, SemanticConstructor, SemanticField};
@@ -221,6 +769,8 @@ mod tests {
     #[test]
     fn borrowed_variable_projection_uses_original_bytes_and_keeps_category_frame() {
         let keys = OwnedSemanticKeys {
+            fingerprint: None,
+            authority: BTreeMap::new(),
             roster: OwnedSemanticRoster {
                 source_rules: std::collections::BTreeMap::new(),
                 categories: vec![

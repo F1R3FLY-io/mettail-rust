@@ -207,3 +207,4 @@ theories/TypedReturnCompletion.v
 theories/LexicalInfixReturn.v
 
 theories/TypedUnaryPublication.v
+theories/IndependentGrammarPublication.v

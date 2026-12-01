@@ -18,6 +18,9 @@ use mettail_prattail::wpda_walker::{RealizeRequestMode, WpdaWalker};
 use mettail_runtime::Language;
 use std::convert::Infallible;
 
+#[path = "owned_closed_semantic_keys.rs"]
+mod owned_closed_semantic_keys;
+
 mod retained_source_fixture {
     mettail_macros::language! {
         name: OwnedRetainedSource,

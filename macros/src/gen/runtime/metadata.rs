@@ -127,6 +127,7 @@ pub fn generate_metadata(
     let lowering_disposition_defs =
         crate::gen::runtime::disposition::emit_disposition_defs(lowering_dispositions);
     let adapter_layout = SemanticAdapterLayout::derive(language);
+    let grammar_core_methods = generate_grammar_core_methods(language);
     let semantic_artifact_methods =
         generate_semantic_artifact_methods(language, adapter_layout.as_ref());
     let host_profile_methods = generate_host_profile_methods(language, adapter_layout.as_ref());
@@ -152,6 +153,7 @@ pub fn generate_metadata(
                 Some(#source_lit)
             }
 
+            #grammar_core_methods
             #semantic_artifact_methods
             #host_profile_methods
             #compound_host_profile_methods
@@ -215,6 +217,33 @@ pub fn generate_metadata(
             }
         }
     })
+}
+
+fn generate_grammar_core_methods(language: &LanguageDef) -> TokenStream {
+    let result = crate::gen::syntax::parser::prattail_bridge::language_def_to_spec(language)
+        .and_then(|spec| spec.to_grammar_core())
+        .and_then(|grammar| {
+            postcard::to_allocvec(&grammar)
+                .map_err(|error| format!("GrammarCore artifact encoding failed: {error}"))
+        });
+    match result {
+        Ok(bytes) => {
+            let bytes = LitByteStr::new(&bytes, Span::call_site());
+            quote! {
+                fn generated_grammar_core_v1(&self) -> Option<&'static [u8]> {
+                    Some(#bytes)
+                }
+            }
+        },
+        Err(error) => {
+            let refusal = LitStr::new(&error, Span::call_site());
+            quote! {
+                fn generated_grammar_core_refusal_v1(&self) -> Option<&'static str> {
+                    Some(#refusal)
+                }
+            }
+        },
+    }
 }
 
 fn generate_semantic_artifact_methods(
@@ -2131,6 +2160,88 @@ mod tests {
         assert!(methods.contains("semantic_machine_image"));
         assert!(methods.contains("GeneratedSemanticKeyAbiV1 :: StructuralV2"));
         assert!(!methods.contains("generated_semantic_artifact_refusal_v1"));
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_grammar_publication_preserves_bytes_and_semantic_refusal(
+            suffix in 0u16..1024,
+            collections in proptest::bool::ANY,
+        ) {
+            use proptest::prelude::*;
+
+            let name = format_ident!("MetadataGrammar{suffix}");
+            let terminal = LitStr::new(&format!("atom{suffix}"), Span::call_site());
+            let collection_terms = if collections {
+                quote! {
+                    Set . values:HashSet(Expr) |- "set" "[" values.*sep(",") "]" : Expr;
+                    Map . values:HashMap(Expr, Expr) |- "map" "[" values.*sep(",") "]" : Expr;
+                }
+            } else {
+                TokenStream::new()
+            };
+            let language: LanguageDef = syn::parse2(quote! {
+                name: #name,
+                types { Expr },
+                terms {
+                    Atom . |- #terminal : Expr;
+                    Pair . left:Expr, right:Expr |- "(" left "," right ")" : Expr;
+                    #collection_terms
+                },
+                equations {},
+                rewrites {},
+            }).unwrap();
+            let literal = |tokens: TokenStream| {
+                let method: syn::ImplItemFn = syn::parse2(tokens).unwrap();
+                let syn::Stmt::Expr(syn::Expr::Call(call), None) =
+                    method.block.stmts.last().unwrap() else {
+                        panic!("expected a borrowed Some literal");
+                    };
+                let syn::Expr::Lit(value) = call.args.first().unwrap() else {
+                    panic!("expected a literal argument");
+                };
+                (method.sig.ident.to_string(), value.lit.clone())
+            };
+            let expected = crate::gen::syntax::parser::prattail_bridge::language_def_to_spec(&language)
+                .unwrap().to_grammar_core().unwrap();
+            let methods = generate_grammar_core_methods(&language);
+            let (method_name, syn::Lit::ByteStr(bytes)) = literal(methods.clone()) else {
+                panic!("expected exact grammar bytes");
+            };
+            prop_assert_eq!(method_name, "generated_grammar_core_v1");
+            prop_assert_eq!(bytes.value(), postcard::to_allocvec(&expected).unwrap());
+            let decoded: mettail_grammar_core::GrammarCoreV1 =
+                postcard::from_bytes(&bytes.value()).unwrap();
+            prop_assert_eq!(&decoded, &expected);
+            prop_assert!(decoded.authored.is_some());
+            let layout = SemanticAdapterLayout::derive(&language);
+            let semantic = generate_semantic_artifact_methods(&language, layout.as_ref()).to_string();
+            let rendered = generate_metadata(&language, "", &[]).unwrap().to_string();
+            prop_assert!(rendered.contains(&methods.to_string()));
+            prop_assert!(rendered.contains(&semantic));
+            if collections {
+                prop_assert!(semantic.contains("generated_semantic_artifact_refusal_v1"));
+                prop_assert!(semantic.contains("Expr::Set"));
+                prop_assert!(!semantic.contains("fn generated_semantic_artifacts_v1"));
+            } else {
+                prop_assert!(semantic.contains("fn generated_semantic_artifacts_v1"));
+            }
+            let mut invalid = language;
+            invalid.terms[0].category = format_ident!("Missing{suffix}");
+            let expected_error =
+                crate::gen::syntax::parser::prattail_bridge::language_def_to_spec(&invalid)
+                    .and_then(|spec| spec.to_grammar_core())
+                    .unwrap_err();
+            let refused = generate_grammar_core_methods(&invalid);
+            let (method_name, syn::Lit::Str(error)) = literal(refused.clone()) else {
+                panic!("expected the exact grammar refusal");
+            };
+            prop_assert_eq!(method_name, "generated_grammar_core_refusal_v1");
+            prop_assert_eq!(error.value(), expected_error);
+            prop_assert!(!refused.to_string().contains("fn generated_grammar_core_v1"));
+        }
     }
 
     #[test]
