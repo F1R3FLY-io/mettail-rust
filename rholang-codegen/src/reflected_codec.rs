@@ -18,6 +18,7 @@ use mettail_grammar_core::{
 };
 use models::rhoapi::Par;
 use prost::Message;
+use std::fmt::Write;
 
 /// A scoped borrow of cumulative caller work and a decreasing payload allowance.
 ///
@@ -104,6 +105,78 @@ impl<'a, C: FnMut() -> bool> ReflectedCodecBudget<'a, C> {
     /// stage of the same operation.
     pub fn finish(self) -> usize {
         self.remaining_bytes
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReflectedStoredField {
+    Scope { multiple: bool, arity: u32 },
+    Bound { depth: u32, slot: u32 },
+}
+
+impl ReflectedStoredField {
+    pub fn decode(label: &str) -> Option<Self> {
+        fn decimal(text: &str) -> Option<u32> {
+            if text.is_empty()
+                || (text.len() != 1 && text.starts_with('0'))
+                || !text.bytes().all(|byte| byte.is_ascii_digit())
+            {
+                return None;
+            }
+            text.parse().ok()
+        }
+        if let Some(arity) = label.strip_prefix("^scope/1/0/") {
+            Some(Self::Scope { multiple: false, arity: decimal(arity)? })
+        } else if let Some(arity) = label.strip_prefix("^scope/1/1/") {
+            Some(Self::Scope { multiple: true, arity: decimal(arity)? })
+        } else if let Some(coordinates) = label.strip_prefix("^bound/1/") {
+            let (depth, slot) = coordinates.split_once('/')?;
+            Some(Self::Bound {
+                depth: decimal(depth)?,
+                slot: decimal(slot)?,
+            })
+        } else {
+            None
+        }
+    }
+
+    pub fn encode<C: FnMut() -> bool>(
+        self,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<String, DynamicReflectionError> {
+        let digits = |value: u32| value.checked_ilog10().unwrap_or(0) as usize + 1;
+        let length = match self {
+            Self::Scope { arity, .. } => "^scope/1/0/".len() + digits(arity),
+            Self::Bound { depth, slot } => "^bound/1/".len() + digits(depth) + 1 + digits(slot),
+        };
+        budget.charge(length, length)?;
+        let mut label = String::new();
+        label
+            .try_reserve_exact(length)
+            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+        match self {
+            Self::Scope { multiple, arity } => {
+                write!(label, "^scope/1/{}/{arity}", u8::from(multiple))
+            },
+            Self::Bound { depth, slot } => write!(label, "^bound/1/{depth}/{slot}"),
+        }
+        .expect("reserved exact stored field label capacity");
+        Ok(label)
+    }
+
+    pub fn child_count(self) -> usize {
+        match self {
+            Self::Scope { .. } => 1,
+            Self::Bound { .. } => 0,
+        }
+    }
+
+    fn marker(self, children: &[bool]) -> Option<bool> {
+        match (self, children) {
+            (Self::Scope { .. }, [body]) => Some(*body),
+            (Self::Bound { .. }, []) => Some(false),
+            _ => None,
+        }
     }
 }
 
@@ -227,6 +300,23 @@ impl<'a> ReflectedPositionalContext<'a> {
         par: &'p Par,
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<Option<ReflectedPositionalHead<'p>>, DynamicReflectionError> {
+        self.read_head(par, false, budget)
+    }
+
+    pub fn head<'p, C: FnMut() -> bool>(
+        &self,
+        par: &'p Par,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Option<ReflectedPositionalHead<'p>>, DynamicReflectionError> {
+        self.read_head(par, true, budget)
+    }
+
+    fn read_head<'p, C: FnMut() -> bool>(
+        &self,
+        par: &'p Par,
+        allow_nonground: bool,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<Option<ReflectedPositionalHead<'p>>, DynamicReflectionError> {
         budget.charge(1, 0)?;
         let Some((head, raw_children)) = positional_parts(par) else {
             return Ok(None);
@@ -258,6 +348,7 @@ impl<'a> ReflectedPositionalContext<'a> {
         if owner != self.fingerprint {
             return Ok(None);
         }
+        let mut ground = true;
         if crate::is_marked_object_label(label) {
             let Some(marker) = raw_children.first() else {
                 return Ok(None);
@@ -266,15 +357,24 @@ impl<'a> ReflectedPositionalContext<'a> {
                 return Ok(None);
             };
             budget.charge(marker_bytes.len(), 0)?;
+            if marker != &self.ground_marker {
+                if !allow_nonground {
+                    return Ok(None);
+                }
+                let bytes = reflected_tag_payload_bytes(self.fingerprint.len(), "^nog".len())?;
+                budget.charge(bytes, bytes)?;
+                if marker != &ground_marker_tag_par(self.fingerprint, false) {
+                    return Ok(None);
+                }
+                ground = false;
+            }
         }
-        let Some(children) =
-            positional_children(label, raw_children, |marker| marker == &self.ground_marker)
-        else {
+        let Some(children) = positional_children(label, raw_children, |_| true) else {
             return Ok(None);
         };
         budget.charge(children.len(), 0)?;
         let label_start = tag.len() - label.len();
-        Ok(Some(ReflectedPositionalHead { tag, label_start, children }))
+        Ok(Some(ReflectedPositionalHead { tag, label_start, children, ground }))
     }
 }
 
@@ -306,6 +406,7 @@ pub struct ReflectedPositionalHead<'a> {
     tag: String,
     label_start: usize,
     children: &'a [Par],
+    ground: bool,
 }
 
 impl<'a> ReflectedPositionalHead<'a> {
@@ -315,6 +416,16 @@ impl<'a> ReflectedPositionalHead<'a> {
 
     pub fn children(&self) -> &'a [Par] {
         self.children
+    }
+
+    pub fn ground(&self) -> bool {
+        self.ground
+    }
+
+    pub fn stored_field(&self, child_markers: &[bool]) -> Option<ReflectedStoredField> {
+        let field = ReflectedStoredField::decode(self.label())?;
+        (field.child_count() == self.children.len() && field.marker(child_markers)? == self.ground)
+            .then_some(field)
     }
 }
 
@@ -976,5 +1087,132 @@ mod tests {
             .expect("small-stack worker")
             .join()
             .expect("stack-safe codec traversal");
+    }
+    fn stored_case<C: FnMut() -> bool>(
+        field: ReflectedStoredField,
+        body_ground: bool,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<(Par, Vec<bool>), DynamicReflectionError> {
+        let context = ReflectedPositionalContext::new(FP, budget)?;
+        let children = if field.child_count() == 1 {
+            let label = if body_ground {
+                "Body".to_owned()
+            } else {
+                ReflectedStoredField::Bound { depth: 0, slot: 0 }.encode(budget)?
+            };
+            vec![context.assemble(&label, vec![], budget)?]
+        } else {
+            vec![]
+        };
+        let markers = children
+            .iter()
+            .map(|(_, ground)| *ground)
+            .collect::<Vec<_>>();
+        let label = field.encode(budget)?;
+        let (par, ground) = context.assemble(&label, children, budget)?;
+        let head = context
+            .head(&par, budget)?
+            .expect("canonical stored field envelope");
+        assert_eq!(head.label(), label);
+        assert_eq!(head.ground(), ground);
+        assert_eq!(head.children().len(), field.child_count());
+        assert_eq!(head.stored_field(&markers), Some(field));
+        assert_eq!(context.view(&par, budget)?.is_some(), ground);
+        Ok((par, markers))
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_stored_field_codec(
+            depth in proptest::prelude::any::<u32>(),
+            slot in proptest::prelude::any::<u32>(),
+            arity in proptest::prelude::any::<u32>(),
+            multiple in proptest::prelude::any::<bool>(),
+            body_ground in proptest::prelude::any::<bool>(),
+        ) {
+            use models::rhoapi::expr::ExprInstance::EListBody;
+            let fields = [ReflectedStoredField::Scope { multiple, arity }, ReflectedStoredField::Bound { depth, slot }];
+            let mut work = 0;
+            let mut cancel = || false;
+            let mut budget = ReflectedCodecBudget::new(&mut work, u64::MAX, usize::MAX, &mut cancel);
+            let context = ReflectedPositionalContext::new(FP, &mut budget).unwrap();
+            let other = ReflectedPositionalContext::new("other-owner", &mut budget).unwrap();
+            for field in fields {
+                let (par, markers) = stored_case(field, body_ground, &mut budget).unwrap();
+                let copied = Par::decode(par.encode_to_vec().as_slice()).unwrap();
+                let head = context.head(&copied, &mut budget).unwrap().unwrap();
+                assert_eq!(head.stored_field(&markers), Some(field));
+                assert_eq!(ReflectedStoredField::decode(head.label()), Some(field));
+                assert!(other.head(&par, &mut budget).unwrap().is_none());
+                assert!(head.stored_field(&vec![true; field.child_count() + 1]).is_none());
+                if matches!(field, ReflectedStoredField::Scope { .. }) {
+                    assert!(head.stored_field(&[!body_ground]).is_none());
+                }
+                let mut forged = par.clone();
+                let Some(EListBody(list)) = forged.exprs[0].expr_instance.as_mut() else { panic!() };
+                list.ps[1] = ground_marker_tag_par(FP, !head.ground());
+                let changed = context.head(&forged, &mut budget).unwrap().unwrap();
+                assert!(changed.stored_field(&markers).is_none());
+                let mut foreign_marker = par.clone();
+                let Some(EListBody(list)) = foreign_marker.exprs[0].expr_instance.as_mut() else { panic!() };
+                list.ps[1] = ground_marker_tag_par("other-owner", head.ground());
+                assert!(context.head(&foreign_marker, &mut budget).unwrap().is_none());
+                let mut extra = par.clone();
+                let Some(EListBody(list)) = extra.exprs[0].expr_instance.as_mut() else { panic!() };
+                list.ps.push(reflect_ground_term_par(&GroundTerm::nullary("Extra"), FP));
+                assert!(context.head(&extra, &mut budget).unwrap().unwrap().stored_field(&markers).is_none());
+            }
+            for label in ["^lambda", "^multilambda", "^bound", "^scope/1/2/1", "^scope/1/0/", "^scope/1/0/01", "^scope/1/0/+1", "^scope/1/0/-1", "^scope/1/0/4294967296", "^bound/1/0/00", "^bound/1/0/4294967296", "^bound/1/0/1/2"] {
+                assert!(ReflectedStoredField::decode(label).is_none(), "{label}");
+            }
+            let bound = ReflectedStoredField::Bound { depth, slot }.encode(&mut budget).unwrap();
+            let changed = ReflectedStoredField::Bound { depth, slot: slot.wrapping_add(1) }.encode(&mut budget).unwrap();
+            assert_ne!(bound, changed);
+            for value in [0, u32::MAX] {
+                let field = ReflectedStoredField::Scope { multiple, arity: value };
+                assert_eq!(ReflectedStoredField::decode(&field.encode(&mut budget).unwrap()), Some(field));
+                let field = ReflectedStoredField::Bound { depth: value, slot: value };
+                assert_eq!(ReflectedStoredField::decode(&field.encode(&mut budget).unwrap()), Some(field));
+            }
+        }
+
+        #[test]
+        fn generated_stored_field_codec_budget(
+            arity in proptest::prelude::any::<u32>(),
+            multiple in proptest::prelude::any::<bool>(),
+            body_ground in proptest::prelude::any::<bool>(),
+            stop in 1usize..32,
+        ) {
+            let field = ReflectedStoredField::Scope { multiple, arity };
+            let mut baseline_work = 0;
+            let mut polls = 0;
+            let mut cancel = || { polls += 1; false };
+            let mut budget = ReflectedCodecBudget::new(&mut baseline_work, u64::MAX, usize::MAX, &mut cancel);
+            let expected = stored_case(field, body_ground, &mut budget).unwrap().0;
+            let bytes = usize::MAX - budget.remaining_bytes();
+            drop(budget);
+            for (work_limit, payload, succeeds) in [
+                (baseline_work, bytes, true),
+                (baseline_work - 1, bytes, false),
+                (baseline_work, bytes - 1, false),
+            ] {
+                let mut work = 0;
+                let mut cancel = || false;
+                let mut budget = ReflectedCodecBudget::new(&mut work, work_limit, payload, &mut cancel);
+                let result = stored_case(field, body_ground, &mut budget);
+                assert_eq!(result.is_ok(), succeeds);
+                if let Ok((actual, _)) = result { assert_eq!(actual, expected); }
+                assert!(budget.work_used() <= work_limit);
+                assert!(budget.remaining_bytes() <= payload);
+            }
+            let stop = stop.min(polls);
+            let mut count = 0;
+            let mut cancel = || { count += 1; count == stop };
+            let mut work = 0;
+            let mut budget = ReflectedCodecBudget::new(&mut work, u64::MAX, usize::MAX, &mut cancel);
+            assert!(matches!(stored_case(field, body_ground, &mut budget), Err(DynamicReflectionError::Cancelled)));
+        }
     }
 }

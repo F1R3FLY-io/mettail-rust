@@ -1,0 +1,117 @@
+{
+  "task": 14734,
+  "public_id": "mettail-m1-stored-field-reflected-codec",
+  "parent": 14586,
+  "status": "scoped-tests-passed; completion-commit-pending",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+  "model_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+  "proof_reuse": "The existing model, receipt, log, object, and all 84 dependency sources match. No proof was rerun.",
+  "mapping": [
+    {
+      "laws": [
+        "decimal_round_trip",
+        "decimal_success_is_canonical",
+        "field_round_trip",
+        "field_success_retains_exact_label",
+        "field_encoding_is_injective",
+        "wrong_owner_refuses",
+        "legacy_labels_remain_distinct",
+        "field_marker_round_trip",
+        "field_marker_must_match_children"
+      ],
+      "test": "reflected_codec::tests::generated_stored_field_codec",
+      "implementation": [
+        "ReflectedStoredField::{decode,encode,child_count}",
+        "ReflectedPositionalContext::{head,read_head}",
+        "ReflectedPositionalHead::stored_field",
+        "rho_net_lower::{is_marked_object_label,assemble_positional_node}"
+      ],
+      "status": "passed",
+      "behavior": "Use actual assembled and serialized Par values. Check exact u32 coordinates, owner, child widths, marker bits, malformed decimal labels, changed coordinates, and legacy label separation."
+    }
+  ],
+  "properties": [
+    {
+      "test": "reflected_codec::tests::generated_stored_field_codec_budget",
+      "status": "passed",
+      "behavior": "Use the actual complete codec operation. Check exact work/payload limits, one-under refusal, cancellation at generated charge positions, and no returned value after refusal.",
+      "reuse": "ReflectedCodecBudget::charge remains unchanged. Existing reservation, prefix, and accounted-stage controls remain required."
+    }
+  ],
+  "premises": [
+    "ReflectedPositionalContext::head validates the canonical owner envelope and actual marker. It does not establish lexical validity or semantic typing.",
+    "ReflectedPositionalHead::stored_field takes the caller's checked ordered child markers. Scope uses its body marker. Bound requires false.",
+    "The caller must validate the child observations before treating marker agreement as complete evidence. Arbitrary supplied booleans do not establish that premise.",
+    "The original view method still requires the true ground marker. Its existing callers retain that contract.",
+    "Canonical Scope encoding permits every u32 arity. The later Function/type boundary enforces single-binder arity and nominal sort.",
+    "The false marker means hereditary Bound presence. It does not mean that a closed Scope is lexically invalid.",
+    "The codec preserves the existing Par envelope. No registry, side table, parser, evaluator, or alternate value tree is introduced."
+  ],
+  "scope": {
+    "changed": [
+      "rholang-codegen/src/reflected_codec.rs",
+      "rholang-codegen/src/rho_net_lower.rs",
+      "rholang-codegen/src/lib.rs (one mechanical re-export)"
+    ],
+    "pending": "The14735 necessity review found no M1 caller for the proposed host shift extension. That extra component is cancelled. The14586 publication requirements and existing live shift behavior remain unchanged.",
+    "shift_callers": [
+      "rholang-codegen/src/rho_net_flt.rs unit controls",
+      "rholang-codegen/tests/support/rho_net_flt_oshift_recursive_oracle.rs",
+      "rholang-runtime/tests/flt_abi_over_rspace.rs"
+    ],
+    "parent_remaining": [
+      "Stored-head kernel codec and frame admission",
+      "Actual installed source-to-Par publication",
+      "Copied Par adoption and C(f)->D(f) integration",
+      "Exact retained Apply/MApply transport contract"
+    ],
+    "excluded": [
+      "Kernel implementation",
+      "Scope application/beta 12365",
+      "Final readback 14196",
+      "Witness validation 12351"
+    ]
+  },
+  "validation": {
+    "status": "passed",
+    "scratch_patch": "NODE/target/scratch/14734-stored-field-codec/codec.patch",
+    "scratch_patch_sha256": "22991a29bf6d062292ba325be5bdab12319d8444e9afde26bcfd0c23141da059",
+    "light_checks": [
+      "Rustfmt with the MTL configuration passed",
+      "git apply --check passed"
+    ],
+    "test_filters": [
+      "reflected_codec::tests::generated_stored_field_codec",
+      "reflected_codec::tests::",
+      "dynamic_admission::tests::strict_reflected_codec_does_not_promote_nonground_markers"
+    ],
+    "cargo_run": true,
+    "checks": [
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-1.json",
+        "receipt_sha256": "8d68a9619ec0569ec7a38dd31af5f5910fc65b2f0c6b1a2e56846af1e83011b6",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-1.log",
+        "log_sha256": "98e86bb9800dab45bef22452f87fe2863f114b7349c80714c4f7438433c10352",
+        "tests": 15,
+        "status": "passed"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-2.json",
+        "receipt_sha256": "55afb8f06446eebad07f0c6332a350d700e0caa2b4066c42cb25ba29771a1add",
+        "log": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-check-2.log",
+        "log_sha256": "41f3bdcaf9dda4caa568d3d85617cefc646c7ee23de8ac87a28a824eeb5c215a",
+        "tests": 1,
+        "status": "passed"
+      }
+    ],
+    "tests_passed": 16,
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/rust-r8-source-hashes.sha256",
+    "source_sha256": {
+      "rholang-codegen/src/reflected_codec.rs": "50fc10f0bc3863be483ef28f6a31dedf33850aa05e33a478283ec232bc28595a",
+      "rholang-codegen/src/rho_net_lower.rs": "cb72b2bc7b29a7a08f2d16ae6cf0ebf1a62c7e29f61b55e0f06384369affd854",
+      "rholang-codegen/src/lib.rs": "50b5912b2eec902574796e85f1af88bb13f1e8c50815c6e8435615475b137263"
+    }
+  }
+}

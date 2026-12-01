@@ -231,7 +231,7 @@ pub use need::{
 };
 pub use reflected_codec::{
     decode_dynamic_native_label, encode_dynamic_native_label, ReflectedCodecBudget,
-    ReflectedPositionalContext, ReflectedPositionalHead,
+    ReflectedPositionalContext, ReflectedPositionalHead, ReflectedStoredField,
 };
 pub use rho_net::{
     rescope_channel_fingerprint, scoped_channel_name, RhoNetChannel, RhoNetChannelKind,

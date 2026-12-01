@@ -2963,6 +2963,9 @@ fn instantiate_rhs(
 /// the numerals moved into the `^` namespace the ambiguity is gone at the source and the rule
 /// is uniform: marked ⟺ not `^`-prefixed, plus the four binder/variable leaves.
 pub fn is_marked_object_label(label: &str) -> bool {
+    if crate::reflected_codec::ReflectedStoredField::decode(label).is_some() {
+        return true;
+    }
     match label {
         LAMBDA_REFLECT_LABEL
         | MULTILAMBDA_REFLECT_LABEL
@@ -3154,9 +3157,10 @@ pub(crate) fn assemble_positional_node(
         locally_free = union(locally_free, child_par.locally_free.clone());
         elements.push(child_par);
     }
-    let is_ground = match label {
-        BOUND_VAR_REFLECT_LABEL => false,
-        FREE_VAR_REFLECT_LABEL => true,
+    let is_ground = match (label, crate::reflected_codec::ReflectedStoredField::decode(label)) {
+        (BOUND_VAR_REFLECT_LABEL, _)
+        | (_, Some(crate::reflected_codec::ReflectedStoredField::Bound { .. })) => false,
+        (FREE_VAR_REFLECT_LABEL, _) => true,
         _ => children_ground,
     };
     if let Some(index) = marker_slot {
