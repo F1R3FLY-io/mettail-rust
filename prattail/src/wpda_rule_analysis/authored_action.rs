@@ -39,7 +39,7 @@ pub fn authored_action_categories<P>(
 ) -> Result<Vec<CategoryId>, AuthoredPrefixError<Infallible>> {
     let declarations =
         AuthoredDeclarationReader::new(core).map_err(AuthoredPrefixError::Declaration)?;
-    authored_action_categories_with_reader(declarations, descriptors)
+    authored_synthesis_categories_with_reader(declarations, &descriptors.synthesis)
 }
 
 pub(crate) fn authored_action_categories_admitted<P>(
@@ -48,15 +48,23 @@ pub(crate) fn authored_action_categories_admitted<P>(
 ) -> Result<Vec<CategoryId>, AuthoredPrefixError<Infallible>> {
     let declarations = AuthoredDeclarationReader::new_admitted(admitted)
         .map_err(AuthoredPrefixError::Declaration)?;
-    authored_action_categories_with_reader(declarations, descriptors)
+    authored_synthesis_categories_with_reader(declarations, &descriptors.synthesis)
 }
 
-fn authored_action_categories_with_reader<P>(
-    declarations: AuthoredDeclarationReader<'_>,
-    descriptors: &OwnedWpdaDescriptors<P>,
+pub fn authored_synthesis_categories<P>(
+    core: &GrammarCoreV1,
+    synthesis: &super::authored_synthesis::AuthoredSynthesisOutput<P>,
 ) -> Result<Vec<CategoryId>, AuthoredPrefixError<Infallible>> {
-    descriptors
-        .synthesis
+    let declarations =
+        AuthoredDeclarationReader::new(core).map_err(AuthoredPrefixError::Declaration)?;
+    authored_synthesis_categories_with_reader(declarations, synthesis)
+}
+
+fn authored_synthesis_categories_with_reader<P>(
+    declarations: AuthoredDeclarationReader<'_>,
+    synthesis: &super::authored_synthesis::AuthoredSynthesisOutput<P>,
+) -> Result<Vec<CategoryId>, AuthoredPrefixError<Infallible>> {
+    synthesis
         .categories
         .iter()
         .enumerate()

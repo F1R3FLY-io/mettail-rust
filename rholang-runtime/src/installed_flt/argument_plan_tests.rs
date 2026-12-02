@@ -739,3 +739,286 @@ fn unsupported_carriers_preserve_source() {
         assert_eq!(installed.core().fingerprint().unwrap(), fingerprint);
     }
 }
+
+fn selected_scope_pair(core: &mut LanguageCoreV1, multiple: bool) -> AuthoredParamId {
+    let pair = pair_index(core);
+    let mut source = rule(core, pair);
+    let store = core.grammar.authored.as_mut().unwrap();
+    let AuthoredNode::Params(mut parameters) =
+        store.get(source.term_context.unwrap().0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let AuthoredNode::Param(AuthoredParam::Simple { name: body, ty: base }) =
+        store.get(parameters[0].0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let binder = AuthoredNameId(
+        store
+            .try_push(AuthoredNode::Name(AuthoredName {
+                spelling: "selected_binder".into(),
+                equality_class: store.len() as u32,
+            }))
+            .unwrap(),
+    );
+    let arrow = AuthoredTypeId(
+        store
+            .try_push(AuthoredNode::Type(AuthoredType::Arrow { domain: base, codomain: base }))
+            .unwrap(),
+    );
+    let parameter = AuthoredParamId(
+        store
+            .try_push(AuthoredNode::Param(if multiple {
+                AuthoredParam::MultiAbstraction { binder, body, ty: arrow }
+            } else {
+                AuthoredParam::Abstraction { binder, body, ty: arrow }
+            }))
+            .unwrap(),
+    );
+    parameters[0] = parameter;
+    source.term_context =
+        Some(AuthoredParamsId(store.try_push(AuthoredNode::Params(parameters)).unwrap()));
+    let AuthoredNode::Syntax(mut syntax) =
+        store.get(source.syntax_pattern.unwrap().0).unwrap().clone()
+    else {
+        panic!()
+    };
+    let binder_syntax = if multiple {
+        let separator = AuthoredOperationId(
+            store
+                .try_push(AuthoredNode::Operation(AuthoredOperation::Sep {
+                    collection: binder,
+                    separator: ",".into(),
+                    source: None,
+                }))
+                .unwrap(),
+        );
+        AuthoredSyntax::Op(separator)
+    } else {
+        AuthoredSyntax::Param(binder)
+    };
+    syntax.insert(1, binder_syntax);
+    syntax.insert(2, AuthoredSyntax::Literal(if multiple { ")" } else { "," }.into()));
+    source.syntax_pattern =
+        Some(AuthoredSyntaxId(store.try_push(AuthoredNode::Syntax(syntax)).unwrap()));
+    replace_rule(core, pair, source);
+    let close = if multiple {
+        core.grammar.productions[pair]
+            .syntax
+            .last()
+            .unwrap()
+            .clone()
+    } else {
+        core.grammar.productions[pair].syntax[2].clone()
+    };
+    let binder_syntax = SyntaxItem::Binder {
+        slot: "selected_binder".into(),
+        category: CategoryId(0),
+        multiple,
+    };
+    let binder_syntax = if multiple {
+        SyntaxItem::Separated {
+            source: Box::new(binder_syntax),
+            separator: ",".into(),
+        }
+    } else {
+        binder_syntax
+    };
+    core.grammar.productions[pair]
+        .syntax
+        .insert(1, binder_syntax);
+    core.grammar.productions[pair].syntax.insert(2, close);
+    let reduction = core.grammar.productions[pair].reduction as usize;
+    core.grammar.reductions[reduction].input_arity = 3;
+    core.grammar.reductions[reduction].fields =
+        vec![FieldSource::Input(0), FieldSource::Input(1), FieldSource::Input(2)];
+    core.theory.sorts.push(TheorySortV1 {
+        name: "SelectedFunction".into(),
+        kind: TheorySortKindV1::Function {
+            domain: "Expr".into(),
+            codomain: "Expr".into(),
+            multiple,
+        },
+    });
+    core.theory
+        .constructors
+        .iter_mut()
+        .find(|row| row.name == "Pair")
+        .unwrap()
+        .domain[0] = "SelectedFunction".into();
+    parameter
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn generated_selected_layout_annotations_preserve_physical_roster(
+        depth in 0usize..3, multiple in any::<bool>(), capture in any::<bool>(),
+        extra in prop::collection::vec(any::<bool>(), 0..4), reverse in any::<bool>(),
+        suffix in any::<u8>(),
+    ) {
+        use super::argument_plan::SelectedArgumentComponents;
+        use mettail_prattail::wpda_rule_analysis::binder_action_fields::FieldShapeTag;
+        let mut core = base();
+        let pair = pair_index(&core);
+        let parameters = pair_parameters(&core);
+        let mut order = vec![0, 1];
+        order.extend(extra.into_iter().map(usize::from));
+        if reverse { order.reverse(); }
+        set_occurrences(&mut core, pair, &order, vec![FieldSource::Input(1), FieldSource::Input(0), FieldSource::Unit]);
+        let kind = capture.then(|| captured_pair(&mut core, suffix));
+        let reduction = core.grammar.productions[pair].reduction as usize;
+        core.grammar.reductions[reduction].input_arity = (order.len() + usize::from(capture)) as u16;
+        optional_pair(&mut core, depth);
+        let installed = install_binding_core(&core);
+        let mut work = 0;
+        let mut cancel = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        let bindings = InstalledFltBindings::new(&installed, &mut budget).unwrap();
+        let (plan, signature) = pair_plan(&bindings);
+        let [alternative] = bindings.selected_layouts(signature.id).unwrap() else { panic!("one original alternative") };
+        prop_assert!(std::ptr::eq(alternative, &plan.alternatives[0]));
+        prop_assert_eq!(alternative.production, pair);
+        prop_assert_eq!(alternative.rule, installed.core().productions[pair].authored);
+        prop_assert!(alternative.engine.is_some());
+        prop_assert_eq!(alternative.selected.len(), order.len() + usize::from(capture));
+        for (slot, field) in alternative.selected.iter().enumerate() {
+            prop_assert_eq!(field.slot, slot);
+            prop_assert_eq!(field.shape.optional, depth != 0);
+            let SelectedArgumentComponents::Value((input, component)) = field.components else { panic!("value field") };
+            let actual = &alternative.inputs[input][component];
+            let mut path = vec![0; depth];
+            path.push(slot);
+            prop_assert_eq!(&actual.path, &path);
+            prop_assert_eq!(actual.slot, slot);
+            if let Some(&ordinal) = order.get(slot) {
+                prop_assert_eq!(actual.argument, Some((ordinal, signature.domain[ordinal])));
+                prop_assert_eq!(&field.shape.tag, &FieldShapeTag::Term("Expr".into()));
+                prop_assert!(matches!(&actual.source, SourceField::Parameter { parameter, .. } if *parameter == parameters[ordinal]), "original parameter identity");
+            } else {
+                prop_assert_eq!(actual.argument, None);
+                prop_assert_eq!(&field.shape.tag, &FieldShapeTag::TokenText);
+                prop_assert_eq!(&actual.source, &SourceField::TokenText { kind: kind.clone().unwrap() });
+            }
+        }
+        let mut scoped = base();
+        let parameter = selected_scope_pair(&mut scoped, multiple);
+        let scoped_parameters = pair_parameters(&scoped);
+        let capture_kind = if capture {
+            let kind = captured_pair(&mut scoped, suffix);
+            let pair = pair_index(&scoped);
+            let reduction = scoped.grammar.productions[pair].reduction as usize;
+            scoped.grammar.reductions[reduction].input_arity = 4;
+            Some(kind)
+        } else { None };
+        optional_pair(&mut scoped, depth);
+        let installed = install_binding_core(&scoped);
+        let mut work = 0;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        let bindings = InstalledFltBindings::new(&installed, &mut budget).unwrap();
+        let (plan, signature) = pair_plan(&bindings);
+        let alternative = &plan.alternatives[0];
+        prop_assert!(plan.whole.is_none());
+        prop_assert_eq!(alternative.selected.len(), 2 + usize::from(capture));
+        let expected_roster = match (depth == 0, capture) {
+            (true, false) => vec![FieldShapeTag::Term("Expr".into()), FieldShapeTag::Scope],
+            (true, true) => vec![FieldShapeTag::Term("Expr".into()), FieldShapeTag::TokenText, FieldShapeTag::Scope],
+            (false, false) => vec![FieldShapeTag::Scope, FieldShapeTag::Term("Expr".into())],
+            (false, true) => vec![FieldShapeTag::Scope, FieldShapeTag::Term("Expr".into()), FieldShapeTag::TokenText],
+        };
+        let actual_roster = alternative.selected.iter().map(|field| field.shape.tag.clone()).collect::<Vec<_>>();
+        prop_assert_eq!(&actual_roster, &expected_roster);
+        let scope_index = expected_roster.iter().position(|tag| *tag == FieldShapeTag::Scope).unwrap();
+        for (slot, (field, expected)) in alternative.selected.iter().zip(&expected_roster).enumerate() {
+            prop_assert_eq!(field.slot, slot);
+            prop_assert_eq!(field.shape.optional, depth != 0);
+            let action_index = match expected {
+                FieldShapeTag::Scope => continue,
+                FieldShapeTag::Term(_) => 2,
+                FieldShapeTag::TokenText => 3,
+                _ => unreachable!(),
+            };
+            let SelectedArgumentComponents::Value((input, index)) = field.components else { panic!("selected value") };
+            let component = &alternative.inputs[input][index];
+            let mut path = vec![0; depth]; path.push(action_index);
+            prop_assert_eq!(&component.path, &path);
+            prop_assert_eq!(component.slot, slot);
+            prop_assert_eq!(component.optional, depth != 0);
+            prop_assert_eq!(component.role, if depth == 0 { ComponentRole::Whole } else { ComponentRole::Nested });
+            if action_index == 2 {
+                prop_assert_eq!(component.argument, Some((1, signature.domain[1])));
+                prop_assert!(matches!(&component.source, SourceField::Parameter { parameter, .. } if *parameter == scoped_parameters[1]), "right field uses its original parameter");
+            } else {
+                prop_assert_eq!(component.argument, None);
+                prop_assert_eq!(&component.source, &SourceField::TokenText { kind: capture_kind.clone().unwrap() });
+            }
+        }
+        let scope = &alternative.selected[scope_index];
+        prop_assert_eq!(scope.slot, scope_index);
+        prop_assert_eq!(&scope.shape.tag, &FieldShapeTag::Scope);
+        prop_assert_eq!(scope.shape.optional, depth != 0);
+        let SelectedArgumentComponents::Scope { binder, body, multiple: actual_multiple } = scope.components else { panic!("selected Scope") };
+        prop_assert_eq!(actual_multiple, multiple);
+        for (coordinate, role, action_index) in [(binder, ComponentRole::Binder, 0), (body, ComponentRole::Body, 1)] {
+            let component = &alternative.inputs[coordinate.0][coordinate.1];
+            let mut path = vec![0; depth]; path.push(action_index);
+            prop_assert_eq!(&component.path, &path);
+            prop_assert_eq!(component.slot, scope.slot);
+            prop_assert_eq!(component.role, role);
+            prop_assert_eq!(component.argument, Some((0, signature.domain[0])));
+            prop_assert!(matches!(&component.source, SourceField::Parameter { parameter: actual, .. } if *actual == parameter), "Scope uses its original parameter");
+        }
+        let mut changed = scoped.clone();
+        let function = changed.theory.sorts.iter_mut().find(|sort| sort.name == "SelectedFunction").unwrap();
+        let TheorySortKindV1::Function { multiple: flag, .. } = &mut function.kind else { panic!() };
+        *flag = !multiple;
+        let changed = install_binding_core(&changed);
+        let mut work = 0;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        prop_assert!(matches!(InstalledFltBindings::new(&changed, &mut budget), Err(InstalledFltBindingError::InconsistentBinding("argument Function multiple flag"))));
+    }
+
+    #[test]
+    fn generated_selected_layout_alternatives_refuse_late_disagreement(
+        reversed in prop::collection::vec(any::<bool>(), 1..5), width_conflict in any::<bool>(),
+    ) {
+        use super::argument_plan::SelectedArgumentComponents;
+        let mut core = base();
+        let mut productions = vec![(pair_index(&core), false)];
+        for reverse in reversed { productions.push((duplicate_pair(&mut core, reverse), reverse)); }
+        let installed = install_binding_core(&core);
+        let mut work = 0;
+        let mut cancel = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        let bindings = InstalledFltBindings::new(&installed, &mut budget).unwrap();
+        let (plan, signature) = pair_plan(&bindings);
+        let alternatives = bindings.selected_layouts(signature.id).unwrap();
+        prop_assert_eq!(alternatives.len(), productions.len());
+        prop_assert_eq!(&plan.whole.as_ref().unwrap().ordinals, &[0, 1]);
+        for (alternative, &(production, reverse)) in alternatives.iter().zip(&productions) {
+            prop_assert_eq!(alternative.production, production);
+            prop_assert_eq!(alternative.roster, Some(production));
+            prop_assert_eq!(alternative.rule, installed.core().productions[production].authored);
+            prop_assert!(alternative.engine.is_some());
+            prop_assert_eq!(alternative.selected.len(), 2);
+            for (position, field) in alternative.selected.iter().enumerate() {
+                let SelectedArgumentComponents::Value((input, index)) = field.components else { panic!() };
+                let component = &alternative.inputs[input][index];
+                let ordinal = if reverse { 1 - position } else { position };
+                prop_assert_eq!(field.slot, position);
+                prop_assert_eq!(component.argument, Some((ordinal, signature.domain[ordinal])));
+                prop_assert_eq!(&component.path, &[position]);
+            }
+        }
+        let last = productions.last().unwrap().0;
+        let reduction = core.grammar.productions[last].reduction as usize;
+        if width_conflict { core.grammar.reductions[reduction].fields.pop(); }
+        else { core.grammar.reductions[reduction].fields.swap(0, 1); }
+        let changed = install_binding_core(&core);
+        let mut work = 0;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        prop_assert!(matches!(InstalledFltBindings::new(&changed, &mut budget), Err(InstalledFltBindingError::InconsistentBinding("conflicting source argument alternatives"))));
+    }
+}

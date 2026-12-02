@@ -1,0 +1,12 @@
+Cargo.lock
+Cargo.toml
+grammar-core/Cargo.toml
+prattail/Cargo.toml
+prattail/src/wpda_owned/semantic_keys.rs
+prattail/src/wpda_owned/semantic_roster.rs
+prattail/src/wpda_owned/semantic_roster/tests.rs
+prattail/src/wpda_rule_analysis/authored_action.rs
+rholang-runtime/Cargo.toml
+rholang-runtime/src/installed_flt.rs
+rholang-runtime/src/installed_flt/argument_plan.rs
+rholang-runtime/src/installed_flt/argument_plan_tests.rs

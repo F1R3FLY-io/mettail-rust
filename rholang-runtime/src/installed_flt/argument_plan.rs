@@ -55,12 +55,31 @@ pub(super) struct ArgumentComponent {
     pub argument: Option<(usize, TheorySortId)>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SelectedArgumentComponents {
+    Value((usize, usize)),
+    Scope {
+        binder: (usize, usize),
+        body: (usize, usize),
+        multiple: bool,
+    },
+}
+
+#[derive(Debug)]
+pub(super) struct SelectedArgumentField {
+    pub slot: usize,
+    pub shape: binder_action_fields::FieldShape,
+    pub components: SelectedArgumentComponents,
+}
+
 #[derive(Debug)]
 pub(super) struct ArgumentAlternative {
     pub production: usize,
     pub roster: Option<usize>,
     pub rule: Option<AuthoredRuleId>,
     pub positional: bool,
+    pub engine: Option<(usize, usize)>,
+    pub selected: Vec<SelectedArgumentField>,
     pub inputs: Vec<Vec<ArgumentComponent>>,
     pub fields: Vec<FieldSource>,
 }
@@ -299,7 +318,7 @@ fn append_component<C: FnMut() -> bool>(
     inputs: &mut [Vec<ArgumentComponent>],
     value: ArgumentComponent,
     budget: &mut ReflectedCodecBudget<'_, C>,
-) -> Result<(), Error> {
+) -> Result<(usize, usize), Error> {
     budget.charge(1, 0)?;
     let index = *value
         .path
@@ -309,8 +328,9 @@ fn append_component<C: FnMut() -> bool>(
         .get_mut(index)
         .ok_or_else(|| invalid("action input coordinate"))?;
     reserve(input, 1, 64, budget)?;
+    let component = input.len();
     input.push(value);
-    Ok(())
+    Ok((index, component))
 }
 
 fn flat_source<'s, C: FnMut() -> bool>(
@@ -417,6 +437,7 @@ fn build_alternative<'s, C: FnMut() -> bool>(
     production_index: usize,
     roster: usize,
     rule_id: AuthoredRuleId,
+    engine: (usize, usize),
     observation: AuthoredActionObservation<'_>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<ArgumentAlternative, Error> {
@@ -452,6 +473,12 @@ fn build_alternative<'s, C: FnMut() -> bool>(
     {
         return Err(invalid("original reduction constructor"));
     }
+    let shapes = binder_action_fields::try_declared_field_shapes_in(reader, &layout, |event| {
+        selection_event(event, budget)
+    })
+    .map_err(selection_error)?;
+    let mut selected_fields = Vec::new();
+    reserve(&mut selected_fields, layout.slots.len(), 42, budget)?;
     let mut inputs = Vec::new();
     reserve(&mut inputs, reduction.input_arity as usize, 16, budget)?;
     inputs.resize_with(reduction.input_arity as usize, Vec::new);
@@ -476,8 +503,8 @@ fn build_alternative<'s, C: FnMut() -> bool>(
             {
                 return Err(invalid("authored action field shape"));
             }
-            for (slot, selected) in selected.into_iter().enumerate() {
-                match selected {
+            for (slot, (selected, shape)) in selected.into_iter().zip(shapes).enumerate() {
+                let components = match selected {
                     SelectedActionField::Value { path } => {
                         let role = if path.len() == 1 {
                             ComponentRole::Whole
@@ -487,20 +514,41 @@ fn build_alternative<'s, C: FnMut() -> bool>(
                         let value = component(
                             installed, reader, context, &layout, slot, path, role, binding, budget,
                         )?;
-                        append_component(&mut inputs, value, budget)?;
+                        SelectedArgumentComponents::Value(append_component(
+                            &mut inputs,
+                            value,
+                            budget,
+                        )?)
                     },
-                    SelectedActionField::Scope { binder, body, .. } => {
-                        for (path, role) in
-                            [(binder, ComponentRole::Binder), (body, ComponentRole::Body)]
-                        {
-                            let value = component(
-                                installed, reader, context, &layout, slot, path, role, binding,
-                                budget,
-                            )?;
-                            append_component(&mut inputs, value, budget)?;
-                        }
+                    SelectedActionField::Scope { binder, body, multiple, .. } => {
+                        let binder = component(
+                            installed,
+                            reader,
+                            context,
+                            &layout,
+                            slot,
+                            binder,
+                            ComponentRole::Binder,
+                            binding,
+                            budget,
+                        )?;
+                        let binder = append_component(&mut inputs, binder, budget)?;
+                        let body = component(
+                            installed,
+                            reader,
+                            context,
+                            &layout,
+                            slot,
+                            body,
+                            ComponentRole::Body,
+                            binding,
+                            budget,
+                        )?;
+                        let body = append_component(&mut inputs, body, budget)?;
+                        SelectedArgumentComponents::Scope { binder, body, multiple }
                     },
-                }
+                };
+                selected_fields.push(SelectedArgumentField { slot, shape, components });
             }
         },
         AuthoredActionObservation::Collection { inputs: occurrences, .. }
@@ -510,7 +558,7 @@ fn build_alternative<'s, C: FnMut() -> bool>(
                 return Err(invalid("flat source field width"));
             }
             let mut previous = None;
-            for (slot, occurrence) in occurrences.into_iter().enumerate() {
+            for (slot, (occurrence, shape)) in occurrences.into_iter().zip(shapes).enumerate() {
                 budget.charge(1, 0)?;
                 let syntax = match occurrence.source {
                     ActionSource::Parameter { syntax_index, .. }
@@ -546,7 +594,12 @@ fn build_alternative<'s, C: FnMut() -> bool>(
                     binding,
                     budget,
                 )?;
-                append_component(&mut inputs, value, budget)?;
+                let coordinate = append_component(&mut inputs, value, budget)?;
+                selected_fields.push(SelectedArgumentField {
+                    slot,
+                    shape,
+                    components: SelectedArgumentComponents::Value(coordinate),
+                });
             }
         },
         AuthoredActionObservation::Unsupported(_) => {
@@ -569,6 +622,8 @@ fn build_alternative<'s, C: FnMut() -> bool>(
         roster: Some(roster),
         rule: Some(rule_id),
         positional: false,
+        engine: Some(engine),
+        selected: selected_fields,
         inputs,
         fields,
     })
@@ -735,7 +790,7 @@ fn retain_positional_alternative<C: FnMut() -> bool>(
             break;
         }
     }
-    reserve(&mut plan.alternatives, 1, 35, budget)?;
+    reserve(&mut plan.alternatives, 1, 68, budget)?;
     budget.charge(plan.alternatives.len() - position, 0)?;
     plan.alternatives.insert(
         position,
@@ -744,6 +799,8 @@ fn retain_positional_alternative<C: FnMut() -> bool>(
             roster,
             rule: production.authored,
             positional: true,
+            engine: None,
+            selected: Vec::new(),
             inputs: Vec::new(),
             fields,
         },
@@ -843,6 +900,7 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
                 production_index,
                 roster_index,
                 rule_id,
+                (context.category_index, context.rule_index),
                 observation,
                 budget,
             )?;
@@ -867,12 +925,12 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
             if !same_mapping(&plan.alternatives[0], &alternative, budget)? {
                 return Err(invalid("conflicting source argument alternatives"));
             }
-            reserve(&mut plan.alternatives, 1, 35, budget)?;
+            reserve(&mut plan.alternatives, 1, 68, budget)?;
             plan.alternatives.push(alternative);
         } else {
             let whole = whole_arguments(&alternative, constructors[index], budget)?;
             let mut alternatives = Vec::new();
-            reserve(&mut alternatives, 1, 35, budget)?;
+            reserve(&mut alternatives, 1, 68, budget)?;
             alternatives.push(alternative);
             *plan = Some(InstalledArgumentPlan { alternatives, whole });
         }

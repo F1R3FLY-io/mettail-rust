@@ -1,0 +1,37 @@
+{
+  "components": [
+    14780
+  ],
+  "ready_to_run": true,
+  "readiness": "Reviewed fixture-only correction. All assertions and 64 cases remain unchanged. R1 passed controls remain valid for unchanged paths.",
+  "evidence_directory": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1",
+  "source_inputs": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "prattail/Cargo.toml",
+    "grammar-core/Cargo.toml",
+    "rholang-runtime/Cargo.toml"
+  ],
+  "checks": [
+    {
+      "task": 14780,
+      "expected_tests": 1,
+      "cases_per_property": 64,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    }
+  ]
+}

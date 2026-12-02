@@ -1,0 +1,55 @@
+{
+  "task": 14780,
+  "components": [
+    14780,
+    14784
+  ],
+  "label": "rust-r1-check-3",
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "head": "224378187120f248306d14a33ba7b1eb477bf829",
+  "started_at": "2026-12-02T20:19:26Z",
+  "finished_at": "2026-12-02T20:43:12Z",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "installed_flt::argument_plan_tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "command_sha256": "a90c2032c8afe5ad672fe1ca0a00fbe7d1a3d40bc8c580b20957c09ad72cb0af",
+  "command_hash_format": "UTF-8 compact JSON command array without a trailing newline",
+  "exit_code": 101,
+  "expected_tests": 8,
+  "actual_tests": 8,
+  "passed": 7,
+  "failed": 1,
+  "status": "failed",
+  "test_summary": "test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 796 filtered out; finished in 675.09s",
+  "source_unchanged": true,
+  "source_manifest": "rust-r1-source-hashes.sha256",
+  "source_manifest_sha256": "f2bb66d536af60c57299cc4cc03e768b2aaa5f752a6dc0c663948e420e2f8abe",
+  "checks_manifest": "rust-r1-checks.json",
+  "checks_manifest_sha256": "341414f43fc363da7e693f7b0dc8952980c775fb3b2719034a0e397f521292d0",
+  "log": "rust-r1-check-3.log",
+  "log_sha256": "f741fbb9d400dc0b47e60211b5a0ef49ac5e3379229e55f382d97507ccf8d2ea",
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": 1,
+    "CARGO_INCREMENTAL": 0,
+    "CARGO_PROFILE_DEV_DEBUG": 0,
+    "CARGO_PROFILE_TEST_DEBUG": 0,
+    "RUST_TEST_THREADS": 1,
+    "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp",
+    "CARGO_TARGET_DIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target"
+  }
+}

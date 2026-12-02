@@ -1,0 +1,57 @@
+[
+  {
+    "task": 14780,
+    "components": [
+      14780
+    ],
+    "label": "rust-r2-check-1",
+    "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+    "head": "ab5632ae4c773f75d7d0d735195df97887edce2f",
+    "started_at": "2026-12-02T21:06:54Z",
+    "finished_at": "2026-12-02T21:12:32Z",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "command_sha256": "de2255bf5cc2f3d001e8060135f2ac6523a93b85fa397fcdf994b7bef76f955a",
+    "command_hash_format": "UTF-8 compact JSON command array without a trailing newline",
+    "exit_code": 101,
+    "expected_tests": 1,
+    "actual_tests": 1,
+    "passed": 0,
+    "failed": 1,
+    "status": "failed",
+    "test_summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 803 filtered out; finished in 21.57s",
+    "source_unchanged": true,
+    "source_manifest": "rust-r2-source-hashes.sha256",
+    "source_manifest_sha256": "5e13685fac261de904d482dfd76377d72eeaf97e14781971c328368f955ce617",
+    "checks_manifest": "rust-r2-checks.json",
+    "checks_manifest_sha256": "88d169a7d5428f6d7b5956da69f73cb58eae84665c12da5737fe4896b9845f10",
+    "log": "rust-r2-check-1.log",
+    "log_sha256": "cd275972792902e44227034b67ce51db37470a1168312ed01b3c6c14b91c140a",
+    "resource_scope": {
+      "MemoryMax": "14G",
+      "MemorySwapMax": 0
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": 1,
+      "CARGO_INCREMENTAL": 0,
+      "CARGO_PROFILE_DEV_DEBUG": 0,
+      "CARGO_PROFILE_TEST_DEBUG": 0,
+      "RUST_TEST_THREADS": 1,
+      "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp",
+      "CARGO_TARGET_DIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target"
+    }
+  }
+]

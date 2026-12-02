@@ -1,8 +1,8 @@
 use crate::wpda_rule_analysis::{
     authored::AuthoredRuleReader,
-    authored_action::authored_action_categories,
+    authored_action::authored_synthesis_categories,
     authored_descriptors::OwnedWpdaDescriptors,
-    authored_synthesis::{AuthoredRuleOrigin, AuthoredRulePayload},
+    authored_synthesis::{AuthoredRuleOrigin, AuthoredRulePayload, AuthoredSynthesisOutput},
     binder::rule::BinderRuleReader,
     binder_action_fields::{declared_field_shapes_in, FieldShapeTag},
     field_layout::{field_layout_in, FieldSlotSource},
@@ -52,6 +52,7 @@ pub struct OwnedSemanticRoster {
     pub categories: Vec<SemanticCategory>,
     pub constructors: BTreeMap<(CategoryId, ConstructorId), SemanticConstructor>,
     pub source_rules: BTreeMap<(u16, u16), SourceSemanticConstructor>,
+    pub variants: Vec<Vec<SourceSemanticVariant>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -85,7 +86,7 @@ pub struct SourceSemanticConstructor {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Variant {
+pub enum SourceSemanticVariant {
     Authored {
         occurrence: usize,
         role: Option<SyntheticRole>,
@@ -97,6 +98,8 @@ enum Variant {
     Apply(CategoryId),
     MApply(CategoryId),
 }
+
+type Variant = SourceSemanticVariant;
 
 fn name(store: &AuthoredRuleStore, id: AuthoredNameId) -> Option<&str> {
     match store.get(id.0)? {
@@ -217,12 +220,20 @@ pub fn derive<P>(
     core: &GrammarCoreV1,
     descriptors: &OwnedWpdaDescriptors<P>,
 ) -> Option<OwnedSemanticRoster> {
-    let categories = authored_action_categories(core, descriptors).ok()?;
+    derive_from_synthesis(core, &descriptors.original_occurrences, &descriptors.synthesis)
+}
+
+pub fn derive_from_synthesis<P>(
+    core: &GrammarCoreV1,
+    occurrences: &[usize],
+    synthesis: &AuthoredSynthesisOutput<P>,
+) -> Option<OwnedSemanticRoster> {
+    let categories = authored_synthesis_categories(core, synthesis).ok()?;
     derive_roster_in(
         core,
-        &descriptors.original_occurrences,
+        occurrences,
         &categories,
-        Some((&descriptors.synthesis.store, &descriptors.synthesis.per_category)),
+        Some((&synthesis.store, &synthesis.per_category)),
     )
 }
 
@@ -600,6 +611,7 @@ fn derive_roster_in(
         categories: Vec::new(),
         constructors: BTreeMap::new(),
         source_rules: BTreeMap::new(),
+        variants: Vec::new(),
     };
     for (engine_category, &category) in core_categories.iter().enumerate() {
         let source_index = bindings
@@ -799,6 +811,7 @@ fn derive_roster_in(
                 );
             }
         }
+        output.variants.push(roster);
         output.categories.push(summary);
     }
     Some(output)

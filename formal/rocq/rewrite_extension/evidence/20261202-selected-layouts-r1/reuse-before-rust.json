@@ -1,0 +1,41 @@
+{
+  "task": 14780,
+  "public_id": "mettail-m1-complete-selected-layout-annotations",
+  "progress": 31620,
+  "tariff_review_before_correction": 31630,
+  "status": "existing-proof-reuse-checked-before-rust-draft",
+  "new_proof_run": false,
+  "reuse": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "source_sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c"
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "source_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf"
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "source_sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "receipt_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716"
+    }
+  ],
+  "census_manifest": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+    "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+    "module": "RuntimeGrammar.OwnedSemanticVisitor",
+    "object_sha256": "3ea4f45b4d8002d0f2cf2e8ad4f7d20860becd6ea55b123a15d808fc4a4883c0"
+  },
+  "existing_role_map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedSourceConstructorRoster.json"
+}

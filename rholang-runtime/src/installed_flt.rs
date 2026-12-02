@@ -245,6 +245,16 @@ impl<'a> InstalledFltBindings<'a> {
         })
     }
 
+    fn selected_layouts(
+        &self,
+        constructor: TheoryConstructorId,
+    ) -> Option<&[argument_plan::ArgumentAlternative]> {
+        self.argument_plans
+            .get(constructor.0 as usize)?
+            .as_ref()
+            .map(|plan| plan.alternatives.as_slice())
+    }
+
     pub(crate) fn image(&self) -> &'a TheorySemanticImageV1 {
         self.image
     }

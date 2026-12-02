@@ -773,6 +773,7 @@ mod tests {
             authority: BTreeMap::new(),
             roster: OwnedSemanticRoster {
                 source_rules: std::collections::BTreeMap::new(),
+                variants: Vec::new(),
                 categories: vec![
                     SemanticCategory {
                         category: CategoryId(0),

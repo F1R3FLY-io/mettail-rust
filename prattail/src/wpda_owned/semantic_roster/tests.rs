@@ -607,3 +607,78 @@ proptest::proptest! {
         proptest::prop_assert!(source_fields(source, &reader, &rule, &categories).is_none());
     }
 }
+
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_selected_layouts_match_original_variant_policy(
+        offset in 0usize..4,
+        reverse_domains in proptest::bool::ANY,
+        text_variables in proptest::bool::ANY,
+        data_text in proptest::bool::ANY,
+        has_scope in proptest::bool::ANY,
+    ) {
+        use proptest::prelude::*;
+        let mut grammar = fixture_with_dense_constructors();
+        grammar.categories[1].admits_variables = text_variables && !data_text;
+        replace_header(&mut grammar, |header| {
+            header.categories[1].data_observation = SourceObservation::Known(data_text);
+            if reverse_domains { header.categories.reverse(); }
+        });
+        if reverse_domains { grammar.authored_bindings.as_mut().unwrap().categories.reverse(); }
+        if has_scope { add_scope(&mut grammar, false, false, false, false); }
+        let mut occurrences = vec![0, 1, 2, 3];
+        occurrences.rotate_left(offset);
+        let synthesis = crate::wpda_rule_analysis::authored_synthesis::derive_authored_rules(
+            &grammar, &occurrences, |_| Ok::<_, Infallible>(()),
+        ).unwrap();
+        let roster = derive_from_synthesis(&grammar, &occurrences, &synthesis).unwrap();
+        let store = grammar.authored.as_ref().unwrap();
+        let header = store.declarations().unwrap();
+        let bindings = &grammar.authored_bindings.as_ref().unwrap().categories;
+        let policy = header.categories.iter().zip(bindings).map(|(declaration, &category)| {
+            let SourceObservation::Known(data) = declaration.data_observation else { panic!() };
+            let original = mettail_ast::language::LangType {
+                name: syn::parse_str(name(store, declaration.name).unwrap()).unwrap(),
+                role: if data { mettail_ast::language::CategoryRole::Data } else { mettail_ast::language::CategoryRole::Object },
+                admits_variables: grammar.categories[category.0 as usize].admits_variables,
+                native_type: None,
+                collection_kind: None,
+            };
+            (category, original.admits_variables(), data)
+        }).collect::<Vec<_>>();
+        let domains = policy.iter().filter(|(_, variables, _)| *variables)
+            .map(|(category, _, _)| *category).collect::<Vec<_>>();
+        prop_assert_eq!(roster.variants.len(), roster.categories.len());
+        for (category_index, category) in roster.categories.iter().enumerate() {
+            let (_, variables, data) = policy.iter().find(|(id, _, _)| *id == category.category).unwrap();
+            let mut expected = occurrences.iter().enumerate()
+                .filter(|(_, production)| grammar.productions[**production].result == category.category)
+                .map(|(occurrence, _)| SourceSemanticVariant::Authored { occurrence, role: None })
+                .collect::<Vec<_>>();
+            if *variables { expected.push(SourceSemanticVariant::Var); }
+            if category.native.is_some() { expected.push(SourceSemanticVariant::Literal); }
+            if has_scope && !data {
+                for &domain in &domains {
+                    expected.extend([
+                        SourceSemanticVariant::Lam(domain), SourceSemanticVariant::MLam(domain),
+                        SourceSemanticVariant::Apply(domain), SourceSemanticVariant::MApply(domain),
+                    ]);
+                }
+            }
+            prop_assert_eq!(&roster.variants[category_index], &expected);
+            for ((engine_category, _), row) in &roster.source_rules {
+                if usize::from(*engine_category) == category_index {
+                    prop_assert!(usize::from(row.local_tag) < expected.len());
+                }
+            }
+            for (tag, variant) in expected.iter().enumerate() {
+                if matches!(variant, SourceSemanticVariant::MLam(_)) {
+                    prop_assert!(roster.source_rules.iter().all(|((engine_category, _), row)|
+                        usize::from(*engine_category) != category_index || usize::from(row.local_tag) != tag));
+                }
+            }
+        }
+    }
+}

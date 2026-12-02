@@ -1,0 +1,176 @@
+{
+  "task": 14780,
+  "public_id": "mettail-m1-complete-selected-layout-annotations",
+  "status": "implemented-scoped-validation-passed",
+  "reuse_checkpoint": "formal/rocq/rewrite_extension/evidence/20261202-selected-layouts-r1/reuse-before-rust.json",
+  "mapping": [
+    {
+      "laws": [
+        "RewriteFieldProvenance.annotations_preserve_the_actual_physical_roster",
+        "RewriteFieldProvenance.field_selection_preserves_source_and_storage_position",
+        "RewriteFieldProvenance.attached_field_uses_the_existing_argument_association",
+        "RewriteFieldProvenance.captures_cannot_acquire_parameter_ordinals",
+        "InstalledArgumentJoin.parameter_join_derives_exact_association_and_domain",
+        "InstalledArgumentJoin.joined_parameter_retains_full_selected_path"
+      ],
+      "implementation": [
+        "argument_plan::build_alternative",
+        "argument_plan::append_component",
+        "InstalledFltBindings::selected_layouts"
+      ],
+      "property": "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster",
+      "oracle": "Original selected slots retain repetition, declaration identity, nominal argument sorts, capture kind, Optional flags, and full nested paths. Scope keeps one original slot with distinct binder/body coordinates. Changed Function multiplicity refuses.",
+      "existing_controls": [
+        "generated_original_source_authority",
+        "generated_function_and_optional_metadata",
+        "generated_source_roster_retains_selected_field_shapes"
+      ]
+    },
+    {
+      "laws": [
+        "OwnedSemanticVisitor.roster_preserves_order_and_callback_state",
+        "OwnedSemanticVisitor.explicit_variable_skips_implicit_probe",
+        "OwnedSynthesizedActions.authorized_role_is_the_exact_insertion",
+        "OwnedSynthesizedActions.changed_role_cannot_use_another_receipt",
+        "OwnedSynthesizedActions.synthetic_construction_has_no_production"
+      ],
+      "implementation": [
+        "semantic_roster::derive_from_synthesis",
+        "semantic_roster::derive_roster_in",
+        "authored_action::authored_synthesis_categories"
+      ],
+      "property": "wpda_owned::semantic_roster::tests::generated_selected_layouts_match_original_variant_policy",
+      "oracle": "The actual synthesis output uses the existing category binding worker and complete_category_variants policy. Retain the whole original census in order, including every MLam variant without a parser row. Existing selected source rows keep their exact local tags.",
+      "existing_controls": [
+        "generated_source_roster_rejects_role_context_mismatch",
+        "generated_source_roster_preserves_macro_tag_order"
+      ]
+    },
+    {
+      "laws": [
+        "InstalledArgumentJoin.successful_traversal_keeps_every_row",
+        "InstalledArgumentJoin.agreement_keeps_every_alternative_and_mapping",
+        "InstalledArgumentJoin.publication_retains_the_complete_roster",
+        "InstalledArgumentJoin.a_late_conflict_prevents_publication",
+        "InstalledArgumentJoin.a_late_refusal_prevents_publication"
+      ],
+      "implementation": [
+        "argument_plan::same_mapping",
+        "argument_plan::build_plans"
+      ],
+      "property": "installed_flt::argument_plan_tests::generated_selected_layout_alternatives_refuse_late_disagreement",
+      "oracle": "Keep all equal usable mappings and their distinct physical source orders. A late raw mapping disagreement refuses the complete result. Complete selected rows retain original production, occurrence, authored rule, and engine coordinates.",
+      "existing_controls": [
+        "generated_alternative_agreement",
+        "generated_argument_plan_first_refusal"
+      ]
+    }
+  ],
+  "premises": [
+    "The complete selected field is the Physical parameter of the checked annotation laws. Its original slot comes from the existing selector.",
+    "Component coordinates point to existing retained witnesses. Scope binder/body paths share one exact parameter slot and retain distinct roles.",
+    "Optional metadata states whether a field is optional. Actual present/absent values remain a runtime observation and are not inferred here.",
+    "Existing type checks establish nominal associations. Captures carry no semantic argument ordinal.",
+    "Per-alternative selected order need not equal another alternative. Existing raw usable-mapping agreement remains unchanged.",
+    "Later stored rows must retain the exact alternative coordinate. This component allocates no stored-layout ID or synthetic TheoryConstructorId.",
+    "The shared field-shape worker charges its reads and allocations. New field and alternative storage uses the existing checked reservation owner.",
+    "Successful declared shapes, binder selections, and flat occurrences have exactly the layout width. The annotation zips cannot discard a suffix.",
+    "Selected-field storage adds 42 logical bytes: slot 8, component tag 1, four Scope coordinates 32, and multiple 1. Existing FieldShape and string charges remain separate.",
+    "Alternative storage adds 33 logical bytes to the existing 35: optional engine coordinates 17 and selected-roster header 16. The total is 68.",
+    "The existing roster worker is an unaccounted metadata observation. This extraction adds no runtime budget guarantee to it."
+  ],
+  "validation": {
+    "status": "passed",
+    "cases_per_property": 64,
+    "new_properties": 3,
+    "cargo_run": true,
+    "new_proof_run": false,
+    "filters": [
+      "wpda_owned::semantic_roster::tests::",
+      "installed_flt::argument_plan_tests::"
+    ],
+    "expected_tests_per_filter": [
+      8,
+      8
+    ],
+    "retained_receipts": [
+      "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-2.json",
+      "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-3.json",
+      "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r2-check-1.json"
+    ],
+    "fixture_correction": {
+      "progress": [
+        31666,
+        31667,
+        31668
+      ],
+      "scope": "Only selected_scope_pair. Multiple binders now use the original Sep and closing-literal recipe, with matching Core Separated Binder. All property bodies and 64 cases remain unchanged.",
+      "source_sha256": "5dcfdf68dff25b351f78c69921db9f24d38c8c57e6949f69293cc2739346bed2",
+      "new_production_change": false,
+      "new_proof_required": false
+    },
+    "roster_oracle_correction": {
+      "progress": [
+        31674,
+        31676,
+        31677
+      ],
+      "source_sha256": "fdfb154e0c313e7d46fe9869fb9ff4e4a23ae48376458d4f0ea41e08f171a538",
+      "scope": "Exact complete-roster oracle for top-level and Optional wrappers, each with or without a capture. Existing semantic assertions remain, with added original right-field and capture assertions. Production is unchanged.",
+      "regression_seed": "3f4ddb7013cd3721fb759e48da4b71597a081e322865ee5f5f6bfbd82051daa2",
+      "new_proof_required": false
+    },
+    "distinct_scoped_tests_passed": 16,
+    "final_receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r3-check-1.json",
+    "test_seconds": 223.33,
+    "source_unchanged": true,
+    "regression_seed_file": {
+      "path": "rholang-runtime/proptest-regressions/installed_flt/argument_plan_tests.txt",
+      "sha256": "dab8031d5232a00a014057476e1e38029e607c57c5631f750cd1e706d800f3b9"
+    }
+  },
+  "source_manifest": [
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_action.rs",
+      "before_sha256": "e6a73c8d9a8edd5d631f56e458d9da9ce81dfb46bffef60392c1ef612eb37b9d",
+      "draft_sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde",
+      "applied_sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "before_sha256": "ef802505746324123181696e0b44776802cdcb055151eebc9f6c5f07cf50f86c",
+      "draft_sha256": "d5869f55471266d7ae01ae58ff7fee95e88309c10fe107bd95d896bd32708cc1",
+      "applied_sha256": "d5869f55471266d7ae01ae58ff7fee95e88309c10fe107bd95d896bd32708cc1"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "before_sha256": "05e9dc808cc8c69a02ee3d7808cda371a22037ec49724d1e0584eb5a1844ce0b",
+      "draft_sha256": "76613dabc8913258e6e9cca6b02c089983f34f446fee4a4dc9dfbd89224ef345",
+      "applied_sha256": "76613dabc8913258e6e9cca6b02c089983f34f446fee4a4dc9dfbd89224ef345"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "before_sha256": "ed06b25384a1b05e9bc177caea882f8a80491fe997a6bc12d5e672f7f9fb31a8",
+      "draft_sha256": "bb93d7b0eb53205f599b3bd3fa56933a90ee5e522cf2164ede22a935f4bc96bb",
+      "applied_sha256": "bb93d7b0eb53205f599b3bd3fa56933a90ee5e522cf2164ede22a935f4bc96bb"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "before_sha256": "6e46f1d3d6b219b405e262b668266871d28e1d981586475591d5db80603348a1",
+      "draft_sha256": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f",
+      "applied_sha256": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+      "before_sha256": "bc4f2dc052aaa22e63ff8231cbf493ef2313171dd6614ce098bdffb4f3c9b1be",
+      "draft_sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+      "applied_sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+      "before_sha256": "6b6d2ea934661201295ff8ea286b3174402ea2446cf296a6e8707ff31dec084e",
+      "draft_sha256": "3594271734f195c88069332aa0dd83aeebc5c999f80960424fc7f8878b69fb4b",
+      "applied_sha256": "fdfb154e0c313e7d46fe9869fb9ff4e4a23ae48376458d4f0ea41e08f171a538"
+    }
+  ]
+}

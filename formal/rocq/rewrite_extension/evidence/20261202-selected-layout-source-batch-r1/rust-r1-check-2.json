@@ -1,0 +1,52 @@
+{
+  "task": 14780,
+  "components": [
+    14780,
+    14784
+  ],
+  "label": "rust-r1-check-2",
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "head": "224378187120f248306d14a33ba7b1eb477bf829",
+  "started_at": "2026-12-02T20:17:47Z",
+  "finished_at": "2026-12-02T20:19:26Z",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_owned::semantic_roster::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "command_sha256": "4fa2cb88321bf52babbb6205dba9fc17b5aac613ae3288d426a508774205e2b1",
+  "command_hash_format": "UTF-8 compact JSON command array without a trailing newline",
+  "exit_code": 0,
+  "expected_tests": 8,
+  "actual_tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "status": "passed",
+  "test_summary": "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 4060 filtered out; finished in 0.09s",
+  "source_unchanged": true,
+  "source_manifest": "rust-r1-source-hashes.sha256",
+  "source_manifest_sha256": "f2bb66d536af60c57299cc4cc03e768b2aaa5f752a6dc0c663948e420e2f8abe",
+  "checks_manifest": "rust-r1-checks.json",
+  "checks_manifest_sha256": "341414f43fc363da7e693f7b0dc8952980c775fb3b2719034a0e397f521292d0",
+  "log": "rust-r1-check-2.log",
+  "log_sha256": "2a64559bf2a1910c3c611ca6c75318dccacbcdb6ff68ac9e74fb0076646aabc0",
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": 1,
+    "CARGO_INCREMENTAL": 0,
+    "CARGO_PROFILE_DEV_DEBUG": 0,
+    "CARGO_PROFILE_TEST_DEBUG": 0,
+    "RUST_TEST_THREADS": 1,
+    "TMPDIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/tmp",
+    "CARGO_TARGET_DIR": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target"
+  }
+}
