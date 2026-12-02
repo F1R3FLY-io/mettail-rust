@@ -1,0 +1,70 @@
+{
+  "task_id": 14784,
+  "status": "failed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-02T19:54:39.535414+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+  "source_sha256": "ecde5041ac1dd67ae9f4d95c7860550b8f319981a1d61d456d8f0687ef56908b",
+  "assumptions_sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582",
+  "dependency_manifest_sha256": "0eba9f3f7c32b8ae98f941864819be96c8953956fcce1edb8da21d32ff2ace30",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "restored_unchanged_dependency": true,
+  "declarations": [
+    "guarded_view_step_erases_admission",
+    "view_refusal_stops_before_later_effects",
+    "refused_initial_reservation_has_no_push",
+    "refused_view_is_terminal",
+    "complete_guarded_stream_erases_admission"
+  ],
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite/MonikerLeafOperations.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.066
+    },
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.314
+    }
+  ],
+  "log": "attempt-1.log",
+  "closed_assumptions": 14,
+  "error": "Command refused with exit code 1",
+  "elapsed_seconds": 1.381,
+  "log_sha256": "363bad4c0d9e6d361b25e3068cf138488df9b13cee258ea66264efc035bbe867",
+  "dependency_objects": [
+    {
+      "module": "IntegratedRewrite.MonikerLeafOperations",
+      "sha256": "f2d301cc0f0e3a480cc9299f8ad66df2399073fc2e084efd798f81a42a6d54ec"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedSynthesizedActions",
+      "sha256": "f40a8a976324d7c3cd6f49ffed70f7cb66034137508077550dc8b181955f8316"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedReductionSourceProjection",
+      "sha256": "791fbb3b8d494b0b2bca62a8570b42b9399298a4f02df9abb9fa1d9f4462ec17"
+    }
+  ]
+}

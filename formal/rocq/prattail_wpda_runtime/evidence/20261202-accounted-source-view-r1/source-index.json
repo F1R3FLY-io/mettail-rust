@@ -1,0 +1,152 @@
+{
+  "task_id": 14784,
+  "status": "formal-gate-passed-rust-pending",
+  "model": {
+    "path": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+    "sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c"
+  },
+  "assumptions": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceViewAssumptions.v",
+    "sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582"
+  },
+  "property_map": {
+    "path": "formal/rocq/prattail_wpda_runtime/property-maps/AccountedRuntimeSourceView.json",
+    "sha256": "8c1d6c3906aa01edb5a11eadfe7dcb0c86a207f9120ecd7d032d85efe35c5d5c"
+  },
+  "work_log": {
+    "path": "docs/work-logs/2026-12-02-task-14784-accounted-source-view.md",
+    "sha256": "2a1c51888d803035a425174b3d921c71d917f563bc51b4ce4a77682d685147ed"
+  },
+  "files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceView-attempt-2.v",
+      "sha256": "ecde5041ac1dd67ae9f4d95c7860550b8f319981a1d61d456d8f0687ef56908b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceView-attempt-3.v",
+      "sha256": "487a67b111cc1a809c67c4cf4dfa679e57d741e1e453f28b0bb93acde4b6a5a8"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-1.json",
+      "sha256": "353f2fdb99f3bc6e96287fbeae6a68c9f3cc75c6e2281678bf84f8b7496c60cf"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-1.log",
+      "sha256": "363bad4c0d9e6d361b25e3068cf138488df9b13cee258ea66264efc035bbe867"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2-command-1.log",
+      "sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2-command-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2-command-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2-command-4.log",
+      "sha256": "3a3b34dbbeae0cb41a1b5dc15f95d9a26f6d22dcccf5f501c040d43cb3084145"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2.json",
+      "sha256": "d491afae5160c5350e372050eae452dd9d236bcf5967ca97afca74a5441b5727"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2.log",
+      "sha256": "e4e6868a770311ff622a11d365be173337d799251b33f22162045dde023b26c1"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3-command-1.log",
+      "sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3-command-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3-command-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3-command-4.log",
+      "sha256": "3d98458f569862a11b5cf6c952c0624dbe5d4d10eae3073a145dac4450206cd2"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3.json",
+      "sha256": "32d154268aa7ea7eb22537715b3e863b7fa3b18398692e23ecf66e1c4e6041b7"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3.log",
+      "sha256": "f06b6c237816801368ea2f82b6f5423626ef345aa2b48f7b176b95b40cf0fd7d"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-1.log",
+      "sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-4.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-5.log",
+      "sha256": "87696c04fea9fc5d85183a5c6b8c26d7ef7026cd2285f9c336d37ad7c4114cd2"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-6.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4.json",
+      "sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4.log",
+      "sha256": "6455d6a195e9dc4ec7b9b412cf82e515760d78351dd8004a81eac1ad32d63b8a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/check-attempt-1.py",
+      "sha256": "5f2fde61e112a0d48a5af5dfea467058e9fd170c706a8f18a941767c5969a27c"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/check.py",
+      "sha256": "7264a4cd575c0b46a593d3a9b7e4bef36d8f236c059ce7a428bafbd4a5d08cb3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/dependency-manifest-attempt-1.json",
+      "sha256": "0eba9f3f7c32b8ae98f941864819be96c8953956fcce1edb8da21d32ff2ace30"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/dependency-manifest-attempt-2.json",
+      "sha256": "83a43fac1128a845a983f9db944b7cb863c32dacd7307f3aa4ea4bfa6ec0e87c"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/dependency-manifest-attempt-3.json",
+      "sha256": "1c2deb330ef39c87823e92ff0aae83c7dec0b228d43bc9f15b7592fc6b9eda48"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/dependency-manifest-attempt-4.json",
+      "sha256": "96f09fd7a82eec997686dd8bfdea50bba63386e31c3fb008941d021855db5887"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/dependency-manifest.json",
+      "sha256": "96f09fd7a82eec997686dd8bfdea50bba63386e31c3fb008941d021855db5887"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+      "sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+    }
+  ],
+  "command_reproduction": "The exact runner and staged scratch paths are recorded in the immutable manifests and receipts.",
+  "rust_status": "No Rust edit or test has occurred."
+}

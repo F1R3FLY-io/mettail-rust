@@ -1,0 +1,148 @@
+{
+  "task_id": 14784,
+  "status": "passed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-02T20:00:20.247721+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+  "source_sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c",
+  "assumptions_sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582",
+  "dependency_manifest_sha256": "96f09fd7a82eec997686dd8bfdea50bba63386e31c3fb008941d021855db5887",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "restored_unchanged_dependency_closure": true,
+  "closed_assumptions": 5,
+  "closed_assumptions_scope": "local-assumptions command output only",
+  "declarations": [
+    "guarded_view_step_erases_admission",
+    "view_refusal_stops_before_later_effects",
+    "refused_initial_reservation_has_no_push",
+    "refused_view_is_terminal",
+    "complete_guarded_stream_erases_admission"
+  ],
+  "commands": [
+    {
+      "role": "restore-moniker",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite/MonikerLeafOperations.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.016,
+      "log": "attempt-4-command-1.log",
+      "log_sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "role": "restore-source-view",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/OwnedSynthesizedActions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.665,
+      "log": "attempt-4-command-2.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "restore-reduction-projection",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/OwnedReductionSourceProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.465,
+      "log": "attempt-4-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.615,
+      "log": "attempt-4-command-4.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceViewAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "attempt-4-command-5.log",
+      "log_sha256": "87696c04fea9fc5d85183a5c6b8c26d7ef7026cd2285f9c336d37ad7c4114cd2"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.AccountedRuntimeSourceView"
+      ],
+      "exit_code": 0,
+      "seconds": 12.433,
+      "log": "attempt-4-command-6.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-4.log",
+  "assumptions_log": "attempt-4-command-5.log",
+  "error": null,
+  "elapsed_seconds": 15.56,
+  "log_sha256": "6455d6a195e9dc4ec7b9b412cf82e515760d78351dd8004a81eac1ad32d63b8a",
+  "dependency_objects": [
+    {
+      "module": "IntegratedRewrite.MonikerLeafOperations",
+      "sha256": "f2d301cc0f0e3a480cc9299f8ad66df2399073fc2e084efd798f81a42a6d54ec"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedSynthesizedActions",
+      "sha256": "bbf119bae304c5c48a1f5c41cdd76421b2b3d3cd5a8ebb5c586172af918a8620"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedReductionSourceProjection",
+      "sha256": "13677951e0e8177c49db0603f2b8ff54d17c8b2b4fbb4c07ac649fdefac5b6ea"
+    }
+  ],
+  "object_sha256": "779fd6745d8e015f8fb1fddf2b3162e53d92bbddad7dc7b8ac48093cfc9133a7"
+}

@@ -152,28 +152,66 @@ impl RuntimeSource {
     }
 
     pub fn argument(&self, path: &[usize]) -> Option<Option<&RuntimeSourcePayload>> {
+        view::unadmitted(self.argument_in(path, &mut view::no_admission))
+            .expect("unadmitted source argument lookup")
+    }
+
+    fn argument_in<E>(
+        &self,
+        path: &[usize],
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<Option<Option<&RuntimeSourcePayload>>, RuntimeSourceViewAdmissionError<E>> {
+        view::admit_view(admit, RuntimeSourceViewSite::ReadSource)?;
         let RuntimeSourceKind::Action { arguments, .. } = &self.node().kind else {
-            return None;
+            return Ok(None);
         };
-        if let Some(argument) = arguments.iter().find(|argument| argument.path == path) {
-            return Some(Some(&argument.payload));
+        for index in 0..arguments.len() {
+            view::admit_view(admit, RuntimeSourceViewSite::ReadArgument)?;
+            let argument = &arguments[index];
+            view::admit_view(
+                admit,
+                RuntimeSourceViewSite::ComparePath {
+                    candidate_len: argument.path.len(),
+                    requested_len: path.len(),
+                },
+            )?;
+            if argument.path == path {
+                return Ok(Some(Some(&argument.payload)));
+            }
         }
-        for argument in arguments {
+        for index in 0..arguments.len() {
+            view::admit_view(admit, RuntimeSourceViewSite::ReadArgument)?;
+            let argument = &arguments[index];
+            view::admit_view(
+                admit,
+                RuntimeSourceViewSite::ComparePath {
+                    candidate_len: argument.path.len(),
+                    requested_len: path.len(),
+                },
+            )?;
             if path.starts_with(&argument.path)
                 && matches!(argument.payload, RuntimeSourcePayload::Optional { present: false })
             {
-                return Some(None);
+                return Ok(Some(None));
             }
         }
-        None
+        Ok(None)
     }
 
     pub(crate) fn reduction_width(&self) -> Result<usize, RuntimeSourceViewError> {
+        view::unadmitted(self.reduction_width_in(&mut view::no_admission))
+    }
+
+    fn reduction_width_in<E>(
+        &self,
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<usize, RuntimeSourceViewAdmissionError<E>> {
+        view::admit_view(admit, RuntimeSourceViewSite::ReadSource)?;
         match &self.node().kind {
             RuntimeSourceKind::Action { fields, reduction, .. } => Ok(reduction
                 .as_ref()
                 .map_or(fields.len(), |plan| plan.fields.len())),
-            _ => Err(RuntimeSourceViewError::InvalidField),
+            _ => Err(RuntimeSourceViewError::InvalidField.into()),
         }
     }
 
@@ -181,31 +219,44 @@ impl RuntimeSource {
         &self,
         index: usize,
     ) -> Result<ReductionFieldRef<'_>, RuntimeSourceViewError> {
+        view::unadmitted(self.reduction_field_in(index, &mut view::no_admission))
+    }
+
+    fn reduction_field_in<E>(
+        &self,
+        index: usize,
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<ReductionFieldRef<'_>, RuntimeSourceViewAdmissionError<E>> {
+        view::admit_view(admit, RuntimeSourceViewSite::ReadSource)?;
         let RuntimeSourceKind::Action { fields, reduction, .. } = &self.node().kind else {
-            return Err(RuntimeSourceViewError::InvalidField);
+            return Err(RuntimeSourceViewError::InvalidField.into());
         };
+        view::admit_view(admit, RuntimeSourceViewSite::ReadField)?;
         if let Some(plan) = reduction {
             return match plan.fields.get(index) {
-                Some(FieldSource::Input(input)) => plan
-                    .input_paths
-                    .get(usize::from(*input))
-                    .map(|path| ReductionFieldRef::Input(path))
-                    .ok_or(RuntimeSourceViewError::MissingArgument),
+                Some(FieldSource::Input(input)) => {
+                    view::admit_view(admit, RuntimeSourceViewSite::ReadField)?;
+                    plan.input_paths
+                        .get(usize::from(*input))
+                        .map(|path| ReductionFieldRef::Input(path))
+                        .ok_or_else(|| RuntimeSourceViewError::MissingArgument.into())
+                },
                 Some(FieldSource::Text(capture)) => {
+                    view::admit_view(admit, RuntimeSourceViewSite::ReadField)?;
                     let path = plan
                         .capture_paths
                         .get(usize::from(*capture))
                         .ok_or(RuntimeSourceViewError::MissingArgument)?;
-                    match self.argument(path) {
+                    match self.argument_in(path, admit)? {
                         Some(Some(RuntimeSourcePayload::Text { text, .. })) => {
                             Ok(ReductionFieldRef::Text(text))
                         },
-                        _ => Err(RuntimeSourceViewError::MissingArgument),
+                        _ => Err(RuntimeSourceViewError::MissingArgument.into()),
                     }
                 },
                 Some(FieldSource::EmptySequence) => Ok(ReductionFieldRef::EmptySequence),
                 Some(FieldSource::Unit) => Ok(ReductionFieldRef::Unit),
-                None => Err(RuntimeSourceViewError::MissingArgument),
+                None => Err(RuntimeSourceViewError::MissingArgument.into()),
             };
         }
         match fields.get(index) {
@@ -213,7 +264,7 @@ impl RuntimeSource {
             Some(RuntimeSourceField::Text { value, .. }) => Ok(ReductionFieldRef::Text(value)),
             Some(RuntimeSourceField::EmptySequence) => Ok(ReductionFieldRef::EmptySequence),
             Some(RuntimeSourceField::Unit) => Ok(ReductionFieldRef::Unit),
-            _ => Err(RuntimeSourceViewError::InvalidField),
+            _ => Err(RuntimeSourceViewError::InvalidField.into()),
         }
     }
 
@@ -221,26 +272,38 @@ impl RuntimeSource {
         &self,
         path: &[usize],
     ) -> Result<(usize, ReductionInputRef<'_>), RuntimeSourceViewError> {
+        view::unadmitted(self.reduction_input_in(path, &mut view::no_admission))
+    }
+
+    fn reduction_input_in<E>(
+        &self,
+        path: &[usize],
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<(usize, ReductionInputRef<'_>), RuntimeSourceViewAdmissionError<E>> {
         if path.is_empty() {
-            return Err(RuntimeSourceViewError::MissingArgument);
+            return Err(RuntimeSourceViewError::MissingArgument.into());
         }
-        let mut wrappers = 0;
+        let mut wrappers = 0usize;
         for depth in 1..path.len() {
-            match self.argument(&path[..depth]) {
-                Some(Some(RuntimeSourcePayload::Optional { present: true })) => wrappers += 1,
+            match self.argument_in(&path[..depth], admit)? {
+                Some(Some(RuntimeSourcePayload::Optional { present: true })) => {
+                    wrappers = wrappers
+                        .checked_add(1)
+                        .ok_or(RuntimeSourceViewError::IndexOverflow)?;
+                },
                 Some(Some(RuntimeSourcePayload::Optional { present: false })) | Some(None) => {
                     return Ok((wrappers, ReductionInputRef::Absent));
                 },
-                _ => return Err(RuntimeSourceViewError::InvalidField),
+                _ => return Err(RuntimeSourceViewError::InvalidField.into()),
             }
         }
-        let value = match self.argument(path) {
+        let value = match self.argument_in(path, admit)? {
             Some(Some(RuntimeSourcePayload::Term(source))) => ReductionInputRef::Source(source),
             Some(Some(RuntimeSourcePayload::Binder { raw: Some(value), .. })) => {
                 ReductionInputRef::Dynamic(value)
             },
             Some(Some(RuntimeSourcePayload::Text { text, .. })) => ReductionInputRef::Text(text),
-            _ => return Err(RuntimeSourceViewError::MissingArgument),
+            _ => return Err(RuntimeSourceViewError::MissingArgument.into()),
         };
         Ok((wrappers, value))
     }

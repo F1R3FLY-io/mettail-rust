@@ -1,0 +1,507 @@
+{
+  "task_id": 14784,
+  "public_id": "mettail-m1-accounted-selected-source-traversal",
+  "status": "scoped-checks-passed",
+  "proof_run": true,
+  "rust_edits": true,
+  "reviewed_boundary": "Concrete local effects with successful guard erasure, first failure, terminal refusal, and finite stream composition. The unchanged controller, scans, pass/index decisions, and schedule remain explicit branch-by-branch source correspondence obligations. The model does not assume a completed view or prove a new traversal schedule.",
+  "model_destination": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+  "map_destination": "formal/rocq/prattail_wpda_runtime/property-maps/AccountedRuntimeSourceView.json",
+  "evidence_destination": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1",
+  "source_before": {
+    "grammar-core/src/runtime_source/view.rs": "60e2489ab4614174866f07773c34c64921c6f009caa3498e0be073ed4ba19cae",
+    "grammar-core/src/runtime_source.rs": "3a15ac33bd00a7eb0a4afa272613db4a60553489699b08c3c1ce29a9c8c0e6b2"
+  },
+  "reuse": [
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+      "laws": [
+        "closed_view_uses_the_original_leaf_worker",
+        "exact_argument_precedes_optional_prefix",
+        "absent_optional_prefix_has_no_child",
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "absent_scope_has_no_body_visit",
+        "complete_source_schedule_preserves_order_and_multiplicity",
+        "framed_body_does_not_use_pointer_only_cache",
+        "native_result_does_not_replace_syntax",
+        "native_value_uses_its_distinct_projection"
+      ],
+      "properties": [
+        "generated_accounted_source_view_matches_selected_events",
+        "generated_accounted_source_view_preserves_contextual_occurrences"
+      ]
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+      "receipt_sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706",
+      "laws": [
+        "restored_field_uses_the_original_coordinate",
+        "restoring_raw_fields_equals_the_original_plan",
+        "raw_children_keep_the_requested_projection",
+        "raw_and_selected_schedules_compose_without_equal_width"
+      ],
+      "properties": [
+        "generated_accounted_source_view_matches_selected_events"
+      ]
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "laws": [
+        "checked_close_success_matches_reference",
+        "first_matching_identity_wins_despite_later_duplicates",
+        "pretty_names_do_not_determine_lookup",
+        "close_preserves_source_pretty_not_binder_pretty"
+      ],
+      "properties": [
+        "generated_accounted_source_view_preserves_contextual_occurrences"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v",
+      "sha256": "ce05086977b817952e3a83fe0d6b96f33b781da82c2938d8879445d644c8e793",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "receipt_sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49",
+      "laws": [
+        "successful_guard_preserves_value",
+        "first_refusal_stops_before_suffix"
+      ],
+      "scope": "Existing guard equations. The source-specific checked step is a new local connection. The fixed Site type and syntax-step theorem do not directly establish source-view coverage.",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteReflectedNativeSourceCalls.v",
+      "sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "laws": [
+        "a_failed_charge_preserves_both_incoming_balances",
+        "an_accepted_charge_retains_exact_work_and_payload_cost",
+        "cancellation_precedes_all_arithmetic_and_allowance_checks",
+        "zero_work_charge_still_refuses_an_overdrawn_counter"
+      ],
+      "scope": "Reuse at the caller-owned cumulative budget. Do not add a budget implementation to grammar-core.",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+      "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "laws": [
+        "occurrence_charging_preserves_full_prefix_and_ceiling",
+        "positive_occurrences_cannot_exceed_remaining_work"
+      ],
+      "scope": "Every occurrence consumes work. A shared node does not permit pointer-only suppression under different frames.",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary",
+        "generated_accounted_source_view_preserves_contextual_occurrences"
+      ]
+    }
+  ],
+  "new_local_gate": [
+    {
+      "law": "guarded_view_step_erases_admission",
+      "status": "checked-before-rust",
+      "properties": [
+        "generated_accounted_source_view_matches_selected_events"
+      ]
+    },
+    {
+      "law": "view_refusal_stops_before_later_effects",
+      "status": "checked-before-rust",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary"
+      ]
+    }
+  ],
+  "direct_corollaries": [
+    {
+      "law": "refused_initial_reservation_has_no_push",
+      "status": "checked-before-rust",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary"
+      ]
+    },
+    {
+      "law": "refused_view_is_terminal",
+      "status": "checked-before-rust",
+      "properties": [
+        "generated_accounted_source_view_refuses_at_each_boundary"
+      ]
+    },
+    {
+      "law": "complete_guarded_stream_erases_admission",
+      "status": "checked-before-rust",
+      "properties": [
+        "generated_accounted_source_view_matches_selected_events"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "generated_accounted_source_view_matches_selected_events",
+      "cases": 64,
+      "status": "passed",
+      "oracle": "Complete old-view events plus direct existing Scope and ReductionPlan controls. Preserve both selected projections and existing nested raw projections.",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.json",
+      "source": "grammar-core/src/runtime_source/view/tests.rs"
+    },
+    {
+      "name": "generated_accounted_source_view_refuses_at_each_boundary",
+      "cases": 64,
+      "status": "passed",
+      "oracle": "Independently computed logical charges, exact and one-under work/storage, initial work, every observed callback refusal, terminal next, late malformed fields, and no successful whole-stream result.",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.json",
+      "source": "grammar-core/src/runtime_source/view/tests.rs"
+    },
+    {
+      "name": "generated_accounted_source_view_preserves_contextual_occurrences",
+      "cases": 64,
+      "status": "passed",
+      "oracle": "One shared body under two lexical frame rosters, duplicate identities, equal names with distinct identities, ordered repeated collection references, and direct moniker Scope closure.",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.json",
+      "source": "grammar-core/src/runtime_source/view/tests.rs"
+    }
+  ],
+  "excluded": [
+    "Par assembly",
+    "source-layout table",
+    "persistent frame identities",
+    "cache redesign",
+    "second traversal",
+    "new parser or evaluator",
+    "precomputed runtime event list",
+    "allocator infallibility",
+    "M1 final acceptance"
+  ],
+  "assumptions_destination": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceViewAssumptions.v",
+  "model_sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c",
+  "assumptions_sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be",
+  "proof_commands": [
+    {
+      "role": "restore-moniker",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-1.log",
+      "log_sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "role": "restore-source-view",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-2.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "restore-reduction-projection",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-model",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-4.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-5.log",
+      "log_sha256": "87696c04fea9fc5d85183a5c6b8c26d7ef7026cd2285f9c336d37ad7c4114cd2"
+    },
+    {
+      "role": "kernel",
+      "exit_code": 0,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4-command-6.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "closed_local_declarations": 5,
+  "closed_assumptions_scope": "Only attempt-4-command-5.log. The14 Moniker dependency lines are excluded.",
+  "restored_unchanged_sources": [
+    "IntegratedRewrite.MonikerLeafOperations",
+    "PrattailWpdaRuntime.OwnedSynthesizedActions",
+    "PrattailWpdaRuntime.OwnedReductionSourceProjection"
+  ],
+  "attempt_history": [
+    {
+      "attempt": 1,
+      "status": "dependency-import-failure",
+      "local_model_checked": false,
+      "local_closed_declarations": 0,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-1.json",
+      "receipt_sha256": "353f2fdb99f3bc6e96287fbeae6a68c9f3cc75c6e2281678bf84f8b7496c60cf",
+      "note": "The prior receipt counter includes14 Moniker lines. It establishes no local declaration."
+    },
+    {
+      "attempt": 2,
+      "status": "refusal-proof-tactic-failure",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-2.json",
+      "receipt_sha256": "d491afae5160c5350e372050eae452dd9d236bcf5967ca97afca74a5441b5727"
+    },
+    {
+      "attempt": 3,
+      "status": "initial-corollary-implicit-argument-failure",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-3.json",
+      "receipt_sha256": "32d154268aa7ea7eb22537715b3e863b7fa3b18398692e23ecf66e1c4e6041b7"
+    },
+    {
+      "attempt": 4,
+      "status": "passed",
+      "local_closed_declarations": 5,
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/attempt-4.json",
+      "receipt_sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+    }
+  ],
+  "planned_rust_filter": {
+    "package": "mettail-grammar-core",
+    "filter": "runtime_source::",
+    "expected_existing_tests": 13,
+    "expected_new_tests": 3,
+    "expected_total": 16,
+    "status": "passed",
+    "actual_tests": 16,
+    "passed": 16,
+    "failed": 0,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.json"
+  },
+  "rust_location": "Applied in the durable grammar-core sources. The shared receipt confirms unchanged source hashes.",
+  "source_after": {
+    "grammar-core/src/runtime_source.rs": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360",
+    "grammar-core/src/runtime_source/view.rs": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c",
+    "grammar-core/src/runtime_source/view/tests.rs": "9d005f513353e23796ec49c15e7dd51668dbe1b498574c2e8b84743cff959142"
+  },
+  "public_api": {
+    "entries": [
+      "RuntimeSource::try_view",
+      "RuntimeSourceView::try_dynamic",
+      "RuntimeSourceView::try_next"
+    ],
+    "admission": "One caller-owned FnMut(RuntimeSourceViewSite) -> Result<(), E>, supplied at initialization and each next call.",
+    "errors": [
+      "View(RuntimeSourceViewError)",
+      "Admission(E)",
+      "Allocation"
+    ],
+    "legacy": "view, dynamic, Iterator::next, argument, and raw helpers use the same bodies with no-op admission.",
+    "terminal": "Any failed next clears pending tasks and stops the view. Further next calls return Ok(None) without admission.",
+    "publication": "A caller must retain its result privately until complete end-of-stream. Earlier returned events are not revoked.",
+    "allocation": "Vector reservations return Allocation. CopyBinder and CloseVariable precede existing name copies. This does not claim arbitrary allocator recovery."
+  },
+  "source_correspondence": [
+    {
+      "branch": "initial / reserve_tasks / push_reserved / step loop",
+      "sites": [
+        "ReserveTasks",
+        "PushTask",
+        "PopTask"
+      ],
+      "preserved": "Initial one-task schedule. Reverse child pushes preserve forward occurrence order. Every pop is admitted, including the final empty pop."
+    },
+    {
+      "branch": "Source::Leaf / Dynamic::Source",
+      "sites": [
+        "ReadSource",
+        "ReadDynamic",
+        "ReserveTasks",
+        "PushTask"
+      ],
+      "preserved": "Borrow the same child and exact projection. Keep the inherited lexical frame."
+    },
+    {
+      "branch": "Source::Action and native prevalidation",
+      "sites": [
+        "ReadSource",
+        "ReadField",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Constructor raw selection and synthetic selected selection remain distinct. Validate native fields in original order before scheduling the native result."
+    },
+    {
+      "branch": "validate_field Scope versus Field Scope",
+      "sites": [
+        "ReadField",
+        "ReadSource",
+        "ReadArgument",
+        "ComparePath"
+      ],
+      "preserved": "Native validation evaluates binder lookup then body lookup before tuple matching. Ordinary Scope lookup retains its missing-binder short circuit."
+    },
+    {
+      "branch": "argument_in",
+      "sites": [
+        "ReadSource",
+        "ReadArgument",
+        "ComparePath"
+      ],
+      "preserved": "Complete first exact-match pass precedes absent-Optional prefix pass. Both passes keep original order and first-match behavior."
+    },
+    {
+      "branch": "reduction_width_in / reduction_field_in / reduction_input_in",
+      "sites": [
+        "ReadSource",
+        "ReadField",
+        "ReadArgument",
+        "ComparePath"
+      ],
+      "preserved": "Use original field indices, input/capture paths, ascending Optional prefixes, and existing raw projection. No replacement field classifier."
+    },
+    {
+      "branch": "Source::Collection",
+      "sites": [
+        "ReadSource",
+        "ReadField",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Validate the selected order in forward order before scheduling. Reverse indexed pushes preserve duplicate entries and syntax/value order."
+    },
+    {
+      "branch": "Dynamic::Term / Sequence / Collection",
+      "sites": [
+        "ReadDynamic",
+        "ReadField",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Borrow original children and push indices in reverse order. No copied descendant tree."
+    },
+    {
+      "branch": "Field::Value",
+      "sites": [
+        "ReadField",
+        "ReadSource",
+        "ReadArgument",
+        "ComparePath",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Resolve the exact argument before the original Optional-ancestry scan. Retain absent/present wrappers and existing invalid-field refusal."
+    },
+    {
+      "branch": "Field::Scope / Task::Scope",
+      "sites": [
+        "ReadField",
+        "ReadSource",
+        "ReadArgument",
+        "ComparePath",
+        "ReserveFrames",
+        "ReserveBinders",
+        "ReadName",
+        "CopyBinder",
+        "PushFrame",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Check exact roster lengths and multiple flag. Copy binders in original order, retain parent, and schedule only the exact body under the new frame."
+    },
+    {
+      "branch": "variable",
+      "sites": [
+        "ReadFrame",
+        "ReadName",
+        "CloseVariable"
+      ],
+      "preserved": "Reuse moniker OnFreeFn::call with first identity, original source pretty name, existing depth increments, and no pointer-only frame suppression."
+    },
+    {
+      "branch": "RawInput / Emit / leaf / End",
+      "sites": [
+        "ReadField",
+        "ReserveTasks",
+        "PushTask",
+        "EmitEvent"
+      ],
+      "preserved": "Keep raw wrapper count, borrowed constants, and the original Value/End schedule."
+    },
+    {
+      "branch": "try_next / no-op delegates",
+      "sites": [],
+      "preserved": "First callback or view refusal returns no event from that step and fuses the view. No-op routes share all branches. Earlier successful events remain a caller-owned prefix."
+    }
+  ],
+  "source_review": {
+    "status": "reviewed-and-applied",
+    "progress_before_edits": [
+      31636,
+      31638,
+      31642
+    ],
+    "formal_scope": "Local guard erasure and refusal only. Branch selection, loop directions, pass/index order, and existing leaf/frame correspondence remain source-review obligations.",
+    "untouched": [
+      "RuntimeSource lifecycle",
+      "exact equality",
+      "retained heap accounting",
+      "provider assembly",
+      "Par publication"
+    ],
+    "review_progress": 31648,
+    "application_progress": 31652
+  },
+  "rust_validation": {
+    "status": "passed",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.json",
+    "receipt_sha256": "57a3fe6df84fe127a0ca575400d88b5a5d44e5ab42b10bc3e812e60cab38770e",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "--lib",
+      "runtime_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "command_sha256": "ae9d48d80b45858d697a26ddb0bcbc438a934324f5338711a8e386d69491077f",
+    "log": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-check-1.log",
+    "log_sha256": "d80667cd215d54846f7fb29433b9c271f89455c4a58b9db4883312d4ff6b1dc5",
+    "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1/rust-r1-source-hashes.sha256",
+    "source_manifest_sha256": "f2bb66d536af60c57299cc4cc03e768b2aaa5f752a6dc0c663948e420e2f8abe",
+    "source_unchanged": true,
+    "passed": 16,
+    "failed": 0,
+    "existing_controls": 13,
+    "new_properties": 3,
+    "cases_each": 64,
+    "new_generated_cases": 192,
+    "resource_scope": {
+      "MemoryMax": "14G",
+      "MemorySwapMax": 0
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": 1,
+      "CARGO_INCREMENTAL": 0,
+      "CARGO_PROFILE_DEV_DEBUG": 0,
+      "CARGO_PROFILE_TEST_DEBUG": 0,
+      "RUST_TEST_THREADS": 1
+    },
+    "scope": "Only the grammar-core runtime_source:: command. Other shared-batch stages belong to 14780 and are not counted here.",
+    "acceptance": "Scoped proof and Rust evidence only. Final acceptance, commit linkage, and lifecycle status remain with the root."
+  },
+  "property_review": {
+    "status": "passed-on-exact-reviewed-source",
+    "independent_tariff_control": "Dynamic Text checks the exact 10-site trace, 12 work units, and 128 logical bytes under the test tariff. Borrowed text length changes no charge.",
+    "refusal_control": "Every callback index from the same immutable input is cut. The failed run preserves the accepted prefix and stops all later callbacks.",
+    "event_oracles": "Explicit selected events, ReductionPlan::apply, and original moniker Scope closure supplement parity with no-op entries.",
+    "old_tests": "The existing four view properties and nine other runtime_source controls passed unchanged."
+  }
+}

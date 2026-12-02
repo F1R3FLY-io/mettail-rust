@@ -1,0 +1,92 @@
+{
+  "components": [
+    14780,
+    14784
+  ],
+  "ready_to_run": true,
+  "readiness": "Both reviewed source batches and the three property drafts are applied. Source hashes match reviewed drafts. Existing controls remain intact. Root authorized the shared 32-test batch.",
+  "evidence_directory": "formal/rocq/rewrite_extension/evidence/20261202-selected-layout-source-batch-r1",
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "source_inputs": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "prattail/Cargo.toml",
+    "grammar-core/Cargo.toml",
+    "rholang-runtime/Cargo.toml",
+    "prattail/src/wpda_owned/semantic_roster.rs",
+    "rholang-runtime/src/installed_flt/argument_plan.rs",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+    "grammar-core/src/runtime_source.rs",
+    "grammar-core/src/runtime_source/view.rs",
+    "grammar-core/src/runtime_source/view/tests.rs"
+  ],
+  "checks": [
+    {
+      "task": 14784,
+      "expectation": "confirmed",
+      "expected_tests": 16,
+      "expected_subcounts": {
+        "runtime_source.rs_existing": 3,
+        "carrier_tests_existing": 6,
+        "view_tests_existing": 4,
+        "new_accounted_view_properties": 3
+      },
+      "coverage": "Thirteen existing source, carrier, and view controls plus three new 64-case properties.",
+      "planned_properties": [
+        "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+        "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+        "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences"
+      ],
+      "cases_per_property": 64,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "runtime_source::",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "task": 14780,
+      "expectation": "confirmed",
+      "expected_tests": 8,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::semantic_roster::tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "task": 14780,
+      "expectation": "confirmed",
+      "expected_tests": 8,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::argument_plan_tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    }
+  ]
+}

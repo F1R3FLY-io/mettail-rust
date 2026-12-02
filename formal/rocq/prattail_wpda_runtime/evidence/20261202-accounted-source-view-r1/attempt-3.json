@@ -1,0 +1,111 @@
+{
+  "task_id": 14784,
+  "status": "failed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-02T19:59:11.780363+00:00",
+  "source": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+  "source_sha256": "487a67b111cc1a809c67c4cf4dfa679e57d741e1e453f28b0bb93acde4b6a5a8",
+  "assumptions_sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582",
+  "dependency_manifest_sha256": "1c2deb330ef39c87823e92ff0aae83c7dec0b228d43bc9f15b7592fc6b9eda48",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "restored_unchanged_dependency_closure": true,
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command output only",
+  "declarations": [
+    "guarded_view_step_erases_admission",
+    "view_refusal_stops_before_later_effects",
+    "refused_initial_reservation_has_no_push",
+    "refused_view_is_terminal",
+    "complete_guarded_stream_erases_admission"
+  ],
+  "commands": [
+    {
+      "role": "restore-moniker",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite/MonikerLeafOperations.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.066,
+      "log": "attempt-3-command-1.log",
+      "log_sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "role": "restore-source-view",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/OwnedSynthesizedActions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.665,
+      "log": "attempt-3-command-2.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "restore-reduction-projection",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/OwnedReductionSourceProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.465,
+      "log": "attempt-3-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.565,
+      "log": "attempt-3-command-4.log",
+      "log_sha256": "3d98458f569862a11b5cf6c952c0624dbe5d4d10eae3073a145dac4450206cd2"
+    }
+  ],
+  "log": "attempt-3.log",
+  "error": "Command refused with exit code 1",
+  "elapsed_seconds": 2.761,
+  "log_sha256": "f06b6c237816801368ea2f82b6f5423626ef345aa2b48f7b176b95b40cf0fd7d",
+  "dependency_objects": [
+    {
+      "module": "IntegratedRewrite.MonikerLeafOperations",
+      "sha256": "f2d301cc0f0e3a480cc9299f8ad66df2399073fc2e084efd798f81a42a6d54ec"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedSynthesizedActions",
+      "sha256": "bbf119bae304c5c48a1f5c41cdd76421b2b3d3cd5a8ebb5c586172af918a8620"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedReductionSourceProjection",
+      "sha256": "13677951e0e8177c49db0603f2b8ff54d17c8b2b4fbb4c07ac649fdefac5b6ea"
+    }
+  ]
+}

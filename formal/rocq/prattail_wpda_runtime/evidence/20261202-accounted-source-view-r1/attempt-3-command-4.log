@@ -1,0 +1,13 @@
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v", line 293, characters 52-59:
+Error:
+In environment
+source : Store
+maximum : nat
+allocate : Reservation -> bool
+Context : Type
+admit : Site -> Context -> option Context
+context : Context
+H : admit (ReserveTasks 1) context = None
+The term "context" has type "Context" while it is expected to have type
+ "Call".
+

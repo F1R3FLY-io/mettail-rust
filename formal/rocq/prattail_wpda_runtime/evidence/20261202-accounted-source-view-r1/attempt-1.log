@@ -1,0 +1,22 @@
+{"command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite/MonikerLeafOperations.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite/MonikerLeafOperations.v"], "exit_code": 0, "seconds": 1.066}
+{"command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v", line 2, characters 0-95:
+Error:
+Compiled library PrattailWpdaRuntime.OwnedSynthesizedActions (in file /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/OwnedSynthesizedActions.vo) makes inconsistent assumptions over library IntegratedRewrite.MonikerLeafOperations
+
+{"command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14784-source-budget/work/PrattailWpdaRuntime/AccountedRuntimeSourceView.v"], "exit_code": 1, "seconds": 0.314}

@@ -1,0 +1,148 @@
+{
+  "task_id": 14784,
+  "status": "prepared-not-run",
+  "files": [
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source/view.rs",
+      "sha256": "60e2489ab4614174866f07773c34c64921c6f009caa3498e0be073ed4ba19cae"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/grammar-core/src/runtime_source.rs",
+      "sha256": "3a15ac33bd00a7eb0a4afa272613db4a60553489699b08c3c1ce29a9c8c0e6b2"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "target": "PrattailWpdaRuntime/OwnedSynthesizedActions.v"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+      "target": "PrattailWpdaRuntime/OwnedReductionSourceProjection.v"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+      "sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "target": "IntegratedRewrite/MonikerLeafOperations.v"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteFieldLayoutCallbacks.v",
+      "sha256": "ce05086977b817952e3a83fe0d6b96f33b781da82c2938d8879445d644c8e793"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/RewriteReflectedNativeSourceCalls.v",
+      "sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+      "sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedSynthesizedActions.vo",
+      "sha256": "f40a8a976324d7c3cd6f49ffed70f7cb66034137508077550dc8b181955f8316",
+      "target": "PrattailWpdaRuntime/OwnedSynthesizedActions.vo"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/owned-synthesized-actions-proof/PrattailWpdaRuntime/OwnedReductionSourceProjection.vo",
+      "sha256": "791fbb3b8d494b0b2bca62a8570b42b9399298a4f02df9abb9fa1d9f4462ec17",
+      "target": "PrattailWpdaRuntime/OwnedReductionSourceProjection.vo"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+      "sha256": "ecde5041ac1dd67ae9f4d95c7860550b8f319981a1d61d456d8f0687ef56908b",
+      "publication_required_before_run": true
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceViewAssumptions.v",
+      "sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582",
+      "publication_required_before_run": true
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/property-maps/AccountedRuntimeSourceView.json",
+      "sha256": "df9e17a1282043370c150c7a3cb5bb6b650db54c01d702ee0c9e9b3b46b1167f",
+      "publication_required_before_run": true
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/docs/work-logs/2026-12-02-task-14784-accounted-source-view.md",
+      "sha256": "d4d2f4c666aeb43bc214b90f61b6fad91122801d494e4c9f79740403cb9861f7",
+      "publication_required_before_run": true
+    }
+  ],
+  "drafts": [
+    {
+      "path": "AccountedRuntimeSourceView.v",
+      "sha256": "ecde5041ac1dd67ae9f4d95c7860550b8f319981a1d61d456d8f0687ef56908b"
+    },
+    {
+      "path": "AccountedRuntimeSourceViewAssumptions.v",
+      "sha256": "1e4856d35731905be5b84c366c5416633b32b9ffdf1a7c32607e2c1e7a504582"
+    },
+    {
+      "path": "property-map.json",
+      "sha256": "df9e17a1282043370c150c7a3cb5bb6b650db54c01d702ee0c9e9b3b46b1167f"
+    },
+    {
+      "path": "model-boundary.md",
+      "sha256": "bb29db41a047c2b1ba28ead44985c659b2b414c1640430d46be35509e8e6da8f"
+    },
+    {
+      "path": "plan.md",
+      "sha256": "3f944c2751ff923eff578e8075803b59f5f74462f56339068f433b2f859150d1"
+    },
+    {
+      "path": "check.py",
+      "sha256": "5f2fde61e112a0d48a5af5dfea467058e9fd170c706a8f18a941767c5969a27c"
+    },
+    {
+      "path": "work-log.md",
+      "sha256": "d4d2f4c666aeb43bc214b90f61b6fad91122801d494e4c9f79740403cb9861f7"
+    }
+  ],
+  "declarations": [
+    "guarded_view_step_erases_admission",
+    "view_refusal_stops_before_later_effects",
+    "refused_initial_reservation_has_no_push",
+    "refused_view_is_terminal",
+    "complete_guarded_stream_erases_admission"
+  ],
+  "missing_checked_object": {
+    "module": "IntegratedRewrite.MonikerLeafOperations",
+    "receipt_object_sha256": "8d032f39a4e73b72df7858ae1681fa664a006ad65962152dbbc7997be01f2045",
+    "rejected_old_mtl_object_sha256": "50d580c20322549bac55e45b81a7aa6930515575f7bd4a9e9a56faa21c836512",
+    "policy": "Compile only the exact unchanged pinned source when the root supplies the explicit restoration flag. Reuse both existing Prattail objects. Let coqc/coqchk reject a dependency inconsistency."
+  },
+  "durable_publication": [
+    [
+      "AccountedRuntimeSourceView.v",
+      "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v"
+    ],
+    [
+      "AccountedRuntimeSourceViewAssumptions.v",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/AccountedRuntimeSourceViewAssumptions.v"
+    ],
+    [
+      "property-map.json",
+      "formal/rocq/prattail_wpda_runtime/property-maps/AccountedRuntimeSourceView.json"
+    ],
+    [
+      "work-log.md",
+      "docs/work-logs/2026-12-02-task-14784-accounted-source-view.md"
+    ]
+  ]
+}
