@@ -1,0 +1,28 @@
+{
+  "task": 14781,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-elab",
+    "--lib",
+    "schema::stored_layouts_tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 3,
+  "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+  "started_at": 1796251760.8313506,
+  "seconds": 39.147,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+  "log": "rust-r1-check-1.log",
+  "log_sha256": "bf9560397abbf3065ba5d9460677c67b298132f5e68430881a11b90caa4a43dd"
+}

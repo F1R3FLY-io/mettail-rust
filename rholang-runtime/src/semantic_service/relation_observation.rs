@@ -348,7 +348,7 @@ fn normalize_relation<C: FnMut() -> bool>(
                 "whole relation returned a different execution result",
             ));
         },
-        SemanticTransitionDecision::Refuted(reason) => {
+        SemanticTransitionDecision::Refuted { reason, .. } => {
             return Err(InstalledSemanticError::Refuted(reason));
         },
         SemanticTransitionDecision::Undetermined { reason, .. } => {

@@ -81,7 +81,9 @@ fn completed(
         SemanticTransitionDecision::Undetermined { reason, .. } => {
             panic!("scoped execution: {reason:?}")
         },
-        SemanticTransitionDecision::Refuted(reason) => panic!("scoped execution: {reason:?}"),
+        SemanticTransitionDecision::Refuted { reason, .. } => {
+            panic!("scoped execution: {reason:?}")
+        },
         _ => panic!("named action must return its own completed frame"),
     }
 }
@@ -100,7 +102,10 @@ fn assert_unpublished(image: &TheorySemanticImageV1, input: impl Fn() -> Semanti
             },
             || false,
         ),
-        SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+        SemanticTransitionDecision::Refuted {
+            reason: SemanticMatchRefutation::PremiseRefuted,
+            ..
+        }
     ));
     let (decision, work) = matcher.execute_rewrite_step_roster_accounted(
         SemanticRelationExecutionRequest {

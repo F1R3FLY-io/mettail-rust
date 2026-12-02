@@ -253,7 +253,9 @@ fn constructed(
     );
     let steps = match decision {
         SemanticTransitionDecision::ProvenSteps(steps) => steps,
-        SemanticTransitionDecision::Refuted(reason) => panic!("source builder refused: {reason:?}"),
+        SemanticTransitionDecision::Refuted { reason, .. } => {
+            panic!("source builder refused: {reason:?}")
+        },
         SemanticTransitionDecision::Undetermined { reason, .. } => {
             panic!("source builder unfinished: {reason:?}")
         },

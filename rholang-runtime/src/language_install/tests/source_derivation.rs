@@ -184,7 +184,7 @@ impl InstalledRegex {
             SemanticTransitionDecision::Undetermined { reason, work, .. } => {
                 panic!("full Regex roster undetermined: {reason:?}, work={work}")
             },
-            SemanticTransitionDecision::Refuted(reason) => {
+            SemanticTransitionDecision::Refuted { reason, .. } => {
                 panic!("full Regex roster refuted: {reason:?}")
             },
             _ => panic!("expected an exhaustive one-step roster"),

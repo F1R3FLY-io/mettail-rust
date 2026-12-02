@@ -403,7 +403,7 @@ fn steps(
         SemanticTransitionDecision::Undetermined { reason, .. } => {
             panic!("finite family execution was undetermined: {reason:?}")
         },
-        SemanticTransitionDecision::Refuted(reason) => {
+        SemanticTransitionDecision::Refuted { reason, .. } => {
             panic!("family execution was refused: {reason:?}")
         },
         _ => panic!("relation step must return a complete roster"),

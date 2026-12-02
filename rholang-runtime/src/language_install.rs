@@ -5256,7 +5256,9 @@ pub(crate) mod tests {
                 | SemanticTransitionDecision::ProvenSteps(_) => {
                     panic!("named action unexpectedly returned a different execution result")
                 },
-                SemanticTransitionDecision::Refuted(reason) => panic!("kernel refuted: {reason:?}"),
+                SemanticTransitionDecision::Refuted { reason, .. } => {
+                    panic!("kernel refuted: {reason:?}")
+                },
                 SemanticTransitionDecision::Undetermined { reason, work, .. } => {
                     panic!("kernel undetermined: {reason:?} after {work}")
                 },
@@ -5614,7 +5616,7 @@ pub(crate) mod tests {
                     | SemanticTransitionDecision::ProvenSteps(_) => {
                         panic!("named action unexpectedly returned a different execution result")
                     },
-                    SemanticTransitionDecision::Refuted(reason) => {
+                    SemanticTransitionDecision::Refuted { reason, .. } => {
                         panic!("deep rule refuted: {reason:?}")
                     },
                     SemanticTransitionDecision::Undetermined { reason, work, .. } => {

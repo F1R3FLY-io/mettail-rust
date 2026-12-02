@@ -1,0 +1,30 @@
+{
+  "task": 8995,
+  "command": [
+    "cargo",
+    "check",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime/rholang-runtime",
+    "--tests"
+  ],
+  "expected_tests": 0,
+  "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+  "started_at": 1796253319.2512164,
+  "seconds": 2.953,
+  "exit_code": 0,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [],
+  "inputs": "rust-r3-inputs.json",
+  "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+  "log": "rust-r3-check-4.log",
+  "log_sha256": "54b6e6d39b58bf2da96166a59b0b21f6f6c80e7f4d5c131cb15e303da332d207"
+}

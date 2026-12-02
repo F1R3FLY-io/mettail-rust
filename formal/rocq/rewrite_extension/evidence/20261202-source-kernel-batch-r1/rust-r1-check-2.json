@@ -1,0 +1,29 @@
+{
+  "task": 14781,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-elab",
+    "--lib",
+    "core_value::tests::structural_arm_rejects_every_stale_identity_before_reinterpretation",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+  "started_at": 1796251799.978347,
+  "seconds": 3.878,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+  "log": "rust-r1-check-2.log",
+  "log_sha256": "c29b9948ad691a24d5261cf56407ff9970bcd21b0319c84809aadf60026553ea"
+}

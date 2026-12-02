@@ -786,7 +786,7 @@ fn prepare_semantic_results<C: FnMut() -> bool>(
                 "named action returned a different execution result",
             ));
         },
-        SemanticTransitionDecision::Refuted(reason) => {
+        SemanticTransitionDecision::Refuted { reason, .. } => {
             return Err(InstalledSemanticError::Refuted(reason));
         },
         SemanticTransitionDecision::Undetermined { reason, .. } => {
@@ -1337,7 +1337,7 @@ fn prepare_native_predicate_results<C: FnMut() -> bool>(
                 "whole relation returned a different execution result",
             ));
         },
-        SemanticTransitionDecision::Refuted(reason) => {
+        SemanticTransitionDecision::Refuted { reason, .. } => {
             return Err(InstalledSemanticError::Refuted(reason));
         },
         SemanticTransitionDecision::Undetermined { reason, .. } => {

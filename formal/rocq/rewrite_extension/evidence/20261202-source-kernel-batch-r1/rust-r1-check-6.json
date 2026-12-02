@@ -1,0 +1,28 @@
+{
+  "task": 8995,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--lib",
+    "rewrite_step_roster",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 4,
+  "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+  "started_at": 1796251888.852806,
+  "seconds": 2.314,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+  "log": "rust-r1-check-6.log",
+  "log_sha256": "3df8870b6ad5067bee8efb2bc49c8970fa754492d3edab95f722e7b4f2b7a04c"
+}

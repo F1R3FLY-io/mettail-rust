@@ -1,0 +1,122 @@
+[
+  {
+    "task": 8995,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "theory_image_compiler::tests::evidence::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+    "started_at": 1796253277.2853484,
+    "seconds": 41.452,
+    "exit_code": 0,
+    "passed": 3,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 204 filtered out; finished in 0.46s"
+    ],
+    "inputs": "rust-r3-inputs.json",
+    "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+    "log": "rust-r3-check-1.log",
+    "log_sha256": "6d6b87ec059614cac88ec28f4b1fdb25733cd19fcfb207af121a091b808c0ecf"
+  },
+  {
+    "task": 8995,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "semantic_transition_kernel::tests::evidence::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+    "started_at": 1796253318.7378051,
+    "seconds": 0.185,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.00s"
+    ],
+    "inputs": "rust-r3-inputs.json",
+    "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+    "log": "rust-r3-check-2.log",
+    "log_sha256": "4ddd6e2b32c979dfc0eb50ed47e290bbeae59f9fd8e024becc3240a060684434"
+  },
+  {
+    "task": 8995,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "rewrite_step_roster",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4,
+    "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+    "started_at": 1796253318.9229789,
+    "seconds": 0.328,
+    "exit_code": 0,
+    "passed": 4,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 203 filtered out; finished in 0.14s"
+    ],
+    "inputs": "rust-r3-inputs.json",
+    "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+    "log": "rust-r3-check-3.log",
+    "log_sha256": "efa682c557b08ee232d0b775612ad3c4d3f793230c1fe2b2ab8e7d8ce41e232f"
+  },
+  {
+    "task": 8995,
+    "command": [
+      "cargo",
+      "check",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime",
+      "--tests"
+    ],
+    "expected_tests": 0,
+    "head": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+    "started_at": 1796253319.2512164,
+    "seconds": 2.953,
+    "exit_code": 0,
+    "passed": 0,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [],
+    "inputs": "rust-r3-inputs.json",
+    "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+    "log": "rust-r3-check-4.log",
+    "log_sha256": "54b6e6d39b58bf2da96166a59b0b21f6f6c80e7f4d5c131cb15e303da332d207"
+  }
+]

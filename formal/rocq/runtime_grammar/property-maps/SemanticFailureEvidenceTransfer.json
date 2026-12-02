@@ -3,11 +3,18 @@
   "public_id": "mettail-m1-lookahead-kernel-evidence",
   "agent_id": "codex-m1-kernel-evidence",
   "scope": "Transfer existing owned one-step premise evidence at terminal refusal. Preserve successful outcomes and exhaustive no-successor meaning.",
-  "status": "draft-before-proof-and-rust",
+  "status": "scoped-validation-passed",
   "progress": [
     31675,
     31678,
-    31679
+    31679,
+    31686,
+    31692,
+    31693,
+    31695,
+    31700,
+    31704,
+    31709
   ],
   "model": {
     "path": "formal/rocq/runtime_grammar/theories/SemanticFailureEvidenceTransfer.v",
@@ -17,11 +24,12 @@
       "evidence_erasure_preserves_the_existing_decision",
       "failure_transfer_is_terminal_and_effect_free"
     ],
-    "checked": false,
+    "checked": true,
     "receipt_types": "Opaque type parameters Premise, Step, and JudgmentProofWitness. No receipt field is read.",
     "imports": [
       "Stdlib.Lists.List"
-    ]
+    ],
+    "checked_before_rust": true
   },
   "new_invariants": [
     {
@@ -102,27 +110,39 @@
   "properties": [
     {
       "name": "generated_step_evidence_requires_exhaustive_no_successor",
-      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
-      "status": "planned",
-      "cases": 64
+      "file": "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs",
+      "status": "passed",
+      "cases": 64,
+      "validation_receipts": [
+        "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-1.json"
+      ]
     },
     {
       "name": "generated_step_refusal_retains_owned_premise_receipts",
-      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
-      "status": "planned",
-      "cases": 64
+      "file": "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs",
+      "status": "passed",
+      "cases": 64,
+      "validation_receipts": [
+        "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-1.json"
+      ]
     },
     {
       "name": "generated_step_cancellation_retains_owned_evidence",
-      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
-      "status": "planned",
-      "cases": 64
+      "file": "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs",
+      "status": "passed",
+      "cases": 64,
+      "validation_receipts": [
+        "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-1.json"
+      ]
     },
     {
       "name": "generated_step_allocation_refusal_moves_existing_evidence",
-      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
-      "status": "planned",
-      "cases": 64
+      "file": "dovetail-runtime/src/semantic_transition_kernel/tests/evidence.rs",
+      "status": "passed",
+      "cases": 64,
+      "validation_receipts": [
+        "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-2.json"
+      ]
     }
   ],
   "owner_projection": {
@@ -172,7 +192,541 @@
   ],
   "source_snapshot_meaning": "Preimplementation correspondence inputs. These hashes are not a Rust validation result.",
   "proof_receipt": "formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/proof-before-rust.json",
-  "proof_status": "pending",
-  "rust_status": "not-started",
-  "final_campaign_acceptance": "deferred"
+  "proof_status": "passed",
+  "rust_status": "scoped-validation-passed",
+  "final_campaign_acceptance": "deferred",
+  "proof_receipt_sha256": "51d5ce6a1cbf5290a9b20d74ae8834611f36ac2b3f655513c1e4b738583d407b",
+  "proof_checkpoint": "9ad9ee286c697d218e49baef71deb3009bd5a65d",
+  "implementation_sources": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "before_sha256": "425f16c1820a0c04c98851a3fdaca7c34279d4d2ccf42cfac3593406bccd3ed0",
+      "draft_sha256": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs",
+      "before_sha256": null,
+      "draft_sha256": "1f6213c975d3ff04b325a7dbe758a0c26be43858c2f54505b4e82c334c657de2"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/evidence.rs",
+      "before_sha256": null,
+      "draft_sha256": "f9d201bed2503abd2ede0815217aa51c9aff126b8d252d2472ff8f0ada475e68"
+    },
+    {
+      "path": "dovetail-runtime/tests/rewrite_families.rs",
+      "before_sha256": "97dd8a9c5e22ce23e650b3d9fa6c8c12d33c760b9b9df63f30c0066c156e6950",
+      "draft_sha256": "e1b1a2e7ed50381be6d05468afc9e19a4ce84e268d5a5fb378e166c07d9924c0"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "before_sha256": "05f8666b08625ebae023d9906946b3b2ec50c3d8667edc64916e433d16a35f71",
+      "draft_sha256": "d71d6f802980585a84a1fdc3055485a5a26ea34181ee044ae4255cc6a49c861f"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/source_grade_binding.rs",
+      "before_sha256": "7d50583af7033f59380260eb4bcfd9749c612124d1fe867373326bfaeff6d093",
+      "draft_sha256": "ac3df4f70e8c150775201687c808d644c2f2e3f49f7b602ea681fa23cafb8c35"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/source_frame_scope.rs",
+      "before_sha256": "5acbb557a3cc523054766cd106ed929ce64240d94b42cd09bcdd0d18133de1f8",
+      "draft_sha256": "99985809afed276f41d87d3ac8cea86d05a1344f5c3de2fb975d06d6929a3050"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs",
+      "before_sha256": "1259b0563595cd4db081a982343d46c70c72d326406d803ffb33ef99bab83940",
+      "draft_sha256": "f508921ece11e1c72aa90f971223cc77b92cdfe6ed2f7b419805fa54e89b9e5d"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs",
+      "before_sha256": "6b85e839d6cb3fa179f609ef86f047a2a69183afd4b62525b3b84089061b9a1a",
+      "draft_sha256": "7e1f1c29f4b42bc242afdf0d912028e8666a4f5e31b32908cdba7789af4d0189"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service/relation_observation.rs",
+      "before_sha256": "4c3841dd0b30376b42340eac97ba7204e383c685279e41b42e137898ebcc2e06",
+      "draft_sha256": "27b269b634d43f95d599b8d8a00f2cccc2d589bca2823483da4c51b5ad760cc3"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "before_sha256": "2eb84719e9456c5483e211b7d81854c788ac286e0cb3d3daf86a9ab364fd0a76",
+      "draft_sha256": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb"
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "before_sha256": "ffd15b013f4e79631cf64474ac2cb4e840d8b05509df5ce999d088950bca59b9",
+      "draft_sha256": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "before_sha256": "c5a263e2118a41d392cdab8031dd5d1d66a802e7c97783ed1c9a8e326f5ec03f",
+      "draft_sha256": "ac3a6906d161221130658a30649a8531341f315d17623faca37d33cf859bd859"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_derivation.rs",
+      "before_sha256": "819f79867c56d64edd4c14485a347025a13c7ceeee46fe93e1af680054a55c8d",
+      "draft_sha256": "849664b284e8689b7ae823af78591439ce60d0eca8a77b74b69eadbf499e5244"
+    }
+  ],
+  "implementation_source_meaning": "Exact base and scratch draft hashes. These hashes do not assert Rust test success.",
+  "source_review": {
+    "early_failure": "Entry attaches no owner while all phase slots are empty. Non-step failures retain None.",
+    "returned_receipts": "Intrinsic, complete judgment bundle, and proven guard receipt move into pending ownership before binding, child clone, or work absorption.",
+    "recovery": "Both consuming insertion helpers return their exact owned input on failure. The caller restores its pending, active, or fork slot.",
+    "preparation": "All exact-key and byte copies finish before taking the current completed row. Sorting and emission order are unchanged.",
+    "publication": "All remap and grade checks finish before taking the current step. Only complete success moves the occurrence vector into the public result.",
+    "visitor": "The visitor exposes borrowed existing receipt slices. It retains phase order and empty groups without exposing graph rows.",
+    "caller_forwarding": "The one-step service forwards the complete decision and work pair. Other routes retain their existing error mappings.",
+    "allocation_property_limit": "A real capacity-overflow error reaches the same private transfer helper. The test does not inject process-wide allocator failure."
+  },
+  "rust_validation": {
+    "receipts": [
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-4.json",
+        "sha256": "f8a5ace6ba52f193bac8509c0adc59d3e7d7f88a7fe95133649ce8a94c72e266",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "theory_image_compiler::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+        "log": "rust-r1-check-4.log",
+        "log_sha256": "3df8870b6ad5067bee8efb2bc49c8970fa754492d3edab95f722e7b4f2b7a04c",
+        "seconds": 2.4
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-5.json",
+        "sha256": "dee1ee6044e41daa121daa093822f2427ca00c39220f1d777d5eea41d9957f26",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "semantic_transition_kernel::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+        "log": "rust-r1-check-5.log",
+        "log_sha256": "3df8870b6ad5067bee8efb2bc49c8970fa754492d3edab95f722e7b4f2b7a04c",
+        "seconds": 2.264
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-6.json",
+        "sha256": "6a7b0934653d9d84f14c210c792e001b66dbe6daf27debd81802f5650c9f9ca2",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "rewrite_step_roster",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+        "log": "rust-r1-check-6.log",
+        "log_sha256": "3df8870b6ad5067bee8efb2bc49c8970fa754492d3edab95f722e7b4f2b7a04c",
+        "seconds": 2.314
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-7.json",
+        "sha256": "98d4a185a85355bd23b8b383ba051ec7dced2eb47c0f2301401f5dddd8ade55c",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--test",
+          "lookahead_kernel_diff",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+        "log": "rust-r1-check-7.log",
+        "log_sha256": "c4e4a9fe79cd0ee91097dc9d631dc00a1536931f6e4b10c4c0c94eda044fb36d",
+        "seconds": 3.956
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-8.json",
+        "sha256": "9d73b06e6ec3f438e2806c85901115e0915b5a095908d2acd9cc864cbd147077",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime/rholang-runtime",
+          "--tests"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+        "log": "rust-r1-check-8.log",
+        "log_sha256": "3e167fe869ea47a2941d935f1dc4663230db6e20de5a0cc12704b8111e5ed005",
+        "seconds": 139.263
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-3.json",
+        "sha256": "851607a8b2de93bb11297f2a8d348d11e689e2aaeec2aedb40e409b521a6396e",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "theory_image_compiler::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r2-inputs.json",
+        "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+        "log": "rust-r2-check-3.log",
+        "log_sha256": "0531ccd09ff23990f98e8ca4c62de05ea04799d3fb4d47665ee38fbeb2afdadb",
+        "seconds": 8.902
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-4.json",
+        "sha256": "d01c91f004e8de8035b55d5faf5930c35676ee81570570f192edcb6814ee1bc5",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "semantic_transition_kernel::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r2-inputs.json",
+        "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+        "log": "rust-r2-check-4.log",
+        "log_sha256": "ab0e2505748894c450f605d0061df2e6ea53117306d936ba9cb5db9d07720109",
+        "seconds": 2.761
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-5.json",
+        "sha256": "0d961f6a21f612d6c6b933e515a71c01b51234eb5ceeaae984588aee4b47a48d",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "rewrite_step_roster",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r2-inputs.json",
+        "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+        "log": "rust-r2-check-5.log",
+        "log_sha256": "ab0e2505748894c450f605d0061df2e6ea53117306d936ba9cb5db9d07720109",
+        "seconds": 2.8
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-6.json",
+        "sha256": "113167b29550be4fa334ed0da05c8108cd4f6d764f605809d7174c46ec1a3bb8",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--test",
+          "lookahead_kernel_diff",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r2-inputs.json",
+        "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+        "log": "rust-r2-check-6.log",
+        "log_sha256": "11ddeb01afd52594228d0cf143ae9c50b218765787003ab1c155dcbe5cd9e507",
+        "seconds": 2.839
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-7.json",
+        "sha256": "bae6de39df9367bb5e74c78c5734d2e4844bbb2733e561a4161fd6680c8dded7",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime/rholang-runtime",
+          "--tests"
+        ],
+        "status": "failed",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r2-inputs.json",
+        "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+        "log": "rust-r2-check-7.log",
+        "log_sha256": "4d884666402311ad5a7197760827c9b952f3a039d433e1d78213171ac2263e75",
+        "seconds": 308.672
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-1.json",
+        "sha256": "2c4ccdf1b1b96c393e23a6361b639d8b1115092730853cb95219845021be103b",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "theory_image_compiler::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 3,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r3-inputs.json",
+        "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+        "log": "rust-r3-check-1.log",
+        "log_sha256": "6d6b87ec059614cac88ec28f4b1fdb25733cd19fcfb207af121a091b808c0ecf",
+        "seconds": 41.452
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-2.json",
+        "sha256": "9bc869f5a48f98f8962d57eb20a878c30057dc8ee4edf5f08dab8a5ef357cb7c",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "semantic_transition_kernel::tests::evidence::",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r3-inputs.json",
+        "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+        "log": "rust-r3-check-2.log",
+        "log_sha256": "4ddd6e2b32c979dfc0eb50ed47e290bbeae59f9fd8e024becc3240a060684434",
+        "seconds": 0.185
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-3.json",
+        "sha256": "e0057c5199609103293b3ad79c6524cda9dc715430c1a764ab4cc0f2f0d9037e",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "--lib",
+          "rewrite_step_roster",
+          "--",
+          "--test-threads=1"
+        ],
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 4,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r3-inputs.json",
+        "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+        "log": "rust-r3-check-3.log",
+        "log_sha256": "efa682c557b08ee232d0b775612ad3c4d3f793230c1fe2b2ab8e7d8ce41e232f",
+        "seconds": 0.328
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-4.json",
+        "sha256": "fda707297599e80bf957e5d6092cbe57e5e82bfb85b04370371b0c720694802c",
+        "command": [
+          "cargo",
+          "check",
+          "--locked",
+          "-p",
+          "dovetail-runtime",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime/rholang-runtime",
+          "--tests"
+        ],
+        "status": "passed",
+        "exit_code": 0,
+        "passed": 0,
+        "failed": 0,
+        "source_unchanged": true,
+        "inputs": "rust-r3-inputs.json",
+        "inputs_sha256": "91d1a28a5c19ab0648b950d0b68deb63b36ec50d4b8c78bed18d7d0c1f00509d",
+        "log": "rust-r3-check-4.log",
+        "log_sha256": "54b6e6d39b58bf2da96166a59b0b21f6f6c80e7f4d5c131cb15e303da332d207",
+        "seconds": 2.953
+      }
+    ],
+    "history": [
+      "R1 library checks stopped at the independent source-layout Display compile error. No kernel test ran in those checks.",
+      "R2 library checks stopped at one unchanged tuple Refuted pattern in the stored-fields test. No property result was produced.",
+      "Progress 31709 records the one-pattern correction. It preserves the assertion and existing diagnostic."
+    ],
+    "scope": "Use each receipt only for its exact command and frozen source manifest. Final campaign acceptance remains deferred.",
+    "library_controls": [
+      "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-3.json"
+    ],
+    "integration_controls": [
+      "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-6.json"
+    ],
+    "caller_typechecks": [
+      "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r3-check-4.json"
+    ],
+    "distinct_scoped_tests": 13,
+    "new_generated_cases": 256
+  },
+  "applied_source_snapshot": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs",
+      "sha256": "1f6213c975d3ff04b325a7dbe758a0c26be43858c2f54505b4e82c334c657de2"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/evidence.rs",
+      "sha256": "f9d201bed2503abd2ede0815217aa51c9aff126b8d252d2472ff8f0ada475e68"
+    },
+    {
+      "path": "dovetail-runtime/tests/rewrite_families.rs",
+      "sha256": "e1b1a2e7ed50381be6d05468afc9e19a4ce84e268d5a5fb378e166c07d9924c0"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "9524a7419c7c9e0decaa868e446ab8d527c1e10643eb48c7fcf475e7de1b0d14"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/source_grade_binding.rs",
+      "sha256": "ac3df4f70e8c150775201687c808d644c2f2e3f49f7b602ea681fa23cafb8c35"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/source_frame_scope.rs",
+      "sha256": "99985809afed276f41d87d3ac8cea86d05a1344f5c3de2fb975d06d6929a3050"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs",
+      "sha256": "f508921ece11e1c72aa90f971223cc77b92cdfe6ed2f7b419805fa54e89b9e5d"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs",
+      "sha256": "7e1f1c29f4b42bc242afdf0d912028e8666a4f5e31b32908cdba7789af4d0189"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service/relation_observation.rs",
+      "sha256": "27b269b634d43f95d599b8d8a00f2cccc2d589bca2823483da4c51b5ad760cc3"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb"
+    },
+    {
+      "path": "rholang-runtime/src/language_install.rs",
+      "sha256": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "sha256": "ac3a6906d161221130658a30649a8531341f315d17623faca37d33cf859bd859"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_derivation.rs",
+      "sha256": "849664b284e8689b7ae823af78591439ce60d0eca8a77b74b69eadbf499e5244"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "sha256": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de"
+    }
+  ],
+  "applied_source_snapshot_meaning": "Current applied source hashes. Test authority remains the immutable per-command input manifest.",
+  "commit_scope": {
+    "compiler_hunks": "Include only the evidence test-module hook and mechanical SemanticTransitionDecision refusal patterns. Omit the independent 14781 stored-layout compiler hunk.",
+    "tested_source": "The shared input manifests retain the exact combined source hashes. Do not rewrite them to match the isolated commit.",
+    "stored_field_test": {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "sha256": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de",
+      "change": "One tuple-to-struct refusal pattern. The existing diagnostic and oracle are unchanged."
+    }
+  }
 }

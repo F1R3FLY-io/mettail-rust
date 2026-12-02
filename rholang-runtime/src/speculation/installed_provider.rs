@@ -467,7 +467,7 @@ impl CheckedGuestProvider for InstalledCheckedGuestProvider {
                 SemanticTransitionDecision::Undetermined { .. } => {
                     return Err(refuse("installed lookahead rewrite roster is undetermined"));
                 },
-                SemanticTransitionDecision::Refuted(_) => {
+                SemanticTransitionDecision::Refuted { .. } => {
                     return Err(refuse("installed lookahead rewrite roster was refuted"));
                 },
                 _ => {

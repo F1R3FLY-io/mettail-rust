@@ -1544,10 +1544,10 @@ impl SemanticTransitionMatcher {
         let SemanticTransitionDecision::Proven(proven) = decision else {
             return (
                 match decision {
-                    SemanticTransitionDecision::Refuted(reason) => {
+                    SemanticTransitionDecision::Refuted { reason: reason, .. } => {
                         SemanticProjectionDecision::Refuted(reason)
                     },
-                    SemanticTransitionDecision::Undetermined { reason, work, stats } => {
+                    SemanticTransitionDecision::Undetermined { reason, work, stats, .. } => {
                         SemanticProjectionDecision::Undetermined { reason, work, stats }
                     },
                     SemanticTransitionDecision::ProvenRelation(_)
@@ -3412,7 +3412,15 @@ impl SemanticTransitionMatcher {
     {
         let mut work = request.input.admission_work;
         let mut stats = SetAutomatonStats::default();
-        let decision = (|| {
+        let retain_evidence =
+            matches!(request.selection, SemanticExecutionSelection::RewriteStep(_));
+        let mut active = None;
+        let mut fork = None;
+        let mut pending = None;
+        let mut judgments = None;
+        let mut frontier = VecDeque::new();
+        let mut completed = Vec::new();
+        let mut decision = (|| {
             let SemanticExecutionRequest {
                 image,
                 cost_image,
@@ -3433,6 +3441,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::WorkBudgetExhausted,
                     work: 0,
                     stats: SetAutomatonStats::default(),
+                    evidence: None,
                 };
             }
             let initial_nodes = egraph.node_count();
@@ -3442,6 +3451,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::OutputLimitExceeded,
                     work: prefix_work,
                     stats: SetAutomatonStats::default(),
+                    evidence: None,
                 };
             };
             if !egraph.set_additional_node_budget(private_node_limit) {
@@ -3449,6 +3459,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::OutputLimitExceeded,
                     work: prefix_work,
                     stats: SetAutomatonStats::default(),
+                    evidence: None,
                 };
             }
             let (matches, action_image) = match selection {
@@ -3475,18 +3486,24 @@ impl SemanticTransitionMatcher {
                         match_work,
                         match_stats,
                     ) {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     }
                     let ProvenSemanticMatches { matches, .. } = match decision {
                         SemanticMatchDecision::Proven(matches) => matches,
                         SemanticMatchDecision::Refuted(reason) => {
-                            return SemanticTransitionDecision::Refuted(reason);
+                            return SemanticTransitionDecision::Refuted { reason, evidence: None };
                         },
                         SemanticMatchDecision::Undetermined { reason, .. } => {
                             return SemanticTransitionDecision::Undetermined {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -3495,6 +3512,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                             work,
                             stats,
+                            evidence: None,
                         };
                     }
                     let Some(action_image) = image
@@ -3506,6 +3524,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                             work,
                             stats,
+                            evidence: None,
                         };
                     };
                     (Some(matches), Some(action_image))
@@ -3534,7 +3553,12 @@ impl SemanticTransitionMatcher {
                         match_work,
                         match_stats,
                     ) {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     }
                     let matches = match decision {
                         SemanticMatchDecision::Proven(proven) => proven.matches,
@@ -3542,13 +3566,14 @@ impl SemanticTransitionMatcher {
                             Vec::new()
                         },
                         SemanticMatchDecision::Refuted(reason) => {
-                            return SemanticTransitionDecision::Refuted(reason);
+                            return SemanticTransitionDecision::Refuted { reason, evidence: None };
                         },
                         SemanticMatchDecision::Undetermined { reason, .. } => {
                             return SemanticTransitionDecision::Undetermined {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -3556,9 +3581,10 @@ impl SemanticTransitionMatcher {
                 },
                 SemanticExecutionSelection::RewriteRelation(_) => {
                     if !granted_rights.contains(LanguageRight::Reduce) {
-                        return SemanticTransitionDecision::Refuted(
-                            SemanticMatchRefutation::RequestRejected,
-                        );
+                        return SemanticTransitionDecision::Refuted {
+                            reason: SemanticMatchRefutation::RequestRejected,
+                            evidence: None,
+                        };
                     }
                     (None, None)
                 },
@@ -3568,6 +3594,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                     work,
                     stats,
+                    evidence: None,
                 };
             };
             if let Some(base_count) = projection_base_rule_count {
@@ -3576,6 +3603,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 };
                 if Some(image_fingerprint) != self.projected_execution_fingerprint
@@ -3587,6 +3615,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 }
             }
@@ -3627,6 +3656,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
                         work,
                         stats,
+                        evidence: None,
                     };
                 },
                 (TheoryResourceProfileV1::Uncosted, Some(_), _) => {
@@ -3634,13 +3664,19 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 },
             };
             let input = match clone_copy_slice(input_key.as_bytes()) {
                 Ok(input) => input,
                 Err(reason) => {
-                    return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                    return SemanticTransitionDecision::Undetermined {
+                        reason,
+                        work,
+                        stats,
+                        evidence: None,
+                    };
                 },
             };
             let normalization_policy = match (selection, action_image) {
@@ -3663,10 +3699,10 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 },
             };
-            let mut frontier = VecDeque::new();
             if let Some(matches) = matches {
                 if let Err(reason) = enqueue_action_matches(
                     image,
@@ -3676,10 +3712,14 @@ impl SemanticTransitionMatcher {
                     &mut frontier,
                     limits.frontier,
                 ) {
-                    return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                    return SemanticTransitionDecision::Undetermined {
+                        reason,
+                        work,
+                        stats,
+                        evidence: None,
+                    };
                 }
             }
-            let mut completed = Vec::new();
             if matches!(selection, SemanticExecutionSelection::RewriteRelation(_)) {
                 completed.push(CompletedActionBranch {
                     rule: None,
@@ -3696,15 +3736,23 @@ impl SemanticTransitionMatcher {
             let mut normal_forms = Vec::new();
             let mut fair_scheduler_visits = 0usize;
             loop {
-                while let Some(mut branch) = frontier.pop_front() {
+                while let Some(next_branch) = frontier.pop_front() {
+                    active = Some(next_branch);
+                    let mut branch = active.as_mut().unwrap();
                     if let Err(reason) = charge_work(&mut work, limits.work, &mut is_cancelled) {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     }
                     let Some(frame) = branch.frames.last_mut() else {
                         return SemanticTransitionDecision::Undetermined {
                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                             work,
                             stats,
+                            evidence: None,
                         };
                     };
                     let task = frame.pending.pop_front();
@@ -3718,6 +3766,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                             work,
                             stats,
+                            evidence: None,
                         };
                     };
 
@@ -3727,6 +3776,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                         let output = match instantiate_rule_term(
@@ -3752,6 +3802,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             },
                         };
@@ -3761,6 +3812,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             let grade_class = match instantiate_rule_term(
@@ -3786,6 +3838,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -3807,6 +3860,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -3820,6 +3874,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             }
@@ -3831,6 +3886,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::EGraphNodeBudgetExhausted,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                         let Some(frame) = branch.frames.pop() else {
@@ -3838,6 +3894,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         };
                         if let Some(return_to_parent) = frame.return_to_parent {
@@ -3846,6 +3903,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             if parent.rule != return_to_parent.parent_rule {
@@ -3853,6 +3911,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             if let Err(reason) = action_bind_new(
@@ -3864,9 +3923,10 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
-                            if let Err(reason) = push_premise_receipt(
+                            if let Err((reason, returned)) = push_premise_receipt(
                                 &mut branch,
                                 SemanticPremiseReceipt::Transition {
                                     rule: return_to_parent.parent_rule,
@@ -3875,19 +3935,25 @@ impl SemanticTransitionMatcher {
                                 },
                                 limits.proof_nodes,
                             ) {
+                                pending = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
-                            if let Err(reason) =
-                                push_action_branch(&mut frontier, branch, limits.frontier)
-                            {
+                            if let Err((reason, returned)) = push_action_branch(
+                                &mut frontier,
+                                active.take().unwrap(),
+                                limits.frontier,
+                            ) {
+                                active = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                         } else {
@@ -3896,6 +3962,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             if completed.try_reserve(1).is_err() {
@@ -3903,6 +3970,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::AllocationFailed,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             completed.push(CompletedActionBranch {
@@ -3911,10 +3979,11 @@ impl SemanticTransitionMatcher {
                                 grade,
                                 grade_trace: None,
                                 substitution: frame.substitution,
-                                premises: branch.premises,
+                                premises: std::mem::take(&mut branch.premises),
                                 normalization_hops: Vec::new(),
                             });
                         }
+                        active = None;
                         continue;
                     };
 
@@ -3925,6 +3994,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             match &premise_node.form {
@@ -3940,6 +4010,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let Some(target_value) =
@@ -3949,6 +4020,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let target_is_remainder = rule
@@ -3964,6 +4036,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     match freshness_holds(
@@ -3975,16 +4048,20 @@ impl SemanticTransitionMatcher {
                                         &mut is_cancelled,
                                     ) {
                                         Ok(true) => {},
-                                        Ok(false) => continue,
+                                        Ok(false) => {
+                                            active = None;
+                                            continue;
+                                        },
                                         Err(reason) => {
                                             return SemanticTransitionDecision::Undetermined {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     }
-                                    if let Err(reason) = push_premise_receipt(
+                                    if let Err((reason, returned)) = push_premise_receipt(
                                         &mut branch,
                                         SemanticPremiseReceipt::Freshness {
                                             rule: frame_rule,
@@ -3992,19 +4069,25 @@ impl SemanticTransitionMatcher {
                                         },
                                         limits.proof_nodes,
                                     ) {
+                                        pending = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
-                                    if let Err(reason) =
-                                        push_action_branch(&mut frontier, branch, limits.frontier)
-                                    {
+                                    if let Err((reason, returned)) = push_action_branch(
+                                        &mut frontier,
+                                        active.take().unwrap(),
+                                        limits.frontier,
+                                    ) {
+                                        active = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                 },
@@ -4021,6 +4104,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let Some(target_declaration) = rule
@@ -4036,6 +4120,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     if source_declaration.sort != target_declaration.sort {
@@ -4043,6 +4128,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     let Some(source_value) =
@@ -4052,6 +4138,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     if action_lookup(&frame.substitution, *target).is_some() {
@@ -4059,6 +4146,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     let remaining = limits.work.saturating_sub(work);
@@ -4089,21 +4177,29 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     let nested_matches = match decision {
                                         SemanticMatchDecision::Proven(proven) => proven.matches,
                                         SemanticMatchDecision::Refuted(
                                             SemanticMatchRefutation::NoTransition,
-                                        ) => continue,
+                                        ) => {
+                                            active = None;
+                                            continue;
+                                        },
                                         SemanticMatchDecision::Refuted(reason) => {
-                                            return SemanticTransitionDecision::Refuted(reason);
+                                            return SemanticTransitionDecision::Refuted {
+                                                reason,
+                                                evidence: None,
+                                            };
                                         },
                                         SemanticMatchDecision::Undetermined { reason, .. } => {
                                             return SemanticTransitionDecision::Undetermined {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     };
@@ -4114,6 +4210,7 @@ impl SemanticTransitionMatcher {
                                                     SemanticMatchUndetermined::InvalidImageEvidence,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         }
                                         let Some(child_rule) = image
@@ -4126,18 +4223,21 @@ impl SemanticTransitionMatcher {
                                                     SemanticMatchUndetermined::InvalidImageEvidence,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         };
-                                        let mut child = match clone_action_branch(&branch) {
+                                        fork = Some(match clone_action_branch(&branch) {
                                             Ok(child) => child,
                                             Err(reason) => {
                                                 return SemanticTransitionDecision::Undetermined {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
-                                        };
+                                        });
+                                        let mut child = fork.as_mut().unwrap();
                                         let substitution = match action_substitution_from_map(
                                             nested.substitution,
                                         ) {
@@ -4147,6 +4247,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         };
@@ -4166,6 +4267,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         };
@@ -4175,6 +4277,7 @@ impl SemanticTransitionMatcher {
                                                     SemanticMatchUndetermined::ProofLimitExceeded,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         }
                                         if child.frames.try_reserve(1).is_err() {
@@ -4182,18 +4285,21 @@ impl SemanticTransitionMatcher {
                                                 reason: SemanticMatchUndetermined::AllocationFailed,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         }
                                         child.frames.push(frame);
-                                        if let Err(reason) = push_action_branch(
+                                        if let Err((reason, returned)) = push_action_branch(
                                             &mut frontier,
-                                            child,
+                                            fork.take().unwrap(),
                                             limits.frontier,
                                         ) {
+                                            fork = Some(returned);
                                             return SemanticTransitionDecision::Undetermined {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         }
                                     }
@@ -4208,6 +4314,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::AllocationFailed,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     for term in terms {
@@ -4234,6 +4341,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         };
@@ -4247,6 +4355,7 @@ impl SemanticTransitionMatcher {
                                                 SemanticMatchUndetermined::EGraphNodeBudgetExhausted,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     let remaining = limits.work.saturating_sub(work);
@@ -4269,6 +4378,18 @@ impl SemanticTransitionMatcher {
                                             },
                                             &mut is_cancelled,
                                         );
+                                    let mut decision = decision;
+                                    if retain_evidence {
+                                        if let SemanticJudgmentDecision::Proven(proven) =
+                                            &mut decision
+                                        {
+                                            judgments = Some((
+                                                frame_rule,
+                                                premise,
+                                                std::mem::take(&mut proven.proofs).into_iter(),
+                                            ));
+                                        }
+                                    }
                                     if let Err(reason) = absorb_matcher_accounting(
                                         &mut work,
                                         limits.work,
@@ -4280,6 +4401,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     match decision {
@@ -4288,40 +4410,51 @@ impl SemanticTransitionMatcher {
                                                 selection,
                                                 SemanticExecutionSelection::RewriteStep(_)
                                             ) {
-                                                for proof in proven.proofs {
-                                                    let mut child = match clone_action_branch(
-                                                        &branch,
-                                                    ) {
-                                                        Ok(child) => child,
-                                                        Err(reason) => {
-                                                            return SemanticTransitionDecision::Undetermined {
-                                                                reason, work, stats,
-                                                            };
-                                                        },
-                                                    };
-                                                    if let Err(reason) = push_premise_receipt(
-                                                        &mut child,
+                                                while let Some(proof) =
+                                                    judgments.as_mut().unwrap().2.next()
+                                                {
+                                                    pending = Some(
                                                         SemanticPremiseReceipt::JudgmentProof {
                                                             rule: frame_rule,
                                                             premise,
                                                             proof,
                                                         },
-                                                        limits.proof_nodes,
-                                                    ) {
+                                                    );
+                                                    fork = Some(
+                                                        match clone_action_branch(&branch) {
+                                                            Ok(child) => child,
+                                                            Err(reason) => {
+                                                                return SemanticTransitionDecision::Undetermined {
+                                                                reason, work, stats, evidence: None };
+                                                            },
+                                                        },
+                                                    );
+                                                    let mut child = fork.as_mut().unwrap();
+                                                    if let Err((reason, returned)) =
+                                                        push_premise_receipt(
+                                                            &mut child,
+                                                            pending.take().unwrap(),
+                                                            limits.proof_nodes,
+                                                        )
+                                                    {
+                                                        pending = Some(returned);
                                                         return SemanticTransitionDecision::Undetermined {
-                                                            reason, work, stats,
-                                                        };
+                                                            reason, work, stats, evidence: None };
                                                     }
-                                                    if let Err(reason) = push_action_branch(
-                                                        &mut frontier,
-                                                        child,
-                                                        limits.frontier,
-                                                    ) {
+                                                    if let Err((reason, returned)) =
+                                                        push_action_branch(
+                                                            &mut frontier,
+                                                            fork.take().unwrap(),
+                                                            limits.frontier,
+                                                        )
+                                                    {
+                                                        fork = Some(returned);
                                                         return SemanticTransitionDecision::Undetermined {
-                                                            reason, work, stats,
-                                                        };
+                                                            reason, work, stats, evidence: None };
                                                     }
                                                 }
+                                                judgments = None;
+                                                active = None;
                                                 continue;
                                             }
                                             let Ok(proofs) = u32::try_from(proven.proofs.len())
@@ -4330,8 +4463,7 @@ impl SemanticTransitionMatcher {
                                                 reason:
                                                     SemanticMatchUndetermined::ProofLimitExceeded,
                                                 work,
-                                                stats,
-                                            };
+                                                stats, evidence: None };
                                             };
                                             let proof_steps = proven.proofs.iter().try_fold(
                                                 0u32,
@@ -4346,10 +4478,9 @@ impl SemanticTransitionMatcher {
                                                 reason:
                                                     SemanticMatchUndetermined::ProofLimitExceeded,
                                                 work,
-                                                stats,
+                                                stats, evidence: None };
                                             };
-                                            };
-                                            if let Err(reason) = push_premise_receipt(
+                                            if let Err((reason, returned)) = push_premise_receipt(
                                                 &mut branch,
                                                 SemanticPremiseReceipt::Judgment {
                                                     rule: frame_rule,
@@ -4360,21 +4491,25 @@ impl SemanticTransitionMatcher {
                                                 },
                                                 limits.proof_nodes,
                                             ) {
+                                                pending = Some(returned);
                                                 return SemanticTransitionDecision::Undetermined {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             }
-                                            if let Err(reason) = push_action_branch(
+                                            if let Err((reason, returned)) = push_action_branch(
                                                 &mut frontier,
-                                                branch,
+                                                active.take().unwrap(),
                                                 limits.frontier,
                                             ) {
+                                                active = Some(returned);
                                                 return SemanticTransitionDecision::Undetermined {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             }
                                         },
@@ -4383,7 +4518,10 @@ impl SemanticTransitionMatcher {
                                             | SemanticMatchRefutation::NoTransition,
                                         ) => {},
                                         SemanticJudgmentDecision::Refuted(reason) => {
-                                            return SemanticTransitionDecision::Refuted(reason);
+                                            return SemanticTransitionDecision::Refuted {
+                                                reason,
+                                                evidence: None,
+                                            };
                                         },
                                         SemanticJudgmentDecision::Undetermined {
                                             reason, ..
@@ -4392,6 +4530,7 @@ impl SemanticTransitionMatcher {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     }
@@ -4408,6 +4547,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let Some(collection_declaration) = rule
@@ -4419,6 +4559,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let (element_sort, elements) =
@@ -4437,6 +4578,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         };
@@ -4449,6 +4591,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     if parameter_declaration.sort != element_sort
@@ -4458,6 +4601,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     let Ok(element_count) = u32::try_from(elements.len()) else {
@@ -4465,6 +4609,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::ProofLimitExceeded,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let Some(additional) = elements.len().checked_add(1) else {
@@ -4473,6 +4618,7 @@ impl SemanticTransitionMatcher {
                                                 SemanticMatchUndetermined::FrontierLimitExceeded,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     if frame.pending.try_reserve(additional).is_err() {
@@ -4480,6 +4626,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::AllocationFailed,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     frame.pending.push_front(ActionPremiseTask::RecordForAll {
@@ -4495,13 +4642,17 @@ impl SemanticTransitionMatcher {
                                             },
                                         );
                                     }
-                                    if let Err(reason) =
-                                        push_action_branch(&mut frontier, branch, limits.frontier)
-                                    {
+                                    if let Err((reason, returned)) = push_action_branch(
+                                        &mut frontier,
+                                        active.take().unwrap(),
+                                        limits.frontier,
+                                    ) {
+                                        active = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                 },
@@ -4519,15 +4670,24 @@ impl SemanticTransitionMatcher {
                                         &mut is_cancelled,
                                     ) {
                                         Ok(Some(evaluated)) => evaluated,
-                                        Ok(None) => continue,
+                                        Ok(None) => {
+                                            active = None;
+                                            continue;
+                                        },
                                         Err(reason) => {
                                             return SemanticTransitionDecision::Undetermined {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     };
+                                    pending = Some(SemanticPremiseReceipt::Intrinsic {
+                                        rule: frame_rule,
+                                        premise,
+                                        receipt: evaluated.receipt,
+                                    });
                                     for (variable, value) in evaluated.bindings {
                                         if let Err(reason) = action_bind_new(
                                             &mut frame.substitution,
@@ -4538,31 +4698,34 @@ impl SemanticTransitionMatcher {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         }
                                     }
-                                    if let Err(reason) = push_premise_receipt(
+                                    if let Err((reason, returned)) = push_premise_receipt(
                                         &mut branch,
-                                        SemanticPremiseReceipt::Intrinsic {
-                                            rule: frame_rule,
-                                            premise,
-                                            receipt: evaluated.receipt,
-                                        },
+                                        pending.take().unwrap(),
                                         limits.proof_nodes,
                                     ) {
+                                        pending = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
-                                    if let Err(reason) =
-                                        push_action_branch(&mut frontier, branch, limits.frontier)
-                                    {
+                                    if let Err((reason, returned)) = push_action_branch(
+                                        &mut frontier,
+                                        active.take().unwrap(),
+                                        limits.frontier,
+                                    ) {
+                                        active = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                 },
@@ -4597,8 +4760,10 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             }
+                                            active = None;
                                             continue;
                                         },
                                         SemanticGuardDecision::Undetermined {
@@ -4614,15 +4779,23 @@ impl SemanticTransitionMatcher {
                                                     reason: accounting_reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             }
                                             return SemanticTransitionDecision::Undetermined {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     };
+                                    pending = Some(SemanticPremiseReceipt::Guard {
+                                        rule: frame_rule,
+                                        premise,
+                                        guard_commitment: *commitment,
+                                        evidence_commitment,
+                                    });
                                     if let Err(reason) =
                                         absorb_reported_work(&mut work, limits.work, guard_work)
                                     {
@@ -4630,31 +4803,33 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
-                                    if let Err(reason) = push_premise_receipt(
+                                    if let Err((reason, returned)) = push_premise_receipt(
                                         &mut branch,
-                                        SemanticPremiseReceipt::Guard {
-                                            rule: frame_rule,
-                                            premise,
-                                            guard_commitment: *commitment,
-                                            evidence_commitment,
-                                        },
+                                        pending.take().unwrap(),
                                         limits.proof_nodes,
                                     ) {
+                                        pending = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
-                                    if let Err(reason) =
-                                        push_action_branch(&mut frontier, branch, limits.frontier)
-                                    {
+                                    if let Err((reason, returned)) = push_action_branch(
+                                        &mut frontier,
+                                        active.take().unwrap(),
+                                        limits.frontier,
+                                    ) {
+                                        active = Some(returned);
                                         return SemanticTransitionDecision::Undetermined {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                 },
@@ -4668,6 +4843,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -4676,6 +4852,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::ProofLimitExceeded,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             if frame.saved_forall_scopes.try_reserve(1).is_err() {
@@ -4683,6 +4860,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::AllocationFailed,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             frame.saved_forall_scopes.push(scope);
@@ -4693,6 +4871,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             if frame.pending.try_reserve(2).is_err() {
@@ -4700,19 +4879,24 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::AllocationFailed,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             frame.pending.push_front(ActionPremiseTask::RestoreForAll);
                             frame
                                 .pending
                                 .push_front(ActionPremiseTask::Evaluate { premise: body });
-                            if let Err(reason) =
-                                push_action_branch(&mut frontier, branch, limits.frontier)
-                            {
+                            if let Err((reason, returned)) = push_action_branch(
+                                &mut frontier,
+                                active.take().unwrap(),
+                                limits.frontier,
+                            ) {
+                                active = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                         },
@@ -4722,21 +4906,26 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             frame.substitution = scope;
-                            if let Err(reason) =
-                                push_action_branch(&mut frontier, branch, limits.frontier)
-                            {
+                            if let Err((reason, returned)) = push_action_branch(
+                                &mut frontier,
+                                active.take().unwrap(),
+                                limits.frontier,
+                            ) {
+                                active = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                         },
                         ActionPremiseTask::RecordForAll { premise, elements } => {
-                            if let Err(reason) = push_premise_receipt(
+                            if let Err((reason, returned)) = push_premise_receipt(
                                 &mut branch,
                                 SemanticPremiseReceipt::ForAll {
                                     rule: frame_rule,
@@ -4745,23 +4934,30 @@ impl SemanticTransitionMatcher {
                                 },
                                 limits.proof_nodes,
                             ) {
+                                pending = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
-                            if let Err(reason) =
-                                push_action_branch(&mut frontier, branch, limits.frontier)
-                            {
+                            if let Err((reason, returned)) = push_action_branch(
+                                &mut frontier,
+                                active.take().unwrap(),
+                                limits.frontier,
+                            ) {
+                                active = Some(returned);
                                 return SemanticTransitionDecision::Undetermined {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                         },
                     }
+                    active = None;
                 }
 
                 match std::mem::replace(&mut execution_stage, ActionExecutionStage::Entry) {
@@ -4769,9 +4965,10 @@ impl SemanticTransitionMatcher {
                         if completed.is_empty()
                             && !matches!(selection, SemanticExecutionSelection::RewriteStep(_))
                         {
-                            return SemanticTransitionDecision::Refuted(
-                                SemanticMatchRefutation::PremiseRefuted,
-                            );
+                            return SemanticTransitionDecision::Refuted {
+                                reason: SemanticMatchRefutation::PremiseRefuted,
+                                evidence: None,
+                            };
                         }
                         let Some((relation_sort, _, _)) = normalization_policy else {
                             break;
@@ -4782,6 +4979,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::AllocationFailed,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                         for mut entry in entries {
@@ -4795,6 +4993,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 };
                                 if rule.terms.get(rule.right.0 as usize).map(|term| term.sort)
@@ -4804,6 +5003,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 }
                             } else if !matches!(
@@ -4814,6 +5014,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             let current = egraph.find(entry.output);
@@ -4835,6 +5036,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -4845,6 +5047,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -4854,6 +5057,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::AllocationFailed,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             seen.push(match clone_copy_slice(&current_key) {
@@ -4863,6 +5067,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             });
@@ -4872,6 +5077,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 };
                                 let entry_grade = match clone_copy_slice(&grade.key) {
@@ -4881,6 +5087,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     },
                                 };
@@ -4900,6 +5107,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                     },
@@ -4909,6 +5117,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         };
                         let groups = match normalization_successor_groups(
@@ -4927,6 +5136,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             },
                         };
@@ -4942,20 +5152,20 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 }
                             } else {
-                                return SemanticTransitionDecision::Refuted(
-                                    SemanticMatchRefutation::StuckNonterminal,
-                                );
+                                return SemanticTransitionDecision::Refuted {
+                                    reason: SemanticMatchRefutation::StuckNonterminal,
+                                    evidence: None,
+                                };
                             }
                         } else {
                             if branching == SemanticNormalizationBranchingV1::Deterministic
                                 && groups.len() != 1
                             {
-                                return SemanticTransitionDecision::Refuted(
-                                    SemanticMatchRefutation::NormalizationDeterminismClaimViolated,
-                                );
+                                return SemanticTransitionDecision::Refuted { reason: SemanticMatchRefutation::NormalizationDeterminismClaimViolated, evidence: None };
                             }
                             let Some(charged_work) = work.checked_sub(work_before_enumeration)
                             else {
@@ -4963,6 +5173,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             let candidates = match expand_normalization_candidates(
@@ -4978,6 +5189,7 @@ impl SemanticTransitionMatcher {
                                         reason,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 },
                             };
@@ -4988,6 +5200,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             };
                             if next_frontier_len > limits.frontier {
@@ -4995,6 +5208,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             if normalization_frontier
@@ -5005,6 +5219,7 @@ impl SemanticTransitionMatcher {
                                     reason: SemanticMatchUndetermined::AllocationFailed,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             let candidate_count = candidates.len();
@@ -5015,6 +5230,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 };
                                 if base_branch.seen.iter().any(|seen| *seen == candidate.key) {
@@ -5023,6 +5239,7 @@ impl SemanticTransitionMatcher {
                                             SemanticMatchUndetermined::NormalizationCycleDetected,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 }
                                 let next = if index + 1 == candidate_count {
@@ -5039,6 +5256,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     },
                                 };
@@ -5049,6 +5267,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     },
                                 };
@@ -5059,6 +5278,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     },
                                 };
@@ -5067,6 +5287,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::ProofLimitExceeded,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 }
                                 if next.hops.try_reserve(1).is_err()
@@ -5076,6 +5297,7 @@ impl SemanticTransitionMatcher {
                                         reason: SemanticMatchUndetermined::AllocationFailed,
                                         work,
                                         stats,
+                                        evidence: None,
                                     };
                                 }
                                 if let Some((selected_proof, selected_grade, exhaustive_proofs)) =
@@ -5091,6 +5313,7 @@ impl SemanticTransitionMatcher {
                                                 SemanticMatchUndetermined::ResourceGradeUnavailable,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     };
                                     let product = match compose_checked_grade_roots(
@@ -5108,6 +5331,7 @@ impl SemanticTransitionMatcher {
                                                 reason,
                                                 work,
                                                 stats,
+                                                evidence: None,
                                             };
                                         },
                                     };
@@ -5118,6 +5342,7 @@ impl SemanticTransitionMatcher {
                                             reason: SemanticMatchUndetermined::ProofLimitExceeded,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     }
                                     trace.hops.push(SemanticGradedNormalizationHopReceiptV2 {
@@ -5128,6 +5353,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         },
@@ -5138,6 +5364,7 @@ impl SemanticTransitionMatcher {
                                                     reason,
                                                     work,
                                                     stats,
+                                                    evidence: None,
                                                 };
                                             },
                                         },
@@ -5162,6 +5389,7 @@ impl SemanticTransitionMatcher {
                                             reason,
                                             work,
                                             stats,
+                                            evidence: None,
                                         };
                                     },
                                 });
@@ -5177,6 +5405,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 };
                 let mut scheduled = false;
@@ -5186,6 +5415,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::Cancelled,
                             work,
                             stats,
+                            evidence: None,
                         };
                     }
                     if branching == SemanticNormalizationBranchingV1::FairAllNormalForms {
@@ -5194,6 +5424,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::NormalizationStepLimitExceeded,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                         fair_scheduler_visits += 1;
@@ -5212,6 +5443,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             },
                         }
@@ -5229,6 +5461,7 @@ impl SemanticTransitionMatcher {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         }
                         continue;
@@ -5240,6 +5473,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::NormalizationStepLimitExceeded,
                             work,
                             stats,
+                            evidence: None,
                         };
                     }
                     let work_before_enumeration = work;
@@ -5266,7 +5500,12 @@ impl SemanticTransitionMatcher {
                         child_work,
                         child_stats,
                     ) {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     }
                     let ProvenSemanticMatches { matches, .. } = match decision {
                         SemanticMatchDecision::Proven(matches) => matches,
@@ -5286,6 +5525,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             }
                             continue;
@@ -5293,14 +5533,16 @@ impl SemanticTransitionMatcher {
                         SemanticMatchDecision::Refuted(
                             SemanticMatchRefutation::RequestRejected,
                         ) => {
-                            return SemanticTransitionDecision::Refuted(
-                                SemanticMatchRefutation::RequestRejected,
-                            );
+                            return SemanticTransitionDecision::Refuted {
+                                reason: SemanticMatchRefutation::RequestRejected,
+                                evidence: None,
+                            };
                         },
                         SemanticMatchDecision::Refuted(_) => {
-                            return SemanticTransitionDecision::Refuted(
-                                SemanticMatchRefutation::StuckNonterminal,
-                            );
+                            return SemanticTransitionDecision::Refuted {
+                                reason: SemanticMatchRefutation::StuckNonterminal,
+                                evidence: None,
+                            };
                         },
                         SemanticMatchDecision::Undetermined { reason, .. } => {
                             // This matcher receives the private frontier allowance,
@@ -5315,6 +5557,7 @@ impl SemanticTransitionMatcher {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -5323,6 +5566,7 @@ impl SemanticTransitionMatcher {
                             reason: SemanticMatchUndetermined::FrontierLimitExceeded,
                             work,
                             stats,
+                            evidence: None,
                         };
                     }
                     if let Err(reason) = enqueue_action_matches(
@@ -5333,7 +5577,12 @@ impl SemanticTransitionMatcher {
                         &mut frontier,
                         limits.frontier,
                     ) {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     }
                     completed.clear();
                     execution_stage =
@@ -5355,7 +5604,7 @@ impl SemanticTransitionMatcher {
                     image_fingerprint,
                     input,
                     egraph,
-                    completed,
+                    std::mem::take(&mut completed),
                     limits,
                     &mut work,
                     stats,
@@ -5363,9 +5612,10 @@ impl SemanticTransitionMatcher {
                 );
             }
             if completed.is_empty() {
-                return SemanticTransitionDecision::Refuted(
-                    SemanticMatchRefutation::PremiseRefuted,
-                );
+                return SemanticTransitionDecision::Refuted {
+                    reason: SemanticMatchRefutation::PremiseRefuted,
+                    evidence: None,
+                };
             }
             if let SemanticExecutionSelection::RewriteRelation(relation_sort) = selection {
                 return publish_relation_normal_forms(
@@ -5374,7 +5624,7 @@ impl SemanticTransitionMatcher {
                     image_fingerprint,
                     &input,
                     egraph,
-                    completed,
+                    std::mem::take(&mut completed),
                     limits,
                     &mut work,
                     stats,
@@ -5388,6 +5638,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
                     work,
                     stats,
+                    evidence: None,
                 };
             };
             let mut transitions = Vec::new();
@@ -5396,14 +5647,16 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::AllocationFailed,
                     work,
                     stats,
+                    evidence: None,
                 };
             }
-            for completed in completed {
+            for completed in std::mem::take(&mut completed) {
                 let Some(rule_id) = completed.rule else {
                     return SemanticTransitionDecision::Undetermined {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 };
                 let Some(rule) = image
@@ -5415,6 +5668,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 };
                 let Some(output_sort) = rule.terms.get(rule.right.0 as usize).map(|term| term.sort)
@@ -5423,6 +5677,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
                         stats,
+                        evidence: None,
                     };
                 };
                 let output_key = match exact_ground_key(
@@ -5439,13 +5694,23 @@ impl SemanticTransitionMatcher {
                 ) {
                     Ok(key) => key,
                     Err(reason) => {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     },
                 };
                 let output = match clone_copy_slice(output_key.as_bytes()) {
                     Ok(output) => output,
                     Err(reason) => {
-                        return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                        return SemanticTransitionDecision::Undetermined {
+                            reason,
+                            work,
+                            stats,
+                            evidence: None,
+                        };
                     },
                 };
                 let (resource, grade_root) =
@@ -5478,6 +5743,7 @@ impl SemanticTransitionMatcher {
                                 reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -5499,6 +5765,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             },
                         },
@@ -5539,6 +5806,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::OutputLimitExceeded,
                     work,
                     stats,
+                    evidence: None,
                 };
             }
             let root_count = match transitions.iter().try_fold(0usize, |count, transition| {
@@ -5553,6 +5821,7 @@ impl SemanticTransitionMatcher {
                         reason: SemanticMatchUndetermined::OutputLimitExceeded,
                         work,
                         stats,
+                        evidence: None,
                     };
                 },
             };
@@ -5562,6 +5831,7 @@ impl SemanticTransitionMatcher {
                     reason: SemanticMatchUndetermined::AllocationFailed,
                     work,
                     stats,
+                    evidence: None,
                 };
             }
             for transition in &transitions {
@@ -5591,7 +5861,12 @@ impl SemanticTransitionMatcher {
             ) {
                 Ok(projected) => projected,
                 Err(reason) => {
-                    return SemanticTransitionDecision::Undetermined { reason, work, stats };
+                    return SemanticTransitionDecision::Undetermined {
+                        reason,
+                        work,
+                        stats,
+                        evidence: None,
+                    };
                 },
             };
             for transition in &mut transitions {
@@ -5603,6 +5878,7 @@ impl SemanticTransitionMatcher {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -5615,6 +5891,7 @@ impl SemanticTransitionMatcher {
                                     reason,
                                     work,
                                     stats,
+                                    evidence: None,
                                 };
                             },
                         };
@@ -5627,6 +5904,7 @@ impl SemanticTransitionMatcher {
                                 reason,
                                 work,
                                 stats,
+                                evidence: None,
                             };
                         },
                     };
@@ -5636,7 +5914,10 @@ impl SemanticTransitionMatcher {
                 transition.receipt.work = work;
             }
             if transitions.is_empty() {
-                SemanticTransitionDecision::Refuted(SemanticMatchRefutation::NoTransition)
+                SemanticTransitionDecision::Refuted {
+                    reason: SemanticMatchRefutation::NoTransition,
+                    evidence: None,
+                }
             } else {
                 SemanticTransitionDecision::Proven(ProvenSemanticTransitions {
                     egraph: published_egraph,
@@ -5646,6 +5927,26 @@ impl SemanticTransitionMatcher {
                 })
             }
         })();
+        if retain_evidence
+            && (active.is_some()
+                || fork.is_some()
+                || !frontier.is_empty()
+                || !completed.is_empty()
+                || pending.is_some()
+                || judgments.is_some())
+        {
+            retain_failure_evidence(
+                &mut decision,
+                FailureEvidencePhase::Entry {
+                    active,
+                    fork,
+                    frontier,
+                    completed,
+                    pending,
+                    judgments,
+                },
+            );
+        }
         (decision, work)
     }
 }
@@ -5677,116 +5978,161 @@ where
         is_cancelled,
     ) {
         Ok(steps) => steps,
-        Err(reason) => {
-            return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+        Err((reason, evidence)) => {
+            return SemanticTransitionDecision::Undetermined {
+                reason,
+                work: *work,
+                stats,
+                evidence: Some(evidence),
+            };
         },
     };
-    if steps.len() > limits.outputs {
-        return SemanticTransitionDecision::Undetermined {
-            reason: SemanticMatchUndetermined::OutputLimitExceeded,
-            work: *work,
-            stats,
-        };
-    }
-    let mut roots = Vec::new();
-    if roots
-        .try_reserve_exact(steps.len().saturating_mul(2))
-        .is_err()
-    {
-        return SemanticTransitionDecision::Undetermined {
-            reason: SemanticMatchUndetermined::AllocationFailed,
-            work: *work,
-            stats,
-        };
-    }
-    roots.extend(steps.iter().map(|step| egraph.find(step.output)));
-    roots.extend(
-        steps
-            .iter()
-            .filter_map(|step| step.grade.as_ref().map(|grade| egraph.find(grade.root))),
-    );
-    let (published_egraph, remap) = match project_reachable_egraph(
-        &egraph,
-        &roots,
-        work,
-        ProjectionLimits {
-            work: limits.work,
-            nodes: limits.output_nodes,
-            bytes: limits.output_bytes,
-            limit_reason: SemanticMatchUndetermined::OutputLimitExceeded,
-        },
-        is_cancelled,
-    ) {
-        Ok(projected) => projected,
-        Err(reason) => {
-            return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
-        },
-    };
+    let mut remaining = steps.into_iter();
+    let mut current = None;
     let mut occurrences = Vec::new();
-    if occurrences.try_reserve_exact(steps.len()).is_err() {
-        return SemanticTransitionDecision::Undetermined {
-            reason: SemanticMatchUndetermined::AllocationFailed,
-            work: *work,
-            stats,
-        };
-    }
-    for (ordinal, step) in steps.into_iter().enumerate() {
-        let output = match remapped_eclass(&remap, egraph.find(step.output)) {
-            Ok(output) => output,
+    let mut decision = (|| {
+        if remaining.len() > limits.outputs {
+            return SemanticTransitionDecision::Undetermined {
+                reason: SemanticMatchUndetermined::OutputLimitExceeded,
+                work: *work,
+                stats,
+                evidence: None,
+            };
+        }
+        let mut roots = Vec::new();
+        if roots
+            .try_reserve_exact(remaining.len().saturating_mul(2))
+            .is_err()
+        {
+            return SemanticTransitionDecision::Undetermined {
+                reason: SemanticMatchUndetermined::AllocationFailed,
+                work: *work,
+                stats,
+                evidence: None,
+            };
+        }
+        roots.extend(
+            remaining
+                .as_slice()
+                .iter()
+                .map(|step| egraph.find(step.output)),
+        );
+        roots.extend(
+            remaining
+                .as_slice()
+                .iter()
+                .filter_map(|step| step.grade.as_ref().map(|grade| egraph.find(grade.root))),
+        );
+        let (published_egraph, remap) = match project_reachable_egraph(
+            &egraph,
+            &roots,
+            work,
+            ProjectionLimits {
+                work: limits.work,
+                nodes: limits.output_nodes,
+                bytes: limits.output_bytes,
+                limit_reason: SemanticMatchUndetermined::OutputLimitExceeded,
+            },
+            is_cancelled,
+        ) {
+            Ok(projected) => projected,
             Err(reason) => {
-                return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
-            },
-        };
-        let (resource, grade_root) = match (cost_image, step.grade) {
-            (None, None) => (SemanticResourceReceipt::NoSemanticGrade, None),
-            (Some(cost), Some(grade)) => {
-                let root = match remapped_eclass(&remap, egraph.find(grade.root)) {
-                    Ok(root) => root,
-                    Err(reason) => {
-                        return SemanticTransitionDecision::Undetermined {
-                            reason,
-                            work: *work,
-                            stats,
-                        };
-                    },
-                };
-                (
-                    SemanticResourceReceipt::Checked {
-                        grade_sort: cost.grade_sort(),
-                        grade: grade.key,
-                        cost_image_fingerprint: cost.fingerprint(),
-                    },
-                    Some(root),
-                )
-            },
-            _ => {
                 return SemanticTransitionDecision::Undetermined {
-                    reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
+                    reason,
                     work: *work,
                     stats,
+                    evidence: None,
                 };
             },
         };
-        occurrences.push(SemanticRewriteStepOccurrence {
-            ordinal,
-            output,
-            output_sort: relation_sort,
-            resource,
-            grade_root,
-            receipt: step.proof,
-        });
-    }
-    SemanticTransitionDecision::ProvenSteps(ProvenSemanticRewriteSteps {
-        egraph: published_egraph,
-        language_fingerprint: image.language_fingerprint,
-        theory_fingerprint: image.theory_fingerprint,
-        image_fingerprint,
-        relation_sort,
-        input,
-        occurrences,
-        work: *work,
-        stats,
-    })
+        if occurrences.try_reserve_exact(remaining.len()).is_err() {
+            return SemanticTransitionDecision::Undetermined {
+                reason: SemanticMatchUndetermined::AllocationFailed,
+                work: *work,
+                stats,
+                evidence: None,
+            };
+        }
+        while let Some(row) = remaining.next() {
+            current = Some(row);
+            let step = current.as_ref().unwrap();
+            let output = match remapped_eclass(&remap, egraph.find(step.output)) {
+                Ok(output) => output,
+                Err(reason) => {
+                    return SemanticTransitionDecision::Undetermined {
+                        reason,
+                        work: *work,
+                        stats,
+                        evidence: None,
+                    };
+                },
+            };
+            let grade_metadata = match (cost_image, step.grade.as_ref()) {
+                (None, None) => None,
+                (Some(cost), Some(grade)) => {
+                    let root = match remapped_eclass(&remap, egraph.find(grade.root)) {
+                        Ok(root) => root,
+                        Err(reason) => {
+                            return SemanticTransitionDecision::Undetermined {
+                                reason,
+                                work: *work,
+                                stats,
+                                evidence: None,
+                            };
+                        },
+                    };
+                    Some((cost.grade_sort(), cost.fingerprint(), root))
+                },
+                _ => {
+                    return SemanticTransitionDecision::Undetermined {
+                        reason: SemanticMatchUndetermined::ResourceGradeUnavailable,
+                        work: *work,
+                        stats,
+                        evidence: None,
+                    };
+                },
+            };
+            let step = current.take().unwrap();
+            let (resource, grade_root) = match step.grade {
+                None => (SemanticResourceReceipt::NoSemanticGrade, None),
+                Some(grade) => {
+                    let (grade_sort, cost_image_fingerprint, root) = grade_metadata.unwrap();
+                    (
+                        SemanticResourceReceipt::Checked {
+                            grade_sort,
+                            grade: grade.key,
+                            cost_image_fingerprint,
+                        },
+                        Some(root),
+                    )
+                },
+            };
+            occurrences.push(SemanticRewriteStepOccurrence {
+                ordinal: occurrences.len(),
+                output,
+                output_sort: relation_sort,
+                resource,
+                grade_root,
+                receipt: step.proof,
+            });
+        }
+        SemanticTransitionDecision::ProvenSteps(ProvenSemanticRewriteSteps {
+            egraph: published_egraph,
+            language_fingerprint: image.language_fingerprint,
+            theory_fingerprint: image.theory_fingerprint,
+            image_fingerprint,
+            relation_sort,
+            input,
+            occurrences: std::mem::take(&mut occurrences),
+            work: *work,
+            stats,
+        })
+    })();
+    retain_failure_evidence(
+        &mut decision,
+        FailureEvidencePhase::Publication { remaining, current, occurrences },
+    );
+    decision
 }
 
 fn publish_relation_normal_forms<C>(
@@ -5810,6 +6156,7 @@ where
             reason: SemanticMatchUndetermined::AllocationFailed,
             work: *work,
             stats,
+            evidence: None,
         };
     }
     for completed in completed {
@@ -5821,6 +6168,7 @@ where
                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
                 work: *work,
                 stats,
+                evidence: None,
             };
         }
         let output_key = match exact_ground_key(
@@ -5837,19 +6185,34 @@ where
         ) {
             Ok(key) => key,
             Err(reason) => {
-                return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+                return SemanticTransitionDecision::Undetermined {
+                    reason,
+                    work: *work,
+                    stats,
+                    evidence: None,
+                };
             },
         };
         let output = match clone_copy_slice(output_key.as_bytes()) {
             Ok(output) => output,
             Err(reason) => {
-                return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+                return SemanticTransitionDecision::Undetermined {
+                    reason,
+                    work: *work,
+                    stats,
+                    evidence: None,
+                };
             },
         };
         let receipt_input = match clone_copy_slice(input) {
             Ok(input) => input,
             Err(reason) => {
-                return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+                return SemanticTransitionDecision::Undetermined {
+                    reason,
+                    work: *work,
+                    stats,
+                    evidence: None,
+                };
             },
         };
         normal_forms.push(SemanticRelationNormalForm {
@@ -5886,6 +6249,7 @@ where
             reason: SemanticMatchUndetermined::AllocationFailed,
             work: *work,
             stats,
+            evidence: None,
         };
     }
     publication_roots.extend(normal_forms.iter().map(|form| egraph.find(form.output)));
@@ -5903,14 +6267,24 @@ where
     ) {
         Ok(projected) => projected,
         Err(reason) => {
-            return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+            return SemanticTransitionDecision::Undetermined {
+                reason,
+                work: *work,
+                stats,
+                evidence: None,
+            };
         },
     };
     for form in &mut normal_forms {
         form.output = match remapped_eclass(&publication_remap, egraph.find(form.output)) {
             Ok(output) => output,
             Err(reason) => {
-                return SemanticTransitionDecision::Undetermined { reason, work: *work, stats };
+                return SemanticTransitionDecision::Undetermined {
+                    reason,
+                    work: *work,
+                    stats,
+                    evidence: None,
+                };
             },
         };
         form.receipt.work = *work;
@@ -6463,12 +6837,103 @@ impl ProvenSemanticTransitions {
     }
 }
 
+pub struct SemanticFailureEvidence {
+    phase: FailureEvidencePhase,
+}
+
+enum FailureEvidencePhase {
+    Entry {
+        active: Option<ActionBranch>,
+        fork: Option<ActionBranch>,
+        frontier: VecDeque<ActionBranch>,
+        completed: Vec<CompletedActionBranch>,
+        pending: Option<SemanticPremiseReceipt>,
+        judgments:
+            Option<(TheoryRuleProgramId, u32, std::vec::IntoIter<SemanticJudgmentProofReceipt>)>,
+    },
+    Preparation {
+        remaining: std::vec::IntoIter<CompletedActionBranch>,
+        current: Option<CompletedActionBranch>,
+        steps: Vec<NormalizationSuccessorStep>,
+    },
+    Publication {
+        remaining: std::vec::IntoIter<NormalizationSuccessorStep>,
+        current: Option<NormalizationSuccessorStep>,
+        occurrences: Vec<SemanticRewriteStepOccurrence>,
+    },
+}
+
+impl SemanticFailureEvidence {
+    pub fn visit_receipts<P, S, J>(&self, mut premise_group: P, mut step: S, mut judgment_group: J)
+    where
+        P: FnMut(&[SemanticPremiseReceipt]),
+        S: FnMut(&SemanticNormalizationStepReceiptV1),
+        J: FnMut(TheoryRuleProgramId, u32, &[SemanticJudgmentProofReceipt]),
+    {
+        match &self.phase {
+            FailureEvidencePhase::Entry {
+                active,
+                fork,
+                frontier,
+                completed,
+                pending,
+                judgments,
+            } => {
+                for row in completed {
+                    premise_group(&row.premises);
+                }
+                for row in active.iter().chain(fork.iter()).chain(frontier.iter()) {
+                    premise_group(&row.premises);
+                }
+                if let Some(receipt) = pending {
+                    premise_group(std::slice::from_ref(receipt));
+                }
+                if let Some((rule, premise, proofs)) = judgments {
+                    judgment_group(*rule, *premise, proofs.as_slice());
+                }
+            },
+            FailureEvidencePhase::Preparation { remaining, current, steps } => {
+                for row in steps {
+                    step(&row.proof);
+                }
+                for row in current.iter().chain(remaining.as_slice().iter()) {
+                    premise_group(&row.premises);
+                }
+            },
+            FailureEvidencePhase::Publication { remaining, current, occurrences } => {
+                for row in occurrences {
+                    step(&row.receipt);
+                }
+                for row in current.iter().chain(remaining.as_slice().iter()) {
+                    step(&row.proof);
+                }
+            },
+        }
+    }
+}
+
+fn retain_failure_evidence(decision: &mut SemanticTransitionDecision, phase: FailureEvidencePhase) {
+    match decision {
+        SemanticTransitionDecision::Refuted { evidence, .. }
+        | SemanticTransitionDecision::Undetermined { evidence, .. } => {
+            if evidence.is_none() {
+                *evidence = Some(SemanticFailureEvidence { phase });
+            }
+        },
+        _ => {},
+    }
+}
+
 pub enum SemanticTransitionDecision {
     Proven(ProvenSemanticTransitions),
     ProvenRelation(ProvenSemanticRelationNormalForms),
     ProvenSteps(ProvenSemanticRewriteSteps),
-    Refuted(SemanticMatchRefutation),
+    Refuted {
+        reason: SemanticMatchRefutation,
+        evidence: Option<SemanticFailureEvidence>,
+    },
     Undetermined {
+        evidence: Option<SemanticFailureEvidence>,
         reason: SemanticMatchUndetermined,
         work: u64,
         stats: SetAutomatonStats,
@@ -9986,13 +10451,13 @@ fn push_action_branch(
     frontier: &mut VecDeque<ActionBranch>,
     branch: ActionBranch,
     limit: usize,
-) -> Result<(), SemanticMatchUndetermined> {
+) -> Result<(), (SemanticMatchUndetermined, ActionBranch)> {
     if frontier.len() == limit {
-        return Err(SemanticMatchUndetermined::FrontierLimitExceeded);
+        return Err((SemanticMatchUndetermined::FrontierLimitExceeded, branch));
     }
-    frontier
-        .try_reserve(1)
-        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    if frontier.try_reserve(1).is_err() {
+        return Err((SemanticMatchUndetermined::AllocationFailed, branch));
+    }
     frontier.push_back(branch);
     Ok(())
 }
@@ -10001,7 +10466,7 @@ fn push_premise_receipt(
     branch: &mut ActionBranch,
     receipt: SemanticPremiseReceipt,
     limit: usize,
-) -> Result<(), SemanticMatchUndetermined> {
+) -> Result<(), (SemanticMatchUndetermined, SemanticPremiseReceipt)> {
     let used = branch.premises.iter().try_fold(0usize, |total, receipt| {
         let nodes = match receipt {
             SemanticPremiseReceipt::JudgmentProof { proof, .. } => {
@@ -10020,12 +10485,11 @@ fn push_premise_receipt(
         .and_then(|(used, new_nodes)| used.checked_add(new_nodes))
         .is_some_and(|total| total <= limit)
     {
-        return Err(SemanticMatchUndetermined::ProofLimitExceeded);
+        return Err((SemanticMatchUndetermined::ProofLimitExceeded, receipt));
     }
-    branch
-        .premises
-        .try_reserve(1)
-        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    if branch.premises.try_reserve(1).is_err() {
+        return Err((SemanticMatchUndetermined::AllocationFailed, receipt));
+    }
     branch.premises.push(receipt);
     Ok(())
 }
@@ -10077,11 +10541,8 @@ fn enqueue_action_matches(
             .try_reserve_exact(1)
             .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
         frames.push(frame);
-        push_action_branch(
-            frontier,
-            ActionBranch { frames, premises: Vec::new() },
-            frontier_limit,
-        )?;
+        push_action_branch(frontier, ActionBranch { frames, premises: Vec::new() }, frontier_limit)
+            .map_err(|(reason, _)| reason)?;
     }
     Ok(())
 }
@@ -10142,82 +10603,99 @@ fn normalization_successor_steps<C>(
     work: &mut u64,
     limits: SemanticTransitionLimits,
     is_cancelled: &mut C,
-) -> Result<Vec<NormalizationSuccessorStep>, SemanticMatchUndetermined>
+) -> Result<Vec<NormalizationSuccessorStep>, (SemanticMatchUndetermined, SemanticFailureEvidence)>
 where
     C: FnMut() -> bool,
 {
+    let mut remaining = completed.into_iter();
+    let mut current = None;
     let mut steps = Vec::new();
-    steps
-        .try_reserve_exact(completed.len())
-        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-    for completed in completed {
-        if !completed.normalization_hops.is_empty() {
-            return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+    let result = (|| {
+        steps
+            .try_reserve_exact(remaining.len())
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        while let Some(row) = remaining.next() {
+            current = Some(row);
+            let completed = current.as_ref().unwrap();
+            if !completed.normalization_hops.is_empty() {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            }
+            let rule_id = completed
+                .rule
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            let rule = image
+                .rules
+                .get(rule_id.0 as usize)
+                .filter(|candidate| {
+                    candidate.id == rule_id
+                        && candidate.disposition == TheoryRuleDispositionV1::Executable
+                        && matches!(candidate.origin, TheoryRuleOriginV1::Rewrite { .. })
+                })
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            let source_sort = rule
+                .terms
+                .get(rule.left.0 as usize)
+                .map(|term| term.sort)
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            let output_sort = rule
+                .terms
+                .get(rule.right.0 as usize)
+                .map(|term| term.sort)
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            if source_sort != relation_sort || output_sort != relation_sort {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            }
+            let output = egraph.find(completed.output);
+            let key = exact_ground_key(
+                egraph,
+                output,
+                work,
+                GroundKeyLimits {
+                    work: limits.work,
+                    nodes: limits.output_nodes,
+                    bytes: limits.output_bytes,
+                    limit_reason: SemanticMatchUndetermined::OutputLimitExceeded,
+                },
+                is_cancelled,
+            )?;
+            let after = clone_copy_slice(key.as_bytes())?;
+            let emission_order = steps.len();
+            let key = clone_copy_slice(&after)?;
+            let before = clone_copy_slice(before)?;
+            let completed = current.take().unwrap();
+            steps.push(NormalizationSuccessorStep {
+                key,
+                output,
+                grade: completed.grade,
+                proof: SemanticNormalizationStepReceiptV1 {
+                    rule: rule_id,
+                    before,
+                    after,
+                    premises: completed.premises,
+                },
+                emission_order,
+            });
+            if steps.len() > limits.proof_nodes {
+                return Err(SemanticMatchUndetermined::ProofLimitExceeded);
+            }
         }
-        let rule_id = completed
-            .rule
-            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-        let rule = image
-            .rules
-            .get(rule_id.0 as usize)
-            .filter(|candidate| {
-                candidate.id == rule_id
-                    && candidate.disposition == TheoryRuleDispositionV1::Executable
-                    && matches!(candidate.origin, TheoryRuleOriginV1::Rewrite { .. })
-            })
-            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-        let source_sort = rule
-            .terms
-            .get(rule.left.0 as usize)
-            .map(|term| term.sort)
-            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-        let output_sort = rule
-            .terms
-            .get(rule.right.0 as usize)
-            .map(|term| term.sort)
-            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-        if source_sort != relation_sort || output_sort != relation_sort {
-            return Err(SemanticMatchUndetermined::InvalidImageEvidence);
-        }
-        let output = egraph.find(completed.output);
-        let key = exact_ground_key(
-            egraph,
-            output,
-            work,
-            GroundKeyLimits {
-                work: limits.work,
-                nodes: limits.output_nodes,
-                bytes: limits.output_bytes,
-                limit_reason: SemanticMatchUndetermined::OutputLimitExceeded,
-            },
-            is_cancelled,
-        )?;
-        let after = clone_copy_slice(key.as_bytes())?;
-        let emission_order = steps.len();
-        steps.push(NormalizationSuccessorStep {
-            key: clone_copy_slice(&after)?,
-            output,
-            grade: completed.grade,
-            proof: SemanticNormalizationStepReceiptV1 {
-                rule: rule_id,
-                before: clone_copy_slice(before)?,
-                after,
-                premises: completed.premises,
-            },
-            emission_order,
+        steps.sort_unstable_by(|left, right| {
+            left.key
+                .cmp(&right.key)
+                .then_with(|| left.proof.rule.cmp(&right.proof.rule))
+                .then_with(|| left.proof.premises.cmp(&right.proof.premises))
+                .then_with(|| left.emission_order.cmp(&right.emission_order))
         });
-        if steps.len() > limits.proof_nodes {
-            return Err(SemanticMatchUndetermined::ProofLimitExceeded);
-        }
-    }
-    steps.sort_unstable_by(|left, right| {
-        left.key
-            .cmp(&right.key)
-            .then_with(|| left.proof.rule.cmp(&right.proof.rule))
-            .then_with(|| left.proof.premises.cmp(&right.proof.premises))
-            .then_with(|| left.emission_order.cmp(&right.emission_order))
-    });
-    Ok(steps)
+        Ok(std::mem::take(&mut steps))
+    })();
+    result.map_err(|reason| {
+        (
+            reason,
+            SemanticFailureEvidence {
+                phase: FailureEvidencePhase::Preparation { remaining, current, steps },
+            },
+        )
+    })
 }
 
 fn normalization_successor_groups<C>(
@@ -10242,7 +10720,8 @@ where
         work,
         limits,
         is_cancelled,
-    )?;
+    )
+    .map_err(|(reason, _)| reason)?;
     let mut groups: Vec<NormalizationSuccessorGroup> = Vec::new();
     groups
         .try_reserve_exact(steps.len())
@@ -12709,6 +13188,7 @@ where
 
 #[cfg(test)]
 mod tests {
+    mod evidence;
     mod freshness_worklist;
     mod root_projection;
     mod stored_fields;
@@ -14658,7 +15138,10 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
                 },
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::NoTransition)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::NoTransition,
+                ..
+            }
         ));
 
         assert!(matches!(

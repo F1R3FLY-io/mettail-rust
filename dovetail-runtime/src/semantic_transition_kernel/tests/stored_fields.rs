@@ -425,7 +425,7 @@ proptest! {
             input: admit(graph, root),
             limits: semantic_limits(),
         }, || false);
-        prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted(SemanticMatchRefutation::RequestRejected)),
+        prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted { reason: SemanticMatchRefutation::RequestRejected, .. }),
             "a late invalid stored field must publish no successful action result");
     }
 }

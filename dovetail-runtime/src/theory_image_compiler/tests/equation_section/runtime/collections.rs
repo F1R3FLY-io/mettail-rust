@@ -201,7 +201,7 @@ fn constructed(
         SemanticTransitionDecision::Undetermined { reason, .. } => {
             panic!("source collection construction: {reason:?}")
         },
-        SemanticTransitionDecision::Refuted(reason) => {
+        SemanticTransitionDecision::Refuted { reason, .. } => {
             panic!("source collection construction: {reason:?}")
         },
         _ => panic!("the one-step source builder must return its proof roster"),

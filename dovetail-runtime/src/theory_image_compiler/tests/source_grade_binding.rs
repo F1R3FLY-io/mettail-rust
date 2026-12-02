@@ -292,7 +292,7 @@ proptest! {
             verified,
             || false,
         );
-        prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)));
+        prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted { reason: SemanticMatchRefutation::PremiseRefuted, .. }), "the failed premise must refute the transition");
         prop_assert!(charged > 0 && charged <= limits.work);
         let (decision, charged) = matcher.execute_costed_rewrite_step_roster_accounted(
             SemanticRelationExecutionRequest {

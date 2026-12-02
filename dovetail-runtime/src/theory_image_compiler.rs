@@ -2206,6 +2206,7 @@ fn clone_vec<T: Clone>(source: &[T]) -> Result<Vec<T>, TheoryImageCompileError> 
 mod tests {
     mod context_compilation;
     mod equation_section;
+    mod evidence;
     mod graph_carrier;
     mod registration_storage;
     mod signature_laws;
@@ -4206,7 +4207,10 @@ mod tests {
         );
         assert!(matches!(
             denied,
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::RequestRejected,
+                ..
+            }
         ));
     }
 
@@ -4385,7 +4389,10 @@ mod tests {
         );
         assert!(matches!(
             denied.0,
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::RequestRejected,
+                ..
+            }
         ));
 
         let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
@@ -4567,7 +4574,7 @@ mod tests {
         );
         let proven = match decision {
             SemanticTransitionDecision::ProvenRelation(proven) => proven,
-            SemanticTransitionDecision::Refuted(reason) => {
+            SemanticTransitionDecision::Refuted { reason, .. } => {
                 panic!("a refuted conditional rule must leave a normal form: {reason:?}")
             },
             SemanticTransitionDecision::Undetermined { reason, work, .. } => {
@@ -5512,7 +5519,10 @@ local_binder: false,
             );
             assert!(matches!(
                 decision,
-                SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+                SemanticTransitionDecision::Refuted {
+                    reason: SemanticMatchRefutation::PremiseRefuted,
+                    ..
+                }
             ));
             assert_eq!(evaluator.calls, 1);
             used
@@ -5746,11 +5756,13 @@ local_binder: false,
             let admission = normalization_input(inner, layers).admission_work();
             let (decision, used) = run(100_000);
             assert!(
-                matches!(decision, SemanticTransitionDecision::Refuted(ref reason) if *reason == expected)
+                matches!(decision, SemanticTransitionDecision::Refuted { ref reason, .. } if *reason == expected)
             );
             assert!(used > admission);
-            assert!(matches!(run(used), (SemanticTransitionDecision::Refuted(ref reason), exact)
-                if *reason == expected && exact == used));
+            assert!(
+                matches!(run(used), (SemanticTransitionDecision::Refuted { ref reason, .. }, exact)
+                if *reason == expected && exact == used)
+            );
             assert!(matches!(run(used - 1), (SemanticTransitionDecision::Undetermined {
                 reason: SemanticMatchUndetermined::WorkBudgetExhausted, work, ..
             }, reported) if work == reported && reported >= admission && reported <= used - 1));
@@ -6403,7 +6415,10 @@ local_binder: false,
                 },
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::PremiseRefuted,
+                ..
+            }
         ));
 
         let mut graph = EGraph::new();
@@ -6434,7 +6449,10 @@ local_binder: false,
                 },
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::RequestRejected,
+                ..
+            }
         ));
     }
 
@@ -6646,7 +6664,10 @@ local_binder: false,
         );
         assert!(matches!(
             decision,
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::PremiseRefuted,
+                ..
+            }
         ));
     }
 
@@ -6704,7 +6725,10 @@ local_binder: false,
         );
         assert!(matches!(
             decision,
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::RequestRejected,
+                ..
+            }
         ));
     }
 
@@ -6828,7 +6852,10 @@ local_binder: false,
                 },
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::PremiseRefuted,
+                ..
+            }
         ));
     }
 
@@ -7054,7 +7081,10 @@ local_binder: false,
                 },
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::PremiseRefuted,
+                ..
+            }
         ));
     }
 
@@ -7167,7 +7197,10 @@ local_binder: false,
                 &mut refuted_guard,
                 || false,
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::PremiseRefuted)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::PremiseRefuted,
+                ..
+            }
         ));
         assert_eq!(refuted_guard.calls, 1);
 
@@ -7610,7 +7643,7 @@ local_binder: false,
             | SemanticTransitionDecision::ProvenSteps(_) => {
                 panic!("named action unexpectedly returned a direct relation result")
             },
-            SemanticTransitionDecision::Refuted(reason) => {
+            SemanticTransitionDecision::Refuted { reason, .. } => {
                 panic!("the unique fresh selection was refuted: {reason:?}")
             },
             SemanticTransitionDecision::Undetermined { reason, work, .. } => {
@@ -7738,7 +7771,10 @@ local_binder: false,
                 normalization_input(TheoryConstructorId(1), 1),
                 normalization_limits(),
             ),
-            SemanticTransitionDecision::Refuted(SemanticMatchRefutation::StuckNonterminal)
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::StuckNonterminal,
+                ..
+            }
         ));
         assert!(matches!(
             execute_normalization(
@@ -7834,9 +7870,10 @@ local_binder: false,
                 normalization_input(TheoryConstructorId(0), 2),
                 normalization_limits(),
             ),
-            SemanticTransitionDecision::Refuted(
-                SemanticMatchRefutation::NormalizationDeterminismClaimViolated
-            )
+            SemanticTransitionDecision::Refuted {
+                reason: SemanticMatchRefutation::NormalizationDeterminismClaimViolated,
+                ..
+            }
         ));
 
         let mut fair = deterministic;
