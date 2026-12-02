@@ -32,6 +32,116 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 const THEORY_OPERATOR_DISCRIMINANT: u32 = u32::MAX;
 const THEORY_OPERATOR_DOMAIN: &[u8] = b"mettail-theory-machine-operator/1";
 const THEORY_PATHMAP_MODE_DOMAIN: &[u8] = b"mettail-theory-pathmap-mode/1";
+const THEORY_STORED_FIELD_DOMAIN: &[u8] = b"mettail-theory-stored-field/1";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StoredFieldHead {
+    Scope {
+        sort: TheorySortId,
+        multiple: bool,
+        arity: u32,
+    },
+    Bound {
+        sort: TheorySortId,
+        depth: u32,
+        slot: u32,
+    },
+}
+
+impl StoredFieldHead {
+    pub fn decode(operator: &FramedSemanticOperator, child_count: usize) -> Option<Self> {
+        let segments = operator.payload_segments();
+        if operator.stable_discriminant() != THEORY_OPERATOR_DISCRIMINANT
+            || segments.len() != 2
+            || segments[0].as_slice() != THEORY_STORED_FIELD_DOMAIN
+        {
+            return None;
+        }
+        let payload = segments[1].as_slice();
+        match payload.first()? {
+            0 if payload.len() == 10 && child_count == 1 && payload[5] <= 1 => Some(Self::Scope {
+                sort: TheorySortId(read_u32(&payload[1..5])),
+                multiple: payload[5] == 1,
+                arity: read_u32(&payload[6..10]),
+            }),
+            1 if payload.len() == 13 && child_count == 0 => Some(Self::Bound {
+                sort: TheorySortId(read_u32(&payload[1..5])),
+                depth: read_u32(&payload[5..9]),
+                slot: read_u32(&payload[9..13]),
+            }),
+            _ => None,
+        }
+    }
+
+    fn payload_bytes(self) -> usize {
+        match self {
+            Self::Scope { .. } => 10,
+            Self::Bound { .. } => 13,
+        }
+    }
+
+    pub fn framed_bytes(self) -> usize {
+        self.payload_bytes() + THEORY_STORED_FIELD_DOMAIN.len() + 28
+    }
+
+    pub fn fresh_node_payload_bytes(
+        self,
+        degree: usize,
+    ) -> Result<usize, SemanticMatchUndetermined> {
+        fresh_framed_node_payload_bytes(self.framed_bytes(), degree)
+    }
+
+    pub fn encode(self) -> Result<FramedSemanticOperator, SemanticMatchUndetermined> {
+        let mut exact = Vec::new();
+        exact
+            .try_reserve_exact(self.payload_bytes())
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        let mut domain = Vec::new();
+        domain
+            .try_reserve_exact(THEORY_STORED_FIELD_DOMAIN.len())
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        let mut segments = Vec::new();
+        segments
+            .try_reserve_exact(2)
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        match self {
+            Self::Scope { sort, multiple, arity } => {
+                exact.push(0);
+                exact.extend_from_slice(&sort.0.to_le_bytes());
+                exact.push(u8::from(multiple));
+                exact.extend_from_slice(&arity.to_le_bytes());
+            },
+            Self::Bound { sort, depth, slot } => {
+                exact.push(1);
+                exact.extend_from_slice(&sort.0.to_le_bytes());
+                exact.extend_from_slice(&depth.to_le_bytes());
+                exact.extend_from_slice(&slot.to_le_bytes());
+            },
+        }
+        domain.extend_from_slice(THEORY_STORED_FIELD_DOMAIN);
+        segments.push(domain);
+        segments.push(exact);
+        Ok(FramedSemanticOperator::new(THEORY_OPERATOR_DISCRIMINANT, segments))
+    }
+}
+
+fn fresh_framed_node_payload_bytes(
+    framed_bytes: usize,
+    degree: usize,
+) -> Result<usize, SemanticMatchUndetermined> {
+    let coordinates = degree
+        .checked_mul(4)
+        .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
+    let node = framed_bytes
+        .checked_add(coordinates)
+        .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
+    degree
+        .checked_add(4)
+        .and_then(|copies| copies.checked_mul(node))
+        .and_then(|bytes| bytes.checked_add(coordinates))
+        .and_then(|bytes| bytes.checked_add(13))
+        .ok_or(SemanticMatchUndetermined::InputLimitExceeded)
+}
 
 mod equation_section;
 pub use equation_section::{
@@ -135,19 +245,7 @@ impl<'a> TheoryPositionalNativeEncoding<'a> {
         &self,
         degree: usize,
     ) -> Result<usize, SemanticMatchUndetermined> {
-        let coordinates = degree
-            .checked_mul(4)
-            .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
-        let node = self
-            .framed_bytes
-            .checked_add(coordinates)
-            .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
-        degree
-            .checked_add(4)
-            .and_then(|copies| copies.checked_mul(node))
-            .and_then(|bytes| bytes.checked_add(coordinates))
-            .and_then(|bytes| bytes.checked_add(13))
-            .ok_or(SemanticMatchUndetermined::InputLimitExceeded)
+        fresh_framed_node_payload_bytes(self.framed_bytes, degree)
     }
 
     /// Materialize using the original encoder after the caller's reservation.
@@ -1942,24 +2040,20 @@ impl SemanticTransitionMatcher {
         let mut stats = SetAutomatonStats::default();
         let decision = (|| {
             let TransitionRuleMatchRequest { image, egraph, root, limits, input_sort } = request;
-            let mut validator = HornEvaluator {
+            let (validation, validation_work) = validate_ground_term_accounted(
                 image,
                 egraph,
-                work: initial_work,
-                work_limit: limits.work,
-                ground_key_nodes: limits.term_nodes,
-                ground_key_bytes: limits.term_bytes,
-                ground_key_limit_reason: SemanticMatchUndetermined::InputLimitExceeded,
-                is_cancelled: &mut is_cancelled,
-                synthetic_terms: Vec::new(),
-                lexical_scopes: Vec::new(),
-                collection_states: Vec::new(),
-                comprehension_states: Vec::new(),
-                derived_collections: Vec::new(),
-                next_activation: 0,
-            };
-            let validation = validator.validate_ground_term(root, input_sort);
-            work = validator.work;
+                root,
+                input_sort,
+                SemanticInputLimits {
+                    work: limits.work,
+                    nodes: limits.term_nodes,
+                    bytes: limits.term_bytes,
+                },
+                initial_work,
+                &mut is_cancelled,
+            );
+            work = validation_work;
             if let Err(reason) = validation {
                 return match reason {
                     SemanticMatchUndetermined::InvalidImageEvidence => {
@@ -1967,13 +2061,11 @@ impl SemanticTransitionMatcher {
                     },
                     reason => SemanticMatchDecision::Undetermined {
                         reason,
-                        work: validator.work,
+                        work,
                         stats: SetAutomatonStats::default(),
                     },
                 };
             }
-            let validation_work = work;
-            drop(validator);
             let Some(remaining_work) = limits.work.checked_sub(validation_work) else {
                 return SemanticMatchDecision::Undetermined {
                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
@@ -6892,6 +6984,44 @@ struct HornEvaluator<'a, C> {
     next_activation: u64,
 }
 
+struct StoredScopeFrame {
+    parent: Option<usize>,
+    domain: TheorySortId,
+    arity: u32,
+}
+
+pub fn validate_ground_term_accounted<C>(
+    image: &TheorySemanticImageV1,
+    egraph: &EGraph<FramedSemanticOperator>,
+    root: EClassId,
+    sort: TheorySortId,
+    limits: SemanticInputLimits,
+    initial_work: u64,
+    is_cancelled: C,
+) -> (Result<(), SemanticMatchUndetermined>, u64)
+where
+    C: FnMut() -> bool,
+{
+    let mut validator = HornEvaluator {
+        image,
+        egraph,
+        work: initial_work,
+        work_limit: limits.work,
+        ground_key_nodes: limits.nodes,
+        ground_key_bytes: limits.bytes,
+        ground_key_limit_reason: SemanticMatchUndetermined::InputLimitExceeded,
+        is_cancelled,
+        synthetic_terms: Vec::new(),
+        lexical_scopes: Vec::new(),
+        collection_states: Vec::new(),
+        comprehension_states: Vec::new(),
+        derived_collections: Vec::new(),
+        next_activation: 0,
+    };
+    let result = validator.validate_ground_term(root, sort);
+    (result, validator.work)
+}
+
 impl<'a, C> HornEvaluator<'a, C>
 where
     C: FnMut() -> bool,
@@ -7574,6 +7704,50 @@ where
             return Err(SemanticMatchUndetermined::InvalidImageEvidence);
         };
         runtime_sort_kind(self.image, expected_sort)?;
+        if let Some(head) = StoredFieldHead::decode(&node.op, node.children.len()) {
+            let mut arguments = Vec::new();
+            match head {
+                StoredFieldHead::Scope { sort, multiple, arity } => {
+                    let TheorySortKindImageV1::Function {
+                        codomain,
+                        multiple: declared_multiple,
+                        ..
+                    } = runtime_sort_kind(self.image, expected_sort)?
+                    else {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    };
+                    if sort != expected_sort
+                        || multiple != *declared_multiple
+                        || (!multiple && arity != 1)
+                    {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    }
+                    arguments
+                        .try_reserve_exact(1)
+                        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                    arguments.push(HornTermRef::Ground {
+                        class: self.egraph.find(node.children[0]),
+                        sort: *codomain,
+                    });
+                },
+                StoredFieldHead::Bound { sort, .. } => {
+                    if sort != expected_sort {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    }
+                },
+            }
+            return Ok(HornTermView {
+                term: HornTermRef::Ground { class, sort: expected_sort },
+                sort: expected_sort,
+                form: HornTermForm::Application {
+                    operator: node.op.clone(),
+                    arguments,
+                    collection: None,
+                    remainder: None,
+                    pathmap_mode: None,
+                },
+            });
+        }
         let exact = exact_theory_operator_bytes(&node.op)
             .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
         let (&tag, payload) = exact
@@ -7854,11 +8028,12 @@ where
         pending
             .try_reserve_exact(1)
             .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-        pending.push(HornTermRef::Ground { class: root, sort });
+        pending.push((HornTermRef::Ground { class: self.egraph.find(root), sort }, None));
+        let mut frames: Vec<StoredScopeFrame> = Vec::new();
         let mut visited = BTreeSet::new();
-        while let Some(term) = pending.pop() {
+        while let Some((term, current_frame)) = pending.pop() {
             self.charge()?;
-            if !visited.insert(term) {
+            if !visited.insert((term, current_frame)) {
                 continue;
             }
             let view = self.view(term, &[])?;
@@ -7866,11 +8041,50 @@ where
                 HornTermForm::Variable(_) => {
                     return Err(SemanticMatchUndetermined::InvalidImageEvidence);
                 },
-                HornTermForm::Application { arguments, .. } => {
+                HornTermForm::Application { operator, arguments, .. } => {
+                    let next_frame = match StoredFieldHead::decode(&operator, arguments.len()) {
+                        Some(StoredFieldHead::Scope { arity, .. }) => {
+                            let TheorySortKindImageV1::Function { domain, .. } =
+                                runtime_sort_kind(self.image, view.sort)?
+                            else {
+                                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                            };
+                            frames
+                                .try_reserve(1)
+                                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                            let index = frames.len();
+                            frames.push(StoredScopeFrame {
+                                parent: current_frame,
+                                domain: *domain,
+                                arity,
+                            });
+                            Some(index)
+                        },
+                        Some(StoredFieldHead::Bound { sort, depth, slot }) => {
+                            let mut selected = current_frame;
+                            for level in 0..=depth {
+                                self.charge()?;
+                                let frame = selected
+                                    .and_then(|index| frames.get(index))
+                                    .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                                if level == depth {
+                                    if sort != frame.domain || slot >= frame.arity {
+                                        return Err(
+                                            SemanticMatchUndetermined::InvalidImageEvidence,
+                                        );
+                                    }
+                                } else {
+                                    selected = frame.parent;
+                                }
+                            }
+                            current_frame
+                        },
+                        None => current_frame,
+                    };
                     pending
                         .try_reserve(arguments.len())
                         .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-                    pending.extend(arguments.into_iter().rev());
+                    pending.extend(arguments.into_iter().rev().map(|term| (term, next_frame)));
                 },
                 HornTermForm::Comprehension { .. } => {
                     return Err(SemanticMatchUndetermined::InvalidImageEvidence);
@@ -12497,6 +12711,7 @@ where
 mod tests {
     mod freshness_worklist;
     mod root_projection;
+    mod stored_fields;
     mod term_construction;
 
     use super::*;

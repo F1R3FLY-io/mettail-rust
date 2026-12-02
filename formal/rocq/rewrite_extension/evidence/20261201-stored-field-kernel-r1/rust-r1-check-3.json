@@ -1,0 +1,40 @@
+{
+  "task": 14745,
+  "components": [
+    14745
+  ],
+  "label": "rust-r1-check-3",
+  "cwd": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "started_at": "2026-12-02T02:05:44Z",
+  "finished_at": "2026-12-02T02:05:44Z",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--lib",
+    "complete_runtime_sort_signatures_validate_every_structural_operator",
+    "--",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "expected_tests": 1,
+  "status": "passed",
+  "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.00s",
+  "source_unchanged": true,
+  "source_manifest": "rust-r1-source-hashes.sha256",
+  "log": "rust-r1-check-3.log",
+  "log_sha256": "f38c9e3b3bf3ae2c90ffc2f8a023375510d27bed0b86ea04c9c018b746c27647",
+  "resource_scope": {
+    "MemoryMax": "14G",
+    "MemorySwapMax": 0
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": 1,
+    "CARGO_INCREMENTAL": 0,
+    "CARGO_PROFILE_DEV_DEBUG": 0,
+    "CARGO_PROFILE_TEST_DEBUG": 0,
+    "RUST_TEST_THREADS": 1
+  }
+}

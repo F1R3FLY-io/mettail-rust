@@ -1,0 +1,66 @@
+{
+  "task_id": 14745,
+  "status": "failed",
+  "checked_before_rust": true,
+  "checked_at": "2026-12-01T22:03:39.837441+00:00",
+  "source": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+  "source_sha256": "b4d4a266ebe20cb3aa9aaa9a96f4afc60cfbb2eabdbeeb44f2d244504146d11c",
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+  "dependencies": [
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/IntegratedRewrite/InstalledStoredFieldTransport.vo",
+      "sha256": "077bbbef9590f5ecc5bf76fab945ad52eeb6fd3e2c3a31cbce3c8a773812bd16"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Lowering",
+        "Dovetail.Lowering",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Requirements",
+        "Dovetail.Requirements",
+        "-R",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/IntegratedRewrite",
+        "IntegratedRewrite",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/IntegratedRewrite/StoredFieldValidationWorklist.v"
+      ],
+      "exit_code": 1,
+      "seconds": 1.267
+    }
+  ],
+  "memory_cap_bytes": 2147483648,
+  "swap_cap_bytes": 0,
+  "declarations": [
+    "ordinary_children_keep_frame_order_and_multiplicity",
+    "scope_body_uses_one_new_frame_and_keeps_siblings",
+    "skipped_visit_requires_the_complete_context",
+    "refused_new_observation_has_no_successor",
+    "completion_checks_every_scheduled_context",
+    "empty_initial_cache_requires_actual_context_checks"
+  ],
+  "closed_assumptions": 0,
+  "kernel_check": "The new module is checked with -norec. Dependencies use the pinned earlier kernel-check receipt. Existing16laws are not rerun.",
+  "log": "attempt-2.log",
+  "log_sha256": "d298e2b01bbaee5567aee20e5a459e5fd165d8531bbf93511cd0c2d7af0509b3",
+  "durable_destination": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1"
+}

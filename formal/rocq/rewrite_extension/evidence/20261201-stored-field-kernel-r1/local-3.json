@@ -1,0 +1,30 @@
+{
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Lowering",
+    "Dovetail.Lowering",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Requirements",
+    "Dovetail.Requirements",
+    "-R",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/IntegratedRewrite",
+    "IntegratedRewrite",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/PrattailWpdaRuntime",
+    "PrattailWpdaRuntime",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RhoBridge",
+    "RhoBridge",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RuntimeGrammar",
+    "RuntimeGrammar",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14745-kernel-frames/StoredFieldValidationWorklist.v"
+  ],
+  "exit_code": 1,
+  "seconds": 1.396,
+  "source_sha256": "7d6bc827f0f1c366494e27e15c8be0bda95c95f38cadf383689f476e8aaf10b6",
+  "memory_cap_bytes": 2147483648,
+  "swap_cap_bytes": 0,
+  "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14745-kernel-frames/evidence/local-3.log"
+}

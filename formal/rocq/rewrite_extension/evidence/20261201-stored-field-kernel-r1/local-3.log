@@ -1,0 +1,55 @@
+["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Lowering", "Dovetail.Lowering", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/Dovetail.Requirements", "Dovetail.Requirements", "-R", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/IntegratedRewrite", "IntegratedRewrite", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/PrattailWpdaRuntime", "PrattailWpdaRuntime", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/campaign-253006b4/installed-stored-field-proof/RuntimeGrammar", "RuntimeGrammar", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14745-kernel-frames/StoredFieldValidationWorklist.v"]
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14745-kernel-frames/StoredFieldValidationWorklist.v", line 6, characters 0-37:
+Warning: Trying to mask the absolute name "StoredFieldValidationWorklist"!
+[masking-absolute-name,deprecated-since-8.8,deprecated,default]
+((if
+   list_rec (fun l : list Obligation => {In first l} + {~ In first l})
+     (right (in_nil (a:=first)))
+     (fun (a0 : Obligation) (l : list Obligation)
+        (IHl : {In first l} + {~ In first l}) =>
+      match obligation_eq_dec a0 first with
+      | left e => left (or_introl e)
+      | right n =>
+          match IHl with
+          | left i => left (or_intror i)
+          | right n0 =>
+              right
+                (fun H0 : a0 = first \/ In first l =>
+                 match H0 with
+                 | or_introl x => n x
+                 | or_intror x => n0 x
+                 end)
+          end
+      end)
+     seen
+  then
+   Some
+     {|
+       after := {| frames := fs; pending := tail; visited := seen |};
+       introduced := [];
+       checked := []
+     |}
+  else
+   match observe first with
+   | Some head =>
+       match expand sorts fs first head with
+       | Some (next_frames, children) =>
+           Some
+             {|
+               after :=
+                 {|
+                   frames := next_frames;
+                   pending := children ++ tail;
+                   visited := first :: seen
+                 |};
+               introduced := children;
+               checked := [first]
+             |}
+       | None => None
+       end
+   | None => None
+   end) =
+ Some result)
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14745-kernel-frames/StoredFieldValidationWorklist.v", line 128, characters 4-30:
+Error: Nothing to inject.
+

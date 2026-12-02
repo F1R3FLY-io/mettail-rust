@@ -1,0 +1,160 @@
+{
+  "task": 14745,
+  "public_id": "mettail-m1-stored-field-kernel-admission",
+  "parent": 14586,
+  "prerequisite": {
+    "task": 14734,
+    "gate": "claimed_done"
+  },
+  "status": "proof-and-scoped-tests-passed",
+  "model": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+  "reuse": {
+    "model": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+    "model_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+    "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+    "object_sha256": "077bbbef9590f5ecc5bf76fab945ad52eeb6fd3e2c3a31cbce3c8a773812bd16",
+    "codec_laws": [
+      "head_round_trip",
+      "head_success_has_exact_domain_payload",
+      "old_operator_domain_refuses",
+      "head_encoding_is_injective",
+      "head_payload_widths",
+      "head_success_retains_exact_child_width"
+    ],
+    "frame_laws": [
+      "scope_head_cannot_replace_expected_nominal_sort",
+      "checked_scope_uses_exact_function_descriptor",
+      "indexed_lookup_refines_nearest_frame",
+      "checked_bound_has_exact_nominal_binding",
+      "frame_paths_survive_append",
+      "pushing_frame_preserves_nominal_roster",
+      "naked_bound_refuses",
+      "closed_scope_accepts_its_first_reference",
+      "empty_scope_still_adds_one_depth",
+      "visits_keep_nominal_sort_and_frame"
+    ]
+  },
+  "mapping": [
+    {
+      "laws": [
+        "ordinary_children_keep_frame_order_and_multiplicity",
+        "scope_body_uses_one_new_frame_and_keeps_siblings"
+      ],
+      "test": "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_frames",
+      "implementation": "HornEvaluator::validate_ground_term pending tasks and append-only frame rows",
+      "oracle": "Use actual stored heads and the existing image signature fixture. Check ordinary siblings, repeated children, nested Scope, empty multiple Scope, outer depth and second slots.",
+      "status": "passed",
+      "evidence": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json"
+    },
+    {
+      "laws": [
+        "skipped_visit_requires_the_complete_context",
+        "completion_checks_every_scheduled_context",
+        "empty_initial_cache_requires_actual_context_checks"
+      ],
+      "test": "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_frames",
+      "implementation": "HornEvaluator::validate_ground_term visited key and complete worklist",
+      "oracle": "Share one class under valid and invalid nominal sorts or frames. A prior successful visit cannot hide a later invalid occurrence.",
+      "status": "passed",
+      "evidence": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json"
+    },
+    {
+      "laws": [
+        "refused_new_observation_has_no_successor"
+      ],
+      "test": "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_first_refusal",
+      "implementation": "Existing typed validator and matcher error return",
+      "oracle": "Check malformed or late-invalid heads, naked Bound, exact and one-under work, and cancellation. Refusal publishes no successful action result.",
+      "status": "passed",
+      "evidence": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json"
+    }
+  ],
+  "reuse_properties": [
+    {
+      "test": "semantic_transition_kernel::tests::stored_fields::generated_stored_head_codec",
+      "laws": "reuse.codec_laws",
+      "oracle": "Compare exact domain, discriminant, payload and child width. Preserve old operator encoding and reject malformed stored bytes.",
+      "status": "passed",
+      "evidence": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json"
+    },
+    {
+      "test": "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding",
+      "laws": "reuse.frame_laws and unchanged matcher/substitution/publication contracts",
+      "oracle": "Admit a real graph, execute a registered C(f)->D(f) rule through the existing kernel, and preserve the exact complete f key.",
+      "status": "passed",
+      "evidence": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json"
+    }
+  ],
+  "premises": [
+    "ObservedHead is the actual result of strict stored-head decoding or the original typed ordinary operator view. It is not an arbitrary source resolver.",
+    "Ordinary children are the original checked class/sort roster. The local proof preserves that roster and its inherited frame.",
+    "Scope and Bound invoke the existing checked check_scope_head and check_bound definitions. Their typing, coordinate and frame lookup laws are reused.",
+    "The runtime frame vector is append-only. Existing FramePath and append laws connect every saved index to its logical nominal roster.",
+    "The runtime visited key compares class, expected nominal sort and current frame. Class-only or sort-only cache keys do not satisfy this model.",
+    "The proof treats successful step publication as atomic. The current validator may insert a visited key before checking, but any refusal discards its operation-local worklist and cache.",
+    "Complete records only runs that drain the pending worklist. Its scheduled/check lists are proof traces, not retained runtime storage.",
+    "The initial visited cache is empty. Every scheduled context in a completed run therefore has an actual successful local check.",
+    "Existing cancellation and work charges precede affected observations and allocations. The local model does not reprove resource foundations.",
+    "SemanticTransitionInput::admit_accounted remains structural admission. Typed validation uses the authoritative installed image and exact expected nominal sort.",
+    "The same accounted typed-validation entry serves the matcher and later installed adoption. The adapter must not duplicate the lexical frame walk.",
+    "The head domain is mettail-theory-stored-field/1 with discriminant u32::MAX and exact Scope10/Bound13 payloads. Old primitive operator bytes stay unchanged.",
+    "Node and byte input admission uses SemanticTransitionInput::admit_accounted. The typed validator limits these dimensions only when observing semantic keys. Work and cancellation apply throughout typed validation."
+  ],
+  "implementation": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "functions": [
+        "stored-head observation beside exact_theory_operator_bytes",
+        "HornEvaluator::view_ground",
+        "HornEvaluator::validate_ground_term",
+        "shared accounted typed-validation entry",
+        "SemanticTransitionMatcher::match_transition_rules_accounted"
+      ],
+      "scope": "Use the existing framed head carrier, typed validator, matcher and publication workers."
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "scope": "Four bounded generated behavior properties and original primitive controls."
+    }
+  ],
+  "unchanged": [
+    "SemanticTransitionInput::admit_accounted",
+    "semantic_machine_projection",
+    "TheoryImageOperatorV1 primitive ABI",
+    "host_oshift",
+    "source producer",
+    "InstalledFltAdapter::to_kernel"
+  ],
+  "parent_remaining": [
+    "Copied-Par adoption through the same stored-head/typed-validation workers",
+    "Actual retained-source to public Par publication",
+    "Selected-field argument plans where whole is absent",
+    "Complete retained Apply/MApply transport"
+  ],
+  "excluded": [
+    "beta12365",
+    "readback14196",
+    "witness12351",
+    "new parser",
+    "new evaluator",
+    "new adapter family"
+  ],
+  "source_sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5",
+  "validation": {
+    "generated_properties": 4,
+    "cases_per_property": 64,
+    "existing_control_tests": 8,
+    "rust_checks": [
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-1.json",
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-2.json",
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-3.json",
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-4.json",
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-5.json",
+      "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-check-6.json"
+    ],
+    "source_hashes": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/rust-r1-source-hashes.sha256",
+    "scope": "Kernel stored-head codec, lexical validation and actual forwarding. Installed copied-Par adoption remains14746."
+  }
+}
