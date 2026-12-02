@@ -1,0 +1,50 @@
+{
+  "task_id": 14781,
+  "public_id": "mettail-m1-source-stored-layout-declarations",
+  "status": "plan-only-proof-reuse-checked-before-rust",
+  "prior_progress": [
+    31637,
+    31639,
+    31653
+  ],
+  "reused": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+      "source_hash_in_receipt": true
+    }
+  ],
+  "proofs_rerun": false,
+  "rust_drafted": false,
+  "mtl_writes": false
+}
