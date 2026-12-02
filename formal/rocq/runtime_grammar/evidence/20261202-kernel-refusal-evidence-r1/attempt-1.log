@@ -1,0 +1,6 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar", "RuntimeGrammar", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar/SemanticFailureEvidenceTransfer.v"]}
+{"role": "local-assumptions", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar", "RuntimeGrammar", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar/SemanticFailureEvidenceTransferAssumptions.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "kernel", "command": ["coqchk", "-silent", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar", "RuntimeGrammar", "RuntimeGrammar.SemanticFailureEvidenceTransfer"]}

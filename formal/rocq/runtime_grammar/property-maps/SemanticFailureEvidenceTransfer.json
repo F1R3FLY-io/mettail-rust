@@ -1,0 +1,178 @@
+{
+  "task_id": 8995,
+  "public_id": "mettail-m1-lookahead-kernel-evidence",
+  "agent_id": "codex-m1-kernel-evidence",
+  "scope": "Transfer existing owned one-step premise evidence at terminal refusal. Preserve successful outcomes and exhaustive no-successor meaning.",
+  "status": "draft-before-proof-and-rust",
+  "progress": [
+    31675,
+    31678,
+    31679
+  ],
+  "model": {
+    "path": "formal/rocq/runtime_grammar/theories/SemanticFailureEvidenceTransfer.v",
+    "sha256": "411cc23adfac2788f3d99bf62c85088d006e8a2641fae3178d977a74132a974a",
+    "claims": [
+      "failure_transfer_preserves_exact_owned_receipts",
+      "evidence_erasure_preserves_the_existing_decision",
+      "failure_transfer_is_terminal_and_effect_free"
+    ],
+    "checked": false,
+    "receipt_types": "Opaque type parameters Premise, Step, and JudgmentProofWitness. No receipt field is read.",
+    "imports": [
+      "Stdlib.Lists.List"
+    ]
+  },
+  "new_invariants": [
+    {
+      "law": "failure_transfer_preserves_exact_owned_receipts",
+      "properties": [
+        "generated_step_refusal_retains_owned_premise_receipts",
+        "generated_step_cancellation_retains_owned_evidence",
+        "generated_step_allocation_refusal_moves_existing_evidence"
+      ],
+      "meaning": "Exact private phase contents and direct borrowed visitor results survive transfer, including pending returned proofs."
+    },
+    {
+      "law": "evidence_erasure_preserves_the_existing_decision",
+      "properties": [
+        "generated_step_evidence_requires_exhaustive_no_successor",
+        "generated_step_refusal_retains_owned_premise_receipts",
+        "generated_step_cancellation_retains_owned_evidence",
+        "generated_step_allocation_refusal_moves_existing_evidence"
+      ],
+      "meaning": "Evidence erasure preserves the original decision and complete success value. No failure becomes a successful prefix."
+    },
+    {
+      "law": "failure_transfer_is_terminal_and_effect_free",
+      "properties": [
+        "generated_step_cancellation_retains_owned_evidence",
+        "generated_step_allocation_refusal_moves_existing_evidence"
+      ],
+      "meaning": "The transfer preserves the first failure, performs no listed effect, and returns no successful result."
+    }
+  ],
+  "reused_invariants": {
+    "normalization": {
+      "source": "formal/rocq/runtime_grammar/theories/SemanticNormalization.v",
+      "sha256": "65b9b6882d3452967f15cf941c824c4555e8a3c33427a251d04cf107c7a88e51",
+      "checked_commit": "cc564f75c2564b328504952c02c98f90e3f41ade",
+      "historical_receipt": {
+        "task": 8992,
+        "note": 16449
+      },
+      "claims": [
+        "checked_roster_is_complete_ordered_and_bound",
+        "checked_no_successor_requires_exhaustive_empty_enumeration",
+        "complete_empty_roster_issues_no_successor_certificate",
+        "incomplete_enumeration_cannot_claim_a_checked_roster"
+      ]
+    },
+    "receipt_transport_and_intrinsics": [
+      {
+        "path": "formal/rocq/runtime_grammar/theories/SemanticReceiptTransport.v",
+        "sha256": "ead9980b6fff23279e3bd1c550702378008197c035f361325f6930a535a7c539",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+        "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+      },
+      {
+        "path": "formal/rocq/runtime_grammar/theories/SemanticIntrinsics.v",
+        "sha256": "0c99f12bb942767a1e0e4aa7bd3fda03900024ce66a7a658f50999c4f2649a03",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+        "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+      }
+    ],
+    "prior_regressions": [
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/batch-r4-5.log",
+        "sha256": "8c6973af029c15d3e8f047beda06dac792c00baa3b8716c7b1337263fb5f9824",
+        "passed": 5,
+        "failed": 0,
+        "meaning": "Prior8994 regression evidence, not a result for8995 additions."
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/batch-r4-6.log",
+        "sha256": "283763c04f7fea05a33e629b424bc49c3e83f3b476d0062ee0c68fa9a7509231",
+        "passed": 4,
+        "failed": 0,
+        "meaning": "Prior8994 regression evidence, not a result for8995 additions."
+      }
+    ]
+  },
+  "properties": [
+    {
+      "name": "generated_step_evidence_requires_exhaustive_no_successor",
+      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
+      "status": "planned",
+      "cases": 64
+    },
+    {
+      "name": "generated_step_refusal_retains_owned_premise_receipts",
+      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
+      "status": "planned",
+      "cases": 64
+    },
+    {
+      "name": "generated_step_cancellation_retains_owned_evidence",
+      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
+      "status": "planned",
+      "cases": 64
+    },
+    {
+      "name": "generated_step_allocation_refusal_moves_existing_evidence",
+      "file": "dovetail-runtime/src/semantic_transition_kernel/evidence_tests.rs",
+      "status": "planned",
+      "cases": 64
+    }
+  ],
+  "owner_projection": {
+    "lifetimes": "All private phase containers are owned. No request, graph, or image lifetime is retained.",
+    "entry": "Vec<CompletedActionBranch>, Option<ActionBranch> active/fork, VecDeque<ActionBranch>, Option<SemanticPremiseReceipt>, and optional (rule, premise, IntoIter<SemanticJudgmentProofReceipt>).",
+    "preparation": "Vec<NormalizationSuccessorStep>, Option<CompletedActionBranch>, IntoIter<CompletedActionBranch>.",
+    "publication": "Vec<SemanticRewriteStepOccurrence>, Option<NormalizationSuccessorStep>, IntoIter<NormalizationSuccessorStep>.",
+    "public_access": "visit_receipts calls borrowed premise-group, step, and returned-judgment-group callbacks directly. Pending receipt uses from_ref. Pending proof suffix uses as_slice.",
+    "order": "Entry: completed, active, fork, frontier, pending, returned judgments. Preparation/publication: prepared prefix, current, remaining. Preserve group boundaries and each container order.",
+    "authority": "The owner contains no EGraph, input, remap, or executable output handle. Private row coordinates are inert and never exposed.",
+    "not_claimed": "Chronological history, evidence from previously discarded branches, incomplete Horn proof receipts, or process-wide allocation-failure injection."
+  },
+  "source_obligations": [
+    "Keep phase state outside early-return control. Capture active and fork branches before fallible consumers.",
+    "Return consumed branch or receipt with every helper error. Restore it before terminal transfer.",
+    "Stage actual returned intrinsic, judgment, and proven guard evidence before binding or accounting can fail.",
+    "Keep the current completed row through all key copies. Keep the current step through all remap checks. Move each into the next container only after fallible checks.",
+    "Preserve the existing comparator, emission order, branch rejection, no-successor logic, work, statistics, and first error.",
+    "Do not reserve, clone, compute keys, admit, or poll while moving the failure payload.",
+    "Do not expose graph storage, executable roots, or partial successful rosters through receipt access."
+  ],
+  "source_snapshot": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "425f16c1820a0c04c98851a3fdaca7c34279d4d2ccf42cfac3593406bccd3ed0"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "05f8666b08625ebae023d9906946b3b2ec50c3d8667edc64916e433d16a35f71"
+    },
+    {
+      "path": "dovetail-runtime/tests/lookahead_kernel_diff.rs",
+      "sha256": "4af27e2e9ff06416471cc7a7b124ec4fefb5e93d1396de8a4fd4bcc60d7f9391"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "sha256": "c5a263e2118a41d392cdab8031dd5d1d66a802e7c97783ed1c9a8e326f5ec03f"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service/relation_observation.rs",
+      "sha256": "4c3841dd0b30376b42340eac97ba7204e383c685279e41b42e137898ebcc2e06"
+    },
+    {
+      "path": "rholang-runtime/src/speculation/installed_provider.rs",
+      "sha256": "2eb84719e9456c5483e211b7d81854c788ac286e0cb3d3daf86a9ab364fd0a76"
+    }
+  ],
+  "source_snapshot_meaning": "Preimplementation correspondence inputs. These hashes are not a Rust validation result.",
+  "proof_receipt": "formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/proof-before-rust.json",
+  "proof_status": "pending",
+  "rust_status": "not-started",
+  "final_campaign_acceptance": "deferred"
+}

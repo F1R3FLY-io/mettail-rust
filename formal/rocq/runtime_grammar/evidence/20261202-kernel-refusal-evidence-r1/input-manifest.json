@@ -1,0 +1,47 @@
+{
+  "task_id": 8995,
+  "status": "frozen-draft-not-run",
+  "declarations": [
+    "failure_transfer_preserves_exact_owned_receipts",
+    "evidence_erasure_preserves_the_existing_decision",
+    "failure_transfer_is_terminal_and_effect_free"
+  ],
+  "runner_sha256": "a819b16391b63999e027d8ce719d1808d719143e40567cbf424a24bffda02b4b",
+  "local_sources": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/SemanticFailureEvidenceTransfer.v",
+      "filename": "SemanticFailureEvidenceTransfer.v",
+      "sha256": "411cc23adfac2788f3d99bf62c85088d006e8a2641fae3178d977a74132a974a"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/SemanticFailureEvidenceTransferAssumptions.v",
+      "filename": "SemanticFailureEvidenceTransferAssumptions.v",
+      "sha256": "b1132e3f6695d02b78a7bca87d2f4df4d5a8ead58818144cb427f6e10636861f"
+    }
+  ],
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/SemanticFailureEvidenceTransfer.v",
+      "sha256": "411cc23adfac2788f3d99bf62c85088d006e8a2641fae3178d977a74132a974a"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/property-maps/SemanticFailureEvidenceTransfer.json",
+      "sha256": "9eda8468377b7c9e1aa19f241b77521b6397e8bdd0e584730d8f5392e4a3e8c2"
+    },
+    {
+      "path": "docs/work-logs/2026-12-02-kernel-refusal-evidence.md",
+      "sha256": "41b62cf7f56cdc9d09290b0744640d398b9c5a78fb108a655928e65fb34e5fa1"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/SemanticFailureEvidenceTransferAssumptions.v",
+      "sha256": "b1132e3f6695d02b78a7bca87d2f4df4d5a8ead58818144cb427f6e10636861f"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/check.py",
+      "sha256": "a819b16391b63999e027d8ce719d1808d719143e40567cbf424a24bffda02b4b"
+    }
+  ],
+  "project_dependencies": [],
+  "dependency_policy": "Use opaque receipt type parameters and Stdlib only. Do not restore or recompile prior project proofs.",
+  "required_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32 python3 formal/rocq/runtime_grammar/evidence/20261202-kernel-refusal-evidence-r1/check.py --mtl /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust --scratch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan"
+}

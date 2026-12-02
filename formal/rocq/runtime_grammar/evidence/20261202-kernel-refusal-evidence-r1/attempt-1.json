@@ -1,0 +1,73 @@
+{
+  "task_id": 8995,
+  "public_id": "mettail-m1-lookahead-kernel-evidence",
+  "agent_id": "codex-m1-kernel-evidence",
+  "status": "passed",
+  "checked_at": "2026-12-02T21:51:43.567886+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/runtime_grammar/theories/SemanticFailureEvidenceTransfer.v",
+  "source_sha256": "411cc23adfac2788f3d99bf62c85088d006e8a2641fae3178d977a74132a974a",
+  "input_manifest_sha256": "69c9e2ddffaf698e60278e14f7f948d6d27f44a469e858620bea3c7d8ad92c02",
+  "runner_sha256": "a819b16391b63999e027d8ce719d1808d719143e40567cbf424a24bffda02b4b",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "failure_transfer_preserves_exact_owned_receipts",
+    "evidence_erasure_preserves_the_existing_decision",
+    "failure_transfer_is_terminal_and_effect_free"
+  ],
+  "closed_assumptions": 3,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar/SemanticFailureEvidenceTransfer.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.164,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar/SemanticFailureEvidenceTransferAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.164,
+      "log": "attempt-1-command-2.log",
+      "log_sha256": "e70ed2b02bbb05140ba7ad843b0286e87e58d01206b3dd29392066a9b0b9e012"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/8995-kernel-evidence-plan/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "RuntimeGrammar.SemanticFailureEvidenceTransfer"
+      ],
+      "exit_code": 0,
+      "seconds": 6.525,
+      "log": "attempt-1-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-1.log",
+  "error": null,
+  "elapsed_seconds": 6.854,
+  "log_sha256": "b1a472bcf2b66debc6f5942a32b4906454b0d1101bb2caba9d7a2c6dfe076e6c",
+  "object_sha256": "35e64c259f878a11f252d0d2030bbc68c8de5836f54dc94d87d4c7a48e73db68"
+}
