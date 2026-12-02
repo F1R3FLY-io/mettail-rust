@@ -1,0 +1,16 @@
+{
+  "task": 14746,
+  "public_id": "mettail-m1-copied-stored-field-adoption",
+  "status": "checked-reuse-before-draft-rust",
+  "progress": 31567,
+  "source_hashes": {
+    "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+    "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+    "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5",
+    "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59",
+    "formal/rocq/rewrite_extension/theories/RewriteInstalledValueAdoption.v": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+    "formal/rocq/rewrite_extension/evidence/20261103-p08b1-r1/result.json": "58fb8a738d20406992929238f6834805d764f33c6cac271b35b760ca3aefa878"
+  },
+  "proofs_rerun": false,
+  "rust_validation": "pending"
+}

@@ -7,10 +7,11 @@ use dovetail::egraph::{EClassId, EGraph, EGraphConfig, ENode};
 use dovetail::key::FramedSemanticOperator;
 use mettail_ast::validation::is_reserved_reflect_label;
 use mettail_dovetail_runtime::{
-    theory_positional_native_view, ProvenSemanticProjections, ProvenSemanticRelationNormalForms,
-    ProvenSemanticRewriteSteps, ProvenSemanticTransitions, RuntimeLiteralRef,
-    SemanticInputDecision, SemanticInputLimits, SemanticMatchRefutation, SemanticMatchUndetermined,
-    SemanticTransitionInput, TheoryPositionalNativeEncoding, TheoryPositionalNativeView,
+    theory_positional_native_view, validate_ground_term_accounted, ProvenSemanticProjections,
+    ProvenSemanticRelationNormalForms, ProvenSemanticRewriteSteps, ProvenSemanticTransitions,
+    RuntimeLiteralRef, SemanticInputDecision, SemanticInputLimits, SemanticMatchRefutation,
+    SemanticMatchUndetermined, SemanticTransitionInput, StoredFieldHead,
+    TheoryPositionalNativeEncoding, TheoryPositionalNativeView,
 };
 use mettail_grammar_core::{
     Category, CategoryId, ConstructorId, DynamicValue, InstalledLanguage, Production,
@@ -19,7 +20,7 @@ use mettail_grammar_core::{
 };
 use mettail_rholang_codegen::{
     decode_dynamic_native_label, encode_dynamic_native_label, DynamicNativeRef,
-    DynamicReflectionError, ReflectedCodecBudget, ReflectedPositionalContext,
+    DynamicReflectionError, ReflectedCodecBudget, ReflectedPositionalContext, ReflectedStoredField,
 };
 use models::rhoapi::Par;
 use std::collections::hash_map::Entry;
@@ -360,6 +361,8 @@ enum OccurrenceTask<'a, R> {
     Children(&'a [R], &'a [TheorySortId]),
     MappedChildren(&'a [R], &'a argument_plan::WholeArguments, usize),
     Assemble(InstalledFltConstructor<'a>, usize),
+    CompleteMarker(bool, usize),
+    AssembleStored(StoredFieldHead, usize),
 }
 
 // Fixed logical payload, not Rust layout: a tag plus two 64-bit spans covers
@@ -464,6 +467,16 @@ impl<'a> InstalledFltAdapter<'a> {
             .bindings
             .sort_for_category(category, budget)?
             .ok_or(InstalledFltError::UnsupportedOrMalformed("unbound input category"))?;
+        self.to_kernel_at_sort(par, sort, limits, budget)
+    }
+
+    pub(crate) fn to_kernel_at_sort<C: FnMut() -> bool>(
+        &self,
+        par: &Par,
+        sort: TheorySortId,
+        limits: SemanticInputLimits,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<SemanticTransitionInput, InstalledFltError> {
         let context = ReflectedPositionalContext::new(&self.fingerprint, budget)?;
         // Fresh add-only coordinates must not overflow UnionFind's u32 IDs.
         let mut graph = EGraph::with_config(EGraphConfig {
@@ -471,15 +484,88 @@ impl<'a> InstalledFltAdapter<'a> {
         });
         let mut tasks = OccurrenceBuffer::new();
         let mut values = OccurrenceBuffer::new();
+        let mut markers = OccurrenceBuffer::new();
         push_occurrence(&mut tasks, OccurrenceTask::Visit(par, sort), TASK_SLOT_BYTES, budget)?;
         while let Some(task) = tasks.pop() {
             budget.charge(1, 0)?;
             match task {
                 OccurrenceTask::Visit(par, sort) => {
-                    let literal = self.syntax_literal(sort, budget)?;
-                    let head = context.view(par, budget)?.ok_or(
+                    let head = context.head(par, budget)?.ok_or(
                         InstalledFltError::UnsupportedOrMalformed("noncanonical closed FLT head"),
                     )?;
+                    budget.charge(head.label().len(), 0)?;
+                    if let Some(field) = ReflectedStoredField::decode(head.label()) {
+                        if field.child_count() != head.children().len() {
+                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                "stored field arity",
+                            ));
+                        }
+                        match field {
+                            ReflectedStoredField::Scope { multiple, arity } => {
+                                let Some(InstalledFltSort::Unsupported(
+                                    TheorySortKindImageV1::Function {
+                                        codomain,
+                                        multiple: declared_multiple,
+                                        ..
+                                    },
+                                )) = self.bindings.sort(sort, budget)?
+                                else {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored scope sort",
+                                    ));
+                                };
+                                if multiple != *declared_multiple || (!multiple && arity != 1) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored scope shape",
+                                    ));
+                                }
+                                let body_sort = *codomain;
+                                let base = values.len();
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::AssembleStored(
+                                        StoredFieldHead::Scope { sort, multiple, arity },
+                                        base,
+                                    ),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::CompleteMarker(head.ground(), base),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::Visit(&head.children()[0], body_sort),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::Bound { depth, slot } => {
+                                if head.stored_field(&[]) != Some(field) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored bound marker",
+                                    ));
+                                }
+                                let stored = StoredFieldHead::Bound { sort, depth, slot };
+                                let root = insert_encoded_kernel_node(
+                                    &mut graph,
+                                    stored.fresh_node_payload_bytes(0)?,
+                                    || stored.encode(),
+                                    &mut values,
+                                    0,
+                                    None,
+                                    budget,
+                                )?;
+                                push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
+                                push_occurrence(&mut markers, false, 1, budget)?;
+                            },
+                        }
+                        continue;
+                    }
+                    let literal = self.syntax_literal(sort, budget)?;
                     match self.bindings.constructor(sort, head.label(), budget)? {
                         Some(binding) => {
                             budget.charge(1, 0)?;
@@ -508,6 +594,12 @@ impl<'a> InstalledFltAdapter<'a> {
                             push_occurrence(
                                 &mut tasks,
                                 OccurrenceTask::Assemble(binding, values.len()),
+                                TASK_SLOT_BYTES,
+                                budget,
+                            )?;
+                            push_occurrence(
+                                &mut tasks,
+                                OccurrenceTask::CompleteMarker(head.ground(), values.len()),
                                 TASK_SLOT_BYTES,
                                 budget,
                             )?;
@@ -553,8 +645,45 @@ impl<'a> InstalledFltAdapter<'a> {
                                 budget,
                             )?;
                             push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
+                            push_occurrence(&mut markers, true, 1, budget)?;
                         },
                     }
+                },
+                OccurrenceTask::CompleteMarker(expected, base) => {
+                    if markers.len() != values.len() || base > markers.len() {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "input marker frame",
+                        ));
+                    }
+                    let mut ground = true;
+                    for marker in &markers.as_slice()[base..] {
+                        budget.charge(1, 0)?;
+                        ground &= *marker;
+                    }
+                    if ground != expected {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "input hereditary marker",
+                        ));
+                    }
+                    drop(markers.drain(base..));
+                    push_occurrence(&mut markers, ground, 1, budget)?;
+                },
+                OccurrenceTask::AssembleStored(stored, base) => {
+                    if values.len().checked_sub(base) != Some(1) {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "stored scope assembly frame",
+                        ));
+                    }
+                    let root = insert_encoded_kernel_node(
+                        &mut graph,
+                        stored.fresh_node_payload_bytes(1)?,
+                        || stored.encode(),
+                        &mut values,
+                        1,
+                        None,
+                        budget,
+                    )?;
+                    push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
                 },
                 OccurrenceTask::Children(children, sorts) => {
                     match (children.split_first(), sorts.split_first()) {
@@ -619,6 +748,9 @@ impl<'a> InstalledFltAdapter<'a> {
         let [root] = values.as_slice() else {
             return Err(InstalledFltError::UnsupportedOrMalformed("input root cardinality"));
         };
+        if markers.len() != 1 {
+            return Err(InstalledFltError::UnsupportedOrMalformed("input marker cardinality"));
+        }
         let decision = budget.run_accounted_stage(|remaining, cancel| {
             SemanticTransitionInput::admit_accounted(
                 graph,
@@ -630,11 +762,32 @@ impl<'a> InstalledFltAdapter<'a> {
                 cancel,
             )
         })?;
-        match decision {
-            SemanticInputDecision::Proven(input) => Ok(input),
-            SemanticInputDecision::Refuted(reason) => Err(InstalledFltError::Refuted(reason)),
-            SemanticInputDecision::Undetermined { reason, .. } => Err(reason.into()),
-        }
+        let input = match decision {
+            SemanticInputDecision::Proven(input) => input,
+            SemanticInputDecision::Refuted(reason) => {
+                return Err(InstalledFltError::Refuted(reason))
+            },
+            SemanticInputDecision::Undetermined { reason, .. } => return Err(reason.into()),
+        };
+        let typed_work = limits
+            .work
+            .checked_sub(input.admission_work())
+            .ok_or(DynamicReflectionError::WorkLimit)?;
+        budget.run_accounted_stage(|remaining, cancel| {
+            validate_ground_term_accounted(
+                self.bindings.image(),
+                input.egraph(),
+                input.root(),
+                sort,
+                SemanticInputLimits {
+                    work: typed_work.min(remaining),
+                    ..limits
+                },
+                0,
+                cancel,
+            )
+        })??;
+        Ok(input)
     }
 
     /// Select the exact native String carrier for an admitted ground String
@@ -1051,6 +1204,11 @@ impl<'a> InstalledFltAdapter<'a> {
                     OccurrenceTask::MappedChildren(children, plan, cursor) => {
                         push_mapped_child(&mut tasks, children, plan, cursor, budget)?;
                     },
+                    OccurrenceTask::CompleteMarker(_, _) | OccurrenceTask::AssembleStored(_, _) => {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "input-only occurrence task",
+                        ));
+                    },
                     OccurrenceTask::Assemble(binding, base) => {
                         budget.charge(1, 0)?;
                         let plan = self
@@ -1283,14 +1441,27 @@ fn insert_kernel_node<C: FnMut() -> bool>(
     mapping: Option<(&[usize], usize)>,
     budget: &mut ReflectedCodecBudget<'_, C>,
 ) -> Result<EClassId, InstalledFltError> {
-    let base = values
-        .len()
-        .checked_sub(arity)
-        .ok_or(InstalledFltError::UnsupportedOrMalformed("kernel assembly arity"))?;
     let encoding = TheoryPositionalNativeEncoding::new(operator)?
         .ok_or(InstalledFltError::UnsupportedOrMalformed("kernel operator encoding"))?;
     let semantic_arity = mapping.map_or(arity, |(_, count)| count);
     let bytes = encoding.fresh_node_payload_bytes(semantic_arity)?;
+    insert_encoded_kernel_node(graph, bytes, || encoding.encode(), values, arity, mapping, budget)
+}
+
+fn insert_encoded_kernel_node<C: FnMut() -> bool>(
+    graph: &mut EGraph<FramedSemanticOperator>,
+    bytes: usize,
+    encode: impl FnOnce() -> Result<FramedSemanticOperator, SemanticMatchUndetermined>,
+    values: &mut OccurrenceBuffer<EClassId>,
+    arity: usize,
+    mapping: Option<(&[usize], usize)>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<EClassId, InstalledFltError> {
+    let base = values
+        .len()
+        .checked_sub(arity)
+        .ok_or(InstalledFltError::UnsupportedOrMalformed("kernel assembly arity"))?;
+    let semantic_arity = mapping.map_or(arity, |(_, count)| count);
     budget.charge(bytes, bytes)?;
     let mut children = reserve_occurrences(semantic_arity, CLASS_SLOT_BYTES, budget)?;
     for child in &values.as_slice()[base..] {
@@ -1333,7 +1504,7 @@ fn insert_kernel_node<C: FnMut() -> bool>(
         children.extend(values.drain(base..));
     }
     graph
-        .try_add_with_budget(ENode::new(encoding.encode()?, children))
+        .try_add_with_budget(ENode::new(encode()?, children))
         .ok_or_else(|| SemanticMatchUndetermined::InputLimitExceeded.into())
 }
 
@@ -1479,3 +1650,6 @@ mod optional_grammar_tests;
 
 #[cfg(test)]
 mod argument_plan_tests;
+
+#[cfg(test)]
+mod stored_field_tests;

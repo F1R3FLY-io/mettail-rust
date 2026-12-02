@@ -392,6 +392,86 @@ fn semantic_service_wire_composes_exact_prefix_execution_and_receipts() {
     }
 }
 
+proptest::proptest! {
+    #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+    #[test]
+    fn generated_boundary_diagnostics_preserve_codes_and_versions(
+        id in proptest::prelude::any::<u32>(),
+        first in ".{0,16}", second in ".{0,16}",
+        prefix_work in 0u64..1_000, prefix_bytes in 0usize..1_000,
+        cancelled in proptest::prelude::any::<bool>(),
+    ) {
+        use proptest::prelude::*;
+        use DynamicReflectionError::*;
+        let cases = [
+            (UnknownConstructor(id), 3, 0),
+            (ConflictingConstructorLabel { constructor: id, first, second }, 3, 1),
+            (UnknownHole(id), 3, 2),
+            (InvalidHoleId(id), 3, 3),
+            (HoleCategoryConflict(id), 3, 4),
+            (MissingHole(id), 3, 5),
+            (InvalidMapEntry, 3, 6),
+            (WorkLimit, 2, 7),
+            (PayloadByteLimit, 2, 8),
+            (Cancelled, 2, 9),
+            (AllocationFailed, 2, 10),
+            (InvalidFingerprint, 3, 11),
+            (NativeVariablePublication, 3, 12),
+            (InvalidNativeLiteral, 3, 13),
+            (SourceValuePublication, 3, 14),
+        ];
+        for (error, expected_status, expected_code) in cases {
+            for version in 1..=3 {
+                for body in [
+                    boundary_diagnostic(error.clone()),
+                    wire_diagnostic(SemanticWireError::Resource(error.clone())),
+                    service_diagnostic(InstalledSemanticError::Resource(error.clone())),
+                ] {
+                    let mut limits = SemanticServiceLimits::default();
+                    limits.execution.work = 100_000;
+                    limits.boundary_payload_bytes = 100_000;
+                    let mut work = prefix_work;
+                    let mut never = || false;
+                    let mut budget = ReflectedCodecBudget::new(
+                        &mut work, limits.execution.work,
+                        limits.boundary_payload_bytes - prefix_bytes, &mut never,
+                    );
+                    let permit = CompletionPermit::reserve(limits, &mut budget).unwrap();
+                    let remaining = budget.finish();
+                    let usage = SemanticWireUsage {
+                        work, kernel_work: None, effective_limits: Some(limits),
+                        remaining_boundary_payload_bytes: remaining,
+                    };
+                    let mut cancellation = StickyCancellation::new(|| cancelled);
+                    let reply = if version == 1 {
+                        permit.finish(body, usage, &mut cancellation)
+                    } else if version == 2 {
+                        permit.finish_v2(body, usage, &mut cancellation)
+                    } else {
+                        permit.finish_v3(body, usage, &mut cancellation)
+                    }.unwrap();
+                    let [actual_version, status, body, report] = exact_list(&reply).unwrap() else {
+                        return Err(TestCaseError::fail("negative reply must retain four fields"));
+                    };
+                    let [domain, code] = exact_list(body).unwrap() else {
+                        return Err(TestCaseError::fail("diagnostic must retain domain and code"));
+                    };
+                    let mut decode_work = 0;
+                    let mut budget = ReflectedCodecBudget::new(&mut decode_work, 1_000, 0, &mut never);
+                    prop_assert_eq!(decode_u64(actual_version, &mut budget), Ok(version));
+                    prop_assert_eq!(decode_u64(status, &mut budget), Ok(expected_status));
+                    prop_assert_eq!(decode_u64(domain, &mut budget), Ok(4));
+                    prop_assert_eq!(decode_u64(code, &mut budget), Ok(expected_code));
+                    prop_assert_eq!(decode_usage_v1(report, &mut budget), Ok(usage));
+                    prop_assert_eq!(work, prefix_work + 152);
+                    prop_assert_eq!(remaining, limits.boundary_payload_bytes - prefix_bytes - 742);
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn semantic_service_wire_exact_and_one_less_total_allowances() {
     let (runtime, token, _) = crate::language_install::tests::installed_flt_adapter_fixture();

@@ -440,6 +440,7 @@ fn boundary_diagnostic(error: DynamicReflectionError) -> ReplyBody {
         InvalidFingerprint => 11,
         NativeVariablePublication => 12,
         InvalidNativeLiteral => 13,
+        SourceValuePublication => 14,
     };
     ReplyBody::Error(DiagnosticDomain::Boundary, code)
 }

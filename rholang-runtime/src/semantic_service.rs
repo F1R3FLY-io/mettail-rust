@@ -737,10 +737,9 @@ fn prepare_semantic_results<C: FnMut() -> bool>(
 ) -> Result<Vec<SemanticServiceResult>, InstalledSemanticError> {
     let installed = prepared.installed();
     let adapter = InstalledFltAdapter::new(prepared.installed(), budget)?;
-    let category = adapter.input_category(selection.input_sort, budget)?;
-    let input = adapter.to_kernel(
+    let input = adapter.to_kernel_at_sort(
         input,
-        category,
+        selection.input_sort,
         SemanticInputLimits {
             work: limits.execution.work,
             nodes: limits.execution.term_nodes,
@@ -1150,7 +1149,6 @@ fn prepare_projected_predicate_results<C: FnMut() -> bool>(
 > {
     use mettail_prattail::algebra_tower::Sat3;
     let adapter = InstalledFltAdapter::new(prepared.installed(), budget)?;
-    let category = adapter.input_category(projection.input_sort, budget)?;
     let mut groups = Vec::new();
     let mut verdict = None;
     for (source_index, result) in results.iter().enumerate() {
@@ -1178,9 +1176,9 @@ fn prepare_projected_predicate_results<C: FnMut() -> bool>(
             }
             current
         } else {
-            let input = adapter.to_kernel(
+            let input = adapter.to_kernel_at_sort(
                 &result.term,
-                category,
+                projection.input_sort,
                 SemanticInputLimits {
                     work: limits.execution.work,
                     nodes: limits.execution.term_nodes,
@@ -1294,10 +1292,9 @@ fn prepare_native_predicate_results<C: FnMut() -> bool>(
         .semantic_image()
         .ok_or(InstalledSemanticError::MissingSemanticImage)?;
     let adapter = InstalledFltAdapter::new(installed, budget)?;
-    let category = adapter.input_category(sort, budget)?;
-    let input = adapter.to_kernel(
+    let input = adapter.to_kernel_at_sort(
         input,
-        category,
+        sort,
         SemanticInputLimits {
             work: limits.execution.work,
             nodes: limits.execution.term_nodes,

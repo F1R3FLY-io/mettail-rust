@@ -1,0 +1,869 @@
+{
+  "task": 14746,
+  "public_id": "mettail-m1-copied-stored-field-adoption",
+  "status": "copied-boundary-tests-passed-parent-producer-controls-open",
+  "unique_scoped_passing_tests": 22,
+  "open_parent_producer_tests": 4,
+  "historical_runs": [
+    {
+      "run": "rust-r3",
+      "passed": 21,
+      "failed": 5
+    },
+    {
+      "run": "rust-r4",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "command_hash_format": "SHA256 of the UTF-8 compact JSON command array, with no trailing newline.",
+  "checks": [
+    {
+      "label": "rust-r3-check-1",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.json",
+      "receipt_sha256": "a67903db4ff3045a1627a84d9bafdbd97a7546f562213833da86ea5d78ea07cb",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.log",
+      "log_sha256": "4e3b6bc76376f06e0b67996b8ec0c9540fdd6c0d8239c96f9919940f5742fe1c",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::stored_field_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "5e6b7333e937ecc3afb52b964bca1115f023f9acf00d9d7c47cd6a9918243d86",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 3,
+      "failed": 1,
+      "test_summary": "test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 798 filtered out; finished in 328.53s",
+      "observed_tests": [
+        {
+          "selector": "installed_flt::stored_field_tests::generated_copied_scope_adoption",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::stored_field_tests::generated_copied_scope_forwarding",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::stored_field_tests::generated_copied_scope_refusal",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-2",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "receipt_sha256": "e01e88477617c555fcd3733f7a3e8cf7e87ba9ae405f64d3f790b6e49ea04851",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log",
+      "log_sha256": "29966ab8a8673708927d53ade047c98f9597e5aa6d267aad187940ecd43a01bf",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::argument_plan_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "a90c2032c8afe5ad672fe1ca0a00fbe7d1a3d40bc8c580b20957c09ad72cb0af",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "test_summary": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 796 filtered out; finished in 527.42s",
+      "observed_tests": [
+        {
+          "selector": "installed_flt::argument_plan_tests::generated_alternative_agreement",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::argument_plan_tests::generated_function_and_optional_metadata",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::argument_plan_tests::generated_original_source_authority",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-3",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.json",
+      "receipt_sha256": "a7454be705ecc5f567553cf754358013cbe9dc75dee883cc7c20b5b4250d1376",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.log",
+      "log_sha256": "ccc958a15d9820be7e7f73a4f81a04a4e0211f841c44e80a22eca43993ab3e7b",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::optional_grammar_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "c1cd7436b09d0b703ef6894aa0cbde4cbc03a9ee1b5f3f14f6978ad86cb51323",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "test_summary": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 798 filtered out; finished in 209.13s",
+      "observed_tests": [
+        {
+          "selector": "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-4",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.json",
+      "receipt_sha256": "83788b4d2a5ad088b8468ebe50a458e25ee485c4861028766af2a586ccde6bb1",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.log",
+      "log_sha256": "fe20b1bafedabd8594c53bb48584de418d34592bb87835c8997543ebb3afb784",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "6387f63a0cda1f7745c52f00a9b049cecb51aa2da9bb6ff6cadefd0ed4a9c0a2",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "test_summary": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 798 filtered out; finished in 0.00s",
+      "observed_tests": [
+        {
+          "selector": "installed_flt::tests::installed_flt_bindings_slot_overflow_is_refused_before_allocation_or_charge",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::tests::installed_flt_occurrence_reservations_ignore_physical_spare_capacity",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::tests::structural_display_escapes_literals_and_constructor_symbols",
+          "status": "passed"
+        },
+        {
+          "selector": "installed_flt::tests::structural_display_refuses_output_over_budget_and_cancellation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-5",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-5.json",
+      "receipt_sha256": "389e742e3237196941993b61d061538f170a6a641618d9942f22ed4def6d90db",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-5.log",
+      "log_sha256": "36afbf005f057894ba50836a4339a4503edc0f9a5bf4f103daa052eaaa744995",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "0bcafdb0f6b1735829e7af139cd32a211a46d32111ea4e921bf4c8b54240449d",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "test_summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.34s",
+      "observed_tests": [
+        {
+          "selector": "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-6",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-6.json",
+      "receipt_sha256": "5794358fb07cdf11540fcceb6912a50948b7b79f7ce2aa5751024cb670cb8d52",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-6.log",
+      "log_sha256": "a5df1f2b1e9ee7b2c59889da64ccaf927f45e3104002f35675a19d47fc556f7d",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::installed_flt_adapter_native_carriers_and_malformed_inputs_are_exact",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "5a93cef22ee2f0072183a3681de1a0395401c69659b79cca2fb5dff3512af661",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.27s",
+      "observed_tests": [
+        {
+          "selector": "language_install::tests::installed_flt_adapter_native_carriers_and_malformed_inputs_are_exact",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-7",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-7.json",
+      "receipt_sha256": "d7c98123a59045702cd7ae13d4bafafe304b1cbb74ca024f1c268a8c906b213a",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-7.log",
+      "log_sha256": "17d0ae29a4936df88ce7b738ebb7672bd9388f088b4cb0f716865d7b2ac36a1f",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "89cc7efb1cdae340034f239b08c440ed331243d3f4a22045cf00892b0b394fbe",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "test_summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.25s",
+      "observed_tests": [
+        {
+          "selector": "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-8",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-8.json",
+      "receipt_sha256": "3e768a4b497ff9f9884bed27c39e5d608e3bf0ef9df5020e2d4bac2647ad9b95",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-8.log",
+      "log_sha256": "13646ab13e6800fed73e4ca2288639cd61d77f6c24e54c7ac24cd687a660391a",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "ff4cc868c0f6ccceb6586bc647a42d6459ead8bfdf3cb0a34a40f012138ebdad",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 4.21s",
+      "observed_tests": [
+        {
+          "selector": "language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-9",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-9.json",
+      "receipt_sha256": "e2e87c0bc42c50bfa796d01bc47af54de39e75176eee4b2964f33103f23ce392",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-9.log",
+      "log_sha256": "096b6d619e094f8e8f846da3892a92ebf8664524b31ef67a445932f2f9a26139",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "911d8b627892a7b74e0b1f06106ef84f55082a445301fde026538dc6f06f9423",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "test_summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.29s",
+      "observed_tests": [
+        {
+          "selector": "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-10",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-10.json",
+      "receipt_sha256": "e794fcfbef627e71ba14d875d7fb3d0e028f602bc90557dc3476fa5098295271",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-10.log",
+      "log_sha256": "74c35fa755f32ea1be4a7d5aae65570d40956cc0aed790504c38c6f85e0fc440",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "semantic_service::tests::semantic_service_setup_accepts_all_operator_forms_without_an_encoding_fork",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "1eb37cc2ec921dc7865f2998095e877634fadc8526a47824e34248582f803bbd",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 0.00s",
+      "observed_tests": [
+        {
+          "selector": "semantic_service::tests::semantic_service_setup_accepts_all_operator_forms_without_an_encoding_fork",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-11",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-11.json",
+      "receipt_sha256": "5203622fdbe0397ea8cc1b50cb8532dbb6c8ffdf0b51e71730a3443fa3b5170b",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-11.log",
+      "log_sha256": "421b5bc74b034229cc735a55bc6928a511e4d03188cee33fa322fd81879fc5e3",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "a58aa6fbc70f9a36d646396e556340859e8d654b89a15a71333a281fc71f1cd5",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "test_summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.27s",
+      "observed_tests": [
+        {
+          "selector": "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r3-check-12",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-12.json",
+      "receipt_sha256": "e85a5a88f4851ef9f5fe7480d4362e8e11a75f911472646cf0205d3dcf1de2e6",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-12.log",
+      "log_sha256": "7cb4e8a87130d112a8dc10e8be3299dbdfdd8dd370713a4fa7b6ba8514c0dd69",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "semantic_service::wire::tests::generated_boundary_diagnostics_preserve_codes_and_versions",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "a30a97df077a2915377292f6502c510b1872da9608ba7f1e77b3151557f692d4",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+      "source_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 0.81s",
+      "observed_tests": [
+        {
+          "selector": "semantic_service::wire::tests::generated_boundary_diagnostics_preserve_codes_and_versions",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "rust-r4-check-1",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r4-check-1.json",
+      "receipt_sha256": "bff838febbbd7b95d21b40b5700755c752e2fd608e5d9848e1220670fa4a0547",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r4-check-1.log",
+      "log_sha256": "4f87b003a32897114fc0eb700fdb1a6060be5062f0d3ce3dbc9e53d56b94a2e2",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::stored_field_tests::generated_copied_scope_refusal",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "command_sha256": "488fee931a478ca83ec5a8b99bc0939b9c8765d6ec110cfac719831c16aeed2d",
+      "source_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r4-source-hashes.sha256",
+      "source_manifest_sha256": "aa3c9126f6255e04b74f346e2df220cb9cde446f2559200e9248c08008473083",
+      "source_unchanged": true,
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "test_summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 71.24s",
+      "observed_tests": [
+        {
+          "selector": "installed_flt::stored_field_tests::generated_copied_scope_refusal",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "selective_reuse": {
+    "method": "Replace only the corrected cancellation assertion block in memory. Require the reconstructed complete file hash to equal the retained R3 hash. Compare each earlier property body exactly.",
+    "r3_manifest": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-source-hashes.sha256",
+    "r3_manifest_sha256": "9ba75d85818dfd1da43e62868db2ff47ff4cfaaff73f3e7b3628cffe9bc7333d",
+    "test_source": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+    "r3_test_sha256": "a418f0d11a4f94f4df448324255791235932308ef84e2d3e78652d1e1758667b",
+    "current_test_sha256": "31c39100f2c98d40b6044fa33a6093c9f860df05cd50ff65c9c70234f657585f",
+    "unchanged_property_bodies": [
+      {
+        "selector": "installed_flt::stored_field_tests::generated_copied_scope_adoption",
+        "sha256": "be32115e1938ff21fa99e1200c58531fbb8c89431541e04caa4a69cb73ae1807",
+        "unchanged": true
+      },
+      {
+        "selector": "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+        "sha256": "0736884c1d5b255187fab3943d75cbb1b0e772862389ab702de2f675387f43d3",
+        "unchanged": true
+      },
+      {
+        "selector": "installed_flt::stored_field_tests::generated_copied_scope_forwarding",
+        "sha256": "26e5c7f5c2708786fcdd10aab4774c9ca2c4b96b53e47dfa29d5275a047bae6a",
+        "unchanged": true
+      }
+    ],
+    "source_comparison": [
+      {
+        "path": "Cargo.lock",
+        "r3_sha256": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+        "current_sha256": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+        "unchanged": true
+      },
+      {
+        "path": "Cargo.toml",
+        "r3_sha256": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+        "current_sha256": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt.rs",
+        "r3_sha256": "6e46f1d3d6b219b405e262b668266871d28e1d981586475591d5db80603348a1",
+        "current_sha256": "6e46f1d3d6b219b405e262b668266871d28e1d981586475591d5db80603348a1",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+        "r3_sha256": "6b6d2ea934661201295ff8ea286b3174402ea2446cf296a6e8707ff31dec084e",
+        "current_sha256": "6b6d2ea934661201295ff8ea286b3174402ea2446cf296a6e8707ff31dec084e",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+        "r3_sha256": "a418f0d11a4f94f4df448324255791235932308ef84e2d3e78652d1e1758667b",
+        "current_sha256": "31c39100f2c98d40b6044fa33a6093c9f860df05cd50ff65c9c70234f657585f",
+        "unchanged": false
+      },
+      {
+        "path": "rholang-runtime/src/semantic_service.rs",
+        "r3_sha256": "c5a263e2118a41d392cdab8031dd5d1d66a802e7c97783ed1c9a8e326f5ec03f",
+        "current_sha256": "c5a263e2118a41d392cdab8031dd5d1d66a802e7c97783ed1c9a8e326f5ec03f",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/semantic_service/relation_observation.rs",
+        "r3_sha256": "4c3841dd0b30376b42340eac97ba7204e383c685279e41b42e137898ebcc2e06",
+        "current_sha256": "4c3841dd0b30376b42340eac97ba7204e383c685279e41b42e137898ebcc2e06",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/semantic_service/wire.rs",
+        "r3_sha256": "1d53e6a77d9f50d8cc4df57a19afdf2874a88e6ab3211ee504ffc490132d2fa5",
+        "current_sha256": "1d53e6a77d9f50d8cc4df57a19afdf2874a88e6ab3211ee504ffc490132d2fa5",
+        "unchanged": true
+      },
+      {
+        "path": "rholang-runtime/src/semantic_service/wire/tests.rs",
+        "r3_sha256": "1d4d844a2ec9996df60607abc58aef57cee76aa296e384b028edf4a03348482e",
+        "current_sha256": "1d4d844a2ec9996df60607abc58aef57cee76aa296e384b028edf4a03348482e",
+        "unchanged": true
+      }
+    ],
+    "production_changed": false
+  },
+  "reuse_reason": "The only source change after R3 corrects the cancellation assertion. Production, Cargo inputs, the first three property bodies and other manifested tests are unchanged. Retain their terminal R3 passes without another execution.",
+  "passing_tests": [
+    {
+      "selector": "installed_flt::stored_field_tests::generated_copied_scope_adoption",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.log"
+    },
+    {
+      "selector": "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.log"
+    },
+    {
+      "selector": "installed_flt::stored_field_tests::generated_copied_scope_forwarding",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-1.log"
+    },
+    {
+      "selector": "installed_flt::stored_field_tests::generated_copied_scope_refusal",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r4-check-1.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r4-check-1.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::generated_alternative_agreement",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::generated_function_and_optional_metadata",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::generated_original_source_authority",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-2.log"
+    },
+    {
+      "selector": "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.log"
+    },
+    {
+      "selector": "installed_flt::optional_grammar_tests::mixed_index_retains_exact_source_rows_and_grammar_inverses",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.log"
+    },
+    {
+      "selector": "installed_flt::optional_grammar_tests::mixed_index_round_trips_grammar_and_refuses_semantic_only_outputs",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.log"
+    },
+    {
+      "selector": "installed_flt::optional_grammar_tests::registered_derivations_leave_ordinary_installed_syntax_available",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-3.log"
+    },
+    {
+      "selector": "installed_flt::tests::installed_flt_bindings_slot_overflow_is_refused_before_allocation_or_charge",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.log"
+    },
+    {
+      "selector": "installed_flt::tests::installed_flt_occurrence_reservations_ignore_physical_spare_capacity",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.log"
+    },
+    {
+      "selector": "installed_flt::tests::structural_display_escapes_literals_and_constructor_symbols",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.log"
+    },
+    {
+      "selector": "installed_flt::tests::structural_display_refuses_output_over_budget_and_cancellation",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-4.log"
+    },
+    {
+      "selector": "language_install::tests::installed_flt_adapter_native_carriers_and_malformed_inputs_are_exact",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-6.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-6.log"
+    },
+    {
+      "selector": "language_install::tests::installed_flt_adapter_deep_round_trip_and_failure_cleanup_are_stack_safe",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-8.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-8.log"
+    },
+    {
+      "selector": "semantic_service::tests::semantic_service_setup_accepts_all_operator_forms_without_an_encoding_fork",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-10.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-10.log"
+    },
+    {
+      "selector": "semantic_service::wire::tests::generated_boundary_diagnostics_preserve_codes_and_versions",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-12.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-12.log"
+    }
+  ],
+  "open_parent_producer_tests_evidence": [
+    {
+      "selector": "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+      "status": "failed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-5.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-5.log"
+    },
+    {
+      "selector": "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+      "status": "failed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-7.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-7.log"
+    },
+    {
+      "selector": "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+      "status": "failed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-9.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-9.log"
+    },
+    {
+      "selector": "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+      "status": "failed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-11.json",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-copied-stored-field-r1/rust-r3-check-11.log"
+    }
+  ],
+  "resolved_test_oracle_failure": {
+    "historical_check": "rust-r3-check-1",
+    "property": "installed_flt::stored_field_tests::generated_copied_scope_refusal",
+    "plan_progress": [
+      31615,
+      31616
+    ],
+    "cause": "The test omitted the existing Binding(Resource(Cancelled)) wrapper from InstalledFltBindings::sort. The saved seed selects callback 14 at that lookup.",
+    "change": "Accept the existing binding wrapper, retain the exact callback-count assertion, and report the actual error on failure. No production or formal model change.",
+    "cases": 64,
+    "saved_regression": true
+  },
+  "parent_failure_boundary": {
+    "boundary": "retained-source-to-Par publication before adapter adoption",
+    "task": 14586,
+    "checks": [
+      "rust-r3-check-5",
+      "rust-r3-check-7",
+      "rust-r3-check-9",
+      "rust-r3-check-11"
+    ],
+    "error": "Reflection(SourceValuePublication)",
+    "locations": [
+      "rholang-runtime/src/language_install.rs:4439",
+      "rholang-runtime/src/language_install.rs:5469",
+      "rholang-runtime/src/semantic_service.rs:2450"
+    ],
+    "limit": "The actual installed parser fails during source publication. These tests do not reach their adapter or semantic-service assertions. The parent producer requirement remains open.",
+    "followup_task": 14785,
+    "followup_public_id": "mettail-m1-live-source-par-publication",
+    "parent_public_id": "mettail-m1-installed-carrier-publication-join"
+  },
+  "scope_limit": "This manifest records copied-Par adoption and retained native/positional controls. It does not establish retained-source-to-Par publication or end-to-end producer acceptance.",
+  "existing_parent_decomposition": {
+    "plan_progress": 31608,
+    "tasks": [
+      14780,
+      14781,
+      14782,
+      14783,
+      14784,
+      14785
+    ],
+    "scope": "These children divide existing parent 14586 requirements. They add no new scope."
+  },
+  "proofs": [
+    {
+      "model": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "source_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375"
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+      "source_sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+      "receipt_sha256": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59"
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/RewriteInstalledValueAdoption.v",
+      "source_sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261103-p08b1-r1/result.json",
+      "receipt_sha256": "58fb8a738d20406992929238f6834805d764f33c6cac271b35b760ca3aefa878"
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "source_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf"
+    },
+    {
+      "model": "formal/rocq/rewrite_extension/theories/InstalledArgumentInverse.v",
+      "source_sha256": "eb57d7b083643743f0a554ccc19eec39dfed769bfebc03c41344aeb3e15d6869",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261122-installed-argument-inverse-r1/proof-before-rust.json",
+      "receipt_sha256": "65b03fbae4ebcfb7b35eca5ac72d6642909bde1dd529e3c78f913f95c722ef08",
+      "scope": "The existing inverse traversal remains unchanged. Its physical-order and repetition control remains an existing regression check."
+    }
+  ],
+  "new_proof_run": false
+}

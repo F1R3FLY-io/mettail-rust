@@ -14,7 +14,7 @@ use std::convert::Infallible;
 const WORK: u64 = 20_000_000;
 const BYTES: usize = 20_000_000;
 
-fn base() -> LanguageCoreV1 {
+pub(super) fn base() -> LanguageCoreV1 {
     let mut value =
         pair_value("ArgumentPlan", RhoValue::List(vec![RhoValue::String("Construct".into())]));
     let RhoValue::Map(fields) = &mut value else {
@@ -24,7 +24,7 @@ fn base() -> LanguageCoreV1 {
     mettail_elab::canonical::value_to_language_core(&value).unwrap()
 }
 
-fn pair_index(core: &LanguageCoreV1) -> usize {
+pub(super) fn pair_index(core: &LanguageCoreV1) -> usize {
     core.grammar
         .productions
         .iter()
@@ -72,7 +72,7 @@ fn pair_parameters(core: &LanguageCoreV1) -> Vec<AuthoredParamId> {
     }
 }
 
-fn set_occurrences(
+pub(super) fn set_occurrences(
     core: &mut LanguageCoreV1,
     production: usize,
     order: &[usize],
@@ -318,7 +318,7 @@ fn refined_type(
     ty
 }
 
-fn function_pair(
+pub(super) fn function_pair(
     core: &mut LanguageCoreV1,
     ordinal: usize,
     depth: usize,

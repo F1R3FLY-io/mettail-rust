@@ -402,10 +402,9 @@ pub(super) fn prepare_authored_predicate_results<C: FnMut() -> bool>(
         ));
     }
     let adapter = InstalledFltAdapter::new(prepared.installed(), budget)?;
-    let category = adapter.input_category(sort, budget)?;
-    let input = adapter.to_kernel(
+    let input = adapter.to_kernel_at_sort(
         source,
-        category,
+        sort,
         SemanticInputLimits {
             work: limits.execution.work,
             nodes: limits.execution.term_nodes,
@@ -481,10 +480,9 @@ fn run_selected_relation_query<C: FnMut() -> bool>(
 ) -> Result<Vec<RelationObservationResult>, InstalledSemanticError> {
     let installed = prepared.installed();
     let adapter = InstalledFltAdapter::new(installed, budget)?;
-    let category = adapter.input_category(selected.relation_sort, budget)?;
-    let input = adapter.to_kernel(
+    let input = adapter.to_kernel_at_sort(
         source,
-        category,
+        selected.relation_sort,
         SemanticInputLimits {
             work: limits.execution.work,
             nodes: limits.execution.term_nodes,
