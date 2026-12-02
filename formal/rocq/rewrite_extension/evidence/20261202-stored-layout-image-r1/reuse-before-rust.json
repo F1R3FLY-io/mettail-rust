@@ -1,0 +1,87 @@
+{
+  "task_id": 14782,
+  "public_id": "mettail-m1-exact-stored-layout-image-transport",
+  "status": "read-only-plan-with-exact-proof-reuse",
+  "source_root": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "proof": {
+    "source": "formal/rocq/rewrite_extension/theories/RewriteRegistrationImageFrame.v",
+    "sha256": "ebacf96f127f9e0d6b666e5eadb896cec90105d091734ee2b1f4f81316ee2c8d",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261116-registration-storage-r1/image-proof-result.json",
+    "receipt_sha256": "28e047a21055ca180fee0ce90507005c2adf11715cc5841250db39b9ebe6ef74",
+    "closed_declarations": 6,
+    "independent_kernel_check": true,
+    "claims": [
+      "comparison_preserves_the_exact_chunk_and_suffix",
+      "comparison_accepts_the_exact_chunk_and_suffix",
+      "source_record_comparison_preserves_all_bytes_and_suffix",
+      "source_record_comparison_accepts_exact_encoding",
+      "successful_decode_retains_the_source_row_and_exact_tail",
+      "failed_comparison_publishes_no_row"
+    ]
+  },
+  "source_table_reuse": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-stored-layouts-r1/reuse-before-rust.json",
+    "sha256": "68c2993b49f166021accb8b6462dc584e890388e21f0718286c6a85513627dbb",
+    "reused": [
+      {
+        "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+        "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+        "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+        "source_hash_in_receipt": true
+      },
+      {
+        "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+        "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+        "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+        "source_hash_in_receipt": true
+      },
+      {
+        "source": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+        "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+        "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+        "source_hash_in_receipt": true
+      },
+      {
+        "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+        "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+        "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+        "source_hash_in_receipt": true
+      },
+      {
+        "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+        "sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+        "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+        "source_hash_in_receipt": true
+      }
+    ]
+  },
+  "prior_image_properties": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261116-registration-storage-r1/image-result.json",
+    "sha256": "2994429e51a8c42ebb363c035844a6c051c0d114d4a85068397fd879b2c59bd3",
+    "meaning": "Existing implementation evidence only. This is not a result for new stored-layout properties."
+  },
+  "read_source_hashes": {
+    "docs/work-logs/2026-12-02-source-stored-layout-declarations.md": "ec448a5e07c8ff7fc7129c15fa568d8dc5855dd390c2d0487334857e3d356643",
+    "docs/work-logs/2026-12-02-installed-carrier-representation.md": "74be868df0ba4027eeb2d97b8dda69bb164cf86115de8e16cd72a47aaad40bbd",
+    "docs/work-logs/2026-12-02-installed-carrier-components.md": "d89aee47c720e09b72af8e09911846f4722656ae5840fdade1643cb3382656ae",
+    "grammar-core/src/theory_image.rs": "8d9314ba67cc0355dd4ad304533b6ab0ed8981557269bcf6f14bee7023623f42",
+    "grammar-core/src/theory_image_codec.rs": "3a8fab0f9cea3e67852bc61c1abb770548a9e4bdb1c2df518c7d3550ab4105c8",
+    "grammar-core/src/theory_image_codec/registration.rs": "41d7f104859be4619470a207d2b4c15a1ba5af470a87805a942aee6043abc950",
+    "grammar-core/src/installed.rs": "560aed89e362d879036f4f388c1d21e22a85fb35f2bca15109d840ad28183817",
+    "grammar-core/src/projection_core.rs": "bd121900fabcf381b1cdc46f9504985fbaec17e7adbab5354c86f0fe130223f4",
+    "grammar-core/src/language_core.rs": "64b387e4acf5013834d671b70da1ec90ef77fa8bece39682fa72c546c1ef8077",
+    "dovetail-runtime/src/theory_image_compiler.rs": "05f8666b08625ebae023d9906946b3b2ec50c3d8667edc64916e433d16a35f71",
+    "mettail-elab/src/core_value.rs": "b716351241bbd0d6b8b9b311057507a8425e6aebd9bed9ed52d4481b319af249",
+    "mettail-elab/src/schema.rs": "4b9025f1e4d7c3cc05d8c47deb9fb1f0a9d606f1163f6087f83e11e0ac72de11"
+  },
+  "plan_sha256": "bb1d36e956851d8f28fae5466d7d693a7714f6b5c05d1b512532cade673a4204",
+  "proofs_rerun": false,
+  "rust_drafted": false,
+  "mtl_writes": false,
+  "tests_run": false
+}
