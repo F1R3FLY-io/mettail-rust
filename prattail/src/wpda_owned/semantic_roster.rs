@@ -16,7 +16,7 @@ use mettail_grammar_core::{
     ConstructorId, FieldSource, GrammarCoreV1, NativeKind, NonTerminalKind, Production,
     SourceObservation, SyntaxItem,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::convert::Infallible;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,28 +55,7 @@ pub struct OwnedSemanticRoster {
     pub variants: Vec<Vec<SourceSemanticVariant>>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SourceSemanticFieldKind {
-    Term(CategoryId),
-    Collection {
-        category: CategoryId,
-        kind: CollectionKind,
-    },
-    Text,
-    GuestBody,
-    Predicate,
-    Scope {
-        domain: CategoryId,
-        body: CategoryId,
-        multiple: bool,
-    },
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SourceSemanticField {
-    pub kind: SourceSemanticFieldKind,
-    pub optional: bool,
-}
+pub use mettail_grammar_core::{SourceSemanticField, SourceSemanticFieldKind};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceSemanticConstructor {
@@ -613,6 +592,7 @@ fn derive_roster_in(
         source_rules: BTreeMap::new(),
         variants: Vec::new(),
     };
+    let mut constructor_keys = BTreeSet::new();
     for (engine_category, &category) in core_categories.iter().enumerate() {
         let source_index = bindings
             .categories
@@ -698,6 +678,14 @@ fn derive_roster_in(
                     let AuthoredNode::Rule(rule) = store.get(rules[occurrence].0)? else {
                         return None;
                     };
+                    let key = (category, production.constructor);
+                    let first_occurrence = constructor_keys.insert(key);
+                    if !first_occurrence {
+                        if selected.is_none() {
+                            return None;
+                        }
+                        output.constructors.remove(&key);
+                    }
                     let flat = constructor_fields(store, rule, production, &categories).and_then(
                         |(fields, transparent)| {
                             flat_plan(core, production, &fields)?;
@@ -706,15 +694,11 @@ fn derive_roster_in(
                     );
                     let transparent = flat.as_ref().is_some_and(|(_, transparent)| *transparent);
                     if let Some((fields, transparent)) = flat {
-                        if output
-                            .constructors
-                            .insert(
-                                (category, production.constructor),
+                        if first_occurrence {
+                            output.constructors.insert(
+                                key,
                                 SemanticConstructor { local_tag, transparent, fields },
-                            )
-                            .is_some()
-                        {
-                            return None;
+                            );
                         }
                     } else if selected.is_none() {
                         return None;

@@ -26,7 +26,7 @@ fn exhausted() -> RuntimeError {
     RuntimeError::Image("shared WPDA preparation capacity exhausted".into())
 }
 
-pub(super) struct PreparationBudget {
+pub struct PreparationBudget {
     slots: usize,
     bytes: usize,
 }
@@ -62,7 +62,7 @@ impl postcard::ser_flavors::Flavor for CheckedSize {
 }
 
 impl PreparationBudget {
-    pub(super) fn new(limits: ParserImageAdmissionLimits) -> Self {
+    pub fn new(limits: ParserImageAdmissionLimits) -> Self {
         Self {
             slots: limits.max_runtime_symbols,
             bytes: limits.max_encoded_bytes,
@@ -96,7 +96,7 @@ impl PreparationBudget {
         self.flat(store)
     }
 
-    pub(super) fn occurrences(&mut self, count: usize) -> Result<(), RuntimeError> {
+    pub fn occurrences(&mut self, count: usize) -> Result<(), RuntimeError> {
         self.slots(count)
     }
 
@@ -123,7 +123,7 @@ impl PreparationBudget {
         )
     }
 
-    pub(super) fn event(&mut self, event: AuthoredSynthesisEvent<'_>) -> Result<(), RuntimeError> {
+    pub fn event(&mut self, event: AuthoredSynthesisEvent<'_>) -> Result<(), RuntimeError> {
         use AuthoredSynthesisEvent as E;
         self.slots(1)?;
         match event {

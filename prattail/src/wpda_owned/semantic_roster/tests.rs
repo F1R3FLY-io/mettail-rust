@@ -680,5 +680,60 @@ proptest::proptest! {
                 }
             }
         }
+        let categories = authored_synthesis_categories(&grammar, &synthesis).unwrap();
+        if !has_scope {
+            prop_assert!(derive_roster(&grammar, &occurrences, &categories).is_some());
+        }
+        for copies in 1usize..=3 {
+            let mut repeated = occurrences.clone();
+            repeated.extend(std::iter::repeat_n(0, copies - 1));
+            repeated.rotate_left(offset);
+            let repeated_synthesis = crate::wpda_rule_analysis::authored_synthesis::derive_authored_rules(
+                &grammar, &repeated, |_| Ok::<_, Infallible>(()),
+            ).unwrap();
+            let repeated_roster = derive_from_synthesis(&grammar, &repeated, &repeated_synthesis).unwrap();
+            let duplicate = &grammar.productions[0];
+            prop_assert_eq!(repeated_roster.constructors.contains_key(&(duplicate.result, duplicate.constructor)), copies == 1);
+            prop_assert_eq!(repeated_roster.source_rules.len(), roster.source_rules.len() + copies - 1);
+            if copies > 1 {
+                prop_assert!(derive_roster(&grammar, &repeated, &categories).is_none());
+            }
+            for (engine_category, payloads) in repeated_synthesis.per_category.iter().enumerate() {
+                let category = categories[engine_category];
+                let expected = repeated.iter().enumerate()
+                    .filter(|(_, index)| grammar.productions[**index].result == category)
+                    .map(|(occurrence, _)| SourceSemanticVariant::Authored { occurrence, role: None })
+                    .collect::<Vec<_>>();
+                prop_assert_eq!(&repeated_roster.variants[engine_category][..expected.len()], expected.as_slice());
+                for (engine_rule, payload) in payloads.iter().enumerate() {
+                    let AuthoredRuleOrigin::User { roster_index, production_index } = payload.origin else { continue; };
+                    prop_assert_eq!(repeated[roster_index], production_index);
+                    let original_rule = synthesis.per_category[engine_category].iter().position(|original|
+                        matches!(original.origin, AuthoredRuleOrigin::User { production_index: found, .. } if found == production_index)
+                    ).unwrap();
+                    let original = &roster.source_rules[&(engine_category as u16, original_rule as u16)];
+                    let current = &repeated_roster.source_rules[&(engine_category as u16, engine_rule as u16)];
+                    let tag = expected.iter().position(|variant|
+                        matches!(variant, SourceSemanticVariant::Authored { occurrence, .. } if *occurrence == roster_index)
+                    ).unwrap();
+                    prop_assert_eq!(usize::from(current.local_tag), tag);
+                    prop_assert_eq!(&current.fields, &original.fields);
+                    prop_assert_eq!(current.transparent, original.transparent);
+                    let production = &grammar.productions[production_index];
+                    let key = (production.result, production.constructor);
+                    if production_index != 0 || copies == 1 {
+                        match roster.constructors.get(&key) {
+                            Some(original) => {
+                                let flat = repeated_roster.constructors.get(&key).unwrap();
+                                prop_assert_eq!(flat.local_tag, current.local_tag);
+                                prop_assert_eq!(flat.transparent, original.transparent);
+                                prop_assert_eq!(&flat.fields, &original.fields);
+                            },
+                            None => prop_assert!(!repeated_roster.constructors.contains_key(&key)),
+                        }
+                    }
+                }
+            }
+        }
     }
 }

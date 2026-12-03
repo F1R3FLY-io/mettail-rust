@@ -119,6 +119,11 @@ pub fn compile_theory_semantic_image(
     limits: TheoryImageAdmissionLimits,
 ) -> Result<TheorySemanticImageV1, TheoryImageCompileError> {
     limits.validate_source(language)?;
+    if !language.theory.stored_layouts.is_empty() {
+        return Err(TheoryImageCompileError::Projection(
+            "stored layout transport is not available".into(),
+        ));
+    }
     reject_non_progressing_rules(language)?;
     let context = CompileContext::new(language)?;
     let sorts = compile_sorts(&language.theory.sorts, &context)?;

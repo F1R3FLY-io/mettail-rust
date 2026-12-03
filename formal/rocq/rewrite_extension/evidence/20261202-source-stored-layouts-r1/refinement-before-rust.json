@@ -1,0 +1,31 @@
+{
+  "task_id": 14781,
+  "progress": [
+    31697,
+    31699
+  ],
+  "status": "existing-proof-reuse-before-correction",
+  "new_proof": false,
+  "proof_rerun": false,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/LegacyRuleNormalizationProjection.v",
+  "sha256": "00f07342cf6bdc376460f94925e7695b20d9f26f1da2ea59f75d60579220a012",
+  "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+  "input_manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+  "checked_consumer_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/consumer-result.json",
+  "checked_consumer_receipt_sha256": "88d8598615d7a80d14bf70e1d4b4e279b902cd838fc05689712eb80a036fc464",
+  "kernel_connection": "AuthoredSyntheticMaterialization imports AuthoredNormalizationMaterialization, which imports LegacyRuleNormalizationProjection. The recorded kernel check includes dependencies.",
+  "laws": [
+    "original_normalization_relocated_exactly",
+    "successful_finish_commits_both_fields",
+    "normalization_preserves_original_items_bindings_and_metadata"
+  ],
+  "source_premises": [
+    "Original AuthoredSynthesisOutput supplies normalized rules and retains the original source prefix.",
+    "field_layout_in selects the complete normalized context without a second normalizer.",
+    "Base, Collection(kind, Base), and Arrow(Base, Base) are the actual existing materialize_param recipes.",
+    "Absent original context has no declared semantic argument ordinal.",
+    "Original BNF Map/PathMap item E lowers to Core key E and value E. Verify that exact original item before producing Map(E,E).",
+    "Generated native Literal uses declaration_header element_observation, which is the carrier key. Its nominal descriptor preserves both carrier key and value.",
+    "Source validation checks original references and nominal shapes. Complete selected-layout agreement remains14783."
+  ]
+}

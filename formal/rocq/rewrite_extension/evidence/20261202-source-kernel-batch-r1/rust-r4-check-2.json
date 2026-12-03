@@ -1,0 +1,30 @@
+{
+  "task": 14781,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "wpda_owned::semantic_roster::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 8,
+  "head": "ac98be57632461557dde5d0307373a4f15018bf5",
+  "started_at": 1796320840.148306,
+  "seconds": 82.867,
+  "exit_code": 0,
+  "passed": 8,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 4060 filtered out; finished in 0.15s"
+  ],
+  "inputs": "rust-r4-inputs.json",
+  "inputs_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+  "log": "rust-r4-check-2.log",
+  "log_sha256": "a17cb6eb1a20d07465810e5f9dc6c907b21d01961107d2ced13dd475e5da43b9"
+}

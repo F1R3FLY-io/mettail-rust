@@ -1,0 +1,348 @@
+CASE base repeated
+ORIGINAL true
+REFUSAL line 130
+REFUSAL line 130
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("Holder") origin=User { roster_index: 3, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE native
+ORIGINAL false
+REFUSAL line 138
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("TypedMap") origin=User { roster_index: 3, production_index: 3 } role=None
+REFUSAL line 733
+DIAGNOSTIC false
+CASE native only
+ORIGINAL true
+REFUSAL line 138
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=3 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=4 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(2) engine=0 label=Some("ListLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(2) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(2) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(2) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(2) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(3) engine=0 label=Some("BagLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(3) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(3) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(3) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(3) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(4) engine=0 label=Some("SetLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(4) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(4) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(4) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(4) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(5) engine=0 label=Some("MapLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(5) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(5) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(5) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(5) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(6) engine=0 label=Some("PathmapLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(6) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(6) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(6) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(6) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+DIAGNOSTIC true
+CASE native with homogeneous authored Map
+ORIGINAL true
+REFUSAL line 138
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("TypedMap") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(2) engine=0 label=Some("ListLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(2) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(2) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(2) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(2) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(3) engine=0 label=Some("BagLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(3) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(3) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(3) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(3) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(4) engine=0 label=Some("SetLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(4) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(4) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(4) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(4) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(5) engine=0 label=Some("MapLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(5) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(5) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(5) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(5) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(6) engine=0 label=Some("PathmapLit") origin=Synthetic role=Some(Collection)
+ROW category=CategoryId(6) engine=1 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(6) engine=2 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(6) engine=3 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(6) engine=4 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+DIAGNOSTIC true
+CASE ident
+ORIGINAL true
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("EVar") origin=Synthetic role=Some(Variable)
+DIAGNOSTIC true
+CASE ident repeated
+ORIGINAL false
+REFUSAL line 696
+DIAGNOSTIC false
+CASE bnf 0
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf repeated 0
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("Holder") origin=User { roster_index: 4, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=4 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=8 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=9 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf 1
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf repeated 1
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("Holder") origin=User { roster_index: 4, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=4 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=8 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=9 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf 2
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf repeated 2
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("Holder") origin=User { roster_index: 4, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=4 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=8 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=9 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf 3
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf repeated 3
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("Holder") origin=User { roster_index: 4, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=4 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=8 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=9 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf 4
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=4 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=5 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=6 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=7 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=8 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true
+CASE bnf repeated 4
+ORIGINAL true
+REFUSAL line 119
+REFUSAL line 119
+REFUSAL line 119
+ROW category=CategoryId(0) engine=0 label=Some("Atom") origin=User { roster_index: 0, production_index: 0 } role=None
+ROW category=CategoryId(0) engine=1 label=Some("Holder") origin=User { roster_index: 2, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=2 label=Some("LegacyScope") origin=User { roster_index: 3, production_index: 3 } role=None
+ROW category=CategoryId(0) engine=3 label=Some("Holder") origin=User { roster_index: 4, production_index: 2 } role=None
+ROW category=CategoryId(0) engine=4 label=Some("EVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(0) engine=5 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=6 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=7 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(0) engine=8 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(0) engine=9 label=Some("LamExpr0") origin=Synthetic role=Some(Lam)
+ROW category=CategoryId(1) engine=0 label=Some("NameAtom") origin=User { roster_index: 1, production_index: 1 } role=None
+ROW category=CategoryId(1) engine=1 label=Some("NVar") origin=Synthetic role=Some(Variable)
+ROW category=CategoryId(1) engine=2 label=Some("ApplyExpr0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=3 label=Some("MApplyExpr0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=4 label=Some("ApplyName0") origin=Synthetic role=Some(Apply)
+ROW category=CategoryId(1) engine=5 label=Some("MApplyName0") origin=Synthetic role=Some(MApply)
+ROW category=CategoryId(1) engine=6 label=Some("LamName0") origin=Synthetic role=Some(Lam)
+DIAGNOSTIC true

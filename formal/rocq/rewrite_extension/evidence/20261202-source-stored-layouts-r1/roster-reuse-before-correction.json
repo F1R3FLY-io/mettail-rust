@@ -1,0 +1,66 @@
+{
+  "task_id": 14781,
+  "status": "reuse-checked-before-correction-draft",
+  "verified": [
+    {
+      "module": "OwnedSemanticVisitor",
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "source_sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "manifest": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "manifest_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "evidence_scope": "Existing checked source and object manifest."
+    },
+    {
+      "module": "AuthoredSynthesisComposition",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredSynthesisComposition.v",
+      "source_sha256": "ea8f81f47d7dfd63f4af5380278f619f46ab3db149eba53ff2cfea7ff5da36cb",
+      "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "manifest_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "evidence_scope": "Retained dependency source and object hashes. The inline-capture result is not a direct new kernel check of this module. Reuse follows checkpoints 31297 and 31324."
+    }
+  ],
+  "laws": {
+    "source_roster": [
+      "OwnedSemanticVisitor.roster_preserves_order_and_callback_state",
+      "AuthoredSynthesisComposition.original_roster_keeps_order_and_duplicates",
+      "AuthoredSynthesisComposition.admitted_user_retains_exact_source_occurrence",
+      "AuthoredSynthesisComposition.local_ordinal_selects_payload_not_global_production"
+    ],
+    "source_keys": [
+      "OwnedSemanticVisitor.borrowed_worker_preserves_each_write_and_pending_task",
+      "OwnedSemanticVisitor.equal_event_traces_have_equal_exact_keys",
+      "OwnedSemanticVisitor.key_error_is_not_no_key"
+    ]
+  },
+  "exact_premises": [
+    "The original complete_category_variants worker, authored_rows, source_rules, and selected field observers remain unchanged.",
+    "Each authoritative source Term event reads exact source_rules through its existing engine authority. That branch does not read constructors.",
+    "A provenance-free DynamicTerm within a mixed source graph still uses the original flat lookup. An ambiguous flat key remains an error; the correction does not promise success for such mixed graphs.",
+    "Only the optional flat index loses ambiguous keys. Unique keys retain their original fields, tag, and transparency.",
+    "The flat key worker remains unchanged. Missing flat entries return its existing error.",
+    "The no-source derivation still refuses repeated constructor keys.",
+    "Map field classification remains unchanged. A positive authored Map uses equal category identities. Native Literal maps retain unequal key and value categories."
+  ],
+  "proof_limit": "The checked laws establish original occurrence order and equal observations imply equal keys. They do not prove a BTreeMap deletion algorithm. The proposed source change leaves every source observation unchanged; focused properties check the finite flat-index boundary, including later repetitions.",
+  "properties": [
+    {
+      "selector": "wpda_owned::semantic_roster::tests::generated_selected_layouts_match_original_variant_policy",
+      "change": "Within each existing case, test one, two, and three copies. Check exact source rows and tags, unique flat entries, absent ambiguous entries, and unchanged no-source refusal."
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+      "change": "Retain repeated Ident inputs and assert their full ordered occurrence roster."
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+      "change": "Use the admitted homogeneous authored Map. Keep unequal native Map/PathMap sorts and key projection."
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations",
+      "change": "Keep all prior mutations and add explicit heterogeneous authored Map refusal without language mutation."
+    }
+  ],
+  "proof_rerun": false,
+  "rust_drafted": false,
+  "mtl_writes": false
+}

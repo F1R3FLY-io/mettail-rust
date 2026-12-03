@@ -16,6 +16,9 @@ mod graph_declarations_tests;
 #[cfg(test)]
 mod graph_membership_tests;
 pub(crate) mod rule_context;
+mod stored_layouts;
+#[cfg(test)]
+mod stored_layouts_tests;
 mod token_observations;
 
 const TOP_LEVEL_KEYS: &[&str] = &[
@@ -5461,6 +5464,7 @@ impl LanguageSchema {
         if !theory.sorts.is_empty()
             || !theory.constructors.is_empty()
             || !theory.binders.is_empty()
+            || !theory.stored_layouts.is_empty()
             || !theory.equations.is_empty()
             || !theory.rewrites.is_empty()
         {
@@ -5513,22 +5517,13 @@ impl LanguageSchema {
                         };
                         let bound_sort = ensure_theory_sort(from, theory, &mut sort_indices)?;
                         let body_sort = ensure_theory_sort(to, theory, &mut sort_indices)?;
-                        let result_sort = if *multiple {
-                            let name = format!("[*{bound_sort} -> {body_sort}]");
-                            insert_theory_sort(
-                                name.clone(),
-                                core::TheorySortKindV1::Function {
-                                    domain: bound_sort.clone(),
-                                    codomain: body_sort.clone(),
-                                    multiple: true,
-                                },
-                                theory,
-                                &mut sort_indices,
-                            )?;
-                            name
-                        } else {
-                            ensure_theory_sort(ty, theory, &mut sort_indices)?
-                        };
+                        let result_sort = stored_layouts::ensure_function_sort(
+                            &bound_sort,
+                            &body_sort,
+                            *multiple,
+                            theory,
+                            &mut sort_indices,
+                        )?;
                         theory.binders.push(core::TheoryBinderV1 {
                             name: format!("{}::{binder}.{body}", term.label),
                             constructor: term.label.clone(),
@@ -5707,12 +5702,8 @@ fn ensure_theory_sort(
             Task::FinishArrow => {
                 let codomain = values.pop().expect("arrow codomain sort is scheduled");
                 let domain = values.pop().expect("arrow domain sort is scheduled");
-                let name = format!("[{domain} -> {codomain}]");
-                insert_theory_sort(
-                    name.clone(),
-                    core::TheorySortKindV1::Function { domain, codomain, multiple: false },
-                    theory,
-                    indices,
+                let name = stored_layouts::ensure_function_sort(
+                    &domain, &codomain, false, theory, indices,
                 )?;
                 values.push(name);
             },

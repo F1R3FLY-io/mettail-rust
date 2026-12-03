@@ -20,6 +20,11 @@ mod host_compound_profile;
 mod image;
 mod installed;
 mod language_core;
+mod stored_layout;
+pub use stored_layout::{
+    SourceSemanticField, SourceSemanticFieldKind, StoredLayout, StoredLayoutField,
+    StoredLayoutOrigin, StoredLayoutRole,
+};
 mod lexical_selection;
 mod literal_name;
 mod native_kind;

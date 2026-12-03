@@ -5,6 +5,7 @@ pub mod absorption;
 pub mod actions;
 pub mod backend;
 mod backend_admission;
+pub use backend_admission::PreparationBudget;
 pub mod engine;
 pub mod semantic_keys;
 pub mod semantic_roster;

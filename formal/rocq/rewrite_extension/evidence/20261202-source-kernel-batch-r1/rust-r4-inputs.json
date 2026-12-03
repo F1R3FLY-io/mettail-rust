@@ -1,0 +1,90 @@
+{
+  "head": "ac98be57632461557dde5d0307373a4f15018bf5",
+  "sources": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a",
+    "dovetail-runtime/src/semantic_transition_kernel/tests/evidence.rs": "f9d201bed2503abd2ede0815217aa51c9aff126b8d252d2472ff8f0ada475e68",
+    "dovetail-runtime/src/theory_image_compiler.rs": "9524a7419c7c9e0decaa868e446ab8d527c1e10643eb48c7fcf475e7de1b0d14",
+    "dovetail-runtime/src/theory_image_compiler/tests/equation_section/carrier_domain.rs": "7e1f1c29f4b42bc242afdf0d912028e8666a4f5e31b32908cdba7789af4d0189",
+    "dovetail-runtime/src/theory_image_compiler/tests/equation_section/runtime/collections.rs": "f508921ece11e1c72aa90f971223cc77b92cdfe6ed2f7b419805fa54e89b9e5d",
+    "dovetail-runtime/src/theory_image_compiler/tests/evidence.rs": "1f6213c975d3ff04b325a7dbe758a0c26be43858c2f54505b4e82c334c657de2",
+    "dovetail-runtime/src/theory_image_compiler/tests/source_frame_scope.rs": "99985809afed276f41d87d3ac8cea86d05a1344f5c3de2fb975d06d6929a3050",
+    "dovetail-runtime/src/theory_image_compiler/tests/source_grade_binding.rs": "ac3df4f70e8c150775201687c808d644c2f2e3f49f7b602ea681fa23cafb8c35",
+    "dovetail-runtime/tests/rewrite_families.rs": "e1b1a2e7ed50381be6d05468afc9e19a4ce84e268d5a5fb378e166c07d9924c0",
+    "grammar-core/src/language_core.rs": "34dad196b6a31f3d44b3fb934ee4a4128a2035376a5476764b59b5cd78336247",
+    "grammar-core/src/lib.rs": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7",
+    "grammar-core/src/stored_layout.rs": "db7be3422356af1b7ed44268839a9a06125ac6e63f72dfdd19858b3af56f45c5",
+    "mettail-elab/src/core_value.rs": "6c99bddbda93f11f880237116510f9085f6f052570789054dbe4cef2fa80274d",
+    "mettail-elab/src/schema.rs": "170a9437d9b82cbbc7bb1866e5b0f1777140ef3a5751d801078f4db9c2e30452",
+    "mettail-elab/src/schema/stored_layouts.rs": "3c2251d85d84d4379c94f42fc8842b319814bb9a5f6983f064a34149b7cba04f",
+    "mettail-elab/src/schema/stored_layouts_tests.rs": "315d7030022d85b549b84b52e8e65f993dc631b634fc5133e64422d9612a1295",
+    "prattail/src/wpda_owned.rs": "8b0e2ca279069206763a9adb3a53211401a92950368eee0c9ce9b1b4aa7b02c1",
+    "prattail/src/wpda_owned/backend_admission.rs": "beae186803914ee8de5cd050d32351e64642f80e120c40d9391f6921b6e81f17",
+    "prattail/src/wpda_owned/semantic_roster.rs": "1297dc7e8465c6515e7ee376c1068a9ea61c8a99c7e33b5dfe735a390676dd9a",
+    "rholang-runtime/src/language_install.rs": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+    "rholang-runtime/src/language_install/tests/source_derivation.rs": "849664b284e8689b7ae823af78591439ce60d0eca8a77b74b69eadbf499e5244",
+    "rholang-runtime/src/semantic_service.rs": "ac3a6906d161221130658a30649a8531341f315d17623faca37d33cf859bd859",
+    "rholang-runtime/src/semantic_service/relation_observation.rs": "27b269b634d43f95d599b8d8a00f2cccc2d589bca2823483da4c51b5ad760cc3",
+    "rholang-runtime/src/speculation/installed_provider.rs": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb",
+    "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de",
+    "prattail/src/wpda_owned/semantic_roster/tests.rs": "7909502cec3bf11772d880b2aad3f9eca6afa02771f9b313dcaebcd70a813c0a",
+    "rholang-runtime/src/rholang_ast/prepared_frontend.rs": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad",
+    "rholang-runtime/src/rholang_ast/prepared_frontend_tests.rs": "475242188622cdd494f71b1a4329334daed90d77a53b5df0aca4fffae430743c",
+    "rholang-runtime/src/rholang_ast/session.rs": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a",
+    "rholang-runtime/src/rholang_ast/imports.rs": "7ce41cdec8ddb14faef9d6d8dca3330f85128b8751927c0a415204fc9999ebe9"
+  },
+  "checks": [
+    {
+      "task": 14781,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-elab",
+        "--lib",
+        "schema::stored_layouts_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 14781,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::semantic_roster::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 8
+    },
+    {
+      "task": 8406,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "rholang_ast::prepared_frontend::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 22
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+}

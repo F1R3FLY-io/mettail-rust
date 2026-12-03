@@ -30,7 +30,8 @@ pub const THEORY_CORE_ABI_V3: u16 = 3;
 pub const THEORY_CORE_ABI_V4: u16 = 4;
 pub const THEORY_CORE_ABI_V5: u16 = 5;
 pub const THEORY_CORE_ABI_V6: u16 = 6;
-pub const THEORY_CORE_ABI_CURRENT: u16 = THEORY_CORE_ABI_V6;
+pub const THEORY_CORE_ABI_V7: u16 = 7;
+pub const THEORY_CORE_ABI_CURRENT: u16 = THEORY_CORE_ABI_V7;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LanguageCoreV1 {
@@ -102,6 +103,7 @@ pub struct TheoryCoreV1 {
     pub sorts: Vec<TheorySortV1>,
     pub constructors: Vec<TheoryConstructorV1>,
     pub binders: Vec<TheoryBinderV1>,
+    pub stored_layouts: Vec<crate::StoredLayout<String, String>>,
     pub equations: Vec<TheoryEquationV1>,
     pub rewrites: Vec<TheoryRewriteV1>,
     pub rewrite_registrations: Vec<crate::TheoryRewriteRegistrationV1>,
@@ -126,6 +128,7 @@ impl TheoryCoreV1 {
             sorts: Vec::new(),
             constructors: Vec::new(),
             binders: Vec::new(),
+            stored_layouts: Vec::new(),
             equations: Vec::new(),
             rewrites: Vec::new(),
             rewrite_registrations: Vec::new(),
@@ -146,7 +149,7 @@ impl TheoryCoreV1 {
     pub fn fingerprint(&self) -> Result<[u8; 32], postcard::Error> {
         let bytes = postcard::to_allocvec(self)?;
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"mettail-theory-core/6\0");
+        hasher.update(b"mettail-theory-core/7\0");
         hasher.update(&bytes);
         Ok(*hasher.finalize().as_bytes())
     }
@@ -508,6 +511,7 @@ impl TheoryCoreV1 {
         !self.sorts.is_empty()
             || !self.constructors.is_empty()
             || !self.binders.is_empty()
+            || !self.stored_layouts.is_empty()
             || !self.equations.is_empty()
             || !self.rewrites.is_empty()
             || !self.rewrite_registrations.is_empty()
@@ -874,6 +878,10 @@ pub enum LanguageCoreValidationError {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TheoryValidationError {
+    InvalidStoredLayout {
+        source: usize,
+        reason: String,
+    },
     InvalidRewriteRegistration {
         source: u32,
         reason: String,
@@ -1311,6 +1319,7 @@ fn validate_signature(
 ) {
     validate_rewrite_graphs(theory, grammar, errors);
     errors.extend(crate::rewrite_registration::validate(theory));
+    errors.extend(crate::stored_layout::validate(theory, grammar));
     let theory_sorts: BTreeMap<_, _> = theory
         .sorts
         .iter()

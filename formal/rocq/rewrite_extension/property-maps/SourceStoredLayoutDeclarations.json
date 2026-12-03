@@ -1,0 +1,460 @@
+{
+  "task_id": 14781,
+  "public_id": "mettail-m1-source-stored-layout-declarations",
+  "status": "implemented-scoped-checks-passed",
+  "reuse_before_rust_progress": 31683,
+  "refinement_progress": [
+    31697,
+    31699
+  ],
+  "refinement_receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-stored-layouts-r1/refinement-before-rust.json",
+  "reuse_receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-stored-layouts-r1/reuse-before-rust.json",
+  "reuse_receipt_sha256": "68c2993b49f166021accb8b6462dc584e890388e21f0718286c6a85513627dbb",
+  "reused_models": [
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+      "source_hash_in_receipt": true
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredSynthesisComposition.v",
+      "sha256": "ea8f81f47d7dfd63f4af5380278f619f46ab3db149eba53ff2cfea7ff5da36cb",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "receipt_sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+      "source_hash_in_receipt": true,
+      "evidence_scope": "Retained dependency source and object hashes. The inline-capture result is not a direct new kernel check of this module. Reuse follows checkpoints 31297 and 31324."
+    }
+  ],
+  "new_proofs": false,
+  "laws": [
+    {
+      "names": [
+        "LegacyRuleNormalizationProjection.original_normalization_relocated_exactly",
+        "LegacyRuleNormalizationProjection.successful_finish_commits_both_fields",
+        "LegacyRuleNormalizationProjection.normalization_preserves_original_items_bindings_and_metadata"
+      ],
+      "implementation": [
+        "AuthoredSynthesisOutput.store/per_category",
+        "field_layout_in",
+        "schema::stored_layouts::legacy_type",
+        "schema::stored_layouts::legacy_collection",
+        "stored_layout::legacy_shape"
+      ],
+      "premises": [
+        "Read exact normalized params and type handles from the existing synthesis output.",
+        "Retain original occurrence/production/rule links.",
+        "Legacy fields have no declared argument ordinal.",
+        "Homogeneous BNF maps use the verified original BNF item and its existing Core key/value projection.",
+        "Complete selected-layout agreement remains14783."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "RewriteFieldProvenance.annotations_preserve_the_actual_physical_roster",
+        "RewriteFieldProvenance.field_selection_preserves_source_and_storage_position"
+      ],
+      "implementation": [
+        "schema::stored_layouts::LanguageSchema::prepare_stored_layouts",
+        "field_layout_in",
+        "argument_ordinal_in"
+      ],
+      "premises": [
+        "Original source rule and complete selected layout.",
+        "Exact slot count before joining selected shapes.",
+        "Separate Optional flag and declaration ordinal."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "InstalledArgumentJoin.parameter_join_derives_exact_association_and_domain",
+        "RewriteConstructorArguments.source_arguments_retain_their_declared_semantic_sort"
+      ],
+      "implementation": [
+        "schema::stored_layouts::LanguageSchema::prepare_stored_layouts",
+        "stored_layout::validate_row"
+      ],
+      "premises": [
+        "Actual source parameter identity supplies argument_ordinal_in.",
+        "The ordinal selects the exact constructor domain.",
+        "Token and guest captures have no nominal argument.",
+        "A declared Ident parameter retains its existing Text projection and exact domain association."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "InstalledArgumentJoin.successful_traversal_keeps_every_row",
+        "InstalledArgumentJoin.agreement_keeps_every_alternative_and_mapping",
+        "InstalledArgumentJoin.publication_retains_the_complete_roster"
+      ],
+      "implementation": [
+        "schema::stored_layouts::LanguageSchema::prepare_stored_layouts",
+        "stored_layout::validate"
+      ],
+      "premises": [
+        "The original roster supplies each alternative coordinate.",
+        "The producer retains every engine row for each original variant.",
+        "The source declaration table does not replace runtime alternative agreement or ConsistentArgumentValues."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "OwnedSemanticVisitor.roster_preserves_order_and_callback_state",
+        "OwnedSemanticVisitor.explicit_variable_skips_implicit_probe"
+      ],
+      "implementation": [
+        "semantic_roster::derive_from_synthesis",
+        "schema::stored_layouts::generated_row"
+      ],
+      "premises": [
+        "The original complete_category_variants worker supplies the entire census.",
+        "The producer does not infer roles from labels.",
+        "Parser-less generated entries have no fabricated engine or source handles."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "InstalledStoredFieldTransport.checked_scope_uses_exact_function_descriptor",
+        "InstalledStoredFieldTransport.scope_head_cannot_replace_expected_nominal_sort"
+      ],
+      "implementation": [
+        "schema::stored_layouts::ensure_function_sort",
+        "stored_layout::validate_shape",
+        "stored_layout::validate_generated"
+      ],
+      "premises": [
+        "Nominal Function identity remains separate from physical home category.",
+        "Function domain, codomain, and multiple flag agree exactly.",
+        "MApply retains its ordered List domain. No application semantics change."
+      ],
+      "properties": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "names": [
+        "AuthoredSynthesisComposition.original_roster_keeps_order_and_duplicates",
+        "AuthoredSynthesisComposition.admitted_user_retains_exact_source_occurrence",
+        "AuthoredSynthesisComposition.local_ordinal_selects_payload_not_global_production",
+        "OwnedSemanticVisitor.borrowed_worker_preserves_each_write_and_pending_task",
+        "OwnedSemanticVisitor.equal_event_traces_have_equal_exact_keys",
+        "OwnedSemanticVisitor.key_error_is_not_no_key"
+      ],
+      "implementation": [
+        "semantic_roster::derive_roster_in",
+        "semantic_keys::OwnedSemanticKeys source and flat lookup branches"
+      ],
+      "premises": [
+        "The original roster, authored_rows, source_rules, field observations, and key workers remain unchanged.",
+        "Every source occurrence retains its own coordinate and local tag.",
+        "Only the optional flat index omits ambiguous keys. All later repetitions remain absent.",
+        "Unique flat entries preserve exact fields, tag, and transparency. Missing flat entries retain the original error.",
+        "No-source derivation still refuses duplicate constructor keys.",
+        "The correction does not claim key success for a mixed graph that contains an ambiguous provenance-free value."
+      ],
+      "properties": [
+        "wpda_owned::semantic_roster::tests::generated_selected_layouts_match_original_variant_policy",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+      "cases": 64,
+      "status": "passed",
+      "file": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+      "cases": 64,
+      "status": "passed",
+      "file": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations",
+      "cases": 64,
+      "status": "passed",
+      "file": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.json"
+    }
+  ],
+  "test_commands": [
+    "cargo test -p mettail-elab --lib schema::stored_layouts_tests:: -- --test-threads=1",
+    "cargo test -p mettail-elab --lib core_value::tests::structural_arm_rejects_every_stale_identity_before_reinterpretation -- --exact --test-threads=1",
+    "cargo test -p prattail --lib wpda_owned::semantic_roster::tests:: -- --test-threads=1"
+  ],
+  "activation": "Public nonempty source production is paired with14782. The intermediate image compiler explicitly refuses nonempty stored_layouts.",
+  "declaration_premises": [
+    "Current typed primary-DDL declarations supply exact semantic constructor domains.",
+    "Legacy BNF fields retain exact normalized source type recipes and no invented semantic argument ordinal.",
+    "Native collection Literal retains the original key-category observation and complete nominal Map(K,V). The authored selected-field gate currently admits Map only when key and value category identities agree.",
+    "Source validation checks row references and declared signatures. The later installed comparison must check the complete actual selected layout and original descriptors.",
+    "Metadata does not establish runtime values for absent Optional fields.",
+    "The public language! metadata producer remains GrammarCore-only."
+  ],
+  "source_manifest": [
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "base_sha256": "05f8666b08625ebae023d9906946b3b2ec50c3d8667edc64916e433d16a35f71",
+      "initial_draft_sha256": "f88df454192b2da9bffd7a6e14b16b5b2bb0a06b934ce81fbe414aa584e45164",
+      "sha256": "9524a7419c7c9e0decaa868e446ab8d527c1e10643eb48c7fcf475e7de1b0d14",
+      "scope": "This whole-file hash includes the separate 8995 compiler work. The 14781 change is only the explicit nonempty stored-layout refusal. The hash does not assign all compiler changes to this leaf."
+    },
+    {
+      "path": "grammar-core/src/language_core.rs",
+      "base_sha256": "64b387e4acf5013834d671b70da1ec90ef77fa8bece39682fa72c546c1ef8077",
+      "initial_draft_sha256": "34dad196b6a31f3d44b3fb934ee4a4128a2035376a5476764b59b5cd78336247",
+      "sha256": "34dad196b6a31f3d44b3fb934ee4a4128a2035376a5476764b59b5cd78336247"
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "base_sha256": "22324d74f11b30fdd1cce70ce53acf2c27ab271dbb1594baf175594653268f37",
+      "initial_draft_sha256": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7",
+      "sha256": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "base_sha256": null,
+      "initial_draft_sha256": "db7be3422356af1b7ed44268839a9a06125ac6e63f72dfdd19858b3af56f45c5",
+      "sha256": "db7be3422356af1b7ed44268839a9a06125ac6e63f72dfdd19858b3af56f45c5"
+    },
+    {
+      "path": "mettail-elab/src/core_value.rs",
+      "base_sha256": "b716351241bbd0d6b8b9b311057507a8425e6aebd9bed9ed52d4481b319af249",
+      "initial_draft_sha256": "6c99bddbda93f11f880237116510f9085f6f052570789054dbe4cef2fa80274d",
+      "sha256": "6c99bddbda93f11f880237116510f9085f6f052570789054dbe4cef2fa80274d"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts.rs",
+      "base_sha256": null,
+      "initial_draft_sha256": "9cc114b30357ff46d82229eda8a3bb0a3a9fa48e5a78a362ddafc4bca2c19a6f",
+      "sha256": "3c2251d85d84d4379c94f42fc8842b319814bb9a5f6983f064a34149b7cba04f"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "base_sha256": null,
+      "initial_draft_sha256": "faff827447c1d980a00959c2efc478db37a483bec069ce690cd4d3b654c29329",
+      "sha256": "315d7030022d85b549b84b52e8e65f993dc631b634fc5133e64422d9612a1295"
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "base_sha256": "4b9025f1e4d7c3cc05d8c47deb9fb1f0a9d606f1163f6087f83e11e0ac72de11",
+      "initial_draft_sha256": "170a9437d9b82cbbc7bb1866e5b0f1777140ef3a5751d801078f4db9c2e30452",
+      "sha256": "170a9437d9b82cbbc7bb1866e5b0f1777140ef3a5751d801078f4db9c2e30452"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend_admission.rs",
+      "base_sha256": "a08eab970f4d95a423fdbe823ae39400a6ad274041ed458016f9c7d28590e227",
+      "initial_draft_sha256": "beae186803914ee8de5cd050d32351e64642f80e120c40d9391f6921b6e81f17",
+      "sha256": "beae186803914ee8de5cd050d32351e64642f80e120c40d9391f6921b6e81f17"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "base_sha256": "d5869f55471266d7ae01ae58ff7fee95e88309c10fe107bd95d896bd32708cc1",
+      "initial_draft_sha256": "afa2fd32b18caf9c5e3e1e1d6907f5b44a10a389e8eefde0c9bb70a5f54710ea",
+      "sha256": "1297dc7e8465c6515e7ee376c1068a9ea61c8a99c7e33b5dfe735a390676dd9a"
+    },
+    {
+      "path": "prattail/src/wpda_owned.rs",
+      "base_sha256": "0525c7dc408dfec5454525e7d925af4006c12d08dbc09cdc96d7824d4f4094ef",
+      "initial_draft_sha256": "8b0e2ca279069206763a9adb3a53211401a92950368eee0c9ce9b1b4aa7b02c1",
+      "sha256": "8b0e2ca279069206763a9adb3a53211401a92950368eee0c9ce9b1b4aa7b02c1"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "base_sha256": "76613dabc8913258e6e9cca6b02c089983f34f446fee4a4dc9dfbd89224ef345",
+      "sha256": "7909502cec3bf11772d880b2aad3f9eca6afa02771f9b313dcaebcd70a813c0a"
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed",
+    "rust_tests": "passed",
+    "distinct_passes": 12,
+    "failed": 0,
+    "pending_scoped_checks": 0,
+    "proof_rerun": false,
+    "source_inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-inputs.json",
+    "source_inputs_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+    "scope": "Only the 14781 checks are counted. Other batch tasks and parent14586 completion remain separate."
+  },
+  "correction_progress": 31733,
+  "correction_reuse_map": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedSourceConstructorRoster.json",
+  "correction_scope": {
+    "flat_index": "Keep every exact source occurrence. Omit ambiguous flat constructor keys permanently within the traversal. The second and third occurrences cannot publish an arbitrary flat tag. Unique entries and no-source refusal remain unchanged.",
+    "map_fixture": "Positive authored Map uses equal key/value category identities, as required by the existing selected-field gate. Heterogeneous authored Map explicitly refuses without changing the input language. Unequal native Map and PathMap remain valid and retain their exact key projection.",
+    "key_premise": "Authoritative source Term events use exact source_rules and do not read the flat index. Provenance-free DynamicTerm events retain the original flat lookup and refuse ambiguous keys.",
+    "proof_limit": "Existing laws preserve occurrence order and keys under equal observations. No claim is made that those laws directly prove the BTreeSet implementation. Focused properties check its finite index obligations."
+  },
+  "supporting_properties": [
+    {
+      "selector": "wpda_owned::semantic_roster::tests::generated_selected_layouts_match_original_variant_policy",
+      "cases": 64,
+      "status": "passed",
+      "file": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-2.json",
+      "coverage": "Each case tests one, two, and three copies, source occurrence order, exact tags and fields, unique flat entries, absent ambiguous entries, and unchanged no-source refusal."
+    }
+  ],
+  "scoped_checks": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.json",
+      "receipt_sha256": "db473f76d36fc5b5be594a49b66a4e20c8817790c9f3b68d7d9e92b5990c3722",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.log",
+      "log_sha256": "522b5f79f5b7bcd4cd470ae89b7b1548ce1e33d79f42e05f51749fbc05c8e7da",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-inputs.json",
+      "inputs_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+      "passed": 3,
+      "failed": 0,
+      "exit_code": 0,
+      "status": "passed",
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-2.json",
+      "receipt_sha256": "b2bf4d8b762f7dbdf75b65795032093a2b87673b19e08e655aca4791b0414442",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-2.log",
+      "log_sha256": "a17cb6eb1a20d07465810e5f9dc6c907b21d01961107d2ced13dd475e5da43b9",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-inputs.json",
+      "inputs_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+      "passed": 8,
+      "failed": 0,
+      "exit_code": 0,
+      "status": "passed",
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-2.json",
+      "receipt_sha256": "3dd034fc45e1a62aca0e5a8acaad303b1db11c507cd1c5154d6eb5819e9fd664",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-2.log",
+      "log_sha256": "cb7046d5a96b3ed35cb117e89e4c2740ebe2dc11e859cd08e5e8c771dd1272d0",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-inputs.json",
+      "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+      "passed": 1,
+      "failed": 0,
+      "exit_code": 0,
+      "status": "passed",
+      "source_unchanged": true,
+      "reuse_basis": "The exact-core stale-version control and its early identity refusal remain unchanged by the roster and fixture correction."
+    }
+  ],
+  "failure_history": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-1.json",
+      "receipt_sha256": "086f925a63e0ab7d55641c00390bc9c8ce2b62de0abe7d13bfd32af7804dc9ee",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-1.log",
+      "log_sha256": "bf9560397abbf3065ba5d9460677c67b298132f5e68430881a11b90caa4a43dd",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+      "passed": 0,
+      "failed": 0,
+      "exit_code": 101,
+      "status": "failed",
+      "source_unchanged": true,
+      "cause": "Compile errors: RuntimeError lacks Display, and the expected String temporary did not live long enough. The correction uses Debug formatting and a named expected value. The unused import was removed."
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-2.json",
+      "receipt_sha256": "822fdc1e723d6cfcc152558ee1aff77ca4befa83a6cf44c19b82a1a4f27ccc56",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-2.log",
+      "log_sha256": "c29b9948ad691a24d5261cf56407ff9970bcd21b0319c84809aadf60026553ea",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+      "passed": 0,
+      "failed": 0,
+      "exit_code": 101,
+      "status": "failed",
+      "source_unchanged": true,
+      "cause": "The same compile errors prevented the stale-version control from running."
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-1.json",
+      "receipt_sha256": "ead90f09e4e646a86b8e5957799d395d85475a2b4fd5cbc973f6a5fb2021f022",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-1.log",
+      "log_sha256": "c0b53ccfb097b1ebcf9b8d3ec272ed1c826b06ec99cb31052bcf7c81abb934aa",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-inputs.json",
+      "inputs_sha256": "2401931c0a5887472bc58bc9d2f5062a12313a602d160661cc4580534ed837b8",
+      "passed": 0,
+      "failed": 3,
+      "exit_code": 101,
+      "status": "failed",
+      "source_unchanged": true,
+      "cause": "The fixture used a heterogeneous authored Map outside the original selected-field contract. Repeated Ident occurrences also exposed premature refusal in the optional flat constructor index.",
+      "correction": {
+        "flat_index": "Keep every exact source occurrence. Omit ambiguous flat constructor keys permanently within the traversal. The second and third occurrences cannot publish an arbitrary flat tag. Unique entries and no-source refusal remain unchanged.",
+        "map_fixture": "Positive authored Map uses equal key/value category identities, as required by the existing selected-field gate. Heterogeneous authored Map explicitly refuses without changing the input language. Unequal native Map and PathMap remain valid and retain their exact key projection.",
+        "key_premise": "Authoritative source Term events use exact source_rules and do not read the flat index. Provenance-free DynamicTerm events retain the original flat lookup and refuse ambiguous keys.",
+        "proof_limit": "Existing laws preserve occurrence order and keys under equal observations. No claim is made that those laws directly prove the BTreeSet implementation. Focused properties check its finite index obligations."
+      }
+    }
+  ],
+  "historical_checks": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-3.json",
+      "receipt_sha256": "75853163066a2789309a56385887f85c5c4dcb866e031f407ba385643fbbf1e5",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-check-3.log",
+      "log_sha256": "24ca264926d2d7370049f3d250b9c8be7726b64b2f0f6998aeae1521bbf7993d",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "844f12d01813a09c7617f2023bd0c865294c0cc3acaa2707cb2ca2f764cc967a",
+      "passed": 8,
+      "failed": 0,
+      "exit_code": 0,
+      "status": "passed",
+      "source_unchanged": true,
+      "note": "Eight roster checks passed before the source-index correction. The R4 result supersedes this result and is counted once."
+    }
+  ]
+}

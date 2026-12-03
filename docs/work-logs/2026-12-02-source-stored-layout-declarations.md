@@ -1,6 +1,6 @@
-# 14781 source layout plan
+# 14781 source layout declarations
 
-This plan fixes the implementation boundary from progress31637,31639, and31653. It contains no Rust draft or new proof requirement.
+The accepted plan below fixes the boundary from progress 31637, 31639, and 31653. The implementation and scoped results follow the plan.
 
 ## Stored rows
 
@@ -129,4 +129,51 @@ Add exactly the three planned properties in focused source/lowering tests:
 Use actual primary DDL lowering and exact-core round trips as the producer oracles.
 Keep the existing GrammarCore-only macro control as a separate unchanged contract.
 Completion requires complete source rows, exact round trips, explicit refusal, and passing focused checks.
-No Rust, proof execution, parser change, or broader parent completion is part of this plan handoff.
+The following section records implementation results. Parent completion remains separate.
+
+
+## Implementation and scoped results
+
+The source records, validator, producer, and three 64-case properties are implemented. All 12 distinct scoped tests passed.
+Progress 31683 records the first proof reuse gate. Progress 31697 and 31699 record the source refinements before Rust.
+Progress 31733 records the roster diagnosis, checked proof reuse, and bounded correction. No new proof or proof rerun was needed.
+The [property map](../../formal/rocq/rewrite_extension/property-maps/SourceStoredLayoutDeclarations.json) records exact source hashes, receipts, laws, and executable premises.
+
+`StoredLayout` retains each original selected slot, source occurrence, nominal annotation, and generated role.
+The producer reuses the original synthesis and field selectors. It stages rows and sorts before publication and restores the original theory on refusal.
+Legacy BNF uses the existing normalized source rows without invented argument ordinals. BNF Map and PathMap preserve the original homogeneous Core recipe.
+Scope retains one selected field. Optional flags, captures, and declared Ident Text associations remain distinct.
+
+The authored Map selector requires equal key and value category identities. The positive authored fixture follows that existing rule.
+An explicit heterogeneous authored Map control checks refusal and unchanged input state.
+Generated native Literal uses a separate recipe. Unequal native Map and PathMap remain valid and retain their exact key-category projection.
+The controls reject wrong native-key and authored-value annotations.
+
+The source roster preserves every repeated occurrence and its exact local tag.
+The optional flat index omits ambiguous constructor keys. The second and third occurrences cannot select or restore an arbitrary flat tag.
+Unique flat entries keep their original fields, tags, and transparency. Derivation without source observations keeps its duplicate refusal.
+The existing roster property checks one, two, and three copies in every generated case.
+
+Authoritative source Term events use exact engine authority and source rows. That branch does not use the flat index.
+Mixed graphs can contain DynamicTerm values without source provenance. Those values retain the original flat lookup and refuse ambiguous keys.
+The reused laws preserve original occurrence order and keys under equal observations. They do not directly prove the BTreeSet implementation.
+The focused properties check the finite index behavior and complete source roster.
+
+| Check | Passed | Receipt |
+| --- | ---: | --- |
+| Three source properties | 3 | [R4 source](../../formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-1.json) |
+| Original roster controls and properties | 8 | [R4 roster](../../formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-2.json) |
+| Unchanged exact-core stale-version control | 1 | [R2 stale version](../../formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-2.json) |
+
+The R1 compile failures and R2 property failures remain in the evidence directory and property map.
+R1 required Debug formatting and a named expected String. R2 exposed the authored Map fixture mismatch and ambiguous flat-index refusal.
+R4 passed with the corrected source hashes unchanged during both checks. The earlier eight roster passes are historical and are not counted twice.
+
+TheoryCore ABI and fingerprint domain are 7. Exact core-value schema is 9.
+LanguageCore ABI/domain 6 and Scope/Bound payloads remain unchanged. Structural source artifacts retain an explicit empty table.
+Exact-core decoding preserves and validates supplied rows. The `language!` path still emits GrammarCore only.
+The producer does not establish runtime values for absent Optional fields or application behavior.
+
+Public nonempty source production remains paired with 14782 transport. The intermediate compiler explicitly refuses unsupported nonempty tables.
+The compiler file hash includes separate 8995 changes. This leaf owns only its nonempty stored-layout refusal.
+The later installed comparison in 14783 must check complete actual selected layouts. Parent 14586 remains open.

@@ -20,7 +20,8 @@ pub const LANGUAGE_CORE_VALUE_SCHEMA_V5: &str = "mettail-language-core-value/5";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V6: &str = "mettail-language-core-value/6";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V7: &str = "mettail-language-core-value/7";
 pub const LANGUAGE_CORE_VALUE_SCHEMA_V8: &str = "mettail-language-core-value/8";
-pub const LANGUAGE_CORE_VALUE_SCHEMA_CURRENT: &str = LANGUAGE_CORE_VALUE_SCHEMA_V8;
+pub const LANGUAGE_CORE_VALUE_SCHEMA_V9: &str = "mettail-language-core-value/9";
+pub const LANGUAGE_CORE_VALUE_SCHEMA_CURRENT: &str = LANGUAGE_CORE_VALUE_SCHEMA_V9;
 
 /// Serde's tagged structural encoding introduces a small fixed amount of
 /// framing around each semantic node. Four times the admitted DDL depth is a
@@ -927,6 +928,7 @@ mod tests {
             LANGUAGE_CORE_VALUE_SCHEMA_V5,
             LANGUAGE_CORE_VALUE_SCHEMA_V6,
             LANGUAGE_CORE_VALUE_SCHEMA_V7,
+            LANGUAGE_CORE_VALUE_SCHEMA_V8,
         ] {
             let mut old_schema = language_core_to_value(&comprehensive_language()).unwrap();
             let RhoValue::Map(envelope) = &mut old_schema else {
@@ -980,7 +982,14 @@ mod tests {
             assert!(error.message.contains("UnsupportedAbi"));
         }
 
-        for abi in [core::THEORY_CORE_ABI_V1, core::THEORY_CORE_ABI_V2, core::THEORY_CORE_ABI_V3] {
+        for abi in [
+            core::THEORY_CORE_ABI_V1,
+            core::THEORY_CORE_ABI_V2,
+            core::THEORY_CORE_ABI_V3,
+            core::THEORY_CORE_ABI_V4,
+            core::THEORY_CORE_ABI_V5,
+            core::THEORY_CORE_ABI_V6,
+        ] {
             let mut old_theory = language_core_to_value(&comprehensive_language()).unwrap();
             let RhoValue::Map(envelope) = &mut old_theory else {
                 unreachable!()
