@@ -1,0 +1,44 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "failed",
+  "checked_at": "2026-12-03T20:58:26.173678+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
+  "source_sha256": "6af54bbfe9d633d722cca0cc1c9cd0941336123a369786336e1c4e853ebea151",
+  "input_manifest_sha256": "0a308f38cc0ce8b96f5a025060589f67ec7a4b0316507050836a9d44c6626d1a",
+  "runner_sha256": "2c66682f10cb23969f8afef40ed6fda3d160cb742a872d458cdf235bc1ebdf39",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "local_record_round_trip",
+    "accepted_record_retains_exact_fields",
+    "guest_source_observation_round_trip",
+    "predicate_source_observation_round_trip"
+  ],
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecords.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.315,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "b0163c9ab2d70cd77a8f8f453d040917999cc8a3fd354621c48b7c1811b83bc0"
+    }
+  ],
+  "log": "attempt-2.log",
+  "error": "The local-model command failed with exit code 1.",
+  "elapsed_seconds": 0.315,
+  "log_sha256": "78b33db4eef6d983e61574ad816891a9a9171b46978682750579380e9e1880df"
+}

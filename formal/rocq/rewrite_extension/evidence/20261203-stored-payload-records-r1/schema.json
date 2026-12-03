@@ -1,0 +1,360 @@
+[
+  {
+    "tag": "Guest",
+    "fields": [
+      {
+        "name": "selector",
+        "type": "R"
+      },
+      {
+        "name": "selector_name",
+        "type": "string"
+      },
+      {
+        "name": "category",
+        "type": "string"
+      },
+      {
+        "name": "open_src",
+        "type": "string"
+      },
+      {
+        "name": "body_src",
+        "type": "string"
+      },
+      {
+        "name": "holes",
+        "type": "R"
+      },
+      {
+        "name": "pieces",
+        "type": "R"
+      },
+      {
+        "name": "close_src",
+        "type": "string"
+      },
+      {
+        "name": "bounds",
+        "type": "R"
+      },
+      {
+        "name": "position",
+        "type": "nat"
+      }
+    ]
+  },
+  {
+    "tag": "Hole",
+    "fields": [
+      {
+        "name": "id",
+        "type": "nat"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "category",
+        "type": "R"
+      },
+      {
+        "name": "range",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "PieceText",
+    "fields": [
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "range",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "PieceHole",
+    "fields": [
+      {
+        "name": "id",
+        "type": "nat"
+      },
+      {
+        "name": "range",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "Range",
+    "fields": [
+      {
+        "name": "start",
+        "type": "nat"
+      },
+      {
+        "name": "end",
+        "type": "nat",
+        "model_binder": "finish"
+      }
+    ]
+  },
+  {
+    "tag": "Bounds",
+    "fields": [
+      {
+        "name": "source_bytes",
+        "type": "nat"
+      },
+      {
+        "name": "body_bytes",
+        "type": "nat"
+      },
+      {
+        "name": "piece_count",
+        "type": "nat"
+      },
+      {
+        "name": "hole_declarations",
+        "type": "nat"
+      },
+      {
+        "name": "hole_occurrences",
+        "type": "nat"
+      }
+    ]
+  },
+  {
+    "tag": "SelectorFree",
+    "fields": [
+      {
+        "name": "identity",
+        "type": "nat"
+      },
+      {
+        "name": "pretty",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "SelectorBound",
+    "fields": [
+      {
+        "name": "depth",
+        "type": "nat"
+      },
+      {
+        "name": "slot",
+        "type": "nat"
+      },
+      {
+        "name": "pretty",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "Rows",
+    "fields": [
+      {
+        "name": "rows",
+        "type": "list R"
+      }
+    ]
+  },
+  {
+    "tag": "Absent",
+    "fields": []
+  },
+  {
+    "tag": "Present",
+    "fields": [
+      {
+        "name": "value",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "RelationQuery",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "args",
+        "type": "R"
+      },
+      {
+        "name": "negated",
+        "type": "bool"
+      }
+    ]
+  },
+  {
+    "tag": "Quantified",
+    "fields": [
+      {
+        "name": "quantifier",
+        "type": "R"
+      },
+      {
+        "name": "var",
+        "type": "string"
+      },
+      {
+        "name": "domain",
+        "type": "R"
+      },
+      {
+        "name": "body",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "AcMatch",
+    "fields": [
+      {
+        "name": "bag",
+        "type": "R"
+      },
+      {
+        "name": "elements",
+        "type": "R"
+      },
+      {
+        "name": "rest",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "And",
+    "fields": [
+      {
+        "name": "left",
+        "type": "R",
+        "model_binder": "left_value"
+      },
+      {
+        "name": "right",
+        "type": "R",
+        "model_binder": "right_value"
+      }
+    ]
+  },
+  {
+    "tag": "Or",
+    "fields": [
+      {
+        "name": "left",
+        "type": "R",
+        "model_binder": "left_value"
+      },
+      {
+        "name": "right",
+        "type": "R",
+        "model_binder": "right_value"
+      }
+    ]
+  },
+  {
+    "tag": "Not",
+    "fields": [
+      {
+        "name": "body",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "Implies",
+    "fields": [
+      {
+        "name": "left",
+        "type": "R",
+        "model_binder": "left_value"
+      },
+      {
+        "name": "right",
+        "type": "R",
+        "model_binder": "right_value"
+      }
+    ]
+  },
+  {
+    "tag": "Top",
+    "fields": []
+  },
+  {
+    "tag": "ForAll",
+    "fields": []
+  },
+  {
+    "tag": "Exists",
+    "fields": []
+  },
+  {
+    "tag": "DomainNamed",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "tag": "DomainBounded",
+    "fields": [
+      {
+        "name": "bound",
+        "type": "nat"
+      }
+    ]
+  },
+  {
+    "tag": "DomainEnumerated",
+    "fields": [
+      {
+        "name": "args",
+        "type": "R"
+      }
+    ]
+  },
+  {
+    "tag": "ArgVar",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "tag": "ArgInt",
+    "fields": [
+      {
+        "name": "value",
+        "type": "Z"
+      }
+    ]
+  },
+  {
+    "tag": "ArgString",
+    "fields": [
+      {
+        "name": "value",
+        "type": "string"
+      }
+    ]
+  }
+]

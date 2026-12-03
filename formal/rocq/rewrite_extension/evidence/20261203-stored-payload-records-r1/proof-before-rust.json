@@ -1,0 +1,74 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "passed",
+  "checked_at": "2026-12-03T21:38:36.889915+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
+  "source_sha256": "0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6",
+  "input_manifest_sha256": "ce26fb3382bdb8364c4b9dd59a9ecb4d09cafab5b8f0e569ca342965e55c087a",
+  "runner_sha256": "2c66682f10cb23969f8afef40ed6fda3d160cb742a872d458cdf235bc1ebdf39",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "local_record_round_trip",
+    "accepted_record_retains_exact_fields",
+    "guest_source_observation_round_trip",
+    "predicate_source_observation_round_trip"
+  ],
+  "closed_assumptions": 4,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecords.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.665,
+      "log": "attempt-4-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecordsAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.314,
+      "log": "attempt-4-command-2.log",
+      "log_sha256": "f0532d0e8a885018e887fe9f2fc1415078fabe8f12825919a931ee3c625a3996"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.CompleteStoredPayloadRecords"
+      ],
+      "exit_code": 0,
+      "seconds": 13.64,
+      "log": "attempt-4-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-4.log",
+  "error": null,
+  "elapsed_seconds": 14.62,
+  "log_sha256": "e6c995b9f75ae61c96424365c35f24d296e0de8412c2ac3308635cff2c4f2081",
+  "object_sha256": "0d55c91e668c30f5452bfb48a80b40e40d82482a7085d1d6c674133cb9362fe3"
+}

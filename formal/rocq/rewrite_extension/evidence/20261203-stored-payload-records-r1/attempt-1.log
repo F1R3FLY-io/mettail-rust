@@ -1,0 +1,4 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecords.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecords.v", line 50, characters 23-26:
+Error: Syntax error: [name] expected after '(' (in [closed_binder]).
+

@@ -1,0 +1,77 @@
+{
+  "task": 14783,
+  "status": "induction-premise-tactic-retry-pending",
+  "runner_sha256": "2c66682f10cb23969f8afef40ed6fda3d160cb742a872d458cdf235bc1ebdf39",
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
+      "sha256": "0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/CompleteStoredPayloadRecordsAssumptions.v",
+      "sha256": "b865c3ab7676257777d3a57dd12f9b6b4edd1b943ef3f4447dfc51eb67841f62"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/property-maps/CompleteStoredPayloadRecords.json",
+      "sha256": "a5e47cd62236cba1d103c749a14e306170960b588db8f750e54287ee7f0fea23"
+    },
+    {
+      "path": "docs/work-logs/2026-12-03-complete-stored-payload-records.md",
+      "sha256": "a0eb7d24a661926bb423b162f343522d6359fc3ef6aca7dd408a7de139bf4d57"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/reuse-source-hashes.json",
+      "sha256": "29215d468fd1358e83c624b62662a31afefc9a538c6800219266f22d4de23a58"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/schema.json",
+      "sha256": "4efd7ba9642f79b5cbf56e99342d27a0397682f1bd732a833db8a33c3c856a3c"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/NativeReflectionCodec.v",
+      "sha256": "e859322a2206473d921cae686797bfcc44bc5dc17796140f7b6e690cb53a1bf1"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/ReflectedLocalAssembly.v",
+      "sha256": "4b1c7ebf6b6fba3abab51c5aff1f4d68bd5c4d88f3727331a2498559c043c702"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+      "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+    }
+  ],
+  "local_sources": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
+      "filename": "CompleteStoredPayloadRecords.v",
+      "sha256": "0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/CompleteStoredPayloadRecordsAssumptions.v",
+      "filename": "CompleteStoredPayloadRecordsAssumptions.v",
+      "sha256": "b865c3ab7676257777d3a57dd12f9b6b4edd1b943ef3f4447dfc51eb67841f62"
+    }
+  ],
+  "declarations": [
+    "local_record_round_trip",
+    "accepted_record_retains_exact_fields",
+    "guest_source_observation_round_trip",
+    "predicate_source_observation_round_trip"
+  ]
+}

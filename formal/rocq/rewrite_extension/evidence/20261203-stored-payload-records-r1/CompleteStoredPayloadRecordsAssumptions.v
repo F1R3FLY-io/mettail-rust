@@ -1,0 +1,6 @@
+From IntegratedRewrite Require Import CompleteStoredPayloadRecords.
+Import CompleteStoredPayloadRecords.CompleteStoredPayloadRecords.
+Print Assumptions local_record_round_trip.
+Print Assumptions accepted_record_retains_exact_fields.
+Print Assumptions guest_source_observation_round_trip.
+Print Assumptions predicate_source_observation_round_trip.

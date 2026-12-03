@@ -1,0 +1,13 @@
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/payload-codec/proof/proof-work/IntegratedRewrite/CompleteStoredPayloadRecords.v", line 157, characters 29-52:
+Error:
+In environment
+R : Type
+value : R
+rest : list Field
+tail : list R
+E : references rest = Some tail
+IH : forall rows : list R, Some tail = Some rows -> map Reference rows = rest
+H : Some (value :: tail) = Some (value :: tail)
+The term "E" has type "references rest = Some tail"
+while it is expected to have type "Some tail = Some tail".
+

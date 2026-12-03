@@ -1,0 +1,66 @@
+[
+  {
+    "path": "formal/rocq/runtime_grammar/theories/NativeReflectionCodec.v",
+    "sha256": "e859322a2206473d921cae686797bfcc44bc5dc17796140f7b6e690cb53a1bf1"
+  },
+  {
+    "path": "formal/rocq/runtime_grammar/theories/ReflectedLocalAssembly.v",
+    "sha256": "4b1c7ebf6b6fba3abab51c5aff1f4d68bd5c4d88f3727331a2498559c043c702"
+  },
+  {
+    "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+    "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+    "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+    "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+    "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+  },
+  {
+    "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+    "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+  },
+  {
+    "path": "prattail/src/wpda_runtime.rs",
+    "sha256": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd"
+  },
+  {
+    "path": "prattail/src/behavioral_pred.rs",
+    "sha256": "a7f1da73adecb5f13bbb8067a13947162b06170d9da3aab2f6075109f94baa70"
+  },
+  {
+    "path": "runtime/src/flt_node.rs",
+    "sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018"
+  },
+  {
+    "path": "runtime/src/binding.rs",
+    "sha256": "6782b8670bd5fd68b8c937d098e0ab574ca1dc988ba544d84934a33a1a1486f2"
+  },
+  {
+    "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+    "sha256": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be"
+  },
+  {
+    "path": "rholang-codegen/src/reflected_codec.rs",
+    "sha256": "50fc10f0bc3863be483ef28f6a31dedf33850aa05e33a478283ec232bc28595a"
+  },
+  {
+    "path": "rholang-runtime/src/installed_flt.rs",
+    "sha256": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f"
+  },
+  {
+    "path": "rholang-runtime/src/language_install.rs",
+    "sha256": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a"
+  },
+  {
+    "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+    "sha256": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a"
+  }
+]
