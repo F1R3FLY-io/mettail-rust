@@ -1,0 +1,203 @@
+{
+  "task_id": 8406,
+  "public_id": "mettail-m1-direct-frontend-adapter",
+  "state": "scoped_checks_passed_ready_for_completion_commit",
+  "plan_progress": 31710,
+  "scope": "One checked preparation call returns the existing PreparedProgram and retained diagnostic side output.",
+  "implementation": {
+    "status": "already_implemented_no_source_change_identified",
+    "history_commits": [
+      "33012216202860ae443bcab3a827136be3fcfcd8",
+      "1a9b78f56ffacfc499f52f197a7ba11f39974db2"
+    ],
+    "entry": "rholang-runtime/src/rholang_ast/prepared_frontend.rs::RholangProgramFrontend::prepare_with_report",
+    "parser": "Proc::parse_via_wpda",
+    "caller_imports": "rholang-runtime/src/rholang_ast/imports.rs::CheckedCallerImports::admit",
+    "checked_driver": "rholang-runtime/src/rholang_ast/session.rs::lower_public_checked",
+    "driver_boundary": "Public source admission and the existing checked Seed::Body driver.",
+    "output": "PreparedProgram binds the exact source, generated language identity, and encoded Par bytes.",
+    "side_outputs": "The owned session retains Par, folds, and guard diagnostics until validation. The adapter returns owned guard diagnostics. It refuses unenrolled folds and guard disagreements.",
+    "trait_boundary": "ProgramFrontend::prepare discards only the diagnostic report after semantic checks.",
+    "node_abi": "rholang/src/rust/interpreter/frontend.rs::prepare_program",
+    "node_environment_forwarding": "rholang/src/rust/interpreter/interpreter.rs::InterpreterImpl::inj_attempt_with_frontend",
+    "node_runtime": "rholang/src/rust/interpreter/rho_runtime.rs::RhoRuntimeImpl::{evaluate_with_frontend,evaluate_prepared}",
+    "composition": "node/src/rust/runtime/f1r3lang.rs::F1r3langComposition"
+  },
+  "source_snapshot": [
+    {
+      "repository": "MTL",
+      "path": "rholang-runtime/src/rholang_ast/prepared_frontend.rs",
+      "sha256": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad"
+    },
+    {
+      "repository": "MTL",
+      "path": "rholang-runtime/src/rholang_ast/prepared_frontend_tests.rs",
+      "sha256": "475242188622cdd494f71b1a4329334daed90d77a53b5df0aca4fffae430743c"
+    },
+    {
+      "repository": "MTL",
+      "path": "rholang-runtime/src/rholang_ast/session.rs",
+      "sha256": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a"
+    },
+    {
+      "repository": "MTL",
+      "path": "rholang-runtime/src/rholang_ast/imports.rs",
+      "sha256": "7ce41cdec8ddb14faef9d6d8dca3330f85128b8751927c0a415204fc9999ebe9"
+    }
+  ],
+  "proof_reuse": {
+    "new_proof_required": false,
+    "models": [
+      {
+        "path": "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v",
+        "sha256": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+        "scope": "Reuse the cancellation-only specialization and its existing paid-operation correspondence."
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/RholangOwnedSession.v",
+        "sha256": "5d7dbb295660c31822099759cad2bc8124177b0ed5af6cc0251bc29073e12642",
+        "scope": "Reuse the owned-output bracket, request isolation, and failure-publication contract."
+      }
+    ],
+    "existing_map": "docs/architecture/rholang-frontend-admission-contract.md#direct-driver-storage-reservations",
+    "existing_map_lines": "533-587",
+    "historical_proof_evidence": {
+      "source_progress": 24627,
+      "referenced_task_id": 11795,
+      "referenced_progress": [
+        24606,
+        24609,
+        24611,
+        24612,
+        24613,
+        24614,
+        24627
+      ],
+      "historical_name": "m1-host-budget-formal",
+      "retained_receipt_path": null,
+      "status": "Exact tracker notes are retained. Note 24611 records independent compilation, 29 closed declarations, and kernel checking before implementation. Its reservation-model hash matches the current source. Original proof artifacts are absent at their recorded paths.",
+      "retained_provenance_path": "docs/design/audits/task-8406-direct-frontend/historical-provenance.json",
+      "retained_provenance_sha256": "34ea26d2958eac4ea6416b1995aa2d4b001cf9a869c1736d8c70cc38b2b4f623",
+      "proof_rerun": false
+    },
+    "limits": [
+      "The models do not prove all Rust execution or allocator recovery.",
+      "The parser retains its existing election contract. This record does not claim exhaustive ambiguity enumeration or source uniqueness.",
+      "Public preparation retains source and import limits plus cancellation. It does not restore removed work or storage ceilings."
+    ]
+  },
+  "law_property_map": {
+    "P1": "public_preparation_preserves_checked_operation_results",
+    "P2": "public_preparation_cancellation_never_publishes_and_releases_the_session",
+    "P3": "public_preparation_retains_checked_operation_failures",
+    "cancellation_only_reservation_exact": [
+      "P1",
+      "P2"
+    ],
+    "cancellation_only_reservation_ignores_amounts": [
+      "P1"
+    ],
+    "cancellation_only_cancel_has_no_result": [
+      "P2"
+    ],
+    "cancellation_only_success_is_exact_operation": [
+      "P1",
+      "P3"
+    ],
+    "cancellation_only_result_exact": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "cancellation_only_action_ignores_amounts": [
+      "P1"
+    ],
+    "cancellation_only_retains_underlying_refusal": [
+      "P3"
+    ],
+    "cancellation_only_agrees_with_successful_paid_operation": [
+      "P1"
+    ],
+    "paid_ceiling_is_not_public_cancellation": [
+      "P1"
+    ]
+  },
+  "documentation": [
+    "docs/architecture/rholang-frontend-admission-contract.md",
+    "docs/architecture/rholang-checked-source-preparation.md"
+  ],
+  "tests": {
+    "historical_progress": 24627,
+    "historical_result": "22 passed, 0 failed, 0 ignored",
+    "historical_log_name": "m1-host-budget-prepared-tests-dev.log",
+    "historical_log_path": null,
+    "current_source_bound_receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-3.json",
+    "current_status": "passed",
+    "expected_tests": 22,
+    "coverage": "Existing ABI, borrow and move, exact bytes and binding, caller imports, parser diagnostics, cancellation, request recovery, owned diagnostics, and authority refusal controls.",
+    "current_receipt_sha256": "e1122d83c5e09103582b1d62646aa0ddecdf93185460436e2bab0ff3083c71b9",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "rholang_ast::prepared_frontend::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "command_sha256": "d96a29c57c0c30b600b32c64f40fbb89ebc12e7605fee8b9e0881dfb6d078c27",
+    "command_hash_encoding": "SHA256 of the UTF-8 compact JSON argument array.",
+    "input_manifest": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-inputs.json",
+    "input_manifest_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+    "log": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r4-check-3.log",
+    "log_sha256": "d5f7e3e40ea5b93921201dc58e7d7039f4a74b8dfc4dc2ebcb8d1fd90147cba8",
+    "tested_head": "ac98be57632461557dde5d0307373a4f15018bf5",
+    "source_unchanged": true,
+    "passed": 22,
+    "failed": 0,
+    "ignored": 0,
+    "elapsed_seconds_including_build": 740.221,
+    "test_seconds": 35.85,
+    "observed_passed_selectors": [
+      "rholang_ast::prepared_frontend::tests::actual_inline_regex_fixture_reaches_the_checked_public_adapter",
+      "rholang_ast::prepared_frontend::tests::actual_regex_application_reaches_the_checked_public_adapter",
+      "rholang_ast::prepared_frontend::tests::actual_source_parses_then_borrows_and_moves_existing_node_program",
+      "rholang_ast::prepared_frontend::tests::ast_only_preparation_cannot_obtain_source_bound_cost_authority",
+      "rholang_ast::prepared_frontend::tests::caller_imports_preserve_node_values_and_do_not_become_lexical_binders",
+      "rholang_ast::prepared_frontend::tests::cancellation_signal_is_polled_for_each_independent_request",
+      "rholang_ast::prepared_frontend::tests::checked_preparation_reservations_poll_cancellation_without_a_work_ceiling",
+      "rholang_ast::prepared_frontend::tests::checked_public_frontend_keeps_quoted_name_distinct_from_hash_section",
+      "rholang_ast::prepared_frontend::tests::frontend_is_thread_safe_and_implements_existing_node_abi",
+      "rholang_ast::prepared_frontend::tests::guard_diagnostics_remain_owned_and_disagreement_never_publishes",
+      "rholang_ast::prepared_frontend::tests::malformed_and_trailing_source_preserve_generated_parser_diagnostics",
+      "rholang_ast::prepared_frontend::tests::malformed_or_over_limit_imports_do_not_produce_artifacts",
+      "rholang_ast::prepared_frontend::tests::malformed_source_does_not_poison_the_next_request",
+      "rholang_ast::prepared_frontend::tests::public_preparation_binds_exact_source_language_and_encoded_output",
+      "rholang_ast::prepared_frontend::tests::public_preparation_cancellation_never_publishes_and_releases_the_session",
+      "rholang_ast::prepared_frontend::tests::public_preparation_preserves_checked_operation_results",
+      "rholang_ast::prepared_frontend::tests::public_preparation_retains_checked_operation_failures",
+      "rholang_ast::prepared_frontend::tests::signed_query_preparation_preserves_arbitrary_request_payloads",
+      "rholang_ast::prepared_frontend::tests::signed_source_cancellation_failure_publishes_no_artifact",
+      "rholang_ast::prepared_frontend::tests::source_bound_signed_queries_match_explicit_row_local_expansion",
+      "rholang_ast::prepared_frontend::tests::source_size_and_cancellation_refuse_before_malformed_source_parsing",
+      "rholang_ast::prepared_frontend::tests::unenrolled_fold_output_cannot_be_silently_discarded"
+    ],
+    "mapped_property_status": "P1, P2, and P3 passed in this same 22-test run."
+  },
+  "completion": {
+    "historical_blocker_progress": 24628,
+    "required_unique_completion_commit": true,
+    "completion_commit": null,
+    "claim_status_changed": false,
+    "remaining": "Retain this evidence and link one unique completion commit under the authorized claim procedure.",
+    "separate_scope": "Provider activation, public execution, and final campaign verification remain separate.",
+    "source_tests_rerun": true,
+    "proofs_rerun": false,
+    "runtime_receipt_owner": "The root agent ran R4. This record only binds the terminal result to the frozen sources."
+  }
+}
