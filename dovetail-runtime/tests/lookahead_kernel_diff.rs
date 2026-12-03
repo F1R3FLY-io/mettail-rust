@@ -10,9 +10,10 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use dovetail::egraph::{EGraph, ENode};
 use mettail_dovetail_runtime::{
     compile_theory_semantic_image, theory_operator_to_machine, ProvenSemanticRewriteSteps,
-    SemanticInputDecision, SemanticInputLimits, SemanticMatchUndetermined, SemanticPremiseReceipt,
-    SemanticRelationExecutionRequest, SemanticTransitionDecision, SemanticTransitionInput,
-    SemanticTransitionLimits, SemanticTransitionMatcher,
+    SemanticInputDecision, SemanticInputLimits, SemanticIntrinsicOpcodeV1,
+    SemanticMatchUndetermined, SemanticPremiseReceipt, SemanticRelationExecutionRequest,
+    SemanticTransitionDecision, SemanticTransitionInput, SemanticTransitionLimits,
+    SemanticTransitionMatcher,
 };
 use mettail_grammar_core::{
     Associativity, BuiltinCarrier, Carrier, Category, CategoryId, ConstructorId, EffectDeclV1,
@@ -21,9 +22,10 @@ use mettail_grammar_core::{
     SemanticActionV1, SemanticEffectClassV1, SyntaxItem, TheoryConstructorId, TheoryConstructorV1,
     TheoryImageAdmissionLimits, TheoryImageOperatorV1, TheoryIntrinsicV1, TheoryLiteralCarrierV1,
     TheoryLiteralV1, TheoryPremiseFormV1, TheoryPremiseId, TheoryPremiseNodeV1, TheoryProfileV1,
-    TheoryRewriteV1, TheoryRuleArenaV1, TheoryRuleProgramId, TheoryRuleReferenceV1, TheorySortId,
-    TheorySortKindV1, TheorySortV1, TheoryTermFormV1, TheoryTermId, TheoryTermNodeV1,
-    TheoryVariableId, TheoryVariableRoleV1, TheoryVariableV1, LANGUAGE_CORE_ABI_CURRENT,
+    TheoryRewriteV1, TheoryRuleArenaV1, TheoryRuleOriginV1, TheoryRuleProgramId,
+    TheoryRuleReferenceV1, TheorySortId, TheorySortKindV1, TheorySortV1, TheoryTermFormV1,
+    TheoryTermId, TheoryTermNodeV1, TheoryVariableId, TheoryVariableRoleV1, TheoryVariableV1,
+    LANGUAGE_CORE_ABI_CURRENT,
 };
 use proptest::prelude::*;
 
@@ -327,14 +329,51 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
     let matcher = SemanticTransitionMatcher::restore(&image).expect("checked matcher");
     let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
     let initial = roster_at_path(&matcher, &image, &rights, layers, literal, &[]);
-    if intrinsic {
-        assert_eq!(initial.occurrences.len(), 1);
-        assert!(initial.occurrences[0]
-            .receipt
-            .premises
+    assert_eq!(initial.occurrences.len(), if layers == 0 { 0 } else { extra.len() + 1 });
+    let true_key = intrinsic.then(|| {
+        let sort = image
+            .rules
             .iter()
-            .any(|premise| matches!(premise, SemanticPremiseReceipt::Intrinsic { .. })));
-    }
+            .find(|program| matches!(program.origin, TheoryRuleOriginV1::Rewrite { source: 0 }))
+            .unwrap()
+            .variables[1]
+            .sort;
+        let mut graph = EGraph::new();
+        let root =
+            graph.add(ENode::leaf(theory_operator_to_machine(&TheoryImageOperatorV1::Literal {
+                sort,
+                value: TheoryLiteralV1::Boolean(true),
+            })));
+        admit(graph, root).exact_key().as_bytes().to_vec()
+    });
+    let check_premises = |roster: &ProvenSemanticRewriteSteps, consumed: usize| {
+        for occurrence in &roster.occurrences {
+            let program = &image.rules[occurrence.receipt.rule.0 as usize];
+            let expected =
+                intrinsic && matches!(program.origin, TheoryRuleOriginV1::Rewrite { source: 0 });
+            if expected {
+                assert!(consumed < layers);
+                let argument = input(layers - consumed - 1, literal)
+                    .exact_key()
+                    .as_bytes()
+                    .to_vec();
+                let [SemanticPremiseReceipt::Intrinsic { rule, premise, receipt }] =
+                    occurrence.receipt.premises.as_slice()
+                else {
+                    panic!("the intrinsic rule must retain its complete receipt");
+                };
+                assert_eq!(*rule, program.id);
+                assert_eq!(*premise, 0);
+                assert_eq!(receipt.opcode, SemanticIntrinsicOpcodeV1::ExactTermEq);
+                assert_eq!(receipt.inputs, vec![argument.clone(), argument]);
+                assert_eq!(&receipt.outputs, &vec![true_key.as_ref().unwrap().clone()]);
+                assert!(receipt.work > 0);
+            } else {
+                assert!(occurrence.receipt.premises.is_empty());
+            }
+        }
+    };
+    check_premises(&initial, 0);
     let initial_proofs: BTreeMap<Vec<u8>, Vec<_>> =
         initial
             .occurrences
@@ -351,7 +390,10 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
         assert_eq!(occurrence.receipt.before, initial.input);
         assert_eq!(occurrence.output_sort, TheorySortId(0));
     }
-    if extra.contains(&"identity") && layers > 0 {
+    if layers > 0
+        && (extra.contains(&"identity")
+            || extra.iter().filter(|target| **target == "wrap").count() > 1)
+    {
         let equal_target_proofs = initial_proofs
             .values()
             .find(|proofs| proofs.len() >= 2)
@@ -365,6 +407,7 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
     while let Some(path) = pending.pop_front() {
         assert!(path.len() <= layers + 1, "fixture unexpectedly rewrites forever");
         let roster = roster_at_path(&matcher, &image, &rights, layers, literal, &path);
+        check_premises(&roster, path.len());
         if roster.occurrences.is_empty() {
             normal_keys.insert(roster.input);
             trace_count += 1;
@@ -411,13 +454,27 @@ fn compare_finite_closure(extra: &[&str], layers: usize, literal: bool, intrinsi
         }
     }
     assert!(trace_count >= normal_keys.len());
-    if extra.contains(&"identity") && layers > 0 {
+    if layers > 0
+        && (extra.contains(&"identity")
+            || extra.iter().filter(|target| **target == "wrap").count() > 1)
+    {
         assert!(trace_count > normal_keys.len(), "equal targets need separate paths");
     }
 }
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn generated_finite_closure_matches_whole_normalization(
+        wrapped in proptest::collection::vec(any::<bool>(), 0..3),
+        layers in 0usize..5,
+        literal in any::<bool>(),
+        intrinsic in any::<bool>(),
+    ) {
+        let extra: Vec<_> = wrapped.iter().map(|wrapped| if *wrapped { "wrap" } else { "identity" }).collect();
+        compare_finite_closure(&extra, layers, literal, intrinsic);
+    }
 
     #[test]
     fn generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds(

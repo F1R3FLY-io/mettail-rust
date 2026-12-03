@@ -1,0 +1,30 @@
+{
+  "head": "9cda4d9a53ef25383e0c9f1d22f8b61852ce7730",
+  "sources": {
+    "dovetail-runtime/tests/lookahead_kernel_diff.rs": "6f8aaeb41d5b4556e4813103e0b2e9e9491f771d44aa213b6b6b9bc4bbba6598",
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a",
+    "dovetail-runtime/src/theory_image_compiler.rs": "9524a7419c7c9e0decaa868e446ab8d527c1e10643eb48c7fcf475e7de1b0d14"
+  },
+  "checks": [
+    {
+      "task": 8996,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--test",
+        "lookahead_kernel_diff",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 6
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "task": {
+    "id": 8996,
+    "public_id": "mettail-m1-lookahead-kernel-diff",
+    "agent_id": "codex-m1-kernel-diff",
+    "pre_edit_progress": 31738
+  },
+  "implementation_status": "implemented-scoped-tests-passed",
+  "production_change": false,
+  "new_model": false,
+  "formal_reuse": {
+    "source": "formal/rocq/runtime_grammar/theories/SemanticNormalization.v",
+    "sha256": "65b9b6882d3452967f15cf941c824c4555e8a3c33427a251d04cf107c7a88e51",
+    "checked_commit": "cc564f75c2564b328504952c02c98f90e3f41ade",
+    "receipt": {
+      "task": 8992,
+      "progress": 16449,
+      "checks": [
+        "coqc",
+        "coqchk"
+      ]
+    },
+    "retained_reuse_record": "docs/design/audits/task-8994-kernel-roster-evidence.json",
+    "proof_rerun": false,
+    "premises": [
+      "The roster law assumes a complete enumeration and valid step witnesses.",
+      "The executable oracle calls the existing one-step matcher and existing whole normalizer.",
+      "The fixture removes one Add layer per identity step. A Wrap result has no root successor.",
+      "The closure visits every occurrence path, including paths with equal target keys.",
+      "The intrinsic premise belongs only to source rewrite zero. Other rules have no premises."
+    ],
+    "limits": [
+      "The existing laws do not prove general equivalence between the two Rust algorithms.",
+      "The generated property checks that correspondence over the declared finite domain.",
+      "The existing laws do not prove the Rust comparator or enumeration completeness."
+    ]
+  },
+  "law_to_property": [
+    {
+      "law": "checked_roster_is_complete_ordered_and_bound",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+        "finite_typed_theories_agree_after_closure_without_losing_proofs"
+      ],
+      "connection": "Complete occurrence lists retain source, sort, ordinal order, and witnesses."
+    },
+    {
+      "law": "checked_no_successor_requires_exhaustive_empty_enumeration",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "literal_root_has_a_checked_empty_roster_and_zero_hop_normal_form"
+      ],
+      "connection": "Terminal states come from checked empty rosters."
+    },
+    {
+      "law": "complete_empty_roster_issues_no_successor_certificate",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "literal_root_has_a_checked_empty_roster_and_zero_hop_normal_form"
+      ],
+      "connection": "A typed empty roster supplies the terminal result."
+    },
+    {
+      "law": "equal_successor_keys_coalesce",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "finite_typed_theories_agree_after_closure_without_losing_proofs"
+      ],
+      "connection": "The normalizer groups equal targets while the path closure retains each occurrence."
+    },
+    {
+      "law": "different_successor_keys_remain_distinct",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "finite_typed_theories_agree_after_closure_without_losing_proofs"
+      ],
+      "connection": "The terminal key set retains distinct exact targets."
+    },
+    {
+      "law": "equal_target_distinct_valid_rules_need_distinct_trace_edges",
+      "properties": [
+        "generated_finite_closure_matches_whole_normalization",
+        "finite_typed_theories_agree_after_closure_without_losing_proofs"
+      ],
+      "connection": "Distinct rules can produce equal targets and separate paths. The existing theorem proves its concrete example."
+    },
+    {
+      "law": "incomplete_enumeration_cannot_claim_a_checked_roster",
+      "properties": [
+        "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+        "finite_equivalence_requires_sufficient_normalization_resources"
+      ],
+      "connection": "Resource refusal cannot substitute for a complete roster."
+    },
+    {
+      "law": "nonterminal_zero_step_budget_is_undetermined",
+      "properties": [
+        "finite_equivalence_requires_sufficient_normalization_resources"
+      ],
+      "connection": "A nonterminal normalizer refuses a zero step allowance."
+    },
+    {
+      "law": "incomplete_enumeration_never_publishes",
+      "properties": [
+        "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+        "finite_equivalence_requires_sufficient_normalization_resources"
+      ],
+      "connection": "Incomplete enumeration does not publish a successful result."
+    }
+  ],
+  "new_property": {
+    "name": "generated_finite_closure_matches_whole_normalization",
+    "path": "dovetail-runtime/tests/lookahead_kernel_diff.rs",
+    "cases": 64,
+    "domain": "Zero to two ordered extra identity or Wrap rules, zero to four Add layers, constructor or Boolean leaves, and an optional ExactTermEq premise.",
+    "oracles": [
+      "Enumerate all public one-step occurrence paths and compare terminal exact keys with the whole normalizer.",
+      "Compare each normal form first-hop proof multiset with the complete initial roster group.",
+      "Require separate trace paths for equal-target rules, including duplicate Wrap targets.",
+      "Check each visited intrinsic receipt against its source rule, premise index, opcode, ordered input keys, Boolean output key, and positive work.",
+      "Require no premise receipt for rules without premises and no occurrence for a terminal input."
+    ],
+    "status": "passed"
+  },
+  "retained_controls": [
+    {
+      "name": "generated_rewrite_roster_preserves_exact_order_multiplicity_and_bounds",
+      "cases": 64,
+      "coverage": "Independent ordered target tuples, repeated receipts, exact limits, one-under limits, and cancellation.",
+      "status": "passed"
+    },
+    {
+      "name": "finite_typed_theories_agree_after_closure_without_losing_proofs",
+      "coverage": "Fixed branching matrix and the existing twelve-layer term.",
+      "status": "passed"
+    },
+    {
+      "name": "literal_root_has_a_checked_empty_roster_and_zero_hop_normal_form",
+      "coverage": "Literal root and zero-hop normal form.",
+      "status": "passed"
+    },
+    {
+      "name": "intrinsic_premise_has_the_same_proof_in_roster_and_normalizer",
+      "coverage": "Actual intrinsic receipt in both execution routes.",
+      "status": "passed"
+    },
+    {
+      "name": "finite_equivalence_requires_sufficient_normalization_resources",
+      "coverage": "Whole-normalizer step refusal and one-step work refusal.",
+      "status": "passed"
+    }
+  ],
+  "previous_validation": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261202-source-kernel-batch-r1/rust-r2-check-6.json",
+    "receipt_sha256": "113167b29550be4fa334ed0da05c8108cd4f6d764f605809d7174c46ec1a3bb8",
+    "passed": 5,
+    "failed": 0,
+    "limitation": "This receipt predates the new property and helper assertions. It does not validate this draft.",
+    "base_test_sha256": "4af27e2e9ff06416471cc7a7b124ec4fefb5e93d1396de8a4fd4bcc60d7f9391"
+  },
+  "source_hashes": {
+    "dovetail-runtime/tests/lookahead_kernel_diff.rs": "6f8aaeb41d5b4556e4813103e0b2e9e9491f771d44aa213b6b6b9bc4bbba6598",
+    "formal/rocq/runtime_grammar/theories/SemanticNormalization.v": "65b9b6882d3452967f15cf941c824c4555e8a3c33427a251d04cf107c7a88e51",
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a"
+  },
+  "pending_checks": [],
+  "completion_condition": "The finite test change and all six scoped tests are complete. Final campaign acceptance remains deferred.",
+  "validation": {
+    "status": "passed",
+    "receipt": "formal/rocq/runtime_grammar/evidence/20261203-kernel-diff-r1/rust-r1-check-1.json",
+    "receipt_sha256": "b5db588e41cdd92906f648073652084060c56a6c7a831a51fca3e1c6e6616efc",
+    "summary": "formal/rocq/runtime_grammar/evidence/20261203-kernel-diff-r1/rust-r1-summary.json",
+    "summary_sha256": "2dd2478e84eec7a5e4154d11b00c0688e28be64e89de2187a038c089344c50c3",
+    "inputs": "formal/rocq/runtime_grammar/evidence/20261203-kernel-diff-r1/rust-r1-inputs.json",
+    "inputs_sha256": "4e5770dbaeb1080cda75282e5acae0b09fc47fb3221a35cb1190c87f53eb47f0",
+    "log": "formal/rocq/runtime_grammar/evidence/20261203-kernel-diff-r1/rust-r1-check-1.log",
+    "log_sha256": "09d3a7b999f06fd8f9fd3ef4b364bf8d2609b5d90fb846b98d532cfe9acfff3c",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--test",
+      "lookahead_kernel_diff",
+      "--",
+      "--test-threads=1"
+    ],
+    "passed": 6,
+    "failed": 0,
+    "source_unchanged": true,
+    "command_seconds": 13.13,
+    "test_seconds": 1.35,
+    "new_generated_cases": 64
+  }
+}

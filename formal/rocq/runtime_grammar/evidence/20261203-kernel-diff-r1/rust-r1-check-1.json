@@ -1,0 +1,30 @@
+{
+  "task": 8996,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--test",
+    "lookahead_kernel_diff",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 6,
+  "head": "9cda4d9a53ef25383e0c9f1d22f8b61852ce7730",
+  "started_at": 1796322284.5343735,
+  "seconds": 13.13,
+  "exit_code": 0,
+  "passed": 6,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "4e5770dbaeb1080cda75282e5acae0b09fc47fb3221a35cb1190c87f53eb47f0",
+  "log": "rust-r1-check-1.log",
+  "log_sha256": "09d3a7b999f06fd8f9fd3ef4b364bf8d2609b5d90fb846b98d532cfe9acfff3c"
+}
