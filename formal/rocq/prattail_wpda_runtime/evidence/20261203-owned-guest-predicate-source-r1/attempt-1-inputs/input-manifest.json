@@ -1,0 +1,488 @@
+{
+  "task_id": 14788,
+  "status": "prepared_not_run",
+  "local_model": {
+    "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+    "sha256": "5737d7247d074da12596a7e67c57b4a7de9527215d91f13d35339663e3034df3",
+    "namespace": "PrattailWpdaRuntime",
+    "filename": "OwnedGuestPredicateSource.v",
+    "module": "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+    "role": "local-model"
+  },
+  "runner_sha256": "34927f7e7cf6d1055c905e29efe1e583da08ffe1fc0ed6dccc0e5d59c74483cc",
+  "namespaces": [
+    "RhoBridge",
+    "IndexedScope",
+    "PrattailWpdaRuntime"
+  ],
+  "compile_sources": [
+    {
+      "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "namespace": "RhoBridge",
+      "filename": "MonikerLeafOperations.v",
+      "module": "RhoBridge.MonikerLeafOperations",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "namespace": "RhoBridge",
+      "filename": "FltSelectorBinding.v",
+      "module": "RhoBridge.FltSelectorBinding",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.MonikerLeafOperations"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "namespace": "IndexedScope",
+      "filename": "RewriteScopeActionAssociation.v",
+      "module": "IndexedScope.RewriteScopeActionAssociation",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Bool",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionAdapter.v",
+      "module": "PrattailWpdaRuntime.OwnedActionAdapter",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionSourceRetention.v",
+      "module": "PrattailWpdaRuntime.OwnedActionSourceRetention",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "IndexedScope.RewriteScopeActionAssociation",
+        "PrattailWpdaRuntime.OwnedActionAdapter"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "GuestModeDescriptorProjection.v",
+      "module": "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Bool"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFrontendAdmission.v",
+      "sha256": "f651871d656df41efff5d3dd9abedbd3787a44e0e28f4ea1ce88e881db6fb438",
+      "namespace": "RhoBridge",
+      "filename": "RholangFrontendAdmission.v",
+      "module": "RhoBridge.RholangFrontendAdmission",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "String",
+          "List",
+          "ZArith",
+          "PeanoNat",
+          "Bool",
+          "Lia",
+          "Sorting.Permutation",
+          "Sorting.Mergesort"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFltTransport.v",
+      "sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d",
+      "namespace": "RhoBridge",
+      "filename": "RholangFltTransport.v",
+      "module": "RhoBridge.RholangFltTransport",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.RholangFrontendAdmission"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "PeanoNat"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "sha256": "5737d7247d074da12596a7e67c57b4a7de9527215d91f13d35339663e3034df3",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedGuestPredicateSource.v",
+      "module": "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+      "role": "local-model"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/OwnedGuestPredicateSourceAssumptions.v",
+      "sha256": "ae9e144bfcb8fdaf342ba2a13262cd125c010898be4d032afcb0c11ffa99256a",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedGuestPredicateSourceAssumptions.v",
+      "module": "PrattailWpdaRuntime.OwnedGuestPredicateSourceAssumptions",
+      "role": "local-assumptions"
+    }
+  ],
+  "project_dependencies": [
+    {
+      "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "namespace": "RhoBridge",
+      "filename": "MonikerLeafOperations.v",
+      "module": "RhoBridge.MonikerLeafOperations",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "namespace": "RhoBridge",
+      "filename": "FltSelectorBinding.v",
+      "module": "RhoBridge.FltSelectorBinding",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.MonikerLeafOperations"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "namespace": "IndexedScope",
+      "filename": "RewriteScopeActionAssociation.v",
+      "module": "IndexedScope.RewriteScopeActionAssociation",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Bool",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionAdapter.v",
+      "module": "PrattailWpdaRuntime.OwnedActionAdapter",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionSourceRetention.v",
+      "module": "PrattailWpdaRuntime.OwnedActionSourceRetention",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "IndexedScope.RewriteScopeActionAssociation",
+        "PrattailWpdaRuntime.OwnedActionAdapter"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "GuestModeDescriptorProjection.v",
+      "module": "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Bool"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFrontendAdmission.v",
+      "sha256": "f651871d656df41efff5d3dd9abedbd3787a44e0e28f4ea1ce88e881db6fb438",
+      "namespace": "RhoBridge",
+      "filename": "RholangFrontendAdmission.v",
+      "module": "RhoBridge.RholangFrontendAdmission",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "String",
+          "List",
+          "ZArith",
+          "PeanoNat",
+          "Bool",
+          "Lia",
+          "Sorting.Permutation",
+          "Sorting.Mergesort"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFltTransport.v",
+      "sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d",
+      "namespace": "RhoBridge",
+      "filename": "RholangFltTransport.v",
+      "module": "RhoBridge.RholangFltTransport",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.RholangFrontendAdmission"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "PeanoNat"
+        ]
+      ]
+    }
+  ],
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFrontendAdmission.v",
+      "sha256": "f651871d656df41efff5d3dd9abedbd3787a44e0e28f4ea1ce88e881db6fb438"
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFltTransport.v",
+      "sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "sha256": "5737d7247d074da12596a7e67c57b4a7de9527215d91f13d35339663e3034df3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/OwnedGuestPredicateSourceAssumptions.v",
+      "sha256": "ae9e144bfcb8fdaf342ba2a13262cd125c010898be4d032afcb0c11ffa99256a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/check.py",
+      "sha256": "34927f7e7cf6d1055c905e29efe1e583da08ffe1fc0ed6dccc0e5d59c74483cc"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/prior-reuse.json",
+      "sha256": "87100b27dfda4f9da3e3cceda1faa672646ebc560021dae7abcae8d410394088"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/source-correspondence.json",
+      "sha256": "38debb9db74e3b6450766810161e4f76370b1c78888ff4c3e199f6015fd3dc09"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/law-audit.md",
+      "sha256": "10a5b54cdfeb687b57cd66d90188b34af1903c94d855ae7c2b652d9c08801789"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/prepare_correspondence.py",
+      "sha256": "9357b6857d3087c0e028c2d33299e0836d557cb2c9f5f77c25b26f96cf84fde2"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/prepare_check.py",
+      "sha256": "5cfe8a2f31c239034f65ea64b327ecbcf681c8af9587b9817efb6693c2e09892"
+    },
+    {
+      "path": "grammar-core/src/guest_body.rs",
+      "sha256": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred.rs",
+      "sha256": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a"
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "sha256": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view.rs",
+      "sha256": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "sha256": "9d005f513353e23796ec49c15e7dd51668dbe1b498574c2e8b84743cff959142"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/binder.rs",
+      "sha256": "4caec9bb167bbe1de512ac46fce94f6a4e4b7ef2366a65e85caf8d2be0503b50"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "sha256": "62a574f488720e156cef55061b4ecd03825ada90a68710c36aa4586004660ee2"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine/binder.rs",
+      "sha256": "0eb591c0a0c034dce1615864115d7921d874db7fb539bf0b50b94b66e9b6c349"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+      "sha256": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+      "sha256": "1f0b2e313b17d15dcfa21f7ce319e90030bb764b3b7ae13f6524523121d8ac82"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+      "sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    }
+  ],
+  "toolchain": {
+    "version": "The Rocq Prover, version 9.1.1\ncompiled with OCaml 5.4.1",
+    "binaries": [
+      {
+        "path": "/home/dylon/.opam/default/bin/coqc",
+        "sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f"
+      },
+      {
+        "path": "/home/dylon/.opam/default/bin/coqchk",
+        "sha256": "571eeac724a90d41736abd07cb0712cbf9ccd770a021d5e07334a6fe5ded4105"
+      }
+    ]
+  },
+  "new_declarations": [
+    "PrattailWpdaRuntime.OwnedGuestPredicateSource.OwnedGuestPredicateSource.retained_capture_event_uses_original_selector_close"
+  ],
+  "bound_original_declarations": [
+    "GuestModeDescriptorProjection.original_guest_descriptor_relocation",
+    "GuestModeDescriptorProjection.first_matching_token_without_push_stops_lookup",
+    "GuestModeDescriptorProjection.first_matching_mode_controls_output",
+    "GuestModeDescriptorProjection.matching_duplicate_occurrences_are_retained",
+    "GuestModeDescriptorProjection.unmatched_push_emits_no_name",
+    "RholangFltTransport.stage_retains_capture_and_host_polarity",
+    "RholangFltTransport.runtime_projection_retains_exact_payloads",
+    "RholangFltTransport.runtime_projection_does_not_merge_pieces",
+    "RholangFltTransport.runtime_projection_retains_telescope_order",
+    "RholangFltTransport.runtime_projection_retains_each_occurrence",
+    "RholangFltTransport.optional_category_is_not_inferred_by_transport"
+  ],
+  "expected_closed_assumptions": 12,
+  "kernel_modules": [
+    "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+    "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+    "RhoBridge.RholangFltTransport"
+  ],
+  "dependency_mode": "Recompile the exact eight unchanged project sources into the isolated work directory. The complete prior object closure is unavailable."
+}

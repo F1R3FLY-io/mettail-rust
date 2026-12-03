@@ -1,0 +1,453 @@
+{
+  "task_id": 14788,
+  "public_id": "mettail-m1-owned-guest-predicate-source",
+  "status": "passed",
+  "checked_at": "2026-12-03T22:26:59.207553+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+  "source_sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0",
+  "input_manifest_sha256": "5abd88973f19a0f12aa8d0d2568453ec257d08b27679cf3ad4004e0b30ae664f",
+  "runner_sha256": "34927f7e7cf6d1055c905e29efe1e583da08ffe1fc0ed6dccc0e5d59c74483cc",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [
+    {
+      "path": "formal/rocq/rho_bridge/theories/MonikerLeafOperations.v",
+      "sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "namespace": "RhoBridge",
+      "filename": "MonikerLeafOperations.v",
+      "module": "RhoBridge.MonikerLeafOperations",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "namespace": "RhoBridge",
+      "filename": "FltSelectorBinding.v",
+      "module": "RhoBridge.FltSelectorBinding",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.MonikerLeafOperations"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "namespace": "IndexedScope",
+      "filename": "RewriteScopeActionAssociation.v",
+      "module": "IndexedScope.RewriteScopeActionAssociation",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith",
+          "Bool",
+          "Lia"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionAdapter.v",
+      "module": "PrattailWpdaRuntime.OwnedActionAdapter",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "OwnedActionSourceRetention.v",
+      "module": "PrattailWpdaRuntime.OwnedActionSourceRetention",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "IndexedScope.RewriteScopeActionAssociation",
+        "PrattailWpdaRuntime.OwnedActionAdapter"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "Arith"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+      "namespace": "PrattailWpdaRuntime",
+      "filename": "GuestModeDescriptorProjection.v",
+      "module": "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "Bool"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFrontendAdmission.v",
+      "sha256": "f651871d656df41efff5d3dd9abedbd3787a44e0e28f4ea1ce88e881db6fb438",
+      "namespace": "RhoBridge",
+      "filename": "RholangFrontendAdmission.v",
+      "module": "RhoBridge.RholangFrontendAdmission",
+      "role": "unchanged-dependency",
+      "project_imports": [],
+      "stdlib_imports": [
+        [
+          "String",
+          "List",
+          "ZArith",
+          "PeanoNat",
+          "Bool",
+          "Lia",
+          "Sorting.Permutation",
+          "Sorting.Mergesort"
+        ]
+      ]
+    },
+    {
+      "path": "formal/rocq/rho_bridge/theories/RholangFltTransport.v",
+      "sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d",
+      "namespace": "RhoBridge",
+      "filename": "RholangFltTransport.v",
+      "module": "RhoBridge.RholangFltTransport",
+      "role": "unchanged-dependency",
+      "project_imports": [
+        "RhoBridge.RholangFrontendAdmission"
+      ],
+      "stdlib_imports": [
+        [
+          "List",
+          "String",
+          "PeanoNat"
+        ]
+      ]
+    }
+  ],
+  "new_declarations": [
+    "PrattailWpdaRuntime.OwnedGuestPredicateSource.OwnedGuestPredicateSource.retained_capture_event_uses_original_selector_close"
+  ],
+  "bound_original_declarations": [
+    "GuestModeDescriptorProjection.original_guest_descriptor_relocation",
+    "GuestModeDescriptorProjection.first_matching_token_without_push_stops_lookup",
+    "GuestModeDescriptorProjection.first_matching_mode_controls_output",
+    "GuestModeDescriptorProjection.matching_duplicate_occurrences_are_retained",
+    "GuestModeDescriptorProjection.unmatched_push_emits_no_name",
+    "RholangFltTransport.stage_retains_capture_and_host_polarity",
+    "RholangFltTransport.runtime_projection_retains_exact_payloads",
+    "RholangFltTransport.runtime_projection_does_not_merge_pieces",
+    "RholangFltTransport.runtime_projection_retains_telescope_order",
+    "RholangFltTransport.runtime_projection_retains_each_occurrence",
+    "RholangFltTransport.optional_category_is_not_inferred_by_transport"
+  ],
+  "closed_assumptions": 12,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge/MonikerLeafOperations.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.017,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge/FltSelectorBinding.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.715,
+      "log": "attempt-2-command-2.log",
+      "log_sha256": "68842fc80f589bb583cf4916a7401c359d1e235988e35f686ccf4605c8211ae0"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope/RewriteScopeActionAssociation.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.465,
+      "log": "attempt-2-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime/OwnedActionAdapter.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.264,
+      "log": "attempt-2-command-4.log",
+      "log_sha256": "f990327820c7e0de2c2185fa0c21ec662d961c689506a2b21b1afe9a2f285d04"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime/OwnedActionSourceRetention.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.565,
+      "log": "attempt-2-command-5.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime/GuestModeDescriptorProjection.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.364,
+      "log": "attempt-2-command-6.log",
+      "log_sha256": "308b14375eb599e10c9320eefc5e0fef85a89b5ebeee30d98ec395be842e7d86"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge/RholangFrontendAdmission.v"
+      ],
+      "exit_code": 0,
+      "seconds": 1.967,
+      "log": "attempt-2-command-7.log",
+      "log_sha256": "fc446b26fbe56184e9f3f8d249de2aba2eae41ba67740f9025bd8d85b83c85b9"
+    },
+    {
+      "role": "unchanged-dependency",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge/RholangFltTransport.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.666,
+      "log": "attempt-2-command-8.log",
+      "log_sha256": "59c23790f64fd4e8dbbd1c6a8801a48f582933679e259fd935894ed47cdd8a60"
+    },
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime/OwnedGuestPredicateSource.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.415,
+      "log": "attempt-2-command-9.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime/OwnedGuestPredicateSourceAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.415,
+      "log": "attempt-2-command-10.log",
+      "log_sha256": "c04113218e61621e6ae288bbc2211491308d8d99c572c277b4f50e50d1801713"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/RhoBridge",
+        "RhoBridge",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/IndexedScope",
+        "IndexedScope",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+        "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+        "RhoBridge.RholangFltTransport"
+      ],
+      "exit_code": 0,
+      "seconds": 13.686,
+      "log": "attempt-2-command-11.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-2.log",
+  "error": null,
+  "elapsed_seconds": 20.539,
+  "log_sha256": "ecfa06eda5ec57b6cd40301ecda5972dd9e7f9b8bf26c46adf1ffffc0a494a6e",
+  "objects": [
+    {
+      "module": "RhoBridge.MonikerLeafOperations",
+      "source_sha256": "cfccd0c3718af4b2d76697ea4cfef7a77ba3e85b7246422f68c26f8c4b7bcd94",
+      "object_sha256": "5ed7462e3cba25810ab506e73149456db3b902f03a2d2f9142de79e476b49e0f"
+    },
+    {
+      "module": "RhoBridge.FltSelectorBinding",
+      "source_sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "object_sha256": "6a04e1fa756e089d5808e9f44bfbf558582516b2f9cca3aaa0aa36793fe45c3d"
+    },
+    {
+      "module": "IndexedScope.RewriteScopeActionAssociation",
+      "source_sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+      "object_sha256": "f6744ddfd45425a5614a8a93c6a087cc6f1161a4892868e293dedad416de284e"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedActionAdapter",
+      "source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "object_sha256": "e712b5e45811705f8f4ae6f6ef55450c0de81e40a31fd9b4be8186ae5a77bf2b"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedActionSourceRetention",
+      "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+      "object_sha256": "48cc4e7c9d6bf0288c4664634d793bd0869ffd3d0205538e87420587a3d81be7"
+    },
+    {
+      "module": "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+      "source_sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+      "object_sha256": "73f0b9f1c031df87e7f07be4fda12300ecd8f3d69f10e0fe677aa72ef545097b"
+    },
+    {
+      "module": "RhoBridge.RholangFrontendAdmission",
+      "source_sha256": "f651871d656df41efff5d3dd9abedbd3787a44e0e28f4ea1ce88e881db6fb438",
+      "object_sha256": "6e1a6ea39a19a8b96788a57dd14c17773960a5bdde76a18240d83ae6128316ad"
+    },
+    {
+      "module": "RhoBridge.RholangFltTransport",
+      "source_sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d",
+      "object_sha256": "91266fe54c38388be7d01a1426a8c88146c8298eb815edd263ab779c67cddf26"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+      "source_sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0",
+      "object_sha256": "3e69247abea2d6fa246f3b908ae52812ada1357569bed8262f5255b707ed900e"
+    },
+    {
+      "module": "PrattailWpdaRuntime.OwnedGuestPredicateSourceAssumptions",
+      "source_sha256": "ae9e144bfcb8fdaf342ba2a13262cd125c010898be4d032afcb0c11ffa99256a",
+      "object_sha256": "5769b6e7af63c73c5992dcc1564e0c6c2dfa1aaff29a6e12465f7403b06eb7ac"
+    }
+  ]
+}

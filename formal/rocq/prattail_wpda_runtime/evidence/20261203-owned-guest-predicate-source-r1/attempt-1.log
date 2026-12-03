@@ -1,0 +1,102 @@
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge/MonikerLeafOperations.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge/FltSelectorBinding.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope/RewriteScopeActionAssociation.v"]}
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime/OwnedActionAdapter.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime/OwnedActionSourceRetention.v"]}
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime/GuestModeDescriptorProjection.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge/RholangFrontendAdmission.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "unchanged-dependency", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge/RholangFltTransport.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/RhoBridge", "RhoBridge", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/IndexedScope", "IndexedScope", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime", "PrattailWpdaRuntime", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime/OwnedGuestPredicateSource.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/check-output/proof-work-1/PrattailWpdaRuntime/OwnedGuestPredicateSource.v", line 4, characters 21-38:
+Error: Cannot find module KnownRosterLeaves
+

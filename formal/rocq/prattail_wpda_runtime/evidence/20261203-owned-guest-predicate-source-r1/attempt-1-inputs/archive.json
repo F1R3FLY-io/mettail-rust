@@ -1,0 +1,24 @@
+{
+  "attempt": 1,
+  "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1.json",
+  "receipt_sha256": "531241403e4abe7f3a828a2df90c217442c0002bb6b558d42b97ed162ba5eea9",
+  "changed_inputs": [
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1-inputs/OwnedGuestPredicateSource.v",
+      "sha256": "5737d7247d074da12596a7e67c57b4a7de9527215d91f13d35339663e3034df3"
+    },
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/input-manifest.json",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1-inputs/input-manifest.json",
+      "sha256": "19dd4076d5fc5a18bdcc7b604b3fd407ce36bffdcfc382414390b87d2cd58a07"
+    },
+    {
+      "original_path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/prior-reuse.json",
+      "archive_path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1-inputs/prior-reuse.json",
+      "sha256": "87100b27dfda4f9da3e3cceda1faa672646ebc560021dae7abcae8d410394088"
+    }
+  ],
+  "unchanged_inputs": "All other inputs retain the hashes in the archived input-manifest.json.",
+  "correction": "Import the existing MonikerLeafOperations module explicitly. The theorem, assumptions, and dependency closure are unchanged."
+}

@@ -1,0 +1,140 @@
+{
+  "task": 14788,
+  "public_id": "mettail-m1-owned-guest-predicate-source",
+  "status": "revised_review_only_no_rust_or_proof_run",
+  "source_base_commit": "6314fe64ae34581ff6f6998f1ee7d0952c7290e1",
+  "prerequisite_commit": "6314fe64ae34581ff6f6998f1ee7d0952c7290e1",
+  "reuse": [
+    {
+      "name": "FltSelectorBinding",
+      "source": {
+        "path": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+        "sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9"
+      },
+      "status": "checked",
+      "receipt": {
+        "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+        "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+      },
+      "receipt_contains_source_hash": true
+    },
+    {
+      "name": "OwnedActionSourceRetention",
+      "source": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b"
+      },
+      "status": "checked",
+      "receipt": {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+        "sha256": "1f0b2e313b17d15dcfa21f7ce319e90030bb764b3b7ae13f6524523121d8ac82"
+      },
+      "receipt_contains_source_hash": true
+    },
+    {
+      "name": "AccountedRuntimeSourceView",
+      "source": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+        "sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c"
+      },
+      "status": "checked",
+      "receipt": {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+        "sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+      },
+      "receipt_contains_source_hash": true
+    },
+    {
+      "name": "GuestModeDescriptorProjection",
+      "source": {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+        "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192"
+      },
+      "status": "input_hash_only",
+      "receipt": {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+        "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+      },
+      "receipt_contains_source_hash": true
+    },
+    {
+      "name": "RholangFltTransport",
+      "source": {
+        "path": "formal/rocq/rho_bridge/theories/RholangFltTransport.v",
+        "sha256": "206117a17653ff9b2aa76b578b2297efc8fd29b733eaf6aea8912cb6614f715d"
+      },
+      "status": "receipt_unbound"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "grammar-core/src/guest_body.rs",
+      "sha256": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred.rs",
+      "sha256": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a"
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "sha256": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view.rs",
+      "sha256": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "sha256": "9d005f513353e23796ec49c15e7dd51668dbe1b498574c2e8b84743cff959142"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/binder.rs",
+      "sha256": "4caec9bb167bbe1de512ac46fce94f6a4e4b7ef2366a65e85caf8d2be0503b50"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "sha256": "62a574f488720e156cef55061b4ecd03825ada90a68710c36aa4586004660ee2"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine/binder.rs",
+      "sha256": "0eb591c0a0c034dce1615864115d7921d874db7fb539bf0b50b94b66e9b6c349"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+      "sha256": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018"
+    }
+  ],
+  "local_model": {
+    "path": "OwnedGuestPredicateSource.v",
+    "sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0",
+    "theorems": 1,
+    "status": "unrun"
+  },
+  "limits": [
+    "GuestModeDescriptorProjection input hashes do not establish a proof pass.",
+    "RholangFltTransport has no bound pass receipt in the bounded inspection.",
+    "The local composition assumes the existing original constructor result. Exact extraction of intern/bounds/validation remains a source correspondence obligation.",
+    "AccountedRuntimeSourceView has no Guest or Predicate event constructors. Its worklist and first-refusal laws apply through the unchanged control worker and its exact new event cases.",
+    "No complete payload lifecycle theorem is claimed from BehavioralFlatCopy."
+  ]
+}

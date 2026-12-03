@@ -1,0 +1,162 @@
+{
+  "status": "original_source_checked_proposed_extraction_not_implemented",
+  "constructor_calls_in_source_order": [
+    "get_or_create_var(&selector_name)",
+    "structural_bounds(&open_src, &body_src, &holes, &pieces, &close_src)?",
+    "let node = Self {",
+    "node.validate()?",
+    "Ok(node)"
+  ],
+  "constructor_call_positions": [
+    345,
+    403,
+    482,
+    738,
+    764
+  ],
+  "interner_call_count": 1,
+  "outer_bounds_call_count": 1,
+  "validation_recomputes_bounds": true,
+  "source_semantics": [
+    "The interner call precedes the first fallible bounds call.",
+    "The question-mark operators preserve the first error and stop later operations.",
+    "Validation repeats the original bounds computation after its hole/piece checks.",
+    "A failed constructor retains any original interner state change.",
+    "The generated action performs one exact ordered capture projection before this constructor."
+  ],
+  "checked_original_field_projection": [
+    [
+      "selector_name",
+      "#gb.selector_name.clone()"
+    ],
+    [
+      "category",
+      "#gb.category.clone()"
+    ],
+    [
+      "open_src",
+      "#gb.open_src.clone()"
+    ],
+    [
+      "body_src",
+      "#gb.body_src.clone()"
+    ],
+    [
+      "hole.id",
+      "id: mettail_runtime::FltHoleId(hole.id)"
+    ],
+    [
+      "hole.name",
+      "name: hole.name.clone()"
+    ],
+    [
+      "hole.category",
+      "category: hole.category.clone()"
+    ],
+    [
+      "hole.first_occurrence.start",
+      "start: hole.first_occurrence.start"
+    ],
+    [
+      "hole.first_occurrence.end",
+      "end: hole.first_occurrence.end"
+    ],
+    [
+      "piece.Text.text",
+      "text: text.clone()"
+    ],
+    [
+      "piece.Text.range.start",
+      "start: range.start"
+    ],
+    [
+      "piece.Text.range.end",
+      "end: range.end"
+    ],
+    [
+      "piece.Hole.id",
+      "id: mettail_runtime::FltHoleId(*id)"
+    ],
+    [
+      "piece.Hole.range.start",
+      "start: range.start"
+    ],
+    [
+      "piece.Hole.range.end",
+      "end: range.end"
+    ],
+    [
+      "close_src",
+      "#gb.close_src.clone()"
+    ],
+    [
+      "position",
+      "#gb.position"
+    ]
+  ],
+  "outer_argument_order": [
+    "#gb.selector_name.clone()",
+    "#gb.category.clone()",
+    "#gb.open_src.clone()",
+    "#gb.body_src.clone()",
+    "#gb.holes.iter()",
+    "#gb.pieces.iter()",
+    "#gb.close_src.clone()",
+    "#gb.position"
+  ],
+  "outer_argument_positions": [
+    139,
+    178,
+    212,
+    246,
+    280,
+    715,
+    1614,
+    1649
+  ],
+  "sections": [
+    {
+      "path": "runtime/src/flt_node.rs",
+      "source_sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018",
+      "first_line": 271,
+      "section_sha256": "ad46498b03d1f0a712f36d5ba00ac9dc3c5ffe61c48e1ae100678d93eb0004c3",
+      "text": "    pub fn from_structural_parts(\n        selector_name: String,\n        category: String,\n        open_src: String,\n        body_src: String,\n        holes: Vec<FltHole>,\n        pieces: Vec<FltTemplatePiece>,\n        close_src: String,\n        position: usize,\n    ) -> Result<Self, FltTemplateError> {\n        let selector = OrdVar(Var::Free(get_or_create_var(&selector_name)));\n        let bounds = structural_bounds(&open_src, &body_src, &holes, &pieces, &close_src)?;\n        let node = Self {\n            selector,\n            selector_name,\n            category,\n            open_src,\n            body_src,\n            holes,\n            pieces,\n            close_src,\n            bounds,\n            position,\n        };\n        node.validate()?;\n        Ok(node)\n    }\n\n"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "source_sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018",
+      "first_line": 301,
+      "section_sha256": "2c4b9e50dc39974a3ac56b1a0c4b00a73d64cf7bf36f105e194089d64e89c658",
+      "text": "    pub fn validate(&self) -> Result<(), FltTemplateError> {\n        if self.selector_name.is_empty() {\n            return Err(FltTemplateError::EmptySelector);\n        }\n        if !valid_identifier(&self.selector_name, false) {\n            return Err(FltTemplateError::InvalidSelector(self.selector_name.clone()));\n        }\n        if self.category.is_empty() {\n            return Err(FltTemplateError::EmptyRootCategory);\n        }\n        if !valid_identifier(&self.category, true) {\n            return Err(FltTemplateError::InvalidRootCategory(self.category.clone()));\n        }\n        let mut by_id = BTreeMap::new();\n        let mut by_name: BTreeMap<&str, (FltHoleId, &Option<String>)> = BTreeMap::new();\n        for (index, hole) in self.holes.iter().enumerate() {\n            let expected = FltHoleId(u32::try_from(index).unwrap_or(u32::MAX));\n            if hole.id != expected {\n                return Err(FltTemplateError::NonCanonicalHoleOrder { expected, found: hole.id });\n            }\n            if hole.name.is_empty() {\n                return Err(FltTemplateError::EmptyHoleName(hole.id));\n            }\n            if !valid_identifier(&hole.name, false) {\n                return Err(FltTemplateError::InvalidHoleName(hole.name.clone()));\n            }\n            if let Some(category) = &hole.category {\n                if !valid_identifier(category, true) {\n                    return Err(FltTemplateError::InvalidHoleCategory(category.clone()));\n                }\n            }\n            if by_id.insert(hole.id, hole).is_some() {\n                return Err(FltTemplateError::DuplicateHoleId(hole.id));\n            }\n            if let Some((prior_id, prior_category)) = by_name.get(hole.name.as_str()) {\n                if *prior_id != hole.id || *prior_category != &hole.category {\n                    return Err(FltTemplateError::ConflictingHoleDeclaration(hole.name.clone()));\n                }\n            } else {\n                by_name.insert(hole.name.as_str(), (hole.id, &hole.category));\n            }\n        }\n\n        let mut occurred = BTreeSet::new();\n        let mut cursor = 0usize;\n        for piece in &self.pieces {\n            let range = piece.range();\n            if range.end < range.start || range.end > self.body_src.len() {\n                return Err(FltTemplateError::InvalidPieceRange(range));\n            }\n            if range.start != cursor {\n                return Err(FltTemplateError::NonContiguousPieceRange {\n                    expected: cursor,\n                    found: range.start,\n                });\n            }\n            match piece {\n                FltTemplatePiece::Text { text, range } => {\n                    if text.is_empty() {\n                        return Err(FltTemplateError::EmptyTextPiece(*range));\n                    }\n                    if range.len() != Some(text.len()) {\n                        return Err(FltTemplateError::PieceWidthMismatch {\n                            range: *range,\n                            bytes: text.len(),\n                        });\n                    }\n                    if self.body_src.get(range.start..range.end) != Some(text.as_str()) {\n                        return Err(FltTemplateError::SourceMismatch);\n                    }\n                },\n                FltTemplatePiece::Hole { id, range } => {\n                    let hole = by_id.get(id).ok_or(FltTemplateError::UnknownHole(*id))?;\n                    if occurred.insert(*id) {\n                        let expected =\n                            FltHoleId(u32::try_from(occurred.len() - 1).unwrap_or(u32::MAX));\n                        if *id != expected {\n                            return Err(FltTemplateError::NonCanonicalHoleOrder {\n                                expected,\n                                found: *id,\n                            });\n                        }\n                        if hole.first_occurrence != *range {\n                            return Err(FltTemplateError::WrongFirstOccurrenceRange {\n                                id: *id,\n                                expected: *range,\n                                found: hole.first_occurrence,\n                            });\n                        }\n                    }\n                    let mut syntax = String::with_capacity(\n                        3 + hole.name.len()\n                            + hole\n                                .category\n                                .as_ref()\n                                .map_or(0, |category| 1 + category.len()),\n                    );\n                    syntax.push_str(\"${\");\n                    syntax.push_str(&hole.name);\n                    if let Some(category) = &hole.category {\n                        syntax.push(':');\n                        syntax.push_str(category);\n                    }\n                    syntax.push('}');\n                    if range.len() != Some(syntax.len()) {\n                        return Err(FltTemplateError::PieceWidthMismatch {\n                            range: *range,\n                            bytes: syntax.len(),\n                        });\n                    }\n                    if self.body_src.get(range.start..range.end) != Some(syntax.as_str()) {\n                        return Err(FltTemplateError::SourceMismatch);\n                    }\n                },\n            }\n            cursor = range.end;\n        }\n        if cursor != self.body_src.len() {\n            return Err(FltTemplateError::SourceMismatch);\n        }\n        if occurred.len() != self.holes.len() {\n            let unused = self\n                .holes\n                .iter()\n                .find(|hole| !occurred.contains(&hole.id))\n                .expect(\"different cardinalities imply an unused declaration\");\n            return Err(FltTemplateError::UnusedHole(unused.id));\n        }\n        let expected = structural_bounds(\n            &self.open_src,\n            &self.body_src,\n            &self.holes,\n            &self.pieces,\n            &self.close_src,\n        )?;\n        if self.bounds != expected {\n            return Err(FltTemplateError::WrongBounds { expected, found: self.bounds });\n        }\n        Ok(())\n    }\n\n"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "source_sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018",
+      "first_line": 461,
+      "section_sha256": "1e3bbe050eb05deaae3828b2869e33a366b01bdeeb1b1af6dcfac5e3c9a85633",
+      "text": "fn structural_bounds(\n    open_src: &str,\n    body_src: &str,\n    holes: &[FltHole],\n    pieces: &[FltTemplatePiece],\n    close_src: &str,\n) -> Result<FltTemplateBounds, FltTemplateError> {\n    let source_bytes = open_src\n        .len()\n        .checked_add(body_src.len())\n        .and_then(|bytes| bytes.checked_add(close_src.len()))\n        .ok_or(FltTemplateError::ExtentOverflow)?;\n    let hole_occurrences = pieces\n        .iter()\n        .filter(|piece| matches!(piece, FltTemplatePiece::Hole { .. }))\n        .count();\n    Ok(FltTemplateBounds {\n        source_bytes,\n        body_bytes: body_src.len(),\n        piece_count: pieces.len(),\n        hole_declarations: holes.len(),\n        hole_occurrences,\n    })\n}\n\n"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "source_sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018",
+      "first_line": 486,
+      "section_sha256": "60382ad6726705e9dcc5dbe3c8d23496bb0eff42574bd3ee1dfa49a16ba68555",
+      "text": "fn valid_identifier(value: &str, allow_dot: bool) -> bool {\n    let mut parts = value.split('.');\n    let valid_part = |part: &str| {\n        let mut chars = part.chars();\n        matches!(chars.next(), Some('a'..='z' | 'A'..='Z' | '_'))\n            && chars.all(|character| matches!(character, 'a'..='z' | 'A'..='Z' | '0'..='9' | '_'))\n    };\n    valid_part(parts.next().unwrap_or(\"\"))\n        && (allow_dot || parts.clone().next().is_none())\n        && parts.all(valid_part)\n}\n\n"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+      "source_sha256": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be",
+      "first_line": 96,
+      "section_sha256": "2bf1dfc4d36308f93e0eb4a0ac421099e5dc552a8a8032d609e34497e5fd9a38",
+      "text": "fn flt_node_from_guest_body(gb: &Ident) -> TokenStream {\n    quote! {\n        mettail_runtime::FltNode::from_structural_parts(\n            #gb.selector_name.clone(),\n            #gb.category.clone(),\n            #gb.open_src.clone(),\n            #gb.body_src.clone(),\n            #gb.holes.iter().map(|hole| mettail_runtime::FltHole {\n                id: mettail_runtime::FltHoleId(hole.id),\n                name: hole.name.clone(),\n                category: hole.category.clone(),\n                first_occurrence: mettail_runtime::FltSourceRange {\n                    start: hole.first_occurrence.start,\n                    end: hole.first_occurrence.end,\n                },\n            }).collect(),\n            #gb.pieces.iter().map(|piece| match piece {\n                mettail_prattail::wpda_runtime::GuestBodyPiece::Text { text, range } =>\n                    mettail_runtime::FltTemplatePiece::Text {\n                        text: text.clone(),\n                        range: mettail_runtime::FltSourceRange {\n                            start: range.start,\n                            end: range.end,\n                        },\n                    },\n                mettail_prattail::wpda_runtime::GuestBodyPiece::Hole { id, range } =>\n                    mettail_runtime::FltTemplatePiece::Hole {\n                        id: mettail_runtime::FltHoleId(*id),\n                        range: mettail_runtime::FltSourceRange {\n                            start: range.start,\n                            end: range.end,\n                        },\n                    },\n            }).collect(),\n            #gb.close_src.clone(),\n            #gb.position,\n        )\n    }\n}\n\n"
+    }
+  ],
+  "required_draft_comparison": [
+    "Move the same validation loops, checks, errors, and ordering to one worker.",
+    "Keep both original bounds calls, including validation recomputation.",
+    "Check FltNode borrowed projection against each old field access.",
+    "Check GuestBodyData borrowed projection against each generated scalar conversion above.",
+    "Compare complete actual FltNode results/errors and interner effects in the guest property."
+  ],
+  "claim_limit": "These source checks establish the original order only. No authored trace or abstract constructor premise proves future Rust call order."
+}

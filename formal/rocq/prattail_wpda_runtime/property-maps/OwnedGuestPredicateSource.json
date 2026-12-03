@@ -1,0 +1,115 @@
+{
+  "task": 14788,
+  "public_id": "mettail-m1-owned-guest-predicate-source",
+  "status": "prior_proof_passed_rust_pending",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+  "proof_status": "passed",
+  "properties_status": "planned_not_implemented",
+  "cases_per_property": 64,
+  "properties": [
+    {
+      "name": "generated_owned_guest_source_matches_original_capture",
+      "local_laws": [
+        "retained_capture_event_uses_original_selector_close"
+      ],
+      "original_oracle": "generated flt_node_from_guest_body -> FltNode::from_structural_parts and direct FltNode::close_term",
+      "implementation": [
+        "actions/provider/retained.rs::execute_retained",
+        "shared original FltNode validation worker",
+        "runtime_source/view.rs selector close"
+      ],
+      "reuse": [
+        "FltSelectorBinding.successful_close_is_reference_close",
+        "FltSelectorBinding.successful_node_has_exact_selector_and_unchanged_payload",
+        "OwnedActionSourceRetention.capture_retention_keeps_the_actual_source_payload",
+        "OwnedActionSourceRetention.retention_preserves_original_fault_trace_and_state",
+        "OwnedActionSourceRetention.original_reduction_failure_publishes_no_source_carrier",
+        "OwnedActionSourceRetention.retained_fields_keep_exact_paths_payloads_and_construction"
+      ],
+      "source_premises": [
+        "Both callers use the same original validator and bounds worker",
+        "The interner runs once before bounds and validation, including refusal",
+        "Capture projection preserves every ordered record field and exact position",
+        "Validation repeats the original bounds computation after its hole/piece checks",
+        "The checked original call order is source evidence, not a manually authored model trace"
+      ]
+    },
+    {
+      "name": "generated_owned_predicate_source_preserves_original_payload",
+      "local_laws": [],
+      "original_oracle": "shared BehavioralPred value and existing BoundTerm/lifecycle operations",
+      "implementation": [
+        "actions/provider/retained.rs predicate capture",
+        "runtime_source/view.rs predicate event",
+        "runtime_source.rs mixed lifecycle",
+        "dynamic.rs::exact_event"
+      ],
+      "reuse": [
+        "OwnedActionSourceRetention.retention_uses_the_original_constructor_result",
+        "OwnedActionSourceRetention.capture_retention_keeps_the_actual_source_payload",
+        "14787 unchanged lifecycle source correspondence and 14 passed controls"
+      ],
+      "source_premises": [
+        "ActionArg predicate downcast preserves the original concrete type",
+        "Predicate close remains a no-op",
+        "No display or pointer surrogate supplies equality or hashing",
+        "BehavioralFlatCopy does not prove the full recursive lifecycle"
+      ]
+    },
+    {
+      "name": "generated_owned_payload_dispatch_preserves_refusal_boundaries",
+      "local_laws": [],
+      "original_oracle": "original binder/leading-guest/guard workers and exact source field selection",
+      "implementation": [
+        "engine.rs",
+        "engine/binder.rs",
+        "actions/provider/retained.rs",
+        "runtime_source/view.rs accounted step"
+      ],
+      "reuse": [
+        "OwnedActionSourceRetention.present_absence_is_not_a_missing_source",
+        "OwnedActionSourceRetention.a_missing_selected_path_refuses_the_field",
+        "OwnedActionSourceRetention.complete_retention_preserves_order_and_multiplicity",
+        "OwnedActionSourceRetention.one_refused_source_field_prevents_complete_publication",
+        "AccountedRuntimeSourceView.guarded_view_step_erases_admission",
+        "AccountedRuntimeSourceView.view_refusal_stops_before_later_effects",
+        "OwnedActionSourceRetention.original_reduction_failure_publishes_no_source_carrier"
+      ],
+      "source_premises": [
+        "Connect each original worker before removing its guard",
+        "Exact kind and source path remain required",
+        "Admission precedes each added read/reserve/copy/event effect",
+        "No partial source publication is claimed, but arbitrary callback or interner side effects are not rolled back",
+        "No parser cancellation API is added"
+      ]
+    }
+  ],
+  "unbound_original_receipts": [],
+  "excluded": [
+    "14783 stored record codec",
+    "14785 Par publication",
+    "live MLam producer",
+    "predicate evaluation",
+    "binding foundations",
+    "full validator proof"
+  ],
+  "local_theorem_count": 1,
+  "law_audit": "law-audit.md",
+  "source_correspondence": "source-correspondence.json",
+  "proof_result": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+    "receipt_sha256": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
+    "attempt": 2,
+    "model_sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0",
+    "new_theorem_count": 1,
+    "bound_original_statement_count": 11,
+    "closed_assumptions": 12,
+    "kernel": "passed",
+    "elapsed_seconds": 20.539,
+    "memory_cap_bytes": 536870912,
+    "swap_cap_bytes": 0,
+    "retained_failed_attempt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1.json",
+    "retained_failed_inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1-inputs/archive.json"
+  },
+  "original_receipt_binding": "Attempt 2 binds the listed GuestModeDescriptorProjection and RholangFltTransport statements. The original prior-reuse limits remain archived."
+}
