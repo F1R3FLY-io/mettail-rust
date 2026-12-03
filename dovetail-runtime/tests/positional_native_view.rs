@@ -16,6 +16,7 @@ use mettail_grammar_core::{
 fn positional_native_view_decodes_booleans_in_the_production_library() {
     // A local-view fixture, not an installation or action-authority fixture.
     let image = TheorySemanticImageV1 {
+        stored_layouts: Vec::new(),
         rewrite_registrations: Vec::new(),
         abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
         compiler_abi: THEORY_IMAGE_COMPILER_ABI_CURRENT,

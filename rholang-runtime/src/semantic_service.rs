@@ -3322,6 +3322,7 @@ pub(crate) mod tests {
             },
         ];
         TheorySemanticImageV1 {
+            stored_layouts: Vec::new(),
             rewrite_registrations: Vec::new(),
             abi: 0,
             compiler_abi: 0,

@@ -5442,11 +5442,12 @@ impl LanguageSchema {
             crate::theory_compile::infer_judgment_types(&mut theory)?;
             compile_observation_predicates(&self.observation_predicates, &mut theory)?;
         }
-        let language = core::LanguageCoreV1 {
+        let mut language = core::LanguageCoreV1 {
             abi: core::LANGUAGE_CORE_ABI_CURRENT,
             grammar,
             theory,
         };
+        self.prepare_stored_layouts(&mut language)?;
         language.validate().map_err(|errors| {
             ValueDecodeError::new("$.oslf", format!("invalid LanguageCore: {errors:?}"))
         })?;

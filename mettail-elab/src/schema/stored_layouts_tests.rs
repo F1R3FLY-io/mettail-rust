@@ -249,7 +249,8 @@ fn collection_sort(
 fn prepare(value: &RhoValue, extra_occurrences: usize, reverse: bool) -> core::LanguageCoreV1 {
     let schema = decode_composed(value, None).expect("primary declaration decodes");
     let mut language = value_to_language_core(value).expect("primary declaration lowers");
-    assert!(language.theory.stored_layouts.is_empty());
+    assert!(!language.theory.stored_layouts.is_empty());
+    language.theory.stored_layouts.clear();
     let holder = language
         .grammar
         .productions
@@ -513,13 +514,14 @@ proptest! {
         prop_assert!(rejected(&changed));
         let mut heterogeneous_value = value.clone();
         with_native_collections(&mut heterogeneous_value, seed, true);
-        let schema = decode_composed(&heterogeneous_value, None).unwrap();
-        let mut heterogeneous = value_to_language_core(&heterogeneous_value).unwrap();
-        let before_heterogeneous = heterogeneous.clone();
-        let error = schema.prepare_stored_layouts(&mut heterogeneous).unwrap_err();
+        let before_heterogeneous = heterogeneous_value.clone();
+        let error = value_to_language_core(&heterogeneous_value).unwrap_err();
+        let crate::canonical::ValueToCoreError::Decode(error) = error else {
+            panic!("expected source-layout decode refusal: {error:?}");
+        };
         prop_assert_eq!(error.path.as_str(), "$.oslf.stored_layouts");
         prop_assert_eq!(error.message.as_str(), "original semantic roster is unavailable");
-        prop_assert_eq!(heterogeneous, before_heterogeneous);
+        prop_assert_eq!(heterogeneous_value, before_heterogeneous);
         let schema = decode_composed(&value, None).unwrap();
         let before = bad.clone();
         prop_assert!(schema.prepare_stored_layouts(&mut bad).is_err());

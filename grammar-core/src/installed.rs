@@ -669,6 +669,7 @@ fn projected_retains_exact_base(
         && execution.constructors.get(..base.constructors.len())
             == Some(base.constructors.as_slice())
         && execution.rules.get(..base.rules.len()) == Some(base.rules.as_slice())
+        && execution.stored_layouts == base.stored_layouts
         && execution.judgments == base.judgments
         && execution.judgment_rules == base.judgment_rules
         && execution.judgment_patterns == base.judgment_patterns
@@ -2924,6 +2925,64 @@ pub enum AliasError {
 mod tests {
     use super::*;
     mod runtime_backend;
+    #[test]
+    fn projected_prefix_rejects_late_stored_layout_change() {
+        use crate::*;
+        let mut base = TheorySemanticImageV1 {
+            abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
+            compiler_abi: THEORY_IMAGE_COMPILER_ABI_CURRENT,
+            primitive_substrate_abi: THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT,
+            language_fingerprint: [1; 32],
+            grammar_fingerprint: [2; 32],
+            theory_fingerprint: [3; 32],
+            resource_profile: TheoryResourceProfileV1::Uncosted,
+            sorts: Vec::new(),
+            constructors: Vec::new(),
+            rules: Vec::new(),
+            rewrite_registrations: Vec::new(),
+            stored_layouts: Vec::new(),
+            patterns: TheoryPatternAutomatonV1::default(),
+            judgments: Vec::new(),
+            judgment_rules: Vec::new(),
+            judgment_patterns: TheoryJudgmentPatternAutomatonV1::default(),
+            actions: Vec::new(),
+        };
+        for local_tag in 0..3 {
+            base.stored_layouts.push(StoredLayout {
+                category: CategoryId(0),
+                local_tag,
+                origin: StoredLayoutOrigin::Generated {
+                    role: StoredLayoutRole::Var,
+                    home: CategoryId(0),
+                    domain: None,
+                },
+                engine: Some((0, u16::from(local_tag))),
+                result_sort: TheorySortId(0),
+                fields: Vec::new(),
+            });
+        }
+        let mut projected = ProjectedTheorySemanticImageV1 {
+            abi: PROJECTED_THEORY_IMAGE_ABI_V1,
+            projected_language_fingerprint: [4; 32],
+            base_image_fingerprint: base.fingerprint().unwrap(),
+            base_rule_count: 0,
+            host_signature_fingerprint: [5; 32],
+            host_codec_profile_fingerprint: [6; 32],
+            execution: base.clone(),
+            relations: Vec::new(),
+        };
+        assert!(projected_retains_exact_base(&projected, &base).unwrap());
+        projected
+            .execution
+            .stored_layouts
+            .last_mut()
+            .unwrap()
+            .result_sort = TheorySortId(1);
+        assert!(!projected_retains_exact_base(&projected, &base).unwrap());
+        projected.execution.stored_layouts = base.stored_layouts.clone();
+        projected.execution.stored_layouts.pop();
+        assert!(!projected_retains_exact_base(&projected, &base).unwrap());
+    }
     use crate::{
         normalize_runtime_engine, AdmissionBudget, AdmissionCertificate, AdmissionChecker,
         AdmissionDecision, AdmissionRefutation, AdmissionRequest, AdmissionTheorem,

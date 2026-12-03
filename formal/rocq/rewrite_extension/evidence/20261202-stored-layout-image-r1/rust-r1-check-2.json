@@ -1,0 +1,30 @@
+{
+  "task": 14782,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "installed::tests::projected_prefix_rejects_late_stored_layout_change",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "46dcea161dd72b3e09fdbef945ffb27885d85ebd",
+  "started_at": 1796323226.8761332,
+  "seconds": 16.724,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 296 filtered out; finished in 0.00s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+  "log": "rust-r1-check-2.log",
+  "log_sha256": "5319be1a6fc5c641262225209135ffa2ee4c9b7bb167c79a8629f9c6e87caeef"
+}

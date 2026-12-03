@@ -1,0 +1,132 @@
+{
+  "head": "46dcea161dd72b3e09fdbef945ffb27885d85ebd",
+  "sources": {
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a",
+    "dovetail-runtime/src/theory_image_compiler/tests/stored_layouts.rs": "3e266f34c278f96165084715e392a2a316ac7dce242597bc59217c6f1030b89c",
+    "dovetail-runtime/src/theory_image_compiler.rs": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44",
+    "dovetail-runtime/tests/positional_native_view.rs": "a68f2638794fd916c4891ff78c7a88d8ed92a42515e14d2391a770da14c93b61",
+    "grammar-core/src/installed.rs": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a",
+    "grammar-core/src/theory_image.rs": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5",
+    "grammar-core/src/theory_image_codec/registration/tests.rs": "d81b8078a5b6d930f4c96c92f7b53bcc81402f8c39df35cd47070d204edbcf4c",
+    "grammar-core/src/theory_image_codec/registration.rs": "c3f7cbf0713da750cd9bb21bb0410f0b9fbf822a127e47b71f9576710466bedf",
+    "grammar-core/src/theory_image_codec/stored_layout.rs": "24982c5cf55b5e1f2c733296d23efd22666ec3201cd182b27a113df539824f5f",
+    "grammar-core/src/theory_image_codec.rs": "40f439c1803cee1626b5d22ee2e9677241b619dfd1e3a97e9ebedc77e9797406",
+    "mettail-elab/src/schema/stored_layouts_tests.rs": "f474ba73d3c369796a38d2dece72c38408c04b24c00828ed57c901c1860cbdcd",
+    "mettail-elab/src/schema.rs": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+    "rholang-runtime/src/semantic_service.rs": "02f853570b8de42890588e0808d72596f6b49aa6ce773800e3605818948e6301"
+  },
+  "checks": [
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::stored_layouts::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "installed::tests::projected_prefix_rejects_late_stored_layout_change",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "theory_image_codec::registration::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-elab",
+        "--lib",
+        "schema::stored_layouts_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::bounded_wire_codec_round_trips_and_rejects_untrusted_lengths",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::projected_image_reuses_flat_rules_and_preserves_overlapping_candidates",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 14782,
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime/rholang-runtime",
+        "--tests"
+      ],
+      "expected_tests": 0
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+}

@@ -1,0 +1,30 @@
+{
+  "task": 14782,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--lib",
+    "theory_image_compiler::tests::stored_layouts::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 3,
+  "head": "46dcea161dd72b3e09fdbef945ffb27885d85ebd",
+  "started_at": 1796323141.689725,
+  "seconds": 85.186,
+  "exit_code": 0,
+  "passed": 3,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 207 filtered out; finished in 4.92s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+  "log": "rust-r1-check-1.log",
+  "log_sha256": "ee3624dcb28db6c783baa68848f38323d134beaeea217dc8f389fbc56fae852b"
+}

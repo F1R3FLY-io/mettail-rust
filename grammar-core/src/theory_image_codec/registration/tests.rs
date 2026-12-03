@@ -80,11 +80,11 @@ proptest! {
     #[test]
     fn source_record_comparison_retains_exact_prefix_and_suffix(seed in any::<u32>(),legacy in any::<bool>(),kind in 0u8..3,suffix in prop::collection::vec(any::<u8>(),0..16)) {
         let expected=row(seed,legacy,kind);let mut bytes=Vec::new();encode(&mut VecSink(&mut bytes),&expected).unwrap();let boundary=bytes.len();bytes.extend_from_slice(&suffix);
-        let mut reader=ImageReader::new(&bytes);encode(&mut SourceComparisonSink(&mut reader),&expected).unwrap();
+        let mut reader=ImageReader::new(&bytes);encode(&mut SourceComparisonSink { reader: &mut reader, kind: "rewrite registration bytes" },&expected).unwrap();
         prop_assert_eq!(reader.cursor,boundary);prop_assert_eq!(&reader.bytes[reader.cursor..],suffix.as_slice());
         for offset in 0..boundary {
             let mut changed=bytes.clone();changed[offset]^=1;
-            prop_assert!(encode(&mut SourceComparisonSink(&mut ImageReader::new(&changed)),&expected).is_err(),"offset {}",offset);
+            prop_assert!(encode(&mut SourceComparisonSink { reader: &mut ImageReader::new(&changed), kind: "rewrite registration bytes" },&expected).is_err(),"offset {}",offset);
         }
     }
 
@@ -92,7 +92,7 @@ proptest! {
     fn source_record_comparison_refuses_every_truncated_field(seed in any::<u32>(),legacy in any::<bool>(),kind in 0u8..3) {
         let expected=row(seed,legacy,kind);let mut bytes=Vec::new();encode(&mut VecSink(&mut bytes),&expected).unwrap();
         for end in 0..bytes.len() {
-            prop_assert!(encode(&mut SourceComparisonSink(&mut ImageReader::new(&bytes[..end])),&expected).is_err(),"end {}",end);
+            prop_assert!(encode(&mut SourceComparisonSink { reader: &mut ImageReader::new(&bytes[..end]), kind: "rewrite registration bytes" },&expected).is_err(),"end {}",end);
         }
     }
 }

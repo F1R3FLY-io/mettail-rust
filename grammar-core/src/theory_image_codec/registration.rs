@@ -109,20 +109,6 @@ fn origins<S: ImageSink>(sink: &mut S, origins: &[BindingOrigin]) -> Result<(), 
     Ok(())
 }
 
-struct SourceComparisonSink<'a, 'b>(&'a mut ImageReader<'b>);
-
-impl ImageSink for SourceComparisonSink<'_, '_> {
-    fn write(&mut self, expected: &[u8]) -> Result<(), TheoryImageError> {
-        if self.0.read_exact(expected.len())? != expected {
-            return Err(TheoryImageError::SourceMismatch {
-                kind: "rewrite registration bytes",
-                index: 0,
-            });
-        }
-        Ok(())
-    }
-}
-
 pub(super) fn decode(
     reader: &mut ImageReader<'_>,
     language: &LanguageCoreV1,
@@ -134,7 +120,13 @@ pub(super) fn decode(
     reader.require_width(count, 24)?;
     let rows = crate::compile_rewrite_registration_images(&language.theory)?;
     for row in &rows {
-        encode(&mut SourceComparisonSink(reader), row)?;
+        encode(
+            &mut SourceComparisonSink {
+                reader,
+                kind: "rewrite registration bytes",
+            },
+            row,
+        )?;
     }
     Ok(rows)
 }

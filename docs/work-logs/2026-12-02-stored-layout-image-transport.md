@@ -1,6 +1,6 @@
 # Task14782: exact stored-layout image transport
 
-This is a read-only implementation plan. Task14781 owns source declarations and source validation. This leaf carries those exact rows through existing images. No Rust or proof run is part of this review.
+The implementation carries exact source rows through existing images. All12 scoped tests and the affected-caller typecheck passed. The original plan and proof premises remain below.
 
 ## Source contract and versions
 
@@ -47,4 +47,27 @@ Use focused codec/compiler modules and the existing installed projection tests. 
 
 Complete this leaf when the source producer activates with exact ordinary and projected transport, all new count/field limits apply before projection, and the three properties pass. Preserve current image and source rejection behavior apart from the declared version changes. The head codec, live selected-source publisher, Apply/MApply execution, and other14586 children remain separate.
 
-Review inputs and exact proof hashes are in the [reuse receipt](../../formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/reuse-before-rust.json). This review creates no implementation or verification result. Task14781 remains the required dependency.
+Review inputs and exact proof hashes are in the [reuse receipt](../../formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/reuse-before-rust.json). Task14781 completed before this implementation. The final scoped results appear below.
+
+
+## Implementation and scoped validation
+
+Task14781 completed at `9cda4d9a53ef25383e0c9f1d22f8b61852ce7730`. Scheduler3359 admitted task14782. Progress31745 records the fresh reuse check. All13 named proof and receipt hashes match. No proof was rerun.
+
+The implementation uses the landed generic `StoredLayout` records. It projects sort and authored-constructor names through `ImageSourceContext`. The image keeps the complete table in source order. The existing source comparison sink now serves registration and stored-layout rows. Registration diagnostics remain unchanged.
+
+Image and compiler versions change to8. The admission policy domain changes to2 and includes both new table limits. Primitive and projected wrapper versions remain unchanged. The encoded table contributes to image length and both fingerprint paths. The decoder checks the source count and the21-byte minimum row width before it allocates projected rows.
+
+The source producer activates in `lower_language_base` before final validation. Both exact-core value routes retain the supplied table. Existing source properties retain their complete field and role assertions. Their repeated-occurrence branch clears only the derived public table before preparation. The heterogeneous authored Map now refuses at public lowering. Unequal native Map key/value categories remain accepted.
+
+Three64-case compiler properties cover complete source rows, source and image round trips, GuardBody, Scope, Optional fields, repeated fields, captures, and generated roles. The expected IDs come from source vector positions. The projected property checks the real host append path. One private installation control rejects a changed or removed late row.
+
+The refusal property checks each row boundary, byte mutations, count overflow, stale versions, and exact/one-under limits. Whole-image decoding rejects a trailing suffix. The internal row-decoder suffix law comes from the reused proof. Existing registration properties exercise exact chunk/suffix comparison through the shared sink.
+
+All12 distinct tests passed. R1 passed the three image properties, private installation control, three registration controls, and two compatibility controls. R1 also passed the dovetail-runtime/rholang-runtime test-target typecheck.
+
+R1 could not compile the activated source tests because their diagnostic assertion accessed fields on ValueToCoreError. The test now extracts ValueToCoreError::Decode first. The path and message assertions remain unchanged. Other error variants fail. R2 passed all three64-case source properties. No production source changed after R1.
+
+The original draft manifest and failed R1 receipt remain intact. `tested-source-results.json` records the final13 source hashes, all passed receipts, and the failed attempt. Its evidence directory is `formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1`. No proof was rerun.
+
+The model/property mapping is `formal/rocq/rewrite_extension/property-maps/StoredLayoutImageTransport.json`. The manifest is `formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/implementation-source-manifest.json`. Parent14586 and the later live publication work remain open.

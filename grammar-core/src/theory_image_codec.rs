@@ -26,12 +26,27 @@ use crate::{
 };
 
 mod registration;
+mod stored_layout;
 
 const THEORY_IMAGE_MAGIC: &[u8; 8] = b"MTTHIMG1";
 const RIGHT_COUNT: u16 = 12;
 
 trait ImageSink {
     fn write(&mut self, bytes: &[u8]) -> Result<(), TheoryImageError>;
+}
+
+struct SourceComparisonSink<'a, 'b> {
+    reader: &'a mut ImageReader<'b>,
+    kind: &'static str,
+}
+
+impl ImageSink for SourceComparisonSink<'_, '_> {
+    fn write(&mut self, expected: &[u8]) -> Result<(), TheoryImageError> {
+        if self.reader.read_exact(expected.len())? != expected {
+            return Err(TheoryImageError::SourceMismatch { kind: self.kind, index: 0 });
+        }
+        Ok(())
+    }
 }
 
 struct CountSink(usize);
@@ -278,6 +293,7 @@ impl TheorySemanticImageV1 {
             actions.push(decode_action(&mut reader, source.domain.len(), limits, &mut totals)?);
         }
         let rewrite_registrations = registration::decode(&mut reader, language)?;
+        let stored_layouts = stored_layout::decode(&mut reader, language)?;
         if !reader.is_empty() {
             return Err(TheoryImageError::TrailingBytes);
         }
@@ -290,6 +306,7 @@ impl TheorySemanticImageV1 {
             theory_fingerprint,
             resource_profile,
             rewrite_registrations,
+            stored_layouts,
             sorts,
             constructors,
             rules,
@@ -445,6 +462,10 @@ fn encode_image<S: ImageSink>(
     write_count(sink, image.rewrite_registrations.len())?;
     for row in &image.rewrite_registrations {
         registration::encode(sink, row)?;
+    }
+    write_count(sink, image.stored_layouts.len())?;
+    for row in &image.stored_layouts {
+        stored_layout::encode(sink, row)?;
     }
     Ok(())
 }
@@ -2289,6 +2310,7 @@ mod accounted_fingerprint_tests {
 
     fn empty_image() -> TheorySemanticImageV1 {
         TheorySemanticImageV1 {
+            stored_layouts: Vec::new(),
             rewrite_registrations: Vec::new(),
             abi: THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
             compiler_abi: 0,

@@ -119,11 +119,6 @@ pub fn compile_theory_semantic_image(
     limits: TheoryImageAdmissionLimits,
 ) -> Result<TheorySemanticImageV1, TheoryImageCompileError> {
     limits.validate_source(language)?;
-    if !language.theory.stored_layouts.is_empty() {
-        return Err(TheoryImageCompileError::Projection(
-            "stored layout transport is not available".into(),
-        ));
-    }
     reject_non_progressing_rules(language)?;
     let context = CompileContext::new(language)?;
     let sorts = compile_sorts(&language.theory.sorts, &context)?;
@@ -153,6 +148,7 @@ pub fn compile_theory_semantic_image(
             .theory_fingerprint()
             .map_err(|error| TheoryImageError::Fingerprint(error.to_string()))?,
         resource_profile,
+        stored_layouts: mettail_grammar_core::compile_stored_layout_images(&language.theory)?,
         rewrite_registrations: mettail_grammar_core::compile_rewrite_registration_images(
             &language.theory,
         )?,
@@ -2218,6 +2214,7 @@ mod tests {
     mod source_frame_scope;
     mod source_grade_binding;
     mod source_image_correspondence;
+    mod stored_layouts;
 
     use super::*;
     use crate::semantic_transition_kernel::SemanticProjectionMatchRequest;

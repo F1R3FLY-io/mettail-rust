@@ -1,0 +1,111 @@
+{
+  "task_id": 14782,
+  "status": "draft-ready-validation-pending",
+  "prerequisite_commit": "9cda4d9a53ef25383e0c9f1d22f8b61852ce7730",
+  "source_root": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+  "source_files": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "before_sha256": "b7e9c38ac84bdce256c4008d5edf26dac2d11b30ac64f028afe72271182f4f2a",
+      "draft_sha256": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/stored_layouts.rs",
+      "before_sha256": null,
+      "draft_sha256": "3e266f34c278f96165084715e392a2a316ac7dce242597bc59217c6f1030b89c"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "before_sha256": "9524a7419c7c9e0decaa868e446ab8d527c1e10643eb48c7fcf475e7de1b0d14",
+      "draft_sha256": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44"
+    },
+    {
+      "path": "dovetail-runtime/tests/positional_native_view.rs",
+      "before_sha256": "3e2b532737e85aeb0285b10ddba9dfb0e8e41f18bdce6351cc3e0f446cc9961b",
+      "draft_sha256": "a68f2638794fd916c4891ff78c7a88d8ed92a42515e14d2391a770da14c93b61"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "before_sha256": "560aed89e362d879036f4f388c1d21e22a85fb35f2bca15109d840ad28183817",
+      "draft_sha256": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a"
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "before_sha256": "8d9314ba67cc0355dd4ad304533b6ab0ed8981557269bcf6f14bee7023623f42",
+      "draft_sha256": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/registration/tests.rs",
+      "before_sha256": "a54a6522e8bd15f5a5481f50d7f546767d718370d81ea1dd38527be8fcd796e2",
+      "draft_sha256": "d81b8078a5b6d930f4c96c92f7b53bcc81402f8c39df35cd47070d204edbcf4c"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/registration.rs",
+      "before_sha256": "41d7f104859be4619470a207d2b4c15a1ba5af470a87805a942aee6043abc950",
+      "draft_sha256": "c3f7cbf0713da750cd9bb21bb0410f0b9fbf822a127e47b71f9576710466bedf"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/stored_layout.rs",
+      "before_sha256": null,
+      "draft_sha256": "24982c5cf55b5e1f2c733296d23efd22666ec3201cd182b27a113df539824f5f"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec.rs",
+      "before_sha256": "3a8fab0f9cea3e67852bc61c1abb770548a9e4bdb1c2df518c7d3550ab4105c8",
+      "draft_sha256": "40f439c1803cee1626b5d22ee2e9677241b619dfd1e3a97e9ebedc77e9797406"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "before_sha256": "315d7030022d85b549b84b52e8e65f993dc631b634fc5133e64422d9612a1295",
+      "draft_sha256": "f474ba73d3c369796a38d2dece72c38408c04b24c00828ed57c901c1860cbdcd"
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "before_sha256": "170a9437d9b82cbbc7bb1866e5b0f1777140ef3a5751d801078f4db9c2e30452",
+      "draft_sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "before_sha256": "ac3a6906d161221130658a30649a8531341f315d17623faca37d33cf859bd859",
+      "draft_sha256": "02f853570b8de42890588e0808d72596f6b49aa6ce773800e3605818948e6301"
+    }
+  ],
+  "checks": [
+    {
+      "package": "dovetail-runtime",
+      "filter": "theory_image_compiler::tests::stored_layouts::",
+      "tests": 3,
+      "cases": 64
+    },
+    {
+      "package": "mettail-grammar-core",
+      "filter": "installed::tests::projected_prefix_rejects_late_stored_layout_change",
+      "tests": 1
+    },
+    {
+      "package": "mettail-grammar-core",
+      "filter": "theory_image_codec::registration::tests::",
+      "tests": 3
+    },
+    {
+      "package": "mettail-elab",
+      "filter": "schema::stored_layouts_tests::",
+      "tests": 3,
+      "cases": 64
+    },
+    {
+      "package": "dovetail-runtime",
+      "filter": "theory_image_compiler::tests::bounded_wire_codec_round_trips_and_rejects_untrusted_lengths",
+      "tests": 1
+    },
+    {
+      "package": "dovetail-runtime",
+      "filter": "theory_image_compiler::tests::projected_image_reuses_flat_rules_and_preserves_overlapping_candidates",
+      "tests": 1
+    }
+  ],
+  "formatting": "rustfmt parsed all13 Rust drafts",
+  "tests_run": false,
+  "proofs_rerun": false,
+  "mtl_writes": false
+}

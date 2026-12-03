@@ -32,7 +32,8 @@ pub const THEORY_SEMANTIC_IMAGE_ABI_V4: u16 = 4;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V5: u16 = 5;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V6: u16 = 6;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V7: u16 = 7;
-pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V7;
+pub const THEORY_SEMANTIC_IMAGE_ABI_V8: u16 = 8;
+pub const THEORY_SEMANTIC_IMAGE_ABI_CURRENT: u16 = THEORY_SEMANTIC_IMAGE_ABI_V8;
 pub const THEORY_IMAGE_COMPILER_ABI_V1: u16 = 1;
 pub const THEORY_IMAGE_COMPILER_ABI_V2: u16 = 2;
 pub const THEORY_IMAGE_COMPILER_ABI_V3: u16 = 3;
@@ -40,7 +41,8 @@ pub const THEORY_IMAGE_COMPILER_ABI_V4: u16 = 4;
 pub const THEORY_IMAGE_COMPILER_ABI_V5: u16 = 5;
 pub const THEORY_IMAGE_COMPILER_ABI_V6: u16 = 6;
 pub const THEORY_IMAGE_COMPILER_ABI_V7: u16 = 7;
-pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V7;
+pub const THEORY_IMAGE_COMPILER_ABI_V8: u16 = 8;
+pub const THEORY_IMAGE_COMPILER_ABI_CURRENT: u16 = THEORY_IMAGE_COMPILER_ABI_V8;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_V1: u16 = 1;
 pub const THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT: u16 = THEORY_PRIMITIVE_SUBSTRATE_ABI_V1;
 
@@ -590,6 +592,125 @@ pub struct TheoryRewriteRegistrationImageV1 {
     pub context: Vec<crate::TheoryRewriteContextV1<TheorySortId, [u8; 32]>>,
 }
 
+pub fn compile_stored_layout_images(
+    theory: &TheoryCoreV1,
+) -> Result<Vec<crate::StoredLayout<TheorySortId, TheoryConstructorId>>, TheoryImageError> {
+    let context = ImageSourceContext::new(theory)?;
+    let mut rows = Vec::new();
+    rows.try_reserve(theory.stored_layouts.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    for row in &theory.stored_layouts {
+        rows.push(project_stored_layout(row, &context)?);
+    }
+    Ok(rows)
+}
+
+fn project_stored_layout(
+    row: &crate::StoredLayout<String, String>,
+    owner: &ImageSourceContext<'_>,
+) -> Result<crate::StoredLayout<TheorySortId, TheoryConstructorId>, TheoryImageError> {
+    use crate::{StoredLayout, StoredLayoutField, StoredLayoutOrigin};
+    let origin = match &row.origin {
+        StoredLayoutOrigin::Authored {
+            constructor,
+            occurrence,
+            production,
+            rule,
+        } => StoredLayoutOrigin::Authored {
+            constructor: *owner.constructors.get(constructor.as_str()).ok_or(
+                TheoryImageError::SourceMismatch {
+                    kind: "stored constructor",
+                    index: *occurrence,
+                },
+            )?,
+            occurrence: *occurrence,
+            production: *production,
+            rule: *rule,
+        },
+        StoredLayoutOrigin::Generated { role, home, domain } => StoredLayoutOrigin::Generated {
+            role: *role,
+            home: *home,
+            domain: *domain,
+        },
+    };
+    let mut fields = Vec::new();
+    fields
+        .try_reserve(row.fields.len())
+        .map_err(|_| TheoryImageError::Allocation)?;
+    for field in &row.fields {
+        fields.push(StoredLayoutField {
+            slot: field.slot,
+            shape: field.shape,
+            nominal_sort: field
+                .nominal_sort
+                .as_deref()
+                .map(|name| owner.sort(name))
+                .transpose()?,
+            argument_ordinal: field.argument_ordinal,
+        });
+    }
+    Ok(StoredLayout {
+        category: row.category,
+        local_tag: row.local_tag,
+        origin,
+        engine: row.engine,
+        result_sort: owner.sort(&row.result_sort)?,
+        fields,
+    })
+}
+
+fn stored_layout_totals<S, C>(
+    rows: &[crate::StoredLayout<S, C>],
+    limits: TheoryImageAdmissionLimits,
+) -> Result<usize, TheoryImageError> {
+    enforce(rows.len(), limits.max_stored_layouts, "stored layouts")?;
+    u32::try_from(rows.len()).map_err(|_| TheoryImageError::LengthOverflow)?;
+    let mut fields = 0;
+    let mut sorts = 0;
+    for row in rows {
+        u32::try_from(row.fields.len()).map_err(|_| TheoryImageError::LengthOverflow)?;
+        fields = checked_total(
+            fields,
+            row.fields.len(),
+            limits.max_total_stored_fields,
+            "stored fields",
+        )?;
+        sorts = checked_total(sorts, 1, limits.max_total_sort_references, "sort references")?;
+        for field in &row.fields {
+            sorts = checked_total(
+                sorts,
+                usize::from(field.nominal_sort.is_some()),
+                limits.max_total_sort_references,
+                "sort references",
+            )?;
+        }
+    }
+    Ok(sorts)
+}
+
+fn validate_stored_layouts(
+    image: &TheorySemanticImageV1,
+    owner: &ImageSourceContext<'_>,
+) -> Result<(), TheoryImageError> {
+    if image.stored_layouts.len() != owner.theory.stored_layouts.len() {
+        return Err(TheoryImageError::SourceMismatch { kind: "stored layout count", index: 0 });
+    }
+    for (index, (actual, source)) in image
+        .stored_layouts
+        .iter()
+        .zip(&owner.theory.stored_layouts)
+        .enumerate()
+    {
+        if actual != &project_stored_layout(source, owner)? {
+            return Err(TheoryImageError::SourceMismatch {
+                kind: "stored layout",
+                index: u32::try_from(index).map_err(|_| TheoryImageError::LengthOverflow)?,
+            });
+        }
+    }
+    Ok(())
+}
+
 pub fn compile_rewrite_registration_images(
     theory: &TheoryCoreV1,
 ) -> Result<Vec<TheoryRewriteRegistrationImageV1>, TheoryImageError> {
@@ -776,6 +897,7 @@ pub struct TheorySemanticImageV1 {
     pub constructors: Vec<TheoryConstructorImageV1>,
     pub rules: Vec<TheoryRuleProgramV1>,
     pub rewrite_registrations: Vec<TheoryRewriteRegistrationImageV1>,
+    pub stored_layouts: Vec<crate::StoredLayout<TheorySortId, TheoryConstructorId>>,
     pub patterns: TheoryPatternAutomatonV1,
     pub judgments: Vec<TheoryJudgmentImageV1>,
     pub judgment_rules: Vec<TheoryJudgmentRuleProgramV1>,
@@ -792,6 +914,8 @@ pub struct TheoryImageAdmissionLimits {
     pub max_effects: usize,
     pub max_rules: usize,
     pub max_actions: usize,
+    pub max_stored_layouts: usize,
+    pub max_total_stored_fields: usize,
     pub max_total_sort_references: usize,
     pub max_total_sort_metadata_bytes: usize,
     pub max_total_constructor_arguments: usize,
@@ -824,6 +948,8 @@ impl Default for TheoryImageAdmissionLimits {
             max_effects: 1_000_000,
             max_rules: 1_000_000,
             max_actions: 1_000_000,
+            max_stored_layouts: 1_000_000,
+            max_total_stored_fields: 10_000_000,
             max_total_sort_references: 10_000_000,
             max_total_sort_metadata_bytes: 64 * 1024 * 1024,
             max_total_constructor_arguments: 10_000_000,
@@ -854,7 +980,7 @@ impl TheoryImageAdmissionLimits {
     /// a more permissive checker policy.
     pub fn fingerprint(self) -> [u8; 32] {
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"mettail-theory-image-admission-limits/1\0");
+        hasher.update(b"mettail-theory-image-admission-limits/2\0");
         for limit in [
             self.max_encoded_bytes,
             self.max_sorts,
@@ -863,6 +989,8 @@ impl TheoryImageAdmissionLimits {
             self.max_effects,
             self.max_rules,
             self.max_actions,
+            self.max_stored_layouts,
+            self.max_total_stored_fields,
             self.max_total_sort_references,
             self.max_total_sort_metadata_bytes,
             self.max_total_constructor_arguments,
@@ -902,7 +1030,7 @@ impl TheoryImageAdmissionLimits {
         enforce(language.theory.judgments.len(), self.max_judgments, "judgments")?;
         enforce(language.theory.effects.len(), self.max_effects, "effects")?;
         enforce(language.theory.actions.len(), self.max_actions, "actions")?;
-        let mut sort_references = 0usize;
+        let mut sort_references = stored_layout_totals(&language.theory.stored_layouts, self)?;
         let mut sort_metadata_bytes = 0usize;
         for sort in &language.theory.sorts {
             match &sort.kind {
@@ -1548,6 +1676,7 @@ impl TheorySemanticImageV1 {
         validate_constructors(self, language, &context)?;
         validate_rules(self, language, &context)?;
         validate_rewrite_registrations(self, &context)?;
+        validate_stored_layouts(self, &context)?;
         validate_judgments(self, language, &context)?;
         validate_actions(self, language, &context)?;
         self.validate_automata(limits)?;
@@ -1836,7 +1965,7 @@ fn validate_image_totals(
     image: &TheorySemanticImageV1,
     limits: TheoryImageAdmissionLimits,
 ) -> Result<(), TheoryImageError> {
-    let mut sort_references = 0usize;
+    let mut sort_references = stored_layout_totals(&image.stored_layouts, limits)?;
     let mut sort_metadata_bytes = 0usize;
     let mut graph_rule_references = 0usize;
     for sort in &image.sorts {

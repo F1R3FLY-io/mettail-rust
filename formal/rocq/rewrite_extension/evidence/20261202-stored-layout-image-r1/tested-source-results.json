@@ -1,0 +1,274 @@
+{
+  "task_id": 14782,
+  "status": "scoped-validation-passed",
+  "distinct_tests_passed": 12,
+  "affected_caller_typecheck": "passed",
+  "original_draft_manifest": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/implementation-source-manifest.json",
+  "original_draft_manifest_sha256": "ce92e19b57c8a093669d299c3a496ad815ec961d11eee754bd07bb2942f37b1c",
+  "source_files": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "draft_sha256": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a",
+      "tested_sha256": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler/tests/stored_layouts.rs",
+      "draft_sha256": "3e266f34c278f96165084715e392a2a316ac7dce242597bc59217c6f1030b89c",
+      "tested_sha256": "3e266f34c278f96165084715e392a2a316ac7dce242597bc59217c6f1030b89c"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "draft_sha256": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44",
+      "tested_sha256": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44"
+    },
+    {
+      "path": "dovetail-runtime/tests/positional_native_view.rs",
+      "draft_sha256": "a68f2638794fd916c4891ff78c7a88d8ed92a42515e14d2391a770da14c93b61",
+      "tested_sha256": "a68f2638794fd916c4891ff78c7a88d8ed92a42515e14d2391a770da14c93b61"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "draft_sha256": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a",
+      "tested_sha256": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a"
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "draft_sha256": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5",
+      "tested_sha256": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/registration/tests.rs",
+      "draft_sha256": "d81b8078a5b6d930f4c96c92f7b53bcc81402f8c39df35cd47070d204edbcf4c",
+      "tested_sha256": "d81b8078a5b6d930f4c96c92f7b53bcc81402f8c39df35cd47070d204edbcf4c"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/registration.rs",
+      "draft_sha256": "c3f7cbf0713da750cd9bb21bb0410f0b9fbf822a127e47b71f9576710466bedf",
+      "tested_sha256": "c3f7cbf0713da750cd9bb21bb0410f0b9fbf822a127e47b71f9576710466bedf"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec/stored_layout.rs",
+      "draft_sha256": "24982c5cf55b5e1f2c733296d23efd22666ec3201cd182b27a113df539824f5f",
+      "tested_sha256": "24982c5cf55b5e1f2c733296d23efd22666ec3201cd182b27a113df539824f5f"
+    },
+    {
+      "path": "grammar-core/src/theory_image_codec.rs",
+      "draft_sha256": "40f439c1803cee1626b5d22ee2e9677241b619dfd1e3a97e9ebedc77e9797406",
+      "tested_sha256": "40f439c1803cee1626b5d22ee2e9677241b619dfd1e3a97e9ebedc77e9797406"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "draft_sha256": "f474ba73d3c369796a38d2dece72c38408c04b24c00828ed57c901c1860cbdcd",
+      "tested_sha256": "e5473662bd3ba0eb36c882687ccb9f43741201c057199a4a1e5e180af8d89c7a"
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "draft_sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+      "tested_sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be"
+    },
+    {
+      "path": "rholang-runtime/src/semantic_service.rs",
+      "draft_sha256": "02f853570b8de42890588e0808d72596f6b49aa6ce773800e3605818948e6301",
+      "tested_sha256": "02f853570b8de42890588e0808d72596f6b49aa6ce773800e3605818948e6301"
+    }
+  ],
+  "passed_checks": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-1.json",
+      "receipt_sha256": "c3d0247ca946947b4cee4a18edbc91a6ae2610fb5a2c101d1526aa0d098c90d8",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::stored_layouts::",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-1.log",
+      "log_sha256": "ee3624dcb28db6c783baa68848f38323d134beaeea217dc8f389fbc56fae852b"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-2.json",
+      "receipt_sha256": "bce79772f73e6ddbd17bd33dbbd7c1cd4eb9cd397546b3b5846276b069d3abeb",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "installed::tests::projected_prefix_rejects_late_stored_layout_change",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-2.log",
+      "log_sha256": "5319be1a6fc5c641262225209135ffa2ee4c9b7bb167c79a8629f9c6e87caeef"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-3.json",
+      "receipt_sha256": "80bac0a72e3c92221999f0066e882f3b12d986412b6b029811dc8fc27c027ec3",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "theory_image_codec::registration::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-3.log",
+      "log_sha256": "25b7838a18948533a21155c7b456725592f4620b57641b19a7299aed13d626d6"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-5.json",
+      "receipt_sha256": "93c6057203ec42218223b15de34d1b2286fbb43528f0aabd278dbffde4618f38",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::bounded_wire_codec_round_trips_and_rejects_untrusted_lengths",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-5.log",
+      "log_sha256": "ffa3b7429ec86c1f382dfcd8fe6ea716226ba50ccc0c5c2fe8ccb745106f596f"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-6.json",
+      "receipt_sha256": "b13a5884a2d8f2603bb376b6f829f6b07f278e63b7125398f07c9cd14fdbf424",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::projected_image_reuses_flat_rules_and_preserves_overlapping_candidates",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-6.log",
+      "log_sha256": "0fb44ee940b9dc88ab1edf15aaf9ec17736f92471c5b15fcaac2936a41afac44"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-7.json",
+      "receipt_sha256": "a4eb99768ad5cf35cdd783acb9eb245c7c6befef81daae2bc940aaf747067ccc",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 0,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime/rholang-runtime",
+        "--tests"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+      "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-7.log",
+      "log_sha256": "2e219ba8047ff7388958a037be9f6311dd47a88d7747d300f5ebd43b3db405de"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r2-check-1.json",
+      "receipt_sha256": "3adb3304fa6dcde6feec5cdce58dfd13d95be57afb1c1432887eec31904fbee7",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "source_unchanged": true,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-elab",
+        "--lib",
+        "schema::stored_layouts_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r2-inputs.json",
+      "inputs_sha256": "070cf1f4cb7fee6c46b5164f8f88f8fc1c88d6c42e945986dfaabd4fcfbe4b44",
+      "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r2-check-1.log",
+      "log_sha256": "0d8403adf4ec04a562f5907306898c1f91633e465ddf6610102323ccd8db4178"
+    }
+  ],
+  "retained_failed_attempt": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-4.json",
+    "receipt_sha256": "218485773f922afad131c40545686e34d1a3ce5e2c2497d137da4700aa9afacb",
+    "status": "failed",
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 0,
+    "source_unchanged": true,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "schema::stored_layouts_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "inputs": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-inputs.json",
+    "inputs_sha256": "347f6c8fde91e4cb67b08c0d416b89411f295d88401055803b7c549deb643447",
+    "log": "formal/rocq/rewrite_extension/evidence/20261202-stored-layout-image-r1/rust-r1-check-4.log",
+    "log_sha256": "f746b8a9653777b9264ead8b6854fcad7120b1d61a3f1572cccdd4d474282b28"
+  },
+  "correction": "The test destructures ValueToCoreError::Decode before the unchanged ValueDecodeError path/message assertions. Other variants fail. No production source changed after R1.",
+  "proofs_rerun": false,
+  "parent_14586": "open"
+}
