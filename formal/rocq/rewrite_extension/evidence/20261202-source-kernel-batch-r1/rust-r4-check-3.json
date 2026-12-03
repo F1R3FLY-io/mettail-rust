@@ -1,0 +1,33 @@
+{
+  "task": 8406,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "rholang_ast::prepared_frontend::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 22,
+  "head": "ac98be57632461557dde5d0307373a4f15018bf5",
+  "started_at": 1796320923.0159895,
+  "seconds": 740.221,
+  "exit_code": 0,
+  "passed": 22,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 782 filtered out; finished in 35.85s"
+  ],
+  "inputs": "rust-r4-inputs.json",
+  "inputs_sha256": "3297341f77262ee544c839831a0d7f2b12e89a96ef4ce967b6a6efc538ca83e8",
+  "log": "rust-r4-check-3.log",
+  "log_sha256": "d5f7e3e40ea5b93921201dc58e7d7039f4a74b8dfc4dc2ebcb8d1fd90147cba8"
+}
