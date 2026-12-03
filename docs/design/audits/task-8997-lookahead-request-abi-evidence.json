@@ -1,0 +1,1032 @@
+{
+  "task": {
+    "id": 8997,
+    "public_id": "mettail-m1-lookahead-request-abi",
+    "plan_progress": 31780
+  },
+  "status": "incomplete_source_publication_dependency",
+  "scope": "Versioned request context retains installed authority, expected sort/context, exact locator, and stable owner commitment. Existing refusal checks precede exploration and each publication commit.",
+  "implementation_change": "None. This record binds existing implementation and tests to the finite component.",
+  "proof_reuse": {
+    "source": "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v",
+    "sha256": "f2769a9841a8bfcb3de5719ab9439c80f6aefec95d460492e927f336c1b3d219",
+    "map": "docs/design/audits/installed-lookahead-demo-proof-property-evidence.json",
+    "map_sha256": "3f60158227f9451fd8b60bd04c40d8468d1c28d5e089c70bbd7b9fca2dba90ee",
+    "map_commit": "b4de4231feabfd1b1a056609208512b7e78585ac",
+    "prior_progress": 17382,
+    "recorded_formal_manifest": "NODE/target/verification/resume-253006b4/logs/m1-lookahead-map-formal/manifest.json",
+    "recorded_formal_manifest_sha256": "dae5af8924353f17537bcb31b68314baaa7407c3f05f68800abed7b83bf5d80f",
+    "formal_manifest_present": false,
+    "recorded_execution": "110 speculation tests passed, including all existing server properties. Original log is absent at its recorded path.",
+    "recorded_execution_log_sha256": "947f11803aa61dbffd8420da356a2b8b93220387b69f4620340c6b779fa63937",
+    "limits": "The committed map retains prior successful compile, assumptions, and kernel results. No proof rerun. CompleteRoster and HostChecker remain hypotheses. Multi-slot execution and Observe policy remain separate obligations."
+  },
+  "acceptance_mapping": [
+    {
+      "requirement": "Versioned requests retain exact owner claims and keep legacy data separate.",
+      "implementation": [
+        "lookahead::spec_envelope_v2",
+        "lookahead::spec_envelope_v3",
+        "server::admit_subject"
+      ],
+      "reused_declarations": [
+        "legacy_installed_subject_is_never_authorized",
+        "legacy_host_or_static_request_is_preserved",
+        "request_channel_separates_legacy_data_from_v2_envelopes"
+      ],
+      "tests": [
+        "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint",
+        "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+        "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+        "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first"
+      ],
+      "status": "partial_existing_producer_failure",
+      "failed_tests": [
+        "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint"
+      ],
+      "passed_tests": [
+        "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+        "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+        "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first"
+      ]
+    },
+    {
+      "requirement": "Admission checks exact paths, locators, owner handles, category/sort, and context before exploration.",
+      "implementation": [
+        "server::admit_subject",
+        "server::admit_top_level_subject",
+        "server::admit_binding"
+      ],
+      "reused_declarations": [
+        "path_eqb_eq",
+        "binding_matches_preserves_path",
+        "bindings_match_exact_paths",
+        "admitted_installed_envelope_has_exact_canonical_paths",
+        "admitted_binding_has_unique_live_authority",
+        "direct_lexical_request_admits_exact_selector",
+        "received_request_needs_explicit_owner_binding",
+        "forged_ambiguous_and_mismatched_bindings_refuse",
+        "locator_eqb_exact",
+        "locator_domains_disjoint"
+      ],
+      "tests": [
+        "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+        "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+        "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+        "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new"
+      ],
+      "status": "partial_existing_producer_failure",
+      "limits": "The positive execution domain remains one closed root or one exact top-level guest. The broader composite acceptance premise does not establish multi-slot execution.",
+      "failed_tests": [
+        "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator"
+      ],
+      "passed_tests": [
+        "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+        "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+        "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new"
+      ]
+    },
+    {
+      "requirement": "The request retains the sealed handle, exact installed owner, and owned subject.",
+      "implementation": [
+        "AdmittedLookaheadBinding",
+        "LookaheadRequest::with_installed_bindings",
+        "installed_provider::live_owner",
+        "server::take_envelope_subject"
+      ],
+      "reused_declarations": [
+        "admitted_binding_has_unique_live_authority",
+        "binding_matches_preserves_path"
+      ],
+      "tests": [
+        "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+        "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+        "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new"
+      ],
+      "status": "partial_existing_producer_failure",
+      "limits": "The retained InstalledLanguage Arc owns the stable InstallCommitment. Its fingerprint identifies the owner but grants no authority.",
+      "failed_tests": [
+        "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator"
+      ],
+      "passed_tests": [
+        "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+        "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new"
+      ]
+    },
+    {
+      "requirement": "Revoked or insufficient rights refuse admission. Live authority is checked at publication.",
+      "implementation": [
+        "language_install::RholangLanguageRuntime::resolve",
+        "server::InstalledLookaheadPublication::with_commit",
+        "InstalledLanguageTable::with_authorized_batch"
+      ],
+      "reused_declarations": [
+        "revoked_and_unfunded_rights_refuse",
+        "rejected_current_authority_cannot_publish",
+        "published_traces_rechecked_live",
+        "revoked_at_publication_discards_complete_traces"
+      ],
+      "tests": [
+        "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+        "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit"
+      ],
+      "status": "passed_scoped_checks",
+      "limits": "The model right-funding premise does not reinstate host admission charges. The tested publication right is Reduce. Observe policy remains separate.",
+      "failed_tests": [],
+      "passed_tests": [
+        "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+        "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit"
+      ]
+    }
+  ],
+  "funding_policy": {
+    "decision": "DR131",
+    "source": "rholang-runtime/src/speculation/server.rs::admit_binding",
+    "behavior": "Admission does not charge host work. Zero host funding alone does not refuse admission. Semantic-policy limits remain enforced.",
+    "properties": [
+      "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+      "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context"
+    ]
+  },
+  "execution": {
+    "status": "completed_with_failures",
+    "expected_distinct_tests": 12,
+    "checks": [
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      },
+      {
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1
+      }
+    ],
+    "properties": [
+      {
+        "selector": "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+        "cases": 128,
+        "status": "failed_before_generated_cases",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-4.json",
+        "observed_generated_cases": 0
+      },
+      {
+        "selector": "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint",
+        "cases": 128,
+        "status": "failed_before_generated_cases",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-5.json",
+        "observed_generated_cases": 0
+      },
+      {
+        "selector": "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "cases": 128,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-6.json"
+      },
+      {
+        "selector": "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+        "cases": 256,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-7.json"
+      },
+      {
+        "selector": "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit",
+        "cases": 32,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-8.json"
+      },
+      {
+        "selector": "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+        "cases": 128,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-9.json"
+      },
+      {
+        "selector": "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-10.json"
+      },
+      {
+        "selector": "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-11.json"
+      },
+      {
+        "selector": "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-12.json"
+      },
+      {
+        "selector": "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-13.json"
+      },
+      {
+        "selector": "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-14.json"
+      },
+      {
+        "selector": "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first",
+        "cases": null,
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-15.json"
+      }
+    ],
+    "receipts": [
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-4.json",
+        "receipt_sha256": "57ab9bcffbda02de20958d033692043b0b38879609dd5654fd2f1a9498483b52",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796332962.9477265,
+        "seconds": 721.941,
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "source_unchanged": true,
+        "status": "failed",
+        "summaries": [
+          "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 803 filtered out; finished in 3.02s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-4.log",
+        "log_sha256": "a6b3d03bfc0f325147304e0ade4a64e158be9df23584ab9fb307c1001e288a93"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-5.json",
+        "receipt_sha256": "f83546764339a216233e8961adf92ea79fcb89bb9078094892227a7321169ad4",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333684.8893821,
+        "seconds": 3.753,
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "source_unchanged": true,
+        "status": "failed",
+        "summaries": [
+          "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 803 filtered out; finished in 3.13s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-5.log",
+        "log_sha256": "b3de3f99a7770a4b2451829f9f75ad54ccbb8d69e4542210dea80552083dd6c1"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-6.json",
+        "receipt_sha256": "229f91e501da17aeb95320d373ab16b6e53743f81c1029c215d7ca1104303644",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333688.6427937,
+        "seconds": 3.116,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 2.68s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-6.log",
+        "log_sha256": "db696d04500e13b63737cb7e423f68e345d46cf8a4f358868be03eb070896a8f"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-7.json",
+        "receipt_sha256": "09801bcf49b75f937904ab07670eb46747d4b85e086346b4ac35836af870f9f2",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333691.7594743,
+        "seconds": 7.234,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 6.83s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-7.log",
+        "log_sha256": "21432b681ae89aa25a4764c319194faa4613d5ffeb0944433336788e899bddd2"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-8.json",
+        "receipt_sha256": "fae755874ccfad2b26e97ab583555a42c398c5d66bb5f05def1167aafbe21cd2",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333698.9939382,
+        "seconds": 72.744,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 72.32s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-8.log",
+        "log_sha256": "c95dd82898b0d93ae82ee1994ccc768b95f3d0b0c36f09579ad9f6f8eb16d7d8"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-9.json",
+        "receipt_sha256": "04dedf301bb1f83caf9512b3cc098c82c26b9ed6dda5ba63e6ec79b4fd38c1c5",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333771.7381573,
+        "seconds": 0.454,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.04s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-9.log",
+        "log_sha256": "1aeba7a0a3d753f3292dfe5dfdd3062b582dee88b4f37f1cf1440eb41c6e661b"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-10.json",
+        "receipt_sha256": "05dc4e7e7bc4124ab991bfd824a71267ee262c39ffd52f9ccbd70aadd9421ec8",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333772.1921716,
+        "seconds": 0.397,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.00s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-10.log",
+        "log_sha256": "21ee498c0b3eb45a3c8cc36c33f7e1c4f204d5c25aca24e99c8cae3b0a00a2f8"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-11.json",
+        "receipt_sha256": "d510860262aaddd3a002dde45a003607d07e9def9dc210036fe869ba9c7302ee",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333772.5893006,
+        "seconds": 0.405,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.00s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-11.log",
+        "log_sha256": "806dbbd4ac074fa18041f639a99069fcb839d1fbb562790620448a75ff335573"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-12.json",
+        "receipt_sha256": "1b836ee592093a5f3b38506ba65575ce7a901025723e4cfa10a998d58388e378",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333772.9949796,
+        "seconds": 0.401,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.00s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-12.log",
+        "log_sha256": "528fc3a15826c3bd672b88fb81f72e557c90eb1f1ac676441a88c8dbdf36f7f2"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-13.json",
+        "receipt_sha256": "030c0084f96427f5c8cabd03fcbe17470512914eab9e55bb0f2b264f49ca0472",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333773.3958018,
+        "seconds": 0.422,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.01s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-13.log",
+        "log_sha256": "95453a2ce7d365a30c5dc42ef6b49ff11034d932d91ae9b94daf3047521c5180"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-14.json",
+        "receipt_sha256": "8e61693fbf2f8a3973d19556b4e1924307387f89a83a06c5e550038874d1acb9",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333773.8179321,
+        "seconds": 0.401,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.00s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-14.log",
+        "log_sha256": "aaf27cfade7d426f428f2281d62ac24b59d5d0985fa61233a17182a0b0a7d80b"
+      },
+      {
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-15.json",
+        "receipt_sha256": "a17f53793cecdb92b14a49582a2940282d07cc4b07f0f83e06ee2fad7e30e0a5",
+        "task": 8997,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+        "started_at": 1796333774.2188735,
+        "seconds": 0.398,
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "source_unchanged": true,
+        "status": "passed",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.00s"
+        ],
+        "inputs": "rust-r1-inputs.json",
+        "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+        "log": "rust-r1-check-15.log",
+        "log_sha256": "04f72111f0c2c7173cd318b0a5c340a4d6e1bdf73cbe051e87c5bad60f522d4e"
+      }
+    ],
+    "distinct_tests": 12,
+    "passed": 10,
+    "failed": 2,
+    "batch_exit_code": 1,
+    "inputs": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-inputs.json",
+      "sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a"
+    },
+    "summary": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-summary.json",
+      "sha256": "a07ade6bb2bf1ea22541b11c453eb73de8a09215fd9dac0d3a6bbf9d0893adde"
+    },
+    "resource_policy": {
+      "memory.max": "15032385536",
+      "memory.swap.max": "0"
+    }
+  },
+  "source_sha256": {
+    "Cargo.toml": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+    "Cargo.lock": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+    "rust-toolchain.toml": "762cc8bb4d962c7964cdd289dcf325798e31b531268cbebedbc04cf63efb098b",
+    "grammar-core/Cargo.toml": "81302d1e016bad6d90b5971a8ff37329a88ae0db8a4a7fa2914d60471303bb05",
+    "prattail/Cargo.toml": "7f797d57270f657d428924e068e9acc420281dc832d359052c751595916d90e3",
+    "runtime/Cargo.toml": "f918eae2bd921e74052d72222f9f84c0142952c8750ff88b339116c1fd5f58ef",
+    "rholang-runtime/Cargo.toml": "8085cf14d2e69057aadcb85fb4074e8acb21667aee90d7a15a9cae1e190ebd86",
+    "dovetail-runtime/Cargo.toml": "228e410750ff093ae466550f1f22233b2bc26d91987c09d31b6bebfe374e9866",
+    "rholang-runtime/src/lookahead.rs": "9a27978dd917614dd645b14efbe16c034b56a41e10c54b9297d5b0e8adbcf66c",
+    "rholang-runtime/src/speculation.rs": "1705a406ecef121e877330049859eba8de35047072cd98474b20a6f5eafefa1b",
+    "rholang-runtime/src/speculation/server.rs": "6e7cadb914f34d94be4d2afbcda008be97a3b560ea4b42bed030e5aeb0fd4ae0",
+    "rholang-runtime/src/speculation/service.rs": "9a879f355021968cf584a159cead916b72e2ed705f1c35aa8912cf4b26a05c6a",
+    "rholang-runtime/src/speculation/occurrences.rs": "9321765e2b71451dbb71f5953ecde6f343a2d61fb31a2d205ebdfdbd94ffc9b5",
+    "rholang-runtime/src/speculation/installed_provider.rs": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb",
+    "rholang-runtime/src/speculation/search.rs": "f10c34142fb3f9054e7799281c9fe26344764d531b70af19b1ecc48d6cfa3353",
+    "rholang-runtime/src/speculation/delivery.rs": "8b6aedf23abc744b4ce50eee85ab4c3baf0df2fba5739430e3af8f2b19a196c2",
+    "rholang-runtime/src/language_install.rs": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+    "rholang-runtime/src/installed_flt.rs": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+    "rholang-runtime/src/installed_flt/argument_types.rs": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241",
+    "rholang-runtime/tests/fixtures/regex_extension.rho": "466ac1bb42d4752228e1e3769b896cd8ac6c28f707dc45f7625cb880f0adcf11",
+    "grammar-core/src/installed.rs": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a",
+    "grammar-core/src/capability.rs": "22e83ec7b34b51ad86759af36f30a6ed473bfcbc5e45b88ee8f2ac80fd3125a7",
+    "grammar-core/src/dynamic.rs": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d",
+    "grammar-core/src/runtime_source.rs": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360",
+    "grammar-core/src/runtime_source/view.rs": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c",
+    "grammar-core/src/lib.rs": "bc6e8882575719a2de156ae42d161f96be18c376fdb74df5e1a5e24d90265c52",
+    "grammar-core/src/guest_body.rs": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a",
+    "grammar-core/src/behavioral_pred.rs": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7",
+    "grammar-core/src/behavioral_pred/lifecycle.rs": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a",
+    "prattail/src/behavioral_pred.rs": "5fc37b821b51dfcd68328acad1ae5f09870e62ccfbfedc1350dac525934e4ec6",
+    "prattail/src/behavioral_pred/lifecycle.rs": "546dd72375ceb27c146cf6330b9666f6501d9d89b3844ec1b9c38690871e615c",
+    "prattail/src/wpda_runtime.rs": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be",
+    "runtime/src/behavioral_pred.rs": "7a43d1d56098e77017a3ba17f2b14166ca4e521a871f2bd92531bce6277d3db9",
+    "runtime/src/lib.rs": "0903b842b75a34627167b8dbde51a4d31d09b7c597bec6a22e999319778151b2",
+    "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v": "f2769a9841a8bfcb3de5719ab9439c80f6aefec95d460492e927f336c1b3d219",
+    "docs/design/audits/installed-lookahead-demo-proof-property-evidence.json": "3f60158227f9451fd8b60bd04c40d8468d1c28d5e089c70bbd7b9fca2dba90ee",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.toml": "2781b8d7573caa7b5bcd00cda169edfd19a713360a093e93aa2af7193eade409",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.lock": "a07c9af8130d000c6f62372b234ab339f1d6b288d3e99a3e58a2da8310874f0b",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml": "04cf6f36472d50b93fc1846a7f077753d1f511c4db8f2411e96e37aa9157918b",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/Cargo.toml": "60626b779eb97b60b616a2eb89461477008b0ec3646aa638d3a53b729e694547",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/build.rs": "f66aa4dad56b03ee27e08c75432cf67615fb2f9c91bc17553d6a41dcba756c2f",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/src/rust/interpreter/contract_call.rs": "731c19e1a9dba0914a1bada780a15a7689d35f6e36982902bee518f46a3041eb",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/src/rust/interpreter/storage/charging_rspace.rs": "16c19c9563797090234432dbbc4ac6de442366115b68c0e5ac5ee86fe3da0c88",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/rspace.rs": "32d980bead926c6b0b232cd33434d7e718d3b61a3ad497b4adbba36cbbc23926",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/rspace_interface.rs": "367d437c59be621af35a9ab910fae12ab0320f964fe56614b482bdc739e27494"
+  },
+  "shared_dependency_change": {
+    "task": 14787,
+    "description": "The shared batch includes the applied passive-record relocation. Hashes include its production records, operations, and re-exports.",
+    "paths": [
+      "grammar-core/src/lib.rs",
+      "grammar-core/src/guest_body.rs",
+      "grammar-core/src/behavioral_pred.rs",
+      "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "prattail/src/behavioral_pred.rs",
+      "prattail/src/behavioral_pred/lifecycle.rs",
+      "prattail/src/wpda_runtime.rs",
+      "runtime/src/behavioral_pred.rs",
+      "runtime/src/lib.rs"
+    ]
+  },
+  "limits": [
+    "Original formal and execution logs are absent at their recorded paths. The committed evidence retains their hashes and reported results.",
+    "The current principal model hash matches the historical evidence. No proof was rerun.",
+    "CompleteRoster, pure-step, and HostChecker remain model hypotheses. The model does not establish full Rust refinement.",
+    "Nested or transported guests, multi-slot execution, Observe policy, and final campaign verification remain outside this finite output."
+  ],
+  "failure_boundary": {
+    "error": "Reflection(SourceValuePublication)",
+    "fixed_input": {
+      "language": "Regex",
+      "category": "Pattern",
+      "text": "a+",
+      "holes": [],
+      "fills": {}
+    },
+    "assertion_lines": [
+      2137,
+      2324
+    ],
+    "test_source": "rholang-runtime/src/speculation/server.rs",
+    "trace": [
+      "installed_flt_adapter_fixture",
+      "RholangLanguageRuntime::construct_template",
+      "construct_template_with_budget",
+      "dynamic_template_hole_categories(&first.syntax, 0)",
+      "DynamicValue::Source refusal"
+    ],
+    "refusal_source": "rholang-codegen/src/dynamic_reflection.rs:149",
+    "generated_case_status": "Both failures occur before TestRunner execution. No generated counterexample or minimized seed exists.",
+    "owner": {
+      "task": 14785,
+      "public_id": "mettail-m1-live-source-par-publication",
+      "parent": 14586,
+      "prerequisite": 14783
+    },
+    "interpretation": "The existing live source-publication boundary fails before ABI admission. These results do not establish an ABI defect.",
+    "dependency": {
+      "relation_id": 16609,
+      "relation": "depends_on",
+      "satisfaction_gate": "claimed_done"
+    },
+    "diagnosis_source_sha256": {
+      "rholang-codegen/src/dynamic_reflection.rs": "b6831c9a23397207b19b2ee0b94130c6b579f40da6ac79d9ae5fde68580e510f",
+      "rholang-runtime/src/language_install.rs": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+      "prattail/src/wpda_owned/actions/provider.rs": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d",
+      "prattail/src/wpda_owned/actions/provider/retained.rs": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145"
+    },
+    "progress": [
+      31792,
+      31793
+    ]
+  },
+  "retry_policy": "Retain the ten passing checks. Rerun only the two failed checks after14785 is complete, unless relevant source changes require further checks.",
+  "completion": "No completion claim. Both original assertions and failed receipts remain unchanged."
+}

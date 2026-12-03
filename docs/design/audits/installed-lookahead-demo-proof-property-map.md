@@ -37,7 +37,22 @@ Model declarations: `path_eqb_eq`, `binding_matches_preserves_path`, `bindings_m
 
 Production seam: [exact occurrence scanning](../../../rholang-runtime/src/speculation/occurrences.rs), `server::admit_binding`, and the installed language table's live authorization. The generated `exact_top_level_locator_splits_and_rejoins` and `nested_reflected_guest_never_disappears_from_the_scan` properties cover exact v3 location and fail-closed nested scanning.
 
-`generated_top_level_admission_requires_exact_live_owner_and_locator` checks 128 placements with valid and forged handles, exact and wrong indices, categories, contexts, and reflected-language commitments. It also refuses missing, duplicated, nested, and unfunded guests. `generated_native_owner_admission_requires_exact_handle_sort_path_and_context` checks 128 native String values with valid and forged handles, wrong category and carrier sort, non-root, duplicate and overlapping paths, nonzero context, and zero host funding. `generated_native_admission_rechecks_reduce_right_and_revocation_generation` checks 128 generated values before revocation against full and attenuated rights, then 128 values after reinstallation against stale and fresh generations. The `admission` test group passed 16/16 after these additions.
+`generated_top_level_admission_requires_exact_live_owner_and_locator` checks 128 placements with valid and forged handles, exact and wrong indices, categories, contexts, and reflected-language commitments. It also refuses missing, duplicated, and nested guests. `generated_native_owner_admission_requires_exact_handle_sort_path_and_context` checks 128 native String values with valid and forged handles, wrong category and carrier sort, non-root, duplicate and overlapping paths, nonzero context, and zero host funding. `generated_native_admission_rechecks_reduce_right_and_revocation_generation` checks 128 generated values before revocation against full and attenuated rights, then 128 values after reinstallation against stale and fresh generations. The `admission` test group passed 16/16 after these additions.
+
+Admission does not charge host work under decision DR131.
+Zero host funding does not by itself refuse admission.
+Semantic-policy limits remain enforced.
+
+Task 8997 retains this request ABI boundary without a production change.
+Its [component evidence](task-8997-lookahead-request-abi-evidence.json) maps the exact authority requirements to twelve existing tests.
+The current run passed ten tests and failed two fixture constructions.
+Both failures report `SourceValuePublication` for the fixed Regex source `a+`.
+The failures occur before generated cases or ABI admission.
+Task 14785 owns this live source-publication boundary under parent 14586.
+Task 8997 remains open and depends on 14785 reaching `claimed_done`.
+Retain the ten passing checks.
+Rerun the two failed checks after the producer repair, unless relevant source changes require further checks.
+The record reuses the prior checked model and states the limits of the retained historical evidence.
 
 `native_root_rejects_forged_and_revoked_installed_owner_handles`, `top_level_guest_admission_requires_exact_locator_and_live_owner`, and `versioned_request_enforces_exact_ordered_binding_paths` remain complementary examples. The model's two-child *acceptance* example is outside the admitted demo domain; the demo refuses it, and multi-slot acceptance requires the later locator/provenance refinement. The model's `need_observe` parameter is not proof that every published Rust result currently checks `Observe`; the precise `Reduce`/`Observe` publication policy remains a separate authority obligation.
 

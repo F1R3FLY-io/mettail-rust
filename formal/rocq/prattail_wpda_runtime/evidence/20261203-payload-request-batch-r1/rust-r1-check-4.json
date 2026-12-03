@@ -1,0 +1,34 @@
+{
+  "task": 8997,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+  "started_at": 1796332962.9477265,
+  "seconds": 721.941,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 1,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [
+    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 803 filtered out; finished in 3.02s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+  "log": "rust-r1-check-4.log",
+  "log_sha256": "a6b3d03bfc0f325147304e0ade4a64e158be9df23584ab9fb307c1001e288a93"
+}
