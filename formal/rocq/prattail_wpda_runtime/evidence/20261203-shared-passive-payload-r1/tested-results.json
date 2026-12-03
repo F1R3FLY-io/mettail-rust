@@ -1,0 +1,116 @@
+{
+  "task_id": 14787,
+  "status": "passed",
+  "passed": 14,
+  "failed": 0,
+  "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+  "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-inputs.json",
+  "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "checks": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-1.json",
+      "receipt_sha256": "ba64699ebe810cffc9b1616bbc781d877e5fb310540f365b876b2d68e3899c67",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-1.log",
+      "log_sha256": "97404128cdbbeb1c8054b9ca6adc5a32e1de8d8a98b0e1e4c20bfa30ee9cc484",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_predicate_lifecycle",
+        "--",
+        "--test-threads=1"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "seconds": 41.992,
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-2.json",
+      "receipt_sha256": "98f3e1cbdfda96a9282a1fd4a6a0140c8fb082e51068e9313d55313cfbcac623",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-2.log",
+      "log_sha256": "ddd4e5d0e328cf4a80337cf5a14141e544ada925b1de3b32616a6846bebdf515",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_lowering_snapshot",
+        "--",
+        "--test-threads=1"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "seconds": 0.754,
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-3.json",
+      "receipt_sha256": "cdd5724d58de0431eb8aaef1ada59aa38c35d61a5e2a7212be8635a49f5946de",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-3.log",
+      "log_sha256": "69029895bede5a77860503a6391afed21fdad7d54707ee72920d038c1779d323",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "behavioral_pred::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "seconds": 56.821,
+      "source_unchanged": true
+    }
+  ],
+  "source_hashes": {
+    "grammar-core/src/behavioral_pred.rs": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7",
+    "grammar-core/src/behavioral_pred/lifecycle.rs": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a",
+    "grammar-core/src/guest_body.rs": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a",
+    "grammar-core/src/lib.rs": "bc6e8882575719a2de156ae42d161f96be18c376fdb74df5e1a5e24d90265c52",
+    "prattail/src/behavioral_pred.rs": "5fc37b821b51dfcd68328acad1ae5f09870e62ccfbfedc1350dac525934e4ec6",
+    "prattail/src/behavioral_pred/lifecycle.rs": "546dd72375ceb27c146cf6330b9666f6501d9d89b3844ec1b9c38690871e615c",
+    "prattail/src/wpda_runtime.rs": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be",
+    "prattail/tests/behavioral_lowering_snapshot.rs": "4a0e7db1ad573a5c42416bf504b376f791b769c27a16e0add9f42f1eab377bc3",
+    "prattail/tests/behavioral_predicate_lifecycle.rs": "9aab4afb9a3617d52909d7da77c71b62281a4bd4f4d7f6dccbbd733d8a7c8559",
+    "runtime/src/behavioral_pred.rs": "7a43d1d56098e77017a3ba17f2b14166ca4e521a871f2bd92531bce6277d3db9",
+    "runtime/src/lib.rs": "0903b842b75a34627167b8dbde51a4d31d09b7c597bec6a22e999319778151b2"
+  },
+  "unchanged_oracle": {
+    "path": "prattail/tests/support/behavioral_pred_recursive_oracle.rs",
+    "sha256": "bf63cca5e12b02cec6cd2177886497c76c5ab8aa6b92daf61a04f175c29b6ed3"
+  },
+  "original_model": {
+    "path": "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v",
+    "sha256": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1",
+    "laws": [
+      "paid_argument_success_is_exact",
+      "cloning_argument_is_identity",
+      "cloning_domain_is_identity",
+      "matching_variable_uses_replacement",
+      "string_literal_never_substitutes",
+      "named_domain_never_substitutes",
+      "enumerated_domain_preserves_argument_order",
+      "existing_drop_event_counts_have_compositional_credit",
+      "credits_add_over_private_result_forests"
+    ],
+    "scope": "Flat argument/domain recipes and conditional cleanup-credit arithmetic only.",
+    "receipt": null,
+    "receipt_limit": "No matching historical receipt was located in the bounded formal evidence search. No full recursive lifecycle proof is claimed. No proof was run."
+  },
+  "scope": "Only sealed checks1\u20133 belong to this result. The shared input manifest contains other planned checks, whose results are excluded.",
+  "prior_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/source-manifest.json",
+  "prior_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/source-correspondence.json"
+}

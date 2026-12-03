@@ -2,7 +2,9 @@
 mod recursive_oracle;
 
 use mettail_prattail::behavioral_algebra::BehavioralFormula;
-use mettail_prattail::behavioral_pred::{BehavioralPred, PredArg, QuantifiedDomain, Quantifier};
+use mettail_prattail::behavioral_pred::{
+    BehavioralPred, BehavioralPredDecider, PredArg, QuantifiedDomain, Quantifier,
+};
 use recursive_oracle::representative_cases;
 use std::cmp::Ordering;
 use std::collections::hash_map::DefaultHasher;
@@ -259,4 +261,40 @@ fn dismantle_not_formula(formula: BehavioralFormula, expected_depth: usize) {
         }
     }
     assert_eq!(depth, expected_depth);
+}
+
+#[test]
+fn shared_passive_payload_old_paths_preserve_type_identity() {
+    let _: fn(
+        mettail_grammar_core::BehavioralPred,
+    ) -> mettail_prattail::behavioral_pred::BehavioralPred = |value| value;
+    let _: fn(
+        mettail_prattail::behavioral_pred::BehavioralPred,
+    ) -> mettail_runtime::BehavioralPred = |value| value;
+    let _: fn(mettail_grammar_core::PredArg) -> mettail_prattail::behavioral_pred::PredArg =
+        |value| value;
+    let _: fn(mettail_prattail::behavioral_pred::PredArg) -> mettail_runtime::PredArg =
+        |value| value;
+    let _: fn(
+        mettail_grammar_core::QuantifiedDomain,
+    ) -> mettail_prattail::behavioral_pred::QuantifiedDomain = |value| value;
+    let _: fn(
+        mettail_prattail::behavioral_pred::QuantifiedDomain,
+    ) -> mettail_runtime::QuantifiedDomain = |value| value;
+    let _: fn(mettail_grammar_core::Quantifier) -> mettail_prattail::behavioral_pred::Quantifier =
+        |value| value;
+    let _: fn(mettail_prattail::behavioral_pred::Quantifier) -> mettail_runtime::Quantifier =
+        |value| value;
+    let _: fn(
+        mettail_grammar_core::GuestBodyData,
+    ) -> mettail_prattail::wpda_runtime::GuestBodyData = |value| value;
+    let _: fn(
+        mettail_grammar_core::GuestBodyHole,
+    ) -> mettail_prattail::wpda_runtime::GuestBodyHole = |value| value;
+    let _: fn(
+        mettail_grammar_core::GuestBodyPiece,
+    ) -> mettail_prattail::wpda_runtime::GuestBodyPiece = |value| value;
+    let _: fn(
+        mettail_grammar_core::GuestBodySourceRange,
+    ) -> mettail_prattail::wpda_runtime::GuestBodySourceRange = |value| value;
 }

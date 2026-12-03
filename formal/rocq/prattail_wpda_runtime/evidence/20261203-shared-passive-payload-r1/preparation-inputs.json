@@ -1,0 +1,121 @@
+{
+  "base_commit": "1ff250c916e280cb63d8ca2f06b603dd64d14c22",
+  "executed_command": "python3 target/scratch/14787/package.py",
+  "working_directory": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang",
+  "preparation_script": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/prepare_prior.py",
+    "sha256": "20cdf2a0c19cae0edc615b2c6e22d2ea6ebe6d2c5f63c1618a8433de7b4a4db6"
+  },
+  "input_layout": {
+    "prior": "prior/<original path> and prior/<section name>.txt",
+    "proposed": "rust/<proposed path>",
+    "gate": "prior-equivalence-gate.json"
+  },
+  "original_sources": {
+    "grammar-core/src/lib.rs": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7",
+    "prattail/src/behavioral_pred.rs": "a7f1da73adecb5f13bbb8067a13947162b06170d9da3aab2f6075109f94baa70",
+    "prattail/src/behavioral_pred/lifecycle.rs": "8aee6a31074fa0452b02bfeb830f667f1c51688e59094d7f371d42eb456db942",
+    "prattail/src/wpda_runtime.rs": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd",
+    "runtime/src/behavioral_pred.rs": "a37e84845c6f50cc11d63e9c80344f840b0fdd927ec0b260a910fc554cb50100",
+    "runtime/src/lib.rs": "49a652be1889a1f8800f73eccd1cc63801ad2095e98c45593e3be267c9c0475a",
+    "prattail/tests/behavioral_predicate_lifecycle.rs": "f482b58eb83ee0140f8741e28741023884476f430581e4cecadfee10b6b0a791",
+    "prattail/tests/behavioral_lowering_snapshot.rs": "18b920fd01f70cdddd75d446095faf498245f943839645678bac156e34b60c94",
+    "prattail/tests/support/behavioral_pred_recursive_oracle.rs": "bf63cca5e12b02cec6cd2177886497c76c5ab8aa6b92daf61a04f175c29b6ed3",
+    "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1"
+  },
+  "original_sections": [
+    {
+      "name": "predicate_records_and_independent_methods",
+      "original": "prattail/src/behavioral_pred.rs",
+      "proposed": "grammar-core/src/behavioral_pred.rs",
+      "original_section_sha256": "65d2403558493a02a3ccc9048f92903c2086dd297696b9c9082d321f394bee0b",
+      "allowed_change": "Exact bytes, including declarations, method bodies, and existing comments."
+    },
+    {
+      "name": "predicate_bound_term_domain_and_display",
+      "original": "prattail/src/behavioral_pred.rs",
+      "proposed": "grammar-core/src/behavioral_pred.rs",
+      "original_section_sha256": "86eb432d2a0fcb78253654478519564645f8b83bfe1a0c84e6d3264a1cb353af",
+      "allowed_change": "Exact bytes. BoundTerm remains a no-op for host variables."
+    },
+    {
+      "name": "independent_lifecycle_worker",
+      "original": "prattail/src/behavioral_pred/lifecycle.rs",
+      "proposed": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "original_section_sha256": "7c09d39ca51b969eaa11f48c580ea65e8badaa1b2535089906b4f535c7d9b1a9",
+      "allowed_change": "Exact bytes from RebuildTask through collect_arg. No scheduling, allocation, refusal, or cleanup changes."
+    },
+    {
+      "name": "guest_records",
+      "original": "prattail/src/wpda_runtime.rs",
+      "proposed": "grammar-core/src/guest_body.rs",
+      "original_section_sha256": "871ff2577322b042169d12fe5741528d6fd8bf22a2a57f9fc7d57f79364e243c",
+      "allowed_change": "Exact bytes. The preceding ActionArg documentation remains at the old public reexport."
+    },
+    {
+      "name": "decider_lowering_worker",
+      "original": "prattail/src/behavioral_pred/lifecycle.rs",
+      "proposed": "prattail/src/behavioral_pred/lifecycle.rs",
+      "original_section_sha256": "d9b3c4343b0f3e879c62f083d9fc63a6f79670908380f9dc7789d66d5051808b",
+      "allowed_change": "Only PredArg::to_arg -> super::to_arg and QuantifiedDomain::to_qdomain -> super::to_qdomain."
+    }
+  ],
+  "proposed_sources": [
+    {
+      "path": "grammar-core/src/behavioral_pred.rs",
+      "original_sha256": null,
+      "draft_sha256": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "original_sha256": null,
+      "draft_sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a"
+    },
+    {
+      "path": "grammar-core/src/guest_body.rs",
+      "original_sha256": null,
+      "draft_sha256": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a"
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "original_sha256": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7",
+      "draft_sha256": "bc6e8882575719a2de156ae42d161f96be18c376fdb74df5e1a5e24d90265c52"
+    },
+    {
+      "path": "prattail/src/behavioral_pred.rs",
+      "original_sha256": "a7f1da73adecb5f13bbb8067a13947162b06170d9da3aab2f6075109f94baa70",
+      "draft_sha256": "5fc37b821b51dfcd68328acad1ae5f09870e62ccfbfedc1350dac525934e4ec6"
+    },
+    {
+      "path": "prattail/src/behavioral_pred/lifecycle.rs",
+      "original_sha256": "8aee6a31074fa0452b02bfeb830f667f1c51688e59094d7f371d42eb456db942",
+      "draft_sha256": "546dd72375ceb27c146cf6330b9666f6501d9d89b3844ec1b9c38690871e615c"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "original_sha256": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd",
+      "draft_sha256": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be"
+    },
+    {
+      "path": "prattail/tests/behavioral_lowering_snapshot.rs",
+      "original_sha256": "18b920fd01f70cdddd75d446095faf498245f943839645678bac156e34b60c94",
+      "draft_sha256": "4a0e7db1ad573a5c42416bf504b376f791b769c27a16e0add9f42f1eab377bc3"
+    },
+    {
+      "path": "prattail/tests/behavioral_predicate_lifecycle.rs",
+      "original_sha256": "f482b58eb83ee0140f8741e28741023884476f430581e4cecadfee10b6b0a791",
+      "draft_sha256": "9aab4afb9a3617d52909d7da77c71b62281a4bd4f4d7f6dccbbd733d8a7c8559"
+    },
+    {
+      "path": "runtime/src/behavioral_pred.rs",
+      "original_sha256": "a37e84845c6f50cc11d63e9c80344f840b0fdd927ec0b260a910fc554cb50100",
+      "draft_sha256": "7a43d1d56098e77017a3ba17f2b14166ca4e521a871f2bd92531bce6277d3db9"
+    },
+    {
+      "path": "runtime/src/lib.rs",
+      "original_sha256": "49a652be1889a1f8800f73eccd1cc63801ad2095e98c45593e3be267c9c0475a",
+      "draft_sha256": "0903b842b75a34627167b8dbde51a4d31d09b7c597bec6a22e999319778151b2"
+    }
+  ],
+  "limit": "The archived script checks the original MTL paths against their pinned hashes. It is an execution artifact, not a new portable checker. Reproduction requires the recorded original and proposed input layout."
+}

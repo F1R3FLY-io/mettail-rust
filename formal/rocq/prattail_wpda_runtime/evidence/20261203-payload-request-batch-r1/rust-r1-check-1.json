@@ -1,0 +1,30 @@
+{
+  "task": 14787,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--test",
+    "behavioral_predicate_lifecycle",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 5,
+  "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+  "started_at": 1796332863.3789682,
+  "seconds": 41.992,
+  "exit_code": 0,
+  "passed": 5,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "fc592838a71ff0eb9de80342b27756c290c96c64aad71ea252493acb036df96a",
+  "log": "rust-r1-check-1.log",
+  "log_sha256": "97404128cdbbeb1c8054b9ca6adc5a32e1de8d8a98b0e1e4c20bfa30ee9cc484"
+}

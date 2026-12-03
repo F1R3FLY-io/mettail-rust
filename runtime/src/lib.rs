@@ -229,7 +229,7 @@ pub mod formula_pda;
 pub mod behavioral_pred;
 pub use behavioral_pred::{
     clear_pred_fact_snapshot, evaluate_pred_with_bindings, set_pred_fact_snapshot, BehavioralPred,
-    PredArg, QuantifiedDomain, Quantifier,
+    BehavioralPredDecider, PredArg, QuantifiedDomain, Quantifier,
 };
 
 // Phase 7: refinement-type predicate registry + evaluator. Generated

@@ -1,0 +1,210 @@
+{
+  "task_id": 14787,
+  "task_public_id": "mettail-m1-shared-passive-payload-records",
+  "status": "validated",
+  "model": {
+    "path": "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v",
+    "sha256": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1",
+    "laws": [
+      "paid_argument_success_is_exact",
+      "cloning_argument_is_identity",
+      "cloning_domain_is_identity",
+      "matching_variable_uses_replacement",
+      "string_literal_never_substitutes",
+      "named_domain_never_substitutes",
+      "enumerated_domain_preserves_argument_order",
+      "existing_drop_event_counts_have_compositional_credit",
+      "credits_add_over_private_result_forests"
+    ],
+    "scope": "Flat argument/domain recipes and conditional cleanup-credit arithmetic only.",
+    "receipt": null,
+    "receipt_limit": "No matching historical receipt was located in the bounded formal evidence search. No full recursive lifecycle proof is claimed. No proof was run."
+  },
+  "prior_gate": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/prior-equivalence-gate.json",
+  "correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/source-correspondence.json",
+  "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/source-manifest.json",
+  "invariants": [
+    {
+      "operations": [
+        "record variants",
+        "field order",
+        "old public type identity"
+      ],
+      "evidence": [
+        "predicate_records_and_independent_methods",
+        "guest_records"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::shared_passive_payload_old_paths_preserve_type_identity"
+      ],
+      "limits": "Guest derives remain byte-identical. This component adds no guest parser or payload transport test."
+    },
+    {
+      "operations": [
+        "Clone",
+        "PartialEq",
+        "Eq",
+        "Ord",
+        "PartialOrd",
+        "Hash",
+        "Debug",
+        "Display",
+        "substitute_var",
+        "free_vars"
+      ],
+      "evidence": [
+        "independent_lifecycle_worker",
+        "predicate_bound_term_domain_and_display"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::iterative_behavioral_operations_match_the_recursive_oracle",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::behavioral_lifecycle_handles_depth_20k_on_a_256k_stack",
+        "prattail/src/behavioral_pred.rs::tests::"
+      ]
+    },
+    {
+      "operations": [
+        "try_clone_with",
+        "first refusal",
+        "source preservation",
+        "partial-result Drop",
+        "iterative Drop"
+      ],
+      "evidence": [
+        "independent_lifecycle_worker"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_clone_exact_admission_and_every_callback_refusal",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::behavioral_lifecycle_handles_depth_20k_on_a_256k_stack"
+      ]
+    },
+    {
+      "operations": [
+        "PredArg::substitute_var",
+        "QuantifiedDomain::substitute_var",
+        "flat formatting"
+      ],
+      "evidence": [
+        "predicate_records_and_independent_methods",
+        "predicate_bound_term_domain_and_display"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::iterative_behavioral_operations_match_the_recursive_oracle",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains"
+      ]
+    },
+    {
+      "operations": [
+        "BoundTerm::term_eq",
+        "BoundTerm::close_term",
+        "BoundTerm::open_term",
+        "BoundTerm::visit_vars",
+        "BoundTerm::visit_mut_vars"
+      ],
+      "evidence": [
+        "predicate_bound_term_domain_and_display"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::shared_passive_payload_old_paths_preserve_type_identity"
+      ],
+      "limits": "The no-op bodies move literally. The type-identity control is not a behavioral BoundTerm test. No dedicated historical BoundTerm test or receipt is claimed."
+    },
+    {
+      "operations": [
+        "to_behavioral_formula",
+        "behavioral_tier",
+        "to_arg",
+        "to_qdomain",
+        "to_qdomain_value"
+      ],
+      "evidence": [
+        "decider_lowering_worker",
+        "to_behavioral_formula",
+        "behavioral_tier",
+        "to_arg",
+        "to_qdomain",
+        "to_qdomain_value"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::iterative_behavioral_operations_match_the_recursive_oracle",
+        "prattail/tests/behavioral_lowering_snapshot.rs::tier_equivalence_over_corpus",
+        "prattail/tests/behavioral_lowering_snapshot.rs::h1_negated_relation_wraps_in_not",
+        "prattail/tests/behavioral_lowering_snapshot.rs::h5_top_lowers_to_formula_top",
+        "prattail/tests/behavioral_lowering_snapshot.rs::h6_ac_match_lowers_to_none",
+        "prattail/tests/behavioral_lowering_snapshot.rs::eval_agreement_relational_subset",
+        "prattail/tests/behavioral_lowering_snapshot.rs::eval_agreement_literal_enumerated_quantifiers"
+      ]
+    }
+  ],
+  "compatibility_limit": "External method-syntax callers must import BehavioralPredDecider for to_behavioral_formula and behavioral_tier. This is not complete source compatibility. The record reexports preserve type identity.",
+  "tests": {
+    "status": "passed",
+    "expected_test_count": 14,
+    "distribution": {
+      "lifecycle": 5,
+      "lowering_snapshot": 6,
+      "unit": 3
+    },
+    "commands": [
+      "cargo test --locked -p prattail --test behavioral_predicate_lifecycle -- --test-threads=1",
+      "cargo test --locked -p prattail --test behavioral_lowering_snapshot -- --test-threads=1",
+      "cargo test --locked -p prattail --lib behavioral_pred::tests:: -- --test-threads=1"
+    ],
+    "passed": 14,
+    "failed": 0,
+    "results": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/tested-results.json",
+    "receipts": [
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-1.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-2.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-payload-request-batch-r1/rust-r1-check-3.json"
+    ],
+    "source_unchanged": true
+  },
+  "unchanged_oracle": {
+    "path": "prattail/tests/support/behavioral_pred_recursive_oracle.rs",
+    "sha256": "bf63cca5e12b02cec6cd2177886497c76c5ab8aa6b92daf61a04f175c29b6ed3"
+  },
+  "reuse_limits": [
+    "No proof rerun.",
+    "No full recursive lifecycle receipt was located.",
+    "BehavioralFlatCopy covers flat recipes and conditional cleanup arithmetic only.",
+    "No source-capture, selector, evaluator, or stored-codec claim."
+  ],
+  "flat_law_test_mapping": [
+    {
+      "laws": [
+        "paid_argument_success_is_exact"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_clone_exact_admission_and_every_callback_refusal",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains"
+      ]
+    },
+    {
+      "laws": [
+        "cloning_argument_is_identity",
+        "cloning_domain_is_identity",
+        "matching_variable_uses_replacement",
+        "string_literal_never_substitutes",
+        "named_domain_never_substitutes",
+        "enumerated_domain_preserves_argument_order"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::iterative_behavioral_operations_match_the_recursive_oracle",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains"
+      ]
+    },
+    {
+      "laws": [
+        "existing_drop_event_counts_have_compositional_credit",
+        "credits_add_over_private_result_forests"
+      ],
+      "tests": [
+        "prattail/tests/behavioral_predicate_lifecycle.rs::checked_clone_exact_admission_and_every_callback_refusal",
+        "prattail/tests/behavioral_predicate_lifecycle.rs::behavioral_lifecycle_handles_depth_20k_on_a_256k_stack"
+      ],
+      "premise": "The original Rust event schedule remains unchanged. The arithmetic theorem does not establish that schedule or prove allocator behavior."
+    }
+  ]
+}

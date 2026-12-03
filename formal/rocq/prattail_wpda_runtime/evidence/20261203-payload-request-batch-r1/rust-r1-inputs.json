@@ -1,0 +1,341 @@
+{
+  "head": "038cdd2d6963fc3280fe44a7379f21f0b647538b",
+  "sources": {
+    ".cargo/config.toml": "3dbb6add6bc53dc207127c6cf29e302793457f15a15fab1af32afd8c3a4a8fbe",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.lock": "a07c9af8130d000c6f62372b234ab339f1d6b288d3e99a3e58a2da8310874f0b",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.toml": "2781b8d7573caa7b5bcd00cda169edfd19a713360a093e93aa2af7193eade409",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/Cargo.toml": "60626b779eb97b60b616a2eb89461477008b0ec3646aa638d3a53b729e694547",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/build.rs": "f66aa4dad56b03ee27e08c75432cf67615fb2f9c91bc17553d6a41dcba756c2f",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml": "04cf6f36472d50b93fc1846a7f077753d1f511c4db8f2411e96e37aa9157918b",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/src/rust/interpreter/contract_call.rs": "731c19e1a9dba0914a1bada780a15a7689d35f6e36982902bee518f46a3041eb",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/src/rust/interpreter/storage/charging_rspace.rs": "16c19c9563797090234432dbbc4ac6de442366115b68c0e5ac5ee86fe3da0c88",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/rspace.rs": "32d980bead926c6b0b232cd33434d7e718d3b61a3ad497b4adbba36cbbc23926",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/rspace_interface.rs": "367d437c59be621af35a9ab910fae12ab0320f964fe56614b482bdc739e27494",
+    "Cargo.lock": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+    "Cargo.toml": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+    "docs/design/audits/installed-lookahead-demo-proof-property-evidence.json": "3f60158227f9451fd8b60bd04c40d8468d1c28d5e089c70bbd7b9fca2dba90ee",
+    "dovetail-runtime/Cargo.toml": "228e410750ff093ae466550f1f22233b2bc26d91987c09d31b6bebfe374e9866",
+    "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1",
+    "formal/rocq/rho_bridge/theories/RholangInitialGraphResources.v": "5ad191bac0defcc18913204acee530fe2af6b3c2d16547dec0476fb0ec3878bb",
+    "formal/rocq/rho_bridge/theories/RholangPreparationReservation.v": "d9a93e0e537ec0152da469062585a519ae3949d0f8735bb409a86c07c1e568f0",
+    "formal/rocq/runtime_grammar/theories/InstalledLookaheadEveryTrace.v": "f2769a9841a8bfcb3de5719ab9439c80f6aefec95d460492e927f336c1b3d219",
+    "grammar-core/Cargo.toml": "81302d1e016bad6d90b5971a8ff37329a88ae0db8a4a7fa2914d60471303bb05",
+    "grammar-core/src/behavioral_pred.rs": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7",
+    "grammar-core/src/behavioral_pred/lifecycle.rs": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a",
+    "grammar-core/src/capability.rs": "22e83ec7b34b51ad86759af36f30a6ed473bfcbc5e45b88ee8f2ac80fd3125a7",
+    "grammar-core/src/dynamic.rs": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d",
+    "grammar-core/src/guest_body.rs": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a",
+    "grammar-core/src/installed.rs": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a",
+    "grammar-core/src/lib.rs": "bc6e8882575719a2de156ae42d161f96be18c376fdb74df5e1a5e24d90265c52",
+    "grammar-core/src/runtime_source.rs": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360",
+    "grammar-core/src/runtime_source/view.rs": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c",
+    "prattail/Cargo.toml": "7f797d57270f657d428924e068e9acc420281dc832d359052c751595916d90e3",
+    "prattail/src/behavioral_algebra.rs": "1d807bb269eca1f4a3d760b40eb7c45f7841da6278aa12849d41de595d8d4405",
+    "prattail/src/behavioral_pred.rs": "5fc37b821b51dfcd68328acad1ae5f09870e62ccfbfedc1350dac525934e4ec6",
+    "prattail/src/behavioral_pred/lifecycle.rs": "546dd72375ceb27c146cf6330b9666f6501d9d89b3844ec1b9c38690871e615c",
+    "prattail/src/lib.rs": "3052d84d9e3744fc8d9fbc7948621e2d9c8a6b57d61192ddcf8600e32fe2780f",
+    "prattail/src/symbolic.rs": "1f205fe7ac24e2c31f18b0711f6db53ddb4bd89479c6dd3bcf07872454fe0296",
+    "prattail/src/wpda_runtime.rs": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be",
+    "prattail/tests/behavioral_lowering_snapshot.rs": "4a0e7db1ad573a5c42416bf504b376f791b769c27a16e0add9f42f1eab377bc3",
+    "prattail/tests/behavioral_predicate_lifecycle.rs": "9aab4afb9a3617d52909d7da77c71b62281a4bd4f4d7f6dccbbd733d8a7c8559",
+    "prattail/tests/support/behavioral_pred_recursive_oracle.rs": "bf63cca5e12b02cec6cd2177886497c76c5ab8aa6b92daf61a04f175c29b6ed3",
+    "rholang-runtime/Cargo.toml": "8085cf14d2e69057aadcb85fb4074e8acb21667aee90d7a15a9cae1e190ebd86",
+    "rholang-runtime/src/installed_flt.rs": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+    "rholang-runtime/src/installed_flt/argument_types.rs": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241",
+    "rholang-runtime/src/language_install.rs": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+    "rholang-runtime/src/lookahead.rs": "9a27978dd917614dd645b14efbe16c034b56a41e10c54b9297d5b0e8adbcf66c",
+    "rholang-runtime/src/speculation.rs": "1705a406ecef121e877330049859eba8de35047072cd98474b20a6f5eafefa1b",
+    "rholang-runtime/src/speculation/delivery.rs": "8b6aedf23abc744b4ce50eee85ab4c3baf0df2fba5739430e3af8f2b19a196c2",
+    "rholang-runtime/src/speculation/installed_provider.rs": "0f60c0ebc0fe839e8fa205c2fc49cbe1f95bca96deb5a5ab47dffbf1f0013cfb",
+    "rholang-runtime/src/speculation/occurrences.rs": "9321765e2b71451dbb71f5953ecde6f343a2d61fb31a2d205ebdfdbd94ffc9b5",
+    "rholang-runtime/src/speculation/search.rs": "f10c34142fb3f9054e7799281c9fe26344764d531b70af19b1ecc48d6cfa3353",
+    "rholang-runtime/src/speculation/server.rs": "6e7cadb914f34d94be4d2afbcda008be97a3b560ea4b42bed030e5aeb0fd4ae0",
+    "rholang-runtime/src/speculation/service.rs": "9a879f355021968cf584a159cead916b72e2ed705f1c35aa8912cf4b26a05c6a",
+    "rholang-runtime/tests/fixtures/regex_extension.rho": "466ac1bb42d4752228e1e3769b896cd8ac6c28f707dc45f7625cb880f0adcf11",
+    "runtime/Cargo.toml": "f918eae2bd921e74052d72222f9f84c0142952c8750ff88b339116c1fd5f58ef",
+    "runtime/src/behavioral_pred.rs": "7a43d1d56098e77017a3ba17f2b14166ca4e521a871f2bd92531bce6277d3db9",
+    "runtime/src/lib.rs": "0903b842b75a34627167b8dbde51a4d31d09b7c597bec6a22e999319778151b2",
+    "rust-toolchain.toml": "762cc8bb4d962c7964cdd289dcf325798e31b531268cbebedbc04cf63efb098b"
+  },
+  "checks": [
+    {
+      "task": 14787,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_predicate_lifecycle",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 5
+    },
+    {
+      "task": 14787,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_lowering_snapshot",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 6
+    },
+    {
+      "task": 14787,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "behavioral_pred::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_top_level_admission_requires_exact_live_owner_and_locator",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_request_channels_keep_legacy_host_and_installed_authority_disjoint",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_native_owner_admission_requires_exact_handle_sort_path_and_context",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_native_admission_rechecks_reduce_right_and_revocation_generation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_installed_publication_checks_live_owner_at_the_rspace_commit",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::generated_v3_locator_decodes_only_canonical_single_expression_claims",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::versioned_request_enforces_exact_ordered_binding_paths",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::versioned_subject_is_moved_out_of_the_owned_envelope",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::request_definitions_occupy_distinct_reserved_body_refs",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::authored_native_owner_request_keeps_two_operands_under_new",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "speculation::server::tests::legacy_host_list_starting_with_two_is_never_an_envelope",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 8997,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "lookahead::tests::v2_keeps_the_same_outer_arity_and_places_exact_owner_claims_first",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+}

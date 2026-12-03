@@ -35,7 +35,9 @@ use mettail_prattail::algebra_tower::RejectSafeAlgebra;
 use mettail_prattail::behavioral_algebra::{
     Arg, BehavioralAlgebra, BehavioralFormula, BehavioralWorld, FactBase, NoTerm,
 };
-use mettail_prattail::behavioral_pred::{BehavioralPred, PredArg, QuantifiedDomain, Quantifier};
+use mettail_prattail::behavioral_pred::{
+    BehavioralPred, BehavioralPredDecider, PredArg, QuantifiedDomain, Quantifier,
+};
 use mettail_prattail::symbolic::DecidabilityTier;
 
 // The runtime carrier evaluator + its thread-local fact snapshot, reached

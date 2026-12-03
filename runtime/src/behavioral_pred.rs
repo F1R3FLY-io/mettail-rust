@@ -17,7 +17,7 @@
 //! call site continues to compile.
 
 pub use mettail_prattail::behavioral_pred::{
-    BehavioralPred, PredArg, QuantifiedDomain, Quantifier,
+    BehavioralPred, BehavioralPredDecider, PredArg, QuantifiedDomain, Quantifier,
 };
 
 // ═════════════════════════════════════════════════════════════════════════

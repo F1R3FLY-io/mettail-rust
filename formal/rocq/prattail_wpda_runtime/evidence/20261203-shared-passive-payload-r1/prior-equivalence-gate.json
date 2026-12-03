@@ -1,0 +1,96 @@
+{
+  "task": "mettail-m1-shared-passive-payload-records",
+  "task_id": 14787,
+  "phase": "prior_source_correspondence_before_rust_draft",
+  "base_commit": "1ff250c916e280cb63d8ca2f06b603dd64d14c22",
+  "source_sha256": {
+    "grammar-core/src/lib.rs": "2ada98dd9d00d573457a9360e303a85db474035dc58e435a82703fa1b81143f7",
+    "prattail/src/behavioral_pred.rs": "a7f1da73adecb5f13bbb8067a13947162b06170d9da3aab2f6075109f94baa70",
+    "prattail/src/behavioral_pred/lifecycle.rs": "8aee6a31074fa0452b02bfeb830f667f1c51688e59094d7f371d42eb456db942",
+    "prattail/src/wpda_runtime.rs": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd",
+    "runtime/src/behavioral_pred.rs": "a37e84845c6f50cc11d63e9c80344f840b0fdd927ec0b260a910fc554cb50100",
+    "runtime/src/lib.rs": "49a652be1889a1f8800f73eccd1cc63801ad2095e98c45593e3be267c9c0475a",
+    "prattail/tests/behavioral_predicate_lifecycle.rs": "f482b58eb83ee0140f8741e28741023884476f430581e4cecadfee10b6b0a791",
+    "prattail/tests/behavioral_lowering_snapshot.rs": "18b920fd01f70cdddd75d446095faf498245f943839645678bac156e34b60c94",
+    "prattail/tests/support/behavioral_pred_recursive_oracle.rs": "bf63cca5e12b02cec6cd2177886497c76c5ab8aa6b92daf61a04f175c29b6ed3",
+    "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1"
+  },
+  "sections": [
+    {
+      "name": "predicate_records_and_independent_methods",
+      "original": "prattail/src/behavioral_pred.rs",
+      "proposed": "grammar-core/src/behavioral_pred.rs",
+      "original_section_sha256": "65d2403558493a02a3ccc9048f92903c2086dd297696b9c9082d321f394bee0b",
+      "allowed_change": "Exact bytes, including declarations, method bodies, and existing comments."
+    },
+    {
+      "name": "predicate_bound_term_domain_and_display",
+      "original": "prattail/src/behavioral_pred.rs",
+      "proposed": "grammar-core/src/behavioral_pred.rs",
+      "original_section_sha256": "86eb432d2a0fcb78253654478519564645f8b83bfe1a0c84e6d3264a1cb353af",
+      "allowed_change": "Exact bytes. BoundTerm remains a no-op for host variables."
+    },
+    {
+      "name": "independent_lifecycle_worker",
+      "original": "prattail/src/behavioral_pred/lifecycle.rs",
+      "proposed": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "original_section_sha256": "7c09d39ca51b969eaa11f48c580ea65e8badaa1b2535089906b4f535c7d9b1a9",
+      "allowed_change": "Exact bytes from RebuildTask through collect_arg. No scheduling, allocation, refusal, or cleanup changes."
+    },
+    {
+      "name": "guest_records",
+      "original": "prattail/src/wpda_runtime.rs",
+      "proposed": "grammar-core/src/guest_body.rs",
+      "original_section_sha256": "871ff2577322b042169d12fe5741528d6fd8bf22a2a57f9fc7d57f79364e243c",
+      "allowed_change": "Exact bytes. The preceding ActionArg documentation remains at the old public reexport."
+    },
+    {
+      "name": "decider_lowering_worker",
+      "original": "prattail/src/behavioral_pred/lifecycle.rs",
+      "proposed": "prattail/src/behavioral_pred/lifecycle.rs",
+      "original_section_sha256": "d9b3c4343b0f3e879c62f083d9fc63a6f79670908380f9dc7789d66d5051808b",
+      "allowed_change": "Only PredArg::to_arg -> super::to_arg and QuantifiedDomain::to_qdomain -> super::to_qdomain."
+    }
+  ],
+  "applicable_model": {
+    "path": "formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v",
+    "sha256": "2547fb853cc9517ade2eeb45e4add13384c931ae011bba635d9eb355c56740a1",
+    "laws": [
+      "paid_argument_success_is_exact",
+      "cloning_argument_is_identity",
+      "cloning_domain_is_identity",
+      "matching_variable_uses_replacement",
+      "string_literal_never_substitutes",
+      "named_domain_never_substitutes",
+      "enumerated_domain_preserves_argument_order",
+      "existing_drop_event_counts_have_compositional_credit",
+      "credits_add_over_private_result_forests"
+    ],
+    "scope": "Flat argument/domain recipes and conditional cleanup-credit arithmetic only.",
+    "receipt": null,
+    "receipt_limit": "No matching historical receipt was located in the bounded formal evidence search. No full recursive lifecycle proof is claimed. No proof was run."
+  },
+  "mechanical_gate": "Preserve the original worker literally. Compare the draft sections against these pinned sections before review. Existing oracle and refusal tests remain required after application.",
+  "other_allowed_changes": [
+    "Type definitions move to grammar-core. Old paths reexport those same nominal types.",
+    "Decider methods become BehavioralPredDecider trait methods in PraTTaIL. Their bodies remain unchanged.",
+    "Three private decider conversion helpers become local functions with equivalent explicit arguments.",
+    "Update the two known external decider-method consumers to import BehavioralPredDecider. The independent recursive oracle is unchanged.",
+    "Reexport BehavioralPredDecider through the existing runtime module and root.",
+    "Add one compile-time old-path type identity test for all eight records."
+  ],
+  "compatibility_limit": "External method-syntax callers must import BehavioralPredDecider for to_behavioral_formula and behavioral_tier. This is not complete source compatibility. The record reexports preserve type identity.",
+  "excluded": [
+    "FltNode",
+    "selector validation",
+    "evaluator",
+    "parser dispatch",
+    "source retention",
+    "stored-field codecs"
+  ],
+  "validation": {
+    "source_correspondence": "pending draft comparison",
+    "rust_tests": "not run",
+    "proof_runs": "none"
+  }
+}

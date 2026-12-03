@@ -1,0 +1,117 @@
+{
+  "task_id": 14787,
+  "status": "source_correspondence_passed_tests_pending",
+  "prior_gate_sha256": "dcfe2fc4b9c5053729f20f16e2a5e399b712dd20f3760e4a31a35626df1113d0",
+  "checker_source": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/package.py",
+    "sha256": "f2006e6774e9170ed4daf42c0e083129c68588933ffea9ab8eb8eda4242d5f30"
+  },
+  "preparation_inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-shared-passive-payload-r1/preparation-inputs.json",
+  "checks": [
+    {
+      "check": "predicate_records_and_independent_methods",
+      "status": "passed",
+      "original_section_sha256": "65d2403558493a02a3ccc9048f92903c2086dd297696b9c9082d321f394bee0b",
+      "comparison": "Exact section bytes, excluding the external blank-line boundary."
+    },
+    {
+      "check": "predicate_bound_term_domain_and_display",
+      "status": "passed",
+      "original_section_sha256": "86eb432d2a0fcb78253654478519564645f8b83bfe1a0c84e6d3264a1cb353af",
+      "comparison": "Exact section bytes, excluding the external blank-line boundary."
+    },
+    {
+      "check": "independent_lifecycle_worker",
+      "status": "passed",
+      "original_section_sha256": "7c09d39ca51b969eaa11f48c580ea65e8badaa1b2535089906b4f535c7d9b1a9",
+      "comparison": "Exact section bytes, excluding the external blank-line boundary."
+    },
+    {
+      "check": "guest_records",
+      "status": "passed",
+      "original_section_sha256": "871ff2577322b042169d12fe5741528d6fd8bf22a2a57f9fc7d57f79364e243c",
+      "comparison": "Exact section bytes, excluding the external blank-line boundary."
+    },
+    {
+      "check": "decider_lowering_worker",
+      "status": "passed",
+      "comparison": "Exact bytes after the two declared private helper path substitutions."
+    },
+    {
+      "check": "to_behavioral_formula",
+      "status": "passed",
+      "comparison": "Method body and signature unchanged, except required trait-method visibility."
+    },
+    {
+      "check": "behavioral_tier",
+      "status": "passed",
+      "comparison": "Method body and signature unchanged, except required trait-method visibility."
+    },
+    {
+      "check": "to_arg",
+      "status": "passed",
+      "comparison": "Exact function tokens after the declared explicit-argument and helper path substitutions."
+    },
+    {
+      "check": "to_qdomain",
+      "status": "passed",
+      "comparison": "Exact function tokens after the declared explicit-argument and helper path substitutions."
+    },
+    {
+      "check": "to_qdomain_value",
+      "status": "passed",
+      "comparison": "Exact function tokens after the declared explicit-argument and helper path substitutions."
+    },
+    {
+      "check": "existing_comment_preservation",
+      "status": "passed",
+      "comparison": "All existing comment lines remain, with no added comment lines. Indentation does not enter this comparison."
+    },
+    {
+      "check": "original_source_unchanged:grammar-core/src/lib.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/src/behavioral_pred.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/src/behavioral_pred/lifecycle.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/src/wpda_runtime.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:runtime/src/behavioral_pred.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:runtime/src/lib.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/tests/behavioral_predicate_lifecycle.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/tests/behavioral_lowering_snapshot.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:prattail/tests/support/behavioral_pred_recursive_oracle.rs",
+      "status": "passed"
+    },
+    {
+      "check": "original_source_unchanged:formal/rocq/rho_bridge/theories/BehavioralFlatCopy.v",
+      "status": "passed"
+    }
+  ],
+  "rust_tests": "not run",
+  "proof_execution": "none",
+  "limits": "This checks mechanical source correspondence. It does not prove the recursive worker or establish Rust compilation.",
+  "commands": [
+    "python3 target/scratch/14787/package.py"
+  ]
+}
