@@ -1,0 +1,144 @@
+{
+  "task": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "status": "prior-receipts-pinned-local-proof-pending",
+  "recorded_before_rust": true,
+  "approved_new_laws": [
+    "checked_outer_selects_exact_row",
+    "checked_field_retains_exact_obligation"
+  ],
+  "local_model": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+  "local_model_sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366",
+  "prior_models": [
+    {
+      "model": "RewriteConstructorArguments",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "source_sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "laws": [
+        "every_associated_storage_occurrence_has_the_declared_argument_value",
+        "repeated_storage_occurrences_cannot_disagree",
+        "an_uninterpreted_parameter_occurrence_refuses_complete_constructor_arguments",
+        "source_arguments_retain_their_declared_semantic_sort"
+      ],
+      "reuse_limit": "ConsistentArgumentValues requires complete associations, full argument/storage widths, and an actual value at every associated position. No absent Optional supplies that value.",
+      "checked_package_result": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "checked_package_result_sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+    },
+    {
+      "model": "RewriteFieldProvenance",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "source_sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "receipt_sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c",
+      "laws": [
+        "annotations_preserve_the_actual_physical_roster",
+        "attached_field_uses_the_existing_argument_association",
+        "captures_cannot_acquire_parameter_ordinals"
+      ],
+      "reuse_limit": "Use the actual selected slots and original parameter association. Metadata alone does not admit field values."
+    },
+    {
+      "model": "InstalledArgumentJoin",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "source_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+      "laws": [
+        "parameter_join_derives_exact_association_and_domain",
+        "captures_never_acquire_semantic_ordinals",
+        "successful_traversal_keeps_every_row",
+        "agreement_keeps_every_alternative_and_mapping",
+        "a_late_refusal_prevents_publication"
+      ],
+      "reuse_limit": "Retain exact source and ordered alternatives. Reuse option-traversal failure behavior. Do not require equal selected physical layouts for alternatives with equal semantic mappings."
+    },
+    {
+      "model": "RewriteOptionalScopeCodec",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteOptionalScopeCodec.v",
+      "source_sha256": "845837e2e6bf9ece8ef04d33e3f37ec3061dfca3dbdd385611a2de1d91d66402",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261111-indexed-scope-segments-r1/proof-before-rust.json",
+      "receipt_sha256": "adf16e73ca9228196e3be731de108908f277c200c44e108c3beb85716cc55773",
+      "laws": [
+        "presence_framing_preserves_the_existing_payload_round_trip",
+        "present_and_absent_bytes_are_distinct",
+        "invalid_presence_cannot_produce_a_scope",
+        "absent_payload_rejects_trailing_bytes",
+        "absence_has_no_reference_or_frame",
+        "presence_retains_exact_payload_and_adds_one_frame",
+        "projection_preserves_presence_and_order"
+      ],
+      "reuse_limit": "The receipt pins this unchanged dependency and recursive kernel closure. Its tag-14 codec is not the new reflected-label ABI. Only an actual present Scope adds a frame."
+    },
+    {
+      "model": "InstalledStoredFieldTransport",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "source_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+      "laws": [
+        "decimal_round_trip",
+        "field_round_trip",
+        "field_marker_must_match_children",
+        "head_round_trip",
+        "head_success_retains_exact_child_width",
+        "copied_field_adopts_the_same_exact_head",
+        "checked_scope_uses_exact_function_descriptor",
+        "checked_bound_has_exact_nominal_binding",
+        "empty_scope_still_adds_one_depth",
+        "visits_keep_nominal_sort_and_frame"
+      ],
+      "reuse_limit": "Reuse existing scalar framing helpers and unchanged Scope/Bound semantics. This model does not contain outer-layout or auxiliary payload codecs."
+    },
+    {
+      "model": "StoredFieldValidationWorklist",
+      "source": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+      "source_sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+      "receipt_sha256": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59",
+      "laws": [
+        "ordinary_children_keep_frame_order_and_multiplicity",
+        "scope_body_uses_one_new_frame_and_keeps_siblings",
+        "skipped_visit_requires_the_complete_context",
+        "refused_new_observation_has_no_successor",
+        "completion_checks_every_scheduled_context",
+        "empty_initial_cache_requires_actual_context_checks"
+      ],
+      "reuse_limit": "Reuse the existing scheduling and complete-context rule. The source correspondence must retain the new field discriminator, layout, slot, phase, and frame. This receipt does not prove a key that drops those coordinates."
+    }
+  ],
+  "existing_property_coverage": {
+    "test": "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+    "source": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+    "map": "formal/rocq/rewrite_extension/property-maps/InstalledArgumentInverse.json",
+    "map_sha256": "c06e05ba1c9974b8806bbcd9dd77cc2b1a83bd82916e766fc4b4f7ec4a08eea1",
+    "receipt": "docs/design/audits/task-14547-installed-argument-plan/runtime-r2.json",
+    "receipt_sha256": "50113275712f008a053f205533ec3200503dd2b263932e44051979afb8d2e2d2",
+    "result_scope": "Named property passed. Its whole stage had 19 passes and one unrelated reservation-total failure. Do not report that stage as passed.",
+    "behavior": "Reordered/repeated complete whole arguments, exact physical inverse, and inconsistent repeated value refusal.",
+    "limit": "No existing pass establishes new complete stored-head Optional or auxiliary admission."
+  },
+  "source_snapshot_sha256": {
+    "grammar-core/src/stored_layout.rs": "db7be3422356af1b7ed44268839a9a06125ac6e63f72dfdd19858b3af56f45c5",
+    "grammar-core/src/theory_image.rs": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5",
+    "rholang-codegen/src/reflected_codec.rs": "50fc10f0bc3863be483ef28f6a31dedf33850aa05e33a478283ec232bc28595a",
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a",
+    "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de",
+    "rholang-runtime/src/installed_flt.rs": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs": "fdfb154e0c313e7d46fe9869fb9ff4e4a23ae48376458d4f0ea41e08f171a538",
+    "rholang-runtime/src/installed_flt/stored_field_tests.rs": "31c39100f2c98d40b6044fa33a6093c9f860df05cd50ff65c9c70234f657585f",
+    "semantic-key/src/lib.rs": "a54dc0f829a9decedb043516c7eacde1fea3ff5e2169a0a6f093f47d14e8d42a",
+    "grammar-core/src/runtime_source.rs": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360",
+    "grammar-core/src/runtime_source/view.rs": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c",
+    "prattail/src/wpda_owned/actions/provider/retained.rs": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145",
+    "macros/src/gen/runtime/rho_invocation.rs": "211ffdca1d151274f42abeaef92cb709a8a4d0075b8a8c3e77d7d722595f35fb",
+    "macros/src/gen/runtime/dovetail_report/typed_lowering.rs": "ad6bd501100419d52ac153127a9b4d0581606a67de91fc826d420bdaa2ec547a"
+  },
+  "limits": [
+    "The local module imports Stdlib only. Existing project proofs are reused as source correspondence and are not restored or recompiled.",
+    "This is a reuse checkpoint, not a passing local proof receipt.",
+    "No GuestBody/Predicate codec or live producer completion is claimed."
+  ]
+}

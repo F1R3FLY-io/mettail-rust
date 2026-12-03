@@ -1,0 +1,3 @@
+From IntegratedRewrite Require Import CompleteStoredHeadAdmission.
+Print Assumptions CompleteStoredHeadAdmission.CompleteStoredHeadAdmission.checked_outer_selects_exact_row.
+Print Assumptions CompleteStoredHeadAdmission.CompleteStoredHeadAdmission.checked_field_retains_exact_obligation.

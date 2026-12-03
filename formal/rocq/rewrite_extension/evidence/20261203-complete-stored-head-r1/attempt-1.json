@@ -1,0 +1,72 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "passed",
+  "checked_at": "2026-12-03T18:56:34.104343+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+  "source_sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366",
+  "input_manifest_sha256": "5022eaa068e70e6e6204aae77de3b828828053c72a1e4280fcb09e1db3d90878",
+  "runner_sha256": "613f51d96043417ef6970dc42ba1a4c3ffc2502857c0100925ce492658085e21",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "checked_outer_selects_exact_row",
+    "checked_field_retains_exact_obligation"
+  ],
+  "closed_assumptions": 2,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/proof-work/IntegratedRewrite/CompleteStoredHeadAdmission.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.214,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/proof-work/IntegratedRewrite/CompleteStoredHeadAdmissionAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.164,
+      "log": "attempt-1-command-2.log",
+      "log_sha256": "e48860f73316a42d574e923cda848bcb6d474abd18fef10499e88630d5a78335"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.CompleteStoredHeadAdmission"
+      ],
+      "exit_code": 0,
+      "seconds": 6.524,
+      "log": "attempt-1-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-1.log",
+  "error": null,
+  "elapsed_seconds": 6.904,
+  "log_sha256": "afb3255e424db7e9abcfdcf25daf04a6a510bb7b32dba63a3db76709185c975e",
+  "object_sha256": "bfa50606b157d030f52cf2269c7db1b47a97193e04a2fe03da7eba8cdd5bbf8f"
+}
