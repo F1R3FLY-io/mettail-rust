@@ -1,0 +1,35 @@
+{
+  "task": 9958,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--test",
+    "rholang_cost_lowering",
+    "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "c58d15e4ea0cdf298ff708119b035fb4a26dea8f",
+  "started_at": 1796324903.823154,
+  "seconds": 1.264,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.92s"
+  ],
+  "inputs": "mtl-r1-inputs.json",
+  "inputs_sha256": "7277c89633d60e8239d49893d1326a5b7c1044a2ccd07eeae7865b7442417819",
+  "log": "mtl-r1-check-4.log",
+  "log_sha256": "5af187ae388b91dd01a1b78f1bc3e2f8a12e0d1b1c38326f6b152db0d98ebb2d"
+}

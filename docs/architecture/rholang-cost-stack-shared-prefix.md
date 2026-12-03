@@ -47,11 +47,16 @@ The current entrypoint does not use a branch-search host-work budget.
 The four branch-charge laws in `RholangCostSurface.v` describe the historical meter removed by decision DR131.
 These laws do not describe current runtime charging.
 
-The protobuf `CostStack.parallel_tail` field is additive, tag 2. Legacy
-event/cold-store bincode omits that field entirely, including its empty
-length, so old linear bytes and hashes remain exact. CostV1 encodes and
-decodes the tree. Linear authority witness IDs retain the v9 domain and
-serialization; witnesses with any tree use a separate tree-bound domain.
+The protobuf `CostStack.parallel_tail` field is additive, tag 2.
+Legacy event and cold-store bincode omit that field, including its empty length.
+Old linear bytes and hashes remain exact.
+CostV1 retains the cells-only layout.
+Authenticated CostV1 entrypoints reject parallel tails, including tails in quoted signatures.
+CostV2 encodes and decodes the complete tree.
+The caller supplies the authenticated codec epoch.
+Raw positional bytes do not select the epoch.
+Linear authority witness IDs retain the v9 domain and serialization.
+Witnesses with any tree use a separate tree-bound domain.
 This stack rule alone does not make an arbitrary Cost(G) grade fundable:
 a selected, installed host projection must first reconstruct this exact
 constructor profile and pass the separate live-supply admission check.
@@ -61,8 +66,13 @@ The one-prefix cursor and independent-sibling laws are proved in
 Executable obligations cover syntax and lowering
 ([`rholang_cost_syntax.rs`](../../languages/tests/rholang_cost_syntax.rs),
 [`rholang_cost_lowering.rs`](../../rholang-runtime/tests/rholang_cost_lowering.rs)),
-and the integration workspace covers legacy/CostV1 wire fixtures, deep
-protobuf/trait teardown, and physical settlement.
+and the integration workspace covers legacy and CostV1 linear fixtures, CostV2 branch fixtures,
+deep protobuf and trait teardown, and physical settlement.
+The [task9958 evidence record](../design/audits/task-9958-shared-prefix-evidence.json)
+records the reused proof and 18 passing scoped tests.
+The two generated properties each ran 16 cases.
+The record retains two earlier build failures and the exact artifact repair.
+No source change or proof rerun was required.
 
 ## Cost syntax and lowering proofs
 

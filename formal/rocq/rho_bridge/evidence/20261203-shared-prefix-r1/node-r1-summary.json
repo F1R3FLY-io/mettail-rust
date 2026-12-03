@@ -1,0 +1,286 @@
+[
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "cost_bincode_stack_safety",
+      "v6_linear_stack_bytes_are_unchanged_and_v7_tail_round_trips",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324245.5806854,
+    "seconds": 18.561,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-1.log",
+    "log_sha256": "64b444ab0e32f31f5e74120f7a205e8a687010fdb1768ba61761cee2f018383c"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "cost_bincode_stack_safety",
+      "deeply_nested_parallel_tails_use_the_explicit_codec_and_drop_walks",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324264.1423647,
+    "seconds": 0.251,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-2.log",
+    "log_sha256": "13fef84cd99f1d8b215aada905a175d4fc37715d716b08de3634985f2be15036"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "cost_protobuf_stack_safety",
+      "parallel_stack",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324264.3934147,
+    "seconds": 2.896,
+    "exit_code": 0,
+    "passed": 3,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-3.log",
+    "log_sha256": "ca4077449c0b9919ad583b6c74124618f88ace03631a6f4ec41fc2c1a09c87e1"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "event_codec_epoch_cold_store",
+      "pre_cost_legacy_channel_bytes_and_hash_remain_the_pinned_fixture",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324267.289605,
+    "seconds": 2.169,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-4.log",
+    "log_sha256": "84d789c077357ea4cb78b62d10e1bc112c29bcff6ff6fbf8a172bbf8715a2fba"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "event_codec_epoch_cold_store",
+      "protocol_v6_cost_stack_positional_bytes_and_channel_hash_remain_exact",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324269.4591024,
+    "seconds": 0.246,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-5.log",
+    "log_sha256": "bc9f25f5a913622bb3731a265093db9f73dfa1db1b6de59cb0e942a6a3774879"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "event_codec_epoch_cold_store",
+      "cost_v1_refuses_branch_topology_and_cost_v2_round_trips_it",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324269.7049243,
+    "seconds": 0.241,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-6.log",
+    "log_sha256": "4660009502d22e7e27be21d0e45365ae811a35a6ca1b896370e3520687a4d6f3"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "models",
+      "--test",
+      "event_codec_epoch_cold_store",
+      "cost_v1_validation_is_transitive_through_deep_signature_quotes",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324269.9456587,
+    "seconds": 0.267,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-7.log",
+    "log_sha256": "bf066d11fafdee8f496f8f8e38226f00327b595ce511ebfd9152a50dcd0268ed"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang",
+      "--test",
+      "authority_stack_tree",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324270.2127225,
+    "seconds": 24.33,
+    "exit_code": 0,
+    "passed": 4,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-8.log",
+    "log_sha256": "ec6b04938669587b3d0b4ae51756d4c5a1496f0f68af968acebda146b4a90294"
+  },
+  {
+    "task": 9958,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang",
+      "--lib",
+      "rust::interpreter::accounting::authority::tests::shared_prefix_gate_releases_siblings_only_after_a_prior_pop",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+    "started_at": 1796324294.5430267,
+    "seconds": 0.356,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2520 filtered out; finished in 0.06s"
+    ],
+    "inputs": "node-r1-inputs.json",
+    "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+    "log": "node-r1-check-9.log",
+    "log_sha256": "3d4a8af90bab5f270c73c7280d38441d5b2c294e5b72a4c3e94621cf78c9fd53"
+  }
+]

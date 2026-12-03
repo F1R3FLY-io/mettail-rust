@@ -1,0 +1,1143 @@
+{
+  "schema": "shared-prefix-completion-evidence/v1",
+  "task": {
+    "id": 9958,
+    "public_id": "mettail-m1-cost-stack-shared-prefix-law",
+    "owner": "codex-m1-parallel-tracker",
+    "status": "in_progress",
+    "scheduler_revision_id": 3361
+  },
+  "state": "scoped_acceptance_complete_pending_completion_commit",
+  "pre_edit_plan_progress": 31756,
+  "scope": "Only the existing surface law, codec/depth controls, generated stack syntax/lowering, and physical settlement controls. Final campaign verification remains deferred.",
+  "implementation": "The generated CostStack syntax retains one shared prefix and ordered child stacks. Lowering emits one CostStack with cells and parallel_tail. The physical cursor gates each child on prior-event ancestor consumption.",
+  "wire_contract": {
+    "legacy": "The legacy layout omits parallel_tail. Existing linear bytes and hashes stay exact.",
+    "cost_v1": "The cells-only layout omits parallel_tail. Authenticated CostV1 entrypoints reject a parallel tail, including nested quoted signatures.",
+    "cost_v2": "The complete tree layout retains parallel_tail.",
+    "authority": "The caller supplies the authenticated codec epoch. Raw positional bytes do not select the epoch.",
+    "old_criterion_wording": "Criterion25973 says CostV1 parallel-tail round trip. Existing progress20066 and current source establish CostV1 refusal and CostV2 round trip."
+  },
+  "acceptance_matrix": [
+    {
+      "criterion_id": 25972,
+      "group": "surface_model",
+      "required": "One prefix occurs once. A child needs a prior prefix pop. Ready siblings advance independently. No admitted axioms.",
+      "status": "reuse_exact_current_model_from_completed_9945",
+      "path": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+      "sha256": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9",
+      "laws": [
+        "stack_events_retain_the_authored_tree",
+        "stack_events_never_duplicate_a_cell",
+        "parallel_tail_has_one_shared_prefix",
+        "factored_shared_prefix_erases_once",
+        "factored_shared_prefix_emits_three_cells",
+        "shared_prefix_cursor_gate",
+        "parallel_children_advance_independently",
+        "same_event_prefix_cannot_release_child",
+        "ready_siblings_can_advance_in_one_event"
+      ],
+      "no_proof_rerun_proposed": true
+    },
+    {
+      "criterion_id": 25973,
+      "group": "codec_depth",
+      "required": "Legacy linear bytes/hash identity, authenticated branch round trip, and 4096-depth codec/Eq/Ord/Hash/Drop behavior.",
+      "expected_tests": 9,
+      "status": "passed_scoped_tests",
+      "version_note": "The old criterion says CostV1 parallel tails. Existing progress20066 and current tests establish CostV1 branch refusal and CostV2 branch round trip. No version rule is changed by this plan.",
+      "observed_tests": 9,
+      "receipts": [
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-1.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-2.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-3.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-4.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-5.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-6.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-7.json"
+      ]
+    },
+    {
+      "criterion_id": 25974,
+      "group": "generated_lowering_and_physical_settlement",
+      "required": "Generated grammar and lowering retain one prefix. Physical settlement refuses premature or same-event children and forged flat births. Linear behavior remains exact.",
+      "expected_tests": 9,
+      "status": "passed_scoped_tests",
+      "generated_case_count_per_property": 16,
+      "observed_tests": 9,
+      "receipts": [
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-8.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-9.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-1.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-2.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-3.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-4.json"
+      ]
+    }
+  ],
+  "proof_reuse": {
+    "completed_task": {
+      "id": 9945,
+      "public_id": "mettail-m1-cost-surface-formal",
+      "status": "claimed_done",
+      "progress": 25352,
+      "commit": "0acadcd1ad1b9474b1f83f005fa03837de1e39ce"
+    },
+    "map": {
+      "repository": "MTL",
+      "path": "docs/design/audits/cost-surface-proof-property-map.json",
+      "sha256": "7d22ff9fed280278727eb1693f57cf7f7fae3880ed0bd9d348beecef6906ca2a"
+    },
+    "retained_result": "The committed map pins the exact current Surface hash and records all85 surface/refinement laws. Its formal receipt records106 declaration checks and59 refinement laws with no global axioms and independent coqchk.",
+    "recorded_formal_receipt": {
+      "repository": "NODE",
+      "path": "target/verification/resume-253006b4/logs/m1-cost-refinement-formal-r15/manifest.json",
+      "sha256": "d195d00f764e7518935cb13e05e44048f9d50c341a78d54bef8339e5e228eac5",
+      "file_present": false
+    },
+    "recorded_surface_baseline": {
+      "repository": "NODE",
+      "path": "target/verification/resume-253006b4/logs/m1-cost-surface-formal-baseline/manifest.json",
+      "sha256": "5c367204f9680e827c9a962bac4b5a076a09994f981d9c5ba187fdc7d00ab897",
+      "file_present": false
+    },
+    "limits": [
+      "The committed map and exact progress25352 retain the prior successful result. The original target manifests and logs are absent at their recorded paths.",
+      "Current source hash equality supports proof reuse. No new proof execution occurred.",
+      "Four historical branch-charge laws concern the meter removed by DR131. They are not current runtime charging obligations."
+    ]
+  },
+  "supporting_frontier": {
+    "path": "formal/rocq/rho_bridge/theories/RholangCostFrontier.v",
+    "sha256": "e44e08f37ccc02b9de21344d4484dade452405bee07dd50b82802f3e0d4a0a3f",
+    "source_commit": "411aed8eaeae90dad547c22c1963b6607f7ae3b2",
+    "historical_progress": 20137,
+    "limit": "Progress20137 records a successful seven-law check before later source integration. No matching current-hash receipt was recovered. This supporting model is not used to replace the exact Surface proof or expand this leaf into Casper publication completion.",
+    "existing_consumers": "RuntimeOps::apply_prepaid_stack_pops_verified_with_changes consumes VerifiedPurseStackPops. It groups original roots, partitions receipt indices, and uses a soft checkpoint for rollback.",
+    "preserved_parent_obligations": "Full supply admission, canonical frontier publication, replay, and installed Cost(G) projection remain with their existing owners."
+  },
+  "behavioral_provenance": {
+    "prior_completion_progress": 25352,
+    "prior_result": "Syntax20, lowering19, storage15, scheduling1 passed. Only the named shared-prefix properties and fixed controls are selected here.",
+    "authority_reuse": {
+      "prior_progress": 25341,
+      "receipt": "target/verification/resume-253006b4/logs/m1-ematches-source-receipt.json",
+      "receipt_sha256": "789dc5fa2cec055562dd75e8876031a4aabc18eea849903755ec9dbbf5bd324e",
+      "receipt_present": false,
+      "commit": "7d1e6eadc39b6a48b490e0c709d86e53a7a984d0",
+      "current_diff": "Accounting and authority_stack_tree.rs remain unchanged from the cited commit. Current codec and physical-settlement checks passed 14 tests in NODE R1."
+    },
+    "source_comparison": "Current Surface, lowerer, syntax tests, and lowering tests match the committed 9945 map. Current generated syntax and lowering passed four scoped tests."
+  },
+  "source_to_worker_map": [
+    {
+      "behavior": "Exact wire field and generated table identity",
+      "sources": [
+        "models/src/main/protobuf/RhoTypes.proto",
+        "models/build.rs",
+        "models/codegen/schema.rs",
+        "models/src/lib.rs",
+        "models/src/rust/rholang/mod.rs"
+      ],
+      "workers": [
+        "schema::generate",
+        "emit_bincode_message",
+        "emit_protobuf_message",
+        "rhoapi.rs and table inclusion"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "Legacy, cells-only, and complete tree bincode",
+      "sources": [
+        "models/codegen/schema.rs",
+        "models/src/rust/rholang/bincode_schema.rs",
+        "models/src/rust/rholang/bincode_encoder.rs",
+        "models/src/rust/rholang/bincode_decoder.rs",
+        "rspace++/src/rspace/serializers/cold_store_decode.rs"
+      ],
+      "workers": [
+        "bincode_emit_legacy",
+        "bincode_emit_cost_v1",
+        "bincode_emit",
+        "ColdStoreDecode"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "Deep protobuf encode, merge, clear, and decoder cleanup",
+      "sources": [
+        "models/codegen/schema.rs",
+        "models/src/rust/rholang/protobuf_schema.rs",
+        "models/src/rust/rholang/protobuf_encoder.rs",
+        "models/src/rust/rholang/mod.rs"
+      ],
+      "workers": [
+        "emit_protobuf_decoder_source",
+        "emit_protobuf_decoder_salvage",
+        "generated CostStack prost::Message",
+        "protobuf_encoder::encode_into"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "Deep equality, ordering, and hashing",
+      "sources": [
+        "models/codegen/schema.rs",
+        "models/src/rust/rholang/mod.rs"
+      ],
+      "workers": [
+        "emit_eq_hash_driver",
+        "emit_ord_driver",
+        "emit_hash_driver",
+        "term_eq",
+        "ord_compare",
+        "term_hash"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "Deep ordinary release and explicit dismantling",
+      "sources": [
+        "models/codegen/schema.rs",
+        "models/src/rust/rholang/par_children.rs",
+        "models/src/rust/rholang/dismantle.rs",
+        "models/src/rust/rholang/pooled_stack.rs"
+      ],
+      "workers": [
+        "term_ops_header generated Drop",
+        "dismantle_cost_stack_in_place",
+        "dismantle_in_place",
+        "dismantle_all"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "Authenticated CostV1 refusal, CostV2 storage, and channel hashes",
+      "sources": [
+        "models/src/rust/event_hash_bytes.rs",
+        "rspace++/src/rspace/hashing/stable_hash_provider.rs",
+        "rspace++/src/rspace/hashing/blake2b256_hash.rs",
+        "rspace++/src/rspace/serializers/serializers.rs",
+        "rspace++/src/rspace/internal.rs",
+        "rspace++/src/rspace/trace/event.rs"
+      ],
+      "workers": [
+        "validate_par_cost_v1",
+        "validate_signatures_cost_v1",
+        "channel_hash_for_epoch",
+        "event_leg_bytes_for_epoch",
+        "decode_datum_for_epoch",
+        "Datum::create_for_epoch"
+      ],
+      "group": "codec_depth"
+    },
+    {
+      "behavior": "One authored prefix and grouped tail through generated parsing",
+      "sources": [
+        "languages/src/rholang.rs",
+        "languages/tests/rholang_cost_syntax/properties.rs"
+      ],
+      "workers": [
+        "CostStack and CostStackChain generated parser",
+        "generated_stack_readings_preserve_grouped_prefixes"
+      ],
+      "group": "generated_lowering_and_physical_settlement"
+    },
+    {
+      "behavior": "Complete host stack, exact occurrence counts, no minted sends",
+      "sources": [
+        "rholang-runtime/src/rholang_ast.rs",
+        "runtime/src/worklist.rs",
+        "rholang-runtime/tests/rholang_cost_lowering/properties.rs"
+      ],
+      "workers": [
+        "lower_rholang_proc",
+        "enter_cost_stack_chain_cons",
+        "generated_stack_cells_keep_occurrences_and_one_shared_tail"
+      ],
+      "group": "generated_lowering_and_physical_settlement"
+    },
+    {
+      "behavior": "Prior-event prefix gates, sibling independence, forged birth refusal, and residual frontier",
+      "sources": [
+        "rholang/src/rust/interpreter/accounting/authority.rs",
+        "rholang/tests/authority_stack_tree.rs"
+      ],
+      "workers": [
+        "stack_branches",
+        "validate_stack_birth",
+        "allocate_physical_settlement",
+        "verify_physical_settlement",
+        "apply_physical_settlement",
+        "plan_stack_frontier"
+      ],
+      "group": "generated_lowering_and_physical_settlement"
+    }
+  ],
+  "scoped_execution": {
+    "state": "passed",
+    "expected_tests": 18,
+    "node_expected_tests": 14,
+    "mtl_expected_tests": 4,
+    "generated_cases_each": 16,
+    "observed_tests": 18,
+    "receipts": [
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-1.json",
+        "sha256": "985f0511fdd8089b797212fc0119ec831a2e90178f5ae84e9a3c52457a1e25b2",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-1.log",
+        "log_sha256": "64b444ab0e32f31f5e74120f7a205e8a687010fdb1768ba61761cee2f018383c",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 18.561,
+        "command_sha256": "09ef2b81ef7eb83510de14373b53608ed3adde2e3829f7e9d816ae7f9f3eb0f3"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-2.json",
+        "sha256": "40f2a9aa43a2ca4a8c427a7338ee3f6623891c40cb5180f02f97b4b7ab37eac1",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-2.log",
+        "log_sha256": "13fef84cd99f1d8b215aada905a175d4fc37715d716b08de3634985f2be15036",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.251,
+        "command_sha256": "e2148112d7c6a79f83b4cb7e56accaccc9c9c1a965b3d6447972f9489612d09f"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-3.json",
+        "sha256": "f87f8aa0c669d8595c53d77be85e4cf7a06a7e8379da04dbdf08a9db8c33423b",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-3.log",
+        "log_sha256": "ca4077449c0b9919ad583b6c74124618f88ace03631a6f4ec41fc2c1a09c87e1",
+        "status": "passed",
+        "passed": 3,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 2.896,
+        "command_sha256": "bba4eeb2828ae10fdbd74dacc414a470813153af3810656b26dc3477a02dbf87"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-4.json",
+        "sha256": "462c601ba1d587d159b07d66a5248c1ac08fbd4a25b6df110515a53e71a53d9b",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-4.log",
+        "log_sha256": "84d789c077357ea4cb78b62d10e1bc112c29bcff6ff6fbf8a172bbf8715a2fba",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 2.169,
+        "command_sha256": "0761329c0b1df0c08e93afab387e568168cd628ec627e6e0af3ffa184cceeee4"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-5.json",
+        "sha256": "c7d0a3b99ae95924cb1066c1be0b6cf674ea0683f93de03d1e464079f648e6ac",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-5.log",
+        "log_sha256": "bc9f25f5a913622bb3731a265093db9f73dfa1db1b6de59cb0e942a6a3774879",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.246,
+        "command_sha256": "a5bc0714a53b7a89766d3180dcd6254fceecb8121d9702367b44935b3aeab37b"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-6.json",
+        "sha256": "5c02d4461c0f0fa8e6d136b4c099db9488b705129970418a06e9dca69145c1f1",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-6.log",
+        "log_sha256": "4660009502d22e7e27be21d0e45365ae811a35a6ca1b896370e3520687a4d6f3",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.241,
+        "command_sha256": "d8fe15d86306673f52ccb22dc072169b4307715b02553db86dea7261df5f188a"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-7.json",
+        "sha256": "8c7e9679f951a047a5ce8b6cd15b765f1aee33aeff2fdd7be63af321a0270085",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-7.log",
+        "log_sha256": "bf066d11fafdee8f496f8f8e38226f00327b595ce511ebfd9152a50dcd0268ed",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.267,
+        "command_sha256": "61922b346479b37508727f34c7e5b64528544287f9df658386cc4f337509e398"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-8.json",
+        "sha256": "4dc7cc5f78fede6bb9749edd7d668267bae14f42b061ca41d7fe3f648b3339b0",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-8.log",
+        "log_sha256": "ec6b04938669587b3d0b4ae51756d4c5a1496f0f68af968acebda146b4a90294",
+        "status": "passed",
+        "passed": 4,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 24.33,
+        "command_sha256": "6b272f4374c05fb4cf509e5ee9c7e0c63095ff6cb53e8833a2c9af44cc8794b3"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-9.json",
+        "sha256": "935a08477caaeec2c1b97fb648d3dc5034218239721e46c1b54af5fa94391fc4",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-9.log",
+        "log_sha256": "3d4a8af90bab5f270c73c7280d38441d5b2c294e5b72a4c3e94621cf78c9fd53",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.356,
+        "command_sha256": "fa5f4b3982c42317a6dc3d0590ebbacebda68074a556a8284fa245e0af0f5f12"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-1.json",
+        "sha256": "1b5f7c590daa4d2383cda41899376425560c0f57c8b07187f3b4373996d6b0c8",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-1.log",
+        "log_sha256": "bcaf05538ebaa83d75cde4c283c2345efc67201308355896cc75d87799330d04",
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 119.09,
+        "command_sha256": "d069953eeb846f0a8e9a409be8308582891c8c5b29cc4dc6a81bc52dce03f46d"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-2.json",
+        "sha256": "1ab8cdc9b02c4e64392cc10f48cc1a3cba31c8c370037a4c22091946a1f74167",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-2.log",
+        "log_sha256": "adb38f33f9753053c15890400c3b1c1bb318cbc4f95e36c206fa516b3de48009",
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 0.525,
+        "command_sha256": "eb7101840740ba84159e01a3d8de56bf4f20bd96552357fa5d62d7889df5e5a1"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-3.json",
+        "sha256": "a6c286371683767c80761b26d607425f611a140401aa1382f92d615758c62961",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-3.log",
+        "log_sha256": "1c18448c95395cc965c3ccb1136965ecb35490bc9d1fc07963aebd1243bf84a8",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 459.553,
+        "command_sha256": "dae4cc013e1ada5fa5c3044428005ec1b34e54e1e37d44bf0a85c3a238872ec2"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-4.json",
+        "sha256": "2ac859b42f3c2b1b13e451333be645755a6743907b351eb487fc6f0826d71b17",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-4.log",
+        "log_sha256": "5af187ae388b91dd01a1b78f1bc3e2f8a12e0d1b1c38326f6b152db0d98ebb2d",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 1.264,
+        "command_sha256": "1829e311d9654caed46ac4e8814f810c9b8cda447e20a5bef5d9c64bcf676698"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-1.json",
+        "sha256": "da5b4cb8bb242de8df46429e75699fc28b4a185dff27241c24fbc41ef54f64bc",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-1.log",
+        "log_sha256": "0c9be37a3c68cf80a17680b29aedc87243ea6de8b5c29fa060a48c15a07a4357",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 391.792,
+        "command_sha256": "d069953eeb846f0a8e9a409be8308582891c8c5b29cc4dc6a81bc52dce03f46d"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-2.json",
+        "sha256": "548e120d761adf06c1289272b2be7e4e603b75aefbd5a7a3b1b96772421938ae",
+        "log": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-2.log",
+        "log_sha256": "5e9562f402ce49c75c77086379a965d703f7be01ce4dd7694a5c9a3088853dc8",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.869,
+        "command_sha256": "eb7101840740ba84159e01a3d8de56bf4f20bd96552357fa5d62d7889df5e5a1"
+      }
+    ],
+    "checks": [
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "cost_bincode_stack_safety",
+          "v6_linear_stack_bytes_are_unchanged_and_v7_tail_round_trips",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-1.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "cost_bincode_stack_safety",
+          "deeply_nested_parallel_tails_use_the_explicit_codec_and_drop_walks",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-2.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "cost_protobuf_stack_safety",
+          "parallel_stack",
+          "--",
+          "--test-threads=1"
+        ],
+        "expected_tests": 3,
+        "status": "passed",
+        "observed_tests": 3,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-3.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "event_codec_epoch_cold_store",
+          "pre_cost_legacy_channel_bytes_and_hash_remain_the_pinned_fixture",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-4.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "event_codec_epoch_cold_store",
+          "protocol_v6_cost_stack_positional_bytes_and_channel_hash_remain_exact",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-5.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "event_codec_epoch_cold_store",
+          "cost_v1_refuses_branch_topology_and_cost_v2_round_trips_it",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-6.json"
+      },
+      {
+        "group": "codec_depth",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "models",
+          "--test",
+          "event_codec_epoch_cold_store",
+          "cost_v1_validation_is_transitive_through_deep_signature_quotes",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-7.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang",
+          "--test",
+          "authority_stack_tree",
+          "--",
+          "--test-threads=1"
+        ],
+        "expected_tests": 4,
+        "status": "passed",
+        "observed_tests": 4,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-8.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "NODE",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang",
+          "--lib",
+          "rust::interpreter::accounting::authority::tests::shared_prefix_gate_releases_siblings_only_after_a_prior_pop",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-check-9.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "MTL",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "languages",
+          "--no-default-features",
+          "--features",
+          "rholang,rho-codegen,dovetail-codegen",
+          "--test",
+          "rholang_cost_syntax",
+          "nested_parallel_stack_tail_retains_one_shared_prefix",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-1.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "MTL",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "languages",
+          "--no-default-features",
+          "--features",
+          "rholang,rho-codegen,dovetail-codegen",
+          "--test",
+          "rholang_cost_syntax",
+          "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-check-2.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "MTL",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--test",
+          "rholang_cost_lowering",
+          "parallel_stack_tail_retains_one_shared_prefix",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-3.json"
+      },
+      {
+        "group": "generated_lowering_and_physical_settlement",
+        "repository": "MTL",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--test",
+          "rholang_cost_lowering",
+          "cost_properties::generated_stack_cells_keep_occurrences_and_one_shared_tail",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "expected_tests": 1,
+        "status": "passed",
+        "observed_tests": 1,
+        "receipt": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-4.json"
+      }
+    ],
+    "passed_tests": 18,
+    "failed_tests": 0,
+    "input_manifests": [
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-inputs.json",
+        "sha256": "7277c89633d60e8239d49893d1326a5b7c1044a2ccd07eeae7865b7442417819",
+        "source_count": 52
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r2-inputs.json",
+        "sha256": "3ecf905269d591a1d902b0317ee62cc656553b9633411a946252922b75750b86",
+        "source_count": 52
+      },
+      {
+        "path": "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/node-r1-inputs.json",
+        "sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+        "source_count": 35
+      }
+    ],
+    "failed_attempts": {
+      "receipts": [
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-1.json",
+        "formal/rocq/rho_bridge/evidence/20261203-shared-prefix-r1/mtl-r1-check-2.json"
+      ],
+      "boundary": "Both syntax commands failed before tests because five generated models files were absent. No behavioral test failed.",
+      "repair": "After R1 ended, root quarantined only the 16-byte successful run fingerprint for models/7bce81a1b36a56e3. The original build script regenerated its output.",
+      "source_changes": false,
+      "retry": "R2 ran only the two syntax commands. The 14 NODE passes and two MTL lowering passes remain retained.",
+      "file_loss_cause": "Not established."
+    }
+  },
+  "source_snapshot": {
+    "node": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "2781b8d7573caa7b5bcd00cda169edfd19a713360a093e93aa2af7193eade409"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "a07c9af8130d000c6f62372b234ab339f1d6b288d3e99a3e58a2da8310874f0b"
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "400d68d911edfb3adf4f415d6ddf55a8ff4382eefd8847ef8f81044330719e75"
+      },
+      {
+        "path": "models/Cargo.toml",
+        "sha256": "60626b779eb97b60b616a2eb89461477008b0ec3646aa638d3a53b729e694547"
+      },
+      {
+        "path": "rholang/Cargo.toml",
+        "sha256": "04cf6f36472d50b93fc1846a7f077753d1f511c4db8f2411e96e37aa9157918b"
+      },
+      {
+        "path": "rspace++/Cargo.toml",
+        "sha256": "551195786b61aa06854fa5b95656c45efb6b8f525eddb4154ed3b06cd6c92255"
+      },
+      {
+        "path": "models/build.rs",
+        "sha256": "f66aa4dad56b03ee27e08c75432cf67615fb2f9c91bc17553d6a41dcba756c2f"
+      },
+      {
+        "path": "models/codegen/schema.rs",
+        "sha256": "d7db91b8767622ae7cc1fd2261abc77a40e1d12dab6fc0bbc5aa8b7a90374ba4"
+      },
+      {
+        "path": "models/src/main/protobuf/RhoTypes.proto",
+        "sha256": "d4f97c865687ec9f9c8f702c05d2302e8dde3301778ab517776544f39a320f0a"
+      },
+      {
+        "path": "models/src/lib.rs",
+        "sha256": "4cd71aeda502edffd00910da88daa5b69792d71429d9378ee51f414843e47a2f"
+      },
+      {
+        "path": "models/src/rust/rholang/mod.rs",
+        "sha256": "a2f378e002df427cd48d75c5dbc62289a4380c335257eacbf72fb282b7601fc4"
+      },
+      {
+        "path": "models/src/rust/rholang/bincode_schema.rs",
+        "sha256": "ce80a77f53645444edfa727dd703f49d2b846b02eb25a6c458f72408d1bdd522"
+      },
+      {
+        "path": "models/src/rust/rholang/bincode_encoder.rs",
+        "sha256": "0d9e464c4289da822063d02034be26b02f7bd3d6523b267591d272821a839d9a"
+      },
+      {
+        "path": "models/src/rust/rholang/bincode_decoder.rs",
+        "sha256": "fd7dd609bf2deee96c604a717fa9ce457bad0a888e145d0bcee1553b228625d8"
+      },
+      {
+        "path": "models/src/rust/rholang/protobuf_schema.rs",
+        "sha256": "eaf6459b7af00b9774ca34291c61f814a56a2c5b2c93502001168c69ad53b5f0"
+      },
+      {
+        "path": "models/src/rust/rholang/protobuf_encoder.rs",
+        "sha256": "803814595786f518bdc0caa563202bf52690d6711cee45efa669848f4af9bfdd"
+      },
+      {
+        "path": "models/src/rust/rholang/par_children.rs",
+        "sha256": "07c36c48ced7f45f6bc65c01e81fa2ab85b478f29c85bf168a43b093def70897"
+      },
+      {
+        "path": "models/src/rust/rholang/dismantle.rs",
+        "sha256": "654617e9783fbe4492c528cc70a7d88296cc37524315ad15158d042650feaf02"
+      },
+      {
+        "path": "models/src/rust/rholang/drive.rs",
+        "sha256": "6a374b2bae203a7e7acc923e93f13d4c089d4412e6a186ed7b1c95b7d2c5bce7"
+      },
+      {
+        "path": "models/src/rust/rholang/pooled_stack.rs",
+        "sha256": "64abe6df5e052431367c65163b9b247679a4b62aed683c03d26c6967ee8222ef"
+      },
+      {
+        "path": "models/src/rust/event_hash_bytes.rs",
+        "sha256": "b3ec00dd71a1cd5615b75b4bb40abc824ff1b26d61c344528fef33d9d519acdf"
+      },
+      {
+        "path": "rspace++/src/rspace/serializers/cold_store_decode.rs",
+        "sha256": "ce6a201770c1d3e2f7e35b94c040d1016f0a8f414f159c6a42bfae46feb87fdd"
+      },
+      {
+        "path": "rspace++/src/rspace/serializers/serializers.rs",
+        "sha256": "9d5cf582b6678da33cec009c5c4644eb3a5dddb52760221406f6151aa1f23682"
+      },
+      {
+        "path": "rspace++/src/rspace/hashing/stable_hash_provider.rs",
+        "sha256": "e8d8cf06243bfec56451930185ea3385eb29f4564347e64bc9848c178452d5a5"
+      },
+      {
+        "path": "rspace++/src/rspace/hashing/blake2b256_hash.rs",
+        "sha256": "46051ed9c3b22d1496ddc42ed8fca0b1ae581e947b5c1ca1151733d15c12ad33"
+      },
+      {
+        "path": "rspace++/src/rspace/hashing/native_source.rs",
+        "sha256": "498c3a2cd1deabc178b6af541c1a5c395b321017955ecd27fe309cf8be0fc54b"
+      },
+      {
+        "path": "rspace++/src/rspace/hashing/native_source/keys.rs",
+        "sha256": "3e0d62347bfa1f4574ec62e323c34d6d23f09e75ecd501a4a3e45cdb10f8581c"
+      },
+      {
+        "path": "rspace++/src/rspace/internal.rs",
+        "sha256": "d74af38a63b719671eb2387d68262a338c84a4213ab7840653ac69e4718c3a33"
+      },
+      {
+        "path": "rspace++/src/rspace/trace/event.rs",
+        "sha256": "b69e7a8af27712c3565c03f1f9f6bcaf2312b23e36a2b0475320d234d88a6e7c"
+      },
+      {
+        "path": "rholang/src/rust/interpreter/accounting/authority.rs",
+        "sha256": "24038a16b23abeabd6ded047aaabe47a5b403a6c6dff5a40305d7447fc7af828"
+      },
+      {
+        "path": "models/tests/cost_bincode_stack_safety.rs",
+        "sha256": "b2b5023da62ec98f3b1bdb272aaf7bb8bfc89a3934a919362ad6eb1a5983e5c6"
+      },
+      {
+        "path": "models/tests/cost_protobuf_stack_safety.rs",
+        "sha256": "927ad0ba24318b7dc4e4637af385850295b191e10fb5c0b870d0b933c0f88808"
+      },
+      {
+        "path": "models/tests/event_codec_epoch_cold_store.rs",
+        "sha256": "b734d880ffd6ac841fa08ae61c13464c7e19583a361757e3f7cd4de71463d1ef"
+      },
+      {
+        "path": "models/tests/event_codec_epoch_cold_store/merger_epoch_join_tests.rs",
+        "sha256": "6eea5e04082f219f6bb9da0ab6cd8334ec93db575aa64c7989877d5a47af7999"
+      },
+      {
+        "path": "rholang/tests/authority_stack_tree.rs",
+        "sha256": "3047fa991581daa39be275a51f3922e1a99f496fe2f1966a2b101fe1ff07b330"
+      }
+    ],
+    "mtl": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74"
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "762cc8bb4d962c7964cdd289dcf325798e31b531268cbebedbc04cf63efb098b"
+      },
+      {
+        "path": "languages/Cargo.toml",
+        "sha256": "64841cc480809f14fd341b39bc113bab24063ad9139936e11b7f8ffd638a06c1"
+      },
+      {
+        "path": "macros/Cargo.toml",
+        "sha256": "d3a47912ff089e969e4ec455b134c0f4d1804cf060cb635b3fbde853c9b05868"
+      },
+      {
+        "path": "prattail/Cargo.toml",
+        "sha256": "7f797d57270f657d428924e068e9acc420281dc832d359052c751595916d90e3"
+      },
+      {
+        "path": "rholang-runtime/Cargo.toml",
+        "sha256": "8085cf14d2e69057aadcb85fb4074e8acb21667aee90d7a15a9cae1e190ebd86"
+      },
+      {
+        "path": "runtime/Cargo.toml",
+        "sha256": "f918eae2bd921e74052d72222f9f84c0142952c8750ff88b339116c1fd5f58ef"
+      },
+      {
+        "path": "languages/src/rholang.rs",
+        "sha256": "3fc4ee1eb1245e08074f748d8165102d0cbaf5dafc32615d6a1a31bf9326eb85"
+      },
+      {
+        "path": "languages/src/rholang/source_profile_policy.rs",
+        "sha256": "90a7dc096f5c23e3464fca81b8e731a45382302ceee8451f4ff37ccc4cb95b31"
+      },
+      {
+        "path": "languages/tests/rholang_cost_syntax.rs",
+        "sha256": "10f870167dae0a23dff0fbe85160c967262ee56536c95963dcc604adf15a4679"
+      },
+      {
+        "path": "languages/tests/rholang_cost_syntax/properties.rs",
+        "sha256": "7ff54deb9f0369342d7df111453ea457c7a964f914bac9b8a26833db4df181f7"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast.rs",
+        "sha256": "a8231fd120e7359f39f2b9bf04469faf97e044ee5dc8abbdaa7b25307c33b780"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/prepared_frontend.rs",
+        "sha256": "c7f3215869bcf695320ff3ef9e2c01496c0a6b46012ffbe75aac4eaef74ff3ad"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/session.rs",
+        "sha256": "b7b1524654dc99d0ea690633f279b485e7d3e9c3c59dac3ca0cde4df02dc119a"
+      },
+      {
+        "path": "rholang-runtime/src/rholang_ast/preparation_source.rs",
+        "sha256": "5b9be8081778cbd5c8697dbf0c36bec75c44b19ad2f12acc3287c3dcf16839db"
+      },
+      {
+        "path": "rholang-runtime/tests/rholang_cost_lowering.rs",
+        "sha256": "f1b9576b54dd3128fea996e66fb172f911ad2e863ce2cd3b034c5fd0843bd416"
+      },
+      {
+        "path": "rholang-runtime/tests/rholang_cost_lowering/properties.rs",
+        "sha256": "c2ecf84067c6ab0136e6717e43a013f8fbc8098c4febe5852bb2f8c4c62e03d5"
+      },
+      {
+        "path": "runtime/src/worklist.rs",
+        "sha256": "fdced04fc29775de97ce314bf7ad921598777d34627987837b913c25650ec8c7"
+      },
+      {
+        "path": "prattail/src/wpda_runtime.rs",
+        "sha256": "8d006b83791197fd4ecfe978e5ce2a0a56564bc768c1e10bf1db0ba4179fc5dd"
+      },
+      {
+        "path": "prattail/src/wpda_walker.rs",
+        "sha256": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9"
+      },
+      {
+        "path": "prattail/src/binding_power.rs",
+        "sha256": "97e49a1740c429b358c4c12bd777758c448514e7478a4cc9af32868fd9ad8b3a"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/RholangCostSurface.v",
+        "sha256": "c969439ab28f391ae3a8a92ceb64ffab1cf572bd0582ead94cf8b5eb6063e4c9"
+      },
+      {
+        "path": "docs/design/audits/cost-surface-proof-property-map.json",
+        "sha256": "7d22ff9fed280278727eb1693f57cf7f7fae3880ed0bd9d348beecef6906ca2a"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.toml",
+        "sha256": "2781b8d7573caa7b5bcd00cda169edfd19a713360a093e93aa2af7193eade409"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/Cargo.lock",
+        "sha256": "a07c9af8130d000c6f62372b234ab339f1d6b288d3e99a3e58a2da8310874f0b"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rust-toolchain.toml",
+        "sha256": "400d68d911edfb3adf4f415d6ddf55a8ff4382eefd8847ef8f81044330719e75"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/Cargo.toml",
+        "sha256": "60626b779eb97b60b616a2eb89461477008b0ec3646aa638d3a53b729e694547"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml",
+        "sha256": "551195786b61aa06854fa5b95656c45efb6b8f525eddb4154ed3b06cd6c92255"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/build.rs",
+        "sha256": "f66aa4dad56b03ee27e08c75432cf67615fb2f9c91bc17553d6a41dcba756c2f"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/codegen/schema.rs",
+        "sha256": "d7db91b8767622ae7cc1fd2261abc77a40e1d12dab6fc0bbc5aa8b7a90374ba4"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/main/protobuf/RhoTypes.proto",
+        "sha256": "d4f97c865687ec9f9c8f702c05d2302e8dde3301778ab517776544f39a320f0a"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/lib.rs",
+        "sha256": "4cd71aeda502edffd00910da88daa5b69792d71429d9378ee51f414843e47a2f"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/mod.rs",
+        "sha256": "a2f378e002df427cd48d75c5dbc62289a4380c335257eacbf72fb282b7601fc4"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/bincode_schema.rs",
+        "sha256": "ce80a77f53645444edfa727dd703f49d2b846b02eb25a6c458f72408d1bdd522"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/bincode_encoder.rs",
+        "sha256": "0d9e464c4289da822063d02034be26b02f7bd3d6523b267591d272821a839d9a"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/bincode_decoder.rs",
+        "sha256": "fd7dd609bf2deee96c604a717fa9ce457bad0a888e145d0bcee1553b228625d8"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/protobuf_schema.rs",
+        "sha256": "eaf6459b7af00b9774ca34291c61f814a56a2c5b2c93502001168c69ad53b5f0"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/protobuf_encoder.rs",
+        "sha256": "803814595786f518bdc0caa563202bf52690d6711cee45efa669848f4af9bfdd"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/par_children.rs",
+        "sha256": "07c36c48ced7f45f6bc65c01e81fa2ab85b478f29c85bf168a43b093def70897"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/dismantle.rs",
+        "sha256": "654617e9783fbe4492c528cc70a7d88296cc37524315ad15158d042650feaf02"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/drive.rs",
+        "sha256": "6a374b2bae203a7e7acc923e93f13d4c089d4412e6a186ed7b1c95b7d2c5bce7"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/rholang/pooled_stack.rs",
+        "sha256": "64abe6df5e052431367c65163b9b247679a4b62aed683c03d26c6967ee8222ef"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/models/src/rust/event_hash_bytes.rs",
+        "sha256": "b3ec00dd71a1cd5615b75b4bb40abc824ff1b26d61c344528fef33d9d519acdf"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/serializers/cold_store_decode.rs",
+        "sha256": "ce6a201770c1d3e2f7e35b94c040d1016f0a8f414f159c6a42bfae46feb87fdd"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/serializers/serializers.rs",
+        "sha256": "9d5cf582b6678da33cec009c5c4644eb3a5dddb52760221406f6151aa1f23682"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/hashing/stable_hash_provider.rs",
+        "sha256": "e8d8cf06243bfec56451930185ea3385eb29f4564347e64bc9848c178452d5a5"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/hashing/blake2b256_hash.rs",
+        "sha256": "46051ed9c3b22d1496ddc42ed8fca0b1ae581e947b5c1ca1151733d15c12ad33"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/hashing/native_source.rs",
+        "sha256": "498c3a2cd1deabc178b6af541c1a5c395b321017955ecd27fe309cf8be0fc54b"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/hashing/native_source/keys.rs",
+        "sha256": "3e0d62347bfa1f4574ec62e323c34d6d23f09e75ecd501a4a3e45cdb10f8581c"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/internal.rs",
+        "sha256": "d74af38a63b719671eb2387d68262a338c84a4213ab7840653ac69e4718c3a33"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/src/rspace/trace/event.rs",
+        "sha256": "b69e7a8af27712c3565c03f1f9f6bcaf2312b23e36a2b0475320d234d88a6e7c"
+      }
+    ]
+  },
+  "limits": [
+    "The exact Surface proof is reused from completed9945. No new proof run occurred.",
+    "The original target proof manifests and logs are absent. The committed map and progress25352 retain the prior result and source hashes.",
+    "The four historical branch-charge laws concern the meter removed by DR131. They do not establish current runtime charging.",
+    "These 18 passes establish only this component. Full supply admission, canonical publication, replay, and installed Cost(G) projection retain their existing owners.",
+    "No final campaign verification is performed."
+  ],
+  "retry_checkpoint_progress": 31769
+}

@@ -1,0 +1,32 @@
+{
+  "task": 9958,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "models",
+    "--test",
+    "event_codec_epoch_cold_store",
+    "protocol_v6_cost_stack_positional_bytes_and_channel_hash_remain_exact",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+  "started_at": 1796324269.4591024,
+  "seconds": 0.246,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s"
+  ],
+  "inputs": "node-r1-inputs.json",
+  "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+  "log": "node-r1-check-5.log",
+  "log_sha256": "bc9f25f5a913622bb3731a265093db9f73dfa1db1b6de59cb0e942a6a3774879"
+}

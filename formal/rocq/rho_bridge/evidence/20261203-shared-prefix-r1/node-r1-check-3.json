@@ -1,0 +1,31 @@
+{
+  "task": 9958,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "models",
+    "--test",
+    "cost_protobuf_stack_safety",
+    "parallel_stack",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 3,
+  "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+  "started_at": 1796324264.3934147,
+  "seconds": 2.896,
+  "exit_code": 0,
+  "passed": 3,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s"
+  ],
+  "inputs": "node-r1-inputs.json",
+  "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+  "log": "node-r1-check-3.log",
+  "log_sha256": "ca4077449c0b9919ad583b6c74124618f88ace03631a6f4ec41fc2c1a09c87e1"
+}

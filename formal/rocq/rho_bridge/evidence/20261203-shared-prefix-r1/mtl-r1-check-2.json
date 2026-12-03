@@ -1,0 +1,33 @@
+{
+  "task": 9958,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "languages",
+    "--no-default-features",
+    "--features",
+    "rholang,rho-codegen,dovetail-codegen",
+    "--test",
+    "rholang_cost_syntax",
+    "cost_properties::generated_stack_readings_preserve_grouped_prefixes",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "c58d15e4ea0cdf298ff708119b035fb4a26dea8f",
+  "started_at": 1796324443.7442348,
+  "seconds": 0.525,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "mtl-r1-inputs.json",
+  "inputs_sha256": "7277c89633d60e8239d49893d1326a5b7c1044a2ccd07eeae7865b7442417819",
+  "log": "mtl-r1-check-2.log",
+  "log_sha256": "adb38f33f9753053c15890400c3b1c1bb318cbc4f95e36c206fa516b3de48009"
+}

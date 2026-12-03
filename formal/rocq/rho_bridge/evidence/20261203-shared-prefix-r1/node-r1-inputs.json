@@ -1,0 +1,196 @@
+{
+  "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+  "sources": {
+    "Cargo.toml": "2781b8d7573caa7b5bcd00cda169edfd19a713360a093e93aa2af7193eade409",
+    "Cargo.lock": "a07c9af8130d000c6f62372b234ab339f1d6b288d3e99a3e58a2da8310874f0b",
+    "rust-toolchain.toml": "400d68d911edfb3adf4f415d6ddf55a8ff4382eefd8847ef8f81044330719e75",
+    "models/Cargo.toml": "60626b779eb97b60b616a2eb89461477008b0ec3646aa638d3a53b729e694547",
+    "rholang/Cargo.toml": "04cf6f36472d50b93fc1846a7f077753d1f511c4db8f2411e96e37aa9157918b",
+    "rspace++/Cargo.toml": "551195786b61aa06854fa5b95656c45efb6b8f525eddb4154ed3b06cd6c92255",
+    "models/build.rs": "f66aa4dad56b03ee27e08c75432cf67615fb2f9c91bc17553d6a41dcba756c2f",
+    "models/codegen/schema.rs": "d7db91b8767622ae7cc1fd2261abc77a40e1d12dab6fc0bbc5aa8b7a90374ba4",
+    "models/src/main/protobuf/RhoTypes.proto": "d4f97c865687ec9f9c8f702c05d2302e8dde3301778ab517776544f39a320f0a",
+    "models/src/lib.rs": "4cd71aeda502edffd00910da88daa5b69792d71429d9378ee51f414843e47a2f",
+    "models/src/rust/rholang/mod.rs": "a2f378e002df427cd48d75c5dbc62289a4380c335257eacbf72fb282b7601fc4",
+    "models/src/rust/rholang/bincode_schema.rs": "ce80a77f53645444edfa727dd703f49d2b846b02eb25a6c458f72408d1bdd522",
+    "models/src/rust/rholang/bincode_encoder.rs": "0d9e464c4289da822063d02034be26b02f7bd3d6523b267591d272821a839d9a",
+    "models/src/rust/rholang/bincode_decoder.rs": "fd7dd609bf2deee96c604a717fa9ce457bad0a888e145d0bcee1553b228625d8",
+    "models/src/rust/rholang/protobuf_schema.rs": "eaf6459b7af00b9774ca34291c61f814a56a2c5b2c93502001168c69ad53b5f0",
+    "models/src/rust/rholang/protobuf_encoder.rs": "803814595786f518bdc0caa563202bf52690d6711cee45efa669848f4af9bfdd",
+    "models/src/rust/rholang/par_children.rs": "07c36c48ced7f45f6bc65c01e81fa2ab85b478f29c85bf168a43b093def70897",
+    "models/src/rust/rholang/dismantle.rs": "654617e9783fbe4492c528cc70a7d88296cc37524315ad15158d042650feaf02",
+    "models/src/rust/rholang/drive.rs": "6a374b2bae203a7e7acc923e93f13d4c089d4412e6a186ed7b1c95b7d2c5bce7",
+    "models/src/rust/rholang/pooled_stack.rs": "64abe6df5e052431367c65163b9b247679a4b62aed683c03d26c6967ee8222ef",
+    "models/src/rust/event_hash_bytes.rs": "b3ec00dd71a1cd5615b75b4bb40abc824ff1b26d61c344528fef33d9d519acdf",
+    "rspace++/src/rspace/serializers/cold_store_decode.rs": "ce6a201770c1d3e2f7e35b94c040d1016f0a8f414f159c6a42bfae46feb87fdd",
+    "rspace++/src/rspace/serializers/serializers.rs": "9d5cf582b6678da33cec009c5c4644eb3a5dddb52760221406f6151aa1f23682",
+    "rspace++/src/rspace/hashing/stable_hash_provider.rs": "e8d8cf06243bfec56451930185ea3385eb29f4564347e64bc9848c178452d5a5",
+    "rspace++/src/rspace/hashing/blake2b256_hash.rs": "46051ed9c3b22d1496ddc42ed8fca0b1ae581e947b5c1ca1151733d15c12ad33",
+    "rspace++/src/rspace/hashing/native_source.rs": "498c3a2cd1deabc178b6af541c1a5c395b321017955ecd27fe309cf8be0fc54b",
+    "rspace++/src/rspace/hashing/native_source/keys.rs": "3e0d62347bfa1f4574ec62e323c34d6d23f09e75ecd501a4a3e45cdb10f8581c",
+    "rspace++/src/rspace/internal.rs": "d74af38a63b719671eb2387d68262a338c84a4213ab7840653ac69e4718c3a33",
+    "rspace++/src/rspace/trace/event.rs": "b69e7a8af27712c3565c03f1f9f6bcaf2312b23e36a2b0475320d234d88a6e7c",
+    "rholang/src/rust/interpreter/accounting/authority.rs": "24038a16b23abeabd6ded047aaabe47a5b403a6c6dff5a40305d7447fc7af828",
+    "models/tests/cost_bincode_stack_safety.rs": "b2b5023da62ec98f3b1bdb272aaf7bb8bfc89a3934a919362ad6eb1a5983e5c6",
+    "models/tests/cost_protobuf_stack_safety.rs": "927ad0ba24318b7dc4e4637af385850295b191e10fb5c0b870d0b933c0f88808",
+    "models/tests/event_codec_epoch_cold_store.rs": "b734d880ffd6ac841fa08ae61c13464c7e19583a361757e3f7cd4de71463d1ef",
+    "models/tests/event_codec_epoch_cold_store/merger_epoch_join_tests.rs": "6eea5e04082f219f6bb9da0ab6cd8334ec93db575aa64c7989877d5a47af7999",
+    "rholang/tests/authority_stack_tree.rs": "3047fa991581daa39be275a51f3922e1a99f496fe2f1966a2b101fe1ff07b330"
+  },
+  "checks": [
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "cost_bincode_stack_safety",
+        "v6_linear_stack_bytes_are_unchanged_and_v7_tail_round_trips",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "cost_bincode_stack_safety",
+        "deeply_nested_parallel_tails_use_the_explicit_codec_and_drop_walks",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "cost_protobuf_stack_safety",
+        "parallel_stack",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "event_codec_epoch_cold_store",
+        "pre_cost_legacy_channel_bytes_and_hash_remain_the_pinned_fixture",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "event_codec_epoch_cold_store",
+        "protocol_v6_cost_stack_positional_bytes_and_channel_hash_remain_exact",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "event_codec_epoch_cold_store",
+        "cost_v1_refuses_branch_topology_and_cost_v2_round_trips_it",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "models",
+        "--test",
+        "event_codec_epoch_cold_store",
+        "cost_v1_validation_is_transitive_through_deep_signature_quotes",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang",
+        "--test",
+        "authority_stack_tree",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 4
+    },
+    {
+      "task": 9958,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang",
+        "--lib",
+        "rust::interpreter::accounting::authority::tests::shared_prefix_gate_releases_siblings_only_after_a_prior_pop",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+}

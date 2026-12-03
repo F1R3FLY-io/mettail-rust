@@ -1,0 +1,30 @@
+{
+  "task": 9958,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang",
+    "--test",
+    "authority_stack_tree",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 4,
+  "head": "4f90bdc38140c9b3999254fe8212deea7b5bbf9c",
+  "started_at": 1796324270.2127225,
+  "seconds": 24.33,
+  "exit_code": 0,
+  "passed": 4,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s"
+  ],
+  "inputs": "node-r1-inputs.json",
+  "inputs_sha256": "8e2004f238390d2a5c5a69d2c073f3ed1c1c82bc828a4e3e5065531c332b3361",
+  "log": "node-r1-check-8.log",
+  "log_sha256": "ec6b04938669587b3d0b4ae51756d4c5a1496f0f68af968acebda146b4a90294"
+}
