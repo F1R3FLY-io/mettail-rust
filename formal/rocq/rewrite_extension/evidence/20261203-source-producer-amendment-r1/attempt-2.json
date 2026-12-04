@@ -1,0 +1,61 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "agent_id": "codex-m1-source-publication-plan",
+  "status": "failed",
+  "checked_at": "2026-12-04T05:06:16.021800+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+  "source_sha256": "4fad5265cda81a530c9e2bcaf7e4f2556d211efb3dfeb99141586b8155d02b48",
+  "input_manifest_sha256": "40b375de2d7f6cd02a56ba4f42975ad74519869b48c3b50d5eff2a917f2994b7",
+  "runner_sha256": "7b733dee8e5362997604d21edb586e683359c536af221bc374ec7496416162e7",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1155998-i172788133.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body",
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+  ],
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.467,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "bec1f3bf081e2836619c0a0f25627c07f868f44ad9d74c5809b444d636826809"
+    }
+  ],
+  "log": "attempt-2.log",
+  "error": "The local-model command failed with exit code 1.",
+  "elapsed_seconds": 0.467,
+  "log_sha256": "d813cdc69a895e786c2e7ad8092e8ef19a3d5fb5f07149e02c1359fcbfb67ec5"
+}

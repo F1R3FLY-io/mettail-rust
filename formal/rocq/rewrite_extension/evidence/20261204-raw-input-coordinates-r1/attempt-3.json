@@ -1,0 +1,78 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "passed",
+  "checked_at": "2026-12-04T05:36:05.071539+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
+  "source_sha256": "f89556722f31b26e04b49c3c94db89167aa36201e49c7d96d4a56db6369dada1",
+  "input_manifest_sha256": "ab38731cecdb003fa914d4f57f565de82dd9612fcaf0ced1b53c55dd36b4926a",
+  "runner_sha256": "bdf97a7ae004a6b8a6c241bd8efc2958ba3efcb0aa52be6d2dfd61cc7a618f15",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "connection_keeps_exact_path_and_original_component",
+    "unavailable_component_refuses_connection",
+    "changed_full_path_refuses_connection",
+    "complete_connection_preserves_width_and_order",
+    "raw_index_keeps_its_exact_full_path",
+    "failed_pair_refuses_the_complete_roster",
+    "optional_prefix_preserves_raw_positions_and_payloads",
+    "connection_preserves_the_resolved_roster_and_eligibility"
+  ],
+  "closed_assumptions": 8,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinates.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.515,
+      "log": "attempt-3-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinatesAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.314,
+      "log": "attempt-3-command-2.log",
+      "log_sha256": "7c97b18da34e49eb514d1cad5901f51c328894ece2ffd401a7bec2d34c3040ac"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.InstalledRawInputCoordinates"
+      ],
+      "exit_code": 0,
+      "seconds": 11.533,
+      "log": "attempt-3-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-3.log",
+  "error": null,
+  "elapsed_seconds": 12.363,
+  "log_sha256": "26e3a23e76d8045a60faedc1765b10ce1794aa68826a5c7e6f10ffe2be238ee5",
+  "object_sha256": "631d52e491e28b3e266b081974e36083a51f9488069f9abc152aa7c2435f676c"
+}

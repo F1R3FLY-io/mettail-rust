@@ -1,0 +1,19 @@
+{
+  "status": "failed",
+  "scope": "local-model-compilation-only",
+  "source_sha256": "8c01659f008ee363cb1d4e24e470fd943c19c8d8d3cada63f49af813762e2711",
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-3",
+    "IntegratedRewrite",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-3/InstalledRawInputCoordinates.v"
+  ],
+  "exit_code": 1,
+  "seconds": 0.314,
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "log_sha256": "71d3f80fc24ebd3f5c60ef97bb8cc13d3f7732df068c8cd23edd4afa04733349",
+  "assumptions_checked": false,
+  "kernel_gate_run": false
+}

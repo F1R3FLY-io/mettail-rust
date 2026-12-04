@@ -1,0 +1,11 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinates.v"]}
+{"role": "local-assumptions", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinatesAssumptions.v"]}
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+{"role": "kernel", "command": ["coqchk", "-silent", "-Q", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite", "IntegratedRewrite", "IntegratedRewrite.InstalledRawInputCoordinates"]}

@@ -1,0 +1,7 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v", line 274, characters 34-51:
+Error: Found no subterm matching
+"(kernel_sort {| kernel_sort := sort; kernel_children := children |} =?
+  expected)%nat"
+in the current goal.
+

@@ -1,0 +1,19 @@
+{
+  "task_id": 14785,
+  "kind": "constructor-identifier-alpha-renaming",
+  "from": "Parameter",
+  "to": "ParameterRef",
+  "occurrences": 2,
+  "old_model_sha256": "2fdf91cb91da4edbac4ea653b68505325bf21485138bbbf108671277f6203088",
+  "new_model_sha256": "4fad5265cda81a530c9e2bcaf7e4f2556d211efb3dfeb99141586b8155d02b48",
+  "old_input_manifest_sha256": "c3a42dcfbc21362de83b5c9e10e12af81db85928a590768f605db690e8612d18",
+  "old_map_sha256": "480efb08e1034ee1e6aa078e1f420a2f4d09043f94072036230c94b9c002a166",
+  "proof_script_changes": [],
+  "theorem_statements_changed": false,
+  "algorithm_changed": false,
+  "proof_run": false,
+  "rust_changes": false,
+  "prior_reuse": "All captured plan and reuse files remain unchanged. The model remains a four-claim Stdlib-only gate.",
+  "failure_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-1.json",
+  "failure_receipt_sha256": "b5dad6a0c873c59cd2899cce34524375a8ed8ff8100d0c40037b2868aebee6ed"
+}

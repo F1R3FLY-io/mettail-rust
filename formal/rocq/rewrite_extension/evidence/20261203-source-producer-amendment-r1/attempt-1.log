@@ -1,0 +1,5 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v", line 25, characters 4-13:
+Error:
+Syntax error: [constructor] expected after '|' (in [constructors_or_record]).
+

@@ -1,0 +1,91 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "agent_id": "codex-m1-source-publication-plan",
+  "status": "passed",
+  "checked_at": "2026-12-04T05:36:37.389756+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+  "source_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "input_manifest_sha256": "ad1bab4098de6c02705b506bdcb18ccd2c8d09de93fcdb16e637989dbe1a18fb",
+  "runner_sha256": "7b733dee8e5362997604d21edb586e683359c536af221bc374ec7496416162e7",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1283156-i173151539.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body",
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+  ],
+  "closed_assumptions": 4,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendment.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.565,
+      "log": "attempt-3-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite/InstalledSourceProducerAmendmentAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "attempt-3-command-2.log",
+      "log_sha256": "f0532d0e8a885018e887fe9f2fc1415078fabe8f12825919a931ee3c625a3996"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/run/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.InstalledSourceProducerAmendment"
+      ],
+      "exit_code": 0,
+      "seconds": 12.186,
+      "log": "attempt-3-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-3.log",
+  "error": null,
+  "elapsed_seconds": 13.117,
+  "log_sha256": "86217aa978c2639118fb0066ba241baf46113aa462d1093f1dca47bb90955614",
+  "object_sha256": "2bcae2bc1e928c9adb57c93a8e3e2a12e7dfe1bc65cfa2a4a3c804ec802dbc18"
+}

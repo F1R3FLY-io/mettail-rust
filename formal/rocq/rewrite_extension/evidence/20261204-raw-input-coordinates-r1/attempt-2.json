@@ -1,0 +1,48 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "failed",
+  "checked_at": "2026-12-04T05:05:57.744477+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
+  "source_sha256": "2bf05421b9b9cf71461a63acaf40bb8b0aa50c7fbabe8b677bd9757e31e44c1c",
+  "input_manifest_sha256": "e8b7d9622745d909a374d32e0dfe8637bf6fd555d316145059c4df1210b0029f",
+  "runner_sha256": "bdf97a7ae004a6b8a6c241bd8efc2958ba3efcb0aa52be6d2dfd61cc7a618f15",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "connection_keeps_exact_path_and_original_component",
+    "unavailable_component_refuses_connection",
+    "changed_full_path_refuses_connection",
+    "complete_connection_preserves_width_and_order",
+    "raw_index_keeps_its_exact_full_path",
+    "failed_pair_refuses_the_complete_roster",
+    "optional_prefix_preserves_raw_positions_and_payloads",
+    "connection_preserves_the_resolved_roster_and_eligibility"
+  ],
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinates.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.315,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "897201fb7836f3177bf03da58a6d6333ba18d380bcc402b112d6375360194437"
+    }
+  ],
+  "log": "attempt-2.log",
+  "error": "The local-model command failed with exit code 1.",
+  "elapsed_seconds": 0.315,
+  "log_sha256": "88eec3c9bfdbff57e2d5e434eb706fd2ec9461730e81459aca3d1bf8776341c0"
+}

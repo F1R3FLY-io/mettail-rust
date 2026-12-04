@@ -1,0 +1,136 @@
+--- captured/prattail/src/wpda_owned/actions/provider/retained.rs
++++ current/prattail/src/wpda_owned/actions/provider/retained.rs
+@@ -45,6 +45,92 @@
+ 
+ fn invalid(message: impl Into<String>) -> OwnedActionBuildError {
+     OwnedActionBuildError::Source(message.into())
++}
++
++fn guest_capture_token_matches(
++    grammar: &mettail_grammar_core::GrammarCoreV1,
++    token: mettail_grammar_core::TokenId,
++    open: &str,
++    close: &str,
++) -> bool {
++    use mettail_grammar_core::{AuthoredNode, WpdaTokenObservation};
++
++    let Some(store) = grammar.authored.as_ref() else {
++        return false;
++    };
++    let Some(header) = store.declarations() else {
++        return false;
++    };
++    let Some(bindings) = grammar.authored_bindings.as_ref() else {
++        return false;
++    };
++    let name = |id: mettail_grammar_core::AuthoredNameId| match store.get(id.0) {
++        Some(AuthoredNode::Name(name)) => Some(name),
++        _ => None,
++    };
++    let Some((open_index, declaration)) = header.global_tokens.iter().find_map(|index| {
++        let declaration = header.tokens.get(*index as usize)?;
++        (name(declaration.name)?.spelling == open).then_some((*index as usize, declaration))
++    }) else {
++        return false;
++    };
++    if bindings
++        .tokens
++        .get(open_index)
++        .map(|binding| binding.direct)
++        != Some(token)
++    {
++        return false;
++    }
++    let Some(target) = declaration.push.and_then(name) else {
++        return false;
++    };
++    let Some((mode_index, mode)) = header.modes.iter().enumerate().find(|(_, mode)| {
++        name(mode.name).is_some_and(|name| name.equality_class == target.equality_class)
++    }) else {
++        return false;
++    };
++    let Some(mode_id) = bindings.modes.get(mode_index).copied() else {
++        return false;
++    };
++    let Some(opener) = grammar.tokens.get(token.0 as usize) else {
++        return false;
++    };
++    if opener.id != token || opener.transition.push != Some(mode_id) {
++        return false;
++    }
++    let Some(observations) = grammar.wpda_token_observations.as_ref() else {
++        return false;
++    };
++    if !matches!(observations.get(token.0 as usize),
++        Some(Some(WpdaTokenObservation::Custom(actual))) if actual == open)
++    {
++        return false;
++    }
++    let Some(close_index) = mode.tokens.iter().find(|index| {
++        header
++            .tokens
++            .get(**index as usize)
++            .and_then(|declaration| name(declaration.name))
++            .is_some_and(|name| name.spelling == close)
++    }) else {
++        return false;
++    };
++    let Some(close_token) = bindings
++        .tokens
++        .get(*close_index as usize)
++        .map(|binding| binding.direct)
++    else {
++        return false;
++    };
++    let Some(closer) = grammar.tokens.get(close_token.0 as usize) else {
++        return false;
++    };
++    closer.id == close_token
++        && closer.mode == mode_id
++        && closer.transition.pop
++        && matches!(observations.get(close_token.0 as usize),
++            Some(Some(WpdaTokenObservation::Custom(actual))) if actual == close)
+ }
+ 
+ pub(super) fn prepare(
+@@ -214,6 +300,40 @@
+                 ActionArgKind::GuestBody { param_name, .. },
+                 SyntaxItem::ForeignLanguage { slot, .. },
+             ) if param_name == slot => (slot, SourceKind::GuestBody),
++            (
++                ActionArgKind::GuestBody { param_name, kind },
++                SyntaxItem::CaptureToken { token, slot },
++            ) if param_name == slot => {
++                let Some(field) = layout
++                    .slots
++                    .iter()
++                    .zip(&fields)
++                    .find_map(|(field, selected)| {
++                        matches!(selected, SelectedActionField::Value { path: selected_path }
++                        if selected_path == &path)
++                        .then_some(field)
++                    })
++                else {
++                    return Err(invalid("retained guest capture source field"));
++                };
++                let field_layout::FieldSlotSource::GuestBody { open, close, kind: source_kind } =
++                    field.source
++                else {
++                    return Err(invalid("retained guest capture source kind"));
++                };
++                if field.name != *param_name
++                    || source_kind != *kind
++                    || !guest_capture_token_matches(
++                        grammar,
++                        *token,
++                        context.reader.name_spelling(open).as_ref(),
++                        context.reader.name_spelling(close).as_ref(),
++                    )
++                {
++                    return Err(invalid("retained guest capture token contract"));
++                }
++                (slot, SourceKind::GuestBody)
++            },
+             (ActionArgKind::Predicate, SyntaxItem::Guard { slot }) => (slot, SourceKind::Predicate),
+             (ActionArgKind::IdentText { .. }, SyntaxItem::CaptureIdent { slot }) => {
+                 (slot, SourceKind::Text { identifier: true })

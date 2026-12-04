@@ -1,0 +1,15 @@
+{
+  "task_id": 14785,
+  "status": "preflight-refused-before-compilation",
+  "observation": "Root reported that the gate stopped on the stale retained.rs source pin. Independent hash comparison confirms that mismatch.",
+  "input_manifest": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/preflight-1-input-manifest.json",
+  "input_manifest_sha256": "93b7e4959bf41d1a0ff2fdfb94e9d3a25e4f00e552c9b9c5dd749d64e83f5911",
+  "source": "prattail/src/wpda_owned/actions/provider/retained.rs",
+  "expected_sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+  "observed_sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824",
+  "model_sha256": "2fdf91cb91da4edbac4ea653b68505325bf21485138bbbf108671277f6203088",
+  "runner_sha256": "7b733dee8e5362997604d21edb586e683359c536af221bc374ec7496416162e7",
+  "compiler_started": false,
+  "proof_result": null,
+  "receipt_limit": "The runner checks pins before opening an attempt receipt. This record preserves the preflight failure and does not invent compiler output."
+}

@@ -1,0 +1,94 @@
+{
+  "task_id": 14783,
+  "status": "reviewed-inputs-pending",
+  "runner_sha256": "bdf97a7ae004a6b8a6c241bd8efc2958ba3efcb0aa52be6d2dfd61cc7a618f15",
+  "local_sources": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
+      "filename": "InstalledRawInputCoordinates.v",
+      "sha256": "2b3f29d53853052d52680ccb42e2ee96ddc4fba1227b8b647e97079af2377104"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinatesAssumptions.v",
+      "filename": "InstalledRawInputCoordinatesAssumptions.v",
+      "sha256": "0e7e4251e6573954638a284f3f409fa4a087231f882c3f8763f172a60ba45f7b"
+    }
+  ],
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
+      "filename": "InstalledRawInputCoordinates.v",
+      "sha256": "2b3f29d53853052d52680ccb42e2ee96ddc4fba1227b8b647e97079af2377104"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinatesAssumptions.v",
+      "filename": "InstalledRawInputCoordinatesAssumptions.v",
+      "sha256": "0e7e4251e6573954638a284f3f409fa4a087231f882c3f8763f172a60ba45f7b"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/property-maps/InstalledRawInputCoordinates.json",
+      "sha256": "18a56e24f978bca6a23994e249bdc0f08ea8792332b5c6f77ee83929264df574"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+      "sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutSyntax.v",
+      "sha256": "58ba48cefbdadc5b6114eb5c38f37e198070bfa0cf09e74b3eebcb7402b4501d"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+      "sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+      "sha256": "122b0101bbc081d5eee656194c15635c18e9300496993383e837ebe7e38fd0c1"
+    }
+  ],
+  "declarations": [
+    "connection_keeps_exact_path_and_original_component",
+    "unavailable_component_refuses_connection",
+    "changed_full_path_refuses_connection",
+    "complete_connection_preserves_width_and_order",
+    "raw_index_keeps_its_exact_full_path",
+    "failed_pair_refuses_the_complete_roster",
+    "optional_prefix_preserves_raw_positions_and_payloads",
+    "connection_preserves_the_resolved_roster_and_eligibility"
+  ],
+  "project_dependencies": [],
+  "reuse_sources_not_recompiled": true,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=536870912",
+    "-p",
+    "MemorySwapMax=0",
+    "-p",
+    "TasksMax=32",
+    "python3",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/check.py",
+    "--mtl",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust",
+    "--scratch",
+    "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof"
+  ]
+}

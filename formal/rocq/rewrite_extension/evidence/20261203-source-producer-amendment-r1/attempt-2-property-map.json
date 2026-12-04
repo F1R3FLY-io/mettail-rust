@@ -1,0 +1,109 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "status": "prior-formal-draft",
+  "implementation_status": "pending",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+  "model_sha256": "4fad5265cda81a530c9e2bcaf7e4f2556d211efb3dfeb99141586b8155d02b48",
+  "planned_proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+  "proof_status": "attempt-1-syntax-failed-alpha-correction-awaiting-rerun",
+  "local_claims": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body",
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+  ],
+  "property_groups": [
+    {
+      "name": "generated_installed_function_publication_preserves_outer_roles",
+      "cases": 64,
+      "local_claims": [
+        "appended_mlam_recipe_materializes_exactly",
+        "authorized_mlam_keeps_original_roster_and_body"
+      ],
+      "oracle": "Actual installed parsing uses the original multiple syntax and pattern worker. Compare exact old row prefix, selected MLam row, ordered identities, Scope multiple flag, body, and copied outer layout. Keep Lam/Apply/MApply controls.",
+      "controls": [
+        "empty, single, ordered and repeated binders",
+        "original row prefix and indices",
+        "actual source row and no fabricated production",
+        "exact multiple marker"
+      ],
+      "status": "planned-not-implemented"
+    },
+    {
+      "name": "generated_installed_source_publication_preserves_complete_fields",
+      "cases": 64,
+      "local_claims": [
+        "free_transport_retains_physical_data_and_identity_observation",
+        "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+      ],
+      "oracle": "Use actual source Free variables. Compare sort, numeric identity, None/empty/nonempty pretty, complete Par readback and C(f)->D(f) forwarding. Compare recursive stored exact keys with original identity equality.",
+      "controls": [
+        "same ID and changed pretty retain equal semantic identity",
+        "distinct actual IDs remain distinct",
+        "both physical children survive readback",
+        "Free collection publication satisfies existing canonicality"
+      ],
+      "status": "planned-not-implemented"
+    },
+    {
+      "name": "generated_installed_source_publication_rejects_wrong_context",
+      "cases": 64,
+      "local_claims": [
+        "authorized_mlam_keeps_original_roster_and_body",
+        "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+      ],
+      "oracle": "Change exact role, owner, row, body category, Free sort, width, scalar role, or canonical scalar representation. Require refusal without a partial Par. A malformed pretty child cannot pass because it is omitted from identity.",
+      "controls": [
+        "same spelling with distinct actual identity",
+        "wrong exact nominal sort",
+        "swapped/missing/extra scalar fields",
+        "malformed display child"
+      ],
+      "status": "planned-not-implemented"
+    },
+    {
+      "name": "generated_installed_source_publication_accounts_all_stages",
+      "cases": 64,
+      "local_claims": [],
+      "reused_laws": [
+        "guarded_view_step_erases_admission",
+        "view_refusal_stops_before_later_effects",
+        "occurrence_charging_preserves_full_prefix_and_ceiling",
+        "first_failed_step_prevents_publication"
+      ],
+      "oracle": "Measure and cut the existing cumulative source, scalar, key, assembly, and copied-admission budgets. Observe cancellation. Require no partial Par and preserve consumed work.",
+      "controls": [
+        "exact and one-under work/bytes",
+        "all physical Free children charged",
+        "pretty-only size growth",
+        "original preparation first refusal"
+      ],
+      "status": "planned-not-implemented"
+    }
+  ],
+  "source_correspondence": "docs/work-logs/2026-12-03-installed-source-producer-amendment.md",
+  "component_proposal": "docs/work-logs/2026-12-03-installed-source-publication-components.md",
+  "reuse": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/reuse-before-rust.json",
+  "limits": [
+    "Four local claims only. No new traversal, frame, budget, scalar, or variable foundation.",
+    "Scalar constructors observe successful existing native decoding. The model does not prove its numeric bounds or byte spelling.",
+    "KeyContext observes existing ContentKey parent composition. It is not a new runtime key type or a digest injectivity claim.",
+    "The original pattern operation is reused with its checked state and ordering premises.",
+    "Exact source-to-worker correspondence and all physical charging remain explicit implementation review duties.",
+    "The model does not prove ambient binding membership or reconstruct Moniker UniqueId values.",
+    "14783 and 14788 results remain separate prerequisites. No task completion is claimed."
+  ],
+  "validation_history": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-1.json",
+      "receipt_sha256": "b5dad6a0c873c59cd2899cce34524375a8ed8ff8100d0c40037b2868aebee6ed",
+      "status": "failed-before-claim-checking",
+      "cause": "Coq reserves Parameter. Rename only the Syntax constructor and its one recipe use to ParameterRef.",
+      "model_input": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-1-model.v",
+      "input_manifest": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-1-input-manifest.json",
+      "property_map_input": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-1-property-map.json",
+      "model_statements_and_algorithm": "Unchanged up to the constructor identifier rename."
+    }
+  ]
+}

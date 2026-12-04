@@ -1,0 +1,32 @@
+{
+  "scope": "Proof-script repair compilation only. No assumptions check or coqchk.",
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction/compile/IntegratedRewrite",
+    "IntegratedRewrite",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction/compile/IntegratedRewrite/InstalledSourceProducerAmendment.v"
+  ],
+  "source_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "script_sha256": "b0d70020a269411902b3ba7bbb1c201fdd314d1e04075d35b8955a8206d4e490",
+  "environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1186764-i172977758.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/producer-free-plan/gate/attempt-2-correction",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "exit_code": 0,
+  "seconds": 0.414,
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

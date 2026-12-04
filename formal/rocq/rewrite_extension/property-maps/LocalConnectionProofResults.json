@@ -1,0 +1,45 @@
+{
+  "status": "prior-formal-passed-rust-pending",
+  "results": [
+    {
+      "tasks": [
+        14783
+      ],
+      "model": "InstalledRawInputCoordinates",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/proof-before-rust.json",
+      "receipt_sha256": "da9bfbd491b043c23895fdddf1bec448c0166cb22a7827c23993b39b78b3693b",
+      "model_sha256": "f89556722f31b26e04b49c3c94db89167aa36201e49c7d96d4a56db6369dada1",
+      "closed_claims": 8,
+      "seconds": 12.363,
+      "checked_before_rust": true,
+      "rust_result": "pending"
+    },
+    {
+      "tasks": [
+        14789,
+        14790
+      ],
+      "model": "InstalledSourceProducerAmendment",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+      "receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+      "model_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+      "closed_claims": 4,
+      "seconds": 13.117,
+      "checked_before_rust": true,
+      "rust_result": "pending"
+    }
+  ],
+  "component_progress": 31891,
+  "decomposition": {
+    "parent": 14785,
+    "children": [
+      14789,
+      14790,
+      14791,
+      14792
+    ]
+  },
+  "scope": "Only the named local connections. No implementation completion or final M1 acceptance is claimed."
+}

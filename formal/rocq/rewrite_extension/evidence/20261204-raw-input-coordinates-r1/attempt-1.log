@@ -1,0 +1,12 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinates.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/scratch/14783-coordinate-proof/proof-work/IntegratedRewrite/InstalledRawInputCoordinates.v", line 59, characters 36-37:
+Error:
+In environment
+groups : Groups
+coordinate : Coordinate
+value : Component
+H : Some value = Some value
+E : lookup groups coordinate = Some value
+The term "E" has type "lookup groups coordinate = Some value"
+while it is expected to have type "Some value = Some value".
+

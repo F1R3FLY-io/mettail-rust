@@ -1,0 +1,19 @@
+{
+  "task_id": 14785,
+  "kind": "proof-script-only",
+  "change": "Add cbn [kernel_sort] in Hsort before simplifying the wrong-sort goal.",
+  "old_model_sha256": "4fad5265cda81a530c9e2bcaf7e4f2556d211efb3dfeb99141586b8155d02b48",
+  "new_model_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "old_input_manifest_sha256": "40b375de2d7f6cd02a56ba4f42975ad74519869b48c3b50d5eff2a917f2994b7",
+  "old_map_sha256": "e3aff9a82ad5f9d7a2ed150ca64ad91df8badee16d7ec86fe92a84ef91923e04",
+  "definitions_and_statements_byte_identical": true,
+  "coqc_result": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/script-repair/compile-only.json",
+  "coqc_exit_code": 0,
+  "coqc_seconds": 0.414,
+  "coqchk_run": false,
+  "assumptions_check_run": false,
+  "rust_changes": false,
+  "prior_reuse": "Unchanged",
+  "failure_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/attempt-2.json",
+  "failure_receipt_sha256": "07291383972dabe2b45bc2ed640449ab336e0704b23fb20626c4a7ba1e30f58b"
+}

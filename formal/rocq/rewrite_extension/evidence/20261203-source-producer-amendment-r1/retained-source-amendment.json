@@ -1,0 +1,53 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "status": "reviewed-source-pin-amendment-no-proof-run",
+  "source": "prattail/src/wpda_owned/actions/provider/retained.rs",
+  "captured_sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+  "current_sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824",
+  "captured_manifest": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/preflight-1-input-manifest.json",
+  "captured_manifest_sha256": "93b7e4959bf41d1a0ff2fdfb94e9d3a25e4f00e552c9b9c5dd749d64e83f5911",
+  "source_diff": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/retained-source-amendment.diff",
+  "source_diff_sha256": "efe28f66a38d978c819bc451d70166ced13cd910887ece866bfb2e10c1dbe1bc",
+  "insertions": [
+    {
+      "old_line": 48,
+      "new_line": 48,
+      "added_lines": 86
+    },
+    {
+      "old_line": 217,
+      "new_line": 303,
+      "added_lines": 34
+    }
+  ],
+  "pattern_worker": {
+    "range": "pub(super) fn pattern through the line before fn wrap_optional",
+    "captured_sha256": "505ab455e7b92bafb89bf1d8c219de2988b6060a718968866afcdbb257e10dc0",
+    "current_sha256": "505ab455e7b92bafb89bf1d8c219de2988b6060a718968866afcdbb257e10dc0",
+    "byte_identical": true
+  },
+  "correspondence": [
+    "The only changes from the captured source add guest_capture_token_matches and one GuestBody/CaptureToken admission arm.",
+    "The new helper checks original token declarations, exact bindings, opener push mode, closer mode/pop, and token observations.",
+    "The new arm connects the original selected guest field to that existing token contract.",
+    "Neither addition changes pattern, the variable interner calls, multiple-binder cardinality, roster order, or raw binder result.",
+    "The approved14788 repair owns these guest checks. The14785 MLam model still uses the identical original multiple-pattern worker.",
+    "All other reviewed manifest inputs match their original hashes. Model, assumptions, runner, maps, and captured reuse files remain unchanged."
+  ],
+  "prior_reuse_unchanged": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/approved-plan-before-equality.md",
+      "sha256": "346a9ce264789adf0fba6fec2542a7c724160948f0912bdf9080dcfcfcaa5e71"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/prior-plan-reuse.json",
+      "sha256": "31810da9146251811dac0c2806a48246b1e27dce274ac53cc56da0d1edfc4f9b"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/reuse-before-rust.json",
+      "sha256": "423df2528ff5150629b37c808898fe58d42def82c7f02702c8e82ba8e1fe3e35"
+    }
+  ],
+  "proof_boundary": "This is a source-correspondence update. It adds no theorem, changes no model premise, and claims no proof or test result."
+}
