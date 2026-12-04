@@ -1,0 +1,93 @@
+{
+  "task": 14788,
+  "status": "reviewed_correction_validation_pending",
+  "prior_reuse_progress": 31884,
+  "draft_ready_progress": 31886,
+  "patch_sha256": "1e6a86881f3b9f1e74038942198a45021bf168b0c84d91f8c16dfef373d60a7e",
+  "plan": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/plan.md",
+    "sha256": "04a4e8d1e703155e97b47bc342a40a02d7c59c55713e989cb23b339d6403847b"
+  },
+  "prior_reuse": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/prior-reuse.json",
+    "sha256": "af3fafd005a3a82b0067529418ead39ff9cd8fb894fde4d1219ea36af7cf36a8"
+  },
+  "sources": [
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "before_sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+      "corrected_sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824"
+    },
+    {
+      "path": "macros/tests/support/owned_guest_predicate_source.rs",
+      "before_sha256": "3e8b3ef823cfd95830658f317624dc9c2cf98fc85f9ec78d29a9547427f75ad7",
+      "corrected_sha256": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3"
+    }
+  ],
+  "unchanged_source_premises": [
+    {
+      "path": "macros/src/gen/syntax/parser/prattail_bridge.rs",
+      "sha256": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4"
+    },
+    {
+      "path": "prattail/src/grammar_core_bridge.rs",
+      "sha256": "dcd93e4bbd34ac7e8f3837edd6387d72917725a73c19254a9aac80d88d5bb8ee"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/guest.rs",
+      "sha256": "ffe0b8c6e49e074b59bbc85cf9131ac9329125209603256ce8ea5b7f04ef1ab3"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+      "sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/field_layout.rs",
+      "sha256": "3007cc575036eea25e9d823fddd5b15e36c78e60b8a775bce03ec978a2a3927c"
+    },
+    {
+      "path": "prattail/src/wpda_owned/token_bindings.rs",
+      "sha256": "18fc49f1119bdb81d212a0f2d4ef386816978c1f72a709328e6bfa8422502020"
+    },
+    {
+      "path": "grammar-core/src/authored_bindings.rs",
+      "sha256": "d91da8b20d6ed7d2bb05ec5d4cceaba6d941bdb14ee7d8a9e99afb36bc363c59"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0"
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3,
+      "cases_per_property": 64
+    }
+  ],
+  "light_checks": [
+    "rustfmt completed",
+    "git apply --check completed"
+  ],
+  "behavior_result": "pending",
+  "limits": "Corrected hashes identify the reviewed patch. They do not assert application or a passing Rust test."
+}

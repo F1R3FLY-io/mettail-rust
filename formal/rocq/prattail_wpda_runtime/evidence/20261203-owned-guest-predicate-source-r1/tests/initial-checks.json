@@ -1,0 +1,49 @@
+[
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "--lib",
+      "runtime_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 16
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "runtime",
+      "--lib",
+      "flt_node::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 5
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "parity::owned_guest_predicate_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "cases_per_property": 64
+  }
+]

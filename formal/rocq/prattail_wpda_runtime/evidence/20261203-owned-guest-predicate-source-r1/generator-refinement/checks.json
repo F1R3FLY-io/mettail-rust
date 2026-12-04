@@ -1,0 +1,50 @@
+[
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--lib",
+      "gen::term_gen::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 6,
+    "new_properties": 1,
+    "cases_per_new_property": 64
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--lib",
+      "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--lib",
+      "gen::capture::activation_tests::physical_generation_checked_capture_dispatch_retains_values_and_refusals",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1
+  }
+]

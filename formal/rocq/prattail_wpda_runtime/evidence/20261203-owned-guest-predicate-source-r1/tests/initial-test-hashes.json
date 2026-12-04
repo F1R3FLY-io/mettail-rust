@@ -1,0 +1,26 @@
+{
+  "task": 14788,
+  "status": "draft_tests_not_run",
+  "file": "macros/tests/support/owned_guest_predicate_source.rs",
+  "source_sha256": "4e3b76b4cf0c8d2efee85179be52abcdfb4fd656523afd5b8ada336c5b62802a",
+  "patch": "tests.patch",
+  "patch_sha256": "e433ebadd0ccbf427bcd01dcb07b0e1070826d5723e867148ea011dd7c602a8c",
+  "expected_new_properties": 3,
+  "cases_per_property": 64,
+  "retained_controls": {
+    "runtime_source": 16,
+    "flt_node": 5
+  },
+  "expected_total_tests": 24,
+  "production_patch": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14788/rust.patch",
+  "production_patch_sha256": "927971769c4191c74af00aa2edb3f2f681fed10c764a89d290eb7d1e08ade128",
+  "progress_plan": 31823,
+  "key_review": 31824,
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
+  "limits": [
+    "No parser cancellation API.",
+    "No proof of predicate evaluation.",
+    "No claim of 14783 codec or 14785 public output completion."
+  ]
+}

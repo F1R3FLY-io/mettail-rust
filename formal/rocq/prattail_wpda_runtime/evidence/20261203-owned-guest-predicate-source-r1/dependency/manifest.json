@@ -1,0 +1,20 @@
+{
+  "task": 14788,
+  "status": "draft_pending_batch_terminal_and_root_application",
+  "patch_sha256": "e7d5f96fbff5f6d22cf9aeda4d72043908fc1238425a52f8339b61b9223a2898",
+  "files": [
+    {
+      "path": "runtime/Cargo.toml",
+      "before_sha256": "f918eae2bd921e74052d72222f9f84c0142952c8750ff88b339116c1fd5f58ef",
+      "after_sha256": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2"
+    },
+    {
+      "path": "Cargo.lock",
+      "before_sha256": "cbd7085ae27a135bf251dbc06584031c9fbd635b8bcb032f059b2af7cf4f9f74",
+      "after_sha256": "1d752e5b66caad00ccd5ceb04b3c5c677a2c4516caf0f648dbd251815d2e1b22"
+    }
+  ],
+  "unchanged_proof": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+  "unchanged_source_comparison": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust-correspondence.json",
+  "validation": "No Cargo command or proof run. Root retains runtime-only checks in the next shared batch."
+}

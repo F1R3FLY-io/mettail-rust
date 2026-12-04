@@ -1,0 +1,70 @@
+{
+  "status": "read-only plan before edits",
+  "files": [
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "sha256": "bb93d7b0eb53205f599b3bd3fa56933a90ee5e522cf2164ede22a935f4bc96bb"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "sha256": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d"
+    },
+    {
+      "path": "prattail/src/wpda_walker.rs",
+      "sha256": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9"
+    },
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "sha256": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a"
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018"
+    },
+    {
+      "path": "runtime/src/binding.rs",
+      "sha256": "6782b8670bd5fd68b8c937d098e0ab574ca1dc988ba544d84934a33a1a1486f2"
+    },
+    {
+      "path": "macros/src/gen/term_ops/semantic_hash.rs",
+      "sha256": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341"
+    },
+    {
+      "path": "semantic-key/src/framed.rs",
+      "sha256": "e731dd8fcacef57cbc7a891fecf33bf50ad41ad0a55a60d0bba3029b339e6a18"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/OwnedSemanticVisitor.v",
+      "sha256": "970ab25c77e3319ec72807ca5380693c9dbb4ecb6600ecf3c20eccbea5415845"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/ExactCollectionSemanticKey.v",
+      "sha256": "748429e84627b74778465f2a474029bb244d320a4118e6b6b0759e1f11a0eef3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261103-r9/checked-sources.json",
+      "sha256": "102bcd39f087d88e2cb02ad4510a9030ce512f5951af28373bc663b19bbdda4a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedClosedSemanticKeys.json",
+      "sha256": "b1e24b91f414f42f37def2d561ffd4ef42a107ab379fddeeb29510e67669fc2f"
+    }
+  ],
+  "limitations": [
+    "Existing 14701 guest/predicate no-key premise is now the precise extension boundary.",
+    "ExactCollectionSemanticKey proof reuse uses prior task11947 progress25092/25115 and commitdd9a1ab22e7ad55be83a13f846ce3228fc7a8f7d from the existing map; no new raw receipt claimed.",
+    "No new proof run, Rust draft, MTL write, or build."
+  ]
+}

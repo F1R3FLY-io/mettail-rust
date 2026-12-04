@@ -1,0 +1,55 @@
+{
+  "task": 14788,
+  "prior_progress": 31870,
+  "status": "test-only-draft-not-run",
+  "base_sources": [
+    {
+      "path": "macros/tests/support/owned_guest_predicate_source.rs",
+      "sha256": "adb6e80012c8b2f3ce91f14a654ec8f43708d4a66d96b252ed0d76d22c3766b1"
+    },
+    {
+      "path": "macros/tests/support/owned_closed_semantic_keys.rs",
+      "sha256": "aaaa5c3993a2f5ce137518baefe1398fec877cbb1f2eaa6dbcd6ebdb58fc0262"
+    },
+    {
+      "path": "runtime/src/metadata.rs",
+      "sha256": "d53c0796ab7895f66cd77b2b32e1f211e67fd153f6fce9e83e90105001422cc1"
+    },
+    {
+      "path": "macros/src/gen/runtime/metadata.rs",
+      "sha256": "b144e553b47e85d4cf5eb42be4129235a22851957944e7e4e0a7f996af0fb41b"
+    },
+    {
+      "path": "macros/src/gen/runtime/dovetail_report/semantic_adapter.rs",
+      "sha256": "aadc3a97ee139b725e825de66b32cc843360ea98ac71bf09db499441cc59c30d"
+    },
+    {
+      "path": "target/generated/ownedguestpredicate/metadata.rs",
+      "sha256": "20b2488a821f6d5dde1e2436137ef2679b51d7010fcb0ebd22c35ecc44f24ae4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/IndependentGrammarPublication.v",
+      "sha256": "a0b6d24cac5e5a4ba2078eb4e7525b9e463c42256124e7fdee2419580702ee65"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261201-independent-grammar-publication-r1/proof-before-rust.json",
+      "sha256": "2b4dbdca7c4119c0624428307178a1f8154965fb696beec58b9f99fd1a0f47a0"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-4.log",
+      "sha256": "675fd936bf6fe3a3287767d72e8191673093ec300bbacc1e9e7afffb868609b8"
+    }
+  ],
+  "draft": {
+    "path": "macros/tests/support/owned_guest_predicate_source.rs",
+    "sha256": "3e8b3ef823cfd95830658f317624dc9c2cf98fc85f9ec78d29a9547427f75ad7"
+  },
+  "patch_sha256": "839d41371f48da12aad3d5d76bb8610e75ce3758e10eb577e1f9e75c303f76c2",
+  "changed_worker": "with_payload_source metadata acquisition only",
+  "preserved": "Language syntax, captures, original constructor oracles, keys, closure, collections, refusal checks, property names, and64-case configuration remain byte-identical outside the replacement block.",
+  "command": "cargo test --locked -p macros --test owned_engine_parity owned_guest_predicate_source -- --test-threads=1",
+  "expected_tests": 3,
+  "property_cases_each": 64,
+  "production_changes": false,
+  "new_proof_required": false
+}

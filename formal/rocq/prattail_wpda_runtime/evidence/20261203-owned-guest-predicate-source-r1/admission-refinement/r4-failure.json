@@ -1,0 +1,44 @@
+{
+  "task": 14788,
+  "attempt": "rust-r4-check-1",
+  "receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-check-1.json",
+    "sha256": "f28eaec5373629848c9d14613f855f65a2823c48e71ddfc856a804cb7d750a7d"
+  },
+  "log": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-check-1.log",
+    "sha256": "f605234f5b4b010ee28a77ad83d612d7c6fe924e53cd5ad7fbb30c44cf33690d"
+  },
+  "inputs": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-inputs.json",
+    "sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e"
+  },
+  "result": {
+    "status": "failed",
+    "passed": 0,
+    "failed": 3,
+    "seconds": 20.796,
+    "source_unchanged": true
+  },
+  "failed_stage": "OwnedActionProvider::new, before action invocation",
+  "diagnostic": "Source(Observation(Source(retained source action kind mismatch)))",
+  "first_rejected_original_row": "Guest",
+  "source_chain": [
+    {
+      "source": "macros/src/gen/syntax/parser/prattail_bridge.rs",
+      "operation": "GuestBody becomes analysis TokenKindCapture with the original opener and bind name."
+    },
+    {
+      "source": "prattail/src/grammar_core_bridge.rs",
+      "operation": "TokenKindCapture becomes Core CaptureToken with the original direct token binding."
+    },
+    {
+      "source": "prattail/src/wpda_owned/actions/provider/retained.rs::prepare",
+      "operation": "The existing GuestBody arm accepted only Core ForeignLanguage."
+    }
+  ],
+  "attribution": "The valid original macro projection lacked a retained-admission branch. No fixture, payload classifier, or field-count change is required for this failure.",
+  "correction": "Pair CaptureToken with the exact original selected guest field, source token observations, direct bindings, and push/pop mode contract.",
+  "limits": "These setup failures do not establish any later property result. Separate runtime argument-plan failures have separate attribution.",
+  "rerun_status": "pending"
+}

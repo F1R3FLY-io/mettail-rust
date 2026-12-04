@@ -1,0 +1,34 @@
+--- a/macros/tests/support/owned_guest_predicate_source.rs
++++ b/macros/tests/support/owned_guest_predicate_source.rs
+@@ -80,13 +80,24 @@
+     ) -> T,
+ ) -> T {
+     let metadata = fixture::OwnedGuestPredicateLanguage.metadata();
+-    let grammar: core::GrammarCoreV1 = postcard::from_bytes(
+-        metadata
+-            .generated_semantic_artifacts_v1()
+-            .unwrap()
+-            .grammar_core_postcard,
+-    )
+-    .unwrap();
++    assert!(metadata.generated_semantic_artifacts_v1().is_none());
++    let semantic_refusal = metadata
++        .generated_semantic_artifact_refusal_v1()
++        .expect("the full guest/predicate semantic export must retain its refusal");
++    assert!(
++        semantic_refusal.contains("an exact installed structural codec is required"),
++        "{semantic_refusal}"
++    );
++    let bytes = metadata.generated_grammar_core_v1().unwrap_or_else(|| {
++        panic!(
++            "GrammarCore artifact unavailable: {}",
++            metadata
++                .generated_grammar_core_refusal_v1()
++                .unwrap_or("the generator supplied no refusal reason")
++        )
++    });
++    let grammar: core::GrammarCoreV1 =
++        postcard::from_bytes(bytes).expect("generated GrammarCore bytes must decode exactly");
+     let occurrences: Vec<_> = grammar
+         .wpda_original_occurrences
+         .as_ref()

@@ -1,0 +1,1357 @@
+{
+  "task": 14788,
+  "status": "scoped-tests-passed",
+  "distinct_task_tests_passed": 33,
+  "supporting_task14791_passes": 41,
+  "supporting_passes_counted_in_task_total": false,
+  "selected_tests": {
+    "runtime_source::carrier_tests::generated_owned_closed_collection_normalization": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::carrier_tests::generated_owned_shared_carrier_lifecycle": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::carrier_tests::legacy_semantic_bytes_stay_exact_with_source_wrappers": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::carrier_tests::malformed_source_views_have_total_exact_identity_and_refuse_keys": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::carrier_tests::mixed_heap_counts_retained_action_storage_and_shared_diamonds_once": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::carrier_tests::mixed_source_dynamic_chain_uses_a_small_stack": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::tests::generated_owned_source_owner_and_result_equality": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::tests::owned_source_deep_chain_weight_is_linear": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::tests::owned_source_optional_queries_preserve_exact_selected_paths": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_closes_original_rosters": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_keeps_projection_and_collection_order": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_preserves_reduction_schedule": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_refuses_missing_or_mismatched_fields": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json"
+    },
+    "flt_node::tests::malformed_hole_name_cannot_inject_guest_tokens": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json"
+    },
+    "flt_node::tests::selector_closes_and_reopens_with_its_rholang_binder": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json"
+    },
+    "flt_node::tests::structural_template_validates_and_preserves_repeated_hole_identity": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json"
+    },
+    "flt_node::tests::telescope_order_and_first_offsets_are_canonical": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json"
+    },
+    "flt_node::tests::text_cannot_impersonate_a_hole_piece": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json"
+    },
+    "gen::term_gen::tests::count_split_guard_only_optional": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::tests::count_split_mixed_optional": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::tests::count_split_no_optionals_is_zero": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::tests::count_split_terms_only_matches_legacy": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::tests::count_split_top_level_guard_not_counted": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::tests::fixed_guard_generation_preserves_physical_fields": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json"
+    },
+    "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_keeps_each_token_kind_and_order": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json"
+    },
+    "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_reports_missing_kind_without_fabrication": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json"
+    },
+    "gen::capture::activation_tests::physical_generation_checked_capture_dispatch_retains_values_and_refusals": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.json"
+    },
+    "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+    },
+    "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+    },
+    "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+    }
+  },
+  "supporting_tests": {
+    "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_selected_prefill_equality_accounts_payload_work": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_selected_prefill_equality_matches_original_observations": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_closes_original_rosters": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_keeps_projection_and_collection_order": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_preserves_reduction_schedule": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "runtime_source::view::tests::generated_source_view_refuses_missing_or_mismatched_fields": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+    },
+    "wpda_owned::actions::projection_tests::generated_owned_reduction_source_projection": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json"
+    },
+    "wpda_owned::actions::projection_tests::generated_owned_syntax_value_projection": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json"
+    },
+    "wpda_owned::actions::provider::tests::collection_action_slot_borrows_direct_or_single_separated_payload_unchanged": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json"
+    },
+    "wpda_owned::actions::provider::tests::collection_action_slot_refuses_keyed_nested_mapped_and_noncollection_sources": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json"
+    },
+    "wpda_owned::actions::provider::tests::provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json"
+    },
+    "wpda_owned::actions::provider::tests::synthetic_literal_admission_checks_original_home_witness_before_decoding": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json"
+    },
+    "wpda_owned::backend_admission::tests::retained_action_tariff_covers_every_candidate_row": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json"
+    },
+    "wpda_owned::backend_admission::tests::retained_action_tariff_refuses_arithmetic_overflow": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json"
+    },
+    "behavioral_lifecycle_handles_depth_20k_on_a_256k_stack": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json"
+    },
+    "checked_clone_exact_admission_and_every_callback_refusal": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json"
+    },
+    "checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json"
+    },
+    "iterative_behavioral_operations_match_the_recursive_oracle": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json"
+    },
+    "shared_passive_payload_old_paths_preserve_type_identity": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json"
+    },
+    "checked_cmp::flt_tests::flt_comparisons_cover_every_top_level_field_and_actual_byte_extent": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::flt_holes_pieces_and_ranges_keep_native_fields_without_validation": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::flt_selector_identity_and_both_unequal_vectors_keep_their_distinct_paths": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::flt_vector_equality_skips_unequal_widths_but_ordering_admits_the_common_prefix": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::shared_arc_equality_uses_only_its_header_but_ordering_still_walks": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::unsupported_profile_refuses_real_flt_operands_before_any_work_or_action": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::flt_tests::wide_flat_flt_comparison_and_refusal_use_a_small_native_stack": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::binder_and_binder_vector_admission_requires_equality_only": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::fixed_native_operations_preserve_results_and_all_admission_boundaries": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::generated_pattern_order_precharge_preserves_original_hash_expressions": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::identity_vector_allowances_reject_equal_width_overflow_but_skip_unvisited_width": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::inspection_only_runner_preserves_operation_and_refuses_before_unpaid_work": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::ordvar_comparisons_preserve_identity_fields_and_ignore_pretty_hints": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::overflow_retains_only_paid_metadata_and_never_executes": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::private_runner_admits_metadata_then_exactly_one_selected_native_action": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::private_runner_refuses_before_unpaid_metadata_or_native_action": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::string_allowances_check_multiplication_and_addition_without_wrapping": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::string_native_operations_cover_byte_lengths_prefixes_and_mismatch_positions": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    },
+    "checked_cmp::tests::unsupported_profile_has_no_reservation_inspection_or_native_action": {
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+    }
+  },
+  "receipts": [
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json",
+      "receipt_sha256": "d9260d1447f0fd1fa712ba021fa77febd866b311c709ef997b548d708519407e",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.log",
+      "log_sha256": "e6d6e114675b74af641341510521e11441ad8df0df598f91090c9ee4f2b68f5a",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "723d9eeff62cc45dfa074fc56de5af4fa1dbd1df1729d6321145e137169eb08a",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "runtime_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "ae9d48d80b45858d697a26ddb0bcbc438a934324f5338711a8e386d69491077f",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 16,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 17.915
+      },
+      "attribution": "task-pass",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "runtime_source::carrier_tests::generated_owned_closed_collection_normalization",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::carrier_tests::generated_owned_shared_carrier_lifecycle",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::carrier_tests::legacy_semantic_bytes_stay_exact_with_source_wrappers",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::carrier_tests::malformed_source_views_have_total_exact_identity_and_refuse_keys",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::carrier_tests::mixed_heap_counts_retained_action_storage_and_shared_diamonds_once",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::carrier_tests::mixed_source_dynamic_chain_uses_a_small_stack",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::tests::generated_owned_source_owner_and_result_equality",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::tests::owned_source_deep_chain_weight_is_linear",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::tests::owned_source_optional_queries_preserve_exact_selected_paths",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_closes_original_rosters",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_keeps_projection_and_collection_order",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_preserves_reduction_schedule",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_refuses_missing_or_mismatched_fields",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json",
+      "receipt_sha256": "58986f3f3311d087a9e7a4e84cb71cc2cb6c97bae709f87ce40c949664d26612",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.log",
+      "log_sha256": "882dd16a90ec33523e4611c907b522bd36571ec63fb0ad9658089740e35e36f2",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-inputs.json",
+      "inputs_sha256": "443fb6d33d74aa6d77b4512bf4cbdded09b07c85fe48b3263cae34e8e634aa9b",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "runtime",
+        "--lib",
+        "flt_node::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "dbfcab338d540d93e4dfaf2f1f54cec2cb2ed35ee69961512588e02acf40d327",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 5,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 5.946
+      },
+      "attribution": "task-pass",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "flt_node::tests::malformed_hole_name_cannot_inject_guest_tokens",
+          "status": "ok"
+        },
+        {
+          "selector": "flt_node::tests::selector_closes_and_reopens_with_its_rholang_binder",
+          "status": "ok"
+        },
+        {
+          "selector": "flt_node::tests::structural_template_validates_and_preserves_repeated_hole_identity",
+          "status": "ok"
+        },
+        {
+          "selector": "flt_node::tests::telescope_order_and_first_offsets_are_canonical",
+          "status": "ok"
+        },
+        {
+          "selector": "flt_node::tests::text_cannot_impersonate_a_hole_piece",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json",
+      "receipt_sha256": "26d599d1274be3ab2d63807a129cd0f03a7da06bc1a45c403bc8dd7110a905ed",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.log",
+      "log_sha256": "cbcdf377eee96fede779cfe73911b392c68412756c305c3385c4683562d82662",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-inputs.json",
+      "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "gen::term_gen::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "5cf69c20be6dfbea2c2121c2bf5cf755af8a5697e069c6f6383e30c941cdf612",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 6,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 61.596
+      },
+      "attribution": "task-pass",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "gen::term_gen::tests::count_split_guard_only_optional",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::tests::count_split_mixed_optional",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::tests::count_split_no_optionals_is_zero",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::tests::count_split_terms_only_matches_legacy",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::tests::count_split_top_level_guard_not_counted",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::tests::fixed_guard_generation_preserves_physical_fields",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json",
+      "receipt_sha256": "c6bf455abd94cdad1824e4f776ed88d568c3b207611145f4b5da2529f4248621",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.log",
+      "log_sha256": "f1c90058e34214ceda9a40bbbd33ffee9ee5d4efb78182d219b03ff11cfae2e2",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-inputs.json",
+      "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "f6dbbf9f945130f6eda113b350ae36df73a758bbd2187a475e123d23a83f8bb5",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 2,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.332
+      },
+      "attribution": "task-pass",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_keeps_each_token_kind_and_order",
+          "status": "ok"
+        },
+        {
+          "selector": "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_reports_missing_kind_without_fabrication",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.json",
+      "receipt_sha256": "21a483ebf54109ee9070108466d4187850055307d7eb09af833d150eaece4af8",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.log",
+      "log_sha256": "7e5771df2defef87a6733e35d8504275b80b885e5617b34fee0badebd678f37d",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-inputs.json",
+      "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "gen::capture::activation_tests::physical_generation_checked_capture_dispatch_retains_values_and_refusals",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "command_sha256": "9940271eba545c1c1ef08f89e6b6cea2bd15e061451d0cfba4682c2e3b49ec84",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 1,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 1.509
+      },
+      "attribution": "task-pass",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "gen::capture::activation_tests::physical_generation_checked_capture_dispatch_retains_values_and_refusals",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json",
+      "receipt_sha256": "7a734d69111fce30a9d28f371551dcff414d9a2f08125fd2201bad4332a60597",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.log",
+      "log_sha256": "ce3830d66e5f1429f2eb14f45df2fe10f0864f8d4c21e03121c87fca305cbeb9",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-inputs.json",
+      "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "--",
+        "parity::owned_guest_predicate_source::",
+        "owned_mlam_source::",
+        "--test-threads=1"
+      ],
+      "command_sha256": "f402d83715cdb609b07d945f92f076a76846eb374ee5ea80b1739de05fc873d2",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 5,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 211.962
+      },
+      "attribution": "task-pass",
+      "selected_filter": "owned_guest_predicate_source::",
+      "selected_results": [
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture",
+          "status": "ok"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries",
+          "status": "ok"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-2.json",
+      "receipt_sha256": "878319f6d968e99a0278ac20a6ad940f04b24954386d714b1a883ddca152c768",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-2.log",
+      "log_sha256": "d1e5eab18f0dbc2fa6297a82d5dda0df46bf5ec98df2fd610231350bfa6710fc",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "723d9eeff62cc45dfa074fc56de5af4fa1dbd1df1729d6321145e137169eb08a",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "runtime",
+        "--lib",
+        "flt_node::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "dbfcab338d540d93e4dfaf2f1f54cec2cb2ed35ee69961512588e02acf40d327",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 36.448
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-3.json",
+      "receipt_sha256": "03134c8d6d8bed42881b1107f05b83156b4d80bfb2443c47eb58bd28a32f70c2",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-3.log",
+      "log_sha256": "e87c260c3f9a3e211c835fb25cdbeba36f921f9d4fd82bd8e1c74ab69f0e946d",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-inputs.json",
+      "inputs_sha256": "723d9eeff62cc45dfa074fc56de5af4fa1dbd1df1729d6321145e137169eb08a",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 99.319
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-2.json",
+      "receipt_sha256": "f2a7ac05ae96359e697a8f4cc9cff9e882e7892783cd94eaff3e446de5a5a533",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-2.log",
+      "log_sha256": "1a50aacf3a586aa8dc97c8f3b870d644ba6d660f46e45e58918736d7544da3ec",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-inputs.json",
+      "inputs_sha256": "443fb6d33d74aa6d77b4512bf4cbdded09b07c85fe48b3263cae34e8e634aa9b",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 69.203
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-4.json",
+      "receipt_sha256": "ba0c820ab7bcdbf2b23d3e18686efd9e16361a4697afff46ae01911aee2b60cf",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-4.log",
+      "log_sha256": "675fd936bf6fe3a3287767d72e8191673093ec300bbacc1e9e7afffb868609b8",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-inputs.json",
+      "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 3,
+        "exit_code": 101,
+        "seconds": 52.09
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload",
+          "status": "FAILED"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-check-1.json",
+      "receipt_sha256": "f28eaec5373629848c9d14613f855f65a2823c48e71ddfc856a804cb7d750a7d",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-check-1.log",
+      "log_sha256": "f605234f5b4b010ee28a77ad83d612d7c6fe924e53cd5ad7fbb30c44cf33690d",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-inputs.json",
+      "inputs_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 3,
+        "exit_code": 101,
+        "seconds": 20.796
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload",
+          "status": "FAILED"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r5-check-1.json",
+      "receipt_sha256": "b3ffcafc541af04ca5eaa065b4718a35317a4276cf09d5ae6beea8af9fb9c3de",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r5-check-1.log",
+      "log_sha256": "72a211664c16829664dc4203f8737872ef9031bc2854812d5d66ca587769d31b",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r5-inputs.json",
+      "inputs_sha256": "30cd08dce222dff5c0d66f639574feab2106dac81162036fea7cd5088f2b7fec",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "exit_code": 101,
+        "seconds": 29.813
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-1.json",
+      "receipt_sha256": "4b6289e63ca6dc5cadc6ac7b97b68bedf3e54d07409667b177ce247fb589dbbd",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-1.log",
+      "log_sha256": "6dd0e08a3fc0c29cbfbbcd51f9461a3b085c667647f9577bc85ed124bc259fbd",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4dad35d6ab3613462e28f80ac0fbc7fe473543104ffeed6344e745b41df34fba",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "failed",
+        "passed": 0,
+        "failed": 3,
+        "exit_code": 101,
+        "seconds": 109.09
+      },
+      "attribution": "historical-failure",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries",
+          "status": "FAILED"
+        },
+        {
+          "selector": "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload",
+          "status": "FAILED"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json",
+      "receipt_sha256": "6e3e4f23bf14e6fb99b9a66db0d9933c78e0d98da781c7eba5bc269dcaa8fd82",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.log",
+      "log_sha256": "a63d4344dc344486373526e9671cb0f07024aa9d4d2b8997bd1c5cd49a500a39",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-inputs.json",
+      "inputs_sha256": "08f35eae646c879d9fa834b083df9bab587e7f1556b8ad668ebbae412b7ba083",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "runtime_source::view::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "cc637ff88021f266dfc723685ab97c4584ed62ce4067be4d2506e302220f9e08",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 9,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 18.126
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_selected_prefill_equality_accounts_payload_work",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_selected_prefill_equality_matches_original_observations",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_closes_original_rosters",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_keeps_projection_and_collection_order",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_preserves_reduction_schedule",
+          "status": "ok"
+        },
+        {
+          "selector": "runtime_source::view::tests::generated_source_view_refuses_missing_or_mismatched_fields",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json",
+      "receipt_sha256": "f5f815eb6106c1e0a915bca04ec799341b08b966e72ffc30a4f172c90d1d999d",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.log",
+      "log_sha256": "39c6ad935ce49494408c372f83761a70f43754b30c6374cfc4928f46757bc5d2",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::actions::projection_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "b63e82a5cd807bca66b36b93f69b34542e3fb9c218210f39c6f0e5d2864d5c0d",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 2,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 159.344
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "wpda_owned::actions::projection_tests::generated_owned_reduction_source_projection",
+          "status": "ok"
+        },
+        {
+          "selector": "wpda_owned::actions::projection_tests::generated_owned_syntax_value_projection",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json",
+      "receipt_sha256": "868a38d262bc23523c5041078c13214b355f9aa364fda0af17ec319a7532f739",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.log",
+      "log_sha256": "4ad14a88ff272056a0c6033ce89c4071ef0fde4a59794bc394b758d6b0aa6638",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::actions::provider::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "4d48e1f9fc6f22aa2e2157c2ab3301117605953740eca13495f522a655aeb593",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 4,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.214
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "wpda_owned::actions::provider::tests::collection_action_slot_borrows_direct_or_single_separated_payload_unchanged",
+          "status": "ok"
+        },
+        {
+          "selector": "wpda_owned::actions::provider::tests::collection_action_slot_refuses_keyed_nested_mapped_and_noncollection_sources",
+          "status": "ok"
+        },
+        {
+          "selector": "wpda_owned::actions::provider::tests::provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context",
+          "status": "ok"
+        },
+        {
+          "selector": "wpda_owned::actions::provider::tests::synthetic_literal_admission_checks_original_home_witness_before_decoding",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json",
+      "receipt_sha256": "165a1e9f400d14a44608153709e55c9e38bab75931b49610843da3785e61fc8d",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.log",
+      "log_sha256": "44461ec644ec6a1b3bf7b2aeb429b3c44a6f5f7233a5d91fa7ed198c9066211f",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "retained_action_tariff_",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "dd4898488713af6da9b5a70ac4459975276758113e54686198b950ea4e436212",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 2,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.194
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "wpda_owned::backend_admission::tests::retained_action_tariff_covers_every_candidate_row",
+          "status": "ok"
+        },
+        {
+          "selector": "wpda_owned::backend_admission::tests::retained_action_tariff_refuses_arithmetic_overflow",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json",
+      "receipt_sha256": "36ffab87f068bedbddaa87ddcd4ad8e0a31994cdafd594acdd81b06a3426cbd8",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.log",
+      "log_sha256": "ff9003a9cc2153c8d27007c25302a9a3874616b2b85faa9fe292be5302d22cac",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_predicate_lifecycle",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "f7aecb267584fdc573258fe40e7e9563e99109da8d3d9cea004be32efaed9859",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 5,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 0.623
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "behavioral_lifecycle_handles_depth_20k_on_a_256k_stack",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_clone_exact_admission_and_every_callback_refusal",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_quantified_copy_refuses_after_body_pop_and_covers_flat_domains",
+          "status": "ok"
+        },
+        {
+          "selector": "iterative_behavioral_operations_match_the_recursive_oracle",
+          "status": "ok"
+        },
+        {
+          "selector": "shared_passive_payload_old_paths_preserve_type_identity",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json",
+      "receipt_sha256": "fa2a14c5b03be636fcf62746803cc9601bcb70c13b64b32533614306b6711ab8",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.log",
+      "log_sha256": "859588d6619e4162283be4a22cc3271f2154d2b73ff1c862de327d66405dab26",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "runtime",
+        "--lib",
+        "checked_cmp::",
+        "--",
+        "--test-threads=1"
+      ],
+      "command_sha256": "a52c2a99a5ab03be8e10e860908b6b89bd3186af28092f9f1582c119233f1ff8",
+      "command_hash_encoding": "UTF-8 compact JSON argv, without trailing newline",
+      "whole_command": {
+        "status": "passed",
+        "passed": 19,
+        "failed": 0,
+        "exit_code": 0,
+        "seconds": 6.896
+      },
+      "attribution": "support",
+      "selected_filter": null,
+      "selected_results": [
+        {
+          "selector": "checked_cmp::flt_tests::flt_comparisons_cover_every_top_level_field_and_actual_byte_extent",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::flt_holes_pieces_and_ranges_keep_native_fields_without_validation",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::flt_selector_identity_and_both_unequal_vectors_keep_their_distinct_paths",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::flt_vector_equality_skips_unequal_widths_but_ordering_admits_the_common_prefix",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::shared_arc_equality_uses_only_its_header_but_ordering_still_walks",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::unsupported_profile_refuses_real_flt_operands_before_any_work_or_action",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::flt_tests::wide_flat_flt_comparison_and_refusal_use_a_small_native_stack",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::binder_and_binder_vector_admission_requires_equality_only",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::fixed_native_operations_preserve_results_and_all_admission_boundaries",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::generated_pattern_order_precharge_preserves_original_hash_expressions",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::identity_vector_allowances_reject_equal_width_overflow_but_skip_unvisited_width",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::inspection_only_runner_preserves_operation_and_refuses_before_unpaid_work",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::ordvar_comparisons_preserve_identity_fields_and_ignore_pretty_hints",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::overflow_retains_only_paid_metadata_and_never_executes",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::private_runner_admits_metadata_then_exactly_one_selected_native_action",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::private_runner_refuses_before_unpaid_metadata_or_native_action",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::string_allowances_check_multiplication_and_addition_without_wrapping",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::string_native_operations_cover_byte_lengths_prefixes_and_mismatch_positions",
+          "status": "ok"
+        },
+        {
+          "selector": "checked_cmp::tests::unsupported_profile_has_no_reservation_inspection_or_native_action",
+          "status": "ok"
+        }
+      ],
+      "source_unchanged": true
+    }
+  ],
+  "source_index": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/implementation-source-index.json",
+  "source_continuity": {
+    "r1_source_controls": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-check-1.json",
+      "passed": 16,
+      "same_source_pins": [
+        "grammar-core/src/runtime_source/view.rs",
+        "grammar-core/src/runtime_source/carrier_tests.rs",
+        "grammar-core/src/guest_body.rs",
+        "grammar-core/src/flt_validation.rs"
+      ],
+      "changed_shared_pins": [
+        "grammar-core/src/runtime_source.rs",
+        "grammar-core/src/dynamic.rs",
+        "grammar-core/src/runtime_source/view/tests.rs"
+      ],
+      "limit": "R1 does not validate later MLam and selected-comparison changes. The R6/R7 supporting receipts cover the later source-view, comparison, preparation and lifecycle boundary. R8 properties cover actual guest/predicate actions and keys."
+    },
+    "r2_flt_node_controls": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-1.json",
+      "passed": 5,
+      "same_source_pins": [
+        "runtime/src/flt_node.rs",
+        "grammar-core/src/flt_validation.rs",
+        "grammar-core/src/guest_body.rs",
+        "runtime/Cargo.toml"
+      ],
+      "limit": "These are original FltNode validator/hash controls. They do not alone establish the later owned-provider path."
+    },
+    "r3_generator_controls": {
+      "receipts": [
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.json"
+      ],
+      "passed": 9,
+      "same_source_pins": [
+        "macros/src/gen/term_gen/mod.rs",
+        "macros/src/gen/term_gen/exhaustive.rs",
+        "macros/src/gen/term_gen/random.rs"
+      ],
+      "limit": "The recorded generator worker pins match R8. The old manifest does not separately pin every unchanged capture-helper file. No full dependency-tree equality is claimed. R8 compiles the original fixture and both generated modules."
+    },
+    "final_payload_properties": {
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json",
+      "selected_tests": 3,
+      "whole_command_tests": 5,
+      "excluded_sibling_results": "The two MLam properties belong to14789.",
+      "cases_each": 64
+    },
+    "selected_comparison_support": {
+      "task": 14791,
+      "distinct_tests": 41,
+      "counted_in_task_total": false,
+      "receipts": [
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json",
+        "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json"
+      ],
+      "limit": "Use these later source snapshots for changed shared comparison/view/preparation workers. Do not relabel R1 as a current-tree rerun."
+    }
+  },
+  "historical_failures": [
+    "R1 could not compile dependent crates because runtime lacked its required direct grammar-core dependency. R1 source controls had already passed.",
+    "R2 macro compilation exposed two test-only type/import errors and the original fixed-Guard generator gap. R3 retained the nine passing generator controls.",
+    "R3 used an unavailable combined semantic-artifact getter. The fixture correction uses the existing independent GrammarCore getter and preserves all property bodies.",
+    "R4 stopped in guest provider admission. The strict original CaptureToken-to-GuestBody correspondence repairs that join without changing fields or paths.",
+    "R5 stopped during compilation before payload behavior checks.",
+    "R7 reached the real walker and exposed omitted LeadingGuestBody row registration. R8 passes after the original registration worker receives that row."
+  ],
+  "proof_limits": [
+    "One local theorem and eleven reused original statements passed before Rust. No new proof run occurred for these result updates.",
+    "The archived24 source comparisons retain their exact old inputs. They are source correspondence, not current-tree Rust behavior checks.",
+    "No complete validator, predicate evaluator, or parser equivalence theorem is claimed."
+  ],
+  "remaining_boundaries": [
+    "Task14783 owns complete stored payload framing/admission.",
+    "Parent14785 and task14792 retain public Par construction.",
+    "Task14789 owns actual MLam production.",
+    "Root still supplies the substantive unique completion commit and task lifecycle transition. Final campaign acceptance remains deferred."
+  ]
+}

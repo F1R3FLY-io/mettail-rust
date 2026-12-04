@@ -1,0 +1,464 @@
+{
+  "task": 14788,
+  "status": "applied-scoped-tests-passed",
+  "proof_support_commit": "4ac0dd7cba5da44a6c14b4ca6fb1a7f31a33c4ef",
+  "production_patch_sha256": "927971769c4191c74af00aa2edb3f2f681fed10c764a89d290eb7d1e08ade128",
+  "production_manifest_role": "Retain the original reviewed draft hashes. Applied hashes and receipt snapshots are separate fields.",
+  "sources": [
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "base_sha256": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d",
+      "draft_sha256": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263",
+      "applied_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "r8_input_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "retained_input_hashes": {
+        "r1": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263",
+        "r2": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263",
+        "r3": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263",
+        "r6": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+        "r7": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/flt_validation.rs",
+      "base_sha256": null,
+      "draft_sha256": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+      "applied_sha256": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+      "r8_input_sha256": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+      "retained_input_hashes": {
+        "r1": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+        "r2": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+        "r3": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+        "r6": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+        "r7": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/guest_body.rs",
+      "base_sha256": "ced7cd46cefdc474afed19d7e1bdfbc5b24aab2699b79b1c1b1a8698464bcb7a",
+      "draft_sha256": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+      "applied_sha256": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+      "r8_input_sha256": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+      "retained_input_hashes": {
+        "r1": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+        "r2": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+        "r3": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+        "r6": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+        "r7": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "base_sha256": "8e340edc10eb86dd6e12473a12cce77019bef7739d9723f16a88429f28094250",
+      "draft_sha256": "e6a40168c3bd1c02b66a6034527db368bcc36a5a1be1df99da612c6760526534",
+      "applied_sha256": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+      "r8_input_sha256": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+      "retained_input_hashes": {
+        "r1": "e6a40168c3bd1c02b66a6034527db368bcc36a5a1be1df99da612c6760526534",
+        "r2": "e6a40168c3bd1c02b66a6034527db368bcc36a5a1be1df99da612c6760526534",
+        "r3": "e6a40168c3bd1c02b66a6034527db368bcc36a5a1be1df99da612c6760526534",
+        "r6": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+        "r7": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "base_sha256": "5d6c3bc5ece08e5356847f043363b39dde51778fb2f86c34b5014c1bc6b01360",
+      "draft_sha256": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7",
+      "applied_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "r8_input_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "retained_input_hashes": {
+        "r1": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7",
+        "r2": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7",
+        "r3": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7",
+        "r6": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+        "r7": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view.rs",
+      "base_sha256": "c831e87e3a009cc08ebc26f78a0f464d0a258ec8eacf7b90439649cf457ef45c",
+      "draft_sha256": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+      "applied_sha256": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+      "r8_input_sha256": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+      "retained_input_hashes": {
+        "r1": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+        "r2": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+        "r3": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+        "r6": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+        "r7": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "base_sha256": "9d005f513353e23796ec49c15e7dd51668dbe1b498574c2e8b84743cff959142",
+      "draft_sha256": "d5c6513c063494b836edb892092cec73391a2c63f4dfe2b91063d562241f421e",
+      "applied_sha256": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6",
+      "r8_input_sha256": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6",
+      "retained_input_hashes": {
+        "r1": "d5c6513c063494b836edb892092cec73391a2c63f4dfe2b91063d562241f421e",
+        "r2": "d5c6513c063494b836edb892092cec73391a2c63f4dfe2b91063d562241f421e",
+        "r3": "d5c6513c063494b836edb892092cec73391a2c63f4dfe2b91063d562241f421e",
+        "r6": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6",
+        "r7": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "macros/src/gen/term_gen/exhaustive.rs",
+      "applied_sha256": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+      "r8_input_sha256": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+      "retained_input_hashes": {
+        "r1": null,
+        "r2": null,
+        "r3": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+        "r6": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+        "r7": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "macros/src/gen/term_gen/mod.rs",
+      "applied_sha256": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+      "r8_input_sha256": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+      "retained_input_hashes": {
+        "r1": null,
+        "r2": null,
+        "r3": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+        "r6": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+        "r7": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "macros/src/gen/term_gen/random.rs",
+      "applied_sha256": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+      "r8_input_sha256": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+      "retained_input_hashes": {
+        "r1": null,
+        "r2": null,
+        "r3": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+        "r6": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+        "r7": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "macros/tests/support/owned_engine_parity.rs",
+      "base_sha256": "9694c88144ac1a670b9d6e64b1efa8402406df02424e3f25f61f3d45ad2587af",
+      "draft_sha256": "85b04b78cb1f59d2c73e02ec5c54fc82568a56c740c66015bbf63a037f426f0b",
+      "applied_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "r8_input_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "retained_input_hashes": {
+        "r1": "85b04b78cb1f59d2c73e02ec5c54fc82568a56c740c66015bbf63a037f426f0b",
+        "r2": "85b04b78cb1f59d2c73e02ec5c54fc82568a56c740c66015bbf63a037f426f0b",
+        "r3": "85b04b78cb1f59d2c73e02ec5c54fc82568a56c740c66015bbf63a037f426f0b",
+        "r6": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+        "r7": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "macros/tests/support/owned_guest_predicate_source.rs",
+      "applied_sha256": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+      "r8_input_sha256": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+      "retained_input_hashes": {
+        "r1": "4e3b76b4cf0c8d2efee85179be52abcdfb4fd656523afd5b8ada336c5b62802a",
+        "r2": "4e3b76b4cf0c8d2efee85179be52abcdfb4fd656523afd5b8ada336c5b62802a",
+        "r3": "adb6e80012c8b2f3ce91f14a654ec8f43708d4a66d96b252ed0d76d22c3766b1",
+        "r6": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+        "r7": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "base_sha256": "dfe9a0daba69f98168ac083efc25b4e1bccde008c738dab1d8b32462d0b1b145",
+      "draft_sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+      "applied_sha256": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99",
+      "r8_input_sha256": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99",
+      "retained_input_hashes": {
+        "r1": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+        "r2": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+        "r3": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219",
+        "r6": "18abcd0b7caad980351d3be738a0c0f0049a159e46d9f1372cf8aade7c8c3ab5",
+        "r7": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": false,
+        "r7": true
+      }
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "base_sha256": "62a574f488720e156cef55061b4ecd03825ada90a68710c36aa4586004660ee2",
+      "draft_sha256": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+      "applied_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "r8_input_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "retained_input_hashes": {
+        "r1": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+        "r2": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+        "r3": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+        "r6": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+        "r7": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": false,
+        "r7": false
+      }
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine/binder.rs",
+      "base_sha256": "0eb591c0a0c034dce1615864115d7921d874db7fb539bf0b50b94b66e9b6c349",
+      "draft_sha256": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+      "applied_sha256": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+      "r8_input_sha256": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+      "retained_input_hashes": {
+        "r1": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+        "r2": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+        "r3": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+        "r6": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+        "r7": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "base_sha256": "bb93d7b0eb53205f599b3bd3fa56933a90ee5e522cf2164ede22a935f4bc96bb",
+      "draft_sha256": "b00de0c8c361ed1c8eb8f83b33403a4d19fd9ee6c594f83b1323dc2029d7039c",
+      "applied_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "r8_input_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "retained_input_hashes": {
+        "r1": "b00de0c8c361ed1c8eb8f83b33403a4d19fd9ee6c594f83b1323dc2029d7039c",
+        "r2": "b00de0c8c361ed1c8eb8f83b33403a4d19fd9ee6c594f83b1323dc2029d7039c",
+        "r3": "b00de0c8c361ed1c8eb8f83b33403a4d19fd9ee6c594f83b1323dc2029d7039c",
+        "r6": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+        "r7": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": false,
+        "r3": false,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "base_sha256": "a173b398fe98494f769008092cf4bd59b3cf2a4950ae8091da6bf70f2e7e36be",
+      "draft_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "applied_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "r8_input_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "retained_input_hashes": {
+        "r1": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+        "r2": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+        "r3": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+        "r6": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+        "r7": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "base_sha256": "8439339c514fe9679192905cda6ba786cf375ce22251c3a3f40204a54ee1f791",
+      "draft_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "applied_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "r8_input_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "retained_input_hashes": {
+        "r1": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+        "r2": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+        "r3": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+        "r6": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+        "r7": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "runtime/Cargo.toml",
+      "applied_sha256": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+      "r8_input_sha256": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+      "retained_input_hashes": {
+        "r1": "f918eae2bd921e74052d72222f9f84c0142952c8750ff88b339116c1fd5f58ef",
+        "r2": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+        "r3": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+        "r6": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+        "r7": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2"
+      },
+      "same_as_applied": {
+        "r1": false,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    },
+    {
+      "path": "runtime/src/flt_node.rs",
+      "base_sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018",
+      "draft_sha256": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+      "applied_sha256": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+      "r8_input_sha256": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+      "retained_input_hashes": {
+        "r1": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+        "r2": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+        "r3": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+        "r6": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+        "r7": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0"
+      },
+      "same_as_applied": {
+        "r1": true,
+        "r2": true,
+        "r3": true,
+        "r6": true,
+        "r7": true
+      }
+    }
+  ],
+  "new_property_source": {
+    "path": "macros/tests/support/owned_guest_predicate_source.rs",
+    "status": "passed-r8",
+    "sha256": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+    "cases_per_property": 64,
+    "original_draft_status": "parallel_draft_pending_handoff",
+    "original_draft_sha256": null,
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+  },
+  "source_comparison": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust-correspondence.json",
+    "sha256": "994b82b3df56c1c1fb1e4e82a2a1548a855d6ab45a93a53dba02e864ce8bc7e1",
+    "checks_passed": 24,
+    "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/inputs.json"
+  },
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+  "key_review": {
+    "progress": 31824,
+    "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/key-reuse-plan.md",
+    "sources": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/key-source-reuse.json"
+  },
+  "validation": {
+    "rust_tests": "33 distinct task tests passed across retained runs",
+    "new_proof_run": false,
+    "correspondence_rerun": false,
+    "result_record": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/result.json",
+    "supporting_selected_comparison": "41 separate14791 tests passed in R6/R7"
+  },
+  "shared_source_boundary": "grammar-core/src/lib.rs preserves the StoredPayloadAtom, StoredPayloadRole, and StoredPayloadTag exports from task 14783.",
+  "generator_refinement": {
+    "source": "macros/src/gen/term_gen/mod.rs",
+    "base_sha256": "1f026fc47f2be0cd1b2f67f0c268539a375c8adc5962f84cf59553943f918a56",
+    "draft_sha256": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+    "status": "applied-passed-retained-r3",
+    "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/generator-refinement/plan.md",
+    "checks": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/generator-refinement/checks.json",
+    "applied_sha256": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+    "receipts": [
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.json"
+    ]
+  },
+  "original_draft_status": "production_draft_reviewed_tests_pending",
+  "original_draft_manifest_role": "Frozen reviewed draft. Root applies these files. This index makes no claim that Rust tests passed."
+}

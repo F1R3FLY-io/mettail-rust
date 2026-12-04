@@ -1,0 +1,48 @@
+{
+  "task": 14788,
+  "status": "prior_reuse_before_rust",
+  "files": [
+    {
+      "path": "macros/src/gen/term_gen/mod.rs",
+      "sha256": "1f026fc47f2be0cd1b2f67f0c268539a375c8adc5962f84cf59553943f918a56"
+    },
+    {
+      "path": "macros/src/gen/term_gen/exhaustive.rs",
+      "sha256": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab"
+    },
+    {
+      "path": "macros/src/gen/term_gen/random.rs",
+      "sha256": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6"
+    },
+    {
+      "path": "macros/src/gen/generatability.rs",
+      "sha256": "001fedc32bba99d569b165d21401cc0333876c004fff27883d1f4ffa4cd19f64"
+    },
+    {
+      "path": "macros/src/gen/test_gen/strategies.rs",
+      "sha256": "377929c4a7b7eb58348b9e95a338391658f664a6a13f320dcc5ef19f0d20fbc0"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v",
+      "sha256": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v",
+      "sha256": "d7727aad3a1538a3bf3c9095db61e7bef655ad07621748f367529c1f436fd477"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v",
+      "sha256": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-generation-r1/proof-before-rust.json",
+      "sha256": "6d5eec1fda42cd87a1280693cb8070dce571e5a6e49d656db8d17453252a90bc"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/restored-consumers-proof-before-rust.json",
+      "sha256": "521fd6f7a62aeba2956c9758779ed001fea47cc1eb6224f63e1af0bea82b5f1e"
+    }
+  ],
+  "proof_runs": 0,
+  "rust_edits": 0
+}

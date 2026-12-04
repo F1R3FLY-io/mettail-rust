@@ -1,0 +1,48 @@
+{
+  "task": 14788,
+  "status": "archived_executed_source_comparison",
+  "preparation_head": "4ac0dd7cba5da44a6c14b4ca6fb1a7f31a33c4ef",
+  "preparation_inputs": "The six archived source files are the exact checker inputs. Their hashes, rather than HEAD alone, identify the source state.",
+  "command_executed_before_archive": "python3 target/scratch/14788/check_correspondence.py",
+  "archive_action": "Copy the executed script, result, and exact inputs without rerunning the checker.",
+  "comparison_count": 24,
+  "rust_patch_sha256": "927971769c4191c74af00aa2edb3f2f681fed10c764a89d290eb7d1e08ade128",
+  "files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/check_correspondence.py",
+      "sha256": "1e1a0e0d2a587ebf27769f57f5d49670ff8d2e6f90501e4525b94d2883e9ee31"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust-correspondence.json",
+      "sha256": "994b82b3df56c1c1fb1e4e82a2a1548a855d6ab45a93a53dba02e864ce8bc7e1"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/base/runtime/src/flt_node.rs",
+      "sha256": "82d7e073d8376ec2bd58fbd1a814b2750604ea4cbf70c037db9f937ac7586018"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/base/grammar-core/src/dynamic.rs",
+      "sha256": "ef67d7e8062f1560b8c101235256861ace2a1c4a12185ad9a4f2dfdb86a2737d"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust/runtime/src/flt_node.rs",
+      "sha256": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust/grammar-core/src/flt_validation.rs",
+      "sha256": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust/prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust/grammar-core/src/dynamic.rs",
+      "sha256": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263"
+    }
+  ],
+  "limits": [
+    "This is source correspondence, not a new theorem or an executed Rust behavior test.",
+    "The generated properties must check constructor results, first errors, selector identity and interner effects."
+  ]
+}

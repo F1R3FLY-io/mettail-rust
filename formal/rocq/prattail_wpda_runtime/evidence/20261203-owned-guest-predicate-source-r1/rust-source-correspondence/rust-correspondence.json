@@ -1,0 +1,205 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "name": "original_constructor_unchanged",
+      "pass": true,
+      "left_sha256": "884f45b673cd9450d96f8636e9508f55661937631f5e799925637f58da1dead1",
+      "right_sha256": "884f45b673cd9450d96f8636e9508f55661937631f5e799925637f58da1dead1"
+    },
+    {
+      "name": "identifier_worker_unchanged",
+      "pass": true,
+      "left_sha256": "171b39ca48b2a0eac1145cd4b51e577fc2c24097cfd0a14eb0e5dbe6685d093f",
+      "right_sha256": "171b39ca48b2a0eac1145cd4b51e577fc2c24097cfd0a14eb0e5dbe6685d093f"
+    },
+    {
+      "name": "selector_close_open_worker_unchanged",
+      "pass": true,
+      "left_sha256": "aba5697dda3dea62d10da0a712176e64b687b9e5677f79274746fa75d1f1ca4c",
+      "right_sha256": "aba5697dda3dea62d10da0a712176e64b687b9e5677f79274746fa75d1f1ca4c"
+    },
+    {
+      "name": "error_variants_and_diagnostics_unchanged",
+      "pass": true,
+      "left_sha256": "b4d72fd4af43e88a2a7f6deeb87f01aa095786d61bd6f9c22aaabc4171755362",
+      "right_sha256": "b4d72fd4af43e88a2a7f6deeb87f01aa095786d61bd6f9c22aaabc4171755362"
+    },
+    {
+      "name": "first_error_sequence",
+      "pass": true,
+      "left_sha256": "bd453b8177cf8efe8acdec6840f9e9b32bf0d74a35a2f19be3450c577b674490",
+      "right_sha256": "bd453b8177cf8efe8acdec6840f9e9b32bf0d74a35a2f19be3450c577b674490"
+    },
+    {
+      "name": "hole_and_piece_loop_order",
+      "pass": true,
+      "left_sha256": "5f274c1cc8dce12da047088b8d9deca6fb6690223ce8de9388f0d2aa39bebd89",
+      "right_sha256": "5f274c1cc8dce12da047088b8d9deca6fb6690223ce8de9388f0d2aa39bebd89"
+    },
+    {
+      "name": "bounds_after_hole_checks",
+      "pass": true,
+      "left_sha256": "3cbc87c7681f34db4617feaa2c8801931bc5e42d8d0f560e756dd4cd92885f18",
+      "right_sha256": "3cbc87c7681f34db4617feaa2c8801931bc5e42d8d0f560e756dd4cd92885f18"
+    },
+    {
+      "name": "runtime_selector_name",
+      "pass": true,
+      "left_sha256": "9b8b3faf3ac7974881a20216d14bc31b752c21b71cca522bb1039a6c71c1b6d6",
+      "right_sha256": "9b8b3faf3ac7974881a20216d14bc31b752c21b71cca522bb1039a6c71c1b6d6"
+    },
+    {
+      "name": "runtime_category",
+      "pass": true,
+      "left_sha256": "c51bba76682df1d903aeb8e527e11f585e999065eb49cce72f0489838220ac09",
+      "right_sha256": "c51bba76682df1d903aeb8e527e11f585e999065eb49cce72f0489838220ac09"
+    },
+    {
+      "name": "runtime_open_src",
+      "pass": true,
+      "left_sha256": "b6ced12598f28c584fed2b7b72d3a687221e33107f72cbd4f77d7017032a4399",
+      "right_sha256": "b6ced12598f28c584fed2b7b72d3a687221e33107f72cbd4f77d7017032a4399"
+    },
+    {
+      "name": "runtime_body_src",
+      "pass": true,
+      "left_sha256": "7f1638c1c9394fcf41f1040cecfa7d854e9c8de97ff7ee641f41991a5d67b353",
+      "right_sha256": "7f1638c1c9394fcf41f1040cecfa7d854e9c8de97ff7ee641f41991a5d67b353"
+    },
+    {
+      "name": "runtime_close_src",
+      "pass": true,
+      "left_sha256": "71b472830fd4ec6ff4461cc4b4fb7b406a695c1884302d6bf08341f7ac35ad1b",
+      "right_sha256": "71b472830fd4ec6ff4461cc4b4fb7b406a695c1884302d6bf08341f7ac35ad1b"
+    },
+    {
+      "name": "runtime_ordered_scalar_projection",
+      "pass": true,
+      "source_sha256": "90869123c44a5742b7074adfcaa482f258918d0ff4805646c3addf3b4e94ef6f",
+      "fields": [
+        "id",
+        "name",
+        "category",
+        "first_occurrence.start",
+        "first_occurrence.end",
+        "piece.kind",
+        "piece.text_or_id",
+        "piece.range.start",
+        "piece.range.end"
+      ]
+    },
+    {
+      "name": "capture_selector_name",
+      "pass": true,
+      "left_sha256": "9b8b3faf3ac7974881a20216d14bc31b752c21b71cca522bb1039a6c71c1b6d6",
+      "right_sha256": "9b8b3faf3ac7974881a20216d14bc31b752c21b71cca522bb1039a6c71c1b6d6"
+    },
+    {
+      "name": "capture_category",
+      "pass": true,
+      "left_sha256": "c51bba76682df1d903aeb8e527e11f585e999065eb49cce72f0489838220ac09",
+      "right_sha256": "c51bba76682df1d903aeb8e527e11f585e999065eb49cce72f0489838220ac09"
+    },
+    {
+      "name": "capture_open_src",
+      "pass": true,
+      "left_sha256": "b6ced12598f28c584fed2b7b72d3a687221e33107f72cbd4f77d7017032a4399",
+      "right_sha256": "b6ced12598f28c584fed2b7b72d3a687221e33107f72cbd4f77d7017032a4399"
+    },
+    {
+      "name": "capture_body_src",
+      "pass": true,
+      "left_sha256": "7f1638c1c9394fcf41f1040cecfa7d854e9c8de97ff7ee641f41991a5d67b353",
+      "right_sha256": "7f1638c1c9394fcf41f1040cecfa7d854e9c8de97ff7ee641f41991a5d67b353"
+    },
+    {
+      "name": "capture_close_src",
+      "pass": true,
+      "left_sha256": "71b472830fd4ec6ff4461cc4b4fb7b406a695c1884302d6bf08341f7ac35ad1b",
+      "right_sha256": "71b472830fd4ec6ff4461cc4b4fb7b406a695c1884302d6bf08341f7ac35ad1b"
+    },
+    {
+      "name": "capture_ordered_scalar_projection",
+      "pass": true,
+      "source_sha256": "a960c94d281deccb2986029023a2036ce9319ba34003001b6da4b88c7da7262d",
+      "fields": [
+        "id",
+        "name",
+        "category",
+        "first_occurrence.start",
+        "first_occurrence.end",
+        "piece.kind",
+        "piece.text_or_id",
+        "piece.range.start",
+        "piece.range.end"
+      ]
+    },
+    {
+      "name": "owned_original_call_and_publication_order",
+      "pass": true,
+      "order": [
+        "get_or_create_var",
+        "structural_flt_bounds",
+        "validate_flt_structural",
+        "RuntimeSource::new",
+        "values[index]",
+        "RuntimeSourcePayload::Term"
+      ],
+      "source_sha256": "4bd2bf236f043511eae0909d470f7da48559bff1af0ee9ce171cc2bed75bc919"
+    },
+    {
+      "name": "original_derived_hash_field_and_list_order",
+      "pass": true,
+      "original_fields": [
+        "selector",
+        "selector_name",
+        "category",
+        "open_src",
+        "body_src",
+        "holes",
+        "pieces",
+        "close_src",
+        "bounds",
+        "position"
+      ],
+      "worker_steps": [
+        "selector.hash",
+        "input.selector_name().hash",
+        "input.category().hash",
+        "input.open_src().hash",
+        "input.body_src().hash",
+        "holes.len().hash",
+        "hole.hash",
+        "pieces.len().hash",
+        "piece.hash",
+        "input.close_src().hash",
+        "bounds.hash",
+        "position.hash"
+      ],
+      "source_sha256": "01ab8a2de7a6a00e2c222084910353d34348aef0c78740b58eebce843fa1d7dd"
+    },
+    {
+      "name": "borrowed_hole_and_piece_use_original_derive_hash_order",
+      "pass": true,
+      "premise": "FltHoleId wraps the same u32. Both range fields and the Text/Hole discriminant order are unchanged."
+    },
+    {
+      "name": "existing_semantic_node_tags_unchanged",
+      "pass": true,
+      "left_sha256": "c03eb7e37c48a966ed1e2eedcc018c0b87c19df2c35d604d6780ce86856bf353",
+      "right_sha256": "c03eb7e37c48a966ed1e2eedcc018c0b87c19df2c35d604d6780ce86856bf353"
+    },
+    {
+      "name": "payload_nodes_append_only",
+      "pass": true,
+      "left_sha256": "291e6f08ccd17f23bb21686c1b5d335f7c0946663115be585236d0c5c6393edc",
+      "right_sha256": "291e6f08ccd17f23bb21686c1b5d335f7c0946663115be585236d0c5c6393edc"
+    }
+  ],
+  "limits": [
+    "This is source correspondence, not a new theorem or an executed Rust behavior test.",
+    "The generated properties must check constructor results, first errors, selector identity and interner effects."
+  ],
+  "script_sha256": "1e1a0e0d2a587ebf27769f57f5d49670ff8d2e6f90501e4525b94d2883e9ee31"
+}

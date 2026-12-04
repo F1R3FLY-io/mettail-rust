@@ -1,0 +1,78 @@
+{
+  "task": 14788,
+  "status": "source-reuse-reviewed-before-correction-draft",
+  "receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+    "sha256": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
+    "status": "passed",
+    "objects": [
+      {
+        "module": "PrattailWpdaRuntime.OwnedActionSourceRetention",
+        "source_sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b",
+        "object_sha256": "48cc4e7c9d6bf0288c4664634d793bd0869ffd3d0205538e87420587a3d81be7"
+      },
+      {
+        "module": "PrattailWpdaRuntime.GuestModeDescriptorProjection",
+        "source_sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+        "object_sha256": "73f0b9f1c031df87e7f07be4fda12300ecd8f3d69f10e0fe677aa72ef545097b"
+      },
+      {
+        "module": "PrattailWpdaRuntime.OwnedGuestPredicateSource",
+        "source_sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0",
+        "object_sha256": "3e69247abea2d6fa246f3b908ae52812ada1357569bed8262f5255b707ed900e"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "b6d3dd8c6bd9a9653cbee62680eb319274282d0005c6d09845a2b86fbca84219"
+    },
+    {
+      "path": "macros/tests/support/owned_guest_predicate_source.rs",
+      "sha256": "3e8b3ef823cfd95830658f317624dc9c2cf98fc85f9ec78d29a9547427f75ad7"
+    },
+    {
+      "path": "macros/src/gen/syntax/parser/prattail_bridge.rs",
+      "sha256": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4"
+    },
+    {
+      "path": "prattail/src/grammar_core_bridge.rs",
+      "sha256": "dcd93e4bbd34ac7e8f3837edd6387d72917725a73c19254a9aac80d88d5bb8ee"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/guest.rs",
+      "sha256": "ffe0b8c6e49e074b59bbc85cf9131ac9329125209603256ce8ea5b7f04ef1ab3"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+      "sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/field_layout.rs",
+      "sha256": "3007cc575036eea25e9d823fddd5b15e36c78e60b8a775bce03ec978a2a3927c"
+    },
+    {
+      "path": "prattail/src/wpda_owned/token_bindings.rs",
+      "sha256": "18fc49f1119bdb81d212a0f2d4ef386816978c1f72a709328e6bfa8422502020"
+    },
+    {
+      "path": "grammar-core/src/authored_bindings.rs",
+      "sha256": "d91da8b20d6ed7d2bb05ec5d4cceaba6d941bdb14ee7d8a9e99afb36bc363c59"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+      "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0"
+    }
+  ],
+  "plan_sha256": "04a4e8d1e703155e97b47bc342a40a02d7c59c55713e989cb23b339d6403847b",
+  "limits": "No new proof. Exact Core binding/name/mode checks are source correspondence premises, not consequences of arbitrary alias equality."
+}

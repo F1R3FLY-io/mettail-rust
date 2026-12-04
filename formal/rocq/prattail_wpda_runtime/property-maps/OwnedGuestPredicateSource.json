@@ -1,10 +1,10 @@
 {
   "task": 14788,
   "public_id": "mettail-m1-owned-guest-predicate-source",
-  "status": "prior_proof_passed_rust_pending",
+  "status": "applied-scoped-tests-passed",
   "model": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
   "proof_status": "passed",
-  "properties_status": "planned_not_implemented",
+  "properties_status": "passed",
   "cases_per_property": 64,
   "properties": [
     {
@@ -14,9 +14,10 @@
       ],
       "original_oracle": "generated flt_node_from_guest_body -> FltNode::from_structural_parts and direct FltNode::close_term",
       "implementation": [
-        "actions/provider/retained.rs::execute_retained",
-        "shared original FltNode validation worker",
-        "runtime_source/view.rs selector close"
+        "prattail/src/wpda_owned/actions/provider/retained.rs::execute_retained",
+        "grammar-core/src/flt_validation.rs::validate_flt_structural",
+        "grammar-core/src/runtime_source/view.rs selector close",
+        "prattail/src/wpda_owned/semantic_keys.rs::closed_frame"
       ],
       "reuse": [
         "FltSelectorBinding.successful_close_is_reference_close",
@@ -31,8 +32,17 @@
         "The interner runs once before bounds and validation, including refusal",
         "Capture projection preserves every ordered record field and exact position",
         "Validation repeats the original bounds computation after its hole/piece checks",
-        "The checked original call order is source evidence, not a manually authored model trace"
-      ]
+        "The checked original call order is source evidence, not a manually authored model trace",
+        "The shared structural hash preserves the original ten-field order, list lengths, ordered members, and piece discriminants.",
+        "Moniker Var hashing uses the actual free identity or bound scope and binder. It does not add pretty-name bytes."
+      ],
+      "source": "macros/tests/support/owned_guest_predicate_source.rs",
+      "status": "passed",
+      "key_oracle": "Independent borrowed derived-Hash record in the original ten-field FltNode order, plus actual generated AST content keys.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+      }
     },
     {
       "name": "generated_owned_predicate_source_preserves_original_payload",
@@ -42,7 +52,9 @@
         "actions/provider/retained.rs predicate capture",
         "runtime_source/view.rs predicate event",
         "runtime_source.rs mixed lifecycle",
-        "dynamic.rs::exact_event"
+        "dynamic.rs::exact_event",
+        "prattail/src/wpda_owned/semantic_keys.rs::closed_frame",
+        "grammar-core/src/dynamic.rs semantic-node payload cases"
       ],
       "reuse": [
         "OwnedActionSourceRetention.retention_uses_the_original_constructor_result",
@@ -54,7 +66,14 @@
         "Predicate close remains a no-op",
         "No display or pointer surrogate supplies equality or hashing",
         "BehavioralFlatCopy does not prove the full recursive lifecycle"
-      ]
+      ],
+      "source": "macros/tests/support/owned_guest_predicate_source.rs",
+      "status": "passed",
+      "key_oracle": "The unchanged iterative BehavioralPred::hash worker and actual generated AST content keys.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+      }
     },
     {
       "name": "generated_owned_payload_dispatch_preserves_refusal_boundaries",
@@ -80,8 +99,17 @@
         "Exact kind and source path remain required",
         "Admission precedes each added read/reserve/copy/event effect",
         "No partial source publication is claimed, but arbitrary callback or interner side effects are not rolled back",
-        "No parser cancellation API is added"
-      ]
+        "No parser cancellation API is added",
+        "GuestBody and Predicate append semantic node variants. Existing semantic node tags and bytes remain unchanged.",
+        "Portable Source refusal and existing PathMap key limitations remain separate from runtime collection keys."
+      ],
+      "source": "macros/tests/support/owned_guest_predicate_source.rs",
+      "status": "passed",
+      "collection_oracle": "The unchanged DynamicValue::collection normalization worker. Check order, deduplication, and duplicate-key refusal for supported collection kinds.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+      }
     }
   ],
   "unbound_original_receipts": [],
@@ -94,8 +122,8 @@
     "full validator proof"
   ],
   "local_theorem_count": 1,
-  "law_audit": "law-audit.md",
-  "source_correspondence": "source-correspondence.json",
+  "law_audit": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/law-audit.md",
+  "source_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/source-correspondence.json",
   "proof_result": {
     "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
     "receipt_sha256": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
@@ -111,5 +139,136 @@
     "retained_failed_attempt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1.json",
     "retained_failed_inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/attempt-1-inputs/archive.json"
   },
-  "original_receipt_binding": "Attempt 2 binds the listed GuestModeDescriptorProjection and RholangFltTransport statements. The original prior-reuse limits remain archived."
+  "original_receipt_binding": "Attempt 2 binds the listed GuestModeDescriptorProjection and RholangFltTransport statements. The original prior-reuse limits remain archived.",
+  "implementation_source_index": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/implementation-source-index.json",
+  "rust_source_correspondence": {
+    "script": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/check_correspondence.py",
+    "script_sha256": "1e1a0e0d2a587ebf27769f57f5d49670ff8d2e6f90501e4525b94d2883e9ee31",
+    "result": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/rust-correspondence.json",
+    "result_sha256": "994b82b3df56c1c1fb1e4e82a2a1548a855d6ab45a93a53dba02e864ce8bc7e1",
+    "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/rust-source-correspondence/inputs.json",
+    "checks_passed": 24,
+    "limits": [
+      "This is source correspondence, not a new theorem or an executed Rust behavior test.",
+      "The generated properties must check constructor results, first errors, selector identity and interner effects."
+    ]
+  },
+  "source_representation": {
+    "guest": "RuntimeSourceKind::GuestBody retains Arc<GuestBodyData>, the actual FreeVar<String>, and FltTemplateBounds.",
+    "predicate": "RuntimeSourceKind::Predicate retains Arc<BehavioralPred>.",
+    "parent_edge": "RuntimeSourcePayload::Term retains either local source leaf through the existing shared graph.",
+    "selected_event": "GuestBody borrows the payload and the actual free or closed bound selector. Predicate borrows the original value.",
+    "raw_event": "The same local payload leaves remain available through ReductionSyntax and ReductionValue. The original reduction and native callback run once."
+  },
+  "key_reuse": {
+    "review_progress": 31824,
+    "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/key-reuse-plan.md",
+    "source_hashes": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/key-source-reuse.json",
+    "laws": [
+      "OwnedSemanticVisitor.borrowed_worker_preserves_each_write_and_pending_task",
+      "OwnedSemanticVisitor.equal_event_traces_have_equal_exact_keys",
+      "OwnedSemanticVisitor.shared_child_composition_preserves_original_stream",
+      "OwnedSemanticVisitor.failed_key_construction_cannot_publish_candidates",
+      "OwnedSemanticVisitor.key_error_is_not_no_key",
+      "OwnedSynthesizedActions.runtime_collection_uses_the_existing_normalized_result",
+      "OwnedSynthesizedActions.equal_closed_observations_keep_collection_normalization"
+    ],
+    "exact_collection_reuse": "Existing task 11947 progress 25092/25115 and commit dd9a1ab22e7ad55be83a13f846ce3228fc7a8f7d, as recorded in OwnedClosedSemanticKeys.json.",
+    "limits": [
+      "The existing 14701 pass excluded guest and predicate profiles. It is not new payload coverage.",
+      "No new raw ExactCollectionSemanticKey receipt is claimed.",
+      "The original leaf hash stream remains a source-correspondence premise. All three mapped payload properties passed at the final R8 source snapshot."
+    ]
+  },
+  "generator_refinement": {
+    "status": "applied-passed-retained-r3",
+    "plan_progress": 31842,
+    "category_projection_progress": 31848,
+    "source": "macros/src/gen/term_gen/mod.rs",
+    "source_sha256": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+    "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/generator-refinement/plan.md",
+    "source_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/generator-refinement/source-reuse.json",
+    "property": "gen::term_gen::tests::fixed_guard_generation_preserves_physical_fields",
+    "cases": 64,
+    "proof_reuse": [
+      "RewriteVariantFieldLayout.complete_metadata_projection_retains_each_exact_slot",
+      "RewriteVariantFieldLayout.metadata_projection_cannot_reorder_or_deduplicate_sources",
+      "RewriteFieldSamplingDispatch.optional_dispatch_preserves_position_without_sampling",
+      "RewriteFieldSamplingDispatch.required_dispatch_retains_the_exact_original_call",
+      "RewriteScopeActionAssociation.successful_assembly_preserves_the_supplied_layout_order",
+      "RewriteScopeActionAssociation.one_refused_field_prevents_publication_of_the_constructor"
+    ],
+    "source_premise": "Required GuardBody uses the existing tape generator Top expression. The field retains its physical slot but requests no recursive term category. Optional remains None.",
+    "oracle": "An independent declaration recipe supplies the complete ordered expected expression. The property checks required/repeated guards, token siblings, nested Optional slots, and both actual emitters.",
+    "negative_controls": "Nullary and ordinary term dispatch remain separate. Recursive mandatory-guard refusal remains active. Existing capture-refusal controls remain required.",
+    "checks": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/generator-refinement/checks.json",
+    "expected_focused_checks": 9,
+    "integration": "The existing three 14788 properties retain their unchanged macro fixture and compile both generated modules.",
+    "results": [
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-1.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-2.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-check-3.json"
+    ]
+  },
+  "guest_admission_refinement": {
+    "status": "applied-passed-r8",
+    "review_progress": [
+      31884,
+      31886
+    ],
+    "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/plan.md",
+    "prior_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/prior-reuse.json",
+    "source_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/source-manifest.json",
+    "retained_failure": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/admission-refinement/r4-failure.json",
+    "implementation": "prattail/src/wpda_owned/actions/provider/retained.rs::guest_capture_token_matches and prepare",
+    "law_to_property": [
+      {
+        "laws": [
+          "GuestModeDescriptorProjection.original_guest_descriptor_relocation",
+          "GuestModeDescriptorProjection.first_matching_token_without_push_stops_lookup",
+          "GuestModeDescriptorProjection.first_matching_mode_controls_output"
+        ],
+        "property": "generated_owned_payload_dispatch_preserves_refusal_boundaries",
+        "behavior": "Accept unrelated Core token display names. Refuse a different opener TokenId. Preserve the exact source binding, first lookup, and mode contract."
+      },
+      {
+        "laws": [
+          "OwnedActionSourceRetention.capture_retention_keeps_the_actual_source_payload",
+          "OwnedActionSourceRetention.retained_fields_keep_exact_paths_payloads_and_construction",
+          "OwnedGuestPredicateSource.retained_capture_event_uses_original_selector_close"
+        ],
+        "property": "generated_owned_guest_source_matches_original_capture",
+        "behavior": "The admitted original guest row reaches the unchanged capture, validation, selector-close, and complete payload oracle."
+      }
+    ],
+    "source_premises": [
+      "The selected field must match the complete action path, bind name, and guest kind.",
+      "AuthoredTokenBinding.direct and WpdaTokenObservation::Custom determine token identity. TokenDefinition.name is display metadata.",
+      "The first matching source opener and source mode retain the original lookup order.",
+      "The bound opener push and closer mode/pop must agree with the retained source declarations.",
+      "The canonical ForeignLanguage arm and original capture worker remain unchanged."
+    ],
+    "limits": [
+      "The passed proof receipt already compiled the reused models. No new proof run or theorem is claimed.",
+      "The descriptor law does not prove arbitrary Core aliases. The explicit binding and observation checks supply that source premise.",
+      "All three properties retain 64 cases. R8 passed their source-binding, display-name, and wrong-opener controls."
+    ],
+    "results": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+  },
+  "result_record": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/result.json",
+  "dispatch_registration_refinement": {
+    "status": "applied-passed-r8",
+    "progress": 31928,
+    "manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/dispatch-registration-r7/manifest.json",
+    "patch": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/dispatch-registration-r7/correction.patch",
+    "result": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json",
+    "scope": "Register the existing LeadingGuestBody rule in the original represented-row and fork-ordinal tables. Reuse the unchanged original worker. LeadingTokenKindCapture remains unsupported."
+  },
+  "validation_summary": {
+    "distinct_task_tests": 33,
+    "supporting_selected_comparison_tests": 41,
+    "supporting_tests_counted_in_task_total": false,
+    "result_record": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/result.json",
+    "limit": "The 33 task results span retained runs. Only the three final properties execute the complete R8 guest/predicate path. No claim treats all earlier tests as rerun on the complete R8 tree."
+  }
 }

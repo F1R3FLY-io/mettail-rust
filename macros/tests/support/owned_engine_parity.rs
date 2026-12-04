@@ -21,6 +21,9 @@ use std::convert::Infallible;
 #[path = "owned_closed_semantic_keys.rs"]
 mod owned_closed_semantic_keys;
 
+#[path = "owned_guest_predicate_source.rs"]
+mod owned_guest_predicate_source;
+
 mod retained_source_fixture {
     mettail_macros::language! {
         name: OwnedRetainedSource,

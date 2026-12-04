@@ -1,0 +1,42 @@
+{
+  "task": 14788,
+  "progress": 31928,
+  "status": "scratch_correction_not_applied_or_tested",
+  "source": "prattail/src/wpda_owned/engine.rs",
+  "base_sha256": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+  "draft_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+  "patch_sha256": "b17d6d5c23256ebf5ec4e2c73312b34fa759a0c77c53d01289e22240e3314465",
+  "prior_reuse": {
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-1.log": "6dd0e08a3fc0c29cbfbbcd51f9461a3b085c667647f9577bc85ed124bc259fbd",
+    "macros/tests/support/owned_guest_predicate_source.rs": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+  },
+  "laws": [
+    "OwnedBinderDispatchConnection.cached_dispatch_retains_the_complete_observation",
+    "OwnedBinderDispatchConnection.cached_dispatch_calls_the_original_worker",
+    "OwnedBinderDispatchConnection.shared_dispatch_requires_no_rederived_transition",
+    "GuestModeDescriptorProjection.original_guest_descriptor_relocation"
+  ],
+  "source_correspondence": "The original LeadingGuestBody descriptor supplies its existing rule_idx to the common represented-row and ordered fork-ordinal registration. The descriptor, category, worker, token keys, body category, nested opener sequence, closer, route order, and admission callbacks do not change. LeadingTokenKindCapture remains explicitly unsupported. These laws reuse the existing exact-row/worker premise. This correction restores that premise and adds no transition semantics.",
+  "tests": [
+    "parity::owned_guest_predicate_source::generated_owned_guest_source_matches_original_capture",
+    "parity::owned_guest_predicate_source::generated_owned_predicate_source_preserves_original_payload",
+    "parity::owned_guest_predicate_source::generated_owned_payload_dispatch_preserves_refusal_boundaries"
+  ],
+  "expected_test_count": 3,
+  "cases_each": 64,
+  "commands_run": [
+    "read-only source/proof inspection",
+    "scratch patch generation"
+  ],
+  "commands_not_run": [
+    "Cargo",
+    "proof compiler",
+    "MTL mutation"
+  ]
+}

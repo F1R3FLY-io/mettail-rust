@@ -1,134 +1,27 @@
-# Task 14788 prior-verification package
+# Task 14788: owned guest and predicate source
 
-The prior proof gate passed on attempt 2. Rust implementation and behavior checks remain pending.
-Scheduler revision 3366 admitted the claim for `codex-m1-body-finder` with a 24-hour lease.
-Task 14787 is complete at `6314fe64ae34581ff6f6998f1ee7d0952c7290e1`.
+Task14788 retains original guest and predicate payloads through the actual owned action path. All three mapped properties passed 64 cases in R8. The task has 33 distinct scoped passes across R1, R2, R3, and R8.
 
-## Exact source connection
+The engine uses the existing guest and guard workers at binder, leading-guest, list, and Optional positions. LeadingGuestBody now enters the original represented-row and fork-ordinal tables. The original walker still assembles guest bodies and parses predicates. The strict CaptureToken admission branch checks the original token binding, selected path, guest kind, and first matching mode.
 
-The generated action already converts `ActionArg::GuestBody` through `FltNode::from_structural_parts`.
-The helper in `macros/src/gen/runtime/wpda_codegen/binder.rs::flt_node_from_guest_body` copies every field in order.
-Its only scalar conversions wrap hole IDs and copy range endpoints.
-`FltNode::from_structural_parts` interns the selector before bounds computation and validation.
-This order also applies when bounds computation or validation fails. Source refusal does not roll back that interner effect.
+The owned guest action preserves the original order: intern the selector, compute bounds, validate, then retain the source. Refusal does not roll back the original interner effect. Both original and owned callers use the same borrowed validation worker. The worker preserves scalar fields, ordered records, error order, and the second bounds computation. It creates no second payload record.
 
-The owned engine rejects guard parameters and leading guest descriptors before action execution.
-Its binder worker also rejects guest and guard positions.
-Connect the existing `position_guest_body`, `position_guard`, `singleton_guest_body`, and `push_guest_body` workers at their corresponding sites.
-The original walker continues to call `try_assemble_guest_body` and the original predicate parser.
-Remove a guard only when its corresponding dispatch and source action are complete.
+The source graph retains the shared GuestBodyData and BehavioralPred values. Guest events expose the actual selector after lexical closing. Predicate closing remains a no-op. Raw and selected views retain their separate roles. The original reduction and native callback run once.
 
-The retained provider currently admits only Term, Binder, Text, and Collection source leaves.
-Extend that exact classifier and `execute_retained` with GuestBody and Predicate payloads.
-Keep the original selected paths, Optional presence, raw input paths, and reduction fields.
-The new payload kinds use the same source graph. They do not create a second descendant tree.
+The shared guest hash preserves the former ten-field FltNode stream, list lengths, record order, and piece discriminants. Selector hashing uses the actual free identity or bound coordinates. Owned keys use this worker and the original BehavioralPred hash. Existing collection normalization, old tags, portable Source refusal, and PathMap limits remain unchanged.
 
-## Original validation worker
+The fixed-field generator now supplies the original tape generator's Top expression for required GuardBody fields. It retains physical order and does not request a recursive category for that value. Optional fields still produce None. The nine generator controls passed in R3, including the independent 64-case constructor oracle.
 
-Runtime `FltHole` uses `FltHoleId`. Shared `GuestBodyHole` uses `u32`.
-Their records cannot become aliases without changing existing APIs.
-Use one borrowed structural record reader for the unchanged validation body.
-Each reader supplies the existing strings and exact ordered hole and piece observations.
-The projections wrap only IDs and copy only scalar ranges. They allocate no second payload record.
+The prior gate passed one local composition theorem and eleven reused original statements. Compilation, twelve closed-assumption checks, and kernel checking passed before Rust. Attempt1 and its exact inputs remain retained. The proof establishes the original selector-close connection under the recorded source premises. It does not prove a replacement validator, parser, predicate evaluator, or binding theory.
 
-Move only `FltHoleId`, `FltSourceRange`, `FltTemplateBounds`, and `FltTemplateError` where the shared worker needs their identities.
-Reexport those types at their existing runtime paths.
-Keep FltNode, FltPolarity, ScopedFltTemplate, and OrdVar in runtime.
-The shared worker retains the existing `valid_identifier`, `structural_bounds`, and `validate` order and diagnostics.
-FltNode and GuestBodyData call this same worker through their exact borrowed observations.
-The owned action calls the original interner once before bounds computation and validation.
+The three payload properties compare original FltNode construction and closing, complete BehavioralPred values, and actual generated keys. The guest hash also uses an independent borrowed derived-Hash oracle. Dispatch controls check original source bindings, wrong payloads, Optional presence, admission cuts, exact limits, fused refusal, and collection behavior.
 
-Before application, retain a source comparison for each moved operation and both record projections.
-The local model parameterizes these original workers. It does not prove their internals or assume that validation always succeeds.
+R1 supplied 16 source controls. R2 supplied five FltNode controls. R3 supplied nine generator controls. R8 supplied the three actual payload properties. The shared R8 command also passed two MLam properties, which belong to task14789.
 
-## Source and event contract
+Earlier source and generator receipts retain their own input hashes. The source index identifies unchanged workers and later changed shared files. Task14791 supplies separate R6/R7 evidence for the changed source-view, comparison, preparation, and lifecycle boundary. Its 41 passes do not increase this task's count. No record claims that all 33 tests ran again on the complete R8 tree.
 
-Add two cases to `RuntimeSourcePayload`:
+The result record preserves earlier dependency, compilation, metadata, admission, and dispatch failures. The corrections keep the original fixture and all property assertions. The archived source-comparison result remains a 24-comparison historical record, not an additional behavior test.
 
-- `GuestBody` retains the existing shared capture, the actual selector variable, and the computed bounds.
-- `Predicate` retains the existing shared BehavioralPred value.
+[The property map](../../formal/rocq/prattail_wpda_runtime/property-maps/OwnedGuestPredicateSource.json) retains every local law, reused premise, and proof limit. [The result record](../../formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/result.json) binds selected tests to exact commands, logs, and receipt hashes. [The source index](../../formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/implementation-source-index.json) preserves original draft hashes beside applied source hashes.
 
-Use shared ownership for both payloads. Preserve exact field order and every source position.
-The selected guest event borrows the capture and bounds. It exposes the selector after the existing lexical-frame close operation.
-The selector has no CategoryId or TheorySortId. A category-free observation distinguishes the existing free and bound variable forms.
-The predicate event borrows the original predicate. Its close operation remains the existing no-op.
-No event reconstructs FltNode or Moniker identities from stored IDs.
-
-Extend the existing `ReductionInputRef` dispatch for these exact source payloads.
-Keep Optional absence distinct from an invalid path or a wrong payload kind.
-Preserve raw versus selected projection roles. Do not copy complete raw trees or invoke a native callback again.
-The existing constructor publication point remains after complete field preparation and the original reduction result.
-
-Extend the existing exact-event equality/hash and mixed source heap/drop workers with the complete payloads.
-Use the original BehavioralPred lifecycle operations. Count shared payload storage once per owner traversal.
-Do not use pointer identity as payload equality. Do not introduce a semantic key from display text.
-Portable artifact encoding and the original semantic-key availability policy remain separate from this source observation.
-
-## Prior proof boundary
-
-`prior-reuse.json` pins 14 current source files and five model sources.
-FltSelectorBinding, OwnedActionSourceRetention, and AccountedRuntimeSourceView match their retained receipt hashes.
-GuestModeDescriptorProjection has a matching input-hash record. That record does not establish a proof pass.
-RholangFltTransport has no bound pass receipt in this bounded inspection.
-Attempt 2 now binds the eleven listed original statements. The prior receipt limits remain in the original evidence.
-
-The revised model contains one composition claim in `OwnedGuestPredicateSource.v`. The compiler and kernel checker accepted that claim.
-It imports the existing retention and selector-close models.
-The claim connects an exact retained capture and original constructor result to the selected selector-close event.
-It defines no new capture record, validator, stateful constructor, predicate operation, or admission Boolean.
-`law-audit.md` maps all nine first-draft claims to their exact existing replacements.
-
-`source-correspondence.json` pins actual original source order and 17 scalar projections.
-The source check includes validation's second bounds computation.
-Both proposed borrowed projections still require comparison before the Rust patch can pass review.
-The independent constructor property must compare actual results, errors, and interner effects.
-A generic original-operation premise alone does not establish those runtime facts.
-
-OwnedActionSourceRetention supplies state/result preservation, exact lookup, Optional absence, order, multiplicity, and complete-publication refusal.
-FltSelectorBinding supplies selector-only close and unchanged payload measures for each existing lexical frame operation.
-AccountedRuntimeSourceView supplies the unchanged worklist, first-refusal, and fused-view contracts.
-Its opaque record observation supports the control proof. The new composition and original predicate value supply exact content.
-No new Boolean admission theorem is needed.
-
-The bounded runner pins the complete eight-model project closure and its toolchain.
-Five existing models support the local composition. Three bind the two incomplete original receipt statuses.
-The runner compiles those unchanged sources in an isolated directory, then checks one new and eleven selected original statements.
-Attempt 2 passed under 512 MiB with no swap in 20.539 seconds. The assumptions check accepted twelve closed statements.
-
-## Three properties
-
-1. `generated_owned_guest_source_matches_original_capture` uses actual walker captures and the generated FltNode constructor oracle.
-   Check complete fields, repeated holes, exact ranges, source position, selector identity, and nested selector closing.
-   Include malformed source records and the original first error. Check interner count and state on success and refusal.
-2. `generated_owned_predicate_source_preserves_original_payload` covers every BehavioralPred, PredArg, QuantifiedDomain, and Quantifier case.
-   Compare the retained event with the original value. Check the original no-op close, equality, hash, and clone/drop behavior.
-   Reuse the existing lifecycle oracle and its depth control. Do not add another recursive evaluator.
-3. `generated_owned_payload_dispatch_preserves_refusal_boundaries` uses actual binder, leading-guest, guard, and Optional dispatch.
-   Check present/absent Optional states, wrong kinds, missing paths, and no partial source publication.
-   Exercise every observed admission cut, exact limits, one-under limits, and fused refusal through the existing accounted view.
-
-Each property has 64 cases. Existing source, carrier, and generated dispatch controls remain required.
-The property map separates existing proof reuse, the local unrun model, and source premises.
-No property compares two calls to the same new worker as its only oracle.
-
-## Finite implementation roster after review and proof
-
-- `grammar-core/src/guest_body.rs` and one shared validation module: original borrowed validation worker and passive validation types.
-- `runtime/src/flt_node.rs` and runtime exports: exact reader, original worker calls, and old-path reexports.
-- `prattail/src/wpda_owned/engine.rs` and `engine/binder.rs`: original guest/guard transition dispatch.
-- `prattail/src/wpda_owned/actions/provider/retained.rs`: original payload construction, exact paths, and source attachment.
-- `grammar-core/src/runtime_source.rs`, `runtime_source/view.rs`, and `dynamic.rs`: complete payload observations and existing lifecycle/equality cases.
-- Focused action/view tests and the existing macro fixture: three properties with independent original oracles.
-
-Task 14783 owns record framing and stored-field admission. Task 14785 owns live source publication through Par assembly.
-This component adds neither codec work nor evaluator work. The separate live MLam producer requirement remains open.
-
-## Prior gate result
-
-The result contains one new composition theorem and eleven original statements. It does not add twelve new laws.
-Attempt 1 compiled all eight dependencies, then failed because the model omitted the existing MonikerLeafOperations import.
-The correction changed that import and its hash references only. The theorem body and assumptions did not change.
-The evidence retains both attempts, all logs, and the exact first-attempt model and manifests.
-The final receipt is `formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json`.
-The model SHA256 is `d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0`.
-Both borrowed scalar projections still require source comparison with the original worker before the Rust draft can pass review.
+Task14783 owns stored payload framing and admission. Parent14785 and task14792 retain public Par construction. Task14789 owns actual MLam production. This component adds no evaluator and does not establish final campaign acceptance.

@@ -1,0 +1,18 @@
+{
+  "task": 14788,
+  "status": "draft_not_applied_not_tested",
+  "source": "macros/tests/support/owned_guest_predicate_source.rs",
+  "before_sha256": "4e3b76b4cf0c8d2efee85179be52abcdfb4fd656523afd5b8ada336c5b62802a",
+  "after_sha256": "adb6e80012c8b2f3ce91f14a654ec8f43708d4a66d96b252ed0d76d22c3766b1",
+  "patch_sha256": "2e7f3296589683c48cd15343a7cde1e9ab78baf97e76e56f2d5a0fb58611a1e0",
+  "scope": [
+    "Disambiguate the existing grammar-core alias with self::core.",
+    "Borrow ActionArg::Term.value from a named owner."
+  ],
+  "preserved": [
+    "All assertions",
+    "The Guarded fixture",
+    "All generated property cases"
+  ],
+  "remaining": "Generated Guarded nullary calls require the separate root-reviewed generator correction."
+}
