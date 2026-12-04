@@ -21,6 +21,86 @@ fn transition_diagnostic(decision: &SemanticTransitionDecision) -> String {
     }
 }
 
+fn free_node(
+    graph: &mut EGraph<FramedSemanticOperator>,
+    sort: TheorySortId,
+    identity: u64,
+    pretty: Option<&str>,
+) -> EClassId {
+    let identity = graph.add(ENode::leaf(
+        encode_stored_scalar(&TheoryLiteralV1::Integer(identity as i128)).unwrap(),
+    ));
+    let pretty = match pretty {
+        None => stored(graph, StoredFieldHead::Payload(StoredPayloadTag::Absent), vec![]),
+        Some(value) => {
+            let text = graph.add(ENode::leaf(
+                encode_stored_scalar(&TheoryLiteralV1::String(value.into())).unwrap(),
+            ));
+            stored(graph, StoredFieldHead::Payload(StoredPayloadTag::Present), vec![text])
+        },
+    };
+    stored(graph, StoredFieldHead::Free { sort }, vec![identity, pretty])
+}
+
+fn free_unifies(
+    image: &TheorySemanticImageV1,
+    graph: &EGraph<FramedSemanticOperator>,
+    left: EClassId,
+    right: EClassId,
+) -> bool {
+    let mut evaluator = HornEvaluator {
+        image,
+        egraph: graph,
+        work: 0,
+        work_limit: 100_000,
+        ground_key_nodes: 2_000,
+        ground_key_bytes: 1 << 20,
+        ground_key_limit_reason: SemanticMatchUndetermined::InputLimitExceeded,
+        is_cancelled: || false,
+        synthetic_terms: Vec::new(),
+        lexical_scopes: Vec::new(),
+        collection_states: Vec::new(),
+        comprehension_states: Vec::new(),
+        derived_collections: Vec::new(),
+        next_activation: 0,
+    };
+    !evaluator
+        .unify_all(&[(horn_ground(left, 2), horn_ground(right, 2))], &Vec::new(), 16)
+        .unwrap()
+        .is_empty()
+}
+
+fn free_repeated_image() -> TheorySemanticImageV1 {
+    let mut image = dispatch_image(2, true, false);
+    let left = TheoryImageTermFormV1::Apply {
+        operator: constructor(5),
+        arguments: vec![TheoryTermId(0), TheoryTermId(0)],
+        slots: Vec::new(),
+        remainder: None,
+        pathmap_mode: None,
+    };
+    image.rules[0].terms[1].form = left;
+    image.rules[0].charge.pattern_nodes = 3;
+    let pattern = TheoryPatternStateFormV1::Apply {
+        operator: constructor(5),
+        arguments: vec![
+            TheoryPatternInvocationV1 {
+                state: TheoryPatternStateId(0),
+                parent_slots: vec![0],
+            },
+            TheoryPatternInvocationV1 {
+                state: TheoryPatternStateId(0),
+                parent_slots: vec![0],
+            },
+        ],
+    };
+    image.patterns.states[1].form = pattern.clone();
+    image.judgment_patterns.states[1].form = pattern;
+    image.judgment_rules[0].terms = image.rules[0].terms.clone();
+    image.judgment_rules[0].charge = image.rules[0].charge;
+    image
+}
+
 fn input_limits() -> SemanticInputLimits {
     SemanticInputLimits {
         work: 100_000,
@@ -703,4 +783,148 @@ proptest! {
             prop_assert_eq!(complete_key(&graph, root), before);
         }
     }
+
+    #[test]
+    fn generated_stored_free_identity_preserves_context_and_validation(
+        pretty in "[a-zλ]{0,12}", layers in 0usize..5, width in 1u32..5, seed in any::<usize>(),
+    ) {
+        let variable = mettail_runtime::FreeVar::fresh_named(pretty.clone());
+        let mut renamed = variable.clone();
+        renamed.pretty_name = Some(format!("other-{pretty}"));
+        let different = mettail_runtime::FreeVar::fresh_named(pretty.clone());
+        prop_assert_eq!(&variable, &renamed);
+        prop_assert_ne!(&variable, &different);
+        let identity = variable.unique_id.to_string().parse::<u64>().unwrap();
+        let other_identity = different.unique_id.to_string().parse::<u64>().unwrap();
+        let image = scope_image(9);
+        let mut graph = EGraph::new();
+        let left = free_node(&mut graph, TheorySortId(2), identity, variable.pretty_name.as_deref());
+        let right = free_node(&mut graph, TheorySortId(2), identity, renamed.pretty_name.as_deref());
+        let other = free_node(&mut graph, TheorySortId(2), other_identity, different.pretty_name.as_deref());
+        let absent = free_node(&mut graph, TheorySortId(2), identity, None);
+        let empty = free_node(&mut graph, TheorySortId(2), identity, Some(""));
+        let [node] = graph.nodes(left) else { panic!("single Free root") };
+        prop_assert_eq!(node.children.len(), 2);
+        let [identity_node] = graph.nodes(node.children[0]) else { panic!("single identity") };
+        let expected = ContentKey::tree(&node.op, vec![ContentKey::tree(&identity_node.op, vec![])]);
+        prop_assert_eq!(complete_key(&graph, left), expected.clone());
+        for value in [right, absent, empty] {
+            prop_assert_eq!(complete_key(&graph, value), expected.clone());
+            prop_assert!(free_unifies(&image, &graph, left, value));
+        }
+        prop_assert_ne!(complete_key(&graph, other), expected);
+        prop_assert!(!free_unifies(&image, &graph, left, other));
+        let encoded = StoredFieldHead::Free { sort: TheorySortId(2) }.encode().unwrap();
+        prop_assert_eq!(encoded.payload_segments()[1].as_slice(), &[6, 2, 0, 0, 0]);
+        prop_assert_eq!(StoredFieldHead::decode(&encoded, 2), Some(StoredFieldHead::Free { sort: TheorySortId(2) }));
+        for count in [0, 1, 3] { prop_assert_eq!(StoredFieldHead::decode(&encoded, count), None); }
+        let scalar = encode_stored_scalar(&TheoryLiteralV1::Integer(identity as i128)).unwrap();
+        prop_assert_eq!(scalar.payload_segments()[1][0], 5);
+        prop_assert_eq!(StoredFieldHead::decode(&scalar, 0), None);
+        let mut roots = [left, right, other];
+        for _ in 0..layers {
+            for root in &mut roots { *root = add(&mut graph, constructor(2), vec![*root]); }
+        }
+        prop_assert_eq!(complete_key(&graph, roots[0]), complete_key(&graph, roots[1]));
+        prop_assert_ne!(complete_key(&graph, roots[0]), complete_key(&graph, roots[2]));
+        prop_assert!(free_unifies(&image, &graph, roots[0], roots[1]));
+        prop_assert!(!free_unifies(&image, &graph, roots[0], roots[2]));
+        let repeated_image = free_repeated_image();
+        let matcher = SemanticTransitionMatcher::restore(&repeated_image).unwrap();
+        let proof_rights = LanguageRights::from_rights([LanguageRight::Check, LanguageRight::SearchProof]);
+        let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
+        for (second_identity, second_pretty, matches) in [(identity, renamed.pretty_name.as_deref(), true), (other_identity, variable.pretty_name.as_deref(), false)] {
+            let mut repeated = EGraph::new();
+            let first = free_node(&mut repeated, TheorySortId(2), identity, variable.pretty_name.as_deref());
+            let second = free_node(&mut repeated, TheorySortId(2), second_identity, second_pretty);
+            prop_assert_ne!(first, second);
+            let root = add(&mut repeated, constructor(5), vec![first, second]);
+            let root_key = complete_key(&repeated, root);
+            let retained_key = complete_key(&repeated, first);
+            let (judgment, used, _) = matcher.prove_ground_judgment_accounted(SemanticJudgmentProofRequest {
+                image: &repeated_image, judgment: TheoryJudgmentId(0), granted_rights: &proof_rights,
+                egraph: &repeated, arguments: &[root], limits: judgment_limits(),
+            }, || false);
+            if matches {
+                let SemanticJudgmentDecision::Proven(proofs) = judgment else { return Err(TestCaseError::fail(format!("same identity must prove repeated constructor judgment: {judgment:?}"))); };
+                prop_assert_eq!(proofs.proofs.len(), 1);
+                let receipt = &proofs.proofs[0];
+                prop_assert_eq!(receipt.judgment, TheoryJudgmentId(0));
+                prop_assert_eq!(&receipt.arguments, &vec![root_key.as_bytes().to_vec()]);
+                prop_assert_eq!(receipt.steps.len(), 1);
+                prop_assert_eq!(receipt.steps[0].rule, TheoryJudgmentRuleProgramId(0));
+                prop_assert_eq!(receipt.work, used);
+            } else {
+                prop_assert_eq!(judgment, SemanticJudgmentDecision::Refuted(SemanticMatchRefutation::PremiseRefuted));
+            }
+            let decision = matcher.execute_action(SemanticActionExecutionRequest {
+                image: &repeated_image, action: TheoryActionId(0), granted_rights: &rights,
+                input: admit(repeated, root), limits: semantic_limits(),
+            }, || false);
+            if matches {
+                let SemanticTransitionDecision::Proven(proven) = decision else { return Err(TestCaseError::fail(format!("same identity must match repeated constructor rule: {}", transition_diagnostic(&decision)))); };
+                let (output, rows) = proven.into_parts();
+                prop_assert_eq!(rows.len(), 1);
+                prop_assert_eq!(rows[0].receipt.rule, TheoryRuleProgramId(0));
+                let [node] = output.nodes(rows[0].output) else { return Err(TestCaseError::fail("one repeated rule output")); };
+                prop_assert_eq!(&node.op, &theory_operator_to_machine(&constructor(4)));
+                prop_assert_eq!(node.children.len(), 1);
+                prop_assert_eq!(complete_key(&output, node.children[0]), retained_key);
+            } else {
+                prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted { reason: SemanticMatchRefutation::NoTransition, .. }), "different identities must refuse repeated constructor rule: {}", transition_diagnostic(&decision));
+            }
+        }
+        for root in roots { prop_assert_eq!(validate(&image, &graph, root, TheorySortId(2), 100_000), Ok(())); }
+        prop_assert_eq!(validate(&image, &graph, left, TheorySortId(1), 100_000), Err(SemanticMatchUndetermined::InvalidImageEvidence));
+        let bound = stored(&mut graph, StoredFieldHead::Bound { sort: TheorySortId(2), depth: 0, slot: width - 1 }, vec![]);
+        let inner = stored(&mut graph, StoredFieldHead::Scope { sort: TheorySortId(9), multiple: true, arity: 0 }, vec![left]);
+        let body = add(&mut graph, constructor(7), vec![inner, bound]);
+        let outer = stored(&mut graph, StoredFieldHead::Scope { sort: TheorySortId(9), multiple: true, arity: width }, vec![body]);
+        prop_assert_eq!(validate(&image, &graph, outer, TheorySortId(9), 100_000), Ok(()));
+        let too_small = stored(&mut graph, StoredFieldHead::Scope { sort: TheorySortId(9), multiple: true, arity: width - 1 }, vec![body]);
+        prop_assert_eq!(validate(&image, &graph, too_small, TheorySortId(9), 100_000), Err(SemanticMatchUndetermined::InvalidImageEvidence));
+        let children = graph.nodes(left)[0].children.clone();
+        let bad_integer = graph.add(ENode::leaf(encode_stored_scalar(&TheoryLiteralV1::Integer(-1)).unwrap()));
+        let overflow = graph.add(ENode::leaf(encode_stored_scalar(&TheoryLiteralV1::Integer(u64::MAX as i128 + 1)).unwrap()));
+        let bad_text = graph.add(ENode::leaf(encode_stored_scalar(&TheoryLiteralV1::String("wrong-role".into())).unwrap()));
+        let present_empty = stored(&mut graph, StoredFieldHead::Payload(StoredPayloadTag::Present), vec![]);
+        let absent_extra = stored(&mut graph, StoredFieldHead::Payload(StoredPayloadTag::Absent), vec![bad_text]);
+        let present_integer = stored(&mut graph, StoredFieldHead::Payload(StoredPayloadTag::Present), vec![children[0]]);
+        for invalid in [vec![], vec![children[0]], vec![children[0], children[1], children[1]], vec![children[1], children[0]], vec![bad_integer, children[1]], vec![overflow, children[1]], vec![bad_text, children[1]], vec![children[0], bad_text], vec![children[0], present_empty], vec![children[0], absent_extra], vec![children[0], present_integer]] {
+            let root = stored(&mut graph, StoredFieldHead::Free { sort: TheorySortId(2) }, invalid);
+            prop_assert_eq!(validate(&image, &graph, root, TheorySortId(2), 100_000), Err(SemanticMatchUndetermined::InvalidImageEvidence));
+        }
+        let unknown_sort = stored(&mut graph, StoredFieldHead::Free { sort: TheorySortId(u32::MAX) }, children);
+        prop_assert_eq!(validate(&image, &graph, unknown_sort, TheorySortId(u32::MAX), 100_000), Err(SemanticMatchUndetermined::InvalidImageEvidence));
+        let long = format!("{pretty}{}", "λ".repeat(128));
+        let root = free_node(&mut graph, TheorySortId(2), identity, Some(&long));
+        let [node] = graph.nodes(root) else { panic!("single paid Free root") };
+        let physical_pretty_key = complete_key(&graph, node.children[1]);
+        let expected = complete_key(&graph, root);
+        prop_assert!(physical_pretty_key.len() > expected.len());
+        let cap = GroundKeyLimits { work: 100_000, nodes: 2_000, bytes: 1 << 20, limit_reason: SemanticMatchUndetermined::InputLimitExceeded };
+        let mut used = 0;
+        let mut polls = 0;
+        prop_assert_eq!(exact_ground_key(&graph, root, &mut used, cap, &mut || { polls += 1; false }).unwrap(), expected.clone());
+        let mut absent_work = 0;
+        exact_ground_key(&graph, absent, &mut absent_work, cap, &mut || false).unwrap();
+        prop_assert!(used > absent_work && polls > 1);
+        let mut work = 0;
+        prop_assert_eq!(exact_ground_key(&graph, root, &mut work, GroundKeyLimits { work: used, bytes: physical_pretty_key.len(), ..cap }, &mut || false).unwrap(), expected.clone());
+        let mut work = 0;
+        prop_assert_eq!(exact_ground_key(&graph, root, &mut work, GroundKeyLimits { work: used - 1, ..cap }, &mut || false), Err(SemanticMatchUndetermined::WorkBudgetExhausted));
+        let mut work = 0;
+        prop_assert_eq!(exact_ground_key(&graph, root, &mut work, GroundKeyLimits { bytes: physical_pretty_key.len() - 1, ..cap }, &mut || false), Err(SemanticMatchUndetermined::InputLimitExceeded));
+        for stop in [1, seed % polls + 1, polls] {
+            let mut observed = 0;
+            let mut requested = false;
+            let mut work = 0;
+            let result = exact_ground_key(&graph, root, &mut work, cap, &mut || { observed += 1; let selected = observed == stop; requested |= selected; selected });
+            prop_assert_eq!(matches!(&result, Err(SemanticMatchUndetermined::Cancelled)), requested);
+            if requested { prop_assert_eq!(observed, stop); }
+            else { prop_assert_eq!(result.unwrap(), expected.clone()); prop_assert!(observed < stop); }
+            if stop == 1 { prop_assert!(requested); }
+        }
+    }
+
 }

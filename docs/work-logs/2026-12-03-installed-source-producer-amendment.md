@@ -103,4 +103,41 @@ All attempts and exact input hashes remain durable. Root owns the first run afte
 
 The captured plan and reuse manifest remain immutable evidence inputs.
 This note supplies the approved equality amendment and source limits.
-Proof status remains pending. Rust implementation and property results remain pending.
+The [prior proof receipt](../../formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json) passed all four claims and the independent kernel check.
+Task 14789 completed the MLam connection. Task 14790 completed nominal Free transport and its scoped checks.
+
+
+## Nominal Free transport implementation
+
+Task 14790 extends the existing reflected codec, kernel, and installed traversal.
+The reflected label is `^free/1/<sort>`, where `<sort>` is the canonical decimal `TheorySortId`.
+The kernel encoding appends tag `6` and the existing four-byte little-endian sort representation.
+Tag `5` remains the scalar encoding. All previous head encodings remain unchanged.
+
+Each Free node has two physical children in order.
+The identity uses the existing `Value(U64)` role.
+The optional display name uses `Optional(Text)` with the existing `Absent` or `Present` record.
+The transport preserves `None`, `Some("")`, and nonempty display names as distinct physical records.
+Both directions check the requested nominal sort and visit both children through the existing occurrence traversal.
+Only Scope changes the lexical frame.
+
+The key worker builds both child keys before it selects identity for the Free parent key.
+Display data therefore remains subject to validation, traversal limits, and publication byte limits.
+Copied readback preserves the complete record even when different display names give equal semantic keys.
+
+Repeated-variable acceleration compares physical e-class identifiers.
+Free values with equal semantic identity can have different physical e-classes because their display data differs.
+The existing validation observation selects semantic matching when it encounters Outer or Free heads.
+The existing Horn matcher then uses recursive exact keys for repeated bindings.
+The same observation controls constructor-headed judgment admission.
+Inputs without these heads retain their existing dispatch.
+
+The two existing dispatch laws quantify over an arbitrary observation predicate.
+Their `Outer or Free` instance needs no new proof or traversal.
+The [reuse record](../../formal/rocq/rewrite_extension/evidence/20261204-nominal-free-transport-r1/reuse-before-rust.json) identifies the checked models and implementation inputs.
+
+The [test receipt](../../formal/rocq/rewrite_extension/evidence/20261204-nominal-free-transport-r1/rust-r1-summary.json) records eleven passing checks on unchanged sources.
+Three new properties passed 64 cases each. Eight existing controls also passed.
+The [property map](../../formal/rocq/rewrite_extension/property-maps/NominalFreeTransport.json) connects the checked laws, source hashes, and test results.
+The three commands took 918.513 seconds under a 14 GiB memory limit with no swap.
+Task 14792 retains source publication and public construction. These checks do not claim that integration is complete.

@@ -58,4 +58,49 @@ proptest::proptest! {
             proptest::prop_assert!(ReflectedStoredField::decode(malformed).is_none());
         }
     }
+
+    #[test]
+    fn generated_free_stored_field_codec_preserves_sort_and_children(
+        sort in proptest::prelude::any::<u32>(),
+        identity in proptest::prelude::any::<u64>(),
+        pretty in proptest::option::of("[a-zλ]{0,16}"),
+    ) {
+        let mut work = 0;
+        let mut cancel = || false;
+        let mut budget = ReflectedCodecBudget::new(&mut work, u64::MAX, usize::MAX, &mut cancel);
+        let context = ReflectedPositionalContext::new("free-owner", &mut budget).unwrap();
+        let foreign = ReflectedPositionalContext::new("other-free-owner", &mut budget).unwrap();
+        let field = ReflectedStoredField::Free { sort: mettail_grammar_core::TheorySortId(sort) };
+        let label = field.encode(&mut budget).unwrap();
+        proptest::prop_assert_eq!(&label, &format!("^free/1/{sort}"));
+        proptest::prop_assert_eq!(ReflectedStoredField::decode(&label), Some(field));
+        let identity_label = encode_dynamic_native_label(DynamicNativeRef::Integer(identity as i128), &mut budget).unwrap();
+        let identity = context.assemble(&identity_label, vec![], &mut budget).unwrap();
+        let display = match &pretty {
+            None => context.assemble(&ReflectedStoredField::Payload(StoredPayloadTag::Absent).encode(&mut budget).unwrap(), vec![], &mut budget).unwrap(),
+            Some(value) => {
+                let scalar = encode_dynamic_native_label(DynamicNativeRef::Text(value), &mut budget).unwrap();
+                let scalar = context.assemble(&scalar, vec![], &mut budget).unwrap();
+                context.assemble(&ReflectedStoredField::Payload(StoredPayloadTag::Present).encode(&mut budget).unwrap(), vec![scalar], &mut budget).unwrap()
+            },
+        };
+        let markers = [identity.1, display.1];
+        let expected = [identity.0.clone(), display.0.clone()];
+        let (value, ground) = context.assemble(&label, vec![identity, display], &mut budget).unwrap();
+        proptest::prop_assert!(ground);
+        let copy = Par::decode(value.encode_to_vec().as_slice()).unwrap();
+        proptest::prop_assert_eq!(&copy, &value);
+        let head = context.head(&copy, &mut budget).unwrap().unwrap();
+        proptest::prop_assert_eq!(head.children(), &expected);
+        proptest::prop_assert_eq!(head.stored_field(&markers), Some(field));
+        proptest::prop_assert!(head.stored_field(&[]).is_none());
+        proptest::prop_assert!(head.stored_field(&[true]).is_none());
+        proptest::prop_assert!(head.stored_field(&[true; 3]).is_none());
+        proptest::prop_assert!(head.stored_field(&[false, true]).is_none());
+        proptest::prop_assert!(foreign.head(&copy, &mut budget).unwrap().is_none());
+        for malformed in ["^free/1/", "^free/1/00", "^free/1/+1", "^free/1/-1", "^free/1/4294967296", "^free/1/0/0", "^free/2/0"] {
+            proptest::prop_assert!(ReflectedStoredField::decode(malformed).is_none(), "{malformed}");
+        }
+    }
+
 }

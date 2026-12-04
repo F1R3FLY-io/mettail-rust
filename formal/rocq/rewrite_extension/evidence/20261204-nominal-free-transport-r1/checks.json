@@ -1,0 +1,56 @@
+[
+  {
+    "task": 14790,
+    "name": "copied-free-public-carrier",
+    "expected_tests": 1,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "--",
+      "installed_flt::complete_stored_tests::generated_copied_free_preserves_identity_and_physical_fields",
+      "--exact",
+      "--test-threads=1"
+    ]
+  },
+  {
+    "task": 14790,
+    "name": "free-kernel-and-stored-controls",
+    "expected_tests": 6,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "--",
+      "semantic_transition_kernel::tests::stored_fields::",
+      "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed",
+      "--test-threads=1"
+    ]
+  },
+  {
+    "task": 14790,
+    "name": "free-reflected-codec-and-byte-controls",
+    "expected_tests": 4,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-codegen",
+      "--lib",
+      "--",
+      "reflected_codec::complete_stored_tests::",
+      "reflected_codec::tests::generated_stored_field_codec",
+      "--test-threads=1"
+    ]
+  }
+]

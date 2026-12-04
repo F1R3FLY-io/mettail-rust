@@ -14,7 +14,7 @@ use mettail_runtime::{
     BehavioralPred, FltHole, FltHoleId, FltNode, FltSourceRange, FltTemplatePiece, PredArg,
     QuantifiedDomain, Quantifier,
 };
-use mettail_runtime::{Binder, Scope, Var};
+use mettail_runtime::{Binder, FreeVar, Scope, Var};
 use proptest::prelude::*;
 use prost::Message;
 use std::sync::Arc;
@@ -354,6 +354,16 @@ fn round_trip<C: FnMut() -> bool>(
         .unwrap();
     assert_eq!(output, vec![copy]);
     input
+}
+
+fn free_record(sort: TheorySortId, variable: &FreeVar<String>) -> Record {
+    Record::Stored(
+        ReflectedStoredField::Free { sort },
+        vec![
+            Record::Integer(variable.unique_id.to_string().parse::<u64>().unwrap() as i128),
+            optional(variable.pretty_name.clone().map(text)),
+        ],
+    )
 }
 
 fn range(value: FltSourceRange) -> Record {
@@ -931,4 +941,136 @@ proptest! {
         prop_assert!(adapter.to_kernel_at_sort(&invalid, guard, limits(), &mut setup).is_err());
         prop_assert_eq!(source.encode_to_vec(), before);
     }
+
+    #[test]
+    fn generated_copied_free_preserves_identity_and_physical_fields(
+        pretty in "[a-zλ]{0,16}", seed in any::<usize>(), multiple in any::<bool>(),
+    ) {
+        let installed = install_complete(&complete_core(false, multiple));
+        let mut setup_work = 0;
+        let mut setup_cancel = || false;
+        let mut setup = ReflectedCodecBudget::new(&mut setup_work, WORK, BYTES, &mut setup_cancel);
+        let adapter = InstalledFltAdapter::new(&installed, &mut setup).unwrap();
+        let fingerprint = owner(&installed);
+        let context = ReflectedPositionalContext::new(&fingerprint, &mut setup).unwrap();
+        let sort = sort_id(&installed, "Name");
+        let expression = sort_id(&installed, "Expr");
+        let variable = FreeVar::fresh_named(pretty.clone());
+        let different = FreeVar::fresh_named(pretty.clone());
+        prop_assert_ne!(&variable, &different);
+        let mut keys = Vec::new();
+        let mut copies = Vec::new();
+        for spelling in [None, Some(String::new()), Some(format!("{pretty}{}", "λ".repeat(128)))] {
+            let mut renamed = variable.clone();
+            renamed.pretty_name = spelling;
+            prop_assert_eq!(&variable, &renamed);
+            let recipe = free_record(sort, &renamed);
+            let (source, marker) = reflect(&recipe, &context, &mut setup);
+            prop_assert!(marker);
+            let input = round_trip(&adapter, &source, sort, &mut setup);
+            let [root] = input.egraph().nodes(input.root()) else { panic!("one copied Free root") };
+            prop_assert_eq!(StoredFieldHead::decode(&root.op, root.children.len()), Some(StoredFieldHead::Free { sort }));
+            prop_assert_eq!(root.children.len(), 2);
+            let nested = reflect(&Record::Constructor("Named", vec![recipe.clone()]), &context, &mut setup).0;
+            let nested = round_trip(&adapter, &nested, expression, &mut setup);
+            let lam = generated(&installed, if multiple { StoredLayoutRole::MLam } else { StoredLayoutRole::Lam }, "Expr", "Name");
+            let function_sort = installed.semantic_image().unwrap().stored_layouts[lam as usize].result_sort;
+            let inside = Record::Constructor("Named", vec![recipe]);
+            let scoped = reflect(&outer(lam, vec![scope(multiple, if multiple { 0 } else { 1 }, inside)]), &context, &mut setup).0;
+            let scoped = round_trip(&adapter, &scoped, function_sort, &mut setup);
+            keys.push((input.exact_key().clone(), nested.exact_key().clone(), scoped.exact_key().clone()));
+            copies.push(source);
+        }
+        prop_assert_eq!(&keys[0], &keys[1]);
+        prop_assert_eq!(&keys[0], &keys[2]);
+        prop_assert_ne!(&copies[0], &copies[1]);
+        prop_assert_ne!(&copies[1], &copies[2]);
+        let other = reflect(&free_record(sort, &different), &context, &mut setup).0;
+        let other = round_trip(&adapter, &other, sort, &mut setup);
+        prop_assert_ne!(other.exact_key(), &keys[0].0);
+        let source = copied(&copies[2]);
+        let before = source.encode_to_vec();
+        prop_assert!(adapter.to_kernel_at_sort(&source, expression, limits(), &mut setup).is_err());
+        let foreign = ReflectedPositionalContext::new("other-free-owner", &mut setup).unwrap();
+        let wrong_owner = reflect(&free_record(sort, &variable), &foreign, &mut setup).0;
+        prop_assert!(adapter.to_kernel_at_sort(&wrong_owner, sort, limits(), &mut setup).is_err());
+        let Record::Stored(_, children) = free_record(sort, &variable) else { unreachable!() };
+        let malformed = [
+            vec![], vec![children[0].clone()], vec![children[0].clone(), children[1].clone(), text("extra")],
+            vec![children[1].clone(), children[0].clone()],
+            vec![Record::Integer(-1), children[1].clone()],
+            vec![Record::Integer(u64::MAX as i128 + 1), children[1].clone()],
+            vec![text("wrong identity role"), children[1].clone()],
+            vec![children[0].clone(), text("unwrapped pretty")],
+            vec![children[0].clone(), record(StoredPayloadTag::Present, [])],
+            vec![children[0].clone(), record(StoredPayloadTag::Absent, [text("unexpected")])],
+            vec![children[0].clone(), optional(Some(Record::Integer(0)))],
+        ];
+        for children in malformed {
+            let bad = reflect(&Record::Stored(ReflectedStoredField::Free { sort }, children), &context, &mut setup).0;
+            prop_assert!(adapter.to_kernel_at_sort(&copied(&bad), sort, limits(), &mut setup).is_err());
+        }
+        let bad = reflect(&Record::Stored(ReflectedStoredField::Free { sort: TheorySortId(u32::MAX) }, children), &context, &mut setup).0;
+        prop_assert!(adapter.to_kernel_at_sort(&bad, sort, limits(), &mut setup).is_err());
+        let mut work = 7;
+        let mut polls = 0;
+        let mut counter = || { polls += 1; false };
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut counter);
+        let expected = adapter.to_kernel_at_sort(&source, sort, limits(), &mut budget).unwrap();
+        let used = budget.work_used();
+        let bytes = BYTES - budget.finish();
+        prop_assert!(used > 7 && bytes > 0 && polls > 1);
+        for (cap, payload, passes) in [(used, bytes, true), (used - 1, bytes, false), (used, bytes - 1, false)] {
+            let mut work = 7;
+            let mut cancel = || false;
+            let mut budget = ReflectedCodecBudget::new(&mut work, cap, payload, &mut cancel);
+            let result = adapter.to_kernel_at_sort(&source, sort, limits(), &mut budget);
+            prop_assert_eq!(result.is_ok(), passes);
+            if let Ok(input) = result { prop_assert_eq!(input.exact_key(), expected.exact_key()); }
+            prop_assert!(budget.work_used() <= cap);
+        }
+        for stop in [1, seed % polls + 1, polls] {
+            let mut observed = 0;
+            let mut requested = false;
+            let mut cancel = || { observed += 1; let selected = observed == stop; requested |= selected; selected };
+            let mut work = 7;
+            let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+            let result = adapter.to_kernel_at_sort(&source, sort, limits(), &mut budget);
+            budget.finish();
+            let cancelled = matches!(&result, Err(InstalledFltError::Resource(DynamicReflectionError::Cancelled)) | Err(InstalledFltError::Binding(InstalledFltBindingError::Resource(DynamicReflectionError::Cancelled))) | Err(InstalledFltError::Kernel(SemanticMatchUndetermined::Cancelled)));
+            prop_assert_eq!(cancelled, requested, "every observed Free cancellation must refuse");
+            if requested { prop_assert_eq!(observed, stop); }
+            else { let complete = result.unwrap(); prop_assert_eq!(complete.exact_key(), expected.exact_key()); prop_assert!(observed < stop); }
+            if stop == 1 { prop_assert!(requested); }
+        }
+        let mut work = 0;
+        let mut polls = 0;
+        let mut counter = || { polls += 1; false };
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut counter);
+        let reflected = adapter.reflect_roots(expected.egraph(), [(expected.root(), sort)].into_iter(), 1, sort, &mut budget).unwrap();
+        let used = budget.work_used();
+        let bytes = BYTES - budget.finish();
+        prop_assert_eq!(reflected, vec![source.clone()]);
+        prop_assert!(used > 0 && bytes > 0 && polls > 1);
+        for (cap, payload, passes) in [(used, bytes, true), (used - 1, bytes, false), (used, bytes - 1, false)] {
+            let mut work = 0;
+            let mut cancel = || false;
+            let mut budget = ReflectedCodecBudget::new(&mut work, cap, payload, &mut cancel);
+            let result = adapter.reflect_roots(expected.egraph(), [(expected.root(), sort)].into_iter(), 1, sort, &mut budget);
+            prop_assert_eq!(result.is_ok(), passes);
+            if let Ok(output) = result { prop_assert_eq!(output, vec![source.clone()]); }
+        }
+        let mut observed = 0;
+        let mut requested = false;
+        let mut cancel = || { observed += 1; let selected = observed == polls; requested |= selected; selected };
+        let mut work = 0;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        let result = adapter.reflect_roots(expected.egraph(), [(expected.root(), sort)].into_iter(), 1, sort, &mut budget);
+        budget.finish();
+        prop_assert_eq!(matches!(&result, Err(InstalledFltError::Resource(DynamicReflectionError::Cancelled)) | Err(InstalledFltError::Binding(InstalledFltBindingError::Resource(DynamicReflectionError::Cancelled))) | Err(InstalledFltError::Kernel(SemanticMatchUndetermined::Cancelled))), requested);
+        if requested { prop_assert_eq!(observed, polls); }
+        else { prop_assert_eq!(result.unwrap(), vec![source.clone()]); }
+        prop_assert_eq!(source.encode_to_vec(), before);
+    }
+
 }

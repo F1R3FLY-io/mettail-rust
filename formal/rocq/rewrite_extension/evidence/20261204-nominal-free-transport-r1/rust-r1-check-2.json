@@ -1,0 +1,32 @@
+{
+  "task": 14790,
+  "name": "free-kernel-and-stored-controls",
+  "expected_tests": 6,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--lib",
+    "--",
+    "semantic_transition_kernel::tests::stored_fields::",
+    "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed",
+    "--test-threads=1"
+  ],
+  "head": "c61ffaa34d9564ac406746aa891f834907b3e45a",
+  "started_at": 1796404791.7329683,
+  "seconds": 48.219,
+  "exit_code": 0,
+  "passed": 6,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 205 filtered out; finished in 0.83s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "53453608b9edec5d6ac5fe4a704d1b8d0c05941a115b9f458b5538e42448f26e",
+  "log": "rust-r1-check-2.log",
+  "log_sha256": "f8022dc6e7372d1aeb9fa0cdfc92e0718a4e119a6905c6df91a0255388a8ef39"
+}

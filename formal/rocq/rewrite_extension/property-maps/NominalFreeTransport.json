@@ -1,0 +1,78 @@
+{
+  "task": 14790,
+  "status": "implementation-and-scoped-tests-passed",
+  "prior_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+  "prior_receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+  "model_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "patch_sha256": "72e763da05ee6375a7b45215a0dffa538fbc68d5e5fc5bd34fe86da953b5ff33",
+  "sources": [
+    {
+      "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+      "base_sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231",
+      "output_sha256": "bd6ef0c56a64e48185b46668ab3d3488888b1dee9c872109d623127e821a311b"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "base_sha256": "9b55f607860c1c9652fc8ac966ae793b0d2106ed6bc9622fb7f5e90e95ae965a",
+      "output_sha256": "a606117a71192b4eebd9dab2a4b732c08c96cf3dc113c7a95f665a36e07ef70f"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "base_sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be",
+      "output_sha256": "1e239059a1aaeab273cee73295ab7404d9efb5c93986eaec99bbdba1f068a5da"
+    }
+  ],
+  "properties": {
+    "reflected_codec::complete_stored_tests::generated_free_stored_field_codec_preserves_sort_and_children": [
+      "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+    ],
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_free_identity_preserves_context_and_validation": [
+      "free_transport_retains_physical_data_and_identity_observation",
+      "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+    ],
+    "installed_flt::complete_stored_tests::generated_copied_free_preserves_identity_and_physical_fields": [
+      "free_transport_retains_physical_data_and_identity_observation",
+      "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+    ]
+  },
+  "cases_per_property": 64,
+  "limits": "The two local laws cover transport and observation only. Existing codec, worklist, budget, frame and ContentKey laws supply the reused premises. No source publication or binding-membership claim.",
+  "dispatch_reuse": {
+    "observation": "requires_semantic_matching",
+    "laws": [
+      "completed_observation_has_exact_stored_flag",
+      "checked_observation_selects_exact_dispatch"
+    ],
+    "control": "Ordinary Pair(f,f) action and constructor-headed judgment accept one identity with different pretty fields and refuse distinct identities."
+  },
+  "production_sources": [
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "sha256": "15b43257e170f6764ca79b142ee7bf4a1b7b93c91ab5f45f1a7e7d5e21d68790"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "9a706a2e24c34ff5e53a4f8cfe843c764b57947d94cdc9cb2281a3a5172a0285"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "f6643f83e1a0bc93f89dd407fca80c084ff9cae557cb62567cee9ea8354a6a4c"
+    }
+  ],
+  "production_status": "applied",
+  "test_status": "passed",
+  "result": {
+    "summary": "formal/rocq/rewrite_extension/evidence/20261204-nominal-free-transport-r1/rust-r1-summary.json",
+    "summary_sha256": "fb7ae9124cd300c545242bb2c5822b3d7c17421f8f84575b03d01abb8e7e6ac3",
+    "passed": 11,
+    "failed": 0,
+    "new_properties": 3,
+    "cases_per_property": 64,
+    "existing_controls": 8,
+    "source_paths": 108,
+    "source_unchanged": true,
+    "seconds": 918.513,
+    "memory_max_bytes": 15032385536,
+    "swap_max_bytes": 0
+  }
+}

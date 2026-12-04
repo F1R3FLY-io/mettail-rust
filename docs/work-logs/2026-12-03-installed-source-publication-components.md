@@ -1,6 +1,8 @@
 # Task 14785: finite component proposal
 
-Status: root review only. No task was created or claimed.
+Status: tasks 14783, 14788, 14789, and 14791 are claimed_done.
+Task 14790 has the checked transport implementation and eleven passing scoped checks.
+Task 14792 retains the remaining public construction work.
 Keep existing tasks 14783 and 14788 separate.
 Use four implementation components. Do not create a task for each lemma.
 

@@ -1,0 +1,35 @@
+{
+  "task": 14790,
+  "name": "copied-free-public-carrier",
+  "expected_tests": 1,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "--",
+    "installed_flt::complete_stored_tests::generated_copied_free_preserves_identity_and_physical_fields",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "head": "c61ffaa34d9564ac406746aa891f834907b3e45a",
+  "started_at": 1796403969.068949,
+  "seconds": 822.663,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 809 filtered out; finished in 147.06s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "53453608b9edec5d6ac5fe4a704d1b8d0c05941a115b9f458b5538e42448f26e",
+  "log": "rust-r1-check-1.log",
+  "log_sha256": "6d78055652d77e457cebc53ffeef4875da414918d201e4ca31e85987c116911d"
+}

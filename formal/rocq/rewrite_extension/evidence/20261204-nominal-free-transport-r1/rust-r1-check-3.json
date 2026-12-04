@@ -1,0 +1,32 @@
+{
+  "task": 14790,
+  "name": "free-reflected-codec-and-byte-controls",
+  "expected_tests": 4,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-codegen",
+    "--lib",
+    "--",
+    "reflected_codec::complete_stored_tests::",
+    "reflected_codec::tests::generated_stored_field_codec",
+    "--test-threads=1"
+  ],
+  "head": "c61ffaa34d9564ac406746aa891f834907b3e45a",
+  "started_at": 1796404839.9524174,
+  "seconds": 47.631,
+  "exit_code": 0,
+  "passed": 4,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 429 filtered out; finished in 0.10s"
+  ],
+  "inputs": "rust-r1-inputs.json",
+  "inputs_sha256": "53453608b9edec5d6ac5fe4a704d1b8d0c05941a115b9f458b5538e42448f26e",
+  "log": "rust-r1-check-3.log",
+  "log_sha256": "60f30fa660bc25cd3833a517dd13802f9db36e8ddf2666741497089df91f13b7"
+}

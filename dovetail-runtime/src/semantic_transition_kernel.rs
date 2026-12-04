@@ -49,6 +49,9 @@ pub enum StoredFieldHead {
         depth: u32,
         slot: u32,
     },
+    Free {
+        sort: TheorySortId,
+    },
     Outer {
         sort: TheorySortId,
         layout: u32,
@@ -128,6 +131,9 @@ impl StoredFieldHead {
                     .is_none_or(|width| width == child_count)
                     .then_some(Self::Payload(tag))
             },
+            6 if payload.len() == 5 && child_count == 2 => Some(Self::Free {
+                sort: TheorySortId(read_u32(&payload[1..5])),
+            }),
             _ => None,
         }
     }
@@ -136,6 +142,7 @@ impl StoredFieldHead {
         match self {
             Self::Scope { .. } => 10,
             Self::Bound { .. } => 13,
+            Self::Free { .. } => 5,
             Self::Outer { .. } => 9,
             Self::Optional { .. } | Self::Payload(_) => 2,
             Self::Collection { .. } => 10,
@@ -208,6 +215,10 @@ impl StoredFieldHead {
                 exact.push(2);
                 exact.extend_from_slice(&sort.0.to_le_bytes());
                 exact.extend_from_slice(&layout.to_le_bytes());
+            },
+            Self::Free { sort } => {
+                exact.push(6);
+                exact.extend_from_slice(&sort.0.to_le_bytes());
             },
             Self::Optional { present } => exact.extend_from_slice(&[3, u8::from(present)]),
             Self::Payload(tag) => exact.extend_from_slice(&[4, tag as u8]),
@@ -2315,7 +2326,7 @@ impl SemanticTransitionMatcher {
                 &mut is_cancelled,
             );
             work = validation_work;
-            let has_stored_outer = match validation {
+            let requires_semantic_matching = match validation {
                 Ok(observed) => observed,
                 Err(reason) => {
                     return match reason {
@@ -2338,7 +2349,7 @@ impl SemanticTransitionMatcher {
                 };
             };
 
-            let (scanned_matches, scan_stats) = if has_stored_outer {
+            let (scanned_matches, scan_stats) = if requires_semantic_matching {
                 (Vec::new(), SetAutomatonStats::default())
             } else {
                 let scan = match self.transition_automaton.search_eclass_bounded(
@@ -2570,7 +2581,7 @@ impl SemanticTransitionMatcher {
                         stats,
                     };
                 };
-                if entry.is_some() && !has_stored_outer {
+                if entry.is_some() && !requires_semantic_matching {
                     continue;
                 }
                 let mut evaluator = HornEvaluator {
@@ -2939,10 +2950,10 @@ impl SemanticTransitionMatcher {
                         stats: SetAutomatonStats::default(),
                     };
                 }
-                let mut has_stored_outer = false;
+                let mut requires_semantic_matching = false;
                 for (&argument, &sort) in arguments.iter().zip(&declaration.arguments) {
                     match evaluator.validate_ground_term_observation(argument, sort) {
-                        Ok(observed) => has_stored_outer |= observed,
+                        Ok(observed) => requires_semantic_matching |= observed,
                         Err(SemanticMatchUndetermined::InvalidImageEvidence) => {
                             return SemanticJudgmentDecision::Refuted(
                                 SemanticMatchRefutation::RequestRejected,
@@ -3084,7 +3095,7 @@ impl SemanticTransitionMatcher {
                         };
                     }
 
-                    let accelerated_arguments = if has_stored_outer {
+                    let accelerated_arguments = if requires_semantic_matching {
                         Ok(None)
                     } else {
                         evaluator.ground_arguments(&goal, &branch.substitution)
@@ -8527,7 +8538,11 @@ where
         };
         matches!(
             StoredFieldHead::decode(&node.op, node.children.len()),
-            Some(StoredFieldHead::Outer { .. } | StoredFieldHead::Payload(_))
+            Some(
+                StoredFieldHead::Outer { .. }
+                    | StoredFieldHead::Payload(_)
+                    | StoredFieldHead::Free { .. }
+            )
         )
     }
 
@@ -8550,6 +8565,7 @@ where
         if let Some(
             head @ (StoredFieldHead::Scope { .. }
             | StoredFieldHead::Bound { .. }
+            | StoredFieldHead::Free { .. }
             | StoredFieldHead::Outer { .. }
             | StoredFieldHead::Optional { .. }
             | StoredFieldHead::Payload(_)),
@@ -8581,7 +8597,7 @@ where
                         sort: *codomain,
                     });
                 },
-                StoredFieldHead::Bound { sort, .. } => {
+                StoredFieldHead::Bound { sort, .. } | StoredFieldHead::Free { sort } => {
                     if sort != expected_sort {
                         return Err(SemanticMatchUndetermined::InvalidImageEvidence);
                     }
@@ -8953,7 +8969,7 @@ where
         pending.push((self.egraph.find(root), StoredFieldObligation::Nominal(sort), None));
         let mut frames: Vec<StoredScopeFrame> = Vec::new();
         let mut visited = BTreeSet::new();
-        let mut has_stored_outer = false;
+        let mut requires_semantic_matching = false;
         while let Some((class, obligation, current_frame)) = pending.pop() {
             self.charge()?;
             if !visited.insert((class, obligation, current_frame)) {
@@ -9072,6 +9088,33 @@ where
                 },
                 StoredFieldObligation::Nominal(sort) => {
                     match StoredFieldHead::decode(&node.op, node.children.len()) {
+                        Some(StoredFieldHead::Free { sort: actual }) => {
+                            runtime_sort_kind(self.image, sort)?;
+                            if actual != sort {
+                                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                            }
+                            requires_semantic_matching = true;
+                            self.charge_units(node.children.len())?;
+                            pending
+                                .try_reserve(2)
+                                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                            for (child, role) in node
+                                .children
+                                .iter()
+                                .zip([
+                                    StoredPayloadRole::Value(StoredPayloadAtom::U64),
+                                    StoredPayloadRole::Optional(StoredPayloadAtom::Text),
+                                ])
+                                .rev()
+                            {
+                                pending.push((
+                                    graph.find(*child),
+                                    StoredFieldObligation::Payload(role),
+                                    current_frame,
+                                ));
+                            }
+                            continue;
+                        },
                         Some(StoredFieldHead::Outer { sort: actual, layout }) => {
                             let row = self
                                 .image
@@ -9085,7 +9128,7 @@ where
                                 .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
                             self.charge_units(node.children.len())?;
                             self.stored_outer_arguments(layout, sort, &node.children)?;
-                            has_stored_outer = true;
+                            requires_semantic_matching = true;
                             pending
                                 .try_reserve(node.children.len())
                                 .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
@@ -9177,7 +9220,7 @@ where
                 },
             }
         }
-        Ok(has_stored_outer)
+        Ok(requires_semantic_matching)
     }
 
     fn occurs(
@@ -13802,6 +13845,12 @@ where
                         .cloned()
                         .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?,
                 );
+            }
+            if matches!(
+                StoredFieldHead::decode(&node.op, node.children.len()),
+                Some(StoredFieldHead::Free { .. })
+            ) {
+                children.truncate(1);
             }
             let key = ContentKey::tree(&node.op, children);
             if key.len() > limits.bytes {

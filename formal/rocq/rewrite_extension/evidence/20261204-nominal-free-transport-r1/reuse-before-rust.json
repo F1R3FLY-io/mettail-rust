@@ -1,0 +1,35 @@
+{
+  "task_id": 14790,
+  "recorded_before_implementation": "2026-12-04T16:46:18.195412+00:00",
+  "plan_progress": 32007,
+  "source_head": "c61ffaa34d9564ac406746aa891f834907b3e45a",
+  "prior_models": [
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+      "receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+      "source_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90"
+    },
+    {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+      "receipt_sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69",
+      "source": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "source_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890"
+    }
+  ],
+  "reused_claims": [
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children",
+    "completed_observation_has_exact_stored_flag",
+    "checked_observation_selects_exact_dispatch"
+  ],
+  "dispatch_instantiation": "The generic observation predicate is true for admitted Outer or Free heads. Existing worklist coverage includes nested Free values.",
+  "implementation": "Append exact-sort Free label and unused head tag6. Retain both physical fields and their existing scalar validation, frames and budget charges. Traverse both child keys, then select identity for the parent key. Reuse the existing Horn route for affected repeated bindings.",
+  "inputs": {
+    "rholang-codegen/src/reflected_codec.rs": "85a2ee65b67421b16c48c4b87802a27dfddcd0c6a805fafdf3a162c4eb77cbee",
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "d86b90a6b13bedc86a687791fa8bcf1cf2d4471b42d68293d7bfca94b059327b",
+    "rholang-runtime/src/installed_flt.rs": "ad6d2efcd8768032791c22f2385f0da6384e52e5f8276c213303d1caf20b9a1f"
+  },
+  "new_proof_required": false,
+  "properties": "Existing codec, kernel stored-field, and installed complete-field modules. Roundtrip, exact sort, original identity, changed pretty, recursive and repeated-binding equality, malformed roles, frame retention, and physical resource refusals."
+}

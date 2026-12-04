@@ -554,6 +554,7 @@ enum StoredChildren<'a> {
     },
     Nominal(TheorySortId),
     Sorts(&'a [TheorySortId]),
+    Payloads(&'a [StoredPayloadRole]),
     PathMap {
         sort: TheorySortId,
         entry: TheorySortId,
@@ -594,6 +595,12 @@ impl<'a> StoredChildren<'a> {
                     .ok_or(InstalledFltError::UnsupportedOrMalformed("stored child sorts"))?;
                 (StoredFieldObligation::Nominal(*sort), Self::Sorts(rest))
             },
+            Self::Payloads(roles) => {
+                let (role, rest) = roles
+                    .split_first()
+                    .ok_or(InstalledFltError::UnsupportedOrMalformed("stored child roles"))?;
+                (StoredFieldObligation::Payload(*role), Self::Payloads(rest))
+            },
             Self::PathMap { sort, entry, first } => (
                 StoredFieldObligation::Nominal(if first { sort } else { entry }),
                 Self::PathMap { sort, entry, first: false },
@@ -627,6 +634,7 @@ fn reflected_stored_head(head: StoredFieldHead) -> Result<ReflectedStoredField, 
             ReflectedStoredField::Scope { multiple, arity }
         },
         StoredFieldHead::Bound { depth, slot, .. } => ReflectedStoredField::Bound { depth, slot },
+        StoredFieldHead::Free { sort } => ReflectedStoredField::Free { sort },
         StoredFieldHead::Outer { layout, .. } => ReflectedStoredField::Outer { layout },
         StoredFieldHead::Optional { present } => ReflectedStoredField::Optional { present },
         StoredFieldHead::Payload(tag) => ReflectedStoredField::Payload(tag),
@@ -792,6 +800,24 @@ impl<'a> InstalledFltAdapter<'a> {
                             ));
                         }
                         match field {
+                            ReflectedStoredField::Free { sort: actual } => {
+                                if actual != sort {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored free sort",
+                                    ));
+                                }
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Free { sort },
+                                    StoredChildren::Payloads(&[
+                                        StoredPayloadRole::Value(StoredPayloadAtom::U64),
+                                        StoredPayloadRole::Optional(StoredPayloadAtom::Text),
+                                    ]),
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
                             ReflectedStoredField::Scope { multiple, arity } => {
                                 let Some(InstalledFltSort::Unsupported(
                                     TheorySortKindImageV1::Function {
@@ -1908,6 +1934,7 @@ impl<'a> InstalledFltAdapter<'a> {
                                 decoded,
                                 Some(
                                     StoredFieldHead::Outer { .. }
+                                        | StoredFieldHead::Free { .. }
                                         | StoredFieldHead::Payload(_)
                                         | StoredFieldHead::Collection { .. }
                                         | StoredFieldHead::Product { .. }
@@ -1935,6 +1962,17 @@ impl<'a> InstalledFltAdapter<'a> {
                         }
                         let (stored, roles) = match obligation {
                             StoredFieldObligation::Nominal(sort) => match decoded {
+                                Some(stored @ StoredFieldHead::Free { sort: actual })
+                                    if actual == sort =>
+                                {
+                                    (
+                                        stored,
+                                        StoredChildren::Payloads(&[
+                                            StoredPayloadRole::Value(StoredPayloadAtom::U64),
+                                            StoredPayloadRole::Optional(StoredPayloadAtom::Text),
+                                        ]),
+                                    )
+                                },
                                 Some(
                                     stored @ StoredFieldHead::Scope {
                                         sort: actual,

@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 use mettail_grammar_core::{
     is_canonical_big_rational, is_canonical_signed_big_endian, CollectionKind, DynamicValue,
-    PathMapModeV1, StoredPayloadTag,
+    PathMapModeV1, StoredPayloadTag, TheorySortId,
 };
 use models::rhoapi::Par;
 use prost::Message;
@@ -115,6 +115,7 @@ impl<'a, C: FnMut() -> bool> ReflectedCodecBudget<'a, C> {
 pub enum ReflectedStoredField {
     Scope { multiple: bool, arity: u32 },
     Bound { depth: u32, slot: u32 },
+    Free { sort: TheorySortId },
     Outer { layout: u32 },
     Optional { present: bool },
     Payload(StoredPayloadTag),
@@ -144,6 +145,8 @@ impl ReflectedStoredField {
                 depth: decimal(depth)?,
                 slot: decimal(slot)?,
             })
+        } else if let Some(sort) = label.strip_prefix("^free/1/") {
+            Some(Self::Free { sort: TheorySortId(decimal(sort)?) })
         } else if let Some(layout) = label.strip_prefix("^stored/1/") {
             Some(Self::Outer { layout: decimal(layout)? })
         } else if label == "^optional/1/0" {
@@ -183,6 +186,7 @@ impl ReflectedStoredField {
         let length = match self {
             Self::Scope { arity, .. } => "^scope/1/0/".len() + digits(arity),
             Self::Bound { depth, slot } => "^bound/1/".len() + digits(depth) + 1 + digits(slot),
+            Self::Free { sort } => "^free/1/".len() + digits(sort.0),
             Self::Outer { layout } => "^stored/1/".len() + digits(layout),
             Self::Optional { .. } => "^optional/1/0".len(),
             Self::Payload(tag) => "^payload/1/".len() + digits(u32::from(tag as u8)),
@@ -200,6 +204,7 @@ impl ReflectedStoredField {
                 write!(label, "^scope/1/{}/{arity}", u8::from(multiple))
             },
             Self::Bound { depth, slot } => write!(label, "^bound/1/{depth}/{slot}"),
+            Self::Free { sort } => write!(label, "^free/1/{}", sort.0),
             Self::Outer { layout } => write!(label, "^stored/1/{layout}"),
             Self::Optional { present } => write!(label, "^optional/1/{}", u8::from(present)),
             Self::Payload(tag) => write!(label, "^payload/1/{}", tag as u8),
@@ -233,6 +238,7 @@ impl ReflectedStoredField {
         match self {
             Self::Scope { .. } => Some(1),
             Self::Bound { .. } => Some(0),
+            Self::Free { .. } => Some(2),
             Self::Outer { .. } | Self::Collection(_) | Self::Product => None,
             Self::PathMapMode(_) => Some(0),
             Self::Optional { present } => Some(usize::from(present)),
@@ -247,6 +253,7 @@ impl ReflectedStoredField {
             (Self::Payload(StoredPayloadTag::SelectorBound), [_, _, _]) => Some(false),
             (
                 field @ (Self::Outer { .. }
+                | Self::Free { .. }
                 | Self::Optional { .. }
                 | Self::Payload(_)
                 | Self::Collection(_)
