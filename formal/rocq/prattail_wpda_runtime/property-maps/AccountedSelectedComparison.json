@@ -1,0 +1,215 @@
+{
+  "task": 14791,
+  "public_id": "mettail-m1-complete-selected-source-preparation",
+  "status": "scoped_validation_passed",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedSelectedComparison.v",
+  "model_sha256": "d036a70dfddc2572554089ef86ba090482f5f3dfeb0035d836a8e5e4625bfca2",
+  "theorem_count": 3,
+  "proof_status": "passed_three_closed_claims_and_kernel_check",
+  "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/plan.md",
+  "source_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/source-reuse.json",
+  "properties": [
+    {
+      "name": "generated_selected_prefill_equality_matches_original_observations",
+      "cases": 64,
+      "laws": [
+        "guarded_predicate_event_preserves_original_result_and_calls",
+        "successful_stream_pairing_is_exact_prefill_agreement"
+      ],
+      "oracle": "Independent derived PredicateOracle, original payload observations, direct expected identity/span/hole differences, and unchanged unguarded equality.",
+      "status": "passed_64_cases",
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json",
+      "tested_source_sha256": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6"
+    },
+    {
+      "name": "generated_selected_prefill_equality_accounts_payload_work",
+      "cases": 64,
+      "laws": [
+        "first_refusal_keeps_only_the_paid_prefix",
+        "successful_stream_pairing_is_exact_prefill_agreement"
+      ],
+      "oracle": "Actual guarded calls and cumulative budgets. Every reached cut stops before the refused effect and returns no comparison result.",
+      "status": "passed_64_cases",
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json",
+      "tested_source_sha256": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6"
+    }
+  ],
+  "unchanged_semantics": [
+    "BehavioralPred equality and branch order",
+    "ExactViewEvent observations",
+    "DynamicValue equality error policy",
+    "Semantic key and collection policies"
+  ],
+  "formal_parameters": {
+    "original_leaf_eq": "The original native leaf operation on unchanged borrowed operands. No replacement equality is permitted.",
+    "original_profile": "The actual inspected fixed groups, string ranges and reached vector pairs. Source review must match the original cost helpers.",
+    "admit": "The existing cumulative reservation callback with first-refusal and cancellation semantics.",
+    "paid_view_pair": "Two successful accounted source-view calls on the same context, left then right. Existing view laws establish emitted observations."
+  },
+  "source_correspondence_required": [
+    "The concrete predicate branches retain the original field comparison and right-then-left push order.",
+    "Rust uses its existing iterative worklist. The proof ComparisonProgram is not a proposed runtime representation.",
+    "Each new guard precedes the actual original read, metadata step, native operation, or allocation.",
+    "Event field projection exactly matches exact_event and does not replace payloads with hashes or source handles.",
+    "Allocation failure propagates before push/publication through the existing error boundary.",
+    "The new flat cache uses the original selector or retained occurrence coordinates and the separate checked capacity tariff."
+  ],
+  "capacity": {
+    "rows": "R",
+    "candidate_bound": "T=sum_rows(2+2*S)",
+    "cached_slots": "R+2*T",
+    "logical_bytes": "8*R+17*T",
+    "domain": "New flat Value fields with singleton paths only",
+    "temporary_storage": "Existing selector reserve callbacks or a separately prepaid original domain. The output tariff does not pay these twice or omit them."
+  },
+  "excluded": [
+    "New binding or native comparison foundations",
+    "New selector or classifier",
+    "Par publication",
+    "MLam producer",
+    "Free transport",
+    "Physical allocator/RSS/CPU bounds"
+  ],
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "3ce7464da1c7634c802e379ba76c6649f5905cfa27e9538b1c78c5b56f3e9b0a",
+  "implementation_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/implementation-manifest.json",
+  "implementation_note": "docs/work-logs/2026-12-04-selected-source-preparation.md",
+  "profile_connection": {
+    "status": "validated_in_shared_batch",
+    "reuse_before_edit": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/profile-connection/reuse-before-edit.json",
+    "policy_source": "grammar-core/build/native_comparison_profile.rs",
+    "original_policy": "runtime/build.rs",
+    "guards": [
+      "compiler wrappers absent",
+      "build-std absent",
+      "sysroot and --extern overrides absent",
+      "x86_64",
+      "64-bit pointers",
+      "exact pinned rustc commit"
+    ],
+    "preserved_runtime_cfgs": [
+      "mettail_checked_fx_profile",
+      "mettail_checked_native_comparison_profile"
+    ],
+    "new_grammar_core_cfg": "mettail_checked_native_comparison_profile",
+    "laws": [
+      "AdmittedNativeLeafComparison.unsupported_profile_precedes_inspection",
+      "AdmittedNativeLeafComparison.successful_comparison_is_original_result_and_exact_charge",
+      "AdmittedIdentityComparison.unsupported_profile_precedes_inspection"
+    ],
+    "source_limit": "Source correspondence and generic checked guard laws apply to unchanged calls. Missing retained receipt is not new behavior and does not request a foundation reproof.",
+    "behavior": "Both accounted public entries return UnsupportedProfile before view advancement, worklist reservation, metadata, or callback. Ordinary Eq remains unchanged.",
+    "properties": [
+      "generated_selected_prefill_equality_matches_original_observations",
+      "generated_selected_prefill_equality_accounts_payload_work"
+    ],
+    "test_control": "Private worker profile injection exercises the same false guard on the supported host. The public unsupported configuration also returns the same error without callbacks. Both streams retain their complete original observations.",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json"
+  },
+  "integration_properties": [
+    {
+      "name": "generated_owned_reduction_source_projection",
+      "path": "prattail/src/wpda_owned/actions/projection_tests.rs",
+      "cases": 64,
+      "status": "passed",
+      "coverage": "Typed and normalized legacy flat fields, original raw ReductionPlan outputs, reordered/repeated/dropped outputs, selected physical roster, origin handles, domain and selector refusal. Existing retained Scope/capture assertions remain.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json",
+      "tested_source_sha256": "789a4bb4f112d650e936b312784c19063882751069f87c631bfb76800ee8dd50"
+    },
+    {
+      "name": "retained_action_tariff_covers_every_candidate_row",
+      "path": "prattail/src/wpda_owned/backend_admission.rs",
+      "cases": 64,
+      "status": "passed",
+      "coverage": "Duplicate row census, R+2T slots, 8R+17T bytes, exact/one-under capacity and preserved debit.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json",
+      "tested_source_sha256": "7da3e63bbb4a965695569fd74b835886c809e2acb76a76d0bc6e1a4675448f86"
+    },
+    {
+      "name": "retained_action_tariff_refuses_arithmetic_overflow",
+      "path": "prattail/src/wpda_owned/backend_admission.rs",
+      "status": "passed",
+      "coverage": "Checked cache arithmetic and unchanged occurrence tariff.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json",
+      "tested_source_sha256": "7da3e63bbb4a965695569fd74b835886c809e2acb76a76d0bc6e1a4675448f86"
+    }
+  ],
+  "checks": [
+    {
+      "command": "cargo test --locked -p mettail-grammar-core --lib runtime_source::view::tests:: -- --test-threads=1",
+      "expected_tests": 9,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.json",
+      "receipt_sha256": "6e3e4f23bf14e6fb99b9a66db0d9933c78e0d98da781c7eba5bc269dcaa8fd82",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-1.log",
+      "log_sha256": "a63d4344dc344486373526e9671cb0f07024aa9d4d2b8997bd1c5cd49a500a39"
+    },
+    {
+      "command": "cargo test --locked -p prattail --lib wpda_owned::actions::projection_tests:: -- --test-threads=1",
+      "expected_tests": 2,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.json",
+      "receipt_sha256": "f5f815eb6106c1e0a915bca04ec799341b08b966e72ffc30a4f172c90d1d999d",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-11.log",
+      "log_sha256": "39c6ad935ce49494408c372f83761a70f43754b30c6374cfc4928f46757bc5d2"
+    },
+    {
+      "command": "cargo test --locked -p prattail --lib wpda_owned::actions::provider::tests:: -- --test-threads=1",
+      "expected_tests": 4,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.json",
+      "receipt_sha256": "868a38d262bc23523c5041078c13214b355f9aa364fda0af17ec319a7532f739",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-12.log",
+      "log_sha256": "4ad14a88ff272056a0c6033ce89c4071ef0fde4a59794bc394b758d6b0aa6638"
+    },
+    {
+      "command": "cargo test --locked -p prattail --lib retained_action_tariff_ -- --test-threads=1",
+      "expected_tests": 2,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.json",
+      "receipt_sha256": "165a1e9f400d14a44608153709e55c9e38bab75931b49610843da3785e61fc8d",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-13.log",
+      "log_sha256": "44461ec644ec6a1b3bf7b2aeb429b3c44a6f5f7233a5d91fa7ed198c9066211f"
+    },
+    {
+      "command": "cargo test --locked -p prattail --test behavioral_predicate_lifecycle -- --test-threads=1",
+      "expected_tests": 5,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.json",
+      "receipt_sha256": "36ffab87f068bedbddaa87ddcd4ad8e0a31994cdafd594acdd81b06a3426cbd8",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-14.log",
+      "log_sha256": "ff9003a9cc2153c8d27007c25302a9a3874616b2b85faa9fe292be5302d22cac"
+    },
+    {
+      "command": "cargo test --locked -p runtime --lib checked_cmp:: -- --test-threads=1",
+      "expected_tests": 19,
+      "task": 14791,
+      "status": "passed",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.json",
+      "receipt_sha256": "fa2a14c5b03be636fcf62746803cc9601bcb70c13b64b32533614306b6711ab8",
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-15.log",
+      "log_sha256": "859588d6619e4162283be4a22cc3271f2154d2b73ff1c862de327d66405dab26"
+    }
+  ],
+  "result_index": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/result.json",
+  "validation_summary": {
+    "distinct_tests_passed": 41,
+    "filters": 6,
+    "source_continuity": "All20current implementation files match R7 inputs. The10grammar-core files also match R6 inputs.",
+    "retained_correction": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/r6-correction/manifest.json",
+    "proof_limits": [
+      "The local model proves three guarded composition claims. It imports only Stdlib.",
+      "Existing native comparison, source view, selector, and reservation laws remain explicit premises. They were not rebuilt.",
+      "The first paid helper operation and exact source extraction remain source-correspondence obligations.",
+      "The shared audited native profile gates both accounted entries before work. Ordinary equality and semantic key policies remain unchanged.",
+      "Logical slots and bytes are not allocator, resident-memory, or CPU bounds."
+    ]
+  }
+}

@@ -363,11 +363,217 @@ fn check(seed: u32, optional: bool, present: bool, fields: Vec<core::FieldSource
     });
 }
 
+fn flat_check(seed: u32, fields: Vec<core::FieldSource>, legacy: bool) {
+    use core::{AuthoredNode as N, AuthoredParam as P, AuthoredType as T};
+    let mut grammar = synthesized_provider_grammar();
+    let old = grammar.authored.take().unwrap();
+    let declarations = old.declarations().unwrap().clone();
+    let mut store = core::AuthoredRuleStore::from_nodes(
+        (0..old.len())
+            .map(|i| old.get(i as u32).unwrap().clone())
+            .collect(),
+    )
+    .unwrap();
+    let mut rule = match store
+        .get(grammar.productions[0].authored.unwrap().0)
+        .unwrap()
+    {
+        N::Rule(rule) => rule.clone(),
+        _ => panic!(),
+    };
+    let parameter = match store.get(rule.term_context.unwrap().0).unwrap() {
+        N::Params(parameters) => parameters[0],
+        _ => panic!(),
+    };
+    let (binder, body, domain) = match store.get(parameter.0).unwrap() {
+        N::Param(P::Abstraction { binder, body, ty }) => {
+            let domain = match store.get(ty.0).unwrap() {
+                N::Type(T::Arrow { domain, .. }) => *domain,
+                _ => panic!(),
+            };
+            (*binder, *body, domain)
+        },
+        _ => panic!(),
+    };
+    if legacy {
+        rule.term_context = None;
+        rule.syntax_pattern = None;
+        rule.items = vec![
+            core::AuthoredLegacyItem::Terminal("bind".into()),
+            core::AuthoredLegacyItem::NonTerminal {
+                ident: rule.category,
+                kind: core::AuthoredNonTerminalKind::Category,
+            },
+            core::AuthoredLegacyItem::Terminal(":".into()),
+            core::AuthoredLegacyItem::NonTerminal {
+                ident: rule.category,
+                kind: core::AuthoredNonTerminalKind::Category,
+            },
+        ];
+    } else {
+        let first = core::AuthoredParamId(
+            store
+                .try_push(N::Param(P::Simple { name: binder, ty: domain }))
+                .unwrap(),
+        );
+        let second = core::AuthoredParamId(
+            store
+                .try_push(N::Param(P::Simple { name: body, ty: domain }))
+                .unwrap(),
+        );
+        rule.term_context =
+            Some(core::AuthoredParamsId(store.try_push(N::Params(vec![first, second])).unwrap()));
+    }
+    grammar.productions[0].authored =
+        Some(core::AuthoredRuleId(store.try_push(N::Rule(rule)).unwrap()));
+    grammar.productions[0].syntax[1] = core::SyntaxItem::Category {
+        category: core::CategoryId(0),
+        slot: "x".into(),
+    };
+    grammar.authored = Some(store.with_declarations(declarations).unwrap());
+    grammar.reductions[0].fields = fields;
+    grammar.validate().unwrap();
+    with_authored_action_source(&grammar, &[0, 1], "A", |source, descriptors| {
+        let mut preparation = Vec::new();
+        let provider = OwnedActionProvider::new_with_preparation(source, descriptors, |event| {
+            preparation.push(match event {
+                super::OwnedActionPreparationEvent::Domain(_) => None,
+                super::OwnedActionPreparationEvent::Selection { slots, bytes } => {
+                    Some((slots, bytes))
+                },
+            });
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(preparation.iter().filter(|event| event.is_none()).count(), 1);
+        assert_eq!(preparation.first(), Some(&None));
+        assert!(preparation.iter().flatten().any(|(slots, _)| *slots > 0));
+        let cut = 1 + seed as usize % (preparation.len() - 1);
+        let mut attempts = Vec::new();
+        let refused = OwnedActionProvider::new_with_preparation(source, descriptors, |event| {
+            attempts.push(match event {
+                super::OwnedActionPreparationEvent::Domain(_) => None,
+                super::OwnedActionPreparationEvent::Selection { slots, bytes } => {
+                    Some((slots, bytes))
+                },
+            });
+            if attempts.len() == cut + 1 {
+                Err(super::OwnedActionBuildError::Source("selection cut".into()))
+            } else {
+                Ok(())
+            }
+        });
+        assert!(refused.is_err());
+        assert_eq!(attempts, preparation[..=cut]);
+        let mut calls = 0;
+        let refused = OwnedActionProvider::new_with_preparation(source, descriptors, |_| {
+            calls += 1;
+            Err(super::OwnedActionBuildError::Source("domain cut".into()))
+        });
+        assert!(
+            matches!(refused, Err(super::OwnedActionBuildError::Source(ref text)) if text == "domain cut")
+        );
+        assert_eq!(calls, 1);
+        let (category, row) = descriptors.label_index[&("Expr".into(), "Bind".into())];
+        let span = core::SourceSpan { start: 0, end: 1 };
+        let inputs = [i128::from(seed), i128::from(seed) + 1].map(|value| OwnedTerm {
+            source: None,
+            category,
+            production: None,
+            span,
+            syntax: core::DynamicValue::Integer(value),
+            value: core::DynamicValue::Integer(value + 100),
+        });
+        let args = inputs
+            .iter()
+            .map(|value| ActionArg::Term {
+                value: Arc::new(value.clone()),
+                type_name: std::any::type_name::<OwnedTerm>(),
+            })
+            .collect();
+        let mut builder = SemanticBuilder::new();
+        provider
+            .execute_action_with_context(
+                category,
+                row,
+                &mut builder,
+                args,
+                ActionContext {
+                    source_positions: Some((0, source.next_pos(0, 0).unwrap() as u32)),
+                    result_category: Some(category),
+                },
+            )
+            .unwrap();
+        let term = builder.take_result::<OwnedTerm>().unwrap();
+        let plan = &grammar.reductions[0];
+        let syntax = plan
+            .apply(
+                &inputs
+                    .iter()
+                    .map(|input| input.syntax.clone())
+                    .collect::<Vec<_>>(),
+                &[],
+                span,
+            )
+            .unwrap();
+        let value = plan
+            .apply(
+                &inputs
+                    .iter()
+                    .map(|input| input.value.clone())
+                    .collect::<Vec<_>>(),
+                &[],
+                span,
+            )
+            .unwrap();
+        assert_eq!(term.syntax, core::DynamicValue::Term(Box::new(syntax)));
+        assert_eq!(term.value, core::DynamicValue::Term(Box::new(value)));
+        let source = term.source.as_ref().unwrap();
+        assert_eq!(source.node().origin.authored, grammar.productions[0].authored);
+        assert_eq!(source.node().origin.production, Some(grammar.productions[0].id));
+        let core::RuntimeSourceKind::Action { fields, reduction: Some(reduction), .. } =
+            &source.node().kind
+        else {
+            panic!()
+        };
+        assert_eq!(
+            fields,
+            &vec![
+                core::RuntimeSourceField::Value { path: vec![0] },
+                core::RuntimeSourceField::Value { path: vec![1] }
+            ]
+        );
+        assert_eq!(reduction.fields, plan.fields);
+        let events = source
+            .view(core::RuntimeSourceProjection::Syntax)
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(events.len(), 6);
+        assert!(matches!(
+            &events[0],
+            core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Term {
+                fields: 2,
+                ..
+            })
+        ));
+        for (index, expected) in [(1, i128::from(seed)), (3, i128::from(seed) + 1)] {
+            assert!(
+                matches!(&events[index], core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Scalar(core::DynamicValue::Integer(actual))) if *actual == expected)
+            );
+        }
+        assert!(matches!(&events[2], core::RuntimeSourceViewEvent::End));
+        assert!(matches!(&events[4], core::RuntimeSourceViewEvent::End));
+        assert!(matches!(&events[5], core::RuntimeSourceViewEvent::End));
+    });
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(64))]
 
     #[test]
     fn generated_owned_reduction_source_projection(seed in 0u32..1024, optional in any::<bool>(), choices in proptest::collection::vec(0u16..3, 0..7)) {
+        flat_check(seed, vec![core::FieldSource::Input(1), core::FieldSource::Input(0), core::FieldSource::Input(1), core::FieldSource::EmptySequence, core::FieldSource::Unit], false);
+        flat_check(seed, vec![core::FieldSource::Input(1), core::FieldSource::Unit], true);
         let mut fields: Vec<_> = choices.into_iter().map(core::FieldSource::Input).collect();
         fields.extend([core::FieldSource::Input(1), core::FieldSource::Input(0), core::FieldSource::Input(1), core::FieldSource::Text(0), core::FieldSource::EmptySequence, core::FieldSource::Unit]);
         check(seed, optional, true, fields.clone(), false);
