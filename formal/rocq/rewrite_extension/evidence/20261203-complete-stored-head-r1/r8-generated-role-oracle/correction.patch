@@ -1,0 +1,35 @@
+diff --git a/mettail-elab/src/schema/stored_layouts_tests.rs b/mettail-elab/src/schema/stored_layouts_tests.rs
+--- a/mettail-elab/src/schema/stored_layouts_tests.rs
++++ b/mettail-elab/src/schema/stored_layouts_tests.rs
+@@ -411,6 +411,11 @@
+         values.insert("literals".into(), l([m([("category", s("Number")), ("pattern", s("[0-9]+")), ("eval", tag("handler", [s("mtl:test:stored-number")]))])]));
+         with_native_collections(&mut value, seed, false);
+         let language = prepare(&value, 0, reverse);
++        let occurrences = language.grammar.wpda_original_occurrences.as_ref().unwrap()
++            .iter().map(|id| id.0 as usize).collect::<Vec<_>>();
++        let synthesis = mettail_prattail::wpda_rule_analysis::authored_synthesis::derive_authored_rules(
++            &language.grammar, &occurrences, |_| Ok::<_, std::convert::Infallible>(()),
++        ).unwrap();
+         let domains = [category(&language, &format!("Expr{seed}")), category(&language, &format!("Name{seed}"))];
+         for category in &language.grammar.categories {
+             let rows = language.theory.stored_layouts.iter().filter(|row| row.category == category.id).collect::<Vec<_>>();
+@@ -431,7 +436,18 @@
+                         prop_assert!(function(&language, &row.result_sort, domain_name, &category.name, multiple));
+                         prop_assert_eq!(row.fields[0].shape.kind, K::Scope { domain, body: category.id, multiple });
+                         prop_assert_eq!(&row.fields[0].nominal_sort, &Some(row.result_sort.clone()));
+-                        if role == R::MLam { prop_assert_eq!(row.engine, None); }
++                        if role == R::MLam {
++                            let expected_engine = if domain == category.id && category.admits_variables {
++                                let engine_category = synthesis.categories.iter().position(|name| name == &category.name).unwrap();
++                                let selected = &synthesis.per_category[engine_category];
++                                let engine_rule = selected.len().checked_sub(1).unwrap();
++                                let payload = selected[engine_rule];
++                                prop_assert_eq!(payload.origin, mettail_prattail::wpda_rule_analysis::authored_synthesis::AuthoredRuleOrigin::Synthetic);
++                                prop_assert_eq!(payload.synthetic_role, Some(mettail_prattail::wpda_rule_analysis::synthetic::SyntheticRole::MLam));
++                                Some((u16::try_from(engine_category).unwrap(), u16::try_from(engine_rule).unwrap()))
++                            } else { None };
++                            prop_assert_eq!(row.engine, expected_engine);
++                        }
+                     } else {
+                         prop_assert_eq!(&row.result_sort, &category.name);
+                         prop_assert_eq!(row.fields.len(), 2);

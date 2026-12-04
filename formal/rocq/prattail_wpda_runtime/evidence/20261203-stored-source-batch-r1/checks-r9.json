@@ -1,0 +1,56 @@
+[
+  {
+    "task": 14783,
+    "name": "generated-role-oracle",
+    "expected_tests": 1,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "--",
+      "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+      "--exact",
+      "--test-threads=1"
+    ]
+  },
+  {
+    "task": 14783,
+    "name": "stored-dispatch-and-ordinary-judgment",
+    "expected_tests": 5,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "--",
+      "semantic_transition_kernel::tests::stored_fields::",
+      "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed",
+      "--test-threads=1"
+    ]
+  },
+  {
+    "task": 14783,
+    "name": "installed-complete-forwarding",
+    "expected_tests": 1,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "--",
+      "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+      "--exact",
+      "--test-threads=1"
+    ]
+  }
+]

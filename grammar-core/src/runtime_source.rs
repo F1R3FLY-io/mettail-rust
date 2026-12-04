@@ -1,6 +1,7 @@
 use crate::{
-    AuthoredRuleId, CategoryId, CollectionKind, ConstructorId, DynamicTerm, DynamicValue,
-    FieldSource, ProductionId, SourceSpan,
+    AuthoredRuleId, BehavioralPred, CategoryId, CollectionKind, ConstructorId, DynamicTerm,
+    DynamicValue, FieldSource, FltTemplateBounds, GuestBodyData, GuestBodyPiece, ProductionId,
+    SourceSpan,
 };
 use moniker::FreeVar;
 use std::collections::HashSet;
@@ -57,6 +58,7 @@ pub enum RuntimeSourceHead {
     Apply { domain: CategoryId },
     MApply { domain: CategoryId },
     Lam { domain: CategoryId },
+    MLam { domain: CategoryId },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -117,6 +119,12 @@ pub enum RuntimeSourcePayload {
 
 #[derive(Debug)]
 pub enum RuntimeSourceKind {
+    GuestBody {
+        capture: Arc<GuestBodyData>,
+        selector: FreeVar<String>,
+        bounds: FltTemplateBounds,
+    },
+    Predicate(Arc<BehavioralPred>),
     Leaf {
         syntax: DynamicValue,
         value: DynamicValue,
@@ -324,11 +332,13 @@ impl RuntimeSource {
 pub(crate) enum HeapValue<'a> {
     Dynamic(&'a DynamicValue),
     Source(&'a RuntimeSource),
+    Predicate(&'a BehavioralPred),
 }
 
 pub(crate) struct RetainedHeap<'a> {
     pending: Vec<HeapValue<'a>>,
     visited: HashSet<*const RuntimeSourceNode>,
+    payloads: HashSet<*const ()>,
     weight: usize,
 }
 
@@ -337,6 +347,7 @@ impl<'a> RetainedHeap<'a> {
         Self {
             pending: Vec::new(),
             visited: HashSet::new(),
+            payloads: HashSet::new(),
             weight: 0,
         }
     }
@@ -354,6 +365,7 @@ impl<'a> RetainedHeap<'a> {
             match value {
                 HeapValue::Dynamic(value) => self.dynamic(value),
                 HeapValue::Source(source) => self.source(source),
+                HeapValue::Predicate(predicate) => self.predicate(predicate),
             }
         }
         self.weight
@@ -418,6 +430,57 @@ impl<'a> RetainedHeap<'a> {
         }
     }
 
+    fn arguments_weight(arguments: &Vec<crate::PredArg>) -> usize {
+        arguments.iter().fold(
+            arguments
+                .capacity()
+                .saturating_mul(std::mem::size_of::<crate::PredArg>()),
+            |weight, argument| weight.saturating_add(Self::argument_weight(argument)),
+        )
+    }
+
+    fn argument_weight(argument: &crate::PredArg) -> usize {
+        match argument {
+            crate::PredArg::Var(text) | crate::PredArg::StringLit(text) => text.capacity(),
+            crate::PredArg::IntLit(_) => 0,
+        }
+    }
+
+    fn predicate(&mut self, predicate: &'a BehavioralPred) {
+        self.weight = self
+            .weight
+            .saturating_add(std::mem::size_of::<BehavioralPred>());
+        let payload = match predicate {
+            BehavioralPred::Top => 0,
+            BehavioralPred::RelationQuery { relation_name, args, .. } => relation_name
+                .capacity()
+                .saturating_add(Self::arguments_weight(args)),
+            BehavioralPred::Quantified { var, domain, body, .. } => {
+                self.pending.push(HeapValue::Predicate(body));
+                var.capacity().saturating_add(match domain {
+                    Some(crate::QuantifiedDomain::Named(name)) => name.capacity(),
+                    Some(crate::QuantifiedDomain::Enumerated(args)) => Self::arguments_weight(args),
+                    Some(crate::QuantifiedDomain::Bounded(_)) | None => 0,
+                })
+            },
+            BehavioralPred::AcMatch { bag, elements, rest } => Self::argument_weight(bag)
+                .saturating_add(Self::arguments_weight(elements))
+                .saturating_add(rest.as_ref().map_or(0, String::capacity)),
+            BehavioralPred::And(left, right)
+            | BehavioralPred::Or(left, right)
+            | BehavioralPred::Implies(left, right) => {
+                self.pending.push(HeapValue::Predicate(right));
+                self.pending.push(HeapValue::Predicate(left));
+                0
+            },
+            BehavioralPred::Not(body) => {
+                self.pending.push(HeapValue::Predicate(body));
+                0
+            },
+        };
+        self.weight = self.weight.saturating_add(payload);
+    }
+
     fn source(&mut self, source: &'a RuntimeSource) {
         let root = source.0.as_ref().expect("live source handle");
         if !self.visited.insert(Arc::as_ptr(root)) {
@@ -428,6 +491,54 @@ impl<'a> RetainedHeap<'a> {
             .saturating_add(std::mem::size_of::<RuntimeSourceNode>())
             .saturating_add(2 * std::mem::size_of::<usize>());
         match &root.kind {
+            RuntimeSourceKind::GuestBody { capture, selector, .. } => {
+                self.weight = self
+                    .weight
+                    .saturating_add(selector.pretty_name.as_ref().map_or(0, String::capacity));
+                if self.payloads.insert(Arc::as_ptr(capture).cast()) {
+                    let mut bytes = std::mem::size_of::<GuestBodyData>()
+                        .saturating_add(2 * std::mem::size_of::<usize>());
+                    for text in [
+                        &capture.selector_name,
+                        &capture.category,
+                        &capture.open_src,
+                        &capture.body_src,
+                        &capture.close_src,
+                    ] {
+                        bytes = bytes.saturating_add(text.capacity());
+                    }
+                    bytes = bytes
+                        .saturating_add(
+                            capture
+                                .holes
+                                .capacity()
+                                .saturating_mul(std::mem::size_of::<crate::GuestBodyHole>()),
+                        )
+                        .saturating_add(
+                            capture
+                                .pieces
+                                .capacity()
+                                .saturating_mul(std::mem::size_of::<GuestBodyPiece>()),
+                        );
+                    for hole in &capture.holes {
+                        bytes = bytes
+                            .saturating_add(hole.name.capacity())
+                            .saturating_add(hole.category.as_ref().map_or(0, String::capacity));
+                    }
+                    for piece in &capture.pieces {
+                        if let GuestBodyPiece::Text { text, .. } = piece {
+                            bytes = bytes.saturating_add(text.capacity());
+                        }
+                    }
+                    self.weight = self.weight.saturating_add(bytes);
+                }
+            },
+            RuntimeSourceKind::Predicate(predicate) => {
+                if self.payloads.insert(Arc::as_ptr(predicate).cast()) {
+                    self.weight = self.weight.saturating_add(2 * std::mem::size_of::<usize>());
+                    self.pending.push(HeapValue::Predicate(predicate));
+                }
+            },
             RuntimeSourceKind::Leaf { syntax, value } => {
                 self.pending.push(HeapValue::Dynamic(syntax));
                 self.pending.push(HeapValue::Dynamic(value));
@@ -569,6 +680,7 @@ pub(crate) fn drop_mixed(mut pending: Vec<MixedOwned>) {
                     continue;
                 };
                 match &mut node.kind {
+                    RuntimeSourceKind::GuestBody { .. } | RuntimeSourceKind::Predicate(_) => {},
                     RuntimeSourceKind::Leaf { syntax, value } => {
                         syntax.detach_children(&mut pending);
                         value.detach_children(&mut pending);
@@ -695,6 +807,12 @@ impl PartialEq for RuntimeSource {
                 return false;
             }
             match (&left.kind, &right.kind) {
+                (
+                    RuntimeSourceKind::GuestBody { capture: lc, selector: ls, bounds: lb },
+                    RuntimeSourceKind::GuestBody { capture: rc, selector: rs, bounds: rb },
+                ) if lc == rc && ls == rs && lb == rb => {},
+                (RuntimeSourceKind::Predicate(left), RuntimeSourceKind::Predicate(right))
+                    if left == right => {},
                 (
                     RuntimeSourceKind::Leaf { syntax: ls, value: lv },
                     RuntimeSourceKind::Leaf { syntax: rs, value: rv },

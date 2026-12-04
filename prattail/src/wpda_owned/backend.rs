@@ -322,12 +322,22 @@ impl RuntimeParserBackend for PreparedBackend {
         // All per-session action and routing metadata is admitted as a whole
         // before its existing constructors enter their classifier domains.
         let mut budget = PreparationBudget::new(self.admission);
-        let actions = OwnedActionProvider::new(&source, &self.descriptors, |descriptors| {
-            budget.actions_and_routing(descriptors).map_err(|error| {
-                super::actions::OwnedActionBuildError::Source(format!("{error:?}"))
+        let actions =
+            OwnedActionProvider::new_with_preparation(&source, &self.descriptors, |event| {
+                use super::actions::OwnedActionPreparationEvent;
+                let result = match event {
+                    OwnedActionPreparationEvent::Domain(descriptors) => {
+                        budget.selected_actions_and_routing(descriptors)
+                    },
+                    OwnedActionPreparationEvent::Selection { slots, bytes } => {
+                        budget.selection_capacity(slots, bytes)
+                    },
+                };
+                result.map_err(|error| {
+                    super::actions::OwnedActionBuildError::Source(format!("{error:?}"))
+                })
             })
-        })
-        .map_err(preparation_error)?;
+            .map_err(preparation_error)?;
         budget
             .actions_and_routing(&self.descriptors)
             .map_err(preparation_error)?;

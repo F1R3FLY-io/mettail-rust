@@ -4,7 +4,9 @@
 //! does not define another comparator or equate equality with ordering equality.
 
 use crate::{BindingFailure, OrdVar};
-use moniker::{Binder, Var};
+use moniker::Binder;
+#[cfg(test)]
+use moniker::Var;
 use std::cmp::Ordering;
 
 /// Failure before the rejected operation; previously paid inspection is retained.
@@ -52,12 +54,7 @@ pub const CHECKED_NATIVE_COMPARISON_PROFILE_AVAILABLE: bool =
     cfg!(mettail_checked_native_comparison_profile);
 
 mod sealed {
-    #[derive(Clone, Copy)]
-    pub enum ComparisonOperation {
-        Eq,
-        Ne,
-        Cmp,
-    }
+    pub use mettail_grammar_core::native_comparison::ComparisonOperation;
 
     pub trait Leaf {
         // Metadata only, called after its reservation. No payload comparison.
@@ -274,18 +271,7 @@ fixed_leaf!(bool);
 // specialization. Default String ne adds one group. Ordering's nine cover
 // forwarding, min-length metadata, byte dispatch and the native sign/tie-break.
 // The two byte extents are logical primitive operands, not machine-load counts.
-fn string_execution_work(
-    left: usize,
-    right: usize,
-    operation: ComparisonOperation,
-) -> Option<usize> {
-    let (fixed, extent) = match operation {
-        ComparisonOperation::Eq => (6usize, if left == right { left } else { 0 }),
-        ComparisonOperation::Ne => (7usize, if left == right { left } else { 0 }),
-        ComparisonOperation::Cmp => (9usize, left.min(right)),
-    };
-    extent.checked_mul(2)?.checked_add(fixed)
-}
+use mettail_grammar_core::native_comparison::string_execution_work;
 
 impl sealed::Leaf for String {
     fn execution_work<E>(
@@ -305,17 +291,9 @@ impl CheckedNativeOrderingLeaf for String {}
 // names. Ordering retains the actual OrdVar::cmp: fresh DefaultHasher hashes
 // for free UIDs and both eager scope/index comparisons for bound variables.
 fn ordvar_execution_work(left: &OrdVar, right: &OrdVar, operation: ComparisonOperation) -> usize {
-    let (equality, ordering) = match (&left.0, &right.0) {
-        (Var::Free(_), Var::Free(_)) => (14, 68),
-        (Var::Bound(_), Var::Bound(_)) => (19, 14),
-        _ => (7, 5),
-    };
-    match operation {
-        ComparisonOperation::Eq => equality,
-        ComparisonOperation::Ne => equality + 1,
-        ComparisonOperation::Cmp => ordering,
-    }
+    mettail_grammar_core::native_comparison::variable_execution_work(&left.0, &right.0, operation)
 }
+
 impl sealed::Leaf for OrdVar {
     fn execution_work<E>(
         &self,
@@ -341,11 +319,7 @@ impl sealed::EqualityLeaf for Binder<String> {
 }
 impl CheckedNativeEqualityLeaf for Binder<String> {}
 
-fn binder_vector_equality_work(left: usize, right: usize, negated: bool) -> Option<usize> {
-    let fixed = if negated { 8 } else { 7 };
-    let extent = if left == right { left } else { 0 };
-    extent.checked_mul(11)?.checked_add(fixed)
-}
+use mettail_grammar_core::native_comparison::binder_vector_equality_work;
 
 impl sealed::EqualityLeaf for Vec<Binder<String>> {
     fn equality_work<E>(

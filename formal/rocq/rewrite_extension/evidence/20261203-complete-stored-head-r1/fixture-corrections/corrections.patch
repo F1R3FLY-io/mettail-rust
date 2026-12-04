@@ -1,0 +1,61 @@
+--- a/rholang-runtime/src/installed_flt/complete_stored_tests.rs
++++ b/rholang-runtime/src/installed_flt/complete_stored_tests.rs
+@@ -166,7 +166,7 @@
+             "Guest",
+             "Expr",
+             vec![],
+-            vec![tag("lit", [s("guest")]), tag("flt", [s("body"), s("`"), s("`")])],
++            vec![tag("lit", [s("guest")]), tag("flt", [s("body"), s("{|"), s("|}")])],
+         ),
+         term(
+             "SetHolder",
+@@ -230,8 +230,8 @@
+     );
+     let host = GuestHost(RuntimeCapabilityKey::foreign_bridge(
+         core.grammar_fingerprint().unwrap(),
+-        "`",
+-        "`",
++        "{|",
++        "|}",
+     ));
+     let value = mettail_elab::core_value::language_core_to_value(core).unwrap();
+     let receipt = service
+--- a/rholang-runtime/src/installed_flt/stored_field_tests.rs
++++ b/rholang-runtime/src/installed_flt/stored_field_tests.rs
+@@ -204,6 +204,36 @@
+         .unwrap()
+         .domain[1] = "StoredOtherFunction".into();
+     set_occurrences(&mut core, index, order, fields);
++    let source = &core.grammar.productions[index];
++    let domain = &core
++        .theory
++        .constructors
++        .iter()
++        .find(|row| row.name == "Pair")
++        .unwrap()
++        .domain;
++    for row in &mut core.theory.stored_layouts {
++        let StoredLayoutOrigin::Authored { production, rule, .. } = &mut row.origin else {
++            continue;
++        };
++        if *production != source.id {
++            continue;
++        }
++        *rule = source.authored.unwrap();
++        let original_fields = std::mem::take(&mut row.fields);
++        assert_eq!(original_fields.len(), 2);
++        row.fields = order
++            .iter()
++            .enumerate()
++            .map(|(slot, &ordinal)| {
++                let mut field = original_fields[ordinal].clone();
++                field.slot = slot as u32;
++                field.argument_ordinal = Some(ordinal as u32);
++                field.nominal_sort = Some(domain[ordinal].clone());
++                field
++            })
++            .collect();
++    }
+     core
+ }
+ 

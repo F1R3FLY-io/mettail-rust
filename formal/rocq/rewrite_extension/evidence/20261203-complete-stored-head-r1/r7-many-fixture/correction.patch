@@ -1,0 +1,11 @@
+--- a/rholang-runtime/src/installed_flt/complete_stored_tests.rs
++++ b/rholang-runtime/src/installed_flt/complete_stored_tests.rs
+@@ -160,7 +160,7 @@
+             "Many",
+             "Expr",
+             vec![binder(true)],
+-            vec![tag("lit", [s("many")]), binder_syntax(true), s("body")],
++            vec![tag("lit", [s("many")]), binder_syntax(true), tag("lit", [s(":")]), s("body")],
+         ),
+         term(
+             "Guest",

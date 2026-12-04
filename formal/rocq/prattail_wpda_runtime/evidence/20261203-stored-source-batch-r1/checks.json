@@ -1,0 +1,133 @@
+[
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "--lib",
+      "runtime_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 16
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "runtime",
+      "--lib",
+      "flt_node::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 5
+  },
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "parity::owned_guest_predicate_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "cases_per_property": 64
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-codegen",
+      "--lib",
+      "reflected_codec::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 16
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "dovetail-runtime",
+      "--lib",
+      "semantic_transition_kernel::tests::stored_fields::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::complete_stored_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 5
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::stored_field_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4
+  }
+]

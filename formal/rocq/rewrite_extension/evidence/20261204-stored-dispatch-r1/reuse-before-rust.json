@@ -1,0 +1,78 @@
+{
+  "task": 14783,
+  "status": "reviewed-source-reuse-local-dispatch-gate-pending",
+  "existing_theorem_check": {
+    "StoredFieldValidationWorklist.empty_initial_cache_requires_actual_context_checks": "Supplies the coverage premise. Every initial or introduced context occurs in the actual successful check trace.",
+    "TypedProjectionRelation.ProjectedWhereConsensus.no_possible_entry_excludes_every_actual_entry": "Requires a compatible constructor-head observation. A physical stored Outer is not Constructor(C), so this theorem cannot authorize the current accelerator exclusion.",
+    "CompleteStoredHeadAdmission": "The original two laws establish exact layout and field guards. Neither law selects the matcher route.",
+    "SemanticTransitionKernel": "The checked refinement supplies the existing Horn decomposition, binding and private-result laws. It does not establish the new stored observation guard."
+  },
+  "new_laws": [
+    "completed_observation_has_exact_stored_flag",
+    "checked_observation_selects_exact_dispatch"
+  ],
+  "source_premises": [
+    "Observed is the complete context key: class, physical obligation and frame. is_outer is the actual decoded StoredFieldHead::Outer tag at that checked node.",
+    "checks is the proof trace of successful first checks in the existing validator. It is not a precomputed or retained runtime roster.",
+    "The existing worklist theorem supplies forall q, In q required -> In q checks. The initial visited set is empty. No coverage property is assumed from the new flag itself.",
+    "A successful actual Outer branch updates the sticky flag. Failed decoding, work exhaustion or cancellation preserves the original error and work count and does not provide a dispatch value.",
+    "The runtime may update the flag before a later refusal. No caller may use that private flag after the refusal.",
+    "The original positional route remains identical when all checked nodes are ordinary. A stored input chooses the complete existing selected-rule sequence once, preserving order and multiplicity.",
+    "The ground-judgment path must not prune a positional candidate using a physical miss once its actual input contains a stored Outer. Reuse the existing full clause roster and Horn worker.",
+    "This guard does not prove a new unifier, physical-to-semantic graph conversion, frame lookup, collection canonicality, numeric bound, or allocator policy."
+  ],
+  "prior_model_archive": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/prior-checked-model.v",
+    "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+  },
+  "pins": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+      "sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+      "sha256": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/refinements/RuntimeGrammar/SemanticTransitionKernel.v",
+      "sha256": "83e32c07ce9939bea3794970e8deae39026d2c6ce5af53054ee373691de0e92c"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+      "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "e445d131baf81ba4a3d4ebb8ed51dc2943ed88cbe07b28a00b197eb0ae29144a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "69094299576c05937eeae24373140a26af8c1743db3a17334f7d66102354c485"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "sha256": "3ee9daa287dd8d6250bed1694f9f37ce354d5f3ec8c6593d4aab145a20cb0215"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.log",
+      "sha256": "91d0d07327d44f0e502a77569f7dac5ebd781060f958679607a080af59cb76ae"
+    }
+  ]
+}

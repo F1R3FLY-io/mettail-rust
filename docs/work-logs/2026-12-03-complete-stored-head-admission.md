@@ -1,102 +1,217 @@
 # Task 14783: complete stored-head admission
 
-Status: the two local guard laws passed. Rust implementation remains pending. The complete payload prerequisite remains under root review.
+Status: the guard, payload, and dispatch proof gates passed. The implementation is applied. All selected checks passed.
 
-## Representation and source authority
+Root applied the reviewed patches. The retained receipts identify each tested source snapshot. This result does not claim a full workspace test run.
 
-Use `TheorySemanticImageV1.stored_layouts` without another table or identifier type. Its vector position is the layout identity. Each row retains its exact origin, occurrence, result sort, and ordered physical fields.
+## Representation
 
-Extend the existing `ReflectedStoredField` and `StoredFieldHead` workers with an outer-layout head and an explicit Optional presence head. Preserve existing Scope and Bound bytes. Reuse existing canonical decimal and word helpers for the added branches. The public outer label carries the layout index. The kernel outer head also carries the expected nominal result sort. An absent Optional has zero children. A present Optional has one child. A required field has no Optional wrapper.
+`TheorySemanticImageV1.stored_layouts` remains the only layout table. Its vector index identifies the exact source occurrence and physical order.
 
-`InstalledFltBindings` must compare an image row with its actual selected alternative. Compare origin, occurrence, engine coordinates, field order, field kinds, and nominal annotations. Use the retained 14780 plan and the 14781 source table. Do not compare only a tag or constructor name. Different valid alternatives retain different layout indices and physical orders.
+The outer label carries that index. The kernel head also carries the nominal result sort. Optional fields use explicit absent and present heads with zero and one child.
 
-## Physical admission and semantic matching
+Existing Scope and Bound encodings remain unchanged. Collection, Product, and PathMap mode transport uses existing Theory image operator bytes.
 
-Physical admission visits every field. Extend the existing pending obligation with a discriminator for nominal terms and layout fields. A layout-field obligation retains layout index, slot, presence/value phase, class, and current frame. Include that complete identity in any visited key. Auxiliary fields retain `nominal_sort: None`. Do not use a sentinel sort.
+The payload schema retains all original guest and predicate fields. Guest fields have no nominal sort. Predicate fields retain their declared `mettail:guard-value/1` Opaque sort.
 
-The outer branch checks exact table lookup, result sort, and physical width. Each field branch checks its recorded slot and kind. Optional presence changes neither the frame nor the field position. Only the existing Scope-body branch adds a frame. Reuse its exact Function, multiplicity, arity, Bound-depth, and Bound-slot checks.
+## Concrete source changes
 
-Semantic matching is a separate observation of the same stored graph. An authored row exposes its declared constructor only when all associated semantic arguments are present. Gather arguments by `argument_ordinal`. Check complete domain coverage, exact declared sorts, and exact value agreement for repeated ordinals. This establishes the existing `ConsistentArgumentValues` premise. An absent associated Optional cannot supply that premise. Preserve stored admission without claiming ordinary constructor projection for that value.
+- `StoredPayloadTag` checks 27 record tags, exact widths, and child roles. Rows retain order and multiplicity. Optional values retain absence separately from empty contents.
+- `ReflectedStoredField` checks canonical labels and owner identity. Marker validation also checks the complete child-marker width.
+- `check_stored_layout_bindings` compares the retained source alternative, original rule, occurrence, engine row, physical slots, field kinds, and available nominal associations.
+- `validate_ground_term` extends the existing obligation discriminator. Its visited key retains the class, complete obligation, and current frame.
+- `to_kernel_at_sort` and `reflect_roots` use the existing occurrence stack and positional assembly. They retain every physical field and native payload.
 
-Keep the original physical `HornTermRef::Ground` in each projected view. For `C(f) -> D(f)`, constructor matching sees C and its complete semantic arguments. Substitution and materialization forward the original stored f class. They do not rebuild f from projected fields. Generated Lam, MLam, Apply, and MApply retain their distinct outer heads and remain inert here.
+Only a Scope body adds a lexical frame. Optional, outer, collection, and payload records preserve the current frame. Bound selectors use the existing frame walker without an invented nominal sort.
 
-For two ground operands involving a stored outer head, compare the complete physical keys before projection can erase auxiliary fields. Use the existing `exact_ground_key`. `ContentKey::eq` compares bytes after its length and fingerprint checks. This is not digest-only equality and does not depend on a preexisting cache entry. A stored outer and an ordinary ground constructor retain distinct exact representations. Clause constructor matching still uses the complete semantic projection. Leave ordinary ground matching unchanged.
+An authored outer exposes its declared constructor only when all semantic arguments are present. Repeated ordinals must have equal full physical keys.
 
-## Exact consumer edits
+The projected view retains the original `HornTermRef::Ground`. Thus, `C(f) -> D(f)` forwards the original stored f class and its auxiliary fields.
 
-1. Extend `rholang-codegen/src/reflected_codec.rs` at `ReflectedStoredField`, `stored_field`, label encode/decode, marker checking, and existing positional assembly. Keep owner checks and native scalar codecs.
-2. Extend `dovetail-runtime/src/semantic_transition_kernel.rs` at `StoredFieldHead` encode/decode/sizing and `HornEvaluator::validate_ground_term`. Use the existing stack and complete-context cache.
-3. Extend `HornEvaluator::view_ground` with complete authored argument projection and distinct generated/incomplete stored observation. Add the stored-ground equality branch in `unify_all` before application projection loses physical fields.
-4. Preserve the Ground fast paths in `ground_virtual_term` and `materialize_horn_substitution`. Verify these paths still forward the exact class. They need no reconstruction worker.
-5. Extend `rholang-runtime/src/installed_flt.rs` at binding validation, `OccurrenceTask`, and `to_kernel_at_sort`. Add layout/field tasks to the existing occurrence stack. Keep the ordinary `whole` gate and insertion body.
-6. Continue through `validate_ground_term_accounted` after structural admission. Preserve absolute cumulative work, byte/node limits, cancellation, and atomic refusal.
+Ground equality involving an outer or predicate payload compares exact physical `ContentKey` bytes. Ordinary constructor matching still uses the complete semantic projection.
 
-Do not change collection application, comprehension, beta, or shift workers. Do not add a new Horn term family or a second conversion path.
+Generated Lam, MLam, Apply, and MApply retain distinct outer layout identities. This component adds no beta or application evaluator.
 
-## Minimal formal gate
+The ordinary `whole=None` gate remains unchanged. Structural admission and typed validation still share cumulative work accounting. No failed traversal publishes a partial input or result.
 
-`formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v` contains only two new inversion laws. Successful outer checking selects the exact table row, result sort, and width. Successful field checking selects the exact row and slot, preserves metadata and frame, and accepts only the declared presence and kind.
+## Prior proof gates
 
-Existing laws already cover Optional framing, Scope/Bound closure, ordered traversal, late refusal, and complete semantic argument values. Do not reprove those conclusions. The new local model does not prove a serializer or a traversal controller.
+`CompleteStoredHeadAdmission.v` passed two local guard laws before Rust. Its receipt is `formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json`.
 
-Source review must connect the field-obligation discriminator to the complete visited key. The existing `skipped_visit_requires_the_complete_context` cannot justify a key that omits a layout, slot, or phase. The local proof retains those coordinates. No partial field result can become an admitted input before the existing worklist completes.
+The source SHA256 is `887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366`. The receipt SHA256 is `1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40`.
 
-## Three finite properties
+`CompleteStoredPayloadRecords.v` passed four local inverse and source-observation laws before Rust. Attempt 4 completed in 14.62 seconds with four closed assumption reports.
 
-- `generated_complete_stored_heads_preserve_layout_and_presence`: check exact outer and Optional framing, owner, width, markers, legacy Scope/Bound stability, and different layout identities. Include alternatives with equal semantic mappings but different physical orders.
-- `generated_complete_stored_adoption_preserves_nominal_fields`: compare full copied fields and exact keys. Include Text captures, present/absent Optional fields, nested Scope/Bound, empty and multiple scopes, and ordered empty/repeated MApply arguments. Check complete C(f)-to-D(f) forwarding and repeated argument agreement.
-- `generated_complete_stored_adoption_refuses_late_mismatch`: change a final field kind, nominal sort, layout reference, presence width, marker, or Bound coordinate. Check exact limits, one-under limits, and observed cancellation. Every failure returns no admitted input.
+Its source SHA256 is `0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6`. Its receipt is `formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/proof-before-rust.json`.
 
-Keep the existing 14734 codec, 14745 kernel, and 14746 copied-adoption controls. Existing `generated_source_argument_coordinates` covers reordered/repeated whole arguments, disagreement refusal, and physical inverse order. It does not establish new Optional or auxiliary admission.
+Both checks used 512 MiB with swap disabled. All failed payload proof inputs and receipts remain retained. The implementation index does not replace those proof inputs.
 
-## Explicit remaining producer and payload limits
+The maps retain exact prior receipts for argument association, Optional framing, Scope/Bound transport, native scalars, and complete-context traversal.
 
-The inspected path has no lossless GuestBody or predicate codec. `RuntimeSourcePayload` has no GuestBody or predicate variant. The retained owned provider refuses these action kinds. The original typed lowering uses `FieldOpaque`, and guest reflection explicitly refuses a lossless Debug inverse. The guest parse-and-reflect helper reparses source and is not a stored-payload codec.
+Collection reuse preserves existing operator bytes and child order. The existing kernel checks retain List order, Bag ordering, strict Set/Map keys, Product signatures, and PathMap mode.
 
-Do not represent these payloads as Text, Debug strings, or invented nominal sorts. This is an unmet complete-carrier premise, shared with the 14785 plan. The three properties cannot claim complete GuestBody/predicate coverage until that existing-parent requirement has a concrete faithful path. Live MLam production is also a 14785 limitation, while 14783 can admit copied MLam layouts.
+No new collection sorting theorem is claimed. The local payload inverse does not prove a traversal controller or validate arbitrary guest source text.
 
-## Stop condition
+## Source review
 
-The local proof must pass before Rust. Root must resolve the explicit payload premise before the complete implementation can proceed. Complete 14783 only after its actual codec branches and physical obligations cover every admitted field kind. The copied admission properties must pass without changing ordinary Optional-absence semantics. Live source publication remains 14785. No task or status change is part of this plan.
+Progress 31808 records the field corrections. Progress 31814 records output validation. Progress 31816 records the final uniform task-width correction.
 
-## Proof and source correspondence
+The quantified domain role is `Optional(Domain)`. This matches the checked `SourceQuantified` observation and preserves `None` versus `Some(empty)`.
 
-The checked local model introduces no traversal, byte codec, argument projection, or allocation model.
+Variable-width heads require one marker per child. Reflection checks Scope and Collection field kinds before nominal traversal. Argument projection charges work before its completed-vector reservation.
 
-`check_outer` performs the new indexed image lookup and exact result/width guards. `check_field` performs the indexed slot lookup and required/present/absent kind guards. The result keeps the original metadata and current frame. These checks do not assume an already validated result roster.
+Guest storage retains exact free identity and pretty name, or bound depth, slot, and pretty name. It does not reconstruct an `OrdVar` or `FltNode`.
 
-The two theorem statements expose these exact facts. Their immediate refusal consequences cover missing rows, missing slots, wrong widths, wrong kinds, and invalid presence forms. A late refusal prevents publication through the existing checked traversal and worklist completion laws. No new ordered fold is needed.
+The unchanged original guest constructor supplies the validated source observation. The copied codec preserves that record. It does not parse the guest body or evaluate predicates.
 
-The source table validator supplies origin authority, contiguous slots, and field-to-nominal compatibility. This local model does not reprove those source checks. Scope and Bound bodies use the existing `InstalledStoredFieldTransport` checks after the local field check.
+## Logical task widths
 
-Optional framing reuse has a precise limit. `RewriteOptionalScopeCodec` proves distinct presence and exact payload framing for its existing canonical Scope codec. It does not directly prove a new reflected-label byte format. Reuse the existing primitive encoders and check the finite new decoder branches against them. Do not claim that the old tag 14 is the new reflected label or stored-operator tag.
+Task accounting uses fixed logical fields, not Rust allocation sizes. A reference uses eight bytes. A borrowed span uses sixteen bytes.
 
-`StoredFieldValidationWorklist` requires complete context identity for skipped visits. The implementation must preserve class, obligation discriminator, layout, slot, phase, and frame wherever they apply. Its existing Scope branch still receives the actual nominal sort. The new local result records the table coordinates needed for this source correspondence.
+Each enum discriminator uses one byte. A sort, layout, slot, or payload index uses four bytes. A Boolean uses one byte.
 
-`ConsistentArgumentValues` is an admission premise, not an inference from equal widths. The source projection must check every associated value, complete semantic coverage, exact sorts, and repeated-value agreement. The existing absence theorem prevents an absent associated field from satisfying this premise.
+| Task | Logical bytes |
+| --- | ---: |
+| Visit | 13 |
+| Physical | 19 |
+| StoredMarker | 23 |
+| AssembleStored | 22 |
+| PhysicalChildren with Fields or PathMap | 27 |
+| PhysicalChildren with Payload | 25 |
+| PhysicalChildren with Nominal | 22 |
+| PhysicalChildren with Sorts | 34 |
 
-The physical graph remains the equality and substitution object. Existing Ground fast paths retain that graph. The semantic constructor view does not replace physical storage. No theorem in this draft claims a GuestBody or predicate payload codec.
+The final row includes both task and child-role discriminators. Its two borrowed spans require 32 further bytes.
 
-The isolated check used only this local module and its assumptions file with Stdlib under the existing capped proof recipe. Do not restore the old proof closure merely to recheck two new guards. Keep prior source and receipt hashes in the reuse map.
+`TASK_SLOT_BYTES` charges 34 for every task-buffer slot. The maximum logical width replaces the previous 33-byte bound.
 
-The reviewed plan is progress 31755. This package preserves the approved model definitions and two theorem statements. It adds no theorem or proof dependency.
+`OccurrenceBuffer` reserves capacity in batches. A uniform element bound covers every task that can later reuse a reserved slot.
 
-## Coordinated payload prerequisite
+Per-variant reservation prices cannot establish that bound. Progress 31816 supersedes the earlier per-variant tariff choice in progress 31814.
 
-The bounded proposal is `NODE/target/scratch/14785-live-source-publication/payload-prerequisite.md`. Root has not approved its record relocation or decider extension trait.
+## Output validation bounds
 
-The proposal retains the original four guest capture records and four passive predicate types. Old import paths remain reexports. The guest record retains selector identity, source ranges, holes, and ordered pieces. Predicate records retain original variants and ordered arguments.
+`reflect_roots` validates the original complete output root once before the first new structural branch. It calls the existing `validate_ground_term_accounted` worker.
 
-The proposed storage path uses existing scalar codecs and positional assembly with exact record tags and widths. A local record inverse and source-record correspondence must precede that change. These are payload prerequisites, not additional statements in the two-law guard model.
+The trigger covers outer, payload, collection, Product, and PathMap mode heads. The complete root preserves enclosing Scope frames during validation.
 
-The 14783 implementation must consume the approved exact payload observation when available. It must not replace GuestBody or Predicate with Text or silently exclude those declared fields.
+The validator receives the remaining work limit, the remaining payload-byte limit, and the current graph class count. These are validation ceilings.
 
-## Checked local gate
+`run_accounted_stage` absorbs reported work on every result. It preserves the converter byte allowance. Existing assembly reservations still charge that allowance before storage.
 
-The first proof attempt passed before Rust on December 3, 2026. Both laws compiled, both assumption reports were closed, and the independent kernel check passed. The command took 6.904 seconds under 512 MiB with swap disabled.
+The unchanged kernel collection checks reject unsorted or duplicate Set/Map keys and invalid Bag order. No new validator or ordering algorithm is added.
 
-Receipt: `formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json`. Receipt SHA256: `1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40`. Model SHA256: `887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366`.
+The existing refusal property includes copied-input and direct-output checks for sorted, unsorted, and duplicate Set entries. The refusal property passed in R8. The result file retains the mixed-stage failure separately.
 
-The receipt and input manifest remain immutable. They retain the exact reviewed map and work-log snapshots from before the check. This result update does not replace those input hashes.
+## Mapped properties
 
-The result covers the table and field guards only. The existing payload prerequisite remains explicit. No Rust, GuestBody codec, predicate codec, or live publication result is claimed.
+Six new 64-case properties use two test modules. The source index retains their current and initial draft hashes.
+
+1. `generated_complete_stored_heads_preserve_layout_and_presence`
+2. `generated_complete_stored_adoption_preserves_nominal_fields`
+3. `generated_complete_stored_adoption_refuses_late_mismatch`
+4. `generated_guest_payload_records_preserve_original_observation`
+5. `generated_predicate_payload_records_preserve_original_variants`
+6. `generated_payload_records_refuse_malformed_or_unpaid_output`
+
+The properties use the original canonical source producer for exact layouts. Existing fixed Scope/Bound and copied-adoption controls remain in the shared batch.
+
+The checks cover copied physical values, complete constructor forwarding, exact record fields, Optional distinctions, late errors, cumulative limits, and observed cancellation.
+
+## Component boundary
+
+Task 14787 completed the unchanged shared-record relocation. Task 14788 owns source capture retention. Task 14785 owns live publication.
+
+This task admits copied complete values through existing codecs and kernel workers. It does not claim those live producer components or M1 completion.
+
+The source index is `formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/implementation-source-index.json`. Its original hashes identify the initial draft. Its current-validation section identifies final sources and exact receipts.
+
+## R7 fixture source repair
+
+R7 check 3 passed three controls and failed five before adapter construction. Each failure reported a stale stored-layout rule handle.
+
+The fixture replaced an authored rule after the canonical source producer created its layout table. The exact source validator correctly rejected the mismatch.
+
+The correction exposes `canonical::prepare_source_stored_layouts`. The original lowerer and producer controls call the same body. The producer retains its nonempty-table refusal and original validation.
+
+Tests regenerate complete derived rows after legitimate source edits. General installation does not regenerate metadata. Negative mutations occur after fixture completion.
+
+All valid Function, nested Function, Optional, capture, and Scope cases remain required successes. Ordered and repeated source coordinates remain unchanged.
+
+Two existing negative mutations now use their exact earlier refusal. An Opaque codomain violates the physical Expr field. A Scope flag change violates its Function descriptor.
+
+The Simple Function domain and multiple mutations retain their original later nominal-type errors. The stale-row control now checks the exact original-production refusal directly.
+
+The copied argument-mapping fixture uses the same producer instead of a manual table update. Its original nominal distinctions and ordered values remain unchanged.
+
+Progress 31934 records proof reuse before draft edits. The new reuse record retains the original source and receipt hashes. No new proof or proof run is required.
+
+The legacy Pair positive remains unchanged. The legacy connection below resolves its typed-plan requirement without creating a typed legacy plan.
+
+R8 passed all eight argument-plan tests and the copied argument-mapping property. R8 and R9 together passed the three source-layout properties. R7 receipts remain unchanged.
+
+
+## Legacy selected rows
+
+The legacy connection preserves the existing `None` argument plan. A legacy source does not gain a typed argument ordinal.
+
+Each legacy table row must identify an existing User engine row. The check compares the production, roster, original rule, and engine coordinates. The selected normalized rule remains a separate handle.
+
+The existing observer visits every engine row once. Each matching legacy callback checks the complete field roster before it returns `None`. The final table pass repeats the exact origin check. This establishes coverage without a second roster or coverage vector.
+
+Typed and legacy checks use the same field-shape comparison. Normalized legacy rows use the existing fallible layout and declaration workers. Scope fields also use the existing nominal type checker. Unchanged rules keep the original singleton Var/literal and ordered terminal/category/collection policy.
+
+The existing observation tariff pays for the observer. All added scans and temporary copies use the current work and byte budget. The pre-draft source and proof hashes are in `r7-legacy-reuse-before-rust.json`. Progress 31950 records this reuse before the draft.
+
+The existing generated source-authority property retains its successful legacy Pair case. The property adds missing-field, extra-field, missing-engine, and out-of-range-engine controls. Each malformed Core passes its existing local validation before the binding check refuses it. The index budget property still checks the independent base formula, exact planner debit, one-under limits, and cancellation. These checks passed in R8. The complete R8 runtime stage still had one separate forwarding failure.
+
+## Exposed producer contract
+
+`prepare_source_stored_layouts` requires an empty stored-layout table. It refuses a supplied table instead of replacing that table. Structural profiles keep their existing empty-table no-op behavior.
+
+The unchanged producer prepares a local cloned theory. It replaces `language.theory` only after it constructs all rows. If final validation fails, the worker restores the original theory. Earlier errors do not modify the supplied theory. Callers must require `Ok(())` before they install the prepared construction. This exposure adds no clone, rollback, or admission policy.
+
+## R8 stored dispatch correction
+
+R8 has 14 passing runtime checks and one failed complete-forwarding property. The failed input contains an admitted stored outer constructor.
+
+The positional automaton compares physical operators. Its constructor pattern cannot match the stored outer operator. The Horn loop then skips that compiled rule. This prevents the existing complete argument projection from reaching matching.
+
+The repair records one private flag during the existing typed walk. A stored root or descendant selects the existing complete Horn rule roster. Ordinary inputs keep their current positional route. Ground judgment selection uses the same admitted observation.
+
+The local model adds two claims. The first claim identifies the sticky flag with the actual checked observations. The second claim preserves complete dispatch, ordinary dispatch and refusal. The existing worklist theorem supplies complete context coverage. Its proof trace does not become runtime storage.
+
+The original field, argument, Horn and atomic-publication laws remain in use. The repair does not change graph values, operator bytes or physical equality. It does not add a matcher or another graph scan.
+
+The dispatch gate passed on attempt 1 before its Rust repair. Its receipt is `formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json`. That directory retains the original checked model.
+
+The complete-forwarding property keeps its success assertion. Kernel controls cover ordinary, root-stored, and nested-stored inputs, plus constructor-headed ground judgments. The refusal property checks late limits and observed cancellation. R10 passed all five kernel and judgment controls.
+
+## Scoped validation results
+
+The six mapped properties passed. The selected evidence contains 39 distinct passing tests across six receipts.
+
+| Receipt | Passing checks used | Result boundary |
+| --- | ---: | --- |
+| `rust-r2-check-3.json` | 16 | Passed |
+| `rust-r8-check-2.json` | 2 | Only passing tests from a failed stage |
+| `rust-r8-check-4.json` | 14 | Only passing tests from a failed stage |
+| `rust-r9-check-1.json` | 1 | Passed |
+| `rust-r10-check-1.json` | 5 | Passed |
+| `rust-r10-check-2.json` | 1 | Passed |
+
+All receipts use `formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1`. The result file records their exact hashes, logs, source manifests, and test names.
+
+R2 codec sources and tests remain unchanged. R8 adapter, argument-plan, type, budget, and copied-control files also remain unchanged.
+
+The runtime test changes only its forwarding failure diagnostic after R8. The producer test changes only its original-synthesis role oracle. R9 checks that corrected oracle.
+
+The later kernel change uses the same validation walk and existing Horn dispatch. R10 checks that change. Earlier receipts do not establish an unchanged whole dependency closure.
+
+The public validation result remains `Result<()>`. The private flag appears only after successful complete validation. The public positional judgment accelerator remains unchanged.
+
+R7 and R8 failures remain retained. R9 retains the test-only diagnostic compilation failure. The corrected diagnostics change no production source or success oracle.
+
+The result file preserves the R8 forwarding regression seed. Original proof receipts, manifests, failed proof inputs, and initial draft hashes remain unchanged.
+
+This result covers copied complete values. It does not close live source publication, beta evaluation, or the M1 campaign. Final acceptance remains separate.

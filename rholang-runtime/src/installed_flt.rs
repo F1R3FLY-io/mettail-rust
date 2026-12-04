@@ -3,29 +3,34 @@
 //! The binding index is operation-scoped and borrows admitted declarations. It
 //! does not select a language, grant authority, or evaluate semantic rules.
 
+use std::collections::hash_map::Entry;
+use std::collections::HashMap;
+use std::hash::Hash;
+
 use dovetail::egraph::{EClassId, EGraph, EGraphConfig, ENode};
 use dovetail::key::FramedSemanticOperator;
 use mettail_ast::validation::is_reserved_reflect_label;
 use mettail_dovetail_runtime::{
-    theory_positional_native_view, validate_ground_term_accounted, ProvenSemanticProjections,
-    ProvenSemanticRelationNormalForms, ProvenSemanticRewriteSteps, ProvenSemanticTransitions,
-    RuntimeLiteralRef, SemanticInputDecision, SemanticInputLimits, SemanticMatchRefutation,
-    SemanticMatchUndetermined, SemanticTransitionInput, StoredFieldHead,
+    encode_stored_scalar, stored_field_value_obligation, stored_scalar_matches,
+    stored_scalar_node_payload_bytes, stored_scalar_view, theory_positional_native_view,
+    validate_ground_term_accounted, ProvenSemanticProjections, ProvenSemanticRelationNormalForms,
+    ProvenSemanticRewriteSteps, ProvenSemanticTransitions, RuntimeLiteralRef,
+    SemanticInputDecision, SemanticInputLimits, SemanticMatchRefutation, SemanticMatchUndetermined,
+    SemanticTransitionInput, StoredFieldHead, StoredFieldObligation,
     TheoryPositionalNativeEncoding, TheoryPositionalNativeView,
 };
 use mettail_grammar_core::{
-    Category, CategoryId, ConstructorId, DynamicValue, InstalledLanguage, Production,
-    TheoryConstructorId, TheoryConstructorImageV1, TheoryImageOperatorV1, TheoryLiteralCarrierV1,
-    TheoryLiteralV1, TheorySemanticImageV1, TheorySortId, TheorySortKindImageV1,
+    Category, CategoryId, CollectionKind, ConstructorId, DynamicValue, InstalledLanguage,
+    PathMapModeV1, Production, SourceSemanticFieldKind, StoredLayoutOrigin, StoredPayloadAtom,
+    StoredPayloadRole, StoredPayloadTag, TheoryConstructorId, TheoryConstructorImageV1,
+    TheoryImageOperatorV1, TheoryLiteralCarrierV1, TheoryLiteralV1, TheorySemanticImageV1,
+    TheorySortId, TheorySortKindImageV1,
 };
 use mettail_rholang_codegen::{
     decode_dynamic_native_label, encode_dynamic_native_label, DynamicNativeRef,
     DynamicReflectionError, ReflectedCodecBudget, ReflectedPositionalContext, ReflectedStoredField,
 };
 use models::rhoapi::Par;
-use std::collections::hash_map::Entry;
-use std::collections::HashMap;
-use std::hash::Hash;
 
 mod argument_plan;
 mod argument_types;
@@ -91,6 +96,158 @@ pub(crate) struct InstalledFltBindings<'a> {
     constructors: Vec<InstalledFltConstructor<'a>>,
     forward: HashMap<(TheorySortId, &'a str), TheoryConstructorId>,
     argument_plans: Vec<Option<argument_plan::InstalledArgumentPlan>>,
+}
+
+fn check_stored_field_shape<C: FnMut() -> bool>(
+    grammar: &mettail_grammar_core::GrammarCoreV1,
+    field: &mettail_grammar_core::StoredLayoutField<TheorySortId>,
+    index: usize,
+    shape: &mettail_prattail::wpda_rule_analysis::binder_action_fields::FieldShape,
+    scope_multiple: Option<bool>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledFltBindingError> {
+    use mettail_ast::types::CollectionType;
+    use mettail_prattail::wpda_rule_analysis::binder_action_fields::FieldShapeTag;
+    let invalid = || InstalledFltBindingError::InconsistentBinding("stored selected source layout");
+    if field.slot as usize != index || field.shape.optional != shape.optional {
+        return Err(invalid());
+    }
+    let category_matches = |category: CategoryId,
+                            name: &str,
+                            budget: &mut ReflectedCodecBudget<'_, C>|
+     -> Result<bool, InstalledFltBindingError> {
+        budget.charge(name.len(), 0)?;
+        Ok(grammar
+            .categories
+            .get(category.0 as usize)
+            .is_some_and(|source| source.id == category && source.name == name))
+    };
+    let shape_matches = match (field.shape.kind, &shape.tag) {
+        (SourceSemanticFieldKind::Text, FieldShapeTag::TokenText | FieldShapeTag::IdentText)
+        | (SourceSemanticFieldKind::GuestBody, FieldShapeTag::GuestBody)
+        | (SourceSemanticFieldKind::Predicate, FieldShapeTag::Predicate) => true,
+        (SourceSemanticFieldKind::Term(category), FieldShapeTag::Term(name)) => {
+            category_matches(category, name, budget)?
+        },
+        (
+            SourceSemanticFieldKind::Collection { category, kind },
+            FieldShapeTag::Collection(name, source_kind),
+        ) => {
+            let expected = match source_kind {
+                CollectionType::Vec => CollectionKind::List,
+                CollectionType::HashBag => CollectionKind::Bag,
+                CollectionType::HashSet => CollectionKind::Set,
+                CollectionType::HashMap => CollectionKind::Map,
+                CollectionType::PathMap => CollectionKind::PathMap,
+            };
+            kind == expected && category_matches(category, name, budget)?
+        },
+        (SourceSemanticFieldKind::Scope { multiple, .. }, FieldShapeTag::Scope) => {
+            scope_multiple == Some(multiple)
+        },
+        _ => false,
+    };
+    if !shape_matches {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+fn check_stored_layout_bindings<C: FnMut() -> bool>(
+    installed: &InstalledLanguage,
+    image: &TheorySemanticImageV1,
+    plans: &[Option<argument_plan::InstalledArgumentPlan>],
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledFltBindingError> {
+    use argument_plan::SelectedArgumentComponents as Components;
+    let invalid = || InstalledFltBindingError::InconsistentBinding("stored selected source layout");
+    let grammar = &installed.language_core().grammar;
+    for row in &image.stored_layouts {
+        budget.charge(1, 0)?;
+        let StoredLayoutOrigin::Authored {
+            constructor,
+            occurrence,
+            production,
+            rule,
+        } = row.origin
+        else {
+            continue;
+        };
+        if argument_plan::legacy_layout_origin(installed, row, budget)?.is_some() {
+            continue;
+        }
+        let alternatives = plans
+            .get(constructor.0 as usize)
+            .and_then(Option::as_ref)
+            .ok_or_else(invalid)?;
+        let mut selected = None;
+        for alternative in &alternatives.alternatives {
+            budget.charge(1, 0)?;
+            if alternative.production == production.0 as usize
+                && alternative.roster == Some(occurrence as usize)
+                && alternative.rule == Some(rule)
+                && alternative.engine
+                    == row
+                        .engine
+                        .map(|(category, rule)| (usize::from(category), usize::from(rule)))
+            {
+                if selected.replace(alternative).is_some() {
+                    return Err(invalid());
+                }
+            }
+        }
+        let selected = selected.ok_or_else(invalid)?;
+        if selected.selected.len() != row.fields.len() {
+            return Err(invalid());
+        }
+        for (index, (field, source)) in row.fields.iter().zip(&selected.selected).enumerate() {
+            budget.charge(1, 0)?;
+            if field.slot as usize != index
+                || source.slot != index
+                || field.shape.optional != source.shape.optional
+            {
+                return Err(invalid());
+            }
+            check_stored_field_shape(
+                grammar,
+                field,
+                index,
+                &source.shape,
+                match source.components {
+                    Components::Scope { multiple, .. } => Some(multiple),
+                    Components::Value(_) => None,
+                },
+                budget,
+            )?;
+            let component = |coordinate: (usize, usize)| {
+                selected
+                    .inputs
+                    .get(coordinate.0)
+                    .and_then(|group| group.get(coordinate.1))
+            };
+            let argument = match source.components {
+                Components::Value(coordinate) => {
+                    component(coordinate).ok_or_else(invalid)?.argument
+                },
+                Components::Scope { binder, body, .. } => {
+                    let binder = component(binder).ok_or_else(invalid)?;
+                    let body = component(body).ok_or_else(invalid)?;
+                    if binder.argument != body.argument {
+                        return Err(invalid());
+                    }
+                    body.argument
+                },
+            };
+            if let Some(ordinal) = field.argument_ordinal {
+                if argument != field.nominal_sort.map(|sort| (ordinal as usize, sort)) {
+                    return Err(invalid());
+                }
+            } else if field.nominal_sort.is_none() && argument.is_some() {
+                return Err(invalid());
+            }
+        }
+    }
+    Ok(())
 }
 
 impl<'a> InstalledFltBindings<'a> {
@@ -235,6 +392,7 @@ impl<'a> InstalledFltBindings<'a> {
             constructors.push(InstalledFltConstructor { signature, label: &source.name });
         }
         let argument_plans = argument_plan::build_plans(installed, &constructors, budget)?;
+        check_stored_layout_bindings(installed, image, &argument_plans, budget)?;
         Ok(Self {
             image,
             category_to_sort,
@@ -368,6 +526,9 @@ pub(crate) struct InstalledFltAdapter<'a> {
 /// intermediate instruction program or cloning any reflected subtree.
 enum OccurrenceTask<'a, R> {
     Visit(&'a R, TheorySortId),
+    Physical(&'a R, StoredFieldObligation),
+    PhysicalChildren(&'a [R], StoredChildren<'a>),
+    StoredMarker(StoredFieldHead, bool, usize),
     Children(&'a [R], &'a [TheorySortId]),
     MappedChildren(&'a [R], &'a argument_plan::WholeArguments, usize),
     Assemble(InstalledFltConstructor<'a>, usize),
@@ -375,12 +536,129 @@ enum OccurrenceTask<'a, R> {
     AssembleStored(StoredFieldHead, usize),
 }
 
-// Fixed logical payload, not Rust layout: a tag plus two 64-bit spans covers
-// the task variants. A reflected value is an eight-byte occurrence reference
-// and a ground bit. Kernel references retain their existing four-byte IDs.
-const TASK_SLOT_BYTES: usize = 33;
+const TASK_SLOT_BYTES: usize = 34;
 const REFLECTED_VALUE_SLOT_BYTES: usize = 9;
 const CLASS_SLOT_BYTES: usize = 4;
+
+#[derive(Clone, Copy)]
+enum StoredChildren<'a> {
+    Fields {
+        layout: u32,
+        slot: u32,
+        value: bool,
+    },
+    Payload {
+        tag: StoredPayloadTag,
+        role: StoredPayloadRole,
+        index: u32,
+    },
+    Nominal(TheorySortId),
+    Sorts(&'a [TheorySortId]),
+    PathMap {
+        sort: TheorySortId,
+        entry: TheorySortId,
+        first: bool,
+    },
+}
+
+impl<'a> StoredChildren<'a> {
+    fn next(self) -> Result<(StoredFieldObligation, Self), InstalledFltError> {
+        Ok(match self {
+            Self::Fields { layout, slot, value } => (
+                StoredFieldObligation::Field { layout, slot, value },
+                Self::Fields {
+                    layout,
+                    slot: slot
+                        .checked_add(1)
+                        .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                    value,
+                },
+            ),
+            Self::Payload { tag, role, index } => (
+                StoredFieldObligation::Payload(
+                    tag.child_role(role, index as usize)
+                        .ok_or(InstalledFltError::UnsupportedOrMalformed("payload field role"))?,
+                ),
+                Self::Payload {
+                    tag,
+                    role,
+                    index: index
+                        .checked_add(1)
+                        .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                },
+            ),
+            Self::Nominal(sort) => (StoredFieldObligation::Nominal(sort), self),
+            Self::Sorts(sorts) => {
+                let (sort, rest) = sorts
+                    .split_first()
+                    .ok_or(InstalledFltError::UnsupportedOrMalformed("stored child sorts"))?;
+                (StoredFieldObligation::Nominal(*sort), Self::Sorts(rest))
+            },
+            Self::PathMap { sort, entry, first } => (
+                StoredFieldObligation::Nominal(if first { sort } else { entry }),
+                Self::PathMap { sort, entry, first: false },
+            ),
+        })
+    }
+}
+
+fn push_stored_children<'a, R, C: FnMut() -> bool>(
+    tasks: &mut OccurrenceBuffer<OccurrenceTask<'a, R>>,
+    children: &'a [R],
+    roles: StoredChildren<'a>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledFltError> {
+    if let Some((child, rest)) = children.split_first() {
+        let (role, later) = roles.next()?;
+        push_occurrence(
+            tasks,
+            OccurrenceTask::PhysicalChildren(rest, later),
+            TASK_SLOT_BYTES,
+            budget,
+        )?;
+        push_occurrence(tasks, OccurrenceTask::Physical(child, role), TASK_SLOT_BYTES, budget)?;
+    }
+    Ok(())
+}
+
+fn reflected_stored_head(head: StoredFieldHead) -> Result<ReflectedStoredField, InstalledFltError> {
+    Ok(match head {
+        StoredFieldHead::Scope { multiple, arity, .. } => {
+            ReflectedStoredField::Scope { multiple, arity }
+        },
+        StoredFieldHead::Bound { depth, slot, .. } => ReflectedStoredField::Bound { depth, slot },
+        StoredFieldHead::Outer { layout, .. } => ReflectedStoredField::Outer { layout },
+        StoredFieldHead::Optional { present } => ReflectedStoredField::Optional { present },
+        StoredFieldHead::Payload(tag) => ReflectedStoredField::Payload(tag),
+        StoredFieldHead::Collection { kind, .. } => ReflectedStoredField::Collection(kind),
+        StoredFieldHead::Product { .. } => ReflectedStoredField::Product,
+        StoredFieldHead::PathMapMode { mode, .. } => ReflectedStoredField::PathMapMode(mode),
+    })
+}
+
+fn schedule_stored_input<'a, C: FnMut() -> bool>(
+    tasks: &mut OccurrenceBuffer<OccurrenceTask<'a, Par>>,
+    head: &mettail_rholang_codegen::ReflectedPositionalHead<'a>,
+    stored: StoredFieldHead,
+    roles: StoredChildren<'a>,
+    base: usize,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), InstalledFltError> {
+    push_occurrence(tasks, OccurrenceTask::AssembleStored(stored, base), TASK_SLOT_BYTES, budget)?;
+    push_occurrence(
+        tasks,
+        OccurrenceTask::StoredMarker(stored, head.ground(), base),
+        TASK_SLOT_BYTES,
+        budget,
+    )?;
+    push_occurrence(
+        tasks,
+        OccurrenceTask::PhysicalChildren(head.children(), roles),
+        TASK_SLOT_BYTES,
+        budget,
+    )?;
+    Ok(())
+}
 
 fn push_mapped_child<'a, R, C: FnMut() -> bool>(
     tasks: &mut OccurrenceBuffer<OccurrenceTask<'a, R>>,
@@ -505,7 +783,10 @@ impl<'a> InstalledFltAdapter<'a> {
                     )?;
                     budget.charge(head.label().len(), 0)?;
                     if let Some(field) = ReflectedStoredField::decode(head.label()) {
-                        if field.child_count() != head.children().len() {
+                        if field
+                            .child_count()
+                            .is_some_and(|count| count != head.children().len())
+                        {
                             return Err(InstalledFltError::UnsupportedOrMalformed(
                                 "stored field arity",
                             ));
@@ -552,6 +833,173 @@ impl<'a> InstalledFltAdapter<'a> {
                                     TASK_SLOT_BYTES,
                                     budget,
                                 )?;
+                            },
+                            ReflectedStoredField::Outer { layout } => {
+                                budget.charge(1, 0)?;
+                                let row = self
+                                    .bindings
+                                    .image
+                                    .stored_layouts
+                                    .get(layout as usize)
+                                    .filter(|row| {
+                                        row.result_sort == sort
+                                            && row.fields.len() == head.children().len()
+                                    })
+                                    .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored layout row",
+                                    ))?;
+                                budget.charge(row.fields.len(), 0)?;
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Outer { sort, layout },
+                                    StoredChildren::Fields { layout, slot: 0, value: false },
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::Payload(tag) => {
+                                budget.charge(1, 0)?;
+                                if !matches!(self.bindings.image.sorts.get(sort.0 as usize).map(|sort| &sort.kind),
+                                    Some(TheorySortKindImageV1::Opaque { abi }) if abi == "mettail:guard-value/1")
+                                {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored predicate sort",
+                                    ));
+                                }
+                                let role = StoredPayloadRole::Value(StoredPayloadAtom::Predicate);
+                                if !tag.accepts(role, head.children().len()) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored predicate record",
+                                    ));
+                                }
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Payload(tag),
+                                    StoredChildren::Payload { tag, role, index: 0 },
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::Collection(kind) => {
+                                budget.charge(1, 0)?;
+                                let Some(TheorySortKindImageV1::Collection {
+                                    kind: expected,
+                                    key,
+                                    element,
+                                }) = self
+                                    .bindings
+                                    .image
+                                    .sorts
+                                    .get(sort.0 as usize)
+                                    .map(|sort| &sort.kind)
+                                else {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored collection sort",
+                                    ));
+                                };
+                                if kind != *expected {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored collection kind",
+                                    ));
+                                }
+                                let roles = if kind == CollectionKind::PathMap {
+                                    let marker = head.children().first().ok_or(
+                                        InstalledFltError::UnsupportedOrMalformed(
+                                            "pathmap mode missing",
+                                        ),
+                                    )?;
+                                    let marker = context.head(marker, budget)?.ok_or(
+                                        InstalledFltError::UnsupportedOrMalformed(
+                                            "pathmap mode head",
+                                        ),
+                                    )?;
+                                    budget.charge(marker.label().len(), 0)?;
+                                    let Some(ReflectedStoredField::PathMapMode(mode)) =
+                                        ReflectedStoredField::decode(marker.label())
+                                    else {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "pathmap mode",
+                                        ));
+                                    };
+                                    let entry = if mode == PathMapModeV1::Set {
+                                        key.ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                            "pathmap key sort",
+                                        ))?
+                                    } else {
+                                        *element
+                                    };
+                                    StoredChildren::PathMap { sort, entry, first: true }
+                                } else {
+                                    StoredChildren::Nominal(*element)
+                                };
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Collection { sort, element: *element, kind },
+                                    roles,
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::Product => {
+                                budget.charge(1, 0)?;
+                                let Some(TheorySortKindImageV1::Product { factors }) = self
+                                    .bindings
+                                    .image
+                                    .sorts
+                                    .get(sort.0 as usize)
+                                    .map(|sort| &sort.kind)
+                                else {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored product sort",
+                                    ));
+                                };
+                                if factors.len() != head.children().len() {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored product width",
+                                    ));
+                                }
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Product { sort },
+                                    StoredChildren::Sorts(factors),
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::PathMapMode(mode) => {
+                                budget.charge(1, 0)?;
+                                if !matches!(
+                                    self.bindings
+                                        .image
+                                        .sorts
+                                        .get(sort.0 as usize)
+                                        .map(|sort| &sort.kind),
+                                    Some(TheorySortKindImageV1::Collection {
+                                        kind: CollectionKind::PathMap,
+                                        ..
+                                    })
+                                ) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "pathmap mode sort",
+                                    ));
+                                }
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::PathMapMode { sort, mode },
+                                    StoredChildren::Nominal(sort),
+                                    values.len(),
+                                    budget,
+                                )?;
+                            },
+                            ReflectedStoredField::Optional { .. } => {
+                                return Err(InstalledFltError::UnsupportedOrMalformed(
+                                    "optional without field",
+                                ))
                             },
                             ReflectedStoredField::Bound { depth, slot } => {
                                 if head.stored_field(&[]) != Some(field) {
@@ -659,6 +1107,240 @@ impl<'a> InstalledFltAdapter<'a> {
                         },
                     }
                 },
+                OccurrenceTask::Physical(par, obligation) => {
+                    budget.charge(1, 0)?;
+                    match obligation {
+                        StoredFieldObligation::Nominal(sort) => {
+                            push_occurrence(
+                                &mut tasks,
+                                OccurrenceTask::Visit(par, sort),
+                                TASK_SLOT_BYTES,
+                                budget,
+                            )?;
+                        },
+                        StoredFieldObligation::Field { layout, slot, value } => {
+                            let field = self
+                                .bindings
+                                .image
+                                .stored_layouts
+                                .get(layout as usize)
+                                .and_then(|row| row.fields.get(slot as usize))
+                                .filter(|field| field.slot == slot)
+                                .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                    "stored field coordinate",
+                                ))?;
+                            if field.shape.optional && !value {
+                                let head = context.head(par, budget)?.ok_or(
+                                    InstalledFltError::UnsupportedOrMalformed(
+                                        "stored optional head",
+                                    ),
+                                )?;
+                                budget.charge(head.label().len(), 0)?;
+                                let Some(ReflectedStoredField::Optional { present }) =
+                                    ReflectedStoredField::decode(head.label())
+                                else {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored optional presence",
+                                    ));
+                                };
+                                if head.children().len() != usize::from(present) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored optional width",
+                                    ));
+                                }
+                                let stored = StoredFieldHead::Optional { present };
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::AssembleStored(stored, values.len()),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::StoredMarker(
+                                        stored,
+                                        head.ground(),
+                                        values.len(),
+                                    ),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                                if present {
+                                    push_occurrence(
+                                        &mut tasks,
+                                        OccurrenceTask::Physical(
+                                            &head.children()[0],
+                                            StoredFieldObligation::Field {
+                                                layout,
+                                                slot,
+                                                value: true,
+                                            },
+                                        ),
+                                        TASK_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                }
+                            } else {
+                                let next = stored_field_value_obligation(
+                                    self.bindings.image,
+                                    layout,
+                                    slot,
+                                )?;
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::Physical(par, next),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                            }
+                        },
+                        StoredFieldObligation::Scope(sort) => {
+                            let head = context.head(par, budget)?.ok_or(
+                                InstalledFltError::UnsupportedOrMalformed("stored scope head"),
+                            )?;
+                            budget.charge(head.label().len(), 0)?;
+                            if !matches!(
+                                ReflectedStoredField::decode(head.label()),
+                                Some(ReflectedStoredField::Scope { .. })
+                            ) {
+                                return Err(InstalledFltError::UnsupportedOrMalformed(
+                                    "stored scope field kind",
+                                ));
+                            }
+                            push_occurrence(
+                                &mut tasks,
+                                OccurrenceTask::Visit(par, sort),
+                                TASK_SLOT_BYTES,
+                                budget,
+                            )?;
+                        },
+                        StoredFieldObligation::Collection(sort, kind) => {
+                            let head = context.head(par, budget)?.ok_or(
+                                InstalledFltError::UnsupportedOrMalformed(
+                                    "stored collection field head",
+                                ),
+                            )?;
+                            budget.charge(head.label().len(), 0)?;
+                            if ReflectedStoredField::decode(head.label())
+                                != Some(ReflectedStoredField::Collection(kind))
+                            {
+                                return Err(InstalledFltError::UnsupportedOrMalformed(
+                                    "stored collection field kind",
+                                ));
+                            }
+                            push_occurrence(
+                                &mut tasks,
+                                OccurrenceTask::Visit(par, sort),
+                                TASK_SLOT_BYTES,
+                                budget,
+                            )?;
+                        },
+                        StoredFieldObligation::Payload(role) => {
+                            let head = context
+                                .head(par, budget)?
+                                .ok_or(InstalledFltError::UnsupportedOrMalformed("payload head"))?;
+                            budget.charge(head.label().len(), 0)?;
+                            if let Some(ReflectedStoredField::Payload(tag)) =
+                                ReflectedStoredField::decode(head.label())
+                            {
+                                if !tag.accepts(role, head.children().len()) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "payload record width or role",
+                                    ));
+                                }
+                                schedule_stored_input(
+                                    &mut tasks,
+                                    &head,
+                                    StoredFieldHead::Payload(tag),
+                                    StoredChildren::Payload { tag, role, index: 0 },
+                                    values.len(),
+                                    budget,
+                                )?;
+                            } else {
+                                if !head.children().is_empty() || !head.ground() {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "payload scalar shape",
+                                    ));
+                                }
+                                let mut decoded =
+                                    decode_dynamic_native_label(head.label(), budget)?;
+                                let value = match decoded.as_mut() {
+                                    Some(DynamicValue::Text(text)) => {
+                                        TheoryLiteralV1::String(std::mem::take(text))
+                                    },
+                                    Some(DynamicValue::Integer(value)) => {
+                                        TheoryLiteralV1::Integer(*value)
+                                    },
+                                    Some(DynamicValue::Boolean(value)) => {
+                                        TheoryLiteralV1::Boolean(*value)
+                                    },
+                                    _ => {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "payload scalar carrier",
+                                        ))
+                                    },
+                                };
+                                let borrowed = match &value {
+                                    TheoryLiteralV1::String(text) => {
+                                        RuntimeLiteralRef::String(text)
+                                    },
+                                    TheoryLiteralV1::Integer(value) => {
+                                        RuntimeLiteralRef::Integer(*value)
+                                    },
+                                    TheoryLiteralV1::Boolean(value) => {
+                                        RuntimeLiteralRef::Boolean(*value)
+                                    },
+                                    _ => unreachable!(),
+                                };
+                                if !stored_scalar_matches(role, borrowed) {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "payload scalar role",
+                                    ));
+                                }
+                                let root = insert_encoded_kernel_node(
+                                    &mut graph,
+                                    stored_scalar_node_payload_bytes(&value)?,
+                                    || encode_stored_scalar(&value),
+                                    &mut values,
+                                    0,
+                                    None,
+                                    budget,
+                                )?;
+                                push_occurrence(&mut values, root, CLASS_SLOT_BYTES, budget)?;
+                                push_occurrence(&mut markers, true, 1, budget)?;
+                            }
+                        },
+                    }
+                },
+                OccurrenceTask::PhysicalChildren(children, roles) => {
+                    push_stored_children(&mut tasks, children, roles, budget)?;
+                },
+                OccurrenceTask::StoredMarker(stored, expected, base) => {
+                    if markers.len() != values.len() || base > markers.len() {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "stored marker frame",
+                        ));
+                    }
+                    let mut actual = true;
+                    for marker in &markers.as_slice()[base..] {
+                        budget.charge(1, 0)?;
+                        actual &= *marker;
+                    }
+                    if matches!(
+                        stored,
+                        StoredFieldHead::Bound { .. }
+                            | StoredFieldHead::Payload(StoredPayloadTag::SelectorBound)
+                    ) {
+                        actual = false;
+                    }
+                    if actual != expected {
+                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                            "stored hereditary marker",
+                        ));
+                    }
+                    drop(markers.drain(base..));
+                    push_occurrence(&mut markers, actual, 1, budget)?;
+                },
                 OccurrenceTask::CompleteMarker(expected, base) => {
                     if markers.len() != values.len() || base > markers.len() {
                         return Err(InstalledFltError::UnsupportedOrMalformed(
@@ -679,17 +1361,23 @@ impl<'a> InstalledFltAdapter<'a> {
                     push_occurrence(&mut markers, ground, 1, budget)?;
                 },
                 OccurrenceTask::AssembleStored(stored, base) => {
-                    if values.len().checked_sub(base) != Some(1) {
+                    let degree = values.len().checked_sub(base).ok_or(
+                        InstalledFltError::UnsupportedOrMalformed("stored assembly frame"),
+                    )?;
+                    if reflected_stored_head(stored)?
+                        .child_count()
+                        .is_some_and(|width| width != degree)
+                    {
                         return Err(InstalledFltError::UnsupportedOrMalformed(
-                            "stored scope assembly frame",
+                            "stored assembly width",
                         ));
                     }
                     let root = insert_encoded_kernel_node(
                         &mut graph,
-                        stored.fresh_node_payload_bytes(1)?,
+                        stored.fresh_node_payload_bytes(degree)?,
                         || stored.encode(),
                         &mut values,
-                        1,
+                        degree,
                         None,
                         budget,
                     )?;
@@ -1092,6 +1780,7 @@ impl<'a> InstalledFltAdapter<'a> {
             if output_sort != expected_sort {
                 return Err(InstalledFltError::UnsupportedOrMalformed("transition output sort"));
             }
+            let mut stored_validation_done = false;
             let mut tasks = OccurrenceBuffer::new();
             let mut values = OccurrenceBuffer::new();
             push_occurrence(
@@ -1104,6 +1793,24 @@ impl<'a> InstalledFltAdapter<'a> {
                 budget.charge(1, 0)?;
                 match task {
                     OccurrenceTask::Visit(class, sort) => {
+                        budget.charge(1, 0)?;
+                        let [node] = graph.nodes(graph.find(*class)) else {
+                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                "kernel output representative",
+                            ));
+                        };
+                        if StoredFieldHead::decode(&node.op, node.children.len()).is_some() {
+                            push_occurrence(
+                                &mut tasks,
+                                OccurrenceTask::Physical(
+                                    class,
+                                    StoredFieldObligation::Nominal(sort),
+                                ),
+                                TASK_SLOT_BYTES,
+                                budget,
+                            )?;
+                            continue;
+                        }
                         self.syntax_literal(sort, budget)?;
                         let view = budget
                             .run_accounted_stage(|remaining, cancel| {
@@ -1187,6 +1894,380 @@ impl<'a> InstalledFltAdapter<'a> {
                             },
                         }
                     },
+                    OccurrenceTask::Physical(class, obligation) => {
+                        budget.charge(1, 0)?;
+                        let [node] = graph.nodes(graph.find(*class)) else {
+                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                "stored output node",
+                            ));
+                        };
+                        budget.charge(node.children.len(), 0)?;
+                        let decoded = StoredFieldHead::decode(&node.op, node.children.len());
+                        if !stored_validation_done
+                            && matches!(
+                                decoded,
+                                Some(
+                                    StoredFieldHead::Outer { .. }
+                                        | StoredFieldHead::Payload(_)
+                                        | StoredFieldHead::Collection { .. }
+                                        | StoredFieldHead::Product { .. }
+                                        | StoredFieldHead::PathMapMode { .. }
+                                )
+                            )
+                        {
+                            let payload_cap = budget.remaining_bytes();
+                            budget.run_accounted_stage(|remaining, cancel| {
+                                validate_ground_term_accounted(
+                                    self.bindings.image(),
+                                    graph,
+                                    root,
+                                    output_sort,
+                                    SemanticInputLimits {
+                                        work: remaining,
+                                        nodes: graph.class_count(),
+                                        bytes: payload_cap,
+                                    },
+                                    0,
+                                    cancel,
+                                )
+                            })??;
+                            stored_validation_done = true;
+                        }
+                        let (stored, roles) = match obligation {
+                            StoredFieldObligation::Nominal(sort) => match decoded {
+                                Some(
+                                    stored @ StoredFieldHead::Scope {
+                                        sort: actual,
+                                        multiple,
+                                        arity,
+                                    },
+                                ) => {
+                                    budget.charge(1, 0)?;
+                                    let Some(TheorySortKindImageV1::Function {
+                                        codomain,
+                                        multiple: declared,
+                                        ..
+                                    }) = self
+                                        .bindings
+                                        .image
+                                        .sorts
+                                        .get(sort.0 as usize)
+                                        .map(|sort| &sort.kind)
+                                    else {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output scope sort",
+                                        ));
+                                    };
+                                    if actual != sort
+                                        || multiple != *declared
+                                        || (!multiple && arity != 1)
+                                    {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output scope shape",
+                                        ));
+                                    }
+                                    (stored, StoredChildren::Nominal(*codomain))
+                                },
+                                Some(stored @ StoredFieldHead::Bound { sort: actual, .. })
+                                    if actual == sort =>
+                                {
+                                    (stored, StoredChildren::Nominal(sort))
+                                },
+                                Some(stored @ StoredFieldHead::Outer { sort: actual, layout }) => {
+                                    budget.charge(1, 0)?;
+                                    self.bindings
+                                        .image
+                                        .stored_layouts
+                                        .get(layout as usize)
+                                        .filter(|row| {
+                                            actual == sort
+                                                && row.result_sort == sort
+                                                && row.fields.len() == node.children.len()
+                                        })
+                                        .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output layout",
+                                        ))?;
+                                    (
+                                        stored,
+                                        StoredChildren::Fields { layout, slot: 0, value: false },
+                                    )
+                                },
+                                Some(stored @ StoredFieldHead::Payload(tag)) => {
+                                    budget.charge(1, 0)?;
+                                    let role =
+                                        StoredPayloadRole::Value(StoredPayloadAtom::Predicate);
+                                    if !tag.accepts(role, node.children.len())
+                                        || !matches!(self.bindings.image.sorts.get(sort.0 as usize).map(|sort| &sort.kind), Some(TheorySortKindImageV1::Opaque { abi }) if abi == "mettail:guard-value/1")
+                                    {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output predicate sort",
+                                        ));
+                                    }
+                                    (stored, StoredChildren::Payload { tag, role, index: 0 })
+                                },
+                                Some(
+                                    stored @ StoredFieldHead::Collection {
+                                        sort: actual,
+                                        element,
+                                        kind,
+                                    },
+                                ) => {
+                                    budget.charge(1, 0)?;
+                                    let Some(TheorySortKindImageV1::Collection {
+                                        kind: expected,
+                                        key,
+                                        element: expected_element,
+                                    }) = self
+                                        .bindings
+                                        .image
+                                        .sorts
+                                        .get(sort.0 as usize)
+                                        .map(|sort| &sort.kind)
+                                    else {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output collection sort",
+                                        ));
+                                    };
+                                    if actual != sort
+                                        || kind != *expected
+                                        || element != *expected_element
+                                    {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output collection signature",
+                                        ));
+                                    }
+                                    let roles = if kind == CollectionKind::PathMap {
+                                        let marker = node.children.first().ok_or(
+                                            InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output pathmap mode missing",
+                                            ),
+                                        )?;
+                                        let [marker] = graph.nodes(graph.find(*marker)) else {
+                                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output pathmap mode node",
+                                            ));
+                                        };
+                                        let Some(StoredFieldHead::PathMapMode {
+                                            sort: mode_sort,
+                                            mode,
+                                        }) = StoredFieldHead::decode(
+                                            &marker.op,
+                                            marker.children.len(),
+                                        )
+                                        else {
+                                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output pathmap mode",
+                                            ));
+                                        };
+                                        if mode_sort != sort {
+                                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output pathmap mode sort",
+                                            ));
+                                        }
+                                        let entry = if mode == PathMapModeV1::Set {
+                                            key.ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output pathmap key sort",
+                                            ))?
+                                        } else {
+                                            element
+                                        };
+                                        StoredChildren::PathMap { sort, entry, first: true }
+                                    } else {
+                                        StoredChildren::Nominal(element)
+                                    };
+                                    (stored, roles)
+                                },
+                                Some(stored @ StoredFieldHead::Product { sort: actual }) => {
+                                    budget.charge(1, 0)?;
+                                    let Some(TheorySortKindImageV1::Product { factors }) = self
+                                        .bindings
+                                        .image
+                                        .sorts
+                                        .get(sort.0 as usize)
+                                        .map(|sort| &sort.kind)
+                                    else {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output product sort",
+                                        ));
+                                    };
+                                    if actual != sort || factors.len() != node.children.len() {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output product signature",
+                                        ));
+                                    }
+                                    (stored, StoredChildren::Sorts(factors))
+                                },
+                                Some(
+                                    stored @ StoredFieldHead::PathMapMode { sort: actual, .. },
+                                ) if actual == sort => (stored, StoredChildren::Nominal(sort)),
+                                None => {
+                                    push_occurrence(
+                                        &mut tasks,
+                                        OccurrenceTask::Visit(class, sort),
+                                        TASK_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                    continue;
+                                },
+                                _ => {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored output nominal head",
+                                    ))
+                                },
+                            },
+                            StoredFieldObligation::Field { layout, slot, value } => {
+                                budget.charge(1, 0)?;
+                                let field = self
+                                    .bindings
+                                    .image
+                                    .stored_layouts
+                                    .get(layout as usize)
+                                    .and_then(|row| row.fields.get(slot as usize))
+                                    .filter(|field| field.slot == slot)
+                                    .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored output field",
+                                    ))?;
+                                if field.shape.optional && !value {
+                                    let Some(stored @ StoredFieldHead::Optional { .. }) = decoded
+                                    else {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output optional",
+                                        ));
+                                    };
+                                    (stored, StoredChildren::Fields { layout, slot, value: true })
+                                } else {
+                                    let next = stored_field_value_obligation(
+                                        self.bindings.image,
+                                        layout,
+                                        slot,
+                                    )?;
+                                    push_occurrence(
+                                        &mut tasks,
+                                        OccurrenceTask::Physical(class, next),
+                                        TASK_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                    continue;
+                                }
+                            },
+                            StoredFieldObligation::Scope(sort)
+                            | StoredFieldObligation::Collection(sort, _) => {
+                                let kind_matches = match (obligation, decoded) {
+                                    (
+                                        StoredFieldObligation::Scope(_),
+                                        Some(StoredFieldHead::Scope { .. }),
+                                    ) => true,
+                                    (
+                                        StoredFieldObligation::Collection(_, expected),
+                                        Some(StoredFieldHead::Collection { kind, .. }),
+                                    ) => expected == kind,
+                                    _ => false,
+                                };
+                                if !kind_matches {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored output physical field kind",
+                                    ));
+                                }
+                                push_occurrence(
+                                    &mut tasks,
+                                    OccurrenceTask::Physical(
+                                        class,
+                                        StoredFieldObligation::Nominal(sort),
+                                    ),
+                                    TASK_SLOT_BYTES,
+                                    budget,
+                                )?;
+                                continue;
+                            },
+                            StoredFieldObligation::Payload(role) => match decoded {
+                                None if node.children.is_empty() => {
+                                    let value = budget
+                                        .run_accounted_stage(|remaining, cancel| {
+                                            let mut work = 0;
+                                            let value = stored_scalar_view(
+                                                &node.op, &mut work, remaining, cancel,
+                                            );
+                                            (value, work)
+                                        })??
+                                        .ok_or(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output scalar",
+                                        ))?;
+                                    if !stored_scalar_matches(role, value) {
+                                        return Err(InstalledFltError::UnsupportedOrMalformed(
+                                            "stored output scalar role",
+                                        ));
+                                    }
+                                    let native = match value {
+                                        RuntimeLiteralRef::String(text) => {
+                                            DynamicNativeRef::Text(text)
+                                        },
+                                        RuntimeLiteralRef::Integer(value) => {
+                                            DynamicNativeRef::Integer(value)
+                                        },
+                                        RuntimeLiteralRef::Boolean(value) => {
+                                            DynamicNativeRef::Boolean(value)
+                                        },
+                                        _ => {
+                                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                                "stored output scalar kind",
+                                            ))
+                                        },
+                                    };
+                                    let label = encode_dynamic_native_label(native, budget)?;
+                                    let value = context.assemble(&label, Vec::new(), budget)?;
+                                    push_occurrence(
+                                        &mut values,
+                                        value,
+                                        REFLECTED_VALUE_SLOT_BYTES,
+                                        budget,
+                                    )?;
+                                    continue;
+                                },
+                                Some(stored @ StoredFieldHead::Payload(tag))
+                                    if tag.accepts(role, node.children.len()) =>
+                                {
+                                    (stored, StoredChildren::Payload { tag, role, index: 0 })
+                                },
+                                _ => {
+                                    return Err(InstalledFltError::UnsupportedOrMalformed(
+                                        "stored output payload role",
+                                    ))
+                                },
+                            },
+                        };
+                        push_occurrence(
+                            &mut tasks,
+                            OccurrenceTask::AssembleStored(stored, values.len()),
+                            TASK_SLOT_BYTES,
+                            budget,
+                        )?;
+                        push_occurrence(
+                            &mut tasks,
+                            OccurrenceTask::PhysicalChildren(&node.children, roles),
+                            TASK_SLOT_BYTES,
+                            budget,
+                        )?;
+                    },
+                    OccurrenceTask::PhysicalChildren(children, roles) => {
+                        push_stored_children(&mut tasks, children, roles, budget)?;
+                    },
+                    OccurrenceTask::AssembleStored(stored, base) => {
+                        let degree = values.len().checked_sub(base).ok_or(
+                            InstalledFltError::UnsupportedOrMalformed("stored output assembly"),
+                        )?;
+                        let field = reflected_stored_head(stored)?;
+                        if field.child_count().is_some_and(|width| width != degree) {
+                            return Err(InstalledFltError::UnsupportedOrMalformed(
+                                "stored output assembly width",
+                            ));
+                        }
+                        let mut children =
+                            reserve_occurrences(degree, REFLECTED_VALUE_SLOT_BYTES, budget)?;
+                        children.extend(values.drain(base..));
+                        let label = field.encode(budget)?;
+                        let value = context.assemble(&label, children, budget)?;
+                        push_occurrence(&mut values, value, REFLECTED_VALUE_SLOT_BYTES, budget)?;
+                    },
                     OccurrenceTask::Children(children, sorts) => {
                         match (children.split_first(), sorts.split_first()) {
                             (None, None) => {},
@@ -1214,7 +2295,8 @@ impl<'a> InstalledFltAdapter<'a> {
                     OccurrenceTask::MappedChildren(children, plan, cursor) => {
                         push_mapped_child(&mut tasks, children, plan, cursor, budget)?;
                     },
-                    OccurrenceTask::CompleteMarker(_, _) | OccurrenceTask::AssembleStored(_, _) => {
+                    OccurrenceTask::CompleteMarker(_, _)
+                    | OccurrenceTask::StoredMarker(_, _, _) => {
                         return Err(InstalledFltError::UnsupportedOrMalformed(
                             "input-only occurrence task",
                         ));
@@ -1663,3 +2745,6 @@ mod argument_plan_tests;
 
 #[cfg(test)]
 mod stored_field_tests;
+
+#[cfg(test)]
+mod complete_stored_tests;

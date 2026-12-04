@@ -149,6 +149,10 @@ impl TokenObservationProducer {
         Self::for_input(&input)
     }
 
+    pub(crate) fn terminal_texts(&self) -> impl Iterator<Item = &str> {
+        self.selected_terminals.keys().map(String::as_str)
+    }
+
     pub fn for_input(input: &crate::lexer::LexerInput) -> Self {
         Self::for_metadata(
             input,

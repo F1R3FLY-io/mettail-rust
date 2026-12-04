@@ -68,11 +68,12 @@ pub struct StoredLayout<S, C> {
     pub fields: Vec<StoredLayoutField<S>>,
 }
 
+use std::collections::BTreeSet;
+
 use crate::{
     AuthoredNode, GrammarCoreV1, SourceObservation, TheoryCoreV1, TheorySortKindV1,
     TheoryValidationError,
 };
-use std::collections::BTreeSet;
 
 pub(crate) fn validate(
     theory: &TheoryCoreV1,
@@ -479,4 +480,247 @@ fn validate_generated(
         },
     }
     Ok(())
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StoredPayloadAtom {
+    Text,
+    U32,
+    U64,
+    Usize,
+    I64,
+    Boolean,
+    Guest,
+    Hole,
+    Piece,
+    Range,
+    Bounds,
+    Selector,
+    Predicate,
+    Quantifier,
+    Domain,
+    Argument,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StoredPayloadRole {
+    Value(StoredPayloadAtom),
+    Rows(StoredPayloadAtom),
+    Optional(StoredPayloadAtom),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u8)]
+pub enum StoredPayloadTag {
+    Guest,
+    Hole,
+    PieceText,
+    PieceHole,
+    Range,
+    Bounds,
+    SelectorFree,
+    SelectorBound,
+    Rows,
+    Absent,
+    Present,
+    RelationQuery,
+    Quantified,
+    AcMatch,
+    And,
+    Or,
+    Not,
+    Implies,
+    Top,
+    ForAll,
+    Exists,
+    DomainNamed,
+    DomainBounded,
+    DomainEnumerated,
+    ArgVar,
+    ArgInt,
+    ArgString,
+}
+
+impl StoredPayloadTag {
+    pub fn from_code(code: u8) -> Option<Self> {
+        const TAGS: [StoredPayloadTag; 27] = [
+            StoredPayloadTag::Guest,
+            StoredPayloadTag::Hole,
+            StoredPayloadTag::PieceText,
+            StoredPayloadTag::PieceHole,
+            StoredPayloadTag::Range,
+            StoredPayloadTag::Bounds,
+            StoredPayloadTag::SelectorFree,
+            StoredPayloadTag::SelectorBound,
+            StoredPayloadTag::Rows,
+            StoredPayloadTag::Absent,
+            StoredPayloadTag::Present,
+            StoredPayloadTag::RelationQuery,
+            StoredPayloadTag::Quantified,
+            StoredPayloadTag::AcMatch,
+            StoredPayloadTag::And,
+            StoredPayloadTag::Or,
+            StoredPayloadTag::Not,
+            StoredPayloadTag::Implies,
+            StoredPayloadTag::Top,
+            StoredPayloadTag::ForAll,
+            StoredPayloadTag::Exists,
+            StoredPayloadTag::DomainNamed,
+            StoredPayloadTag::DomainBounded,
+            StoredPayloadTag::DomainEnumerated,
+            StoredPayloadTag::ArgVar,
+            StoredPayloadTag::ArgInt,
+            StoredPayloadTag::ArgString,
+        ];
+        TAGS.get(usize::from(code)).copied()
+    }
+
+    pub fn fixed_width(self) -> Option<usize> {
+        Some(match self {
+            Self::Guest => 10,
+            Self::Hole | Self::Quantified => 4,
+            Self::Bounds => 5,
+            Self::SelectorBound | Self::RelationQuery | Self::AcMatch => 3,
+            Self::PieceText
+            | Self::PieceHole
+            | Self::Range
+            | Self::SelectorFree
+            | Self::And
+            | Self::Or
+            | Self::Implies => 2,
+            Self::Present
+            | Self::Not
+            | Self::DomainNamed
+            | Self::DomainBounded
+            | Self::DomainEnumerated
+            | Self::ArgVar
+            | Self::ArgInt
+            | Self::ArgString => 1,
+            Self::Absent | Self::Top | Self::ForAll | Self::Exists => 0,
+            Self::Rows => return None,
+        })
+    }
+
+    pub fn accepts(self, role: StoredPayloadRole, width: usize) -> bool {
+        use StoredPayloadAtom as A;
+        use StoredPayloadRole as R;
+        if self.fixed_width().is_some_and(|expected| expected != width) {
+            return false;
+        }
+        matches!(
+            (self, role),
+            (Self::Guest, R::Value(A::Guest))
+                | (Self::Hole, R::Value(A::Hole))
+                | (Self::PieceText | Self::PieceHole, R::Value(A::Piece))
+                | (Self::Range, R::Value(A::Range))
+                | (Self::Bounds, R::Value(A::Bounds))
+                | (Self::SelectorFree | Self::SelectorBound, R::Value(A::Selector))
+                | (
+                    Self::RelationQuery
+                        | Self::Quantified
+                        | Self::AcMatch
+                        | Self::And
+                        | Self::Or
+                        | Self::Not
+                        | Self::Implies
+                        | Self::Top,
+                    R::Value(A::Predicate)
+                )
+                | (Self::ForAll | Self::Exists, R::Value(A::Quantifier))
+                | (
+                    Self::DomainNamed | Self::DomainBounded | Self::DomainEnumerated,
+                    R::Value(A::Domain)
+                )
+                | (Self::ArgVar | Self::ArgInt | Self::ArgString, R::Value(A::Argument))
+                | (Self::Rows, R::Rows(_))
+                | (Self::Absent | Self::Present, R::Optional(_))
+        )
+    }
+
+    pub fn child_role(self, role: StoredPayloadRole, index: usize) -> Option<StoredPayloadRole> {
+        use StoredPayloadAtom as A;
+        use StoredPayloadRole as R;
+        if self.fixed_width().is_some_and(|width| index >= width) {
+            return None;
+        }
+        Some(match self {
+            Self::Guest => match index {
+                0 => R::Value(A::Selector),
+                1..=4 | 7 => R::Value(A::Text),
+                5 => R::Rows(A::Hole),
+                6 => R::Rows(A::Piece),
+                8 => R::Value(A::Bounds),
+                9 => R::Value(A::Usize),
+                _ => return None,
+            },
+            Self::Hole => match index {
+                0 => R::Value(A::U32),
+                1 => R::Value(A::Text),
+                2 => R::Optional(A::Text),
+                3 => R::Value(A::Range),
+                _ => return None,
+            },
+            Self::PieceText => {
+                if index == 0 {
+                    R::Value(A::Text)
+                } else {
+                    R::Value(A::Range)
+                }
+            },
+            Self::PieceHole => {
+                if index == 0 {
+                    R::Value(A::U32)
+                } else {
+                    R::Value(A::Range)
+                }
+            },
+            Self::Range | Self::Bounds | Self::DomainBounded => R::Value(A::Usize),
+            Self::SelectorFree => {
+                if index == 0 {
+                    R::Value(A::U64)
+                } else {
+                    R::Optional(A::Text)
+                }
+            },
+            Self::SelectorBound => {
+                if index < 2 {
+                    R::Value(A::U32)
+                } else {
+                    R::Optional(A::Text)
+                }
+            },
+            Self::Rows => match role {
+                R::Rows(atom) => R::Value(atom),
+                _ => return None,
+            },
+            Self::Present => match role {
+                R::Optional(atom) => R::Value(atom),
+                _ => return None,
+            },
+            Self::RelationQuery => match index {
+                0 => R::Value(A::Text),
+                1 => R::Rows(A::Argument),
+                2 => R::Value(A::Boolean),
+                _ => return None,
+            },
+            Self::Quantified => match index {
+                0 => R::Value(A::Quantifier),
+                1 => R::Value(A::Text),
+                2 => R::Optional(A::Domain),
+                3 => R::Value(A::Predicate),
+                _ => return None,
+            },
+            Self::AcMatch => match index {
+                0 => R::Value(A::Argument),
+                1 => R::Rows(A::Argument),
+                2 => R::Optional(A::Text),
+                _ => return None,
+            },
+            Self::And | Self::Or | Self::Not | Self::Implies => R::Value(A::Predicate),
+            Self::DomainNamed | Self::ArgVar | Self::ArgString => R::Value(A::Text),
+            Self::DomainEnumerated => R::Rows(A::Argument),
+            Self::ArgInt => R::Value(A::I64),
+            Self::Absent | Self::Top | Self::ForAll | Self::Exists => return None,
+        })
+    }
 }

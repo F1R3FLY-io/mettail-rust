@@ -1,0 +1,32 @@
+--- a/macros/tests/support/owned_guest_predicate_source.rs
++++ b/macros/tests/support/owned_guest_predicate_source.rs
+@@ -611,7 +611,7 @@
+ }
+ 
+ fn predicates(seed: u32, text: &str) -> Vec<core::BehavioralPred> {
+-    use core::{BehavioralPred as P, PredArg as A, QuantifiedDomain as D, Quantifier as Q};
++    use self::core::{BehavioralPred as P, PredArg as A, QuantifiedDomain as D, Quantifier as Q};
+     let args = vec![
+         A::Var(format!("v{seed}")),
+         A::IntLit(i64::from(seed) - 500),
+@@ -689,7 +689,8 @@
+             assert_keys(&keys, &owned, fixture::Expr::Guest(Arc::new(node.clone())));
+             assert_selector_identity(&owned, &capture, &node);
+             assert_malformed_key(&keys, &owned);
+-            let ActionArg::Term { value, .. } = retained_body_named(grammar, 0, "A") else { panic!() };
++            let ordinary = retained_body_named(grammar, 0, "A");
++            let ActionArg::Term { value, .. } = &ordinary else { panic!() };
+             assert_keys(&keys, value.downcast_ref::<OwnedTerm>().unwrap(), fixture::Expr::A);
+             let name = if inner_matches { capture.selector_name.clone() } else { format!("other{seed}") };
+             let binder = core::native_variable::get_or_create_var(&name);
+--- a/rholang-runtime/src/installed_flt/complete_stored_tests.rs
++++ b/rholang-runtime/src/installed_flt/complete_stored_tests.rs
+@@ -14,7 +14,7 @@
+     BehavioralPred, FltHole, FltHoleId, FltNode, FltSourceRange, FltTemplatePiece, PredArg,
+     QuantifiedDomain, Quantifier,
+ };
+-use moniker::{Binder, Scope, Var};
++use mettail_runtime::{Binder, Scope, Var};
+ use proptest::prelude::*;
+ use prost::Message;
+ use std::sync::Arc;

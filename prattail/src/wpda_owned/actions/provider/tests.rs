@@ -158,6 +158,7 @@ fn synthetic_literal_admission_checks_original_home_witness_before_decoding() {
                 inputs: vec![],
                 production: None,
                 category_children: vec![],
+                selected_fields: vec![],
                 retained: None,
                 synthetic: None,
             }]],
@@ -442,6 +443,7 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             inputs: Vec::new(),
             production: Some(core::ProductionId(0)),
             category_children: Vec::new(),
+            selected_fields: Vec::new(),
             retained: None,
             synthetic: None,
         }]],
@@ -522,6 +524,7 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             inputs: Vec::new(),
             production: None,
             category_children: Vec::new(),
+            selected_fields: Vec::new(),
             retained: None,
             synthetic: None,
         }]],
@@ -615,6 +618,10 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
             ],
             production: Some(core::ProductionId(0)),
             category_children: Vec::new(),
+            selected_fields: vec![
+                RuntimeSourceField::Value { path: vec![0] },
+                RuntimeSourceField::Value { path: vec![1] },
+            ],
             retained: None,
             synthetic: None,
         }]],
@@ -645,12 +652,14 @@ fn provider_uses_actual_nonunit_source_boundaries_and_refuses_missing_context() 
     .try_into_term::<OwnedTerm>()
     .unwrap();
     assert_eq!(result.production, Some(core::ProductionId(0)));
-    let expected = |fields| DynamicValue::Term(Box::new(core::DynamicTerm {
-        category: plan.output_category,
-        constructor: plan.constructor,
-        fields,
-        span: SourceSpan { start: 0, end: 4 },
-    }));
+    let expected = |fields| {
+        DynamicValue::Term(Box::new(core::DynamicTerm {
+            category: plan.output_category,
+            constructor: plan.constructor,
+            fields,
+            span: SourceSpan { start: 0, end: 4 },
+        }))
+    };
     assert_eq!(
         result.value,
         expected(vec![

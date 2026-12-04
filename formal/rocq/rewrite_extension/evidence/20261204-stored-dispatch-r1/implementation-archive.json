@@ -1,0 +1,151 @@
+{
+  "task": 14783,
+  "status": "applied_dispatch_and_diagnostic_correction_r10_pending",
+  "exact_copies": [
+    {
+      "source": "target/scratch/14783-stored-head-admission/r8-dispatch-production/production.patch",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/production/production.patch",
+      "sha256": "e7e0b28b436ea35136eaebb06babb3e9c2973d733472584cebd22f5a2795eab3",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-stored-head-admission/r8-dispatch-production/source-correspondence.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/production/source-correspondence.json",
+      "sha256": "b2d1a5e1eaad24fb8b9a77ee9a6ab45418954b81be0bdad741848370d079f240",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-dispatch-tests/tests.patch",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/tests/tests.patch",
+      "sha256": "a09645c80234165590e47ff5d17a90281bcbbea4b536d1159952ad967809d13f",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-dispatch-tests/manifest.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/tests/manifest.json",
+      "sha256": "765ad437357e3d3387ba8185f73076d3eb06705845f7ca5fd549173d35949bda",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-dispatch-tests/reuse-before-edit.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/tests/reuse-before-edit.json",
+      "sha256": "b14a4ec4ce54028863284c0affdaa1baf7bd514c323bf517e285e8eb395d447a",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-dispatch-tests/r9-diagnostic-correction/correction.patch",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/tests/r9-diagnostic-correction/correction.patch",
+      "sha256": "0f6da3c0d2437860b90d6a70236129a00a6c2b2e826016e514fda75ae4e51442",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-dispatch-tests/r9-diagnostic-correction/manifest.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/tests/r9-diagnostic-correction/manifest.json",
+      "sha256": "d1c091fff6f3cf048a3cd22a5cd17aa525af7d937d98877d9c192f7ee19e0587",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r9/checks-r9.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r9.json",
+      "sha256": "acf7cfe5e98364b1ab4502d7ee5a425c08128cfd4bfbc3c6a9e9ce4956d3c801",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r9/sources-r9.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r9.json",
+      "sha256": "d48e1c7cfd07fe324cb919c922a8abb878d52d558a2179b77c6bbf2f503f6414",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r10/checks-r10.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r10.json",
+      "sha256": "18970ae229a8dbf276a5cfb3edea41e3725391f479bcfe7d5d9d167f4cc48dff",
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r10/sources-r10.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r10.json",
+      "sha256": "d48e1c7cfd07fe324cb919c922a8abb878d52d558a2179b77c6bbf2f503f6414",
+      "exact_copy": true
+    }
+  ],
+  "applied_sources": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "d86b90a6b13bedc86a687791fa8bcf1cf2d4471b42d68293d7bfca94b059327b"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "sha256": "9b55f607860c1c9652fc8ac966ae793b0d2106ed6bc9622fb7f5e90e95ae965a"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 9,
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-inputs.json",
+      "inputs_sha256": "75ddf3e6b939de3c488f50ea15058bb509e2bbe409fc76a5ec40f083a6cfa233",
+      "source_count": 108,
+      "checks_match": true,
+      "source_paths_match": true,
+      "status": "terminal"
+    },
+    {
+      "round": 10,
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json",
+      "inputs_sha256": "6adad66caadc032654398a593a2d63b47fa43b30805c38345854fb0755f4d306",
+      "source_count": 108,
+      "checks_match": true,
+      "source_paths_match": true,
+      "status": "active_results_not_read"
+    }
+  ],
+  "existing_receipts": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-inputs.json",
+      "sha256": "75ddf3e6b939de3c488f50ea15058bb509e2bbe409fc76a5ec40f083a6cfa233",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-summary.json",
+      "sha256": "eda49378119eb71ddb1afac138614cc79fc733dd34906993af49afaab6b1b18c",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json",
+      "sha256": "6adad66caadc032654398a593a2d63b47fa43b30805c38345854fb0755f4d306",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-1.json",
+      "sha256": "fc3d544d2d6e27e6c16dc047dcd716e84d04a6273e65011cb80e44148c3f47f7",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-1.log",
+      "sha256": "4cbc3cd4cb0780fe2da40df6ebce9c9454f19b955cb0619dca152905bcadceb5",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-2.json",
+      "sha256": "d1c8314711bc5b16f452a899261c5e4bf2808573d5acac32182c0c8ef8014650",
+      "status": "already_durable"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-2.log",
+      "sha256": "6fc0693b7a8fdb3dbe7f0c1b79c228d8a6a41145a8c12d28ccea3dd9941d80fb",
+      "status": "already_durable"
+    }
+  ],
+  "r9": "The generated-role property passed. Kernel test compilation failed on Debug diagnostics before its tests executed.",
+  "r10": "Inputs and configuration are pinned. No active R10 output was read or copied.",
+  "limits": [
+    "Original preparation status text remains unchanged in copied records.",
+    "The diagnostic correction preserves all behavioral assertions.",
+    "Final task 14783 metadata remains pending.",
+    "This package changes evidence only. It does not modify pinned Rust files or run a check."
+  ]
+}

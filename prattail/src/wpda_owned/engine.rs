@@ -12,7 +12,6 @@ use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
 use crate::wpda_rule_analysis::authored_descriptors::OwnedWpdaDescriptors;
 use crate::wpda_rule_analysis::binder::optional::{BinderSyntaxObservation, BinderSyntaxReader};
 use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
-use crate::wpda_rule_analysis::binder::term_param::TermParamLeafKind;
 use crate::wpda_rule_analysis::binder::traversal::TraversalSites;
 use crate::wpda_rule_analysis::binder::{
     binder_initial_body_cat, required_top_cat_after_position, BinderPosition, BinderShape,
@@ -247,16 +246,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                             }
                             Ok(())
                         },
-                        |_, _, leaf| {
-                            if matches!(leaf.kind, TermParamLeafKind::GuardBody { .. }) {
-                                return Err(BinderPresenceError::Admission(unsupported(
-                                    category,
-                                    rule,
-                                    "guard action metadata",
-                                )));
-                            }
-                            Ok(std::ops::ControlFlow::Continue(()))
-                        },
+                        |_, _, _| Ok(std::ops::ControlFlow::Continue(())),
                     )
                     .map_err(|error| match error {
                         BinderPresenceError::Admission(error) => error,
@@ -428,6 +418,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         UnifiedDescriptor::Atomic(arm) => Some(arm.rule_idx),
                         UnifiedDescriptor::BinderPrefix { rule_idx, .. }
                         | UnifiedDescriptor::LeadingCategory { rule_idx, .. }
+                        | UnifiedDescriptor::LeadingGuestBody { rule_idx, .. }
                         | UnifiedDescriptor::CrossCatProjection { rule_idx, .. }
                         | UnifiedDescriptor::NullaryLiteralRun { rule_idx } => Some(*rule_idx),
                         _ => None,
@@ -526,8 +517,8 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 "cross-category realization metadata",
                             ))
                         },
-                        UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. }
-                        | UnifiedDescriptor::LeadingGuestBody { rule_idx, .. } => {
+                        UnifiedDescriptor::LeadingGuestBody { .. } => {},
+                        UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. } => {
                             return Err(unsupported(
                                 category,
                                 *rule_idx,
@@ -790,6 +781,21 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         UnifiedDescriptor::NullaryLiteralRun { rule_idx } => {
                             (*rule_idx, LexAltRuleKind::NullaryPrefixRun)
                         },
+                        UnifiedDescriptor::LeadingGuestBody {
+                            rule_idx,
+                            body_src_idx,
+                            open_kind,
+                            nested_open_kinds,
+                            close_kind,
+                        } => (
+                            *rule_idx,
+                            LexAltRuleKind::OwnedLeadingGuestBody {
+                                body_src_idx: *body_src_idx,
+                                open_kind: open_kind.clone(),
+                                nested_open_kinds: nested_open_kinds.clone(),
+                                close_kind: close_kind.clone(),
+                            },
+                        ),
                         UnifiedDescriptor::CrossCatProjection { .. } => continue,
                         _ => unreachable!("constructor rejects unsupported prefix rows"),
                     };
@@ -992,6 +998,22 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 cost,
                             )
                         },
+                        UnifiedDescriptor::LeadingGuestBody {
+                            rule_idx,
+                            body_src_idx,
+                            open_kind,
+                            nested_open_kinds,
+                            close_kind,
+                        } => prefix::singleton_guest_body(
+                            *bp,
+                            category,
+                            *rule_idx,
+                            *body_src_idx,
+                            open_kind,
+                            || nested_open_kinds.clone(),
+                            close_kind,
+                            cost,
+                        ),
                         _ => unreachable!("constructor rejects unsupported prefix rows"),
                     };
                 }
@@ -1067,6 +1089,23 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                     );
                 }
             },
+            UnifiedDescriptor::LeadingGuestBody {
+                rule_idx,
+                body_src_idx,
+                open_kind,
+                nested_open_kinds,
+                close_kind,
+            } => prefix::push_guest_body(
+                branches,
+                *bp,
+                category,
+                *rule_idx,
+                *body_src_idx,
+                open_kind,
+                || nested_open_kinds.clone(),
+                close_kind,
+                cost,
+            ),
             _ => unreachable!("constructor rejects unsupported prefix rows"),
         }
     }
@@ -1451,6 +1490,29 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
             BinderPosition::OptionalGroup { group_idx, .. } => {
                 binder::rule_optional(*category, *rule, *group_idx, *bp)
             },
+            BinderPosition::GuestBodyCapture {
+                open_kind, nested_open_kinds, close_kind, ..
+            } => binder::rule_guest_body(
+                *category,
+                *rule,
+                next,
+                *bp,
+                *body,
+                open_kind,
+                || nested_open_kinds.clone(),
+                close_kind,
+                one,
+            ),
+            BinderPosition::GuardSlot => binder::position_guard(
+                || StackSymbolV2::rule_at(*category, *rule, next, Some(*bp)),
+                || WpdaState::BinderRule {
+                    result_src_idx: *category,
+                    rule_idx: *rule,
+                    body_src_idx: *body,
+                    outer_bp: *bp,
+                },
+                one,
+            ),
             _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }

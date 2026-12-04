@@ -1,0 +1,31 @@
+{
+  "task": 14788,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::capture::activation_tests::physical_generation_checked_capture_dispatch_retains_values_and_refusals",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "expected_tests": 1,
+  "head": "4ac0dd7cba5da44a6c14b4ca6fb1a7f31a33c4ef",
+  "started_at": 1796354165.9878025,
+  "seconds": 1.509,
+  "exit_code": 0,
+  "passed": 1,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 987 filtered out; finished in 1.24s"
+  ],
+  "inputs": "rust-r3-inputs.json",
+  "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+  "log": "rust-r3-check-3.log",
+  "log_sha256": "7e5771df2defef87a6733e35d8504275b80b885e5617b34fee0badebd678f37d"
+}

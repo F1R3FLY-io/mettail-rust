@@ -98,4 +98,24 @@ Attempts 1 and 2 stopped at binder-name errors. Attempt 3 stopped at an inductio
 
 This result update leaves the checked input manifest unchanged. Its hashes name the exact files used by attempt 4. The updated result map and work log are later evidence.
 
-Task 14787 completed the shared-record prerequisite at commit `6314fe64`. The three payload properties remain planned. No Rust result or complete traversal theorem is claimed.
+Task 14787 completed the shared-record prerequisite at commit `6314fe64`. The three payload properties are drafted and await the shared Rust checks. No Rust result or complete traversal theorem is claimed.
+
+## Production draft correspondence
+
+The draft uses `StoredPayloadTag` for exact tags, widths, and ordered child roles. It adds no persistent payload tree.
+
+`Quantified.domain` uses `Optional(Domain)`. This preserves the original absent domain and an explicitly present empty domain.
+
+Native scalar encoding and borrowed decoding reuse the existing literal bodies. Destination checks retain u32, u64, usize, and i64 bounds.
+
+Free selectors retain identity and pretty name. Bound selectors retain depth, slot, and pretty name. The existing frame walker checks their lexical coordinates.
+
+Guest payloads remain auxiliary. Predicate fields retain their declared Opaque guard sort. Neither path substitutes Text for a record.
+
+The existing occurrence stack and typed worklist check every child. A local error, resource refusal, or observed cancellation prevents complete publication.
+
+The six mapped properties remain pending. Progress 31808 records the source corrections. The implementation source index identifies the draft separately from immutable proof inputs.
+
+Before structural readback, the existing typed worker validates the original complete root once. This retains enclosing frames and rejects malformed payload or collection children.
+
+The stage absorbs work on success and refusal. Existing assembly reservations retain separate payload-byte charges. Progress 31814 records this finite correction.

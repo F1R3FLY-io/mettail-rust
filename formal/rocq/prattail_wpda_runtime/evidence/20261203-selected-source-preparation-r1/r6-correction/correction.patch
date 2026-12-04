@@ -1,0 +1,74 @@
+diff --git a/prattail/src/wpda_owned/actions/provider/retained.rs b/prattail/src/wpda_owned/actions/provider/retained.rs
+--- a/prattail/src/wpda_owned/actions/provider/retained.rs
++++ b/prattail/src/wpda_owned/actions/provider/retained.rs
+@@ -1,4 +1,5 @@
+ use super::*;
++use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
+ use crate::wpda_rule_analysis::authored_action::AuthoredActionContext;
+ use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
+ use crate::wpda_rule_analysis::binder::{ActionArgKind, BinderShape};
+@@ -139,6 +140,19 @@
+     production: &Production,
+     admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+ ) -> Result<Vec<RuntimeSourceField>, OwnedActionBuildError> {
++    let (_, fields) = selected_layout(context, shape, production, admit)?;
++    Ok(runtime_fields(fields))
++}
++
++fn selected_layout<'a>(
++    context: &'a AuthoredActionContext<'_, '_>,
++    shape: &BinderShape,
++    production: &Production,
++    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
++) -> Result<
++    (field_layout::ReaderLayout<'a, AuthoredRuleReader<'a>>, Vec<SelectedActionField>),
++    OwnedActionBuildError,
++> {
+     let rule = context
+         .original_rule
+         .ok_or_else(|| invalid("missing original binder rule"))?;
+@@ -179,7 +193,11 @@
+     {
+         return Err(invalid("binder field shape mismatch"));
+     }
+-    Ok(fields
++    Ok((layout, fields))
++}
++
++fn runtime_fields(fields: Vec<SelectedActionField>) -> Vec<RuntimeSourceField> {
++    fields
+         .into_iter()
+         .map(|field| match field {
+             SelectedActionField::Value { path } => RuntimeSourceField::Value { path },
+@@ -187,7 +205,7 @@
+                 RuntimeSourceField::Scope { binder, body, multiple, optional }
+             },
+         })
+-        .collect())
++        .collect()
+ }
+ 
+ fn selection_error(
+@@ -261,7 +279,7 @@
+     categories: &[String],
+     core_categories: &[CategoryId],
+ ) -> Result<RetainedAction, OwnedActionBuildError> {
+-    let fields = selected_fields(context, shape, production, &mut |_, _| Ok(()))?;
++    let (layout, fields) = selected_layout(context, shape, production, &mut |_, _| Ok(()))?;
+     let lookup = |name: &str| {
+         categories
+             .iter()
+@@ -468,7 +486,12 @@
+         }
+         slots.push(SourceSlot { path, kind: source_kind });
+     }
+-    Ok(RetainedAction { expected, slots, optionals, fields })
++    Ok(RetainedAction {
++        expected,
++        slots,
++        optionals,
++        fields: runtime_fields(fields),
++    })
+ }
+ 
+ impl RetainedAction {

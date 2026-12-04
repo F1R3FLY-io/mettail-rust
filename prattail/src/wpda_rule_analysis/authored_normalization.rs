@@ -220,6 +220,14 @@ impl AuthoredNormalizationSession {
                             codomain: CategoryName::Spelling(codomain),
                         }
                     },
+                    SyntheticParam::MultiAbstraction { binder, body, domain, codomain } => {
+                        ParamRecipe::MultiAbstraction {
+                            binder,
+                            body,
+                            domain: CategoryName::Spelling(domain),
+                            codomain: CategoryName::Spelling(codomain),
+                        }
+                    },
                 };
                 ids.push(self.materialize_param(recipe, &mut admit)?);
             }
@@ -398,38 +406,55 @@ impl AuthoredNormalizationSession {
         recipe: ParamRecipe,
         admit: &mut impl FnMut(AuthoredNormalizationEvent<'_>) -> Result<(), E>,
     ) -> Outcome<AuthoredParamId, E> {
-        let param = match recipe {
-            ParamRecipe::Simple { name, category } => {
-                let name = self.intern(name, admit)?;
-                let category = self.resolve_category(category, admit)?;
-                let ty = self.base(category, admit)?;
-                AuthoredParam::Simple { name, ty }
-            },
-            ParamRecipe::Abstraction { binder, body, domain, codomain } => {
-                let binder = self.intern(binder, admit)?;
-                let body = self.intern(body, admit)?;
-                let domain = self.resolve_category(domain, admit)?;
-                let codomain = self.resolve_category(codomain, admit)?;
-                let domain = self.base(domain, admit)?;
-                let codomain = self.base(codomain, admit)?;
-                let ty =
-                    AuthoredTypeId(self.append(
+        let param =
+            match recipe {
+                ParamRecipe::Simple { name, category } => {
+                    let name = self.intern(name, admit)?;
+                    let category = self.resolve_category(category, admit)?;
+                    let ty = self.base(category, admit)?;
+                    AuthoredParam::Simple { name, ty }
+                },
+                ParamRecipe::Abstraction { binder, body, domain, codomain } => {
+                    let binder = self.intern(binder, admit)?;
+                    let body = self.intern(body, admit)?;
+                    let domain = self.resolve_category(domain, admit)?;
+                    let codomain = self.resolve_category(codomain, admit)?;
+                    let domain = self.base(domain, admit)?;
+                    let codomain = self.base(codomain, admit)?;
+                    let ty = AuthoredTypeId(self.append(
                         AuthoredNode::Type(AuthoredType::Arrow { domain, codomain }),
                         admit,
                     )?);
-                AuthoredParam::Abstraction { binder, body, ty }
-            },
-            ParamRecipe::Collection { name, kind, element } => {
-                let name = self.intern(name, admit)?;
-                let element = self.resolve_category(element, admit)?;
-                let element = self.base(element, admit)?;
-                let ty = AuthoredTypeId(self.append(
-                    AuthoredNode::Type(AuthoredType::Collection { kind, element }),
-                    admit,
-                )?);
-                AuthoredParam::Simple { name, ty }
-            },
-        };
+                    AuthoredParam::Abstraction { binder, body, ty }
+                },
+                ParamRecipe::MultiAbstraction { binder, body, domain, codomain } => {
+                    let binder = self.intern(binder, admit)?;
+                    let body = self.intern(body, admit)?;
+                    let domain = self.resolve_category(domain, admit)?;
+                    let codomain = self.resolve_category(codomain, admit)?;
+                    let domain = self.base(domain, admit)?;
+                    let codomain = self.base(codomain, admit)?;
+                    let domain = AuthoredTypeId(self.append(
+                        AuthoredNode::Type(AuthoredType::MultiBinder { inner: domain }),
+                        admit,
+                    )?);
+                    let ty = AuthoredTypeId(self.append(
+                        AuthoredNode::Type(AuthoredType::Arrow { domain, codomain }),
+                        admit,
+                    )?);
+                    AuthoredParam::MultiAbstraction { binder, body, ty }
+                },
+                ParamRecipe::Collection { name, kind, element } => {
+                    let name = self.intern(name, admit)?;
+                    let element = self.resolve_category(element, admit)?;
+                    let element = self.base(element, admit)?;
+                    let ty = AuthoredTypeId(self.append(
+                        AuthoredNode::Type(AuthoredType::Collection { kind, element }),
+                        admit,
+                    )?);
+                    AuthoredParam::Simple { name, ty }
+                },
+            };
         self.append(AuthoredNode::Param(param), admit)
             .map(AuthoredParamId)
     }
@@ -555,6 +580,12 @@ enum ParamRecipe {
         category: CategoryName,
     },
     Abstraction {
+        binder: String,
+        body: String,
+        domain: CategoryName,
+        codomain: CategoryName,
+    },
+    MultiAbstraction {
         binder: String,
         body: String,
         domain: CategoryName,

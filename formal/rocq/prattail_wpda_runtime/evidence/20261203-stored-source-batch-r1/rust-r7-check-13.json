@@ -1,0 +1,30 @@
+{
+  "task": 14791,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "retained_action_tariff_",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 2,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796369095.7340486,
+  "seconds": 0.194,
+  "exit_code": 0,
+  "passed": 2,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 0.01s"
+  ],
+  "inputs": "rust-r7-inputs.json",
+  "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+  "log": "rust-r7-check-13.log",
+  "log_sha256": "44461ec644ec6a1b3bf7b2aeb429b3c44a6f5f7233a5d91fa7ed198c9066211f"
+}

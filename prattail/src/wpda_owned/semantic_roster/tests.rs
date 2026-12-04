@@ -530,6 +530,7 @@ proptest::proptest! {
                             SyntheticRole::Variable => authored_count,
                             SyntheticRole::Literal => authored_count + usize::from(*variables),
                             SyntheticRole::Lam => hol_start + 4 * domains.iter().position(|category| *category == home).unwrap(),
+                            SyntheticRole::MLam => hol_start + 4 * domains.iter().position(|category| *category == home).unwrap() + 1,
                             SyntheticRole::Apply | SyntheticRole::MApply => {
                                 let AuthoredNode::Rule(selected) = store.get(payload.rule.0).unwrap() else { panic!() };
                                 let AuthoredNode::Params(params) = store.get(selected.term_context.unwrap().0).unwrap() else { panic!() };
@@ -553,7 +554,7 @@ proptest::proptest! {
                             SyntheticRole::Collection => panic!(),
                         };
                         proptest::prop_assert_eq!(usize::from(row.local_tag), expected);
-                        if matches!(payload.synthetic_role, Some(SyntheticRole::Lam | SyntheticRole::Apply | SyntheticRole::MApply)) { proptest::prop_assert!(!data); }
+                        if matches!(payload.synthetic_role, Some(SyntheticRole::Lam | SyntheticRole::MLam | SyntheticRole::Apply | SyntheticRole::MApply)) { proptest::prop_assert!(!data); }
                     },
                 }
             }
@@ -674,9 +675,10 @@ proptest::proptest! {
                 }
             }
             for (tag, variant) in expected.iter().enumerate() {
-                if matches!(variant, SourceSemanticVariant::MLam(_)) {
-                    prop_assert!(roster.source_rules.iter().all(|((engine_category, _), row)|
-                        usize::from(*engine_category) != category_index || usize::from(row.local_tag) != tag));
+                if let SourceSemanticVariant::MLam(domain) = variant {
+                    prop_assert_eq!(roster.source_rules.iter().any(|((engine_category, _), row)|
+                        usize::from(*engine_category) == category_index && usize::from(row.local_tag) == tag),
+                        *domain == category.category);
                 }
             }
         }

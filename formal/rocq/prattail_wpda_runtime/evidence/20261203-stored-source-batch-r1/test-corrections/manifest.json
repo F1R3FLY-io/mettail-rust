@@ -1,0 +1,28 @@
+{
+  "status": "draft_not_applied_not_tested",
+  "patch_sha256": "d096c6ea802bc43d9bfbcfd9426fa7b17eeb850371b4e51ec8af343a5d3ea4b7",
+  "files": [
+    {
+      "task": 14788,
+      "path": "macros/tests/support/owned_guest_predicate_source.rs",
+      "before_sha256": "4e3b76b4cf0c8d2efee85179be52abcdfb4fd656523afd5b8ada336c5b62802a",
+      "after_sha256": "adb6e80012c8b2f3ce91f14a654ec8f43708d4a66d96b252ed0d76d22c3766b1"
+    },
+    {
+      "task": 14783,
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "before_sha256": "cc210a1c4c59f8cfdac398113cd0feaabe4064cd08548eaff9905a96c2cfeaf8",
+      "after_sha256": "59c44fc4b6a5febe490cab541b63eece77557029453a8f9ee53001d670d189fa"
+    }
+  ],
+  "assertions_unchanged": true,
+  "dependency_changes": false,
+  "batch_results": {
+    "14788_passes": 21,
+    "14783_passes": 20,
+    "total_distinct_passes": 41,
+    "14788_compile_blocked": 3,
+    "14783_compile_blocked": 13
+  },
+  "remaining": "The separate Guarded generator repair remains required before the three macro properties can execute."
+}

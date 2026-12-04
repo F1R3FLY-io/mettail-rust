@@ -1,0 +1,30 @@
+{
+  "task": 14789,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::runtime::wpda_codegen::synthetic::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 16,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796368859.0757759,
+  "seconds": 52.227,
+  "exit_code": 0,
+  "passed": 16,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 972 filtered out; finished in 0.05s"
+  ],
+  "inputs": "rust-r7-inputs.json",
+  "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+  "log": "rust-r7-check-9.log",
+  "log_sha256": "56a6086c8570bb389ac733b8c1b7e6c21f11d3865a77c5e2bbb57860d8fea9fa"
+}

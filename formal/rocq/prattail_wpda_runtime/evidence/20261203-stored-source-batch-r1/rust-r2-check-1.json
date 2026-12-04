@@ -1,0 +1,30 @@
+{
+  "task": 14788,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "runtime",
+    "--lib",
+    "flt_node::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 5,
+  "head": "4ac0dd7cba5da44a6c14b4ca6fb1a7f31a33c4ef",
+  "started_at": 1796345355.6711872,
+  "seconds": 5.946,
+  "exit_code": 0,
+  "passed": 5,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 416 filtered out; finished in 0.00s"
+  ],
+  "inputs": "rust-r2-inputs.json",
+  "inputs_sha256": "443fb6d33d74aa6d77b4512bf4cbdded09b07c85fe48b3263cae34e8e634aa9b",
+  "log": "rust-r2-check-1.log",
+  "log_sha256": "882dd16a90ec33523e4611c907b522bd36571ec63fb0ad9658089740e35e36f2"
+}

@@ -1,0 +1,247 @@
+{
+  "task": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "status": "scoped-checks-passed",
+  "proof_receipts": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+      "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/proof-before-rust.json",
+      "sha256": "27810d76529f61b7f9be5de12f7daf82c35062ba932c5f2b0f2112035e99a498"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+      "sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69"
+    }
+  ],
+  "proof_scope": "Two original guard laws, four local payload laws, and two local dispatch laws. Prior dependency meanings remain unchanged.",
+  "rust_evidence": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-3.json",
+      "sha256": "2d27c51f79609cec912afaac42b51ae74012d448d8a48fb1713256b33cf37b77",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "source_unchanged": true,
+      "seconds": 9.259,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-3.log",
+      "log_sha256": "eb2b7e22595c97a773e73b02db86158152a06f1be498ed0ef892f8cfd828101e",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-inputs.json",
+      "inputs_sha256": "443fb6d33d74aa6d77b4512bf4cbdded09b07c85fe48b3263cae34e8e634aa9b",
+      "scope": "Sixteen reflected codec checks, including the new layout/presence property.",
+      "reuse_limit": "The codec and its new test file retain their exact receipt hashes. This is not a rerun of later kernel dispatch.",
+      "successful_tests": [
+        "reflected_codec::complete_stored_tests::generated_complete_stored_heads_preserve_layout_and_presence",
+        "reflected_codec::tests::generated_stored_field_codec",
+        "reflected_codec::tests::generated_stored_field_codec_budget",
+        "reflected_codec::tests::reflected_codec_accounted_stage_preserves_error_usage_and_payload_allowance",
+        "reflected_codec::tests::reflected_codec_accounted_stage_rejects_bad_reports_and_preflight_failure",
+        "reflected_codec::tests::reflected_codec_assembly_error_drops_deep_owned_children_on_small_stack",
+        "reflected_codec::tests::reflected_codec_assembly_preserves_markers_order_and_exact_metadata",
+        "reflected_codec::tests::reflected_codec_assembly_reserves_complete_payload_before_materialization",
+        "reflected_codec::tests::reflected_codec_context_checks_owner_before_constructing_marker",
+        "reflected_codec::tests::reflected_codec_head_checks_each_allocation_boundary",
+        "reflected_codec::tests::reflected_codec_head_preserves_dotted_label_and_child_occurrences",
+        "reflected_codec::tests::reflected_codec_native_rejects_noncanonical_payloads",
+        "reflected_codec::tests::reflected_codec_native_round_trips_share_existing_reflector",
+        "reflected_codec::tests::reflected_codec_precharges_decoding_and_encoding_and_keeps_failed_prefix",
+        "reflected_codec::tests::reflected_codec_reservations_are_atomic_and_preserve_the_prefix",
+        "reflected_codec::tests::reflected_codec_walk_and_error_cleanup_are_small_stack_safe"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.json",
+      "sha256": "4cb03cc0da7ffdfc7518d1c0eaf94338471ecf98e2c8974990ec647434c3cc15",
+      "status": "failed",
+      "passed": 2,
+      "failed": 1,
+      "source_unchanged": true,
+      "seconds": 38.552,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.log",
+      "log_sha256": "58391d06dc938d838fb3670e1b01422212703e88c496fe1f94c7c10fe94d46b8",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-inputs.json",
+      "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+      "scope": "Only the two passing nominal-field and changed-declaration producer controls.",
+      "reuse_limit": "The later change affects only the generated-role oracle. The failed role property is replaced by its R9 result. This whole R8 stage failed.",
+      "successful_tests": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "sha256": "3ee9daa287dd8d6250bed1694f9f37ce354d5f3ec8c6593d4aab145a20cb0215",
+      "status": "failed",
+      "passed": 14,
+      "failed": 1,
+      "source_unchanged": true,
+      "seconds": 2360.963,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.log",
+      "log_sha256": "91d0d07327d44f0e502a77569f7dac5ebd781060f958679607a080af59cb76ae",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-inputs.json",
+      "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+      "scope": "Only the fourteen passing argument-plan, payload, copied-mapping, and reservation checks.",
+      "reuse_limit": "Adapter, argument-plan, type, budget, and copied-control files remain unchanged. The runtime test file changes only the forwarding failure diagnostic. The later kernel dispatch amendment is checked in R10. This whole R8 stage failed.",
+      "successful_tests": [
+        "installed_flt::argument_plan_tests::generated_alternative_agreement",
+        "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+        "installed_flt::argument_plan_tests::generated_function_and_optional_metadata",
+        "installed_flt::argument_plan_tests::generated_original_source_authority",
+        "installed_flt::argument_plan_tests::generated_selected_layout_alternatives_refuse_late_disagreement",
+        "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster",
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+        "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+        "installed_flt::complete_stored_tests::generated_complete_stored_adoption_refuses_late_mismatch",
+        "installed_flt::complete_stored_tests::generated_guest_payload_records_preserve_original_observation",
+        "installed_flt::complete_stored_tests::generated_payload_records_refuse_malformed_or_unpaid_output",
+        "installed_flt::complete_stored_tests::generated_predicate_payload_records_preserve_original_variants",
+        "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+        "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-1.json",
+      "sha256": "fc3d544d2d6e27e6c16dc047dcd716e84d04a6273e65011cb80e44148c3f47f7",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "source_unchanged": true,
+      "seconds": 15.752,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-1.log",
+      "log_sha256": "4cbc3cd4cb0780fe2da40df6ebce9c9454f19b955cb0619dca152905bcadceb5",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-inputs.json",
+      "inputs_sha256": "75ddf3e6b939de3c488f50ea15058bb509e2bbe409fc76a5ec40f083a6cfa233",
+      "scope": "The corrected original-synthesis role oracle, with 64 generated cases.",
+      "reuse_limit": "This receipt covers the current producer test source. It preserves cross-domain MLam absence and exact admitted home/domain coordinates.",
+      "successful_tests": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-1.json",
+      "sha256": "f93734c62c564c89d7a44509a9fbb3afab8dc6a5b92ecfde3bdb08bc4801d0c5",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "source_unchanged": true,
+      "seconds": 45.464,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-1.log",
+      "log_sha256": "dee78c52eb8b76658e22a6375d209faf80ddddb81ea53647f9efeffc6c4b916a",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json",
+      "inputs_sha256": "6adad66caadc032654398a593a2d63b47fa43b30805c38345854fb0755f4d306",
+      "scope": "Four stored-field kernel properties and the existing recursive, bounded ground-judgment control.",
+      "reuse_limit": "This receipt checks the final dispatch source and corrected test diagnostics. It covers ordinary, root-stored, and nested-stored inputs.",
+      "successful_tests": [
+        "semantic_transition_kernel::tests::stored_fields::generated_stored_head_codec",
+        "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_first_refusal",
+        "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding",
+        "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_frames",
+        "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-2.json",
+      "sha256": "2c398f0eb196c26c116c603d071525940a8c22bf52022dbed69bc3a20c6aa841",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "source_unchanged": true,
+      "seconds": 868.954,
+      "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-2.log",
+      "log_sha256": "cc3fab2b33f1f18ab41f922571c48ed16c6759ac2137cc23f6f06734ca86af08",
+      "inputs": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json",
+      "inputs_sha256": "6adad66caadc032654398a593a2d63b47fa43b30805c38345854fb0755f4d306",
+      "scope": "The installed complete C(f)-to-D(f) forwarding property, with 64 generated cases.",
+      "reuse_limit": "This is the required rerun of the R8 forwarding failure against the final dispatch source.",
+      "successful_tests": [
+        "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields"
+      ]
+    }
+  ],
+  "distinct_successful_tests": 39,
+  "successful_tests": [
+    "installed_flt::argument_plan_tests::generated_alternative_agreement",
+    "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal",
+    "installed_flt::argument_plan_tests::generated_function_and_optional_metadata",
+    "installed_flt::argument_plan_tests::generated_original_source_authority",
+    "installed_flt::argument_plan_tests::generated_selected_layout_alternatives_refuse_late_disagreement",
+    "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster",
+    "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+    "installed_flt::argument_plan_tests::unsupported_carriers_preserve_source",
+    "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+    "installed_flt::complete_stored_tests::generated_complete_stored_adoption_refuses_late_mismatch",
+    "installed_flt::complete_stored_tests::generated_guest_payload_records_preserve_original_observation",
+    "installed_flt::complete_stored_tests::generated_payload_records_refuse_malformed_or_unpaid_output",
+    "installed_flt::complete_stored_tests::generated_predicate_payload_records_preserve_original_variants",
+    "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+    "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+    "reflected_codec::complete_stored_tests::generated_complete_stored_heads_preserve_layout_and_presence",
+    "reflected_codec::tests::generated_stored_field_codec",
+    "reflected_codec::tests::generated_stored_field_codec_budget",
+    "reflected_codec::tests::reflected_codec_accounted_stage_preserves_error_usage_and_payload_allowance",
+    "reflected_codec::tests::reflected_codec_accounted_stage_rejects_bad_reports_and_preflight_failure",
+    "reflected_codec::tests::reflected_codec_assembly_error_drops_deep_owned_children_on_small_stack",
+    "reflected_codec::tests::reflected_codec_assembly_preserves_markers_order_and_exact_metadata",
+    "reflected_codec::tests::reflected_codec_assembly_reserves_complete_payload_before_materialization",
+    "reflected_codec::tests::reflected_codec_context_checks_owner_before_constructing_marker",
+    "reflected_codec::tests::reflected_codec_head_checks_each_allocation_boundary",
+    "reflected_codec::tests::reflected_codec_head_preserves_dotted_label_and_child_occurrences",
+    "reflected_codec::tests::reflected_codec_native_rejects_noncanonical_payloads",
+    "reflected_codec::tests::reflected_codec_native_round_trips_share_existing_reflector",
+    "reflected_codec::tests::reflected_codec_precharges_decoding_and_encoding_and_keeps_failed_prefix",
+    "reflected_codec::tests::reflected_codec_reservations_are_atomic_and_preserve_the_prefix",
+    "reflected_codec::tests::reflected_codec_walk_and_error_cleanup_are_small_stack_safe",
+    "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+    "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+    "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations",
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_head_codec",
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_first_refusal",
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding",
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_frames",
+    "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed"
+  ],
+  "six_new_properties_cases": 64,
+  "current_source_index": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/implementation-source-index.json",
+  "retained_failures": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-3.json",
+      "sha256": "ff349fef105ff374311cbe72a06f3c7d2badeb847b8040d5d50b0dbc118d889b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-4.json",
+      "sha256": "122c769a16899639e901d97157557053fba4f7771191f563369a1f79167ccc05"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.json",
+      "sha256": "4cb03cc0da7ffdfc7518d1c0eaf94338471ecf98e2c8974990ec647434c3cc15"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "sha256": "3ee9daa287dd8d6250bed1694f9f37ce354d5f3ec8c6593d4aab145a20cb0215"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-2.json",
+      "sha256": "d1c8314711bc5b16f452a899261c5e4bf2808573d5acac32182c0c8ef8014650"
+    }
+  ],
+  "historical_receipts": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-4.json",
+      "sha256": "269b840a61eee572ba59bf699eb6f6e47d05771abaf7dfe5cffa72d78a17819d"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-5.json",
+      "sha256": "4a211e07f21d76d21ef1082cff6a59c91203a56e68b1e3b928cdb79bcc3dc282"
+    }
+  ],
+  "retained_forwarding_seed": "cc fa8bbc3fde38e0f6940d88112b9636f655b93284818593e222e82f46c6876607",
+  "reuse_boundary": "Successful tests are counted once. Mixed R8 stages remain failed. Local source continuity does not establish an unchanged whole dependency closure.",
+  "excluded": [
+    "Live source publication and payload producer completion",
+    "Beta or application evaluation",
+    "FltNode or FreeVar reconstruction",
+    "M1 completion or final acceptance audit"
+  ]
+}

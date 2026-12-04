@@ -5,6 +5,8 @@ use proptest::prelude::*;
 
 #[derive(Debug, PartialEq, Eq)]
 enum Observation {
+    GuestBody(GuestBodyData, Var<String>, FltTemplateBounds),
+    Predicate(BehavioralPred),
     Term(CategoryId, RuntimeSourceHead, SourceSpan, usize),
     Sequence(usize),
     Collection(CollectionKind, usize),
@@ -38,6 +40,19 @@ fn observe(view: RuntimeSourceView<'_>) -> Result<Vec<Observation>, RuntimeSourc
                 },
                 RuntimeSourceViewValue::BoundVariable { category, variable } => {
                     Observation::Variable(category, Var::Bound(variable))
+                },
+                RuntimeSourceViewValue::GuestBody { capture, selector, bounds } => {
+                    Observation::GuestBody(
+                        capture.clone(),
+                        match selector {
+                            RuntimeSourceSelector::Free(variable) => Var::Free(variable.clone()),
+                            RuntimeSourceSelector::Bound(variable) => Var::Bound(variable),
+                        },
+                        bounds,
+                    )
+                },
+                RuntimeSourceViewValue::Predicate(predicate) => {
+                    Observation::Predicate(predicate.clone())
                 },
                 RuntimeSourceViewValue::Scalar(value) => Observation::Scalar(value.clone()),
                 RuntimeSourceViewValue::Text(value) => Observation::Text(value.to_owned()),
@@ -350,6 +365,19 @@ fn accounted_observation(event: RuntimeSourceViewEvent<'_>) -> Observation {
             },
             RuntimeSourceViewValue::BoundVariable { category, variable } => {
                 Observation::Variable(category, Var::Bound(variable))
+            },
+            RuntimeSourceViewValue::GuestBody { capture, selector, bounds } => {
+                Observation::GuestBody(
+                    capture.clone(),
+                    match selector {
+                        RuntimeSourceSelector::Free(variable) => Var::Free(variable.clone()),
+                        RuntimeSourceSelector::Bound(variable) => Var::Bound(variable),
+                    },
+                    bounds,
+                )
+            },
+            RuntimeSourceViewValue::Predicate(predicate) => {
+                Observation::Predicate(predicate.clone())
             },
             RuntimeSourceViewValue::Scalar(value) => Observation::Scalar(value.clone()),
             RuntimeSourceViewValue::Text(value) => Observation::Text(value.to_owned()),
@@ -838,5 +866,306 @@ proptest! {
             prop_assert!(sites.iter().any(|site| matches!(site, RuntimeSourceViewSite::CloseVariable { source_name_bytes, .. } if *source_name_bytes == spelling.len())), "the original variable name must be charged");
             prop_assert!(sites.iter().filter(|site| matches!(site, RuntimeSourceViewSite::ReadFrame)).count() >= 5 * repeats);
         }
+    }
+}
+
+#[derive(Clone, PartialEq, Eq)]
+enum PredicateOracle {
+    Top,
+    Relation(String, Vec<crate::PredArg>, bool),
+    Quantified(crate::Quantifier, String, Option<crate::QuantifiedDomain>, Box<Self>),
+    Ac(crate::PredArg, Vec<crate::PredArg>, Option<String>),
+    And(Box<Self>, Box<Self>),
+    Or(Box<Self>, Box<Self>),
+    Not(Box<Self>),
+    Implies(Box<Self>, Box<Self>),
+}
+
+impl PredicateOracle {
+    fn original(&self) -> BehavioralPred {
+        use BehavioralPred as P;
+        match self {
+            Self::Top => P::Top,
+            Self::Relation(name, args, negated) => P::RelationQuery {
+                relation_name: name.clone(),
+                args: args.clone(),
+                negated: *negated,
+            },
+            Self::Quantified(quantifier, var, domain, body) => P::Quantified {
+                quantifier: *quantifier,
+                var: var.clone(),
+                domain: domain.clone(),
+                body: Box::new(body.original()),
+            },
+            Self::Ac(bag, elements, rest) => P::AcMatch {
+                bag: bag.clone(),
+                elements: elements.clone(),
+                rest: rest.clone(),
+            },
+            Self::And(left, right) => P::And(Box::new(left.original()), Box::new(right.original())),
+            Self::Or(left, right) => P::Or(Box::new(left.original()), Box::new(right.original())),
+            Self::Not(body) => P::Not(Box::new(body.original())),
+            Self::Implies(left, right) => {
+                P::Implies(Box::new(left.original()), Box::new(right.original()))
+            },
+        }
+    }
+}
+
+fn comparison_predicate(seed: u32, extent: usize) -> PredicateOracle {
+    use crate::{PredArg as A, QuantifiedDomain as D, Quantifier as Q};
+    use PredicateOracle as P;
+    let text = "x".repeat(extent);
+    let args = vec![A::Var(text.clone()), A::IntLit(i64::from(seed)), A::StringLit(text.clone())];
+    let domain = match seed % 4 {
+        0 => None,
+        1 => Some(D::Named(text.clone())),
+        2 => Some(D::Bounded(seed as usize)),
+        _ => Some(D::Enumerated(args.clone())),
+    };
+    P::And(
+        Box::new(P::Quantified(
+            if seed % 2 == 0 { Q::ForAll } else { Q::Exists },
+            text.clone(),
+            domain,
+            Box::new(P::Relation(text.clone(), args.clone(), seed % 2 == 0)),
+        )),
+        Box::new(P::Implies(
+            Box::new(P::Or(Box::new(P::Top), Box::new(P::Not(Box::new(P::Top))))),
+            Box::new(P::Ac(A::Var(text.clone()), args, (seed % 2 == 0).then_some(text))),
+        )),
+    )
+}
+
+fn comparison_guest(selector: FreeVar<String>, extent: usize) -> RuntimeSource {
+    let text = "g".repeat(extent.max(1));
+    let range = crate::GuestBodySourceRange { start: 0, end: text.len() };
+    let hole_range = crate::GuestBodySourceRange { start: text.len(), end: text.len() + 4 };
+    RuntimeSource::new(RuntimeSourceNode {
+        origin: origin(),
+        kind: RuntimeSourceKind::GuestBody {
+            capture: Arc::new(GuestBodyData {
+                selector_name: "guest".into(),
+                category: "Expr".into(),
+                open_src: "{".into(),
+                body_src: format!("{text}${{x}}"),
+                holes: vec![crate::GuestBodyHole {
+                    id: 0,
+                    name: "x".into(),
+                    category: None,
+                    first_occurrence: hole_range,
+                }],
+                pieces: vec![
+                    crate::GuestBodyPiece::Text { text, range },
+                    crate::GuestBodyPiece::Hole { id: 0, range: hole_range },
+                ],
+                close_src: "}".into(),
+                position: 3,
+            }),
+            selector,
+            bounds: FltTemplateBounds {
+                source_bytes: extent.max(1) + 6,
+                body_bytes: extent.max(1) + 4,
+                piece_count: 2,
+                hole_declarations: 1,
+                hole_occurrences: 1,
+            },
+        },
+    })
+}
+
+fn comparison_source(
+    pred: &PredicateOracle,
+    guest: RuntimeSource,
+    hole: u32,
+    provenance: u32,
+    span_delta: u32,
+) -> RuntimeSource {
+    let mut source_origin = origin();
+    source_origin.engine_rule = Some(provenance as u16);
+    source_origin.authored = Some(AuthoredRuleId(provenance));
+    source_origin.span.end += span_delta;
+    RuntimeSource::new(RuntimeSourceNode {
+        origin: source_origin,
+        kind: RuntimeSourceKind::Action {
+            head: RuntimeSourceHead::Constructor(ConstructorId(11)),
+            arguments: vec![
+                RuntimeSourceArgument {
+                    path: vec![0],
+                    payload: RuntimeSourcePayload::Term(guest),
+                },
+                RuntimeSourceArgument {
+                    path: vec![1],
+                    payload: RuntimeSourcePayload::Term(RuntimeSource::new(RuntimeSourceNode {
+                        origin: origin(),
+                        kind: RuntimeSourceKind::Predicate(Arc::new(pred.original())),
+                    })),
+                },
+                RuntimeSourceArgument {
+                    path: vec![2],
+                    payload: RuntimeSourcePayload::Term(leaf(
+                        DynamicValue::TemplateHole { id: hole, category: CategoryId(2) },
+                        DynamicValue::Integer(17),
+                    )),
+                },
+            ],
+            fields: (0..3)
+                .map(|index| RuntimeSourceField::Value { path: vec![index] })
+                .collect(),
+            native_value: None,
+            reduction: None,
+        },
+    })
+}
+
+fn compare_sources<E>(
+    left: &RuntimeSource,
+    right: &RuntimeSource,
+    reserve: &mut impl FnMut(crate::RuntimeSourceComparisonSite) -> Result<(), E>,
+) -> Result<bool, crate::RuntimeSourceComparisonError<E>> {
+    use crate::RuntimeSourceComparisonSite as S;
+    let mut left =
+        left.try_view(RuntimeSourceProjection::Syntax, &mut |site| reserve(S::View(site)))?;
+    let mut right =
+        right.try_view(RuntimeSourceProjection::Syntax, &mut |site| reserve(S::View(site)))?;
+    left.try_eq_with(&mut right, reserve)
+}
+
+fn comparison_cost(site: crate::RuntimeSourceComparisonSite) -> (usize, usize) {
+    use crate::RuntimeSourceComparisonSite as S;
+    match site {
+        S::View(site) => source_site_cost(site),
+        S::NativeLeaf(work) => (work, 0),
+        S::ReservePairs(count) => (1 + count, 16 * count),
+        _ => (1, 0),
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn generated_selected_prefill_equality_matches_original_observations(seed in 0u32..1024, extent in 0usize..80, changed in any::<bool>()) {
+        use crate::RuntimeSourceComparisonError as E;
+        let left_predicate = comparison_predicate(seed, extent);
+        let right_predicate = comparison_predicate(seed + u32::from(changed), extent);
+        let left_predicate = left_predicate.original();
+        let right_predicate = right_predicate.original();
+        let mut calls = 0;
+        prop_assert_eq!(left_predicate.try_eq_with_profile(&right_predicate, &mut |_| { calls += 1; Ok::<_, ()>(()) }, false), Err(E::UnsupportedProfile));
+        prop_assert_eq!(calls, 0);
+        prop_assert_eq!(left_predicate == right_predicate, comparison_predicate(seed, extent) == comparison_predicate(seed + u32::from(changed), extent));
+        if !cfg!(mettail_checked_native_comparison_profile) {
+            prop_assert_eq!(left_predicate.try_eq_with(&right_predicate, &mut |_| { calls += 1; Ok::<_, ()>(()) }), Err(E::UnsupportedProfile));
+            prop_assert_eq!(calls, 0);
+            return Ok(());
+        }
+        for value in [
+            DynamicValue::Text("t".repeat(extent)), DynamicValue::Bytes(vec![seed as u8; extent]),
+            DynamicValue::Integer(i128::from(seed)), DynamicValue::Boolean(changed), DynamicValue::Unit,
+            DynamicValue::BigInt(vec![1]), DynamicValue::BigRat { numerator: vec![1], denominator: vec![2] },
+            DynamicValue::FixedPoint { unscaled: vec![1], scale: seed },
+            DynamicValue::Sequence(vec![DynamicValue::Integer(i128::from(seed))]),
+            DynamicValue::Collection { kind: CollectionKind::List, entries: vec![DynamicValue::Text("same".into())] },
+        ] {
+            let source = leaf(value.clone(), value.clone());
+            let mut source_view = source.view(RuntimeSourceProjection::Syntax);
+            let mut original_view = RuntimeSourceView::dynamic(&value);
+            prop_assert!(source_view.try_eq_with(&mut original_view, &mut |_| Ok::<_, ()>(())).unwrap());
+        }
+        let oracle = comparison_predicate(seed, extent);
+        let other = comparison_predicate(seed + u32::from(changed), extent);
+        let expected = oracle == other;
+        let left = oracle.original();
+        let right = other.original();
+        prop_assert_eq!(left.try_eq_with(&right, &mut |_| Ok::<_, ()>(())).unwrap(), expected);
+        prop_assert_eq!(left == right, expected);
+        let variable = FreeVar::fresh_named("guest".to_owned());
+        let guest = comparison_guest(variable.clone(), extent);
+        let a = comparison_source(&oracle, guest.clone(), seed, 10, 0);
+        let b = comparison_source(&other, guest.clone(), seed, 20, 0);
+        prop_assert_eq!(compare_sources(&a, &b, &mut |_| Ok::<_, ()>(())).unwrap(), expected);
+        prop_assert_eq!(observe(a.view(RuntimeSourceProjection::Syntax)).unwrap() == observe(b.view(RuntimeSourceProjection::Syntax)).unwrap(), expected);
+        let same = comparison_source(&oracle, guest.clone(), seed, 30, 0);
+        prop_assert!(compare_sources(&a, &same, &mut |_| Ok::<_, ()>(())).unwrap());
+        for different in [
+            comparison_source(&oracle, guest.clone(), seed, 10, 1),
+            comparison_source(&oracle, guest.clone(), seed + 1, 10, 0),
+            comparison_source(&oracle, comparison_guest(FreeVar::fresh_named("guest".to_owned()), extent), seed, 10, 0),
+        ] {
+            prop_assert!(!compare_sources(&a, &different, &mut |_| Ok::<_, ()>(())).unwrap());
+        }
+        let changed_hole = comparison_source(&oracle, guest.clone(), seed + 1, 10, 0);
+        prop_assert_eq!(observe(a.view(RuntimeSourceProjection::Value)).unwrap(), observe(changed_hole.view(RuntimeSourceProjection::Value)).unwrap());
+        let mut renamed = variable.clone();
+        renamed.pretty_name = Some("different spelling".into());
+        let renamed = comparison_source(&oracle, comparison_guest(renamed, extent), seed, 10, 0);
+        prop_assert!(compare_sources(&a, &renamed, &mut |_| Ok::<_, ()>(())).unwrap());
+        let scoped_a = scope(vec![variable.clone()], a);
+        let scoped_b = scope(vec![variable], same);
+        prop_assert!(compare_sources(&scoped_a, &scoped_b, &mut |_| Ok::<_, ()>(())).unwrap());
+    }
+
+    #[test]
+    fn generated_selected_prefill_equality_accounts_payload_work(seed in 0u32..1024, extent in 1usize..48, late_difference in any::<bool>()) {
+        use crate::{RuntimeSourceComparisonError as E, RuntimeSourceComparisonSite as S};
+        let predicate = comparison_predicate(seed, extent);
+        let guest = comparison_guest(FreeVar::fresh_named("guest".to_owned()), extent);
+        let left = comparison_source(&predicate, guest.clone(), seed, 10, 0);
+        let right = comparison_source(&predicate, guest.clone(), seed + u32::from(late_difference), 20, 0);
+        let malformed_profile = action(vec![], vec![RuntimeSourceField::Value { path: vec![99] }], None);
+        for right_source in [&right, &malformed_profile] {
+            let mut left_view = left.view(RuntimeSourceProjection::Syntax);
+            let mut right_view = right_source.view(RuntimeSourceProjection::Syntax);
+            let mut calls = 0;
+            prop_assert_eq!(left_view.try_eq_with_profile(&mut right_view, &mut |_| { calls += 1; Ok::<_, ()>(()) }, false), Err(E::UnsupportedProfile));
+            prop_assert_eq!(calls, 0);
+            prop_assert_eq!(observe(left_view), observe(left.view(RuntimeSourceProjection::Syntax)));
+            prop_assert_eq!(observe(right_view), observe(right_source.view(RuntimeSourceProjection::Syntax)));
+        }
+        if !cfg!(mettail_checked_native_comparison_profile) {
+            let mut left_view = left.view(RuntimeSourceProjection::Syntax);
+            let mut right_view = right.view(RuntimeSourceProjection::Syntax);
+            let mut calls = 0;
+            prop_assert_eq!(left_view.try_eq_with(&mut right_view, &mut |_| { calls += 1; Ok::<_, ()>(()) }), Err(E::UnsupportedProfile));
+            prop_assert_eq!(calls, 0);
+            prop_assert_eq!(observe(left_view), observe(left.view(RuntimeSourceProjection::Syntax)));
+            prop_assert_eq!(observe(right_view), observe(right.view(RuntimeSourceProjection::Syntax)));
+            return Ok(());
+        }
+        let mut trace = Vec::new();
+        prop_assert_eq!(compare_sources(&left, &right, &mut |site| { trace.push(site); Ok::<_, usize>(()) }).unwrap(), !late_difference);
+        prop_assert!(trace.iter().any(|site| matches!(site, S::NativeLeaf(work) if *work >= 6 + 2 * extent)));
+        prop_assert!(trace.iter().any(|site| matches!(site, S::ReservePairs(2))));
+        for cut in 0..trace.len() {
+            let mut attempts = Vec::new();
+            let mut paid = (0, 0);
+            let result = compare_sources(&left, &right, &mut |site| {
+                let index = attempts.len(); attempts.push(site);
+                if index == cut { return Err(cut); }
+                let cost = comparison_cost(site); paid.0 += cost.0; paid.1 += cost.1;
+                Ok(())
+            });
+            prop_assert_eq!(result, Err(E::Admission(cut)));
+            prop_assert_eq!(&attempts, &trace[..=cut]);
+            let expected = trace[..cut].iter().copied().map(comparison_cost).fold((0, 0), |sum, cost| (sum.0 + cost.0, sum.1 + cost.1));
+            prop_assert_eq!(paid, expected);
+        }
+        let totals = trace.iter().copied().map(comparison_cost).fold((0, 0), |sum, cost| (sum.0 + cost.0, sum.1 + cost.1));
+        for (work_limit, byte_limit, succeeds) in [(totals.0, totals.1, true), (totals.0 - 1, totals.1, false), (totals.0, totals.1 - 1, false)] {
+            let mut used = (0, 0);
+            let result = compare_sources(&left, &right, &mut |site| {
+                let cost = comparison_cost(site);
+                if used.0 + cost.0 > work_limit || used.1 + cost.1 > byte_limit { return Err(()); }
+                used.0 += cost.0; used.1 += cost.1; Ok(())
+            });
+            if succeeds { prop_assert_eq!(result.unwrap(), !late_difference); prop_assert_eq!(used, totals); }
+            else { prop_assert_eq!(result, Err(E::Admission(()))); prop_assert!(used.0 > 0); }
+        }
+        let malformed = action(vec![], vec![RuntimeSourceField::Value { path: vec![99] }], None);
+        let valid = action(vec![RuntimeSourceArgument { path: vec![0], payload: RuntimeSourcePayload::Term(guest) }], vec![RuntimeSourceField::Value { path: vec![0] }], None);
+        prop_assert!(matches!(compare_sources(&valid, &malformed, &mut |_| Ok::<_, ()>(())), Err(E::View(_))));
+        let short = action(vec![], vec![], None);
+        prop_assert!(!compare_sources(&valid, &short, &mut |_| Ok::<_, ()>(())).unwrap());
     }
 }

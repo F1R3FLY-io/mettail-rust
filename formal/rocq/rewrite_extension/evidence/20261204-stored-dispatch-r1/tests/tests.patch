@@ -1,0 +1,367 @@
+--- a/dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs
++++ b/dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs
+@@ -1,5 +1,8 @@
+ use mettail_grammar_core::{
+-    TheoryImageTermNodeV1, TheoryImageVariableV1, TheoryPatternEntryId, TheoryPatternEntryV1,
++    AuthoredRuleId, CategoryId, JudgmentDecisionV1, ProductionId, SourceSemanticField,
++    StoredLayout, StoredLayoutField, TheoryImageJudgmentAtomV1, TheoryImageTermNodeV1,
++    TheoryImageVariableV1, TheoryJudgmentImageV1, TheoryJudgmentPatternEntryV1,
++    TheoryJudgmentRuleProgramV1, TheoryPatternEntryId, TheoryPatternEntryV1,
+     TheoryPatternInvocationV1, TheoryTermId, TheoryVariableRoleV1,
+ };
+ use proptest::prelude::*;
+@@ -159,6 +162,138 @@
+     image
+ }
+ 
++fn dispatch_image(function: u32, positional: bool, nested: bool) -> TheorySemanticImageV1 {
++    let mut image = forwarding_image(function, positional);
++    image.stored_layouts.push(StoredLayout {
++        category: CategoryId(0),
++        local_tag: 0,
++        origin: StoredLayoutOrigin::Authored {
++            constructor: TheoryConstructorId(3),
++            occurrence: 0,
++            production: ProductionId(0),
++            rule: AuthoredRuleId(0),
++        },
++        engine: None,
++        result_sort: TheorySortId(2),
++        fields: vec![StoredLayoutField {
++            slot: 0,
++            shape: SourceSemanticField {
++                kind: SourceSemanticFieldKind::Term(CategoryId(0)),
++                optional: false,
++            },
++            nominal_sort: Some(TheorySortId(function)),
++            argument_ordinal: Some(0),
++        }],
++    });
++    if nested {
++        let rule = &mut image.rules[0];
++        for argument in [rule.left, rule.right] {
++            rule.terms.push(TheoryImageTermNodeV1 {
++                sort: TheorySortId(2),
++                form: TheoryImageTermFormV1::Apply {
++                    operator: constructor(2),
++                    arguments: vec![argument],
++                    slots: Vec::new(),
++                    remainder: None,
++                    pathmap_mode: None,
++                },
++            });
++        }
++        rule.left = TheoryTermId(3);
++        rule.right = TheoryTermId(4);
++        rule.charge.pattern_nodes += 1;
++        rule.charge.template_nodes += 1;
++        if positional {
++            image.patterns.states.push(TheoryPatternStateV1 {
++                id: TheoryPatternStateId(2),
++                slot_count: 1,
++                form: TheoryPatternStateFormV1::Apply {
++                    operator: constructor(2),
++                    arguments: vec![TheoryPatternInvocationV1 {
++                        state: TheoryPatternStateId(1),
++                        parent_slots: vec![0],
++                    }],
++                },
++            });
++            image.patterns.entries[0].root = TheoryPatternStateId(2);
++        }
++    }
++    let rule = &image.rules[0];
++    image.judgments.push(TheoryJudgmentImageV1 {
++        id: TheoryJudgmentId(0),
++        arguments: vec![TheorySortId(2)],
++        decision: JudgmentDecisionV1::Exact,
++        rules: vec![TheoryJudgmentRuleProgramId(0)],
++    });
++    image.judgment_rules.push(TheoryJudgmentRuleProgramV1 {
++        id: TheoryJudgmentRuleProgramId(0),
++        owner: TheoryJudgmentId(0),
++        name: "stored-field-head".into(),
++        variables: rule.variables.clone(),
++        terms: rule.terms.clone(),
++        premises: Vec::new(),
++        conclusion: TheoryImageJudgmentAtomV1 {
++            judgment: TheoryJudgmentId(0),
++            terms: vec![rule.left],
++        },
++        charge: rule.charge,
++    });
++    if positional {
++        let mut states = image.patterns.states.clone();
++        let root = TheoryPatternStateId(states.len() as u32);
++        states.push(TheoryPatternStateV1 {
++            id: root,
++            slot_count: 1,
++            form: TheoryPatternStateFormV1::Apply {
++                operator: TheoryImageOperatorV1::Judgment { judgment: TheoryJudgmentId(0) },
++                arguments: vec![TheoryPatternInvocationV1 {
++                    state: image.patterns.entries[0].root,
++                    parent_slots: vec![0],
++                }],
++            },
++        });
++        image.judgment_patterns = TheoryJudgmentPatternAutomatonV1 {
++            states,
++            entries: vec![TheoryJudgmentPatternEntryV1 {
++                id: TheoryPatternEntryId(0),
++                rule: TheoryJudgmentRuleProgramId(0),
++                root,
++                slot_variables: vec![TheoryVariableId(0)],
++            }],
++        };
++    }
++    image
++}
++
++fn dispatch_root(
++    graph: &mut EGraph<FramedSemanticOperator>,
++    field: EClassId,
++    complete: bool,
++    nested: bool,
++) -> EClassId {
++    let root = if complete {
++        stored(graph, StoredFieldHead::Outer { sort: TheorySortId(2), layout: 0 }, vec![field])
++    } else {
++        add(graph, constructor(3), vec![field])
++    };
++    if nested {
++        add(graph, constructor(2), vec![root])
++    } else {
++        root
++    }
++}
++
++fn judgment_limits() -> SemanticJudgmentLimits {
++    SemanticJudgmentLimits {
++        work: 100_000,
++        frontier: 64,
++        proofs: 16,
++        proof_nodes: 1_000,
++        term_nodes: 2_000,
++        term_bytes: 1 << 20,
++    }
++}
++
+ fn nested_scope(
+     graph: &mut EGraph<FramedSemanticOperator>,
+     function: u32,
+@@ -338,37 +473,78 @@
+         let width = if multiple { width } else { 1 };
+         let depth = u32::from(depth_seed) % levels as u32;
+         let slot = u32::from(slot_seed) % width;
+-        let image = forwarding_image(function, positional);
+-        let matcher = SemanticTransitionMatcher::restore(&image).unwrap();
+-        let mut graph = EGraph::new();
+-        let field = nested_scope(&mut graph, function, multiple, &vec![width; levels], depth, slot, wrappers);
+-        let field_key = complete_key(&graph, field);
+-        let root = add(&mut graph, constructor(3), vec![field]);
+-        let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
+-        let decision = matcher.execute_action(SemanticActionExecutionRequest {
+-            image: &image,
+-            action: TheoryActionId(0),
+-            granted_rights: &rights,
+-            input: admit(graph, root),
+-            limits: semantic_limits(),
+-        }, || false);
+-        let SemanticTransitionDecision::Proven(proven) = decision else {
+-            return Err(TestCaseError::fail("the registered forwarding rule must publish one result"));
+-        };
+-        let (graph, transitions) = proven.into_parts();
+-        prop_assert_eq!(transitions.len(), 1);
+-        let transition = &transitions[0];
+-        prop_assert_eq!(transition.receipt.rule, TheoryRuleProgramId(0));
+-        prop_assert_eq!(transition.output_sort, TheorySortId(2));
+-        let retained = transition.substitution.get(TheoryVariableId(0)).unwrap();
+-        prop_assert_eq!(complete_key(&graph, retained), field_key.clone());
+-        let [output] = graph.nodes(transition.output) else {
+-            return Err(TestCaseError::fail("the output must have one exact node"));
+-        };
+-        prop_assert_eq!(&output.op, &theory_operator_to_machine(&constructor(4)));
+-        prop_assert_eq!(output.children.len(), 1);
+-        prop_assert_eq!(complete_key(&graph, output.children[0]), field_key);
+-        prop_assert_eq!(validate(&image, &graph, transition.output, TheorySortId(2), 100_000), Ok(()));
++        for (complete, nested) in [(false, false), (true, false), (false, true), (true, true)] {
++            let image = dispatch_image(function, positional, nested);
++            let matcher = SemanticTransitionMatcher::restore(&image).unwrap();
++            let mut graph = EGraph::new();
++            let field = nested_scope(&mut graph, function, multiple, &vec![width; levels], depth, slot, wrappers);
++            let field_key = complete_key(&graph, field);
++            let root = dispatch_root(&mut graph, field, complete, nested);
++            let root_key = complete_key(&graph, root);
++            let nodes = graph.node_count();
++            let proof_rights = LanguageRights::from_rights([LanguageRight::Check, LanguageRight::SearchProof]);
++            let (judgment, work, stats) = matcher.prove_ground_judgment_accounted(SemanticJudgmentProofRequest {
++                image: &image, judgment: TheoryJudgmentId(0), granted_rights: &proof_rights,
++                egraph: &graph, arguments: &[root], limits: judgment_limits(),
++            }, || false);
++            let SemanticJudgmentDecision::Proven(proofs) = judgment else {
++                return Err(TestCaseError::fail(format!("constructor-headed judgment complete={complete} nested={nested}: {judgment:?}")));
++            };
++            prop_assert_eq!(proofs.proofs.len(), 1);
++            let receipt = &proofs.proofs[0];
++            prop_assert_eq!(receipt.judgment, TheoryJudgmentId(0));
++            prop_assert_eq!(&receipt.arguments, &vec![root_key.as_bytes().to_vec()]);
++            prop_assert_eq!(receipt.steps.len(), 1);
++            prop_assert_eq!(receipt.steps[0].rule, TheoryJudgmentRuleProgramId(0));
++            prop_assert_eq!(receipt.steps[0].parent_activation, None);
++            prop_assert_eq!(receipt.steps[0].premise_index, None);
++            prop_assert_eq!(receipt.work, work);
++            prop_assert_eq!(proofs.work, work);
++            prop_assert_eq!(proofs.stats, stats);
++            if !complete && positional { prop_assert!(stats.application_roots > 0); }
++            prop_assert_eq!(graph.node_count(), nodes);
++            prop_assert_eq!(complete_key(&graph, root), root_key);
++            let rights = LanguageRights::from_rights([LanguageRight::Reduce]);
++            let input = admit(graph, root);
++            let [root_node] = input.egraph().nodes(input.root()) else { panic!("one admitted root") };
++            let constructor_node = if nested {
++                let [inner] = input.egraph().nodes(root_node.children[0]) else { panic!("one admitted inner constructor") };
++                inner
++            } else { root_node };
++            let expected_retained = input.egraph().find(constructor_node.children[0]);
++            let decision = matcher.execute_action(SemanticActionExecutionRequest {
++                image: &image,
++                action: TheoryActionId(0),
++                granted_rights: &rights,
++                input,
++                limits: semantic_limits(),
++            }, || false);
++            let SemanticTransitionDecision::Proven(proven) = decision else {
++                return Err(TestCaseError::fail(format!("the registered forwarding rule must publish one result complete={complete} nested={nested}: {decision:?}")));
++            };
++            let (graph, transitions) = proven.into_parts();
++            prop_assert_eq!(transitions.len(), 1);
++            let transition = &transitions[0];
++            prop_assert_eq!(transition.receipt.rule, TheoryRuleProgramId(0));
++            prop_assert_eq!(transition.output_sort, TheorySortId(2));
++            let retained = transition.substitution.get(TheoryVariableId(0)).unwrap();
++            prop_assert_eq!(retained, expected_retained);
++            prop_assert_eq!(complete_key(&graph, retained), field_key.clone());
++            let [output] = graph.nodes(transition.output) else {
++                return Err(TestCaseError::fail("the output must have one exact node"));
++            };
++            let output = if nested {
++                prop_assert_eq!(&output.op, &theory_operator_to_machine(&constructor(2)));
++                prop_assert_eq!(output.children.len(), 1);
++                let [inner] = graph.nodes(output.children[0]) else { return Err(TestCaseError::fail("the nested output must have one exact node")); };
++                inner
++            } else { output };
++            prop_assert_eq!(&output.op, &theory_operator_to_machine(&constructor(4)));
++            prop_assert_eq!(output.children.len(), 1);
++            prop_assert_eq!(graph.find(output.children[0]), expected_retained);
++            prop_assert_eq!(complete_key(&graph, output.children[0]), field_key);
++            prop_assert_eq!(validate(&image, &graph, transition.output, TheorySortId(2), 100_000), Ok(()));
++        }
+     }
+ 
+     #[test]
+@@ -427,5 +603,92 @@
+         }, || false);
+         prop_assert!(matches!(decision, SemanticTransitionDecision::Refuted { reason: SemanticMatchRefutation::RequestRejected, .. }),
+             "a late invalid stored field must publish no successful action result");
+-    }
+-}
++        for nested in [false, true] {
++            let image = dispatch_image(9, positional, nested);
++            let matcher = SemanticTransitionMatcher::restore(&image).unwrap();
++            let run = |cap: u64, cancel: &mut dyn FnMut() -> bool| {
++                let mut graph = EGraph::new();
++                let field = nested_scope(&mut graph, 9, true, &[width], 0, width - 1, wrappers);
++                let root = dispatch_root(&mut graph, field, true, nested);
++                matcher.execute_action_accounted(SemanticActionExecutionRequest {
++                    image: &image, action: TheoryActionId(0), granted_rights: &rights,
++                    input: admit(graph, root), limits: SemanticTransitionLimits { work: cap, ..semantic_limits() },
++                }, cancel)
++            };
++            let mut polls = 0;
++            let (expected, used) = run(100_000, &mut || { polls += 1; false });
++            let SemanticTransitionDecision::Proven(expected) = expected else { return Err(TestCaseError::fail(format!("complete dispatch must finish before limit checks: {expected:?}"))); };
++            let (expected_graph, expected_rows) = expected.into_parts();
++            prop_assert_eq!(expected_rows.len(), 1);
++            let expected_key = complete_key(&expected_graph, expected_rows[0].output);
++            prop_assert!(used > 0 && polls > 1);
++            let (exact, exact_used) = run(used, &mut || false);
++            let SemanticTransitionDecision::Proven(exact) = exact else { return Err(TestCaseError::fail(format!("exact complete dispatch work: {exact:?}"))); };
++            let (exact_graph, exact_rows) = exact.into_parts();
++            prop_assert_eq!(exact_rows.len(), 1);
++            prop_assert_eq!(complete_key(&exact_graph, exact_rows[0].output), expected_key.clone());
++            prop_assert_eq!(exact_used, used);
++            let (under, under_used) = run(used - 1, &mut || false);
++            prop_assert!(matches!(under, SemanticTransitionDecision::Undetermined { reason: SemanticMatchUndetermined::WorkBudgetExhausted, .. }), "late action work refusal must return no result: {under:?}");
++            prop_assert!(under_used <= used - 1);
++            for stop in [1, 1 + initial as usize % polls, polls] {
++                let mut observed = 0;
++                let mut requested = false;
++                let (decision, _) = run(100_000, &mut || {
++                    observed += 1;
++                    let selected = observed == stop;
++                    requested |= selected;
++                    selected
++                });
++                prop_assert_eq!(matches!(&decision, SemanticTransitionDecision::Undetermined { reason: SemanticMatchUndetermined::Cancelled, .. }), requested, "every observed action cancellation must refuse");
++                if requested {
++                    prop_assert_eq!(observed, stop);
++                } else {
++                    let SemanticTransitionDecision::Proven(proven) = decision else { return Err(TestCaseError::fail(format!("unreached action cancellation must return a complete result: {decision:?}"))); };
++                    let (graph, rows) = proven.into_parts();
++                    prop_assert_eq!(rows.len(), 1);
++                    prop_assert_eq!(complete_key(&graph, rows[0].output), expected_key.clone());
++                    prop_assert!(observed < stop);
++                }
++                if stop == 1 { prop_assert!(requested); }
++            }
++            let mut graph = EGraph::new();
++            let field = nested_scope(&mut graph, 9, true, &[width], 0, width - 1, wrappers);
++            let root = dispatch_root(&mut graph, field, true, nested);
++            let before = complete_key(&graph, root);
++            let nodes = graph.node_count();
++            let proof_rights = LanguageRights::from_rights([LanguageRight::Check, LanguageRight::SearchProof]);
++            let run_judgment = |cap: u64, cancel: &mut dyn FnMut() -> bool| {
++                matcher.prove_ground_judgment_accounted(SemanticJudgmentProofRequest {
++                    image: &image, judgment: TheoryJudgmentId(0), granted_rights: &proof_rights,
++                    egraph: &graph, arguments: &[root], limits: SemanticJudgmentLimits { work: cap, ..judgment_limits() },
++                }, cancel)
++            };
++            let mut polls = 0;
++            let (expected, used, stats) = run_judgment(100_000, &mut || { polls += 1; false });
++            let SemanticJudgmentDecision::Proven(proven) = &expected else { return Err(TestCaseError::fail(format!("complete judgment must finish before limit checks: {expected:?}"))); };
++            prop_assert_eq!(proven.proofs.len(), 1);
++            prop_assert!(used > 0 && polls > 1);
++            prop_assert_eq!(run_judgment(used, &mut || false), (expected.clone(), used, stats));
++            let (under, under_used, _) = run_judgment(used - 1, &mut || false);
++            prop_assert!(matches!(under, SemanticJudgmentDecision::Undetermined { reason: SemanticMatchUndetermined::WorkBudgetExhausted, .. }), "late judgment work refusal must return no proof prefix: {under:?}");
++            prop_assert!(under_used <= used - 1);
++            for stop in [1, 1 + initial as usize % polls, polls] {
++                let mut observed = 0;
++                let mut requested = false;
++                let (decision, _, _) = run_judgment(100_000, &mut || {
++                    observed += 1;
++                    let selected = observed == stop;
++                    requested |= selected;
++                    selected
++                });
++                prop_assert_eq!(matches!(&decision, SemanticJudgmentDecision::Undetermined { reason: SemanticMatchUndetermined::Cancelled, .. }), requested, "every observed judgment cancellation must refuse");
++                if requested { prop_assert_eq!(observed, stop); }
++                else { prop_assert_eq!(decision, expected.clone()); prop_assert!(observed < stop); }
++                if stop == 1 { prop_assert!(requested); }
++            }
++            prop_assert_eq!(graph.node_count(), nodes);
++            prop_assert_eq!(complete_key(&graph, root), before);
++        }
++    }
++}
+--- a/rholang-runtime/src/installed_flt/complete_stored_tests.rs
++++ b/rholang-runtime/src/installed_flt/complete_stored_tests.rs
+@@ -643,7 +643,7 @@
+             image, action: TheoryActionId(0), granted_rights: &rights, input,
+             limits: SemanticTransitionLimits { work: WORK, normalization_steps: 1_000, outputs: 8, frontier: 64, proofs: 16, proof_nodes: 1_000, term_nodes: 10_000, term_bytes: BYTES, output_nodes: 10_000, output_bytes: BYTES },
+         }, || false);
+-        let SemanticTransitionDecision::Proven(bundle) = decision else { return Err(TestCaseError::fail("complete C(f) must forward f")); };
++        let SemanticTransitionDecision::Proven(bundle) = decision else { return Err(TestCaseError::fail(format!("complete C(f) must forward f: {decision:?}"))); };
+         let (graph, transitions) = bundle.into_parts();
+         prop_assert_eq!(transitions.len(), 1);
+         let [output] = graph.nodes(transitions[0].output) else { panic!("forwarded D root") };

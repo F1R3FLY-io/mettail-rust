@@ -13,6 +13,11 @@
 //! of the native call stack.  The image contains rights *requirements* only;
 //! authority is supplied separately by an installed language handle.
 
+use std::collections::{BTreeMap, BTreeSet};
+
+use mettail_semantic_key::{write_framed, SemanticHash};
+use serde::{Deserialize, Serialize};
+
 use crate::{
     CategoryId, CollectionKind, ConstructorId, JudgmentAtomV1, JudgmentDecisionV1, JudgmentRuleV1,
     LanguageCoreV1, LanguageRights, PathMapModeV1, SemanticActionExecutionV1,
@@ -21,9 +26,6 @@ use crate::{
     TheoryRuleReferenceV1, TheorySortKindV1, TheoryTermFormV1, TheoryTermId, TheoryVariableId,
     TheoryVariableRoleV1,
 };
-use mettail_semantic_key::{write_framed, SemanticHash};
-use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
 
 pub const THEORY_SEMANTIC_IMAGE_ABI_V1: u16 = 1;
 pub const THEORY_SEMANTIC_IMAGE_ABI_V2: u16 = 2;
@@ -200,43 +202,7 @@ unsafe impl SemanticHash for TheoryImageOperatorV1 {
             Self::Literal { sort, value } => {
                 output.push(5);
                 output.extend_from_slice(&sort.0.to_le_bytes());
-                match value {
-                    TheoryLiteralV1::String(value) => {
-                        output.push(0);
-                        write_framed(output, value.as_bytes());
-                    },
-                    TheoryLiteralV1::Bytes(value) => {
-                        output.push(1);
-                        write_framed(output, value);
-                    },
-                    TheoryLiteralV1::Integer(value) => {
-                        output.push(2);
-                        output.extend_from_slice(&value.to_le_bytes());
-                    },
-                    TheoryLiteralV1::BigInt(value) => {
-                        output.push(6);
-                        write_framed(output, value);
-                    },
-                    TheoryLiteralV1::BigRat { numerator, denominator } => {
-                        output.push(7);
-                        write_framed(output, numerator);
-                        write_framed(output, denominator);
-                    },
-                    TheoryLiteralV1::FixedPoint { unscaled, scale } => {
-                        output.push(8);
-                        write_framed(output, unscaled);
-                        output.extend_from_slice(&scale.to_le_bytes());
-                    },
-                    TheoryLiteralV1::FloatBits(value) => {
-                        output.push(3);
-                        output.extend_from_slice(&value.to_le_bytes());
-                    },
-                    TheoryLiteralV1::Boolean(value) => {
-                        output.push(4);
-                        output.push(u8::from(*value));
-                    },
-                    TheoryLiteralV1::Unit => output.push(5),
-                }
+                value.write_content(output);
             },
             Self::Judgment { judgment } => {
                 output.push(6);
@@ -251,6 +217,48 @@ unsafe impl SemanticHash for TheoryImageOperatorV1 {
                     PathMapModeV1::Map => 2,
                 });
             },
+        }
+    }
+}
+
+impl TheoryLiteralV1 {
+    pub fn write_content(&self, output: &mut Vec<u8>) {
+        match self {
+            TheoryLiteralV1::String(value) => {
+                output.push(0);
+                write_framed(output, value.as_bytes());
+            },
+            TheoryLiteralV1::Bytes(value) => {
+                output.push(1);
+                write_framed(output, value);
+            },
+            TheoryLiteralV1::Integer(value) => {
+                output.push(2);
+                output.extend_from_slice(&value.to_le_bytes());
+            },
+            TheoryLiteralV1::BigInt(value) => {
+                output.push(6);
+                write_framed(output, value);
+            },
+            TheoryLiteralV1::BigRat { numerator, denominator } => {
+                output.push(7);
+                write_framed(output, numerator);
+                write_framed(output, denominator);
+            },
+            TheoryLiteralV1::FixedPoint { unscaled, scale } => {
+                output.push(8);
+                write_framed(output, unscaled);
+                output.extend_from_slice(&scale.to_le_bytes());
+            },
+            TheoryLiteralV1::FloatBits(value) => {
+                output.push(3);
+                output.extend_from_slice(&value.to_le_bytes());
+            },
+            TheoryLiteralV1::Boolean(value) => {
+                output.push(4);
+                output.push(u8::from(*value));
+            },
+            TheoryLiteralV1::Unit => output.push(5),
         }
     }
 }
@@ -4171,8 +4179,9 @@ fn enforce(actual: usize, limit: usize, kind: &'static str) -> Result<(), Theory
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use mettail_semantic_key::SemanticHash;
+
+    use super::*;
 
     #[test]
     fn image_fingerprint_domain_is_not_the_language_domain() {

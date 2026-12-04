@@ -34,6 +34,7 @@ pub enum BehavioralPred {
     Top,
 }
 
+mod comparison;
 mod lifecycle;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -68,6 +69,26 @@ pub enum PredArg {
 }
 
 impl BehavioralPred {
+    pub fn try_eq_with<E>(
+        &self,
+        other: &Self,
+        reserve: &mut impl FnMut(crate::RuntimeSourceComparisonSite) -> Result<(), E>,
+    ) -> Result<bool, crate::RuntimeSourceComparisonError<E>> {
+        self.try_eq_with_profile(other, reserve, cfg!(mettail_checked_native_comparison_profile))
+    }
+
+    pub(crate) fn try_eq_with_profile<E>(
+        &self,
+        other: &Self,
+        reserve: &mut impl FnMut(crate::RuntimeSourceComparisonSite) -> Result<(), E>,
+        supported: bool,
+    ) -> Result<bool, crate::RuntimeSourceComparisonError<E>> {
+        if !supported {
+            return Err(crate::RuntimeSourceComparisonError::UnsupportedProfile);
+        }
+        lifecycle::compare::<true, E>(self, other, reserve)
+    }
+
     /// Clone through the existing iterative worker after resource admission.
     ///
     /// The callback receives logical work, storage records and owned bytes as

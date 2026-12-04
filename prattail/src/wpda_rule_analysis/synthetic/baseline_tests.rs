@@ -157,11 +157,13 @@ fn synthetic_binder_baseline_missing_domain_and_all_pairs_precede_lambdas() {
             "emit:B:MApplyB",
             "emit:A:LamA",
             "emit:B:LamB",
+            "emit:A:MLamA",
+            "emit:B:MLamB",
         ]
     );
     assert!(rows[2].is_empty(), "data declarations do not enter either binder axis");
     for (row, home) in [(&rows[0], "B"), (&rows[1], "A")] {
-        assert_eq!(row.len(), 8);
+        assert_eq!(row.len(), 9);
         let apply = &row[3];
         assert_eq!(apply.label, "ApplyMissing");
         assert_eq!(apply.category, home);
@@ -183,6 +185,7 @@ fn synthetic_binder_baseline_missing_domain_and_all_pairs_precede_lambdas() {
             Some(InfixSyntaxShape::Literal(token)) if token == "$$missing("
         ));
         assert_eq!(row[7].label, format!("Lam{home}"));
+        assert_eq!(row[8].label, format!("MLam{home}"));
     }
 }
 
@@ -206,7 +209,7 @@ fn noadmit_object_is_a_higher_order_result_but_never_a_binder_domain() {
     );
     let open_labels: Vec<_> = rows[0].iter().map(|rule| rule.label.as_str()).collect();
     let closed_labels: Vec<_> = rows[1].iter().map(|rule| rule.label.as_str()).collect();
-    assert_eq!(open_labels, ["OpenVar", "ApplyOpen", "MApplyOpen", "LamOpen"]);
+    assert_eq!(open_labels, ["OpenVar", "ApplyOpen", "MApplyOpen", "LamOpen", "MLamOpen"]);
     assert_eq!(closed_labels, ["ApplyOpen", "MApplyOpen"]);
     assert!(!events
         .borrow()
@@ -250,6 +253,7 @@ proptest! {
                 .collect();
             prop_assert_eq!(labels.contains(format!("{home}Var").as_str()), admissions[home_index]);
             prop_assert_eq!(labels.contains(format!("Lam{home}").as_str()), admissions[home_index]);
+            prop_assert_eq!(labels.contains(format!("MLam{home}").as_str()), admissions[home_index]);
             for (domain_index, domain) in categories.iter().enumerate() {
                 prop_assert_eq!(
                     labels.contains(format!("Apply{domain}").as_str()),
@@ -303,7 +307,68 @@ fn synthetic_binder_baseline_duplicate_declarations_repeat_pairs_and_lambda_pass
             "emit:A:MApplyA",
             "emit:A:LamA",
             "emit:A:LamA",
+            "emit:A:MLamA",
+            "emit:A:MLamA",
         ]
     );
-    assert_eq!(rows[0].len(), 11);
+    assert_eq!(rows[0].len(), 13);
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+    #[test]
+    fn generated_mlam_append_preserves_original_prefix(
+        admissions in proptest::collection::vec(any::<bool>(), 1..5),
+        binder_gate in any::<bool>(),
+    ) {
+        let names = ["A", "B", "C", "D"];
+        let categories: Vec<_> = names[..admissions.len()].iter().map(|name| (*name).to_string()).collect();
+        let types: Vec<_> = admissions.iter().enumerate().map(|(index, allowed)| {
+            let mut value = declaration(&names[index], false);
+            value.admits_variables = *allowed;
+            value
+        }).collect();
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let mut adapter = BinderAdapter { events: Rc::clone(&events), has_binder: binder_gate };
+        let rows = build_per_category_rules(&categories, &[], &types, VectorKind(Rc::clone(&events)), &mut adapter);
+        for (index, home) in categories.iter().enumerate() {
+            let mut prefix = Vec::new();
+            if admissions[index] { prefix.push(format!("{home}Var")); }
+            if binder_gate {
+                for (domain, allowed) in categories.iter().zip(&admissions) {
+                    if *allowed {
+                        prefix.push(format!("Apply{domain}"));
+                        prefix.push(format!("MApply{domain}"));
+                    }
+                }
+                if admissions[index] { prefix.push(format!("Lam{home}")); }
+            }
+            let appended = binder_gate && admissions[index];
+            prop_assert_eq!(rows[index].len(), prefix.len() + usize::from(appended));
+            prop_assert_eq!(rows[index][..prefix.len()].iter().map(|row| row.label.as_str()).collect::<Vec<_>>(), prefix.iter().map(String::as_str).collect::<Vec<_>>());
+            if appended {
+                let row = &rows[index][prefix.len()];
+                prop_assert_eq!(row.role, Some(SyntheticRole::MLam));
+                prop_assert_eq!(&row.label, &format!("MLam{home}"));
+                prop_assert_eq!(&row.category, home);
+                prop_assert!(row.items.is_empty());
+                let [SyntheticParam::MultiAbstraction { binder, body, domain, codomain }] = row.term_context.as_ref().unwrap().as_slice() else {
+                    return Err(proptest::test_runner::TestCaseError::fail("MLam must retain its exact multiple parameter"));
+                };
+                prop_assert_eq!((binder.as_str(), body.as_str(), domain.as_str(), codomain.as_str()), ("x", "p", home.as_str(), home.as_str()));
+                let syntax = row.syntax_pattern.as_ref().unwrap();
+                prop_assert_eq!(syntax.len(), 8);
+                for (slot, expected) in [(0, "^"), (1, "["), (3, "]"), (4, "."), (5, "{"), (7, "}")] {
+                    prop_assert!(matches!(&syntax[slot], InfixSyntaxShape::Literal(value) if value == expected), "exact MLam literal at {}", slot);
+                }
+                prop_assert!(matches!(&syntax[2], InfixSyntaxShape::Sep { collection, separator } if collection == "x" && separator == ","), "exact multiple binder separator");
+                prop_assert!(matches!(&syntax[6], InfixSyntaxShape::Param(value) if value == "p"), "exact MLam body occurrence");
+            }
+        }
+        let events = events.borrow();
+        if let Some(first) = events.iter().position(|event| event.starts_with("emit:") && event.contains(":MLam")) {
+            prop_assert!(events[..first].iter().any(|event| event.starts_with("emit:") && event.contains(":Lam")));
+            prop_assert!(events[first..].iter().all(|event| event.starts_with("emit:") && event.contains(":MLam")));
+        }
+    }
 }

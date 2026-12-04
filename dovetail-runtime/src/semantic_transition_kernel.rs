@@ -5,6 +5,9 @@
 //! does not rebuild source syntax, parse text, or introduce a second semantic
 //! evaluator.
 
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use dovetail::egraph::{EClassId, EGraph, EGraphConfig, ENode};
 use dovetail::hash::HashMap;
 use dovetail::key::{ContentKey, FramedSemanticOperator, SemanticHash};
 use dovetail::rules::Subst;
@@ -13,21 +16,21 @@ use dovetail::set_automaton::{
     FlatAutomatonNodeImage, FlatAutomatonRestoreError, FlatAutomatonStateImage, PatternId,
     SetAutomaton, SetAutomatonSearchStop, SetAutomatonStats,
 };
-use dovetail::{egraph::EClassId, egraph::EGraph, egraph::EGraphConfig, egraph::ENode};
 use mettail_grammar_core::{
     AccountedTheoryFingerprintError, CheckedScalarProjectionV1, CollectionKind, LanguageRight,
     LanguageRights, PathMapModeV1, ProjectedTheorySemanticImageV1, ProjectionDirectionV1,
     ProjectionRelationBodyImageV1, SemanticEffectClassV1, SemanticNormalizationBranchingV1,
-    TheoryActionExecutionImageV1, TheoryActionId, TheoryConstructorId, TheoryConstructorImageV1,
-    TheoryEffectId, TheoryImageError, TheoryImageIntrinsicV1, TheoryImageOperatorV1,
-    TheoryImageTermFormV1, TheoryJudgmentId, TheoryJudgmentPatternAutomatonV1,
-    TheoryJudgmentRuleProgramId, TheoryLimitsV1, TheoryLiteralCarrierV1, TheoryLiteralV1,
-    TheoryPatternAutomatonV1, TheoryPatternStateFormV1, TheoryPatternStateId, TheoryPatternStateV1,
-    TheoryResourceProfileV1, TheoryRuleDispositionV1, TheoryRuleOriginV1, TheoryRuleProgramId,
-    TheoryRuleProgramV1, TheorySemanticImageV1, TheorySortId, TheorySortKindImageV1,
-    TheoryVariableId, VerifiedCostImageV1, VerifiedProjectedImageV1, PROJECTED_THEORY_IMAGE_ABI_V1,
+    SourceSemanticFieldKind, StoredLayoutOrigin, StoredPayloadAtom, StoredPayloadRole,
+    StoredPayloadTag, TheoryActionExecutionImageV1, TheoryActionId, TheoryConstructorId,
+    TheoryConstructorImageV1, TheoryEffectId, TheoryImageError, TheoryImageIntrinsicV1,
+    TheoryImageOperatorV1, TheoryImageTermFormV1, TheoryJudgmentId,
+    TheoryJudgmentPatternAutomatonV1, TheoryJudgmentRuleProgramId, TheoryLimitsV1,
+    TheoryLiteralCarrierV1, TheoryLiteralV1, TheoryPatternAutomatonV1, TheoryPatternStateFormV1,
+    TheoryPatternStateId, TheoryPatternStateV1, TheoryResourceProfileV1, TheoryRuleDispositionV1,
+    TheoryRuleOriginV1, TheoryRuleProgramId, TheoryRuleProgramV1, TheorySemanticImageV1,
+    TheorySortId, TheorySortKindImageV1, TheoryVariableId, VerifiedCostImageV1,
+    VerifiedProjectedImageV1, PROJECTED_THEORY_IMAGE_ABI_V1,
 };
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 const THEORY_OPERATOR_DISCRIMINANT: u32 = u32::MAX;
 const THEORY_OPERATOR_DOMAIN: &[u8] = b"mettail-theory-machine-operator/1";
@@ -46,11 +49,51 @@ pub enum StoredFieldHead {
         depth: u32,
         slot: u32,
     },
+    Outer {
+        sort: TheorySortId,
+        layout: u32,
+    },
+    Optional {
+        present: bool,
+    },
+    Payload(StoredPayloadTag),
+    Collection {
+        sort: TheorySortId,
+        element: TheorySortId,
+        kind: CollectionKind,
+    },
+    Product {
+        sort: TheorySortId,
+    },
+    PathMapMode {
+        sort: TheorySortId,
+        mode: PathMapModeV1,
+    },
 }
 
 impl StoredFieldHead {
     pub fn decode(operator: &FramedSemanticOperator, child_count: usize) -> Option<Self> {
+        if let Some(exact) = exact_theory_operator_bytes(operator) {
+            return match exact {
+                [3, payload @ ..] if payload.len() == 9 => Some(Self::Collection {
+                    sort: TheorySortId(read_u32(&payload[..4])),
+                    element: TheorySortId(read_u32(&payload[4..8])),
+                    kind: decode_runtime_collection_kind(payload[8]).ok()?,
+                }),
+                [4, payload @ ..] if payload.len() == 4 => {
+                    Some(Self::Product { sort: TheorySortId(read_u32(payload)) })
+                },
+                _ => None,
+            };
+        }
         let segments = operator.payload_segments();
+        if child_count == 0 && segments.len() == 3 && segments[1].len() == 4 {
+            let sort = TheorySortId(read_u32(&segments[1]));
+            if let Some(mode) = exact_theory_pathmap_mode(operator, sort) {
+                return Some(Self::PathMapMode { sort, mode });
+            }
+        }
+
         if operator.stable_discriminant() != THEORY_OPERATOR_DISCRIMINANT
             || segments.len() != 2
             || segments[0].as_slice() != THEORY_STORED_FIELD_DOMAIN
@@ -69,6 +112,22 @@ impl StoredFieldHead {
                 depth: read_u32(&payload[5..9]),
                 slot: read_u32(&payload[9..13]),
             }),
+            2 if payload.len() == 9 => Some(Self::Outer {
+                sort: TheorySortId(read_u32(&payload[1..5])),
+                layout: read_u32(&payload[5..9]),
+            }),
+            3 if payload.len() == 2
+                && payload[1] <= 1
+                && child_count == usize::from(payload[1]) =>
+            {
+                Some(Self::Optional { present: payload[1] == 1 })
+            },
+            4 if payload.len() == 2 => {
+                let tag = StoredPayloadTag::from_code(payload[1])?;
+                tag.fixed_width()
+                    .is_none_or(|width| width == child_count)
+                    .then_some(Self::Payload(tag))
+            },
             _ => None,
         }
     }
@@ -77,11 +136,21 @@ impl StoredFieldHead {
         match self {
             Self::Scope { .. } => 10,
             Self::Bound { .. } => 13,
+            Self::Outer { .. } => 9,
+            Self::Optional { .. } | Self::Payload(_) => 2,
+            Self::Collection { .. } => 10,
+            Self::Product { .. } => 5,
+            Self::PathMapMode { .. } => 5,
         }
     }
 
     pub fn framed_bytes(self) -> usize {
-        self.payload_bytes() + THEORY_STORED_FIELD_DOMAIN.len() + 28
+        self.payload_bytes()
+            + match self {
+                Self::Collection { .. } | Self::Product { .. } => THEORY_OPERATOR_DOMAIN.len() + 28,
+                Self::PathMapMode { .. } => THEORY_PATHMAP_MODE_DOMAIN.len() + 36,
+                _ => THEORY_STORED_FIELD_DOMAIN.len() + 28,
+            }
     }
 
     pub fn fresh_node_payload_bytes(
@@ -92,6 +161,24 @@ impl StoredFieldHead {
     }
 
     pub fn encode(self) -> Result<FramedSemanticOperator, SemanticMatchUndetermined> {
+        match self {
+            Self::Collection { sort, element, kind } => {
+                let operator = TheoryImageOperatorV1::Collection { sort, element, kind };
+                return TheoryPositionalNativeEncoding::new(&operator)?
+                    .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?
+                    .encode();
+            },
+            Self::Product { sort } => {
+                let operator = TheoryImageOperatorV1::Product { sort };
+                return TheoryPositionalNativeEncoding::new(&operator)?
+                    .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?
+                    .encode();
+            },
+            Self::PathMapMode { sort, mode } => {
+                return try_theory_pathmap_mode_to_machine(sort, mode)
+            },
+            _ => {},
+        }
         let mut exact = Vec::new();
         exact
             .try_reserve_exact(self.payload_bytes())
@@ -117,12 +204,163 @@ impl StoredFieldHead {
                 exact.extend_from_slice(&depth.to_le_bytes());
                 exact.extend_from_slice(&slot.to_le_bytes());
             },
+            Self::Outer { sort, layout } => {
+                exact.push(2);
+                exact.extend_from_slice(&sort.0.to_le_bytes());
+                exact.extend_from_slice(&layout.to_le_bytes());
+            },
+            Self::Optional { present } => exact.extend_from_slice(&[3, u8::from(present)]),
+            Self::Payload(tag) => exact.extend_from_slice(&[4, tag as u8]),
+            Self::Collection { .. } | Self::Product { .. } | Self::PathMapMode { .. } => {
+                unreachable!()
+            },
         }
         domain.extend_from_slice(THEORY_STORED_FIELD_DOMAIN);
         segments.push(domain);
         segments.push(exact);
         Ok(FramedSemanticOperator::new(THEORY_OPERATOR_DISCRIMINANT, segments))
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum StoredFieldObligation {
+    Nominal(TheorySortId),
+    Field { layout: u32, slot: u32, value: bool },
+    Scope(TheorySortId),
+    Collection(TheorySortId, CollectionKind),
+    Payload(StoredPayloadRole),
+}
+
+pub fn stored_field_value_obligation(
+    image: &TheorySemanticImageV1,
+    layout: u32,
+    slot: u32,
+) -> Result<StoredFieldObligation, SemanticMatchUndetermined> {
+    let field = image
+        .stored_layouts
+        .get(layout as usize)
+        .and_then(|row| row.fields.get(slot as usize))
+        .filter(|field| field.slot == slot)
+        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+    let nominal = || {
+        field
+            .nominal_sort
+            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)
+    };
+    Ok(match field.shape.kind {
+        SourceSemanticFieldKind::Term(_) => StoredFieldObligation::Nominal(nominal()?),
+        SourceSemanticFieldKind::Collection { kind, .. } => {
+            StoredFieldObligation::Collection(nominal()?, kind)
+        },
+        SourceSemanticFieldKind::Scope { .. } => StoredFieldObligation::Scope(nominal()?),
+        SourceSemanticFieldKind::Text => match field.nominal_sort {
+            Some(sort) => StoredFieldObligation::Nominal(sort),
+            None => {
+                StoredFieldObligation::Payload(StoredPayloadRole::Value(StoredPayloadAtom::Text))
+            },
+        },
+        SourceSemanticFieldKind::GuestBody => {
+            if field.nominal_sort.is_some() || field.argument_ordinal.is_some() {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            }
+            StoredFieldObligation::Payload(StoredPayloadRole::Value(StoredPayloadAtom::Guest))
+        },
+        SourceSemanticFieldKind::Predicate => {
+            if !matches!(runtime_sort_kind(image, nominal()?)?, TheorySortKindImageV1::Opaque { abi } if abi == "mettail:guard-value/1")
+            {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            }
+            StoredFieldObligation::Payload(StoredPayloadRole::Value(StoredPayloadAtom::Predicate))
+        },
+    })
+}
+
+pub fn stored_scalar_matches(role: StoredPayloadRole, value: RuntimeLiteralRef<'_>) -> bool {
+    use StoredPayloadAtom as A;
+    use StoredPayloadRole as R;
+    match (role, value) {
+        (R::Value(A::Text), RuntimeLiteralRef::String(_))
+        | (R::Value(A::Boolean), RuntimeLiteralRef::Boolean(_)) => true,
+        (R::Value(A::U32), RuntimeLiteralRef::Integer(value)) => u32::try_from(value).is_ok(),
+        (R::Value(A::U64), RuntimeLiteralRef::Integer(value)) => u64::try_from(value).is_ok(),
+        (R::Value(A::Usize), RuntimeLiteralRef::Integer(value)) => usize::try_from(value).is_ok(),
+        (R::Value(A::I64), RuntimeLiteralRef::Integer(value)) => i64::try_from(value).is_ok(),
+        _ => false,
+    }
+}
+
+fn stored_scalar_content_bytes(
+    value: &TheoryLiteralV1,
+) -> Result<usize, SemanticMatchUndetermined> {
+    match value {
+        TheoryLiteralV1::String(text) => text
+            .len()
+            .checked_add(9)
+            .ok_or(SemanticMatchUndetermined::InputLimitExceeded),
+        TheoryLiteralV1::Integer(_) => Ok(17),
+        TheoryLiteralV1::Boolean(_) => Ok(2),
+        _ => Err(SemanticMatchUndetermined::InvalidImageEvidence),
+    }
+}
+
+pub fn stored_scalar_node_payload_bytes(
+    value: &TheoryLiteralV1,
+) -> Result<usize, SemanticMatchUndetermined> {
+    let framed = stored_scalar_content_bytes(value)?
+        .checked_add(THEORY_STORED_FIELD_DOMAIN.len() + 29)
+        .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
+    fresh_framed_node_payload_bytes(framed, 0)
+}
+
+pub fn encode_stored_scalar(
+    value: &TheoryLiteralV1,
+) -> Result<FramedSemanticOperator, SemanticMatchUndetermined> {
+    let size = stored_scalar_content_bytes(value)?
+        .checked_add(1)
+        .ok_or(SemanticMatchUndetermined::InputLimitExceeded)?;
+    let mut exact = Vec::new();
+    exact
+        .try_reserve_exact(size)
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    exact.push(5);
+    value.write_content(&mut exact);
+    let mut domain = Vec::new();
+    domain
+        .try_reserve_exact(THEORY_STORED_FIELD_DOMAIN.len())
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    domain.extend_from_slice(THEORY_STORED_FIELD_DOMAIN);
+    let mut segments = Vec::new();
+    segments
+        .try_reserve_exact(2)
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    segments.push(domain);
+    segments.push(exact);
+    Ok(FramedSemanticOperator::new(THEORY_OPERATOR_DISCRIMINANT, segments))
+}
+
+pub fn stored_scalar_view<'a, C: FnMut() -> bool>(
+    operator: &'a FramedSemanticOperator,
+    work: &mut u64,
+    work_limit: u64,
+    is_cancelled: &mut C,
+) -> Result<Option<RuntimeLiteralRef<'a>>, SemanticMatchUndetermined> {
+    charge_work(work, work_limit, is_cancelled)?;
+    let segments = operator.payload_segments();
+    if operator.stable_discriminant() != THEORY_OPERATOR_DISCRIMINANT
+        || segments.len() != 2
+        || segments[0].as_slice() != THEORY_STORED_FIELD_DOMAIN
+        || segments[1].first() != Some(&5)
+    {
+        return Ok(None);
+    }
+    let payload = &segments[1][1..];
+    let carrier = match payload.first() {
+        Some(0) => TheoryLiteralCarrierV1::String,
+        Some(2) => TheoryLiteralCarrierV1::Integer,
+        Some(4) => TheoryLiteralCarrierV1::Boolean,
+        _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+    };
+    runtime_literal_payload_ref(payload, &carrier, work, work_limit, is_cancelled)
 }
 
 fn fresh_framed_node_payload_bytes(
@@ -184,7 +422,8 @@ impl<'a> TheoryPositionalNativeEncoding<'a> {
         operator: &'a TheoryImageOperatorV1,
     ) -> Result<Option<Self>, SemanticMatchUndetermined> {
         let inner_bytes = match operator {
-            TheoryImageOperatorV1::Constructor(_) => 5,
+            TheoryImageOperatorV1::Constructor(_) | TheoryImageOperatorV1::Product { .. } => 5,
+            TheoryImageOperatorV1::Collection { .. } => 10,
             TheoryImageOperatorV1::Literal {
                 value: TheoryLiteralV1::String(value), ..
             } => value
@@ -276,18 +515,40 @@ fn theory_pathmap_mode_to_machine(
     sort: TheorySortId,
     mode: PathMapModeV1,
 ) -> FramedSemanticOperator {
-    FramedSemanticOperator::new(
-        THEORY_OPERATOR_DISCRIMINANT,
-        vec![
-            THEORY_PATHMAP_MODE_DOMAIN.to_vec(),
-            sort.0.to_le_bytes().to_vec(),
-            vec![match mode {
-                PathMapModeV1::NeutralEmpty => 0,
-                PathMapModeV1::Set => 1,
-                PathMapModeV1::Map => 2,
-            }],
-        ],
-    )
+    try_theory_pathmap_mode_to_machine(sort, mode).expect("pathmap mode allocation")
+}
+
+fn try_theory_pathmap_mode_to_machine(
+    sort: TheorySortId,
+    mode: PathMapModeV1,
+) -> Result<FramedSemanticOperator, SemanticMatchUndetermined> {
+    let mut segments = Vec::new();
+    segments
+        .try_reserve_exact(3)
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    let mut domain = Vec::new();
+    domain
+        .try_reserve_exact(THEORY_PATHMAP_MODE_DOMAIN.len())
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    domain.extend_from_slice(THEORY_PATHMAP_MODE_DOMAIN);
+    let mut sort_bytes = Vec::new();
+    sort_bytes
+        .try_reserve_exact(4)
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    sort_bytes.extend_from_slice(&sort.0.to_le_bytes());
+    let mut mode_bytes = Vec::new();
+    mode_bytes
+        .try_reserve_exact(1)
+        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+    mode_bytes.push(match mode {
+        PathMapModeV1::NeutralEmpty => 0,
+        PathMapModeV1::Set => 1,
+        PathMapModeV1::Map => 2,
+    });
+    segments.push(domain);
+    segments.push(sort_bytes);
+    segments.push(mode_bytes);
+    Ok(FramedSemanticOperator::new(THEORY_OPERATOR_DISCRIMINANT, segments))
 }
 
 /// Failure restoring an admitted theory's reusable matchers.
@@ -2040,7 +2301,7 @@ impl SemanticTransitionMatcher {
         let mut stats = SetAutomatonStats::default();
         let decision = (|| {
             let TransitionRuleMatchRequest { image, egraph, root, limits, input_sort } = request;
-            let (validation, validation_work) = validate_ground_term_accounted(
+            let (validation, validation_work) = validate_ground_term_observation_accounted(
                 image,
                 egraph,
                 root,
@@ -2054,18 +2315,21 @@ impl SemanticTransitionMatcher {
                 &mut is_cancelled,
             );
             work = validation_work;
-            if let Err(reason) = validation {
-                return match reason {
-                    SemanticMatchUndetermined::InvalidImageEvidence => {
-                        SemanticMatchDecision::Refuted(SemanticMatchRefutation::RequestRejected)
-                    },
-                    reason => SemanticMatchDecision::Undetermined {
-                        reason,
-                        work,
-                        stats: SetAutomatonStats::default(),
-                    },
-                };
-            }
+            let has_stored_outer = match validation {
+                Ok(observed) => observed,
+                Err(reason) => {
+                    return match reason {
+                        SemanticMatchUndetermined::InvalidImageEvidence => {
+                            SemanticMatchDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+                        },
+                        reason => SemanticMatchDecision::Undetermined {
+                            reason,
+                            work,
+                            stats: SetAutomatonStats::default(),
+                        },
+                    };
+                },
+            };
             let Some(remaining_work) = limits.work.checked_sub(validation_work) else {
                 return SemanticMatchDecision::Undetermined {
                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
@@ -2074,41 +2338,46 @@ impl SemanticTransitionMatcher {
                 };
             };
 
-            let scan = match self.transition_automaton.search_eclass_bounded(
-                egraph,
-                root,
-                remaining_work,
-                &mut is_cancelled,
-            ) {
-                Ok(scan) => scan,
-                Err(failure) => {
-                    stats = failure.stats;
-                    let Some(total) = validation_work.checked_add(failure.work) else {
+            let (scanned_matches, scan_stats) = if has_stored_outer {
+                (Vec::new(), SetAutomatonStats::default())
+            } else {
+                let scan = match self.transition_automaton.search_eclass_bounded(
+                    egraph,
+                    root,
+                    remaining_work,
+                    &mut is_cancelled,
+                ) {
+                    Ok(scan) => scan,
+                    Err(failure) => {
+                        stats = failure.stats;
+                        let Some(total) = validation_work.checked_add(failure.work) else {
+                            return SemanticMatchDecision::Undetermined {
+                                reason: SemanticMatchUndetermined::InvalidImageEvidence,
+                                work: validation_work,
+                                stats: failure.stats,
+                            };
+                        };
+                        work = total;
                         return SemanticMatchDecision::Undetermined {
-                            reason: SemanticMatchUndetermined::InvalidImageEvidence,
-                            work: validation_work,
+                            reason: semantic_stop_reason(failure.reason),
+                            work,
                             stats: failure.stats,
                         };
-                    };
-                    work = total;
-                    return SemanticMatchDecision::Undetermined {
-                        reason: semantic_stop_reason(failure.reason),
-                        work,
-                        stats: failure.stats,
-                    };
-                },
-            };
+                    },
+                };
 
-            // Capture completed scan work before any fallible rule selection or allocation.
-            if let Err(reason) = absorb_matcher_accounting(
-                &mut work,
-                limits.work,
-                &mut stats,
-                scan.work,
-                scan.run.stats,
-            ) {
-                return SemanticMatchDecision::Undetermined { reason, work, stats };
-            }
+                // Capture completed scan work before any fallible rule selection or allocation.
+                if let Err(reason) = absorb_matcher_accounting(
+                    &mut work,
+                    limits.work,
+                    &mut stats,
+                    scan.work,
+                    scan.run.stats,
+                ) {
+                    return SemanticMatchDecision::Undetermined { reason, work, stats };
+                }
+                (scan.run.matches, scan.run.stats)
+            };
             // The rule-selection scan and entries-by-rule table are full-image
             // work even when the requested relation contains few rules.
             let Some(preparation) = u64::try_from(image.rules.len())
@@ -2142,7 +2411,7 @@ impl SemanticTransitionMatcher {
                             return SemanticMatchDecision::Undetermined {
                                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
                                 work,
-                                stats: scan.run.stats,
+                                stats: scan_stats,
                             };
                         };
                         selected_count = next;
@@ -2152,7 +2421,7 @@ impl SemanticTransitionMatcher {
                         return SemanticMatchDecision::Undetermined {
                             reason,
                             work,
-                            stats: scan.run.stats,
+                            stats: scan_stats,
                         };
                     },
                 }
@@ -2165,7 +2434,7 @@ impl SemanticTransitionMatcher {
                 return SemanticMatchDecision::Undetermined {
                     reason: SemanticMatchUndetermined::AllocationFailed,
                     work,
-                    stats: scan.run.stats,
+                    stats: scan_stats,
                 };
             }
             entries_by_rule.extend((0..image.rules.len()).map(|_| None));
@@ -2174,14 +2443,14 @@ impl SemanticTransitionMatcher {
                     return SemanticMatchDecision::Undetermined {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
-                        stats: scan.run.stats,
+                        stats: scan_stats,
                     };
                 };
                 if slot.replace(entry).is_some() {
                     return SemanticMatchDecision::Undetermined {
                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
                         work,
-                        stats: scan.run.stats,
+                        stats: scan_stats,
                     };
                 }
             }
@@ -2196,7 +2465,7 @@ impl SemanticTransitionMatcher {
                     stats,
                 };
             }
-            for matched in scan.run.matches {
+            for matched in scanned_matches {
                 if is_cancelled() {
                     return SemanticMatchDecision::Undetermined {
                         reason: SemanticMatchUndetermined::Cancelled,
@@ -2301,7 +2570,7 @@ impl SemanticTransitionMatcher {
                         stats,
                     };
                 };
-                if entry.is_some() {
+                if entry.is_some() && !has_stored_outer {
                     continue;
                 }
                 let mut evaluator = HornEvaluator {
@@ -2670,9 +2939,10 @@ impl SemanticTransitionMatcher {
                         stats: SetAutomatonStats::default(),
                     };
                 }
+                let mut has_stored_outer = false;
                 for (&argument, &sort) in arguments.iter().zip(&declaration.arguments) {
-                    match evaluator.validate_ground_term(argument, sort) {
-                        Ok(()) => {},
+                    match evaluator.validate_ground_term_observation(argument, sort) {
+                        Ok(observed) => has_stored_outer |= observed,
                         Err(SemanticMatchUndetermined::InvalidImageEvidence) => {
                             return SemanticJudgmentDecision::Refuted(
                                 SemanticMatchRefutation::RequestRejected,
@@ -2814,9 +3084,12 @@ impl SemanticTransitionMatcher {
                         };
                     }
 
-                    let candidate_rules = match evaluator
-                        .ground_arguments(&goal, &branch.substitution)
-                    {
+                    let accelerated_arguments = if has_stored_outer {
+                        Ok(None)
+                    } else {
+                        evaluator.ground_arguments(&goal, &branch.substitution)
+                    };
+                    let candidate_rules = match accelerated_arguments {
                         Ok(Some(ground_arguments)) => {
                             let Some(remaining) = limits.work.checked_sub(evaluator.work) else {
                                 return SemanticJudgmentDecision::Undetermined {
@@ -7467,6 +7740,30 @@ pub fn validate_ground_term_accounted<C>(
 where
     C: FnMut() -> bool,
 {
+    let (result, work) = validate_ground_term_observation_accounted(
+        image,
+        egraph,
+        root,
+        sort,
+        limits,
+        initial_work,
+        is_cancelled,
+    );
+    (result.map(|_| ()), work)
+}
+
+fn validate_ground_term_observation_accounted<C>(
+    image: &TheorySemanticImageV1,
+    egraph: &EGraph<FramedSemanticOperator>,
+    root: EClassId,
+    sort: TheorySortId,
+    limits: SemanticInputLimits,
+    initial_work: u64,
+    is_cancelled: C,
+) -> (Result<bool, SemanticMatchUndetermined>, u64)
+where
+    C: FnMut() -> bool,
+{
     let mut validator = HornEvaluator {
         image,
         egraph,
@@ -7483,7 +7780,7 @@ where
         derived_collections: Vec::new(),
         next_activation: 0,
     };
-    let result = validator.validate_ground_term(root, sort);
+    let result = validator.validate_ground_term_observation(root, sort);
     (result, validator.work)
 }
 
@@ -8153,6 +8450,87 @@ where
         }
     }
 
+    fn stored_outer_arguments(
+        &mut self,
+        layout: u32,
+        expected_sort: TheorySortId,
+        children: &[EClassId],
+    ) -> Result<Option<(TheoryConstructorId, Vec<HornTermRef>)>, SemanticMatchUndetermined> {
+        let row = self
+            .image
+            .stored_layouts
+            .get(layout as usize)
+            .filter(|row| row.result_sort == expected_sort && row.fields.len() == children.len())
+            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+        let StoredLayoutOrigin::Authored { constructor, .. } = row.origin else {
+            return Ok(None);
+        };
+        let signature = self
+            .image
+            .constructors
+            .get(constructor.0 as usize)
+            .filter(|signature| signature.id == constructor && signature.codomain == expected_sort)
+            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+        self.charge_units(signature.domain.len())?;
+        let mut arguments = Vec::new();
+        arguments
+            .try_reserve_exact(signature.domain.len())
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        arguments.resize(signature.domain.len(), None);
+        for (field, child) in row.fields.iter().zip(children) {
+            self.charge()?;
+            let Some(ordinal) = field.argument_ordinal else {
+                continue;
+            };
+            let index = ordinal as usize;
+            let sort = *signature
+                .domain
+                .get(index)
+                .filter(|sort| Some(**sort) == field.nominal_sort)
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            let mut class = self.egraph.find(*child);
+            if field.shape.optional {
+                let [node] = self.egraph.nodes(class) else {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                };
+                match StoredFieldHead::decode(&node.op, node.children.len()) {
+                    Some(StoredFieldHead::Optional { present: false }) => return Ok(None),
+                    Some(StoredFieldHead::Optional { present: true }) => {
+                        class = self.egraph.find(node.children[0])
+                    },
+                    _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                }
+            }
+            if let Some(HornTermRef::Ground { class: previous, .. }) = arguments[index] {
+                if self.exact_ground_key(previous)? != self.exact_ground_key(class)? {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                }
+            } else {
+                arguments[index] = Some(HornTermRef::Ground { class, sort });
+            }
+        }
+        if arguments.iter().any(Option::is_none) {
+            return Ok(None);
+        }
+        self.charge_units(arguments.len())?;
+        let mut complete = Vec::new();
+        complete
+            .try_reserve_exact(arguments.len())
+            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+        complete.extend(arguments.into_iter().flatten());
+        Ok(Some((constructor, complete)))
+    }
+
+    fn has_stored_physical_identity(&self, class: EClassId) -> bool {
+        let [node] = self.egraph.nodes(self.egraph.find(class)) else {
+            return false;
+        };
+        matches!(
+            StoredFieldHead::decode(&node.op, node.children.len()),
+            Some(StoredFieldHead::Outer { .. } | StoredFieldHead::Payload(_))
+        )
+    }
+
     fn view_ground(
         &mut self,
         class: EClassId,
@@ -8169,8 +8547,16 @@ where
             return Err(SemanticMatchUndetermined::InvalidImageEvidence);
         };
         runtime_sort_kind(self.image, expected_sort)?;
-        if let Some(head) = StoredFieldHead::decode(&node.op, node.children.len()) {
+        if let Some(
+            head @ (StoredFieldHead::Scope { .. }
+            | StoredFieldHead::Bound { .. }
+            | StoredFieldHead::Outer { .. }
+            | StoredFieldHead::Optional { .. }
+            | StoredFieldHead::Payload(_)),
+        ) = StoredFieldHead::decode(&node.op, node.children.len())
+        {
             let mut arguments = Vec::new();
+            let mut operator = node.op.clone();
             match head {
                 StoredFieldHead::Scope { sort, multiple, arity } => {
                     let TheorySortKindImageV1::Function {
@@ -8200,12 +8586,32 @@ where
                         return Err(SemanticMatchUndetermined::InvalidImageEvidence);
                     }
                 },
+                StoredFieldHead::Outer { sort, layout } => {
+                    if sort != expected_sort {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    }
+                    if let Some((constructor, projected)) =
+                        self.stored_outer_arguments(layout, sort, &node.children)?
+                    {
+                        operator = theory_operator_to_machine(&TheoryImageOperatorV1::Constructor(
+                            constructor,
+                        ));
+                        arguments = projected;
+                    }
+                },
+                StoredFieldHead::Payload(tag)
+                    if tag.accepts(
+                        StoredPayloadRole::Value(StoredPayloadAtom::Predicate),
+                        node.children.len(),
+                    ) && matches!(runtime_sort_kind(self.image, expected_sort)?, TheorySortKindImageV1::Opaque { abi } if abi == "mettail:guard-value/1") =>
+                    {},
+                _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
             }
             return Ok(HornTermView {
                 term: HornTermRef::Ground { class, sort: expected_sort },
                 sort: expected_sort,
                 form: HornTermForm::Application {
-                    operator: node.op.clone(),
+                    operator,
                     arguments,
                     collection: None,
                     remainder: None,
@@ -8484,79 +8890,294 @@ where
         Ok(Some(arguments))
     }
 
+    fn validate_stored_bound(
+        &mut self,
+        frames: &[StoredScopeFrame],
+        current_frame: Option<usize>,
+        depth: u32,
+        slot: u32,
+        expected_sort: Option<TheorySortId>,
+    ) -> Result<(), SemanticMatchUndetermined> {
+        let mut selected = current_frame;
+        for level in 0..=depth {
+            self.charge()?;
+            let frame = selected
+                .and_then(|index| frames.get(index))
+                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+            if level == depth {
+                if expected_sort.is_some_and(|sort| sort != frame.domain) || slot >= frame.arity {
+                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                }
+            } else {
+                selected = frame.parent;
+            }
+        }
+        Ok(())
+    }
+
+    fn stored_unsigned(&mut self, class: EClassId) -> Result<u32, SemanticMatchUndetermined> {
+        self.charge()?;
+        let [node] = self.egraph.nodes(self.egraph.find(class)) else {
+            return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+        };
+        if !node.children.is_empty() {
+            return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+        }
+        match stored_scalar_view(&node.op, &mut self.work, self.work_limit, &mut self.is_cancelled)?
+        {
+            Some(RuntimeLiteralRef::Integer(value)) => {
+                u32::try_from(value).map_err(|_| SemanticMatchUndetermined::InvalidImageEvidence)
+            },
+            _ => Err(SemanticMatchUndetermined::InvalidImageEvidence),
+        }
+    }
+
     fn validate_ground_term(
         &mut self,
         root: EClassId,
         sort: TheorySortId,
     ) -> Result<(), SemanticMatchUndetermined> {
+        self.validate_ground_term_observation(root, sort)
+            .map(|_| ())
+    }
+
+    fn validate_ground_term_observation(
+        &mut self,
+        root: EClassId,
+        sort: TheorySortId,
+    ) -> Result<bool, SemanticMatchUndetermined> {
         let mut pending = Vec::new();
         pending
             .try_reserve_exact(1)
             .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-        pending.push((HornTermRef::Ground { class: self.egraph.find(root), sort }, None));
+        pending.push((self.egraph.find(root), StoredFieldObligation::Nominal(sort), None));
         let mut frames: Vec<StoredScopeFrame> = Vec::new();
         let mut visited = BTreeSet::new();
-        while let Some((term, current_frame)) = pending.pop() {
+        let mut has_stored_outer = false;
+        while let Some((class, obligation, current_frame)) = pending.pop() {
             self.charge()?;
-            if !visited.insert((term, current_frame)) {
+            if !visited.insert((class, obligation, current_frame)) {
                 continue;
             }
-            let view = self.view(term, &[])?;
-            match view.form {
-                HornTermForm::Variable(_) => {
-                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            let graph = self.egraph;
+            let [node] = graph.nodes(class) else {
+                return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+            };
+            match obligation {
+                StoredFieldObligation::Field { layout, slot, value } => {
+                    let field = self
+                        .image
+                        .stored_layouts
+                        .get(layout as usize)
+                        .and_then(|row| row.fields.get(slot as usize))
+                        .filter(|field| field.slot == slot)
+                        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                    if field.shape.optional && !value {
+                        match StoredFieldHead::decode(&node.op, node.children.len()) {
+                            Some(StoredFieldHead::Optional { present: false }) => {},
+                            Some(StoredFieldHead::Optional { present: true }) => {
+                                pending
+                                    .try_reserve(1)
+                                    .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                                pending.push((
+                                    graph.find(node.children[0]),
+                                    StoredFieldObligation::Field { layout, slot, value: true },
+                                    current_frame,
+                                ));
+                            },
+                            _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                        }
+                    } else {
+                        let next = stored_field_value_obligation(self.image, layout, slot)?;
+                        pending
+                            .try_reserve(1)
+                            .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                        pending.push((class, next, current_frame));
+                    }
+                    continue;
                 },
-                HornTermForm::Application { operator, arguments, .. } => {
-                    let next_frame = match StoredFieldHead::decode(&operator, arguments.len()) {
-                        Some(StoredFieldHead::Scope { arity, .. }) => {
-                            let TheorySortKindImageV1::Function { domain, .. } =
-                                runtime_sort_kind(self.image, view.sort)?
-                            else {
+                StoredFieldObligation::Scope(sort) => {
+                    if !matches!(StoredFieldHead::decode(&node.op, node.children.len()), Some(StoredFieldHead::Scope { sort: actual, .. }) if actual == sort)
+                    {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    }
+                    pending
+                        .try_reserve(1)
+                        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                    pending.push((class, StoredFieldObligation::Nominal(sort), current_frame));
+                    continue;
+                },
+                StoredFieldObligation::Collection(sort, kind) => {
+                    let exact = exact_theory_operator_bytes(&node.op)
+                        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                    if exact.len() != 10
+                        || exact[0] != 3
+                        || TheorySortId(read_u32(&exact[1..5])) != sort
+                        || decode_runtime_collection_kind(exact[9])? != kind
+                    {
+                        return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                    }
+                    pending
+                        .try_reserve(1)
+                        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                    pending.push((class, StoredFieldObligation::Nominal(sort), current_frame));
+                    continue;
+                },
+                StoredFieldObligation::Payload(role) => {
+                    self.charge_units(node.children.len())?;
+                    match StoredFieldHead::decode(&node.op, node.children.len()) {
+                        None if node.children.is_empty() => {
+                            let value = stored_scalar_view(
+                                &node.op,
+                                &mut self.work,
+                                self.work_limit,
+                                &mut self.is_cancelled,
+                            )?
+                            .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                            if !stored_scalar_matches(role, value) {
                                 return Err(SemanticMatchUndetermined::InvalidImageEvidence);
-                            };
-                            frames
+                            }
+                        },
+                        Some(StoredFieldHead::Payload(tag))
+                            if tag.accepts(role, node.children.len()) =>
+                        {
+                            if tag == StoredPayloadTag::SelectorBound {
+                                let depth = self.stored_unsigned(node.children[0])?;
+                                let slot = self.stored_unsigned(node.children[1])?;
+                                self.validate_stored_bound(
+                                    &frames,
+                                    current_frame,
+                                    depth,
+                                    slot,
+                                    None,
+                                )?;
+                            }
+                            pending
+                                .try_reserve(node.children.len())
+                                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                            for (index, child) in node.children.iter().enumerate().rev() {
+                                let child_role = tag
+                                    .child_role(role, index)
+                                    .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                                pending.push((
+                                    graph.find(*child),
+                                    StoredFieldObligation::Payload(child_role),
+                                    current_frame,
+                                ));
+                            }
+                        },
+                        _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                    }
+                    continue;
+                },
+                StoredFieldObligation::Nominal(sort) => {
+                    match StoredFieldHead::decode(&node.op, node.children.len()) {
+                        Some(StoredFieldHead::Outer { sort: actual, layout }) => {
+                            let row = self
+                                .image
+                                .stored_layouts
+                                .get(layout as usize)
+                                .filter(|row| {
+                                    actual == sort
+                                        && row.result_sort == sort
+                                        && row.fields.len() == node.children.len()
+                                })
+                                .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                            self.charge_units(node.children.len())?;
+                            self.stored_outer_arguments(layout, sort, &node.children)?;
+                            has_stored_outer = true;
+                            pending
+                                .try_reserve(node.children.len())
+                                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                            for (field, child) in row.fields.iter().zip(&node.children).rev() {
+                                pending.push((
+                                    graph.find(*child),
+                                    StoredFieldObligation::Field {
+                                        layout,
+                                        slot: field.slot,
+                                        value: false,
+                                    },
+                                    current_frame,
+                                ));
+                            }
+                            continue;
+                        },
+                        Some(StoredFieldHead::Payload(tag))
+                            if tag.accepts(
+                                StoredPayloadRole::Value(StoredPayloadAtom::Predicate),
+                                node.children.len(),
+                            ) && matches!(runtime_sort_kind(self.image, sort)?, TheorySortKindImageV1::Opaque { abi } if abi == "mettail:guard-value/1") =>
+                        {
+                            pending
                                 .try_reserve(1)
                                 .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-                            let index = frames.len();
-                            frames.push(StoredScopeFrame {
-                                parent: current_frame,
-                                domain: *domain,
-                                arity,
-                            });
-                            Some(index)
+                            pending.push((
+                                class,
+                                StoredFieldObligation::Payload(StoredPayloadRole::Value(
+                                    StoredPayloadAtom::Predicate,
+                                )),
+                                current_frame,
+                            ));
+                            continue;
                         },
-                        Some(StoredFieldHead::Bound { sort, depth, slot }) => {
-                            let mut selected = current_frame;
-                            for level in 0..=depth {
-                                self.charge()?;
-                                let frame = selected
-                                    .and_then(|index| frames.get(index))
-                                    .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
-                                if level == depth {
-                                    if sort != frame.domain || slot >= frame.arity {
-                                        return Err(
-                                            SemanticMatchUndetermined::InvalidImageEvidence,
-                                        );
-                                    }
-                                } else {
-                                    selected = frame.parent;
-                                }
+                        _ => {},
+                    }
+                    let view = self.view(HornTermRef::Ground { class, sort }, &[])?;
+                    match view.form {
+                        HornTermForm::Application { operator, arguments, .. } => {
+                            let next_frame =
+                                match StoredFieldHead::decode(&operator, arguments.len()) {
+                                    Some(StoredFieldHead::Scope { arity, .. }) => {
+                                        let TheorySortKindImageV1::Function { domain, .. } =
+                                            runtime_sort_kind(self.image, view.sort)?
+                                        else {
+                                            return Err(
+                                                SemanticMatchUndetermined::InvalidImageEvidence,
+                                            );
+                                        };
+                                        frames.try_reserve(1).map_err(|_| {
+                                            SemanticMatchUndetermined::AllocationFailed
+                                        })?;
+                                        let index = frames.len();
+                                        frames.push(StoredScopeFrame {
+                                            parent: current_frame,
+                                            domain: *domain,
+                                            arity,
+                                        });
+                                        Some(index)
+                                    },
+                                    Some(StoredFieldHead::Bound { sort, depth, slot }) => {
+                                        self.validate_stored_bound(
+                                            &frames,
+                                            current_frame,
+                                            depth,
+                                            slot,
+                                            Some(sort),
+                                        )?;
+                                        current_frame
+                                    },
+                                    _ => current_frame,
+                                };
+                            pending
+                                .try_reserve(arguments.len())
+                                .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+                            for term in arguments.into_iter().rev() {
+                                let HornTermRef::Ground { class, sort } = term else {
+                                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                                };
+                                pending.push((
+                                    class,
+                                    StoredFieldObligation::Nominal(sort),
+                                    next_frame,
+                                ));
                             }
-                            current_frame
                         },
-                        None => current_frame,
-                    };
-                    pending
-                        .try_reserve(arguments.len())
-                        .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
-                    pending.extend(arguments.into_iter().rev().map(|term| (term, next_frame)));
-                },
-                HornTermForm::Comprehension { .. } => {
-                    return Err(SemanticMatchUndetermined::InvalidImageEvidence);
+                        _ => return Err(SemanticMatchUndetermined::InvalidImageEvidence),
+                    }
                 },
             }
         }
-        Ok(())
+        Ok(has_stored_outer)
     }
 
     fn occurs(
@@ -9684,6 +10305,20 @@ where
             let sort = left.sort;
             let left_term = left.term;
             let right_term = right.term;
+            if let (
+                HornTermRef::Ground { class: left_class, .. },
+                HornTermRef::Ground { class: right_class, .. },
+            ) = (left_term, right_term)
+            {
+                if self.has_stored_physical_identity(left_class)
+                    || self.has_stored_physical_identity(right_class)
+                {
+                    if self.exact_ground_key(left_class)? == self.exact_ground_key(right_class)? {
+                        Self::push_unification_branch(&mut frontier, branch, frontier_limit)?;
+                    }
+                    continue;
+                }
+            }
             match (left.form, right.form) {
                 (HornTermForm::Variable(left), HornTermForm::Variable(right)) if left == right => {
                     Self::push_unification_branch(&mut frontier, branch, frontier_limit)?;
@@ -11309,8 +11944,19 @@ where
     else {
         return Err(SemanticMatchUndetermined::InvalidImageEvidence);
     };
-    let tag = exact[5];
-    let payload = &exact[6..];
+    runtime_literal_payload_ref(&exact[5..], carrier, work, work_limit, is_cancelled)
+}
+
+fn runtime_literal_payload_ref<'a, C: FnMut() -> bool>(
+    exact: &'a [u8],
+    carrier: &TheoryLiteralCarrierV1,
+    work: &mut u64,
+    work_limit: u64,
+    is_cancelled: &mut C,
+) -> Result<Option<RuntimeLiteralRef<'a>>, SemanticMatchUndetermined> {
+    let (&tag, payload) = exact
+        .split_first()
+        .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
     match (tag, carrier) {
         (0, TheoryLiteralCarrierV1::String) => {
             if payload.len() < 8 {
@@ -13194,13 +13840,14 @@ mod tests {
     mod stored_fields;
     mod term_construction;
 
-    use super::*;
     use mettail_grammar_core::{
         TheoryConstructorId, TheoryConstructorImageV1, TheoryJudgmentPatternAutomatonV1,
         TheoryLiteralV1, TheoryPatternAutomatonV1, TheorySortImageV1,
         THEORY_IMAGE_COMPILER_ABI_CURRENT, THEORY_PRIMITIVE_SUBSTRATE_ABI_CURRENT,
         THEORY_SEMANTIC_IMAGE_ABI_CURRENT,
     };
+
+    use super::*;
 
     #[test]
     fn exact_input_readmits_reachable_grade_leaf_only() {
@@ -16015,9 +16662,10 @@ context_index: None, binding_role: mettail_grammar_core::rewrite_family::binding
 
 #[cfg(test)]
 mod graph_carrier_tests {
-    use super::*;
     use mettail_grammar_core::{TheoryImageTermNodeV1, TheoryTermId};
     use proptest::prelude::*;
+
+    use super::*;
 
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(48))]

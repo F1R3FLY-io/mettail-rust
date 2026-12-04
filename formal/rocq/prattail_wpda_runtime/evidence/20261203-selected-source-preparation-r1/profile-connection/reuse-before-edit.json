@@ -1,0 +1,31 @@
+{
+  "task": 14791,
+  "status": "root_approved_before_profile_correction",
+  "source_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/source-reuse.json",
+  "source_reuse_sha256": "31484d550c9412a12e725ea0105726e4828eadfe4487fb5f53601c8bf4827314",
+  "runtime_build_sha256": "261a2ee9cefad6eae9e7eeded69138f33a1aa05ee064fdb3f320fd6509a6533b",
+  "original_draft_sha256": "c19230f6051ade42138dccc6f3aafbb8ab99f2a925fd16f9576975dc18073bd4",
+  "unchanged_native_source_contracts": [
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedNativeLeafComparison.v",
+      "sha256": "a36151e822837747fe5103871d9af53d423231796b616de7a55f5c5a4d36b50a"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedIdentityComparison.v",
+      "sha256": "927c11e9af9a3750d08666d2427453271f5f0d97eccd8b129687e9d4f9d523f7"
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/AdmittedFltComparison.v",
+      "sha256": "8d6c6668b4a3e0724def24b3ff292f33e3e32c8a61903476548e614791400de6"
+    }
+  ],
+  "laws": [
+    "AdmittedNativeLeafComparison.unsupported_profile_precedes_inspection",
+    "AdmittedNativeLeafComparison.successful_comparison_is_original_result_and_exact_charge",
+    "AdmittedIdentityComparison.unsupported_profile_precedes_inspection"
+  ],
+  "receipt_limit": "Source correspondence and generic checked guard laws apply to unchanged calls. Missing retained receipt is not new behavior and does not request a foundation reproof.",
+  "source_premise": "The shared build helper retains the exact audited compiler, wrapper, flags, architecture, and width predicate. Both accounted entries test the result before any callback, metadata, worklist allocation, or view advancement. Ordinary equality remains unchanged.",
+  "rust_tests": "pending",
+  "new_proof_runs": 0
+}

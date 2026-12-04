@@ -1,0 +1,31 @@
+{
+  "task": 14789,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--test",
+    "owned_engine_parity",
+    "owned_mlam_source::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 2,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796368911.3029451,
+  "seconds": 24.871,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 2,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [
+    "test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.17s"
+  ],
+  "inputs": "rust-r7-inputs.json",
+  "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+  "log": "rust-r7-check-10.log",
+  "log_sha256": "ac96ac5aed629eaf1051161e1c9549d680d0c36280ef75900b3404aeccdc0a22"
+}

@@ -200,6 +200,18 @@ fn materialize_synthetic_rule(
                     name: ident(&name),
                     ty: materialize_type(ty),
                 },
+                SyntheticParam::MultiAbstraction { binder, body, domain, codomain } => {
+                    TermParam::MultiAbstraction {
+                        binder: ident(&binder),
+                        body: ident(&body),
+                        ty: TypeExpr::Arrow {
+                            domain: Box::new(TypeExpr::MultiBinder(Box::new(TypeExpr::Base(
+                                ident(&domain),
+                            )))),
+                            codomain: Box::new(TypeExpr::Base(ident(&codomain))),
+                        },
+                    }
+                },
                 SyntheticParam::Abstraction { binder, body, domain, codomain } => {
                     TermParam::Abstraction {
                         binder: ident(&binder),
@@ -531,7 +543,16 @@ mod tests {
         let rules = build_per_category_rules(&language, &["Bool".into(), "Int".into()]);
         assert_eq!(
             synthesis_baseline_labels(&rules[0]),
-            ["BoolLit", "BVar", "ApplyInt", "MApplyInt", "ApplyBool", "MApplyBool", "LamBool",]
+            [
+                "BoolLit",
+                "BVar",
+                "ApplyInt",
+                "MApplyInt",
+                "ApplyBool",
+                "MApplyBool",
+                "LamBool",
+                "MLamBool",
+            ]
         );
         assert_eq!(
             synthesis_baseline_labels(&rules[1]),
@@ -544,6 +565,7 @@ mod tests {
                 "ApplyBool",
                 "MApplyBool",
                 "LamInt",
+                "MLamInt",
             ]
         );
         let expected_apply = GrammarRule {
@@ -616,6 +638,34 @@ mod tests {
             ..rule_fixture(synthesis_baseline_ident("LamInt"), synthesis_baseline_ident("Int"))
         };
         assert_eq!(format!("{:?}", rules[1][7]), format!("{expected_lam:?}"));
+        let expected_mlam = GrammarRule {
+            term_context: Some(vec![TermParam::MultiAbstraction {
+                binder: synthesis_baseline_ident("x"),
+                body: synthesis_baseline_ident("p"),
+                ty: TypeExpr::Arrow {
+                    domain: Box::new(TypeExpr::MultiBinder(Box::new(TypeExpr::Base(
+                        synthesis_baseline_ident("Int"),
+                    )))),
+                    codomain: Box::new(TypeExpr::Base(synthesis_baseline_ident("Int"))),
+                },
+            }]),
+            syntax_pattern: Some(vec![
+                SyntaxExpr::Literal("^".into()),
+                SyntaxExpr::Literal("[".into()),
+                SyntaxExpr::Op(PatternOp::Sep {
+                    collection: synthesis_baseline_ident("x"),
+                    separator: ",".into(),
+                    source: None,
+                }),
+                SyntaxExpr::Literal("]".into()),
+                SyntaxExpr::Literal(".".into()),
+                SyntaxExpr::Literal("{".into()),
+                SyntaxExpr::Param(synthesis_baseline_ident("p")),
+                SyntaxExpr::Literal("}".into()),
+            ]),
+            ..rule_fixture(synthesis_baseline_ident("MLamInt"), synthesis_baseline_ident("Int"))
+        };
+        assert_eq!(format!("{:?}", rules[1][8]), format!("{expected_mlam:?}"));
     }
 
     #[test]
@@ -635,7 +685,7 @@ mod tests {
             build_per_category_rules(&language, &["Int".into(), "Bool".into(), "Seq".into()]);
         assert_eq!(
             synthesis_baseline_labels(&rules[0]),
-            ["DeclaredBinder", "NumLit", "IVar", "ApplyInt", "MApplyInt", "LamInt",]
+            ["DeclaredBinder", "NumLit", "IVar", "ApplyInt", "MApplyInt", "LamInt", "MLamInt",]
         );
         assert_eq!(synthesis_baseline_labels(&rules[1]), ["ClosedBool"]);
         assert_eq!(synthesis_baseline_labels(&rules[2]), ["ClosedSeq"]);
@@ -658,6 +708,7 @@ mod tests {
                 "ApplyBool",
                 "MApplyBool",
                 "LamInt",
+                "MLamInt",
             ]
         );
         let missing = build_per_category_rules(&language, &["Int".into(), "Unknown".into()]);
@@ -674,6 +725,7 @@ mod tests {
                 "ApplyBool",
                 "MApplyBool",
                 "LamInt",
+                "MLamInt",
             ]
         );
         assert!(build_per_category_rules(&language, &[]).is_empty());
@@ -690,9 +742,9 @@ mod tests {
                 "DeclaredBinder", "NumLit", "NumLit", "IVar",
                 "ApplyInt", "MApplyInt", "ApplyBool", "MApplyBool", "ApplyInt", "MApplyInt",
                 "ApplyInt", "MApplyInt", "ApplyBool", "MApplyBool", "ApplyInt", "MApplyInt",
-                "LamInt", "LamInt",
+                "LamInt", "LamInt", "MLamInt", "MLamInt",
             ],
-            "duplicate type visits append literals and application pairs, suppress the second Var, and defer both lambdas to the final pass",
+            "duplicate type visits append literals and application pairs, suppress the second Var, and retain both lambda passes before the multiple-lambda pass",
         );
         assert_eq!(
             synthesis_baseline_labels(&rules[1]),
@@ -705,7 +757,8 @@ mod tests {
                 "MApplyBool",
                 "ApplyInt",
                 "MApplyInt",
-                "LamBool"
+                "LamBool",
+                "MLamBool"
             ],
         );
     }

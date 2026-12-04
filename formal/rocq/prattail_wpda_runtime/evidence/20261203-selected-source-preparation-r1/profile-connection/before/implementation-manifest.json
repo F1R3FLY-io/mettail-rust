@@ -1,0 +1,95 @@
+{
+  "task": 14791,
+  "status": "draft_formatted_tests_pending",
+  "mlam_base": "14789 implementation plus its R5 row-signature correction",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "3ce7464da1c7634c802e379ba76c6649f5905cfa27e9538b1c78c5b56f3e9b0a",
+  "patch_sha256": "c19230f6051ade42138dccc6f3aafbb8ab99f2a925fd16f9576975dc18073bd4",
+  "files": [
+    {
+      "path": "grammar-core/src/behavioral_pred/comparison.rs",
+      "base_sha256": null,
+      "output_sha256": "92ca6bdebc55cd9868b54836ec2ee6d8be951712f39a4f93a68960ff2cac0a7f"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+      "base_sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a",
+      "output_sha256": "0e6898e32ed86f1198166a91e1364a1d46ad27c0a8f3dec87c48173dbe809fa4"
+    },
+    {
+      "path": "grammar-core/src/behavioral_pred.rs",
+      "base_sha256": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7",
+      "output_sha256": "d98d38cd3c26ee372184b8c66231fc891cd5eac76873b189f9f4433d51ba2708"
+    },
+    {
+      "path": "grammar-core/src/dynamic/comparison.rs",
+      "base_sha256": null,
+      "output_sha256": "53e148e509d6edfb5305813446a274f6a4c192277d7a801390c04b7173a34354"
+    },
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "base_sha256": "0bb167e6c605f55193d76ef14d1c4e732c04be90271874482973cbb1191a2170",
+      "output_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b"
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "base_sha256": "e6a40168c3bd1c02b66a6034527db368bcc36a5a1be1df99da612c6760526534",
+      "output_sha256": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29"
+    },
+    {
+      "path": "grammar-core/src/native_comparison.rs",
+      "base_sha256": null,
+      "output_sha256": "105b9c210d452584f5d0376404a11a007892bae9730d8b72ca538a36ce9e19ec"
+    },
+    {
+      "path": "grammar-core/src/runtime_source/view/tests.rs",
+      "base_sha256": "d5c6513c063494b836edb892092cec73391a2c63f4dfe2b91063d562241f421e",
+      "output_sha256": "be0d5cdae21b2e9eeed315715307e7d6d9b5ddc1316ead911d58ea1a3ca59635"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/projection_tests.rs",
+      "base_sha256": "9e456a0ff378e1db8fcc3bf456fa010d2feb67f352c0b8bb82eafa3b778656cd",
+      "output_sha256": "789a4bb4f112d650e936b312784c19063882751069f87c631bfb76800ee8dd50"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "base_sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824",
+      "output_sha256": "18abcd0b7caad980351d3be738a0c0f0049a159e46d9f1372cf8aade7c8c3ab5"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/tests.rs",
+      "base_sha256": "a0a9be3d368c0623df56442d4db094627cfac0625c7743415dfebe6feb9dfa6d",
+      "output_sha256": "a4472872589e29847a70392b374e6eb694da4faffc9b643b6c6e976c35745ed5"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "base_sha256": "54e8ad869c555ddfb1fcf289994cb072013cc6f9307303416d642bce0b648854",
+      "output_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions.rs",
+      "base_sha256": "d056d9fd4379b52be57ea1b917c956fd1601f8dfd631cc47613c6e269da4bf0e",
+      "output_sha256": "ff4d770f0b091aba82a982a50390d9cf763a476e046c521dbf5b2f9812434d82"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "base_sha256": "eceb6de4b2a06659c82ee51bbb5897c2467be08004dd890e81109a06755b2b27",
+      "output_sha256": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend_admission.rs",
+      "base_sha256": "beae186803914ee8de5cd050d32351e64642f80e120c40d9391f6921b6e81f17",
+      "output_sha256": "7da3e63bbb4a965695569fd74b835886c809e2acb76a76d0bc6e1a4675448f86"
+    },
+    {
+      "path": "runtime/src/checked_cmp.rs",
+      "base_sha256": "3d6be42a4ea8b7e7d7aaf2bc32a1b44b9c7d4418e6ad8a11ecc8b717c4db094e",
+      "output_sha256": "0c408434022ed34dd5ed36de5f54f9c47bb7774aebab3ead95dc65603246fe12"
+    },
+    {
+      "path": "runtime/src/checked_cmp_flt.rs",
+      "base_sha256": "e82f7e5e49a6bb332a8fa20ec1cd64c56f404268da52f4e58863c0aeff7a32f9",
+      "output_sha256": "6ba90d79228fbb075a826e6bbe165f9631dd8a46c6acf531e4590de105a8ae71"
+    }
+  ]
+}

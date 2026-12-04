@@ -1,0 +1,30 @@
+{
+  "task": 14788,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--test",
+    "owned_engine_parity",
+    "parity::owned_guest_predicate_source::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 3,
+  "cases_per_property": 64,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796364407.6187599,
+  "seconds": 29.813,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r5-inputs.json",
+  "inputs_sha256": "30cd08dce222dff5c0d66f639574feab2106dac81162036fea7cd5088f2b7fec",
+  "log": "rust-r5-check-1.log",
+  "log_sha256": "72a211664c16829664dc4203f8737872ef9031bc2854812d5d66ca587769d31b"
+}

@@ -1,0 +1,20 @@
+{
+  "task": 14791,
+  "kind": "alpha-equivalent identifier correction",
+  "old_source_sha256": "bfa96ed4d5e7b4d943400bc3c62b96e3f476a3a8ba37bef8223783a2d939c6df",
+  "new_source_sha256": "d036a70dfddc2572554089ef86ba090482f5f3dfeb0035d836a8e5e4625bfca2",
+  "renames": {
+    "left": "lhs",
+    "right": "rhs"
+  },
+  "alpha_equivalence_checked": true,
+  "proof_bodies_changed": false,
+  "theorem_count": 3,
+  "coqc_only": "passed",
+  "canonical_gate": "pending",
+  "original_first_paid_helper_and_source_extraction_premises": "unchanged",
+  "diagnostic_script": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/proof-script-correction/coqc_only.py",
+  "diagnostic_script_sha256": "13f4def6482b3f6d235837b36bda9b370eda0f0ab2f4521e17ce49154be190e4",
+  "diagnostic_script_role": "Exact executed source. The recorded command identifies its NODE scratch location.",
+  "diagnostic_result": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/proof-script-correction/local-1/result.json"
+}

@@ -2,11 +2,11 @@
   "task": 14783,
   "public_id": "mettail-m1-complete-stored-head-admission",
   "agent_id": "codex-m1-stored-head-plan",
-  "status": "local-proof-passed-rust-pending",
+  "status": "local-proof-passed-scoped-payload-checks-passed",
   "model": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
   "model_sha256": "0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6",
   "model_status": "four local laws passed before Rust on attempt 4",
-  "implementation_status": "authorized draft pending; shared records prerequisite 14787 claimed_done at 6314fe64",
+  "implementation_status": "Applied. The three payload properties passed in the R8 mixed stage. Its unrelated forwarding failure remains a separate result.",
   "local_declarations": [
     "local_record_round_trip",
     "accepted_record_retains_exact_fields",
@@ -89,7 +89,7 @@
     {
       "name": "generated_guest_payload_records_preserve_original_observation",
       "cases": 64,
-      "status": "planned",
+      "status": "passed",
       "laws": [
         "local_record_round_trip",
         "accepted_record_retains_exact_fields",
@@ -100,12 +100,13 @@
         "All source strings, hole declaration order, piece order and repetition, source ranges, computed bounds, and position",
         "Exact free selector identity plus pretty name, and actual selector-only close to depth/slot plus pretty name",
         "Copy public Par and compare the full stored observation, without a fresh OrdVar or FltNode reconstruction"
-      ]
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
     },
     {
       "name": "generated_predicate_payload_records_preserve_original_variants",
       "cases": 64,
-      "status": "planned",
+      "status": "passed",
       "laws": [
         "local_record_round_trip",
         "accepted_record_retains_exact_fields",
@@ -116,12 +117,13 @@
         "Both quantifiers, all three QuantifiedDomain variants, all three PredArg variants",
         "Nested child order, empty and repeated lists, None versus Some(empty), i64 extrema",
         "Original structural predicate fields, with no evaluation or normalization"
-      ]
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
     },
     {
       "name": "generated_payload_records_refuse_malformed_or_unpaid_output",
       "cases": 64,
-      "status": "planned",
+      "status": "passed",
       "laws": [
         "accepted_record_retains_exact_fields"
       ],
@@ -131,7 +133,8 @@
         "Wrong optional wrapper, non-reference Rows child, out-of-frame auxiliary bound selector",
         "Exact and one-under cumulative work/bytes, late refused callback, and observed cancellation return no output"
       ],
-      "reuse_limit": "The local law proves exact successful local decoding. Existing complete worklist and first-refusal laws supply atomic publication. It does not prove a new resource controller."
+      "reuse_limit": "The local law proves exact successful local decoding. Existing complete worklist and first-refusal laws supply atomic publication. It does not prove a new resource controller.",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
     }
   ],
   "related_adoption_properties": [
@@ -350,5 +353,50 @@
     "log": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/attempt-4.log",
     "log_sha256": "e6c995b9f75ae61c96424365c35f24d296e0de8412c2ac3308635cff2c4f2081",
     "scope": "Local record inverse and original-record observations only. No Rust or new traversal result."
-  }
+  },
+  "implementation_source_index": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/implementation-source-index.json",
+  "implementation_correspondence": {
+    "schema": "StoredPayloadTag::{fixed_width,accepts,child_role} checks the concrete local record shape. Child roles retain Rows and Optional distinctions, including quantified None versus Some(empty).",
+    "native_scalars": "TheoryLiteralV1::write_content contains the unchanged literal scalar writer. runtime_literal_payload_ref contains the unchanged borrowed scalar reader. Stored scalar leaves reuse these bodies with no nominal sort prefix.",
+    "integer_bounds": "stored_scalar_matches checks actual u32/u64/usize/i64 destinations after the existing i128 native codec.",
+    "selector": "Free identity and pretty name remain exact scalar fields. Bound depth/slot use validate_stored_bound with the current frame and no nominal-sort argument.",
+    "predicate": "The record preserves original variants and child order. The nominal predicate field uses its existing mettail:guard-value/1 Opaque ABI. This declared guard sort is not an auxiliary invented sort.",
+    "atomicity": "Payload scheduling uses the same installed occurrence stack and kernel typed worklist. A field error, work/byte refusal, or observed cancellation returns no complete input/output.",
+    "limit": "Local inverse laws establish exact record observations. They do not prove a new traversal, validate arbitrary source text, reconstruct FltNode, or evaluate predicates."
+  },
+  "output_validation": {
+    "source": "rholang-runtime/src/installed_flt.rs::reflect_roots",
+    "premise": "Before the first structural output branch, the existing typed worker validates the original complete root once. It retains enclosing frames and uses current remaining work/byte ceilings plus graph class count. Converter byte charges remain separate.",
+    "scope": "No new record inverse, traversal, canonicality, or allocator theorem."
+  },
+  "test_drafts": {
+    "status": "historical initial draft snapshot; current sources and results are recorded separately",
+    "files": [
+      {
+        "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+        "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+        "sha256": "cc210a1c4c59f8cfdac398113cd0feaabe4064cd08548eaff9905a96c2cfeaf8"
+      }
+    ],
+    "patch_sha256": "0d0da3af63a535b3365c8355541e7117c7037acf5c31ed2d0999f9362bddee36"
+  },
+  "validation_result": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/result.json",
+  "current_test_sources": [
+    {
+      "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+      "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231",
+      "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be",
+      "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+    }
+  ],
+  "result_limits": [
+    "No prior proof inputs or failed test receipts are changed by this result update."
+  ]
 }

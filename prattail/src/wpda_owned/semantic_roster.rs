@@ -480,20 +480,21 @@ fn synthetic_variant(
             }
             Variant::MApply(*domain)
         },
-        SyntheticRole::Lam => {
+        SyntheticRole::Lam | SyntheticRole::MLam => {
+            let multiple = role == SyntheticRole::MLam;
             if fields.as_slice()
                 != [SourceSemanticField {
-                    kind: SourceSemanticFieldKind::Scope {
-                        domain: home,
-                        body: home,
-                        multiple: false,
-                    },
+                    kind: SourceSemanticFieldKind::Scope { domain: home, body: home, multiple },
                     optional: false,
                 }]
             {
                 return None;
             }
-            Variant::Lam(home)
+            if multiple {
+                Variant::MLam(home)
+            } else {
+                Variant::Lam(home)
+            }
         },
         _ => return None,
     };

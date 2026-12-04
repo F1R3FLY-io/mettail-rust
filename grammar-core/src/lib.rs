@@ -17,6 +17,7 @@ mod core;
 mod cost_image;
 mod dynamic;
 mod finite_grade_projection;
+mod flt_validation;
 pub mod guest_body;
 mod host_compound_profile;
 mod image;
@@ -25,10 +26,11 @@ mod language_core;
 mod stored_layout;
 pub use stored_layout::{
     SourceSemanticField, SourceSemanticFieldKind, StoredLayout, StoredLayoutField,
-    StoredLayoutOrigin, StoredLayoutRole,
+    StoredLayoutOrigin, StoredLayoutRole, StoredPayloadAtom, StoredPayloadRole, StoredPayloadTag,
 };
 mod lexical_selection;
 mod literal_name;
+pub mod native_comparison;
 mod native_kind;
 mod native_type;
 pub mod native_variable;
@@ -69,6 +71,7 @@ pub use core::*;
 pub use cost_image::*;
 pub use dynamic::*;
 pub use finite_grade_projection::*;
+pub use flt_validation::*;
 pub use guest_body::{GuestBodyData, GuestBodyHole, GuestBodyPiece, GuestBodySourceRange};
 pub use host_compound_profile::*;
 pub use image::*;

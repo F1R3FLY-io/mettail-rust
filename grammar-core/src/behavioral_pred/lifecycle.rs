@@ -5,7 +5,9 @@
 //! silently regaining a call-stack traversal through a derived trait or a
 //! seemingly harmless utility method.
 
-use super::{BehavioralPred, PredArg, QuantifiedDomain, Quantifier};
+use super::{comparison, BehavioralPred, PredArg, QuantifiedDomain, Quantifier};
+use crate::dynamic::comparison::{admit, bytes_work, leaf};
+use crate::{RuntimeSourceComparisonError as ComparisonError, RuntimeSourceComparisonSite as Site};
 use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::fmt;
@@ -348,75 +350,153 @@ fn variant_rank(pred: &BehavioralPred) -> u8 {
     }
 }
 
+fn reserve_pairs<const ACCOUNTED: bool, E>(
+    work: &mut Vec<(&BehavioralPred, &BehavioralPred)>,
+    count: usize,
+    reserve: &mut impl FnMut(Site) -> Result<(), E>,
+) -> Result<(), ComparisonError<E>> {
+    if ACCOUNTED {
+        admit(reserve, Site::ReservePairs(count))?;
+        work.try_reserve_exact(count)
+            .map_err(|_| ComparisonError::Allocation)?;
+    }
+    Ok(())
+}
+
+pub(super) fn compare<const ACCOUNTED: bool, E>(
+    root: &BehavioralPred,
+    other: &BehavioralPred,
+    reserve: &mut impl FnMut(Site) -> Result<(), E>,
+) -> Result<bool, ComparisonError<E>> {
+    let mut work = if ACCOUNTED {
+        let mut work = Vec::new();
+        reserve_pairs::<ACCOUNTED, E>(&mut work, 1, reserve)?;
+        admit(reserve, Site::PushPair)?;
+        work.push((root, other));
+        work
+    } else {
+        vec![(root, other)]
+    };
+    loop {
+        if ACCOUNTED {
+            if work.is_empty() {
+                break;
+            }
+            admit(reserve, Site::PopPair)?;
+        }
+        let Some((left, right)) = work.pop() else {
+            break;
+        };
+        if ACCOUNTED {
+            admit(reserve, Site::InspectPair)?;
+        }
+        match (left, right) {
+            (BehavioralPred::Top, BehavioralPred::Top) => {},
+            (
+                BehavioralPred::RelationQuery {
+                    relation_name: left_name,
+                    args: left_args,
+                    negated: left_negated,
+                },
+                BehavioralPred::RelationQuery {
+                    relation_name: right_name,
+                    args: right_args,
+                    negated: right_negated,
+                },
+            ) if leaf::<ACCOUNTED, _, _>(left_name, right_name, reserve, |_| {
+                bytes_work(left_name.len(), right_name.len())
+            })? && leaf::<ACCOUNTED, _, _>(left_args, right_args, reserve, |reserve| {
+                comparison::arguments(left_args, right_args, reserve)
+            })? && leaf::<ACCOUNTED, _, _>(left_negated, right_negated, reserve, |_| {
+                Ok(2)
+            })? => {},
+            (
+                BehavioralPred::Quantified {
+                    quantifier: left_quantifier,
+                    var: left_var,
+                    domain: left_domain,
+                    body: left_body,
+                },
+                BehavioralPred::Quantified {
+                    quantifier: right_quantifier,
+                    var: right_var,
+                    domain: right_domain,
+                    body: right_body,
+                },
+            ) if leaf::<ACCOUNTED, _, _>(left_quantifier, right_quantifier, reserve, |_| {
+                Ok(2)
+            })? && leaf::<ACCOUNTED, _, _>(left_var, right_var, reserve, |_| {
+                bytes_work(left_var.len(), right_var.len())
+            })? && leaf::<ACCOUNTED, _, _>(
+                left_domain,
+                right_domain,
+                reserve,
+                |reserve| comparison::domain(left_domain, right_domain, reserve),
+            )? =>
+            {
+                reserve_pairs::<ACCOUNTED, E>(&mut work, 1, reserve)?;
+                if ACCOUNTED {
+                    admit(reserve, Site::PushPair)?;
+                }
+                work.push((left_body, right_body))
+            },
+            (
+                BehavioralPred::AcMatch {
+                    bag: left_bag,
+                    elements: left_elements,
+                    rest: left_rest,
+                },
+                BehavioralPred::AcMatch {
+                    bag: right_bag,
+                    elements: right_elements,
+                    rest: right_rest,
+                },
+            ) if leaf::<ACCOUNTED, _, _>(left_bag, right_bag, reserve, |_| {
+                comparison::argument(left_bag, right_bag)
+            })? && leaf::<ACCOUNTED, _, _>(
+                left_elements,
+                right_elements,
+                reserve,
+                |reserve| comparison::arguments(left_elements, right_elements, reserve),
+            )? && leaf::<ACCOUNTED, _, _>(left_rest, right_rest, reserve, |_| {
+                comparison::optional_text(left_rest, right_rest)
+            })? => {},
+            (BehavioralPred::And(left_a, left_b), BehavioralPred::And(right_a, right_b))
+            | (BehavioralPred::Or(left_a, left_b), BehavioralPred::Or(right_a, right_b))
+            | (
+                BehavioralPred::Implies(left_a, left_b),
+                BehavioralPred::Implies(right_a, right_b),
+            ) => {
+                reserve_pairs::<ACCOUNTED, E>(&mut work, 2, reserve)?;
+                if ACCOUNTED {
+                    admit(reserve, Site::PushPair)?;
+                }
+                work.push((left_b, right_b));
+                if ACCOUNTED {
+                    admit(reserve, Site::PushPair)?;
+                }
+                work.push((left_a, right_a));
+            },
+            (BehavioralPred::Not(left), BehavioralPred::Not(right)) => {
+                reserve_pairs::<ACCOUNTED, E>(&mut work, 1, reserve)?;
+                if ACCOUNTED {
+                    admit(reserve, Site::PushPair)?;
+                }
+                work.push((left, right));
+            },
+            _ => return Ok(false),
+        }
+    }
+    Ok(true)
+}
+
 impl PartialEq for BehavioralPred {
     fn eq(&self, other: &Self) -> bool {
-        let mut work = vec![(self, other)];
-        while let Some((left, right)) = work.pop() {
-            match (left, right) {
-                (BehavioralPred::Top, BehavioralPred::Top) => {},
-                (
-                    BehavioralPred::RelationQuery {
-                        relation_name: left_name,
-                        args: left_args,
-                        negated: left_negated,
-                    },
-                    BehavioralPred::RelationQuery {
-                        relation_name: right_name,
-                        args: right_args,
-                        negated: right_negated,
-                    },
-                ) if left_name == right_name
-                    && left_args == right_args
-                    && left_negated == right_negated => {},
-                (
-                    BehavioralPred::Quantified {
-                        quantifier: left_quantifier,
-                        var: left_var,
-                        domain: left_domain,
-                        body: left_body,
-                    },
-                    BehavioralPred::Quantified {
-                        quantifier: right_quantifier,
-                        var: right_var,
-                        domain: right_domain,
-                        body: right_body,
-                    },
-                ) if left_quantifier == right_quantifier
-                    && left_var == right_var
-                    && left_domain == right_domain =>
-                {
-                    work.push((left_body, right_body))
-                },
-                (
-                    BehavioralPred::AcMatch {
-                        bag: left_bag,
-                        elements: left_elements,
-                        rest: left_rest,
-                    },
-                    BehavioralPred::AcMatch {
-                        bag: right_bag,
-                        elements: right_elements,
-                        rest: right_rest,
-                    },
-                ) if left_bag == right_bag
-                    && left_elements == right_elements
-                    && left_rest == right_rest => {},
-                (BehavioralPred::And(left_a, left_b), BehavioralPred::And(right_a, right_b))
-                | (BehavioralPred::Or(left_a, left_b), BehavioralPred::Or(right_a, right_b))
-                | (
-                    BehavioralPred::Implies(left_a, left_b),
-                    BehavioralPred::Implies(right_a, right_b),
-                ) => {
-                    work.push((left_b, right_b));
-                    work.push((left_a, right_a));
-                },
-                (BehavioralPred::Not(left), BehavioralPred::Not(right)) => {
-                    work.push((left, right));
-                },
-                _ => return false,
-            }
+        match compare::<false, std::convert::Infallible>(self, other, &mut |_| Ok(())) {
+            Ok(answer) => answer,
+            Err(ComparisonError::Admission(error)) => match error {},
+            Err(_) => unreachable!("unadmitted equality cannot return an admission error"),
         }
-        true
     }
 }
 

@@ -109,4 +109,70 @@ Proof.
   all: apply Nat.eqb_eq in Hkind; inversion Hpresence; auto.
 Qed.
 
+Section StoredDispatch.
+
+Context {Observed Rule : Type}.
+
+Fixpoint observe_stored_contexts (is_outer : Observed -> bool)
+    (seen : bool) (checks : list Observed) : bool :=
+  match checks with
+  | [] => seen
+  | current :: remaining =>
+      observe_stored_contexts is_outer (seen || is_outer current) remaining
+  end.
+
+Inductive StoredMatchRoute :=
+| StoredHorn (selected : list Rule)
+| OriginalPositional (selected : list Rule).
+
+Definition dispatch_validation (validation : option bool)
+    (selected original : list Rule) : option StoredMatchRoute :=
+  match validation with
+  | None => None
+  | Some true => Some (StoredHorn selected)
+  | Some false => Some (OriginalPositional original)
+  end.
+
+Theorem completed_observation_has_exact_stored_flag :
+  forall is_outer checks seen,
+  observe_stored_contexts is_outer seen checks =
+    (seen || existsb is_outer checks).
+Proof.
+  intros is_outer checks. induction checks as [|current remaining IH]; intros seen.
+  - destruct seen; reflexivity.
+  - cbn [observe_stored_contexts existsb]. rewrite IH.
+    destruct seen, (is_outer current); reflexivity.
+Qed.
+
+Theorem checked_observation_selects_exact_dispatch :
+  forall is_outer required checks selected original,
+  (forall current, In current required -> In current checks) ->
+  (forall current, In current required -> is_outer current = true ->
+    dispatch_validation
+      (Some (observe_stored_contexts is_outer false checks)) selected original =
+    Some (StoredHorn selected)) /\
+  ((forall current, In current checks -> is_outer current = false) ->
+    dispatch_validation
+      (Some (observe_stored_contexts is_outer false checks)) selected original =
+    Some (OriginalPositional original)) /\
+  dispatch_validation None selected original = None.
+Proof.
+  intros is_outer required checks selected original Covered.
+  rewrite !completed_observation_has_exact_stored_flag. cbn [orb].
+  split.
+  - intros current Member Outer.
+    assert (Found : existsb is_outer checks = true).
+    { apply existsb_exists. exists current. split; [apply Covered; exact Member|exact Outer]. }
+    rewrite Found. reflexivity.
+  - split.
+    + intros Ordinary.
+      destruct (existsb is_outer checks) eqn:Found; [|reflexivity].
+      apply existsb_exists in Found as [current [Member Outer]].
+      rewrite (Ordinary current Member) in Outer. discriminate.
+    + reflexivity.
+
+Qed.
+
+End StoredDispatch.
+
 End CompleteStoredHeadAdmission.

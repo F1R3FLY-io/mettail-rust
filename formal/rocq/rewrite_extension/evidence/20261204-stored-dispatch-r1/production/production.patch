@@ -1,0 +1,296 @@
+diff --git a/dovetail-runtime/src/semantic_transition_kernel.rs b/dovetail-runtime/src/semantic_transition_kernel.rs
+--- a/dovetail-runtime/src/semantic_transition_kernel.rs
++++ b/dovetail-runtime/src/semantic_transition_kernel.rs
+@@ -2301,7 +2301,7 @@
+         let mut stats = SetAutomatonStats::default();
+         let decision = (|| {
+             let TransitionRuleMatchRequest { image, egraph, root, limits, input_sort } = request;
+-            let (validation, validation_work) = validate_ground_term_accounted(
++            let (validation, validation_work) = validate_ground_term_observation_accounted(
+                 image,
+                 egraph,
+                 root,
+@@ -2315,18 +2315,21 @@
+                 &mut is_cancelled,
+             );
+             work = validation_work;
+-            if let Err(reason) = validation {
+-                return match reason {
+-                    SemanticMatchUndetermined::InvalidImageEvidence => {
+-                        SemanticMatchDecision::Refuted(SemanticMatchRefutation::RequestRejected)
+-                    },
+-                    reason => SemanticMatchDecision::Undetermined {
+-                        reason,
+-                        work,
+-                        stats: SetAutomatonStats::default(),
+-                    },
+-                };
+-            }
++            let has_stored_outer = match validation {
++                Ok(observed) => observed,
++                Err(reason) => {
++                    return match reason {
++                        SemanticMatchUndetermined::InvalidImageEvidence => {
++                            SemanticMatchDecision::Refuted(SemanticMatchRefutation::RequestRejected)
++                        },
++                        reason => SemanticMatchDecision::Undetermined {
++                            reason,
++                            work,
++                            stats: SetAutomatonStats::default(),
++                        },
++                    };
++                },
++            };
+             let Some(remaining_work) = limits.work.checked_sub(validation_work) else {
+                 return SemanticMatchDecision::Undetermined {
+                     reason: SemanticMatchUndetermined::InvalidImageEvidence,
+@@ -2335,41 +2338,46 @@
+                 };
+             };
+ 
+-            let scan = match self.transition_automaton.search_eclass_bounded(
+-                egraph,
+-                root,
+-                remaining_work,
+-                &mut is_cancelled,
+-            ) {
+-                Ok(scan) => scan,
+-                Err(failure) => {
+-                    stats = failure.stats;
+-                    let Some(total) = validation_work.checked_add(failure.work) else {
++            let (scanned_matches, scan_stats) = if has_stored_outer {
++                (Vec::new(), SetAutomatonStats::default())
++            } else {
++                let scan = match self.transition_automaton.search_eclass_bounded(
++                    egraph,
++                    root,
++                    remaining_work,
++                    &mut is_cancelled,
++                ) {
++                    Ok(scan) => scan,
++                    Err(failure) => {
++                        stats = failure.stats;
++                        let Some(total) = validation_work.checked_add(failure.work) else {
++                            return SemanticMatchDecision::Undetermined {
++                                reason: SemanticMatchUndetermined::InvalidImageEvidence,
++                                work: validation_work,
++                                stats: failure.stats,
++                            };
++                        };
++                        work = total;
+                         return SemanticMatchDecision::Undetermined {
+-                            reason: SemanticMatchUndetermined::InvalidImageEvidence,
+-                            work: validation_work,
++                            reason: semantic_stop_reason(failure.reason),
++                            work,
+                             stats: failure.stats,
+                         };
+-                    };
+-                    work = total;
+-                    return SemanticMatchDecision::Undetermined {
+-                        reason: semantic_stop_reason(failure.reason),
+-                        work,
+-                        stats: failure.stats,
+-                    };
+-                },
++                    },
++                };
++
++                // Capture completed scan work before any fallible rule selection or allocation.
++                if let Err(reason) = absorb_matcher_accounting(
++                    &mut work,
++                    limits.work,
++                    &mut stats,
++                    scan.work,
++                    scan.run.stats,
++                ) {
++                    return SemanticMatchDecision::Undetermined { reason, work, stats };
++                }
++                (scan.run.matches, scan.run.stats)
+             };
+-
+-            // Capture completed scan work before any fallible rule selection or allocation.
+-            if let Err(reason) = absorb_matcher_accounting(
+-                &mut work,
+-                limits.work,
+-                &mut stats,
+-                scan.work,
+-                scan.run.stats,
+-            ) {
+-                return SemanticMatchDecision::Undetermined { reason, work, stats };
+-            }
+             // The rule-selection scan and entries-by-rule table are full-image
+             // work even when the requested relation contains few rules.
+             let Some(preparation) = u64::try_from(image.rules.len())
+@@ -2403,7 +2411,7 @@
+                             return SemanticMatchDecision::Undetermined {
+                                 reason: SemanticMatchUndetermined::InvalidImageEvidence,
+                                 work,
+-                                stats: scan.run.stats,
++                                stats: scan_stats,
+                             };
+                         };
+                         selected_count = next;
+@@ -2413,7 +2421,7 @@
+                         return SemanticMatchDecision::Undetermined {
+                             reason,
+                             work,
+-                            stats: scan.run.stats,
++                            stats: scan_stats,
+                         };
+                     },
+                 }
+@@ -2426,7 +2434,7 @@
+                 return SemanticMatchDecision::Undetermined {
+                     reason: SemanticMatchUndetermined::AllocationFailed,
+                     work,
+-                    stats: scan.run.stats,
++                    stats: scan_stats,
+                 };
+             }
+             entries_by_rule.extend((0..image.rules.len()).map(|_| None));
+@@ -2435,14 +2443,14 @@
+                     return SemanticMatchDecision::Undetermined {
+                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
+                         work,
+-                        stats: scan.run.stats,
++                        stats: scan_stats,
+                     };
+                 };
+                 if slot.replace(entry).is_some() {
+                     return SemanticMatchDecision::Undetermined {
+                         reason: SemanticMatchUndetermined::InvalidImageEvidence,
+                         work,
+-                        stats: scan.run.stats,
++                        stats: scan_stats,
+                     };
+                 }
+             }
+@@ -2457,7 +2465,7 @@
+                     stats,
+                 };
+             }
+-            for matched in scan.run.matches {
++            for matched in scanned_matches {
+                 if is_cancelled() {
+                     return SemanticMatchDecision::Undetermined {
+                         reason: SemanticMatchUndetermined::Cancelled,
+@@ -2562,7 +2570,7 @@
+                         stats,
+                     };
+                 };
+-                if entry.is_some() {
++                if entry.is_some() && !has_stored_outer {
+                     continue;
+                 }
+                 let mut evaluator = HornEvaluator {
+@@ -2931,9 +2939,10 @@
+                         stats: SetAutomatonStats::default(),
+                     };
+                 }
++                let mut has_stored_outer = false;
+                 for (&argument, &sort) in arguments.iter().zip(&declaration.arguments) {
+-                    match evaluator.validate_ground_term(argument, sort) {
+-                        Ok(()) => {},
++                    match evaluator.validate_ground_term_observation(argument, sort) {
++                        Ok(observed) => has_stored_outer |= observed,
+                         Err(SemanticMatchUndetermined::InvalidImageEvidence) => {
+                             return SemanticJudgmentDecision::Refuted(
+                                 SemanticMatchRefutation::RequestRejected,
+@@ -3075,9 +3084,12 @@
+                         };
+                     }
+ 
+-                    let candidate_rules = match evaluator
+-                        .ground_arguments(&goal, &branch.substitution)
+-                    {
++                    let accelerated_arguments = if has_stored_outer {
++                        Ok(None)
++                    } else {
++                        evaluator.ground_arguments(&goal, &branch.substitution)
++                    };
++                    let candidate_rules = match accelerated_arguments {
+                         Ok(Some(ground_arguments)) => {
+                             let Some(remaining) = limits.work.checked_sub(evaluator.work) else {
+                                 return SemanticJudgmentDecision::Undetermined {
+@@ -7728,6 +7740,30 @@
+ where
+     C: FnMut() -> bool,
+ {
++    let (result, work) = validate_ground_term_observation_accounted(
++        image,
++        egraph,
++        root,
++        sort,
++        limits,
++        initial_work,
++        is_cancelled,
++    );
++    (result.map(|_| ()), work)
++}
++
++fn validate_ground_term_observation_accounted<C>(
++    image: &TheorySemanticImageV1,
++    egraph: &EGraph<FramedSemanticOperator>,
++    root: EClassId,
++    sort: TheorySortId,
++    limits: SemanticInputLimits,
++    initial_work: u64,
++    is_cancelled: C,
++) -> (Result<bool, SemanticMatchUndetermined>, u64)
++where
++    C: FnMut() -> bool,
++{
+     let mut validator = HornEvaluator {
+         image,
+         egraph,
+@@ -7744,7 +7780,7 @@
+         derived_collections: Vec::new(),
+         next_activation: 0,
+     };
+-    let result = validator.validate_ground_term(root, sort);
++    let result = validator.validate_ground_term_observation(root, sort);
+     (result, validator.work)
+ }
+ 
+@@ -8901,6 +8937,15 @@
+         root: EClassId,
+         sort: TheorySortId,
+     ) -> Result<(), SemanticMatchUndetermined> {
++        self.validate_ground_term_observation(root, sort)
++            .map(|_| ())
++    }
++
++    fn validate_ground_term_observation(
++        &mut self,
++        root: EClassId,
++        sort: TheorySortId,
++    ) -> Result<bool, SemanticMatchUndetermined> {
+         let mut pending = Vec::new();
+         pending
+             .try_reserve_exact(1)
+@@ -8908,6 +8953,7 @@
+         pending.push((self.egraph.find(root), StoredFieldObligation::Nominal(sort), None));
+         let mut frames: Vec<StoredScopeFrame> = Vec::new();
+         let mut visited = BTreeSet::new();
++        let mut has_stored_outer = false;
+         while let Some((class, obligation, current_frame)) = pending.pop() {
+             self.charge()?;
+             if !visited.insert((class, obligation, current_frame)) {
+@@ -9039,6 +9085,7 @@
+                                 .ok_or(SemanticMatchUndetermined::InvalidImageEvidence)?;
+                             self.charge_units(node.children.len())?;
+                             self.stored_outer_arguments(layout, sort, &node.children)?;
++                            has_stored_outer = true;
+                             pending
+                                 .try_reserve(node.children.len())
+                                 .map_err(|_| SemanticMatchUndetermined::AllocationFailed)?;
+@@ -9130,7 +9177,7 @@
+                 },
+             }
+         }
+-        Ok(())
++        Ok(has_stored_outer)
+     }
+ 
+     fn occurs(

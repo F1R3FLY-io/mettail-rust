@@ -78,8 +78,36 @@ pub(super) fn unadmitted<T>(
     }
 }
 
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub enum RuntimeSourceSelector<'a> {
+    Free(&'a FreeVar<String>),
+    Bound(BoundVar<String>),
+}
+
+impl RuntimeSourceSelector<'_> {
+    pub fn as_var(&self) -> moniker::Var<&str> {
+        match self {
+            Self::Free(variable) => moniker::Var::Free(FreeVar {
+                unique_id: variable.unique_id,
+                pretty_name: variable.pretty_name.as_deref(),
+            }),
+            Self::Bound(variable) => moniker::Var::Bound(BoundVar {
+                scope: variable.scope,
+                binder: variable.binder,
+                pretty_name: variable.pretty_name.as_deref(),
+            }),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum RuntimeSourceViewValue<'a> {
+    GuestBody {
+        capture: &'a GuestBodyData,
+        selector: RuntimeSourceSelector<'a>,
+        bounds: FltTemplateBounds,
+    },
+    Predicate(&'a BehavioralPred),
     Term {
         origin: Option<&'a RuntimeSourceOrigin>,
         category: CategoryId,
@@ -288,13 +316,12 @@ impl<'a> RuntimeSourceView<'a> {
         }
     }
 
-    fn variable<E>(
+    fn selector<E>(
         &self,
-        category: CategoryId,
         variable: &'a FreeVar<String>,
         mut frame: Option<usize>,
         admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
-    ) -> Result<RuntimeSourceViewValue<'a>, RuntimeSourceViewAdmissionError<E>> {
+    ) -> Result<RuntimeSourceSelector<'a>, RuntimeSourceViewAdmissionError<E>> {
         let mut state = ScopeState::new();
         while let Some(index) = frame {
             admit_view(admit, RuntimeSourceViewSite::ReadFrame)?;
@@ -315,7 +342,7 @@ impl<'a> RuntimeSourceView<'a> {
                 },
             )?;
             if let Some(variable) = current.binders.call(state, variable) {
-                return Ok(RuntimeSourceViewValue::BoundVariable { category, variable });
+                return Ok(RuntimeSourceSelector::Bound(variable));
             }
             frame = current.parent;
             if frame.is_some() {
@@ -325,7 +352,7 @@ impl<'a> RuntimeSourceView<'a> {
                 state = state.incr();
             }
         }
-        Ok(RuntimeSourceViewValue::FreeVariable { category, variable })
+        Ok(RuntimeSourceSelector::Free(variable))
     }
 
     fn step<E>(
@@ -344,6 +371,20 @@ impl<'a> RuntimeSourceView<'a> {
                     admit_view(admit, RuntimeSourceViewSite::ReadSource)?;
                     let node = source.node();
                     match &node.kind {
+                        RuntimeSourceKind::GuestBody { capture, selector, bounds } => {
+                            let selector = self.selector(selector, frame, admit)?;
+                            return self.leaf(
+                                RuntimeSourceViewValue::GuestBody {
+                                    capture,
+                                    selector,
+                                    bounds: *bounds,
+                                },
+                                admit,
+                            );
+                        },
+                        RuntimeSourceKind::Predicate(predicate) => {
+                            return self.leaf(RuntimeSourceViewValue::Predicate(predicate), admit);
+                        },
                         RuntimeSourceKind::Leaf { syntax, value } => {
                             let value = if projection.is_value() { value } else { syntax };
                             self.push(Task::Dynamic(value, Some(&node.origin), frame), admit)?;
@@ -514,7 +555,20 @@ impl<'a> RuntimeSourceView<'a> {
                             );
                         },
                         DynamicValue::NativeVariable { category, variable } => {
-                            let value = self.variable(*category, variable, frame, admit)?;
+                            let value = match self.selector(variable, frame, admit)? {
+                                RuntimeSourceSelector::Free(variable) => {
+                                    RuntimeSourceViewValue::FreeVariable {
+                                        category: *category,
+                                        variable,
+                                    }
+                                },
+                                RuntimeSourceSelector::Bound(variable) => {
+                                    RuntimeSourceViewValue::BoundVariable {
+                                        category: *category,
+                                        variable,
+                                    }
+                                },
+                            };
                             return self.leaf(value, admit);
                         },
                         DynamicValue::Text(value) => {

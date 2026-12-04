@@ -1,0 +1,33 @@
+{
+  "task": 14789,
+  "name": "producer-and-copy-controls",
+  "expected_tests": 2,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "prattail",
+    "--lib",
+    "--",
+    "grammar_core_bridge::tests::compile_time_frontend_reaches_grammar_core_without_source_actions",
+    "wpda_rule_analysis::synthetic::fallible_tests::fallible_synthesis_collection_split_is_once_and_moved_metadata_is_not_copied_again",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796371954.598582,
+  "seconds": 75.526,
+  "exit_code": 0,
+  "passed": 2,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 0.00s"
+  ],
+  "inputs": "rust-r8-inputs.json",
+  "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+  "log": "rust-r8-check-1.log",
+  "log_sha256": "52039d1768b39e62b2e18be12c1ecc8b6d597cccb52b7c434e8728cbedb128bb"
+}

@@ -10,18 +10,20 @@ use models::rhoapi::expr::ExprInstance::EListBody;
 use proptest::prelude::*;
 use prost::Message;
 
-use super::argument_plan_tests::{base, function_pair, pair_index, set_occurrences};
+use super::argument_plan_tests::{
+    base, complete_source_layouts, function_pair, pair_index, set_occurrences,
+};
 use super::*;
 use crate::language_install::tests::{install_binding_core, pair_value};
 
 const WORK: u64 = 20_000_000;
 const BYTES: usize = 20_000_000;
 
-fn limits() -> SemanticInputLimits {
+pub(super) fn limits() -> SemanticInputLimits {
     SemanticInputLimits { work: WORK, nodes: 10_000, bytes: BYTES }
 }
 
-fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId {
+pub(super) fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId {
     TheorySortId(
         installed
             .language_core()
@@ -33,15 +35,15 @@ fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId {
     )
 }
 
-fn owner(installed: &InstalledLanguage) -> String {
+pub(super) fn owner(installed: &InstalledLanguage) -> String {
     crate::language_install::grammar_fingerprint_label(installed.commitment().language_fingerprint)
 }
 
-fn copied(par: &Par) -> Par {
+pub(super) fn copied(par: &Par) -> Par {
     Par::decode(par.encode_to_vec().as_slice()).unwrap()
 }
 
-fn field<C: FnMut() -> bool>(
+pub(super) fn field<C: FnMut() -> bool>(
     context: &ReflectedPositionalContext<'_>,
     head: ReflectedStoredField,
     children: Vec<(Par, bool)>,
@@ -204,10 +206,11 @@ fn mapping_core(order: &[usize], fields: Vec<FieldSource>) -> LanguageCoreV1 {
         .unwrap()
         .domain[1] = "StoredOtherFunction".into();
     set_occurrences(&mut core, index, order, fields);
+    complete_source_layouts(&mut core);
     core
 }
 
-fn forwarding_core() -> LanguageCoreV1 {
+pub(super) fn forwarding_core() -> LanguageCoreV1 {
     let text = |value: &str| RhoValue::String(value.into());
     let mut value =
         pair_value("StoredForwarding", RhoValue::List(vec![text("Construct"), text("Reduce")]));

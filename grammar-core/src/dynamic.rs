@@ -1,3 +1,6 @@
+pub(crate) mod comparison;
+pub use comparison::{RuntimeSourceComparisonError, RuntimeSourceComparisonSite};
+
 use crate::{
     is_canonical_big_rational, is_canonical_signed_big_endian, CategoryId, CollectionKind,
     ConstructorId, EvaluationMode, NativeEvaluation, RuntimeSource, RuntimeSourceHead,
@@ -389,7 +392,9 @@ impl DynamicValue {
                                     .map(|index| Task::RawField(source, index, projection)),
                             );
                         },
-                        RuntimeSourceKind::Action { .. } => {
+                        RuntimeSourceKind::Action { .. }
+                        | RuntimeSourceKind::GuestBody { .. }
+                        | RuntimeSourceKind::Predicate(_) => {
                             values.push(Self::Source { source: source.clone(), projection });
                         },
                         RuntimeSourceKind::Collection {
@@ -479,6 +484,12 @@ impl DynamicValue {
 
 #[derive(PartialEq, Eq, Hash)]
 enum ExactViewEvent<'a> {
+    GuestBody(
+        &'a crate::GuestBodyData,
+        crate::RuntimeSourceSelector<'a>,
+        crate::FltTemplateBounds,
+    ),
+    Predicate(&'a crate::BehavioralPred),
     Term(CategoryId, RuntimeSourceHead, SourceSpan, usize),
     Sequence(usize),
     Collection(CollectionKind, usize),
@@ -507,6 +518,10 @@ fn exact_event(
         Err(error) => ExactViewEvent::Error(error),
         Ok(RuntimeSourceViewEvent::End) => ExactViewEvent::End,
         Ok(RuntimeSourceViewEvent::Value(value)) => match value {
+            V::GuestBody { capture, selector, bounds } => {
+                ExactViewEvent::GuestBody(capture, selector, bounds)
+            },
+            V::Predicate(predicate) => ExactViewEvent::Predicate(predicate),
             V::Term { category, head, span, fields, .. } => {
                 ExactViewEvent::Term(category, head, span, fields)
             },
@@ -892,6 +907,8 @@ enum SemanticFlatNodeV1 {
         scope: u32,
         binder: u32,
     },
+    GuestBody(Vec<u8>),
+    Predicate(Vec<u8>),
 }
 
 impl SemanticFlatValueV1 {
@@ -931,6 +948,22 @@ impl SemanticFlatValueV1 {
     ) -> Result<SemanticFlatNodeV1, DynamicValueEncodingError> {
         use RuntimeSourceViewValue as V;
         Ok(match value {
+            V::GuestBody { capture, selector, bounds } => {
+                let mut key = mettail_semantic_key::FramedSemanticKeyHasher::default();
+                crate::hash_flt_structural(
+                    capture,
+                    &selector.as_var(),
+                    bounds,
+                    capture.position,
+                    &mut key,
+                );
+                SemanticFlatNodeV1::GuestBody(key.into_key())
+            },
+            V::Predicate(predicate) => {
+                let mut key = mettail_semantic_key::FramedSemanticKeyHasher::default();
+                predicate.hash(&mut key);
+                SemanticFlatNodeV1::Predicate(key.into_key())
+            },
             V::Term {
                 category,
                 head: RuntimeSourceHead::Constructor(constructor),
@@ -946,6 +979,7 @@ impl SemanticFlatValueV1 {
                     RuntimeSourceHead::Apply { domain } => (0, domain),
                     RuntimeSourceHead::MApply { domain } => (1, domain),
                     RuntimeSourceHead::Lam { domain } => (2, domain),
+                    RuntimeSourceHead::MLam { domain } => (3, domain),
                     RuntimeSourceHead::Constructor(_) => unreachable!(),
                 };
                 SemanticFlatNodeV1::Synthetic {

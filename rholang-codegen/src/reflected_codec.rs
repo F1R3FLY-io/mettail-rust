@@ -4,6 +4,15 @@
 //! closed adapter adds canonical nominal enrollment; it does not tighten the
 //! more general existing admission policy or parse another source language.
 
+use std::fmt::Write;
+
+use mettail_grammar_core::{
+    is_canonical_big_rational, is_canonical_signed_big_endian, CollectionKind, DynamicValue,
+    PathMapModeV1, StoredPayloadTag,
+};
+use models::rhoapi::Par;
+use prost::Message;
+
 use crate::dynamic_admission::{
     decode_boolean_label, decode_hex_into, decode_integer_label, decode_private_tag,
     positional_children, positional_parts, private_tag_bytes, text_label_payload,
@@ -13,12 +22,6 @@ use crate::dynamic_reflection::{
     BIGRAT_LABEL, BOOLEAN_LABEL, FIXED_POINT_LABEL, INTEGER_LABEL, TEXT_LABEL,
 };
 use crate::{ground_marker_tag_par, parse_reflected_tag, REFLECTED_TERM_ABI_PREFIX};
-use mettail_grammar_core::{
-    is_canonical_big_rational, is_canonical_signed_big_endian, DynamicValue,
-};
-use models::rhoapi::Par;
-use prost::Message;
-use std::fmt::Write;
 
 /// A scoped borrow of cumulative caller work and a decreasing payload allowance.
 ///
@@ -112,6 +115,12 @@ impl<'a, C: FnMut() -> bool> ReflectedCodecBudget<'a, C> {
 pub enum ReflectedStoredField {
     Scope { multiple: bool, arity: u32 },
     Bound { depth: u32, slot: u32 },
+    Outer { layout: u32 },
+    Optional { present: bool },
+    Payload(StoredPayloadTag),
+    Collection(CollectionKind),
+    Product,
+    PathMapMode(PathMapModeV1),
 }
 
 impl ReflectedStoredField {
@@ -135,6 +144,32 @@ impl ReflectedStoredField {
                 depth: decimal(depth)?,
                 slot: decimal(slot)?,
             })
+        } else if let Some(layout) = label.strip_prefix("^stored/1/") {
+            Some(Self::Outer { layout: decimal(layout)? })
+        } else if label == "^optional/1/0" {
+            Some(Self::Optional { present: false })
+        } else if label == "^optional/1/1" {
+            Some(Self::Optional { present: true })
+        } else if let Some(tag) = label.strip_prefix("^payload/1/") {
+            Some(Self::Payload(StoredPayloadTag::from_code(u8::try_from(decimal(tag)?).ok()?)?))
+        } else if let Some(kind) = label.strip_prefix("^collection/1/") {
+            Some(Self::Collection(match decimal(kind)? {
+                0 => CollectionKind::Bag,
+                1 => CollectionKind::Set,
+                2 => CollectionKind::List,
+                3 => CollectionKind::Map,
+                4 => CollectionKind::PathMap,
+                _ => return None,
+            }))
+        } else if label == "^product/1" {
+            Some(Self::Product)
+        } else if let Some(mode) = label.strip_prefix("^pathmap-mode/1/") {
+            Some(Self::PathMapMode(match decimal(mode)? {
+                0 => PathMapModeV1::NeutralEmpty,
+                1 => PathMapModeV1::Set,
+                2 => PathMapModeV1::Map,
+                _ => return None,
+            }))
         } else {
             None
         }
@@ -148,6 +183,12 @@ impl ReflectedStoredField {
         let length = match self {
             Self::Scope { arity, .. } => "^scope/1/0/".len() + digits(arity),
             Self::Bound { depth, slot } => "^bound/1/".len() + digits(depth) + 1 + digits(slot),
+            Self::Outer { layout } => "^stored/1/".len() + digits(layout),
+            Self::Optional { .. } => "^optional/1/0".len(),
+            Self::Payload(tag) => "^payload/1/".len() + digits(u32::from(tag as u8)),
+            Self::Collection(_) => "^collection/1/0".len(),
+            Self::Product => "^product/1".len(),
+            Self::PathMapMode(_) => "^pathmap-mode/1/0".len(),
         };
         budget.charge(length, length)?;
         let mut label = String::new();
@@ -159,15 +200,43 @@ impl ReflectedStoredField {
                 write!(label, "^scope/1/{}/{arity}", u8::from(multiple))
             },
             Self::Bound { depth, slot } => write!(label, "^bound/1/{depth}/{slot}"),
+            Self::Outer { layout } => write!(label, "^stored/1/{layout}"),
+            Self::Optional { present } => write!(label, "^optional/1/{}", u8::from(present)),
+            Self::Payload(tag) => write!(label, "^payload/1/{}", tag as u8),
+            Self::Collection(kind) => write!(
+                label,
+                "^collection/1/{}",
+                match kind {
+                    CollectionKind::Bag => 0,
+                    CollectionKind::Set => 1,
+                    CollectionKind::List => 2,
+                    CollectionKind::Map => 3,
+                    CollectionKind::PathMap => 4,
+                }
+            ),
+            Self::Product => write!(label, "^product/1"),
+            Self::PathMapMode(mode) => write!(
+                label,
+                "^pathmap-mode/1/{}",
+                match mode {
+                    PathMapModeV1::NeutralEmpty => 0,
+                    PathMapModeV1::Set => 1,
+                    PathMapModeV1::Map => 2,
+                }
+            ),
         }
         .expect("reserved exact stored field label capacity");
         Ok(label)
     }
 
-    pub fn child_count(self) -> usize {
+    pub fn child_count(self) -> Option<usize> {
         match self {
-            Self::Scope { .. } => 1,
-            Self::Bound { .. } => 0,
+            Self::Scope { .. } => Some(1),
+            Self::Bound { .. } => Some(0),
+            Self::Outer { .. } | Self::Collection(_) | Self::Product => None,
+            Self::PathMapMode(_) => Some(0),
+            Self::Optional { present } => Some(usize::from(present)),
+            Self::Payload(tag) => tag.fixed_width(),
         }
     }
 
@@ -175,6 +244,21 @@ impl ReflectedStoredField {
         match (self, children) {
             (Self::Scope { .. }, [body]) => Some(*body),
             (Self::Bound { .. }, []) => Some(false),
+            (Self::Payload(StoredPayloadTag::SelectorBound), [_, _, _]) => Some(false),
+            (
+                field @ (Self::Outer { .. }
+                | Self::Optional { .. }
+                | Self::Payload(_)
+                | Self::Collection(_)
+                | Self::Product
+                | Self::PathMapMode(_)),
+                children,
+            ) if field
+                .child_count()
+                .is_none_or(|count| count == children.len()) =>
+            {
+                Some(children.iter().all(|value| *value))
+            },
             _ => None,
         }
     }
@@ -424,7 +508,11 @@ impl<'a> ReflectedPositionalHead<'a> {
 
     pub fn stored_field(&self, child_markers: &[bool]) -> Option<ReflectedStoredField> {
         let field = ReflectedStoredField::decode(self.label())?;
-        (field.child_count() == self.children.len() && field.marker(child_markers)? == self.ground)
+        (child_markers.len() == self.children.len()
+            && field
+                .child_count()
+                .is_none_or(|count| count == self.children.len())
+            && field.marker(child_markers)? == self.ground)
             .then_some(field)
     }
 }
@@ -572,10 +660,12 @@ pub fn encode_dynamic_native_label<C: FnMut() -> bool>(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
+    use mettail_grammar_core::GrammarCoreV1;
+
     use super::*;
     use crate::{dynamic_syntax_to_ground_term, reflect_ground_term_par, GroundTerm};
-    use mettail_grammar_core::GrammarCoreV1;
-    use std::collections::BTreeMap;
 
     const FP: &str = "checked-reflected-test";
 
@@ -1094,7 +1184,7 @@ mod tests {
         budget: &mut ReflectedCodecBudget<'_, C>,
     ) -> Result<(Par, Vec<bool>), DynamicReflectionError> {
         let context = ReflectedPositionalContext::new(FP, budget)?;
-        let children = if field.child_count() == 1 {
+        let children = if field.child_count() == Some(1) {
             let label = if body_ground {
                 "Body".to_owned()
             } else {
@@ -1115,7 +1205,7 @@ mod tests {
             .expect("canonical stored field envelope");
         assert_eq!(head.label(), label);
         assert_eq!(head.ground(), ground);
-        assert_eq!(head.children().len(), field.child_count());
+        assert_eq!(Some(head.children().len()), field.child_count());
         assert_eq!(head.stored_field(&markers), Some(field));
         assert_eq!(context.view(&par, budget)?.is_some(), ground);
         Ok((par, markers))
@@ -1146,7 +1236,7 @@ mod tests {
                 assert_eq!(head.stored_field(&markers), Some(field));
                 assert_eq!(ReflectedStoredField::decode(head.label()), Some(field));
                 assert!(other.head(&par, &mut budget).unwrap().is_none());
-                assert!(head.stored_field(&vec![true; field.child_count() + 1]).is_none());
+                assert!(head.stored_field(&vec![true; field.child_count().unwrap() + 1]).is_none());
                 if matches!(field, ReflectedStoredField::Scope { .. }) {
                     assert!(head.stored_field(&[!body_ground]).is_none());
                 }
@@ -1216,3 +1306,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod complete_stored_tests;

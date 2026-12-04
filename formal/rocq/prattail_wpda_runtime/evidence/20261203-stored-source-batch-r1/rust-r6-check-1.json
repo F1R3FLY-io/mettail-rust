@@ -1,0 +1,30 @@
+{
+  "task": 14791,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-grammar-core",
+    "--lib",
+    "runtime_source::view::tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 9,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796366077.1004906,
+  "seconds": 18.126,
+  "exit_code": 0,
+  "passed": 9,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 290 filtered out; finished in 0.30s"
+  ],
+  "inputs": "rust-r6-inputs.json",
+  "inputs_sha256": "08f35eae646c879d9fa834b083df9bab587e7f1556b8ad668ebbae412b7ba083",
+  "log": "rust-r6-check-1.log",
+  "log_sha256": "a63d4344dc344486373526e9671cb0f07024aa9d4d2b8997bd1c5cd49a500a39"
+}

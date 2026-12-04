@@ -1,0 +1,468 @@
+[
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "parity::owned_guest_predicate_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "cases_per_property": 64,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796366626.084402,
+    "seconds": 109.09,
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 3,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.56s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-1.log",
+    "log_sha256": "6dd0e08a3fc0c29cbfbbcd51f9461a3b085c667647f9577bc85ed124bc259fbd"
+  },
+  {
+    "name": "canonical-implicit-capture",
+    "expected_tests": 1,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "task": 14783,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796366735.1762288,
+    "seconds": 47.91,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 286 filtered out; finished in 1.44s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-2.log",
+    "log_sha256": "558297822bab4966c83bd9008322639cf9f910cd6b5922b3f1c2d9df4fa3a30a"
+  },
+  {
+    "name": "argument-plans",
+    "expected_tests": 8,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::argument_plan_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "task": 14783,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796366783.0866308,
+    "seconds": 1049.671,
+    "exit_code": 101,
+    "passed": 3,
+    "failed": 5,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 3 passed; 5 failed; 0 ignored; 0 measured; 801 filtered out; finished in 331.58s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-3.log",
+    "log_sha256": "a229875b6105840e1c79cf36c186d94bc5c759ef13820c87d9f5f9d79c7c9c26"
+  },
+  {
+    "name": "complete-stored-adoption",
+    "expected_tests": 5,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::complete_stored_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "task": 14783,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796367832.7578633,
+    "seconds": 601.609,
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 5,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 804 filtered out; finished in 10.78s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-4.log",
+    "log_sha256": "435e73ff05658c6c3b29d4e7439226e36a647b604cedcde9056e204a668cc26d"
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::stored_field_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368434.3678546,
+    "seconds": 292.029,
+    "exit_code": 0,
+    "passed": 4,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 805 filtered out; finished in 291.43s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-5.log",
+    "log_sha256": "7b480eeed3f645b472a00adc256084ec71cdd180e9ca08d038092206b8495561"
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "wpda_rule_analysis::synthetic::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 16,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368726.3972704,
+    "seconds": 73.25,
+    "exit_code": 101,
+    "passed": 15,
+    "failed": 1,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 4053 filtered out; finished in 0.05s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-6.log",
+    "log_sha256": "c4a11ab4d678be34edb6ebf2a0a94b0954521553cecf59ea1968d5fa3d981196"
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "wpda_owned::semantic_roster::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 8,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368799.6470964,
+    "seconds": 0.343,
+    "exit_code": 0,
+    "passed": 8,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 4061 filtered out; finished in 0.16s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-7.log",
+    "log_sha256": "8d66406bedf8868d7582ee63b788fd8b547ff48ce34420778731f3b752936046"
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "generated_owned_synthesized_",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368799.9898539,
+    "seconds": 59.085,
+    "exit_code": 0,
+    "passed": 2,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 58.89s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-8.log",
+    "log_sha256": "0006f88c0ead3dedad5aebe4d8bd3b51b404177e923f43e2865b764a41638e32"
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--lib",
+      "gen::runtime::wpda_codegen::synthetic::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 16,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368859.0757759,
+    "seconds": 52.227,
+    "exit_code": 0,
+    "passed": 16,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 972 filtered out; finished in 0.05s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-9.log",
+    "log_sha256": "56a6086c8570bb389ac733b8c1b7e6c21f11d3865a77c5e2bbb57860d8fea9fa"
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "owned_mlam_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368911.3029451,
+    "seconds": 24.871,
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 2,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.17s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-10.log",
+    "log_sha256": "ac96ac5aed629eaf1051161e1c9549d680d0c36280ef75900b3404aeccdc0a22"
+  },
+  {
+    "task": 14791,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "wpda_owned::actions::projection_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796368936.1753132,
+    "seconds": 159.344,
+    "exit_code": 0,
+    "passed": 2,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 159.17s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-11.log",
+    "log_sha256": "39c6ad935ce49494408c372f83761a70f43754b30c6374cfc4928f46757bc5d2"
+  },
+  {
+    "task": 14791,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "wpda_owned::actions::provider::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 4,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796369095.5197625,
+    "seconds": 0.214,
+    "exit_code": 0,
+    "passed": 4,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4065 filtered out; finished in 0.01s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-12.log",
+    "log_sha256": "4ad14a88ff272056a0c6033ce89c4071ef0fde4a59794bc394b758d6b0aa6638"
+  },
+  {
+    "task": 14791,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "retained_action_tariff_",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796369095.7340486,
+    "seconds": 0.194,
+    "exit_code": 0,
+    "passed": 2,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 0.01s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-13.log",
+    "log_sha256": "44461ec644ec6a1b3bf7b2aeb429b3c44a6f5f7233a5d91fa7ed198c9066211f"
+  },
+  {
+    "task": 14791,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--test",
+      "behavioral_predicate_lifecycle",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 5,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796369095.9284046,
+    "seconds": 0.623,
+    "exit_code": 0,
+    "passed": 5,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-14.log",
+    "log_sha256": "ff9003a9cc2153c8d27007c25302a9a3874616b2b85faa9fe292be5302d22cac"
+  },
+  {
+    "task": 14791,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "runtime",
+      "--lib",
+      "checked_cmp::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 19,
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796369096.5515122,
+    "seconds": 6.896,
+    "exit_code": 0,
+    "passed": 19,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 402 filtered out; finished in 1.55s"
+    ],
+    "inputs": "rust-r7-inputs.json",
+    "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+    "log": "rust-r7-check-15.log",
+    "log_sha256": "859588d6619e4162283be4a22cc3271f2154d2b73ff1c862de327d66405dab26"
+  }
+]

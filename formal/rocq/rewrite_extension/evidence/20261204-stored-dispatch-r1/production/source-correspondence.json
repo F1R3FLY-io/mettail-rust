@@ -1,0 +1,52 @@
+{
+  "task": 14783,
+  "status": "production-draft-ready-no-tests-run",
+  "source": "dovetail-runtime/src/semantic_transition_kernel.rs",
+  "base_sha256": "e445d131baf81ba4a3d4ebb8ed51dc2943ed88cbe07b28a00b197eb0ae29144a",
+  "draft_sha256": "d86b90a6b13bedc86a687791fa8bcf1cf2d4471b42d68293d7bfca94b059327b",
+  "patch_sha256": "e7e0b28b436ea35136eaebb06babb3e9c2973d733472584cebd22f5a2795eab3",
+  "proof_receipt": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69",
+  "prior_progress": 31993,
+  "source_correspondence": [
+    {
+      "function": "HornEvaluator::validate_ground_term_observation",
+      "change": "The original validator body now accumulates one boolean after an actual Outer row and its semantic argument projection pass. It returns the flag only after draining the same worklist.",
+      "law": "completed_observation_has_exact_stored_flag",
+      "preserved": "All prior reads, guards, charges, reservations, frame changes, visited keys, errors and child scheduling. Mechanical inverse comparison passed."
+    },
+    {
+      "function": "validate_ground_term_accounted and HornEvaluator::validate_ground_term",
+      "change": "Existing unit-result entrypoints erase only the private successful boolean. The private accounted entry retains absolute work on every outcome.",
+      "preserved": "Public Result<()> signature and the equation-section consumer. No external callsite or test helper change."
+    },
+    {
+      "function": "SemanticTransitionMatcher::match_transition_rules_accounted",
+      "change": "Stored inputs have an empty automaton-emission vector and use the existing Horn loop for every selected rule. Ordinary inputs execute the original physical scan and preserve its stats.",
+      "law": "checked_observation_selects_exact_dispatch",
+      "preserved": "Selection order, rights, table checks, preparation charges, work absorption, cancellation, output/frontier limits and atomic return. No mixed-route result duplication."
+    },
+    {
+      "function": "SemanticTransitionMatcher::prove_ground_judgment_accounted",
+      "change": "OR the successful validation observations from the actual ground roots. A true value disables positional candidate exclusion and selects the existing full clause roster.",
+      "law": "checked_observation_selects_exact_dispatch",
+      "preserved": "The original candidate match body, clause order, bounded Horn loop, receipts, work accounting and failure behavior. Ordinary queries use the original accelerator."
+    },
+    {
+      "function": "SemanticTransitionMatcher::match_judgment_heads_accounted",
+      "change": "None.",
+      "preserved": "This remains the public positional accelerator. It is not extended into another evaluator."
+    }
+  ],
+  "review_checks": [
+    "The original validation body is identical after erasing the added local flag, setter and successful return type.",
+    "The public judgment-head accelerator is byte-for-byte unchanged.",
+    "The stored semantic argument projection and Horn unifier are byte-for-byte unchanged.",
+    "The original transition scan and accounting statements match after whitespace normalization.",
+    "The original ground-judgment candidate-match body is byte-for-byte unchanged.",
+    "No new runtime trace, graph scan, evaluator, allocation, operator ABI or comment is added."
+  ],
+  "judgment_observation_scope": "The flag belongs to the admitted root family. A derived clause application does not introduce a stored operator: TheoryImageOperatorV1 has no stored Outer constructor. Stored Ground descendants come from the admitted input. Disabling the accelerator for this proof operation is conservative and retains the exact existing clause sequence.",
+  "test_ownership": "Tracker owns existing stored_fields.rs and installed complete_stored_tests.rs property amendments.",
+  "validation": "Rustfmt parsed the scratch file with the repository configuration and skip_children=true. No Cargo, proof, MTL write or commit."
+}

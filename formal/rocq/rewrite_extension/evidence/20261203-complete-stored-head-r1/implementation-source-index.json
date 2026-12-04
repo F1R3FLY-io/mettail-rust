@@ -1,0 +1,189 @@
+{
+  "status": "scoped-checks-passed",
+  "progress": 31816,
+  "files": [
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "base_sha256": "db7be3422356af1b7ed44268839a9a06125ac6e63f72dfdd19858b3af56f45c5",
+      "draft_sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "base_sha256": "bc6e8882575719a2de156ae42d161f96be18c376fdb74df5e1a5e24d90265c52",
+      "draft_sha256": "8e340edc10eb86dd6e12473a12cce77019bef7739d9723f16a88429f28094250"
+    },
+    {
+      "path": "grammar-core/src/theory_image.rs",
+      "base_sha256": "881edb82b1cd61121313b470fe25a44dd155c0b6d12f624ee481f16e36e0efd5",
+      "draft_sha256": "e34efc4b9f6ffcf9323b6827a0b83fe0af37ed19e020e4f12f6c9c7ea3084682"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "base_sha256": "959ec892d8f6d29824cfe60b450c328cb7694fdb166ed9de37cd2febaaa7446a",
+      "draft_sha256": "e445d131baf81ba4a3d4ebb8ed51dc2943ed88cbe07b28a00b197eb0ae29144a"
+    },
+    {
+      "path": "rholang-codegen/src/reflected_codec.rs",
+      "base_sha256": "50fc10f0bc3863be483ef28f6a31dedf33850aa05e33a478283ec232bc28595a",
+      "draft_sha256": "85a2ee65b67421b16c48c4b87802a27dfddcd0c6a805fafdf3a162c4eb77cbee"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "base_sha256": "db09de15c728f4ae9380624a69af92d2b0309b4dbeafb75677097af4c181a62f",
+      "draft_sha256": "8f3321e7d53a78c435023eafa014a548880a7df5d61cde86b29647accb99fbd9"
+    },
+    {
+      "path": "rholang-codegen/src/rho_net_lower.rs",
+      "base_sha256": "cb72b2bc7b29a7a08f2d16ae6cf0ebf1a62c7e29f61b55e0f06384369affd854",
+      "draft_sha256": "a10e7a6905ff442c6f4025b1764778b73fbc6b8328789c9e8556392bebdd5094"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+      "base_sha256": "31c39100f2c98d40b6044fa33a6093c9f860df05cd50ff65c9c70234f657585f",
+      "draft_sha256": "d7dd00c3bead2678d12c79107427d924dfaa6f130417acbfab1c0ba61dd555d4"
+    }
+  ],
+  "patch_sha256": "8915e68dd6fc053effdada620aa2a8ffd0b14da3f07e2ad99c37952931943f4a",
+  "limits": [
+    "This source index does not replace any prior proof input manifest.",
+    "The six generated properties are drafted separately. No Rust result is claimed."
+  ],
+  "test_drafts": {
+    "status": "frozen-draft-tests-pending",
+    "test_count": 6,
+    "cases_per_property": 64,
+    "production_patch_sha256": "8915e68dd6fc053effdada620aa2a8ffd0b14da3f07e2ad99c37952931943f4a",
+    "files": [
+      {
+        "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+        "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+        "sha256": "cc210a1c4c59f8cfdac398113cd0feaabe4064cd08548eaff9905a96c2cfeaf8"
+      }
+    ],
+    "patch_sha256": "0d0da3af63a535b3365c8355541e7117c7037acf5c31ed2d0999f9362bddee36"
+  },
+  "initial_draft_snapshot_note": "The original files, patch_sha256, progress and test_drafts below remain historical snapshots. current_validation identifies final sources.",
+  "current_validation": {
+    "result": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/result.json",
+    "status": "scoped-checks-passed",
+    "files": [
+      {
+        "path": "grammar-core/src/stored_layout.rs",
+        "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "grammar-core/src/lib.rs",
+        "sha256": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "grammar-core/src/theory_image.rs",
+        "sha256": "e34efc4b9f6ffcf9323b6827a0b83fe0af37ed19e020e4f12f6c9c7ea3084682",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+        "sha256": "d86b90a6b13bedc86a687791fa8bcf1cf2d4471b42d68293d7bfca94b059327b",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+        "sha256": "9b55f607860c1c9652fc8ac966ae793b0d2106ed6bc9622fb7f5e90e95ae965a",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-codegen/src/reflected_codec.rs",
+        "sha256": "85a2ee65b67421b16c48c4b87802a27dfddcd0c6a805fafdf3a162c4eb77cbee",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+        "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt.rs",
+        "sha256": "ad6d2efcd8768032791c22f2385f0da6384e52e5f8276c213303d1caf20b9a1f",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+        "sha256": "fe20ac7f69709c1466ae351689dc92f80c4ae783c1c66424538392e84e911309",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+        "sha256": "0abf04b97c57d0886506716b8cecf3479261b0fdb9199dfef6c77eac3222d303",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_types.rs",
+        "sha256": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+        "sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+        "sha256": "d5be613b738d1cfd300cdf340a8bb0071a5c7477e836c427ea12eb020e9cf593",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/optional_grammar_tests.rs",
+        "sha256": "26cbb996b78f0d60d683fa4c60dd44f19578870f7a335ce84c81a72f62f7417f",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "rholang-codegen/src/rho_net_lower.rs",
+        "sha256": "a10e7a6905ff442c6f4025b1764778b73fbc6b8328789c9e8556392bebdd5094",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "mettail-elab/src/canonical.rs",
+        "sha256": "245c29316b95ae7bc87b141206bcdf448a65e7b30e81c071a8bd081a60444015",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "mettail-elab/src/schema.rs",
+        "sha256": "e9555be40c8f85c7ff0d704dc7559874c4ffaab0f393fd2755145a60863fb34a",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "mettail-elab/src/schema/stored_layouts.rs",
+        "sha256": "d1b1568dc1ce579a17ff038e5bfa7a80c514f7ace043dce3b7925208b4b58371",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      },
+      {
+        "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+        "sha256": "3de25b95c63d4e620a778df31e131dd3517bd7006ad541831872eaadde991dfb",
+        "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+      }
+    ],
+    "input_manifest": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json",
+      "sha256": "6adad66caadc032654398a593a2d63b47fa43b30805c38345854fb0755f4d306"
+    },
+    "proof_receipts": [
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+        "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/proof-before-rust.json",
+        "sha256": "27810d76529f61b7f9be5de12f7daf82c35062ba932c5f2b0f2112035e99a498"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+        "sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69"
+      }
+    ],
+    "preservation": "Original draft hashes and all proof inputs remain unchanged. Final source hashes do not rewrite historical receipts."
+  }
+}

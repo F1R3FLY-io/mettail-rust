@@ -483,27 +483,41 @@ pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
                         nested_open_kinds,
                         close_kind,
                     } => {
-                        let sym =
-                            StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
-                        __branches.push(crate::wpda_walker::ForkBranch {
-                            symbol: sym,
-                            weight: lex_w(0.0, primary_src, info.rule_idx),
-                            new_state: WpdaState::BinderRule {
-                                result_src_idx: primary_src,
-                                rule_idx: info.rule_idx,
-                                body_src_idx,
-                                outer_bp: *cur_bp,
+                        super::prefix::push_guest_body(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            open_kind,
+                            || {
+                                nested_open_kinds
+                                    .iter()
+                                    .map(|kind| (*kind).to_string())
+                                    .collect()
                             },
-                            action_kind:
-                                crate::wpda_walker::ForkActionKind::ConsumeGuestBodyAndPush {
-                                    open_kind: open_kind.to_string(),
-                                    nested_open_kinds: nested_open_kinds
-                                        .iter()
-                                        .map(|kind| (*kind).to_string())
-                                        .collect(),
-                                    close_kind: close_kind.to_string(),
-                                },
-                        });
+                            close_kind,
+                            &mut lex_w,
+                        );
+                        __primary_survived = true;
+                    },
+                    crate::wpda_runtime::LexAltRuleKind::OwnedLeadingGuestBody {
+                        body_src_idx,
+                        open_kind,
+                        nested_open_kinds,
+                        close_kind,
+                    } => {
+                        super::prefix::push_guest_body(
+                            &mut __branches,
+                            *cur_bp,
+                            primary_src,
+                            info.rule_idx,
+                            body_src_idx,
+                            &open_kind,
+                            || nested_open_kinds,
+                            &close_kind,
+                            &mut lex_w,
+                        );
                         __primary_survived = true;
                     },
                     // L9-3 — a LEADING `b@Tok` custom-kind capture triggered

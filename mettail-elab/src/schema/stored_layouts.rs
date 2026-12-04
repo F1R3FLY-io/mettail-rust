@@ -1,7 +1,4 @@
-use super::{
-    core, ensure_theory_sort, insert_theory_sort, BTreeMap, LanguageSchema, TypeExpr,
-    ValueDecodeError,
-};
+use super::{core, ensure_theory_sort, insert_theory_sort, BTreeMap, TypeExpr, ValueDecodeError};
 use mettail_prattail::wpda_owned::{
     semantic_roster::{derive_from_synthesis, SourceSemanticVariant},
     PreparationBudget,
@@ -45,252 +42,240 @@ pub(super) fn ensure_function_sort(
     Ok(name)
 }
 
-impl LanguageSchema {
-    pub(crate) fn prepare_stored_layouts(
-        &self,
-        language: &mut core::LanguageCoreV1,
-    ) -> Result<(), ValueDecodeError> {
-        if language.theory.profile != core::TheoryProfileV1::Oslf {
-            return if language.theory.stored_layouts.is_empty() {
-                Ok(())
-            } else {
-                Err(invalid("structural language contains stored layouts"))
-            };
-        }
-        if !language.theory.stored_layouts.is_empty() {
-            return Err(invalid("source layout production cannot replace a supplied table"));
-        }
-        let grammar = &language.grammar;
-        let source_occurrences = grammar
-            .wpda_original_occurrences
-            .as_ref()
-            .ok_or_else(|| invalid("original occurrence roster is unavailable"))?;
-        let mut budget = PreparationBudget::new(core::ParserImageAdmissionLimits::default());
-        budget
-            .occurrences(source_occurrences.len())
-            .map_err(|error| invalid(format!("source preparation refused: {error:?}")))?;
-        let occurrences = source_occurrences
-            .iter()
-            .map(|id| {
-                usize::try_from(id.0).map_err(|_| invalid("production position exceeds usize"))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let synthesis = derive_authored_rules(grammar, &occurrences, |event| budget.event(event))
-            .map_err(|error| invalid(format!("source synthesis refused: {error:?}")))?;
-        let roster = derive_from_synthesis(grammar, &occurrences, &synthesis)
-            .ok_or_else(|| invalid("original semantic roster is unavailable"))?;
-        let store = grammar
-            .authored
-            .as_ref()
-            .ok_or_else(|| invalid("original authored store is unavailable"))?;
-        let reader = AuthoredRuleReader::new(store)
-            .map_err(|error| invalid(format!("original source reader refused: {error:?}")))?;
-        let selected_reader = AuthoredRuleReader::new(&synthesis.store)
-            .map_err(|error| invalid(format!("selected source reader refused: {error:?}")))?;
-        let mut theory = language.theory.clone();
-        let mut indices = theory
-            .sorts
-            .iter()
-            .enumerate()
-            .map(|(index, sort)| (sort.name.clone(), index))
-            .collect::<BTreeMap<_, _>>();
-        let mut rows = Vec::new();
-        for (engine_category, (category, variants)) in
-            roster.categories.iter().zip(&roster.variants).enumerate()
-        {
-            let engine_category = u16::try_from(engine_category)
-                .map_err(|_| invalid("engine category exceeds u16"))?;
-            for (tag, variant) in variants.iter().copied().enumerate() {
-                let local_tag =
-                    u8::try_from(tag).map_err(|_| invalid("semantic tag exceeds u8"))?;
-                let selected = roster
-                    .source_rules
-                    .iter()
-                    .filter(|((home, _), row)| {
-                        *home == engine_category && row.local_tag == local_tag
-                    })
-                    .collect::<Vec<_>>();
-                match variant {
-                    SourceSemanticVariant::Authored { occurrence, .. } => {
-                        let production_index = *occurrences
-                            .get(occurrence)
-                            .ok_or_else(|| invalid("original occurrence is unavailable"))?;
-                        let production = grammar
-                            .productions
-                            .get(production_index)
-                            .ok_or_else(|| invalid("original production is unavailable"))?;
-                        let rule_id = production
-                            .authored
-                            .ok_or_else(|| invalid("original rule is unavailable"))?;
-                        let Some(core::AuthoredNode::Rule(rule)) = store.get(rule_id.0) else {
-                            return Err(invalid("original rule is invalid"));
-                        };
-                        let constructor = theory
-                            .constructors
-                            .iter()
-                            .find(|row| row.name == production.label)
-                            .ok_or_else(|| {
-                                invalid("original constructor declaration is unavailable")
-                            })?
-                            .clone();
-                        if selected.is_empty() {
-                            return Err(invalid("authored variant has no original engine row"));
-                        }
-                        for (engine, selected) in selected {
-                            let mut fields = Vec::new();
-                            if !selected.fields.is_empty() {
-                                if let Some(params) = rule.term_context {
-                                    let layout =
-                                        field_layout_in(&reader, params, rule.syntax_pattern);
-                                    if layout.slots.len() != selected.fields.len() {
-                                        return Err(invalid(
-                                            "selected field width differs from the original layout",
-                                        ));
-                                    }
-                                    for (slot, (source, shape)) in
-                                        layout.slots.iter().zip(&selected.fields).enumerate()
-                                    {
-                                        let ordinal = argument_ordinal_in(&reader, params, source);
-                                        let nominal_sort = ordinal.map(|ordinal| constructor.domain.get(ordinal).cloned().ok_or_else(|| invalid("selected field has no declared semantic argument"))).transpose()?;
-                                        fields.push(core::StoredLayoutField {
-                                            slot: position(slot)?,
-                                            shape: *shape,
-                                            nominal_sort,
-                                            argument_ordinal: ordinal.map(position).transpose()?,
-                                        });
-                                    }
-                                } else {
-                                    let payload = synthesis
-                                        .per_category
-                                        .get(engine.0 as usize)
-                                        .and_then(|rows| rows.get(engine.1 as usize))
-                                        .ok_or_else(|| {
-                                            invalid("selected legacy source row is unavailable")
-                                        })?;
-                                    let Some(core::AuthoredNode::Rule(normalized)) =
-                                        synthesis.store.get(payload.rule.0)
-                                    else {
-                                        return Err(invalid("selected legacy rule is invalid"));
-                                    };
-                                    let types = if let Some(params) = normalized.term_context {
-                                        let layout = field_layout_in(
-                                            &selected_reader,
-                                            params,
-                                            normalized.syntax_pattern,
-                                        );
-                                        if layout.slots.len() != selected.fields.len() {
-                                            return Err(invalid("normalized legacy field width differs from the selected layout"));
-                                        }
-                                        layout.slots.iter().map(|slot| {
-                                            let FieldSlotSource::Param(param) = slot.source else { return Err(invalid("normalized legacy field has no source parameter")); };
-                                            let ty = match synthesis.store.get(param.0) {
-                                                Some(core::AuthoredNode::Param(core::AuthoredParam::Simple { ty, .. } | core::AuthoredParam::Abstraction { ty, .. })) => *ty,
-                                                _ => return Err(invalid("normalized legacy parameter differs from the original recipe")),
-                                            };
-                                            legacy_type(&synthesis.store, ty, store, rule)
-                                        }).collect::<Result<Vec<_>, _>>()?
-                                    } else {
-                                        normalized
-                                            .items
-                                            .iter()
-                                            .filter_map(|item| match item {
-                                                core::AuthoredLegacyItem::Terminal(_) => None,
-                                                core::AuthoredLegacyItem::NonTerminal {
-                                                    ident,
-                                                    kind: core::AuthoredNonTerminalKind::Category,
-                                                } => Some(
-                                                    source_name(&synthesis.store, *ident)
-                                                        .map(TypeExpr::Base),
-                                                ),
-                                                core::AuthoredLegacyItem::Collection {
-                                                    kind,
-                                                    element,
-                                                    ..
-                                                } => Some(
-                                                    source_name(&synthesis.store, *element)
-                                                        .and_then(|name| {
-                                                            legacy_collection(
-                                                                *kind, name, store, rule,
-                                                            )
-                                                        }),
-                                                ),
-                                                _ => Some(Err(invalid(
-                                                    "unchanged legacy source field is unsupported",
-                                                ))),
-                                            })
-                                            .collect::<Result<Vec<_>, _>>()?
-                                    };
-                                    if types.len() != selected.fields.len() {
-                                        return Err(invalid("legacy source field width differs from the selected layout"));
-                                    }
-                                    for (slot, (ty, shape)) in
-                                        types.iter().zip(&selected.fields).enumerate()
-                                    {
-                                        let nominal_sort =
-                                            ensure_theory_sort(ty, &mut theory, &mut indices)?;
-                                        fields.push(core::StoredLayoutField {
-                                            slot: position(slot)?,
-                                            shape: *shape,
-                                            nominal_sort: Some(nominal_sort),
-                                            argument_ordinal: None,
-                                        });
-                                    }
-                                }
-                            }
-                            rows.push(core::StoredLayout {
-                                category: category.category,
-                                local_tag,
-                                origin: core::StoredLayoutOrigin::Authored {
-                                    constructor: constructor.name.clone(),
-                                    occurrence: position(occurrence)?,
-                                    production: production.id,
-                                    rule: rule_id,
-                                },
-                                engine: Some(*engine),
-                                result_sort: constructor.codomain.clone(),
-                                fields,
-                            });
-                        }
-                    },
-                    variant => {
-                        let mut row = generated_row(
-                            grammar,
-                            category.category,
-                            local_tag,
-                            variant,
-                            &mut theory,
-                            &mut indices,
-                        )?;
-                        if selected.is_empty() {
-                            rows.push(row);
-                        } else {
-                            for (engine, selected) in selected {
-                                if !row
-                                    .fields
-                                    .iter()
-                                    .map(|field| field.shape)
-                                    .eq(selected.fields.iter().copied())
-                                {
+pub fn prepare_source_stored_layouts(
+    language: &mut core::LanguageCoreV1,
+) -> Result<(), ValueDecodeError> {
+    if language.theory.profile != core::TheoryProfileV1::Oslf {
+        return if language.theory.stored_layouts.is_empty() {
+            Ok(())
+        } else {
+            Err(invalid("structural language contains stored layouts"))
+        };
+    }
+    if !language.theory.stored_layouts.is_empty() {
+        return Err(invalid("source layout production cannot replace a supplied table"));
+    }
+    let grammar = &language.grammar;
+    let source_occurrences = grammar
+        .wpda_original_occurrences
+        .as_ref()
+        .ok_or_else(|| invalid("original occurrence roster is unavailable"))?;
+    let mut budget = PreparationBudget::new(core::ParserImageAdmissionLimits::default());
+    budget
+        .occurrences(source_occurrences.len())
+        .map_err(|error| invalid(format!("source preparation refused: {error:?}")))?;
+    let occurrences = source_occurrences
+        .iter()
+        .map(|id| usize::try_from(id.0).map_err(|_| invalid("production position exceeds usize")))
+        .collect::<Result<Vec<_>, _>>()?;
+    let synthesis = derive_authored_rules(grammar, &occurrences, |event| budget.event(event))
+        .map_err(|error| invalid(format!("source synthesis refused: {error:?}")))?;
+    let roster = derive_from_synthesis(grammar, &occurrences, &synthesis)
+        .ok_or_else(|| invalid("original semantic roster is unavailable"))?;
+    let store = grammar
+        .authored
+        .as_ref()
+        .ok_or_else(|| invalid("original authored store is unavailable"))?;
+    let reader = AuthoredRuleReader::new(store)
+        .map_err(|error| invalid(format!("original source reader refused: {error:?}")))?;
+    let selected_reader = AuthoredRuleReader::new(&synthesis.store)
+        .map_err(|error| invalid(format!("selected source reader refused: {error:?}")))?;
+    let mut theory = language.theory.clone();
+    let mut indices = theory
+        .sorts
+        .iter()
+        .enumerate()
+        .map(|(index, sort)| (sort.name.clone(), index))
+        .collect::<BTreeMap<_, _>>();
+    let mut rows = Vec::new();
+    for (engine_category, (category, variants)) in
+        roster.categories.iter().zip(&roster.variants).enumerate()
+    {
+        let engine_category =
+            u16::try_from(engine_category).map_err(|_| invalid("engine category exceeds u16"))?;
+        for (tag, variant) in variants.iter().copied().enumerate() {
+            let local_tag = u8::try_from(tag).map_err(|_| invalid("semantic tag exceeds u8"))?;
+            let selected = roster
+                .source_rules
+                .iter()
+                .filter(|((home, _), row)| *home == engine_category && row.local_tag == local_tag)
+                .collect::<Vec<_>>();
+            match variant {
+                SourceSemanticVariant::Authored { occurrence, .. } => {
+                    let production_index = *occurrences
+                        .get(occurrence)
+                        .ok_or_else(|| invalid("original occurrence is unavailable"))?;
+                    let production = grammar
+                        .productions
+                        .get(production_index)
+                        .ok_or_else(|| invalid("original production is unavailable"))?;
+                    let rule_id = production
+                        .authored
+                        .ok_or_else(|| invalid("original rule is unavailable"))?;
+                    let Some(core::AuthoredNode::Rule(rule)) = store.get(rule_id.0) else {
+                        return Err(invalid("original rule is invalid"));
+                    };
+                    let constructor = theory
+                        .constructors
+                        .iter()
+                        .find(|row| row.name == production.label)
+                        .ok_or_else(|| invalid("original constructor declaration is unavailable"))?
+                        .clone();
+                    if selected.is_empty() {
+                        return Err(invalid("authored variant has no original engine row"));
+                    }
+                    for (engine, selected) in selected {
+                        let mut fields = Vec::new();
+                        if !selected.fields.is_empty() {
+                            if let Some(params) = rule.term_context {
+                                let layout = field_layout_in(&reader, params, rule.syntax_pattern);
+                                if layout.slots.len() != selected.fields.len() {
                                     return Err(invalid(
-                                        "generated source fields differ from their original recipe",
+                                        "selected field width differs from the original layout",
                                     ));
                                 }
-                                row.engine = Some(*engine);
-                                rows.push(row.clone());
+                                for (slot, (source, shape)) in
+                                    layout.slots.iter().zip(&selected.fields).enumerate()
+                                {
+                                    let ordinal = argument_ordinal_in(&reader, params, source);
+                                    let nominal_sort = ordinal.map(|ordinal| constructor.domain.get(ordinal).cloned().ok_or_else(|| invalid("selected field has no declared semantic argument"))).transpose()?;
+                                    fields.push(core::StoredLayoutField {
+                                        slot: position(slot)?,
+                                        shape: *shape,
+                                        nominal_sort,
+                                        argument_ordinal: ordinal.map(position).transpose()?,
+                                    });
+                                }
+                            } else {
+                                let payload = synthesis
+                                    .per_category
+                                    .get(engine.0 as usize)
+                                    .and_then(|rows| rows.get(engine.1 as usize))
+                                    .ok_or_else(|| {
+                                        invalid("selected legacy source row is unavailable")
+                                    })?;
+                                let Some(core::AuthoredNode::Rule(normalized)) =
+                                    synthesis.store.get(payload.rule.0)
+                                else {
+                                    return Err(invalid("selected legacy rule is invalid"));
+                                };
+                                let types = if let Some(params) = normalized.term_context {
+                                    let layout = field_layout_in(
+                                        &selected_reader,
+                                        params,
+                                        normalized.syntax_pattern,
+                                    );
+                                    if layout.slots.len() != selected.fields.len() {
+                                        return Err(invalid("normalized legacy field width differs from the selected layout"));
+                                    }
+                                    layout.slots.iter().map(|slot| {
+                                        let FieldSlotSource::Param(param) = slot.source else { return Err(invalid("normalized legacy field has no source parameter")); };
+                                        let ty = match synthesis.store.get(param.0) {
+                                            Some(core::AuthoredNode::Param(core::AuthoredParam::Simple { ty, .. } | core::AuthoredParam::Abstraction { ty, .. })) => *ty,
+                                            _ => return Err(invalid("normalized legacy parameter differs from the original recipe")),
+                                        };
+                                        legacy_type(&synthesis.store, ty, store, rule)
+                                    }).collect::<Result<Vec<_>, _>>()?
+                                } else {
+                                    normalized
+                                        .items
+                                        .iter()
+                                        .filter_map(|item| match item {
+                                            core::AuthoredLegacyItem::Terminal(_) => None,
+                                            core::AuthoredLegacyItem::NonTerminal {
+                                                ident,
+                                                kind: core::AuthoredNonTerminalKind::Category,
+                                            } => Some(
+                                                source_name(&synthesis.store, *ident)
+                                                    .map(TypeExpr::Base),
+                                            ),
+                                            core::AuthoredLegacyItem::Collection {
+                                                kind,
+                                                element,
+                                                ..
+                                            } => Some(
+                                                source_name(&synthesis.store, *element).and_then(
+                                                    |name| {
+                                                        legacy_collection(*kind, name, store, rule)
+                                                    },
+                                                ),
+                                            ),
+                                            _ => Some(Err(invalid(
+                                                "unchanged legacy source field is unsupported",
+                                            ))),
+                                        })
+                                        .collect::<Result<Vec<_>, _>>()?
+                                };
+                                if types.len() != selected.fields.len() {
+                                    return Err(invalid("legacy source field width differs from the selected layout"));
+                                }
+                                for (slot, (ty, shape)) in
+                                    types.iter().zip(&selected.fields).enumerate()
+                                {
+                                    let nominal_sort =
+                                        ensure_theory_sort(ty, &mut theory, &mut indices)?;
+                                    fields.push(core::StoredLayoutField {
+                                        slot: position(slot)?,
+                                        shape: *shape,
+                                        nominal_sort: Some(nominal_sort),
+                                        argument_ordinal: None,
+                                    });
+                                }
                             }
                         }
-                    },
-                }
+                        rows.push(core::StoredLayout {
+                            category: category.category,
+                            local_tag,
+                            origin: core::StoredLayoutOrigin::Authored {
+                                constructor: constructor.name.clone(),
+                                occurrence: position(occurrence)?,
+                                production: production.id,
+                                rule: rule_id,
+                            },
+                            engine: Some(*engine),
+                            result_sort: constructor.codomain.clone(),
+                            fields,
+                        });
+                    }
+                },
+                variant => {
+                    let mut row = generated_row(
+                        grammar,
+                        category.category,
+                        local_tag,
+                        variant,
+                        &mut theory,
+                        &mut indices,
+                    )?;
+                    if selected.is_empty() {
+                        rows.push(row);
+                    } else {
+                        for (engine, selected) in selected {
+                            if !row
+                                .fields
+                                .iter()
+                                .map(|field| field.shape)
+                                .eq(selected.fields.iter().copied())
+                            {
+                                return Err(invalid(
+                                    "generated source fields differ from their original recipe",
+                                ));
+                            }
+                            row.engine = Some(*engine);
+                            rows.push(row.clone());
+                        }
+                    }
+                },
             }
         }
-        theory.stored_layouts = rows;
-        let original = std::mem::replace(&mut language.theory, theory);
-        if let Err(errors) = language.validate() {
-            language.theory = original;
-            return Err(invalid(format!("stored source declarations are invalid: {errors:?}")));
-        }
-        Ok(())
     }
+    theory.stored_layouts = rows;
+    let original = std::mem::replace(&mut language.theory, theory);
+    if let Err(errors) = language.validate() {
+        language.theory = original;
+        return Err(invalid(format!("stored source declarations are invalid: {errors:?}")));
+    }
+    Ok(())
 }
 
 fn source_name(
@@ -353,6 +338,7 @@ fn generated_row(
     indices: &mut BTreeMap<String, usize>,
 ) -> Result<core::StoredLayout<String, String>, ValueDecodeError> {
     use core::{SourceSemanticFieldKind as K, StoredLayoutRole as R};
+
     use SourceSemanticVariant as V;
     let home_name = grammar
         .categories

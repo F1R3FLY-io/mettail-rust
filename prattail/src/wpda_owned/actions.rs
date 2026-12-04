@@ -17,7 +17,7 @@ use mettail_grammar_core::{
 use std::any::Any;
 
 mod provider;
-pub use provider::{OwnedActionBuildError, OwnedActionProvider};
+pub use provider::{OwnedActionBuildError, OwnedActionPreparationEvent, OwnedActionProvider};
 
 /// Explicit WPDA category evidence, separate from a value's Rust debug tag.
 /// Native evaluation may replace `value` with a scalar without erasing the

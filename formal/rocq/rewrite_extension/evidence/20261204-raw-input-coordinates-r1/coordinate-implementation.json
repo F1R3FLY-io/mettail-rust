@@ -1,0 +1,92 @@
+{
+  "task": 14783,
+  "status": "draft-before-shared-Rust-validation",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "da9bfbd491b043c23895fdddf1bec448c0166cb22a7827c23993b39b78b3693b",
+  "files": [
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "base_sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+      "draft_sha256": "463ab160b53503ee3a6bd88dd0e7c2eaa471de8cd81ed41775a70c01542eca60"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "base_sha256": "e5473662bd3ba0eb36c882687ccb9f43741201c057199a4a1e5e180af8d89c7a",
+      "draft_sha256": "02d2585ea33e11cb81da328f248336399f687935b1f82e2391156a459d36a390"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+      "base_sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1",
+      "draft_sha256": "f778b7f5e01e6f2ad5543a0b59d3ec778ad73f1395a4b178e7278ba30b8b3de1"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+      "base_sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+      "draft_sha256": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+      "base_sha256": "fdfb154e0c313e7d46fe9869fb9ff4e4a23ae48376458d4f0ea41e08f171a538",
+      "draft_sha256": "bab381f20598b019d09355a8b7361ef86df9cdae5f45e6b33d160c8e61600d9a"
+    }
+  ],
+  "checks": [
+    {
+      "name": "canonical-implicit-capture",
+      "expected_tests": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-elab",
+        "--lib",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "argument-plans",
+      "expected_tests": 8,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::argument_plan_tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "complete-stored-adoption",
+      "expected_tests": 5,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::complete_stored_tests::",
+        "--",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "expected_tests": 14,
+  "unchanged_failed_property_source": {
+    "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+    "sha256": "bb3d0a99e262aed196f1c89f7e32dd92e2efe1c81c28179c9db9be73c1a398cd"
+  }
+}

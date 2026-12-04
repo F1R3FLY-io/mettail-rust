@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct GuestBodyData {
     /// Explicit lexical handle reference before the category separator.
     pub selector_name: String,
@@ -22,7 +22,7 @@ pub struct GuestBodyData {
 }
 
 /// L9-4: one `${name}` / `${name:Cat}` hole (see [`GuestBodyData`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct GuestBodyHole {
     pub id: u32,
     pub name: String,
@@ -30,7 +30,7 @@ pub struct GuestBodyHole {
     pub first_occurrence: GuestBodySourceRange,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum GuestBodyPiece {
     Text {
         text: String,
@@ -43,7 +43,7 @@ pub enum GuestBodyPiece {
 }
 
 /// Half-open byte range relative to the beginning of `body_src`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct GuestBodySourceRange {
     pub start: usize,
     pub end: usize,

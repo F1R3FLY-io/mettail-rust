@@ -16,6 +16,7 @@ publish = false
 name = "mettail_runtime"
 
 [dependencies]
+mettail-grammar-core = { path = "../grammar-core" }
 moniker = { workspace = true }
 # Checked key admission is source-audited against this implementation.
 rustc-hash = "=2.1.3"

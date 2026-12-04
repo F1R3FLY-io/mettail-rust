@@ -1,0 +1,241 @@
+{
+  "task": 14791,
+  "public_id": "mettail-m1-complete-selected-source-preparation",
+  "status": "failed",
+  "checked_before_rust": true,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedSelectedComparison.v",
+  "model_sha256": "bfa96ed4d5e7b4d943400bc3c62b96e3f476a3a8ba37bef8223783a2d939c6df",
+  "manifest_sha256": "918aa395a3324e71efac9cbdcf261cb04cf49ecf01fc872e0d9e986f28fd08a5",
+  "runner_sha256": "871978a5a4084b22464ab384dd656f481f58a3fbde12970f6d297158962075cf",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "preflight": {
+    "cgroup": {
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1284679-i173155607.scope",
+      "memory_max": 536870912,
+      "memory_swap_max": 0
+    },
+    "scratch_filesystem": {
+      "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/proof-work",
+      "root": "/",
+      "mount": "/",
+      "filesystem": "ext4"
+    },
+    "verified_sources": [
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/AccountedSelectedComparison.v",
+        "sha256": "bfa96ed4d5e7b4d943400bc3c62b96e3f476a3a8ba37bef8223783a2d939c6df"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/AccountedSelectedComparisonAssumptions.v",
+        "sha256": "96eb69f878acb88da44205ae69f421d913698816f9941209dfc9ebce6e5bdb71"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/property-maps/AccountedSelectedComparison.json",
+        "sha256": "948446b6eace04754ac861b45018da64c431ad24be2ad0e21511473474a688f2"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/plan.md",
+        "sha256": "56e6dce7cfce6e226bec333aaa761ab660b0ae5fa6cdf94407b85669686d5fe9"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/source-reuse.json",
+        "sha256": "31484d550c9412a12e725ea0105726e4828eadfe4487fb5f53601c8bf4827314"
+      },
+      {
+        "path": "docs/design/audits/task-14547-installed-argument-plan/prattail-r1.json",
+        "sha256": "a521254d39bc3de1ce7461eb3780ddd83a74a41617e5fbc3fb8e4ae2e83dc11f"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+        "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+        "sha256": "2659839f881cbd8482a302a88f97b141a54bba827f65d35e44a8402d94fc3ece"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/proof-before-rust.json",
+        "sha256": "1f0b2e313b17d15dcfa21f7ce319e90030bb764b3b7ae13f6524523121d8ac82"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+        "sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+        "sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedBinderDispatchConnection.json",
+        "sha256": "1efe68405bf6d09106fe49fcbd5bbfca5a863e3ba87b6c4f5f5de9a6a8813fc6"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+        "sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v",
+        "sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionSourceRetention.v",
+        "sha256": "294f4bbd5965e101c7ae495a4f9e76153e80245bd9eef92c221a1d369af4c55b"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedBackendPreparation.v",
+        "sha256": "7f65f9b11b0be1912894d40d7902ea106d0587e6a57f825c502f85f51cd0b07e"
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+        "sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+        "sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+        "sha256": "122b0101bbc081d5eee656194c15635c18e9300496993383e837ebe7e38fd0c1"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+        "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+        "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+        "sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+        "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c"
+      },
+      {
+        "path": "formal/rocq/rewrite_extension/theories/RewriteReflectedNativeSourceCalls.v",
+        "sha256": "66a8de70db1c7e72f726c26807ecdc46c79f8dc3c7836a5fac2c9164e23cadbe"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/AdmittedFltComparison.v",
+        "sha256": "8d6c6668b4a3e0724def24b3ff292f33e3e32c8a61903476548e614791400de6"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/AdmittedIdentityComparison.v",
+        "sha256": "927c11e9af9a3750d08666d2427453271f5f0d97eccd8b129687e9d4f9d523f7"
+      },
+      {
+        "path": "formal/rocq/rho_bridge/theories/AdmittedNativeLeafComparison.v",
+        "sha256": "a36151e822837747fe5103871d9af53d423231796b616de7a55f5c5a4d36b50a"
+      },
+      {
+        "path": "grammar-core/src/behavioral_pred.rs",
+        "sha256": "1717d06c982df05ddbd6458d5ae79448e30924fead7027d8e0b358e0ec724dc7"
+      },
+      {
+        "path": "grammar-core/src/behavioral_pred/lifecycle.rs",
+        "sha256": "be32d40cc9963cad09db8cbfeb10dcfb746778f6ddad01179d2caf6144e4026a"
+      },
+      {
+        "path": "grammar-core/src/dynamic.rs",
+        "sha256": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263"
+      },
+      {
+        "path": "grammar-core/src/runtime_source.rs",
+        "sha256": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7"
+      },
+      {
+        "path": "grammar-core/src/runtime_source/view.rs",
+        "sha256": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88"
+      },
+      {
+        "path": "prattail/src/wpda_owned/actions/provider.rs",
+        "sha256": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d"
+      },
+      {
+        "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+        "sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824"
+      },
+      {
+        "path": "prattail/src/wpda_owned/backend_admission.rs",
+        "sha256": "beae186803914ee8de5cd050d32351e64642f80e120c40d9391f6921b6e81f17"
+      },
+      {
+        "path": "prattail/src/wpda_owned/semantic_roster.rs",
+        "sha256": "1297dc7e8465c6515e7ee376c1068a9ea61c8a99c7e33b5dfe735a390676dd9a"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/action_occurrence.rs",
+        "sha256": "7fd32a64680ca49d6749576b3ca917ac96bce163770e0d54f7500a4f198484ea"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/atomic.rs",
+        "sha256": "4fbdfe67750e5322966a13bc48bcc3b69b7ca897bf266667fb7da2d2d381de6a"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/authored_action.rs",
+        "sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/binder/rule.rs",
+        "sha256": "0e56121e57f2446d859815d6bdc05616ae6ff36a166b7136a133aef13b01d829"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+        "sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/collection.rs",
+        "sha256": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+        "sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b"
+      },
+      {
+        "path": "runtime/src/checked_cmp_flt.rs",
+        "sha256": "e82f7e5e49a6bb332a8fa20ec1cd64c56f404268da52f4e58863c0aeff7a32f9"
+      }
+    ],
+    "verified_toolchain": [
+      {
+        "name": "coqc",
+        "path": "/home/dylon/.opam/default/bin/coqc",
+        "sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f"
+      },
+      {
+        "name": "coqchk",
+        "path": "/home/dylon/.opam/default/bin/coqchk",
+        "sha256": "571eeac724a90d41736abd07cb0712cbf9ccd770a021d5e07334a6fe5ded4105"
+      }
+    ]
+  },
+  "project_dependencies": [],
+  "local_claims": [
+    "guarded_predicate_event_preserves_original_result_and_calls",
+    "first_refusal_keeps_only_the_paid_prefix",
+    "successful_stream_pairing_is_exact_prefill_agreement"
+  ],
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "/home/dylon/.opam/default/bin/coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/proof-work/attempt-1",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/proof-work/attempt-1/AccountedSelectedComparison.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.365,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "b6df1781d9fca1637e52365ee7dc5e3b75ae11166d1f498abf2d3d7ffd986238"
+    }
+  ],
+  "closed_assumptions": 0,
+  "error": "local-model failed with exit code 1",
+  "seconds": 0.365,
+  "objects": []
+}

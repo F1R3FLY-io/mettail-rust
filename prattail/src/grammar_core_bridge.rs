@@ -99,15 +99,7 @@ impl LanguageSpec {
         stage!("initialize.done");
 
         stage!("collect_terminals.start");
-        let mut literal_terminals = BTreeSet::new();
-        for rule in &self.rules {
-            collect_terminals(&rule.syntax, &mut literal_terminals);
-        }
-        literal_terminals.extend(
-            crate::lexer::IMPLICIT_STRUCTURAL_TERMINALS
-                .iter()
-                .map(|text| (*text).to_owned()),
-        );
+        let token_observations = TokenObservationProducer::for_spec(self);
         stage!("collect_terminals.done");
         output.parser_configuration = lower_parser_configuration(self)?;
         output.synchronization = lower_synchronization(self);
@@ -138,7 +130,6 @@ impl LanguageSpec {
         output.guard_configuration = lower_guard_configuration(self, &mut output.capabilities);
 
         stage!("tokens.start");
-        let token_observations = TokenObservationProducer::for_spec(self);
         let mode_names = lower_modes(self, &mut output)?;
         let mut token_ids = BTreeMap::new();
         let typed_routes =
@@ -222,15 +213,15 @@ impl LanguageSpec {
                 Some(bindings.finish(header).map_err(|error| error.to_string())?);
         }
         let mut literal_ids = BTreeMap::new();
-        for terminal in literal_terminals {
+        for terminal in token_observations.terminal_texts() {
             let id = core::TokenId(output.tokens.len() as u32);
-            token_observations.record_terminal(&mut output, id, &terminal)?;
-            literal_ids.insert(terminal.clone(), id);
-            let reservation = lower_terminal_reservation(self, &terminal);
+            token_observations.record_terminal(&mut output, id, terminal)?;
+            literal_ids.insert(terminal.to_owned(), id);
+            let reservation = lower_terminal_reservation(self, terminal);
             output.tokens.push(core::TokenDefinition {
                 id,
                 name: format!("literal/{terminal}"),
-                pattern: core::TokenPattern::Literal(terminal),
+                pattern: core::TokenPattern::Literal(terminal.to_owned()),
                 category: None,
                 evaluation: None,
                 priority: 1,
@@ -795,34 +786,6 @@ fn lower_parser_configuration(spec: &LanguageSpec) -> Result<core::ParserConfigu
     })
 }
 
-/// The literal-token census of one rule. It is the census of the generated
-/// lexer (`pipeline::collect_terminals_recursive`), so every collection,
-/// binder-collection, separated-list and key/value separator gets a literal
-/// token, also when no `Terminal` item spells it.
-fn collect_terminals(items: &[SyntaxItemSpec], output: &mut BTreeSet<String>) {
-    output.extend(crate::pipeline::collect_terminals_recursive(items));
-    // Changed for the prefix-opener union parser fix: the walk below recorded
-    // only `Terminal` items. A separator that no `Terminal` spells, such as
-    // `;` in `xs.*sep(";")`, then had no literal token, and
-    // `compile_parser_image` refused the grammar with
-    // `MissingSeparatorToken`. The walk was:
-    // let mut work: Vec<_> = items.iter().rev().collect();
-    // while let Some(item) = work.pop() {
-    //     match item {
-    //         SyntaxItemSpec::Terminal(text) => {
-    //             output.insert(text.clone());
-    //         },
-    //         SyntaxItemSpec::Sep { body, .. } | SyntaxItemSpec::Zip { body, .. } => {
-    //             work.push(body);
-    //         },
-    //         SyntaxItemSpec::Map { body_items } | SyntaxItemSpec::Optional { inner: body_items } => {
-    //             work.extend(body_items.iter().rev());
-    //         },
-    //         _ => {},
-    //     }
-    // }
-}
-
 fn lower_items(
     items: &[SyntaxItemSpec],
     categories: &BTreeMap<String, core::CategoryId>,
@@ -1094,6 +1057,106 @@ mod tests {
                 .collect::<Vec<_>>(),
             "Core retains the original implicit and authored terminal roster in canonical order"
         );
+
+        for binders in [false, true] {
+            for data_has_var in [false, true] {
+                for native_boolean in [false, true] {
+                    let mut syntax = vec![
+                        SyntaxItemSpec::Terminal("0".into()),
+                        SyntaxItemSpec::Terminal("0".into()),
+                        SyntaxItemSpec::Terminal("true".into()),
+                        SyntaxItemSpec::Terminal("false".into()),
+                    ];
+                    if binders {
+                        syntax.extend([
+                            SyntaxItemSpec::Binder {
+                                param_name: "x".into(),
+                                category: "Expr".into(),
+                                is_multi: false,
+                            },
+                            SyntaxItemSpec::NonTerminal {
+                                category: "Expr".into(),
+                                param_name: "body".into(),
+                            },
+                        ]);
+                    }
+                    let variant = LanguageSpec::new(
+                        "Roster".into(),
+                        vec![
+                            spec.types[0].clone(),
+                            CategorySpec {
+                                name: "Data".into(),
+                                native_type: None,
+                                is_primary: false,
+                                has_var: data_has_var,
+                            },
+                            CategorySpec {
+                                name: "Flag".into(),
+                                native_type: native_boolean.then(|| "bool".into()),
+                                is_primary: false,
+                                has_var: false,
+                            },
+                        ],
+                        vec![RuleSpecInput {
+                            authored: None,
+                            label: "Roster".into(),
+                            category: "Expr".into(),
+                            syntax,
+                            associativity: Associativity::Left,
+                            shares_level_with_previous: false,
+                            prefix_precedence: None,
+                            has_rust_code: false,
+                            rust_code: None,
+                            eval_mode: None,
+                            source_location: None,
+                            is_auto_injected: false,
+                        }],
+                    );
+                    let core = variant.to_grammar_core().expect("complete original roster");
+                    assert!(core.validate().is_ok());
+                    let bundle = crate::pipeline::extract_lexer_bundle(&variant);
+                    let original = crate::pipeline::lexer_input_for_bundle(&bundle);
+                    let literals: Vec<_> = core
+                        .tokens
+                        .iter()
+                        .filter_map(|token| {
+                            let core::TokenPattern::Literal(text) = &token.pattern else {
+                                return None;
+                            };
+                            let expected =
+                                if native_boolean && matches!(text.as_str(), "true" | "false") {
+                                    core::WpdaTokenObservation::BooleanText
+                                } else {
+                                    core::WpdaTokenObservation::Fixed(text.clone())
+                                };
+                            assert_eq!(
+                                core.wpda_token_observations.as_ref().unwrap()[token.id.0 as usize],
+                                Some(expected),
+                            );
+                            Some(text.as_str())
+                        })
+                        .collect();
+                    assert_eq!(
+                        literals,
+                        original
+                            .terminals
+                            .iter()
+                            .map(|terminal| terminal.text.as_str())
+                            .collect::<Vec<_>>(),
+                    );
+                    assert!(literals.windows(2).all(|pair| pair[0] < pair[1]));
+                    assert_eq!(literals.iter().filter(|&&text| text == "0").count(), 1);
+                    for text in ["^", ".", "$expr", "$$expr("] {
+                        assert_eq!(literals.contains(&text), binders, "{text}");
+                    }
+                    for text in ["$data", "$$data("] {
+                        assert_eq!(literals.contains(&text), binders && data_has_var, "{text}");
+                    }
+                    assert!(!literals.contains(&"$flag"));
+                    assert!(!literals.contains(&"$$flag("));
+                }
+            }
+        }
     }
 
     /// A separator that no `Terminal` item spells must still reach the Core

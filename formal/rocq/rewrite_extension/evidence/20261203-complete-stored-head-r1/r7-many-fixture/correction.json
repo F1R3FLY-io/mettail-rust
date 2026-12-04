@@ -1,0 +1,21 @@
+{
+  "task": 14783,
+  "progress": 31940,
+  "root_approval": "Test-only Many delimiter correction after exact source and prior-law review",
+  "source": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+  "before_sha256": "bb3d0a99e262aed196f1c89f7e32dd92e2efe1c81c28179c9db9be73c1a398cd",
+  "after_sha256": "69094299576c05937eeae24373140a26af8c1743db3a17334f7d66102354c485",
+  "patch_sha256": "bc1048a255907af504ddebd537e78539a0bb9397aafc7bc124916fc2a83ea11f",
+  "change": "Insert one literal colon after the existing Many binder-list separator",
+  "preserved": [
+    "SetHolder",
+    "all five properties and64cases",
+    "every assertion",
+    "original parameter declarations and nominal sorts",
+    "binder/body action paths [0]/[1]",
+    "one selected Scope",
+    "all remaining source bytes"
+  ],
+  "source_correspondence": "Original BinderList Sep reads the next Literal as close and skips that literal. The body remains the next parsed action argument. The macro wrapper invokes this same worker. See plan.md and source-reuse.json.",
+  "validation": "No build, proof, or MTL mutation. Root will run the five installed properties."
+}

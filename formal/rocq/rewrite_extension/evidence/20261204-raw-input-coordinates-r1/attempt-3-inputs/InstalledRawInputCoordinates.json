@@ -1,0 +1,293 @@
+{
+  "task": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "status": "local-model-compilation-passed-durable-assumptions-and-kernel-pending",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
+  "model_sha256": "f89556722f31b26e04b49c3c94db89167aa36201e49c7d96d4a56db6369dada1",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/proof-before-rust.json",
+  "local_claims": [
+    "connection_keeps_exact_path_and_original_component",
+    "unavailable_component_refuses_connection",
+    "changed_full_path_refuses_connection",
+    "complete_connection_preserves_width_and_order",
+    "raw_index_keeps_its_exact_full_path",
+    "failed_pair_refuses_the_complete_roster",
+    "optional_prefix_preserves_raw_positions_and_payloads",
+    "connection_preserves_the_resolved_roster_and_eligibility"
+  ],
+  "reuse": [
+    {
+      "model": "InstalledArgumentJoin",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "source_sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "receipt_sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf",
+      "laws": [
+        "typed_source_retains_checked_original_authority",
+        "parameter_join_derives_exact_association_and_domain",
+        "joined_parameter_retains_full_selected_path",
+        "captures_never_acquire_semantic_ordinals",
+        "non_input_outputs_preserve_distinct_kinds"
+      ],
+      "premise": "Reuse component authority and metadata only. Its direct Input-to-action-head premise does not hold for a flattened Optional group."
+    },
+    {
+      "model": "OwnedReductionSourceProjection",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedReductionSourceProjection.v",
+      "source_sha256": "bc5692e24595911858f14c75c94c83420787664ca8c52ebdc58d24133ac25cf4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261201-owned-reduction-source-r1/proof-before-rust.json",
+      "receipt_sha256": "59ec54e90b0915567aa38aadfa9f0d2d76af72921a61de5fc969ade68edf3706",
+      "laws": [
+        "restored_field_uses_the_original_coordinate",
+        "restoring_raw_fields_equals_the_original_plan",
+        "raw_and_selected_schedules_compose_without_equal_width"
+      ],
+      "premise": "The raw input roster is exact. Input, Text, EmptySequence, and Unit retain their original operation. Selected Scope width can differ from raw width."
+    },
+    {
+      "model": "RewriteFieldLayoutSyntax",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteFieldLayoutSyntax.v",
+      "source_sha256": "58ba48cefbdadc5b6114eb5c38f37e198070bfa0cf09e74b3eebcb7402b4501d",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "receipt_sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49",
+      "laws": [
+        "checked_capture_preserves_slot",
+        "checked_default_token_preserves_slot",
+        "checked_schedule_preserves_order"
+      ],
+      "premise": "Canonical TokenKind must retain the same named or implicit capture as the original field worker. The default spelling remains __tok_<kind>."
+    },
+    {
+      "model": "RewriteActionOccurrenceSelection",
+      "source": "formal/rocq/rewrite_extension/theories/RewriteActionOccurrenceSelection.v",
+      "source_sha256": "b3509ebdfb98470c774486cccc6b77f8c10057e17f5c52148d145d8a98250a29",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261112-action-occurrence-r1/proof-before-rust.json",
+      "receipt_sha256": "122b0101bbc081d5eee656194c15635c18e9300496993383e837ebe7e38fd0c1",
+      "laws": [
+        "selection_retains_exact_named_occurrence_and_unique_path",
+        "optional_prefix_retains_occurrence_coordinate"
+      ],
+      "premise": "The original checked selector supplies the selected component and unique full path. This local model does not reconstruct a selector."
+    }
+  ],
+  "source_correspondence": [
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+      "functions": [
+        "lower_term_body",
+        "collect_core_slots"
+      ],
+      "contract": "TokenKind without an explicit binding currently becomes Token. Preserve its original implicit capture. The unchanged slot collector then includes it."
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "sha256": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e",
+      "functions": [
+        "Source implementation of AuthoredCaptureSource"
+      ],
+      "contract": "Read-only producer evidence. TokenKind retains its optional binding in the original authored store."
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder/rule.rs",
+      "sha256": "0e56121e57f2446d859815d6bdc05616ae6ff36a166b7136a133aef13b01d829",
+      "functions": [
+        "try_classify_binder_in"
+      ],
+      "contract": "Read-only original action evidence. Named and implicit token captures both produce TokenText."
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder/optional.rs",
+      "sha256": "d836625fd87865ece2b4bb3fed5d6ab38579f4a0c8d0d222b42ab8d3981fb371",
+      "functions": [
+        "try_classify_optional_body"
+      ],
+      "contract": "Read-only original Optional evidence. Prefix each child path and retain every token capture."
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+      "sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1",
+      "functions": [
+        "action_leaves",
+        "try_select_fields_in"
+      ],
+      "contract": "Reuse the existing accounted action-leaf iterator and exact selector. A visibility-only access change may be necessary. No second flattening algorithm is permitted."
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "8dfec515177cbf18136975e48e2db9b0f72d97e97c5a8aea7b68a64ec615c824",
+      "functions": [
+        "prepare",
+        "execute_retained"
+      ],
+      "contract": "Read-only raw schedule evidence. The original source-slot/action-leaf pairing fixes each raw input path and checks Optional depth. Input paths and capture paths remain separate."
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+      "sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+      "functions": [
+        "append_component",
+        "build_alternative",
+        "components_for",
+        "same_mapping",
+        "whole_arguments"
+      ],
+      "contract": "Keep selected groups indexed by original action head. Retain a separate raw-input map through the exact full path to the existing component. Reduction reads use this map."
+    }
+  ],
+  "properties": [
+    {
+      "selectors": [
+        "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
+        "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster"
+      ],
+      "status": "existing-properties-amendment-planned",
+      "obligations": "Use original canonical nested Optional and capture declarations. Compare raw Input positions with original source paths, selected Scope components, and complete domain coordinates. Keep reorder/repeat/drop and constants."
+    },
+    {
+      "selectors": [
+        "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal"
+      ],
+      "status": "existing-control-amendment-planned",
+      "obligations": "Refuse a missing raw slot, changed full path, malformed coordinate, and late resource refusal. Return no partial plan."
+    },
+    {
+      "selectors": [
+        "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+        "installed_flt::complete_stored_tests::generated_complete_stored_adoption_refuses_late_mismatch",
+        "installed_flt::complete_stored_tests::generated_guest_payload_records_preserve_original_observation",
+        "installed_flt::complete_stored_tests::generated_predicate_payload_records_preserve_original_variants",
+        "installed_flt::complete_stored_tests::generated_payload_records_refuse_malformed_or_unpaid_output"
+      ],
+      "status": "R4-failed-before-behavior",
+      "obligations": "Keep the complete fixture and all existing assertions. Rerun after the production connection is checked and applied."
+    }
+  ],
+  "limits": [
+    "The original iterators supply the complete ordered raw paths. The original selector supplies component coordinates and authority.",
+    "The model checks only the local connection between those supplied observations. It does not prove parser normalization or source-slot extraction.",
+    "Optional prefixing preserves each raw position and selected payload. The action group head is not the raw input index.",
+    "The payload stands for the existing component metadata, including source slot, role, optional state, semantic ordinal, and nominal sort.",
+    "The connection preserves existing whole-value eligibility. It does not make nested, Scope, or auxiliary carriers into whole semantic arguments.",
+    "Raw constants and capture indices reuse the exact original projection laws. They do not use the raw-input map.",
+    "No source publication, evaluator, parser, closure, allocation foundation, or final campaign verification is added."
+  ],
+  "proof_attempt_history": [
+    {
+      "attempt": 1,
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/attempt-1.json",
+      "receipt_sha256": "e0351418638fe9a419becc84737052d19c1c1e2f885373422c3a7885e8e8aca7",
+      "source_sha256": "2b3f29d53853052d52680ccb42e2ee96ddc4fba1227b8b647e97079af2377104",
+      "input_manifest_sha256": "876712ec3dd4ccc2dd10c8d11937303e2a72ea5c9e0fb201e4ee80cdd20c26fd",
+      "input_archive": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/attempt-1-inputs",
+      "status": "failed-before-assumptions-and-kernel-check",
+      "cause": "The proof destruct rewrote the lookup equality. The remaining equality is reflexive.",
+      "correction": "Use reflexivity for that rewritten equality. Keep every theorem statement and source premise unchanged."
+    },
+    {
+      "attempt": 2,
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/attempt-2.json",
+      "receipt_sha256": "420108dfb251abee44e36c5a3fadad679fa7f76c9ec949520d8a51bfc029e1ba",
+      "source_sha256": "2bf05421b9b9cf71461a63acaf40bb8b0aa50c7fbabe8b677bd9757e31e44c1c",
+      "input_manifest_sha256": "e8b7d9622745d909a374d32e0dfe8637bf6fd555d316145059c4df1210b0029f",
+      "input_archive": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/attempt-2-inputs",
+      "status": "failed-before-assumptions-and-kernel-check",
+      "cause": "Substitution removed the path equality hypothesis used by the next tactic.",
+      "correction": "Finish the proof scripts with local coqc compilation. Preserve all definitions, statements, and premises."
+    }
+  ],
+  "local_compilation": {
+    "status": "passed",
+    "memory_cap_bytes": 536870912,
+    "swap_cap_bytes": 0,
+    "attempts": [
+      {
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/local-compile/attempt-1/receipt.json",
+        "receipt_sha256": "d1ab84ee5ad345d05eda2cc4073b2ece589e83c41404ccc4bc6e9227d6463c1a",
+        "status": "failed",
+        "scope": "local-model-compilation-only",
+        "source_sha256": "63b2112afcae786b98624f227734203aa9249021cd581af3f20d81b04ddd0da6",
+        "command": [
+          "coqc",
+          "-Q",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-1",
+          "IntegratedRewrite",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-1/InstalledRawInputCoordinates.v"
+        ],
+        "exit_code": 1,
+        "seconds": 0.315,
+        "memory_cap_bytes": 536870912,
+        "swap_cap_bytes": 0,
+        "log_sha256": "a75f7745b9c256a549ad46ff1c2ad400644bb76918f503f37839a1d338706531",
+        "assumptions_checked": false,
+        "kernel_gate_run": false
+      },
+      {
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/local-compile/attempt-2/receipt.json",
+        "receipt_sha256": "c6649e4c7fe20e35d140ae9757721e2039045fe8808537636bfb70e1651357fa",
+        "status": "failed",
+        "scope": "local-model-compilation-only",
+        "source_sha256": "2ec2e35c5e468cbf552af648c708bcf7b2f8872cd3f721671e068c3f8beb2440",
+        "command": [
+          "coqc",
+          "-Q",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-2",
+          "IntegratedRewrite",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-2/InstalledRawInputCoordinates.v"
+        ],
+        "exit_code": 1,
+        "seconds": 0.314,
+        "memory_cap_bytes": 536870912,
+        "swap_cap_bytes": 0,
+        "log_sha256": "4962bae547e30500fafe66cd422d4483512ffc6a9ae01c747f5cb7fd6420811f",
+        "assumptions_checked": false,
+        "kernel_gate_run": false
+      },
+      {
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/local-compile/attempt-3/receipt.json",
+        "receipt_sha256": "3649a74826bc3ad8df5226e31c04c09409a69213b9b23fab3f116e982d2ed765",
+        "status": "failed",
+        "scope": "local-model-compilation-only",
+        "source_sha256": "8c01659f008ee363cb1d4e24e470fd943c19c8d8d3cada63f49af813762e2711",
+        "command": [
+          "coqc",
+          "-Q",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-3",
+          "IntegratedRewrite",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-3/InstalledRawInputCoordinates.v"
+        ],
+        "exit_code": 1,
+        "seconds": 0.314,
+        "memory_cap_bytes": 536870912,
+        "swap_cap_bytes": 0,
+        "log_sha256": "71d3f80fc24ebd3f5c60ef97bb8cc13d3f7732df068c8cd23edd4afa04733349",
+        "assumptions_checked": false,
+        "kernel_gate_run": false
+      },
+      {
+        "receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/local-compile/attempt-4/receipt.json",
+        "receipt_sha256": "484362e55e3447e77c79efcaf94f1949b2300a5d77818ab80290886ce5936e41",
+        "status": "passed",
+        "scope": "local-model-compilation-only",
+        "source_sha256": "f89556722f31b26e04b49c3c94db89167aa36201e49c7d96d4a56db6369dada1",
+        "command": [
+          "coqc",
+          "-Q",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-4",
+          "IntegratedRewrite",
+          "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-coordinate-connection/local-compile/attempt-4/InstalledRawInputCoordinates.v"
+        ],
+        "exit_code": 0,
+        "seconds": 0.415,
+        "memory_cap_bytes": 536870912,
+        "swap_cap_bytes": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assumptions_checked": false,
+        "kernel_gate_run": false
+      }
+    ],
+    "assumptions_checked": false,
+    "kernel_gate_run": false,
+    "scope": "Proof-script repair only. This result does not replace the durable gate."
+  }
+}

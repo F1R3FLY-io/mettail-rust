@@ -1,0 +1,101 @@
+[
+  {
+    "task": 14788,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "parity::owned_guest_predicate_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "cases_per_property": 64,
+    "head": "a8595015ffaced3aef4abfb1025c9626e241a4c0",
+    "started_at": 1796356241.2592478,
+    "seconds": 20.796,
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 3,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.33s"
+    ],
+    "inputs": "rust-r4-inputs.json",
+    "inputs_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+    "log": "rust-r4-check-1.log",
+    "log_sha256": "f605234f5b4b010ee28a77ad83d612d7c6fe924e53cd5ad7fbb30c44cf33690d"
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::complete_stored_tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 5,
+    "head": "a8595015ffaced3aef4abfb1025c9626e241a4c0",
+    "started_at": 1796356262.0567539,
+    "seconds": 320.667,
+    "exit_code": 101,
+    "passed": 0,
+    "failed": 5,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 804 filtered out; finished in 10.81s"
+    ],
+    "inputs": "rust-r4-inputs.json",
+    "inputs_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+    "log": "rust-r4-check-2.log",
+    "log_sha256": "b9ea8d7ab2768b1155980058d9b6c65c9111c0aeb3cc3ca466231c198f71022b"
+  },
+  {
+    "task": 14783,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "head": "a8595015ffaced3aef4abfb1025c9626e241a4c0",
+    "started_at": 1796356582.724487,
+    "seconds": 71.363,
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 808 filtered out; finished in 70.93s"
+    ],
+    "inputs": "rust-r4-inputs.json",
+    "inputs_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+    "log": "rust-r4-check-3.log",
+    "log_sha256": "b188428313967c18395d56fe1f12e659fd1eae40e0ff379d5969e6da673e8db6"
+  }
+]

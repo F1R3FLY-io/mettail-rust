@@ -1,0 +1,368 @@
+{
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "sources": {
+    "Cargo.lock": "1d752e5b66caad00ccd5ceb04b3c5c677a2c4516caf0f648dbd251815d2e1b22",
+    "Cargo.toml": "a398ca0a992edb43db054151791a0226bf497ba4a0e7fd3cf83935bf5d4c3c0c",
+    "dovetail-runtime/Cargo.toml": "228e410750ff093ae466550f1f22233b2bc26d91987c09d31b6bebfe374e9866",
+    "dovetail-runtime/src/semantic_transition_kernel.rs": "e445d131baf81ba4a3d4ebb8ed51dc2943ed88cbe07b28a00b197eb0ae29144a",
+    "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de",
+    "formal/rocq/rewrite_extension/evidence/20261112-field-layout-consumers-r1/restored-consumers-proof-before-rust.json": "521fd6f7a62aeba2956c9758779ed001fea47cc1eb6224f63e1af0bea82b5f1e",
+    "formal/rocq/rewrite_extension/evidence/20261112-indexed-scope-generation-r1/proof-before-rust.json": "6d5eec1fda42cd87a1280693cb8070dce571e5a6e49d656db8d17453252a90bc",
+    "formal/rocq/rewrite_extension/theories/RewriteFieldSamplingDispatch.v": "d7727aad3a1538a3bf3c9095db61e7bef655ad07621748f367529c1f436fd477",
+    "formal/rocq/rewrite_extension/theories/RewriteScopeActionAssociation.v": "b7fa5881fd38f13b9dce3bd643d0eb832be2104b93ddc86a4a0e1f186367c98a",
+    "formal/rocq/rewrite_extension/theories/RewriteVariantFieldLayout.v": "8031763e5d6f36cabc9b2586a5924445458adadc4869e964638e28c0dbec7340",
+    "grammar-core/Cargo.toml": "81302d1e016bad6d90b5971a8ff37329a88ae0db8a4a7fa2914d60471303bb05",
+    "grammar-core/build.rs": "eee70f833513e1efd8b90ec22343c3df2e62d29d5885bfdf02f363a36418f9e3",
+    "grammar-core/build/native_comparison_profile.rs": "e8a8ef611ff9c2b4cbd603960eb712a0f26da24a415b37753fc6ac513e42a2ec",
+    "grammar-core/src/behavioral_pred.rs": "43b03eade7b8a7ac0cfb255979f1a3349daf331b025ce632cce2303348724ac5",
+    "grammar-core/src/behavioral_pred/comparison.rs": "92ca6bdebc55cd9868b54836ec2ee6d8be951712f39a4f93a68960ff2cac0a7f",
+    "grammar-core/src/behavioral_pred/lifecycle.rs": "0e6898e32ed86f1198166a91e1364a1d46ad27c0a8f3dec87c48173dbe809fa4",
+    "grammar-core/src/capability.rs": "22e83ec7b34b51ad86759af36f30a6ed473bfcbc5e45b88ee8f2ac80fd3125a7",
+    "grammar-core/src/dynamic.rs": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+    "grammar-core/src/dynamic/comparison.rs": "13051c2295fca1309695ad52f532c2758669dab708514e7e49d2c635e20445e5",
+    "grammar-core/src/flt_validation.rs": "87a96368d43f1291f16bcff810fb4598a23e9c310f3ae702864a87cc4960c7e8",
+    "grammar-core/src/guest_body.rs": "634f4c18678f2ea0511ad2169ca3f72f91750a1afca88177d20a4684c6660db6",
+    "grammar-core/src/installed.rs": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a",
+    "grammar-core/src/lib.rs": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+    "grammar-core/src/native_comparison.rs": "105b9c210d452584f5d0376404a11a007892bae9730d8b72ca538a36ce9e19ec",
+    "grammar-core/src/native_variable.rs": "8ff9f73d60bfe7d6d6731ef5c4e69c2ccc9897e080ce07fb4bee03e712140613",
+    "grammar-core/src/runtime_source.rs": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+    "grammar-core/src/runtime_source/carrier_tests.rs": "d6f5a9556170e30a7fe8546651b6268101fafbf51d9f45e63b092e6fbc43f572",
+    "grammar-core/src/runtime_source/view.rs": "9084b2009d1b613d06498ad3da58e407036a4dbcbfbf2cde6f5a1851d742cc88",
+    "grammar-core/src/runtime_source/view/tests.rs": "1cb9b099fcb34e845a417bc66a9efc3fedeab91bb5834e8218959d12708048e6",
+    "grammar-core/src/stored_layout.rs": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4",
+    "grammar-core/src/theory_image.rs": "e34efc4b9f6ffcf9323b6827a0b83fe0af37ed19e020e4f12f6c9c7ea3084682",
+    "macros/Cargo.toml": "d3a47912ff089e969e4ec455b134c0f4d1804cf060cb635b3fbde853c9b05868",
+    "macros/src/gen/generatability.rs": "001fedc32bba99d569b165d21401cc0333876c004fff27883d1f4ffa4cd19f64",
+    "macros/src/gen/runtime/wpda_codegen/binder.rs": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be",
+    "macros/src/gen/runtime/wpda_codegen/synthetic.rs": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+    "macros/src/gen/term_gen/exhaustive.rs": "fc70830b2b35e9832ee409efb6dc8b0ec0ae1a6bda74f415738bc718842635ab",
+    "macros/src/gen/term_gen/mod.rs": "3c9207ae2e11d08f6030eeb3ccd08abfcf2d0a86d13bd015ce13710acdbe37b6",
+    "macros/src/gen/term_gen/random.rs": "6419c53ea1ed384b8181df6d29c7250fc00fa26c50d38a4ce3984c73a8ac92a6",
+    "macros/src/gen/term_ops/semantic_hash.rs": "b8b4b544d3c132e7af686398a5dee6d2cfd76c7815a8228c4375d46515c95341",
+    "macros/src/gen/test_gen/strategies.rs": "377929c4a7b7eb58348b9e95a338391658f664a6a13f320dcc5ef19f0d20fbc0",
+    "macros/tests/owned_engine_parity.rs": "8a780d5b2b2e673a05a47ce75433961eae853beab8b406ad167209f25488739f",
+    "macros/tests/support/owned_engine_parity.rs": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+    "macros/tests/support/owned_guest_predicate_source.rs": "da884afac1b5ebcd7cab8ac9e18650f0b890f981c6208e3dcb18b41b1175c4d3",
+    "macros/tests/support/owned_mlam_source.rs": "e059f6171061f65a6c5805d565f22d67dba8d66bef55b8e97109a37e991cd950",
+    "mettail-elab/Cargo.toml": "4a91a64ca2452d75db45964e4d02d5a04e747b92b41ca20fc6a054f3888564cd",
+    "mettail-elab/src/canonical.rs": "50640f12ccde11d75d5de0ac2bd0a67af2c294148b55eaebadc1343d5a0176ae",
+    "mettail-elab/src/core_value.rs": "6c99bddbda93f11f880237116510f9085f6f052570789054dbe4cef2fa80274d",
+    "mettail-elab/src/schema.rs": "463ab160b53503ee3a6bd88dd0e7c2eaa471de8cd81ed41775a70c01542eca60",
+    "mettail-elab/src/schema/authored_capture.rs": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e",
+    "mettail-elab/src/schema/stored_layouts.rs": "3c2251d85d84d4379c94f42fc8842b319814bb9a5f6983f064a34149b7cba04f",
+    "mettail-elab/src/schema/stored_layouts_tests.rs": "02d2585ea33e11cb81da328f248336399f687935b1f82e2391156a459d36a390",
+    "prattail/Cargo.toml": "7f797d57270f657d428924e068e9acc420281dc832d359052c751595916d90e3",
+    "prattail/src/parser/predicate.rs": "9f29df194612bd358c945c5b43e8d68cdc2ff57f590eb9e9d928e8b912bb87f3",
+    "prattail/src/parser/predicate_pratt.rs": "119f8bd3edfcfd73d483118bb8882ebf20f5851410466758c8bd08b299cf4308",
+    "prattail/src/wpda_owned/actions.rs": "ff4d770f0b091aba82a982a50390d9cf763a476e046c521dbf5b2f9812434d82",
+    "prattail/src/wpda_owned/actions/projection_tests.rs": "789a4bb4f112d650e936b312784c19063882751069f87c631bfb76800ee8dd50",
+    "prattail/src/wpda_owned/actions/provider.rs": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+    "prattail/src/wpda_owned/actions/provider/retained.rs": "18abcd0b7caad980351d3be738a0c0f0049a159e46d9f1372cf8aade7c8c3ab5",
+    "prattail/src/wpda_owned/actions/provider/tests.rs": "a4472872589e29847a70392b374e6eb694da4faffc9b643b6c6e976c35745ed5",
+    "prattail/src/wpda_owned/backend.rs": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46",
+    "prattail/src/wpda_owned/backend_admission.rs": "7da3e63bbb4a965695569fd74b835886c809e2acb76a76d0bc6e1a4675448f86",
+    "prattail/src/wpda_owned/engine.rs": "f28b2c51cc92013e60ab19008ebfbcd51cb8e4bb44d0582e095fe3e117532ae5",
+    "prattail/src/wpda_owned/engine/binder.rs": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441",
+    "prattail/src/wpda_owned/semantic_keys.rs": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+    "prattail/src/wpda_owned/semantic_roster.rs": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+    "prattail/src/wpda_owned/semantic_roster/tests.rs": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+    "prattail/src/wpda_owned/source.rs": "4ed0270c7e257c5b558233e0664c396bdad7e6e97d17e90d60bff4476f330d1d",
+    "prattail/src/wpda_rule_analysis/authored_descriptors.rs": "05b0cef5096478e1aa53cdc05a88a734dc0b1f0a05539cc0a43607b2a98af91d",
+    "prattail/src/wpda_rule_analysis/authored_normalization.rs": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+    "prattail/src/wpda_rule_analysis/authored_synthesis.rs": "2b49173f322c3dabb84c541b105cd90da6511c8ab0fafb3a1358cd7a3043a8fd",
+    "prattail/src/wpda_rule_analysis/binder_action_fields.rs": "f778b7f5e01e6f2ad5543a0b59d3ec778ad73f1395a4b178e7278ba30b8b3de1",
+    "prattail/src/wpda_rule_analysis/synthetic.rs": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+    "prattail/src/wpda_rule_analysis/synthetic/baseline_tests.rs": "28ab5fca86f737d759e653875f5b0dae4b2c5852f4ad06926e71e6e562c6f22e",
+    "prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs": "c4748766b45ef9cbe45bc5a70948b7379c89b419357ebd73ccdc2045c83462e7",
+    "prattail/src/wpda_runtime.rs": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+    "prattail/src/wpda_walker.rs": "d5de3829a9ce5cea6915dac5f787cbb9ef572deff43b39d0961be5954ad5dca9",
+    "rholang-codegen/Cargo.toml": "9ed45ead62c5181304d2e375e0118104a46fdbaf8cf10eb93826bdc4f999a7bf",
+    "rholang-codegen/src/dynamic_reflection.rs": "b6831c9a23397207b19b2ee0b94130c6b579f40da6ac79d9ae5fde68580e510f",
+    "rholang-codegen/src/reflected_codec.rs": "85a2ee65b67421b16c48c4b87802a27dfddcd0c6a805fafdf3a162c4eb77cbee",
+    "rholang-codegen/src/reflected_codec/complete_stored_tests.rs": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231",
+    "rholang-codegen/src/rho_net_lower.rs": "a10e7a6905ff442c6f4025b1764778b73fbc6b8328789c9e8556392bebdd5094",
+    "rholang-runtime/Cargo.toml": "8085cf14d2e69057aadcb85fb4074e8acb21667aee90d7a15a9cae1e190ebd86",
+    "rholang-runtime/src/installed_flt.rs": "8f3321e7d53a78c435023eafa014a548880a7df5d61cde86b29647accb99fbd9",
+    "rholang-runtime/src/installed_flt/argument_plan.rs": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e",
+    "rholang-runtime/src/installed_flt/argument_plan_tests.rs": "bab381f20598b019d09355a8b7361ef86df9cdae5f45e6b33d160c8e61600d9a",
+    "rholang-runtime/src/installed_flt/argument_types.rs": "6dae3e5f49b343dca4f2244d6b847c890fc6fc90312ee0085378c7e9807cc241",
+    "rholang-runtime/src/installed_flt/complete_stored_tests.rs": "bb3d0a99e262aed196f1c89f7e32dd92e2efe1c81c28179c9db9be73c1a398cd",
+    "rholang-runtime/src/installed_flt/stored_field_tests.rs": "70da8b68fe7b44cfb60d9c230c49b780833b7e288ffafe230d5b002714ca6db2",
+    "rholang-runtime/src/language_install.rs": "3fbe27f940ca3d615daa4c40fca0ec8e2888b05004d1a9688e2549fe614ccb4a",
+    "runtime/Cargo.toml": "fda604760f84b323ccf87ae2d3e94907271dca2e6f690291916583e2a7eefea2",
+    "runtime/build.rs": "4856c28fec218088192a55bf4111222c976d8b3ca192e50365a1dc1e9709ded6",
+    "runtime/src/behavioral_pred.rs": "7a43d1d56098e77017a3ba17f2b14166ca4e521a871f2bd92531bce6277d3db9",
+    "runtime/src/binding.rs": "6782b8670bd5fd68b8c937d098e0ab574ca1dc988ba544d84934a33a1a1486f2",
+    "runtime/src/checked_cmp.rs": "0c408434022ed34dd5ed36de5f54f9c47bb7774aebab3ead95dc65603246fe12",
+    "runtime/src/checked_cmp_flt.rs": "6ba90d79228fbb075a826e6bbe165f9631dd8a46c6acf531e4590de105a8ae71",
+    "runtime/src/flt_node.rs": "29ed16de4f506afc3784f5ba711e6ba8b3617de21e987b61a9d12a8e6ec2fcd0",
+    "runtime/src/lib.rs": "0903b842b75a34627167b8dbde51a4d31d09b7c597bec6a22e999319778151b2",
+    "rust-toolchain.toml": "762cc8bb4d962c7964cdd289dcf325798e31b531268cbebedbc04cf63efb098b",
+    "semantic-key/src/framed.rs": "e731dd8fcacef57cbc7a891fecf33bf50ad41ad0a55a60d0bba3029b339e6a18"
+  },
+  "checks": [
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "--lib",
+        "runtime_source::view::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 9
+    },
+    {
+      "task": 14788,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "parity::owned_guest_predicate_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 3,
+      "cases_per_property": 64
+    },
+    {
+      "name": "canonical-implicit-capture",
+      "expected_tests": 1,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-elab",
+        "--lib",
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "task": 14783
+    },
+    {
+      "name": "argument-plans",
+      "expected_tests": 8,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::argument_plan_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "task": 14783
+    },
+    {
+      "name": "complete-stored-adoption",
+      "expected_tests": 5,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::complete_stored_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "task": 14783
+    },
+    {
+      "task": 14783,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::stored_field_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 4
+    },
+    {
+      "task": 14789,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_rule_analysis::synthetic::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 16
+    },
+    {
+      "task": 14789,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::semantic_roster::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 8
+    },
+    {
+      "task": 14789,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "generated_owned_synthesized_",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 2
+    },
+    {
+      "task": 14789,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--lib",
+        "gen::runtime::wpda_codegen::synthetic::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 16
+    },
+    {
+      "task": 14789,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "macros",
+        "--test",
+        "owned_engine_parity",
+        "owned_mlam_source::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 2
+    },
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::actions::projection_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 2
+    },
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "wpda_owned::actions::provider::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 4
+    },
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--lib",
+        "retained_action_tariff_",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 2
+    },
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "prattail",
+        "--test",
+        "behavioral_predicate_lifecycle",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 5
+    },
+    {
+      "task": 14791,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "runtime",
+        "--lib",
+        "checked_cmp::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 19
+    }
+  ],
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a"
+}

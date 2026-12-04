@@ -1,0 +1,30 @@
+{
+  "task": 14788,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--lib",
+    "gen::term_gen::capture_samples::tests::capture_sampling_leaf_emitter_",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 2,
+  "head": "4ac0dd7cba5da44a6c14b4ca6fb1a7f31a33c4ef",
+  "started_at": 1796354165.6554675,
+  "seconds": 0.332,
+  "exit_code": 0,
+  "passed": 2,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 986 filtered out; finished in 0.01s"
+  ],
+  "inputs": "rust-r3-inputs.json",
+  "inputs_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+  "log": "rust-r3-check-2.log",
+  "log_sha256": "f1c90058e34214ceda9a40bbbd33ffee9ee5d4efb78182d219b03ff11cfae2e2"
+}

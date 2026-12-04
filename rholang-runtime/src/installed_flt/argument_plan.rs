@@ -81,6 +81,7 @@ pub(super) struct ArgumentAlternative {
     pub engine: Option<(usize, usize)>,
     pub selected: Vec<SelectedArgumentField>,
     pub inputs: Vec<Vec<ArgumentComponent>>,
+    pub raw_inputs: Vec<(usize, usize)>,
     pub fields: Vec<FieldSource>,
 }
 
@@ -480,9 +481,18 @@ fn build_alternative<'s, C: FnMut() -> bool>(
     let mut selected_fields = Vec::new();
     reserve(&mut selected_fields, layout.slots.len(), 42, budget)?;
     let mut inputs = Vec::new();
-    reserve(&mut inputs, reduction.input_arity as usize, 16, budget)?;
-    inputs.resize_with(reduction.input_arity as usize, Vec::new);
-    match observation {
+    let action_arity = match &observation {
+        AuthoredActionObservation::Binder(shape) => shape.action_args.len(),
+        AuthoredActionObservation::Collection { inputs, .. }
+        | AuthoredActionObservation::Atomic { inputs, .. }
+        | AuthoredActionObservation::Infix { inputs, .. } => inputs.len(),
+        AuthoredActionObservation::Unsupported(_) => {
+            return Err(invalid("unsupported authored action"))
+        },
+    };
+    reserve(&mut inputs, action_arity, 16, budget)?;
+    inputs.resize_with(action_arity, Vec::new);
+    let raw_inputs = match observation {
         AuthoredActionObservation::Binder(shape) => {
             let selected = binder_action_fields::try_select_fields_in(
                 reader,
@@ -550,6 +560,17 @@ fn build_alternative<'s, C: FnMut() -> bool>(
                 };
                 selected_fields.push(SelectedArgumentField { slot, shape, components });
             }
+            let leaves = binder_action_fields::try_action_leaves(
+                &shape.action_args,
+                &mut |event: ActionSelectionEvent<(), (), (), ()>| selection_event(event, budget),
+            )
+            .map_err(selection_error)?;
+            connect_raw_inputs(
+                &inputs,
+                leaves.iter().map(|(path, _)| path.as_slice()),
+                reduction.input_arity as usize,
+                budget,
+            )?
         },
         AuthoredActionObservation::Collection { inputs: occurrences, .. }
         | AuthoredActionObservation::Atomic { inputs: occurrences, .. }
@@ -601,17 +622,25 @@ fn build_alternative<'s, C: FnMut() -> bool>(
                     components: SelectedArgumentComponents::Value(coordinate),
                 });
             }
+            connect_raw_inputs(
+                &inputs,
+                inputs
+                    .iter()
+                    .flat_map(|group| group.iter().map(|value| value.path.as_slice())),
+                reduction.input_arity as usize,
+                budget,
+            )?
         },
         AuthoredActionObservation::Unsupported(_) => {
             return Err(invalid("unsupported authored action"))
         },
-    }
+    };
     let mut fields = Vec::new();
     reserve(&mut fields, reduction.fields.len(), 3, budget)?;
     for field in &reduction.fields {
         budget.charge(1, 0)?;
         if let FieldSource::Input(input) = field {
-            if inputs.get(*input as usize).is_none_or(Vec::is_empty) {
+            if raw_inputs.get(*input as usize).is_none() {
                 return Err(invalid("missing reduction input source"));
             }
         }
@@ -625,16 +654,56 @@ fn build_alternative<'s, C: FnMut() -> bool>(
         engine: Some(engine),
         selected: selected_fields,
         inputs,
+        raw_inputs,
         fields,
     })
+}
+
+pub(super) fn connect_raw_inputs<'a, C: FnMut() -> bool>(
+    inputs: &[Vec<ArgumentComponent>],
+    paths: impl Iterator<Item = &'a [usize]>,
+    expected: usize,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Vec<(usize, usize)>, Error> {
+    let mut output = Vec::new();
+    reserve(&mut output, expected, 16, budget)?;
+    for path in paths {
+        budget.charge(1, 0)?;
+        if output.len() == expected {
+            return Err(invalid("raw source input width"));
+        }
+        let input = *path
+            .first()
+            .ok_or_else(|| invalid("empty raw source path"))?;
+        let group = inputs
+            .get(input)
+            .ok_or_else(|| invalid("raw action coordinate"))?;
+        let mut coordinate = None;
+        for (index, component) in group.iter().enumerate() {
+            budget.charge(component.path.len().max(path.len()), 0)?;
+            if component.path.as_slice() == path {
+                if coordinate.replace((input, index)).is_some() {
+                    return Err(invalid("ambiguous raw source path"));
+                }
+            }
+        }
+        output.push(coordinate.ok_or_else(|| invalid("missing raw source path"))?);
+    }
+    if output.len() != expected {
+        return Err(invalid("raw source input width"));
+    }
+    Ok(output)
 }
 
 fn components_for<'a>(
     alternative: &'a ArgumentAlternative,
     field: &FieldSource,
-) -> Option<&'a [ArgumentComponent]> {
+) -> Option<&'a ArgumentComponent> {
     match field {
-        FieldSource::Input(input) => alternative.inputs.get(*input as usize).map(Vec::as_slice),
+        FieldSource::Input(input) => {
+            let &(group, component) = alternative.raw_inputs.get(*input as usize)?;
+            alternative.inputs.get(group)?.get(component)
+        },
         _ => None,
     }
 }
@@ -680,13 +749,8 @@ fn same_mapping<C: FnMut() -> bool>(
         budget.charge(1, 0)?;
         match (components_for(left, left_field), components_for(right, right_field)) {
             (Some(left), Some(right)) => {
-                if left.len() != right.len() {
+                if !same_component(left, right, budget)? {
                     return Ok(false);
-                }
-                for (left, right) in left.iter().zip(right) {
-                    if !same_component(left, right, budget)? {
-                        return Ok(false);
-                    }
                 }
             },
             (None, None) if left_field == right_field => {},
@@ -710,7 +774,7 @@ fn whole_arguments<C: FnMut() -> bool>(
     seen.resize(binding.signature.domain.len(), false);
     for field in &alternative.fields {
         budget.charge(1, 0)?;
-        let Some([component]) = components_for(alternative, field) else {
+        let Some(component) = components_for(alternative, field) else {
             return Ok(None);
         };
         if component.optional || component.role != ComponentRole::Whole {
@@ -790,7 +854,7 @@ fn retain_positional_alternative<C: FnMut() -> bool>(
             break;
         }
     }
-    reserve(&mut plan.alternatives, 1, 68, budget)?;
+    reserve(&mut plan.alternatives, 1, 84, budget)?;
     budget.charge(plan.alternatives.len() - position, 0)?;
     plan.alternatives.insert(
         position,
@@ -802,9 +866,210 @@ fn retain_positional_alternative<C: FnMut() -> bool>(
             engine: None,
             selected: Vec::new(),
             inputs: Vec::new(),
+            raw_inputs: Vec::new(),
             fields,
         },
     );
+    Ok(())
+}
+
+pub(super) fn legacy_layout_origin<C: FnMut() -> bool>(
+    installed: &InstalledLanguage,
+    row: &mettail_grammar_core::StoredLayout<
+        TheorySortId,
+        mettail_grammar_core::TheoryConstructorId,
+    >,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Option<(usize, usize)>, Error> {
+    use mettail_grammar_core::StoredLayoutOrigin;
+    budget.charge(1, 0)?;
+    let StoredLayoutOrigin::Authored { production, occurrence, rule, .. } = row.origin else {
+        return Ok(None);
+    };
+    budget.charge(1, 0)?;
+    let Some(AuthoredNode::Rule(original)) = installed
+        .core()
+        .authored
+        .as_ref()
+        .and_then(|store| store.get(rule.0))
+    else {
+        return Err(invalid("legacy stored original rule"));
+    };
+    if original.term_context.is_some() {
+        return Ok(None);
+    }
+    let prepared = mettail_prattail::wpda_owned::backend::installed_descriptors(installed)
+        .ok_or_else(|| invalid("legacy stored descriptors"))?;
+    let (category, engine_rule) = row
+        .engine
+        .map(|(category, rule)| (usize::from(category), usize::from(rule)))
+        .ok_or_else(|| invalid("legacy stored engine coordinate"))?;
+    budget.charge(3, 0)?;
+    let selected = prepared
+        .descriptors
+        .synthesis
+        .per_category
+        .get(category)
+        .and_then(|rows| rows.get(engine_rule))
+        .ok_or_else(|| invalid("legacy stored engine coordinate"))?;
+    if selected.synthetic_role.is_some()
+        || !matches!(selected.origin, AuthoredRuleOrigin::User { production_index, roster_index }
+            if production_index == production.0 as usize && roster_index == occurrence as usize)
+        || prepared
+            .descriptors
+            .original_occurrences
+            .get(occurrence as usize)
+            != Some(&(production.0 as usize))
+        || installed
+            .core()
+            .productions
+            .get(production.0 as usize)
+            .is_none_or(|source| source.authored != Some(rule) || source.result != row.category)
+    {
+        return Err(invalid("legacy stored source authority"));
+    }
+    Ok(Some((category, engine_rule)))
+}
+
+fn check_legacy_layout<C: FnMut() -> bool>(
+    installed: &InstalledLanguage,
+    reader: &AuthoredRuleReader<'_>,
+    store: &mettail_grammar_core::AuthoredRuleStore,
+    original: &mettail_grammar_core::AuthoredRule,
+    selected_rule: AuthoredRuleId,
+    row: &mettail_grammar_core::StoredLayout<
+        TheorySortId,
+        mettail_grammar_core::TheoryConstructorId,
+    >,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), Error> {
+    use binder_action_fields::{FieldShape, FieldShapeTag};
+    use mettail_ast::types::CollectionType;
+    use mettail_grammar_core::{
+        AuthoredLegacyItem, AuthoredParam, CollectionKind, NonTerminalKind,
+    };
+    let mismatch = || invalid("stored selected source layout");
+    let grammar = &installed.language_core().grammar;
+    budget.charge(1, 0)?;
+    let special = matches!(
+        original.items.as_slice(),
+        [AuthoredLegacyItem::NonTerminal { kind: NonTerminalKind::Var, .. }]
+    ) || matches!(original.items.as_slice(),
+            [AuthoredLegacyItem::NonTerminal { kind, .. }] if kind.is_literal());
+    if special {
+        return if row.fields.is_empty() {
+            Ok(())
+        } else {
+            Err(mismatch())
+        };
+    }
+    budget.charge(1, 0)?;
+    let Some(AuthoredNode::Rule(selected)) = store.get(selected_rule.0) else {
+        return Err(invalid("legacy selected rule"));
+    };
+    if let Some(params) = selected.term_context {
+        let layout =
+            field_layout::try_field_layout_in(reader, params, selected.syntax_pattern, |event| {
+                layout_event(event, budget)
+            })
+            .map_err(layout_error)?;
+        let shapes = binder_action_fields::try_declared_field_shapes_in(reader, &layout, |event| {
+            selection_event(event, budget)
+        })
+        .map_err(selection_error)?;
+        if layout.slots.len() != row.fields.len() || shapes.len() != row.fields.len() {
+            return Err(mismatch());
+        }
+        for (index, ((slot, shape), field)) in layout
+            .slots
+            .iter()
+            .zip(&shapes)
+            .zip(&row.fields)
+            .enumerate()
+        {
+            budget.charge(1, 0)?;
+            let scope = if matches!(shape.tag, FieldShapeTag::Scope) {
+                let FieldSlotSource::Param(param) = slot.source else {
+                    return Err(mismatch());
+                };
+                budget.charge(1, 0)?;
+                match store.get(param.0) {
+                    Some(AuthoredNode::Param(AuthoredParam::Abstraction { ty, .. })) => {
+                        Some((*ty, false))
+                    },
+                    Some(AuthoredNode::Param(AuthoredParam::MultiAbstraction { ty, .. })) => {
+                        Some((*ty, true))
+                    },
+                    _ => return Err(mismatch()),
+                }
+            } else {
+                None
+            };
+            super::check_stored_field_shape(
+                grammar,
+                field,
+                index,
+                shape,
+                scope.map(|(_, multiple)| multiple),
+                budget,
+            )?;
+            if let Some((ty, multiple)) = scope {
+                super::argument_types::check_argument_type(
+                    installed.language_core(),
+                    installed.semantic_image().ok_or_else(mismatch)?,
+                    store,
+                    ty,
+                    field.nominal_sort.ok_or_else(mismatch)?,
+                    multiple,
+                    budget,
+                )?;
+            }
+        }
+        return Ok(());
+    }
+    let mut index = 0usize;
+    for item in &selected.items {
+        budget.charge(1, 0)?;
+        let (name, collection) = match item {
+            AuthoredLegacyItem::Terminal(_) => continue,
+            AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category } => {
+                (*ident, None)
+            },
+            AuthoredLegacyItem::Collection { kind, element, .. } => (*element, Some(*kind)),
+            _ => return Err(mismatch()),
+        };
+        budget.charge(1, 0)?;
+        let Some(AuthoredNode::Name(name)) = store.get(name.0) else {
+            return Err(mismatch());
+        };
+        let name = copy_text(&name.spelling, budget)?;
+        let tag = match collection {
+            None => FieldShapeTag::Term(name),
+            Some(kind) => FieldShapeTag::Collection(
+                name,
+                match kind {
+                    CollectionKind::List => CollectionType::Vec,
+                    CollectionKind::Bag => CollectionType::HashBag,
+                    CollectionKind::Set => CollectionType::HashSet,
+                    CollectionKind::Map => CollectionType::HashMap,
+                    CollectionKind::PathMap => CollectionType::PathMap,
+                },
+            ),
+        };
+        let field = row.fields.get(index).ok_or_else(mismatch)?;
+        super::check_stored_field_shape(
+            grammar,
+            field,
+            index,
+            &FieldShape { tag, optional: false },
+            None,
+            budget,
+        )?;
+        index = index.checked_add(1).ok_or_else(mismatch)?;
+    }
+    if index != row.fields.len() {
+        return Err(mismatch());
+    }
     Ok(())
 }
 
@@ -829,7 +1094,14 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
             has_typed_source |= rule.term_context.is_some();
         }
     }
-    if !has_typed_source {
+    let image = installed
+        .semantic_image()
+        .ok_or_else(|| invalid("installed source image"))?;
+    let mut has_legacy_layout = false;
+    for row in &image.stored_layouts {
+        has_legacy_layout |= legacy_layout_origin(installed, row, budget)?.is_some();
+    }
+    if !has_typed_source && !has_legacy_layout {
         return Ok(Vec::new());
     }
     let prepared = mettail_prattail::wpda_owned::backend::installed_descriptors(installed)
@@ -873,6 +1145,29 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
                 return Err(invalid("original rule coordinate"));
             };
             if original.term_context.is_none() {
+                for row in &image.stored_layouts {
+                    budget.charge(1, 0)?;
+                    if row
+                        .engine
+                        .map(|(category, rule)| (usize::from(category), usize::from(rule)))
+                        == Some((context.category_index, context.rule_index))
+                    {
+                        if legacy_layout_origin(installed, row, budget)?
+                            != Some((context.category_index, context.rule_index))
+                        {
+                            return Err(invalid("legacy stored source authority"));
+                        }
+                        check_legacy_layout(
+                            installed,
+                            context.reader,
+                            &prepared.descriptors.synthesis.store,
+                            original,
+                            context.selected_rule.rule,
+                            row,
+                            budget,
+                        )?;
+                    }
+                }
                 return Ok(None);
             }
             if context.selected_rule.rule != rule_id {
@@ -912,6 +1207,9 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
         | AuthoredActionObservationError::Observation(error) => error,
         AuthoredActionObservationError::Source(_) => invalid("original action source authority"),
     })?;
+    if !has_typed_source {
+        return Ok(Vec::new());
+    }
     let mut plans = Vec::new();
     reserve(&mut plans, constructors.len(), 17, budget)?;
     plans.resize_with(constructors.len(), || None::<InstalledArgumentPlan>);
@@ -925,12 +1223,12 @@ pub(super) fn build_plans<C: FnMut() -> bool>(
             if !same_mapping(&plan.alternatives[0], &alternative, budget)? {
                 return Err(invalid("conflicting source argument alternatives"));
             }
-            reserve(&mut plan.alternatives, 1, 68, budget)?;
+            reserve(&mut plan.alternatives, 1, 84, budget)?;
             plan.alternatives.push(alternative);
         } else {
             let whole = whole_arguments(&alternative, constructors[index], budget)?;
             let mut alternatives = Vec::new();
-            reserve(&mut alternatives, 1, 68, budget)?;
+            reserve(&mut alternatives, 1, 84, budget)?;
             alternatives.push(alternative);
             *plan = Some(InstalledArgumentPlan { alternatives, whole });
         }

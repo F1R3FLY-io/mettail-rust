@@ -1513,6 +1513,12 @@ pub enum LexAltRuleKind {
     /// walker apply (`forks.rs`) emits the SAME branch as the singleton
     /// `UnifiedDescriptor::LeadingGuestBody` dispatch: push `RuleAt(1)`, enter
     /// `BinderRule`, carry `ConsumeGuestBodyAndPush { open_kind, close_kind }`.
+    OwnedLeadingGuestBody {
+        body_src_idx: u16,
+        open_kind: String,
+        nested_open_kinds: Vec<String>,
+        close_kind: String,
+    },
     LeadingGuestBody {
         body_src_idx: u16,
         open_kind: &'static str,

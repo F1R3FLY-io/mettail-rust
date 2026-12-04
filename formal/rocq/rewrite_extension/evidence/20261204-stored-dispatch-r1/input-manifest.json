@@ -1,0 +1,104 @@
+{
+  "task_id": 14783,
+  "status": "draft-for-root-review-not-run",
+  "declarations": [
+    "completed_observation_has_exact_stored_flag",
+    "checked_observation_selects_exact_dispatch"
+  ],
+  "runner_sha256": "ef2c66871f28aa351628efe32c460adef184c7574fd26fb9069c35d5de1fb182",
+  "local_sources": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+      "filename": "CompleteStoredHeadAdmission.v"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/StoredDispatchAssumptions.v",
+      "sha256": "77f423c9b3cde83d4556f0ba0060058c4b1bb39477bfb397112d06edb0532aca",
+      "filename": "StoredDispatchAssumptions.v"
+    }
+  ],
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/StoredDispatchAssumptions.v",
+      "sha256": "77f423c9b3cde83d4556f0ba0060058c4b1bb39477bfb397112d06edb0532aca"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/prior-checked-model.v",
+      "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/reuse-before-rust.json",
+      "sha256": "b4d6cad6f649ba6f4993435a0b5d8c3048b18e3bb2f6038cd730c431728d0408"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/property-maps/CompleteStoredHeadAdmission.json",
+      "sha256": "01287dc00fc707a01cf3b4e6715ddff20d62eccece8d33ce281e325fec8c12e2"
+    },
+    {
+      "path": "docs/work-logs/2026-12-03-complete-stored-head-admission.md",
+      "sha256": "ccb3752cb5cea1030e97673663d29018aba86728d93e3ea135974146d4722d78"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/check.py",
+      "sha256": "ef2c66871f28aa351628efe32c460adef184c7574fd26fb9069c35d5de1fb182"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+      "sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+      "sha256": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteConstructorArguments.v",
+      "sha256": "2b07d2f0519e776f67657beae1acb5542bc41d081e583cd6570cd7530b6b78cc"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/refinements/RuntimeGrammar/SemanticTransitionKernel.v",
+      "sha256": "83e32c07ce9939bea3794970e8deae39026d2c6ce5af53054ee373691de0e92c"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+      "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+      "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+    },
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "e445d131baf81ba4a3d4ebb8ed51dc2943ed88cbe07b28a00b197eb0ae29144a"
+    },
+    {
+      "path": "dovetail-runtime/src/theory_image_compiler.rs",
+      "sha256": "56831283b1fcc8664a72f3c13490330ae0d63780750f11f977b7d593f2172f44"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "69094299576c05937eeae24373140a26af8c1743db3a17334f7d66102354c485"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "sha256": "3ee9daa287dd8d6250bed1694f9f37ce354d5f3ec8c6593d4aab145a20cb0215"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.log",
+      "sha256": "91d0d07327d44f0e502a77569f7dac5ebd781060f958679607a080af59cb76ae"
+    }
+  ],
+  "project_dependencies": [],
+  "dependency_policy": "Stdlib only. Reuse prior checked worklist and Horn conclusions through their explicit source premises. Do not restore their proof-object closure.",
+  "required_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32 python3 /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/check.py --mtl /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust --scratch /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate",
+  "prior_receipts_immutable": true,
+  "source_boundary": "The two original guard proofs remain byte-for-byte unchanged. The new section proves only sticky observation and route selection."
+}

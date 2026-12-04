@@ -1,0 +1,140 @@
+[
+  {
+    "task": 14789,
+    "name": "producer-and-copy-controls",
+    "expected_tests": 2,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "--",
+      "grammar_core_bridge::tests::compile_time_frontend_reaches_grammar_core_without_source_actions",
+      "wpda_rule_analysis::synthetic::fallible_tests::fallible_synthesis_collection_split_is_once_and_moved_metadata_is_not_copied_again",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796371954.598582,
+    "seconds": 75.526,
+    "exit_code": 0,
+    "passed": 2,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4067 filtered out; finished in 0.00s"
+    ],
+    "inputs": "rust-r8-inputs.json",
+    "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+    "log": "rust-r8-check-1.log",
+    "log_sha256": "52039d1768b39e62b2e18be12c1ecc8b6d597cccb52b7c434e8728cbedb128bb"
+  },
+  {
+    "task": 14783,
+    "name": "source-layout-producer",
+    "expected_tests": 3,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-elab",
+      "--lib",
+      "--",
+      "schema::stored_layouts_tests::",
+      "--test-threads=1"
+    ],
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796372030.12482,
+    "seconds": 38.552,
+    "exit_code": 101,
+    "passed": 2,
+    "failed": 1,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 284 filtered out; finished in 3.33s"
+    ],
+    "inputs": "rust-r8-inputs.json",
+    "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+    "log": "rust-r8-check-2.log",
+    "log_sha256": "58391d06dc938d838fb3670e1b01422212703e88c496fe1f94c7c10fe94d46b8"
+  },
+  {
+    "task": 14788,
+    "tasks": [
+      14788,
+      14789
+    ],
+    "name": "guest-and-mlam-source-properties",
+    "expected_tests": 5,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "--",
+      "parity::owned_guest_predicate_source::",
+      "owned_mlam_source::",
+      "--test-threads=1"
+    ],
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796372068.676685,
+    "seconds": 211.962,
+    "exit_code": 0,
+    "passed": 5,
+    "failed": 0,
+    "source_unchanged": true,
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 98.19s"
+    ],
+    "inputs": "rust-r8-inputs.json",
+    "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+    "log": "rust-r8-check-3.log",
+    "log_sha256": "ce3830d66e5f1429f2eb14f45df2fe10f0864f8d4c21e03121c87fca305cbeb9"
+  },
+  {
+    "task": 14783,
+    "name": "installed-stored-admission",
+    "expected_tests": 15,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "rholang-runtime",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime",
+      "--lib",
+      "--",
+      "installed_flt::argument_plan_tests::",
+      "installed_flt::complete_stored_tests::",
+      "copied_scope_argument_mapping",
+      "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+      "--test-threads=1"
+    ],
+    "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+    "started_at": 1796372280.6395576,
+    "seconds": 2360.963,
+    "exit_code": 101,
+    "passed": 14,
+    "failed": 1,
+    "source_unchanged": true,
+    "status": "failed",
+    "summaries": [
+      "test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 794 filtered out; finished in 1646.42s"
+    ],
+    "inputs": "rust-r8-inputs.json",
+    "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+    "log": "rust-r8-check-4.log",
+    "log_sha256": "91d0d07327d44f0e502a77569f7dac5ebd781060f958679607a080af59cb76ae"
+  }
+]

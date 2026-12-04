@@ -1,0 +1,59 @@
+{
+  "task": 14783,
+  "status": "correction_applied_r9_validation_pending",
+  "exact_original_copies": [
+    {
+      "source": "target/scratch/14783-stored-head-admission/r8-generated-role-oracle/correction.patch",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/r8-generated-role-oracle/correction.patch",
+      "sha256": "6bbd8ee6029ca2cf2cb2a59723cb5036c83ba80f3b8736256be0779119493166",
+      "bytes": 2900,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-stored-head-admission/r8-generated-role-oracle/manifest.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/r8-generated-role-oracle/manifest.json",
+      "sha256": "a76dd9ef7af138bffae5a2b429f85de8b5edc86b596d43182e0430b14b3ca33d",
+      "bytes": 792,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-stored-head-admission/r8-generated-role-oracle/reuse-before-edit.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/r8-generated-role-oracle/reuse-before-edit.json",
+      "sha256": "1cab899da19eba3bb10908b71e919df31063b6931bad001789c160c30e655435",
+      "bytes": 2551,
+      "exact_copy": true
+    }
+  ],
+  "applied_source": {
+    "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+    "sha256": "3de25b95c63d4e620a778df31e131dd3517bd7006ad541831872eaadde991dfb"
+  },
+  "terminal_r8_files": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "sha256": "3ee9daa287dd8d6250bed1694f9f37ce354d5f3ec8c6593d4aab145a20cb0215",
+      "status": "already_present_in_durable_MTL_evidence"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.log",
+      "sha256": "91d0d07327d44f0e502a77569f7dac5ebd781060f958679607a080af59cb76ae",
+      "status": "already_present_in_durable_MTL_evidence"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-summary.json",
+      "sha256": "7d42ce470b233f868c0d8c99d1b01e6c1e4873a4fc1fa1fa114d3894a3087503",
+      "status": "already_present_in_durable_MTL_evidence"
+    }
+  ],
+  "r8_results": {
+    "passed": 23,
+    "failed": 2
+  },
+  "limits": [
+    "The original correction manifest retains its preparation status without alteration.",
+    "The generated-role oracle correction addresses the R8 source-layout property failure.",
+    "The R8 installed-admission failure is separate. Its failed receipt remains unchanged.",
+    "R9 and final task 14783 result metadata remain pending.",
+    "No Rust file, Git state, or test process changed during this archive preparation."
+  ]
+}

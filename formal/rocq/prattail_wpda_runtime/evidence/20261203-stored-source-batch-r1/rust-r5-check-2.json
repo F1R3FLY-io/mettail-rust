@@ -1,0 +1,30 @@
+{
+  "name": "canonical-implicit-capture",
+  "expected_tests": 1,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "mettail-elab",
+    "--lib",
+    "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "task": 14783,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796364437.4323573,
+  "seconds": 26.047,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r5-inputs.json",
+  "inputs_sha256": "30cd08dce222dff5c0d66f639574feab2106dac81162036fea7cd5088f2b7fec",
+  "log": "rust-r5-check-2.log",
+  "log_sha256": "72a211664c16829664dc4203f8737872ef9031bc2854812d5d66ca587769d31b"
+}

@@ -7,6 +7,7 @@ use crate::ast::{
 };
 use crate::lex::Span;
 use crate::pres::{CatEntry, ElemId, EqEntry, Presentation, RwEntry, TermEntry};
+pub use crate::schema::stored_layouts::prepare_source_stored_layouts;
 use mettail_grammar_core as core;
 use num_bigint::{BigInt, Sign};
 use num_integer::Integer;

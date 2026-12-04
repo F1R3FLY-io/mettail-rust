@@ -1,4 +1,5 @@
 use super::*;
+use crate::wpda_rule_analysis::authored::AuthoredRuleReader;
 use crate::wpda_rule_analysis::authored_action::AuthoredActionContext;
 use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
 use crate::wpda_rule_analysis::binder::{ActionArgKind, BinderShape};
@@ -22,6 +23,8 @@ struct SourceSlot {
 #[derive(Clone, Copy)]
 enum SourceKind {
     Term(u16),
+    GuestBody,
+    Predicate,
     Binder {
         projection: BinderProjection,
         multiple: bool,
@@ -45,6 +48,229 @@ fn invalid(message: impl Into<String>) -> OwnedActionBuildError {
     OwnedActionBuildError::Source(message.into())
 }
 
+fn guest_capture_token_matches(
+    grammar: &mettail_grammar_core::GrammarCoreV1,
+    token: mettail_grammar_core::TokenId,
+    open: &str,
+    close: &str,
+) -> bool {
+    use mettail_grammar_core::{AuthoredNode, WpdaTokenObservation};
+
+    let Some(store) = grammar.authored.as_ref() else {
+        return false;
+    };
+    let Some(header) = store.declarations() else {
+        return false;
+    };
+    let Some(bindings) = grammar.authored_bindings.as_ref() else {
+        return false;
+    };
+    let name = |id: mettail_grammar_core::AuthoredNameId| match store.get(id.0) {
+        Some(AuthoredNode::Name(name)) => Some(name),
+        _ => None,
+    };
+    let Some((open_index, declaration)) = header.global_tokens.iter().find_map(|index| {
+        let declaration = header.tokens.get(*index as usize)?;
+        (name(declaration.name)?.spelling == open).then_some((*index as usize, declaration))
+    }) else {
+        return false;
+    };
+    if bindings
+        .tokens
+        .get(open_index)
+        .map(|binding| binding.direct)
+        != Some(token)
+    {
+        return false;
+    }
+    let Some(target) = declaration.push.and_then(name) else {
+        return false;
+    };
+    let Some((mode_index, mode)) = header.modes.iter().enumerate().find(|(_, mode)| {
+        name(mode.name).is_some_and(|name| name.equality_class == target.equality_class)
+    }) else {
+        return false;
+    };
+    let Some(mode_id) = bindings.modes.get(mode_index).copied() else {
+        return false;
+    };
+    let Some(opener) = grammar.tokens.get(token.0 as usize) else {
+        return false;
+    };
+    if opener.id != token || opener.transition.push != Some(mode_id) {
+        return false;
+    }
+    let Some(observations) = grammar.wpda_token_observations.as_ref() else {
+        return false;
+    };
+    if !matches!(observations.get(token.0 as usize),
+        Some(Some(WpdaTokenObservation::Custom(actual))) if actual == open)
+    {
+        return false;
+    }
+    let Some(close_index) = mode.tokens.iter().find(|index| {
+        header
+            .tokens
+            .get(**index as usize)
+            .and_then(|declaration| name(declaration.name))
+            .is_some_and(|name| name.spelling == close)
+    }) else {
+        return false;
+    };
+    let Some(close_token) = bindings
+        .tokens
+        .get(*close_index as usize)
+        .map(|binding| binding.direct)
+    else {
+        return false;
+    };
+    let Some(closer) = grammar.tokens.get(close_token.0 as usize) else {
+        return false;
+    };
+    closer.id == close_token
+        && closer.mode == mode_id
+        && closer.transition.pop
+        && matches!(observations.get(close_token.0 as usize),
+            Some(Some(WpdaTokenObservation::Custom(actual))) if actual == close)
+}
+
+pub(super) fn selected_fields(
+    context: &AuthoredActionContext<'_, '_>,
+    shape: &BinderShape,
+    production: &Production,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<Vec<RuntimeSourceField>, OwnedActionBuildError> {
+    let (_, fields) = selected_layout(context, shape, production, admit)?;
+    Ok(runtime_fields(fields))
+}
+
+fn selected_layout<'a>(
+    context: &'a AuthoredActionContext<'_, '_>,
+    shape: &BinderShape,
+    production: &Production,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<
+    (field_layout::ReaderLayout<'a, AuthoredRuleReader<'a>>, Vec<SelectedActionField>),
+    OwnedActionBuildError,
+> {
+    let rule = context
+        .original_rule
+        .ok_or_else(|| invalid("missing original binder rule"))?;
+    if production.authored != Some(rule) {
+        return Err(invalid("binder source production mismatch"));
+    }
+    if context.reader.term_context(rule).is_some() && rule != context.selected_rule.rule {
+        return Err(invalid("typed selected rule mismatch"));
+    }
+    let rule = context.selected_rule.rule;
+    let parameters = context
+        .reader
+        .term_context(rule)
+        .ok_or_else(|| invalid("missing original binder parameters"))?;
+    let layout = field_layout::try_field_layout_in(
+        context.reader,
+        parameters,
+        context.reader.syntax_pattern(rule),
+        |event| field_layout_admission(event, admit),
+    )
+    .map_err(|error| match error {
+        field_layout::FieldLayoutError::Admission(error) => error,
+        error => invalid(format!("{error:?}")),
+    })?;
+    let fields =
+        binder_action_fields::try_select_fields_in(context.reader, rule, &layout, shape, |event| {
+            selection_admission(event, admit)
+        })
+        .map_err(selection_error)?;
+    if !binder_action_fields::try_field_shapes_agree_in(
+        context.reader,
+        &layout,
+        shape,
+        &fields,
+        |event| selection_admission(event, admit),
+    )
+    .map_err(selection_error)?
+    {
+        return Err(invalid("binder field shape mismatch"));
+    }
+    Ok((layout, fields))
+}
+
+fn runtime_fields(fields: Vec<SelectedActionField>) -> Vec<RuntimeSourceField> {
+    fields
+        .into_iter()
+        .map(|field| match field {
+            SelectedActionField::Value { path } => RuntimeSourceField::Value { path },
+            SelectedActionField::Scope { binder, body, multiple, optional } => {
+                RuntimeSourceField::Scope { binder, body, multiple, optional }
+            },
+        })
+        .collect()
+}
+
+fn selection_error(
+    error: binder_action_fields::ActionSelectionError<OwnedActionBuildError>,
+) -> OwnedActionBuildError {
+    match error {
+        binder_action_fields::ActionSelectionError::Admission(error) => error,
+        error => invalid(format!("{error:?}")),
+    }
+}
+
+fn capacity(
+    count: usize,
+    width: usize,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<(), OwnedActionBuildError> {
+    admit(
+        count,
+        count
+            .checked_mul(width)
+            .ok_or_else(|| invalid("selected-field capacity overflow"))?,
+    )
+}
+
+fn parameter_admission<P, S>(
+    event: mettail_grammar_core::term_param_walk::TermParamWalkEvent<P, S>,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<(), OwnedActionBuildError> {
+    match event {
+        mettail_grammar_core::term_param_walk::TermParamWalkEvent::ReserveFrames(count) => {
+            capacity(count, 5, admit)
+        },
+        _ => admit(0, 0),
+    }
+}
+
+fn field_layout_admission<P, S, N, Q, O>(
+    event: field_layout::FieldLayoutEvent<P, S, N, Q, O>,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<(), OwnedActionBuildError> {
+    use field_layout::FieldLayoutEvent as E;
+    match event {
+        E::Parameter(event) => parameter_admission(event, admit),
+        E::ReserveText(bytes) => admit(0, bytes),
+        E::ReserveSlots(count) => capacity(count, 32, admit),
+        E::ReserveWork(count) => capacity(count, 13, admit),
+        E::ReserveReached(count) => capacity(count, 4, admit),
+        _ => admit(0, 0),
+    }
+}
+
+fn selection_admission<P, S, N, T>(
+    event: binder_action_fields::ActionSelectionEvent<P, S, N, T>,
+    admit: &mut impl FnMut(usize, usize) -> Result<(), OwnedActionBuildError>,
+) -> Result<(), OwnedActionBuildError> {
+    use binder_action_fields::ActionSelectionEvent as E;
+    match event {
+        E::Parameter(event) => parameter_admission(event, admit),
+        E::ReserveSlots(count) => capacity(count, 32, admit),
+        E::ReserveText(bytes) => admit(0, bytes),
+        E::ReservePath(count) => capacity(count, 8, admit),
+        _ => admit(0, 0),
+    }
+}
+
 pub(super) fn prepare(
     context: &AuthoredActionContext<'_, '_>,
     shape: &BinderShape,
@@ -53,34 +279,7 @@ pub(super) fn prepare(
     categories: &[String],
     core_categories: &[CategoryId],
 ) -> Result<RetainedAction, OwnedActionBuildError> {
-    let rule = context
-        .original_rule
-        .ok_or_else(|| invalid("missing original binder rule"))?;
-    if production.authored != Some(rule) {
-        return Err(invalid("binder source production mismatch"));
-    }
-    let parameters = context
-        .reader
-        .term_context(rule)
-        .ok_or_else(|| invalid("missing original binder parameters"))?;
-    let layout = field_layout::field_layout_in(
-        context.reader,
-        parameters,
-        context.reader.syntax_pattern(rule),
-    );
-    let fields = binder_action_fields::select_fields_in(context.reader, rule, &layout, shape)
-        .map_err(|error| invalid(format!("{error:?}")))?;
-    if !binder_action_fields::try_field_shapes_agree_in(
-        context.reader,
-        &layout,
-        shape,
-        &fields,
-        |_| Ok::<_, std::convert::Infallible>(()),
-    )
-    .map_err(|error| invalid(format!("{error:?}")))?
-    {
-        return Err(invalid("binder field shape mismatch"));
-    }
+    let (layout, fields) = selected_layout(context, shape, production, &mut |_, _| Ok(()))?;
     let lookup = |name: &str| {
         categories
             .iter()
@@ -121,7 +320,9 @@ pub(super) fn prepare(
             | SyntaxItem::CaptureIdent { .. }
             | SyntaxItem::CaptureToken { .. }
             | SyntaxItem::Repeat { .. }
-            | SyntaxItem::Collection { key: None, .. } => raw.push((item, depth)),
+            | SyntaxItem::Collection { key: None, .. }
+            | SyntaxItem::ForeignLanguage { .. }
+            | SyntaxItem::Guard { .. } => raw.push((item, depth)),
             _ => return Err(invalid("unsupported retained source slot")),
         }
     }
@@ -206,6 +407,45 @@ pub(super) fn prepare(
                     },
                 )
             },
+            (
+                ActionArgKind::GuestBody { param_name, .. },
+                SyntaxItem::ForeignLanguage { slot, .. },
+            ) if param_name == slot => (slot, SourceKind::GuestBody),
+            (
+                ActionArgKind::GuestBody { param_name, kind },
+                SyntaxItem::CaptureToken { token, slot },
+            ) if param_name == slot => {
+                let Some(field) = layout
+                    .slots
+                    .iter()
+                    .zip(&fields)
+                    .find_map(|(field, selected)| {
+                        matches!(selected, SelectedActionField::Value { path: selected_path }
+                        if selected_path == &path)
+                        .then_some(field)
+                    })
+                else {
+                    return Err(invalid("retained guest capture source field"));
+                };
+                let field_layout::FieldSlotSource::GuestBody { open, close, kind: source_kind } =
+                    field.source
+                else {
+                    return Err(invalid("retained guest capture source kind"));
+                };
+                if field.name != *param_name
+                    || source_kind != *kind
+                    || !guest_capture_token_matches(
+                        grammar,
+                        *token,
+                        context.reader.name_spelling(open).as_ref(),
+                        context.reader.name_spelling(close).as_ref(),
+                    )
+                {
+                    return Err(invalid("retained guest capture token contract"));
+                }
+                (slot, SourceKind::GuestBody)
+            },
+            (ActionArgKind::Predicate, SyntaxItem::Guard { slot }) => (slot, SourceKind::Predicate),
             (ActionArgKind::IdentText { .. }, SyntaxItem::CaptureIdent { slot }) => {
                 (slot, SourceKind::Text { identifier: true })
             },
@@ -231,9 +471,9 @@ pub(super) fn prepare(
             _ => return Err(invalid("retained source action kind mismatch")),
         };
         let named_capture = match kind {
-            ActionArgKind::TokenText { param_name } | ActionArgKind::IdentText { param_name } => {
-                param_name == name
-            },
+            ActionArgKind::TokenText { param_name }
+            | ActionArgKind::IdentText { param_name }
+            | ActionArgKind::GuestBody { param_name, .. } => param_name == name,
             _ => false,
         };
         if !named_capture
@@ -250,15 +490,7 @@ pub(super) fn prepare(
         expected,
         slots,
         optionals,
-        fields: fields
-            .into_iter()
-            .map(|field| match field {
-                SelectedActionField::Value { path } => RuntimeSourceField::Value { path },
-                SelectedActionField::Scope { binder, body, multiple, optional } => {
-                    RuntimeSourceField::Scope { binder, body, multiple, optional }
-                },
-            })
-            .collect(),
+        fields: runtime_fields(fields),
     })
 }
 
@@ -368,6 +600,61 @@ impl OwnedActionProvider<'_, '_, '_, '_, '_> {
             };
             let Some(arg) = arg else { continue };
             let payload = match (&slot.kind, arg) {
+                (SourceKind::GuestBody, ActionArg::GuestBody(capture)) => {
+                    use mettail_grammar_core::FltStructuralInput;
+                    let selector = mettail_grammar_core::native_variable::get_or_create_var(
+                        &capture.selector_name,
+                    );
+                    let Ok(bounds) = mettail_grammar_core::structural_flt_bounds(
+                        &capture.open_src,
+                        &capture.body_src,
+                        capture.holes.len(),
+                        capture.as_ref().pieces(),
+                        &capture.close_src,
+                    ) else {
+                        return Ok(());
+                    };
+                    if mettail_grammar_core::validate_flt_structural(capture.as_ref(), bounds)
+                        .is_err()
+                    {
+                        return Ok(());
+                    }
+                    let source = RuntimeSource::new(RuntimeSourceNode {
+                        origin: self.source_origin(category, Some(rule), row.production, span)?,
+                        kind: RuntimeSourceKind::GuestBody {
+                            capture: std::sync::Arc::clone(capture),
+                            selector,
+                            bounds,
+                        },
+                    });
+                    values[index] = Some(raw_term(
+                        DynamicValue::Source {
+                            source: source.clone(),
+                            projection: RuntimeSourceProjection::ReductionSyntax,
+                        },
+                        span,
+                    ));
+                    RuntimeSourcePayload::Term(source)
+                },
+                (SourceKind::Predicate, ActionArg::Predicate(value)) => {
+                    let Ok(predicate) = std::sync::Arc::clone(value)
+                        .downcast::<mettail_grammar_core::BehavioralPred>()
+                    else {
+                        return Ok(());
+                    };
+                    let source = RuntimeSource::new(RuntimeSourceNode {
+                        origin: self.source_origin(category, Some(rule), row.production, span)?,
+                        kind: RuntimeSourceKind::Predicate(predicate),
+                    });
+                    values[index] = Some(raw_term(
+                        DynamicValue::Source {
+                            source: source.clone(),
+                            projection: RuntimeSourceProjection::ReductionSyntax,
+                        },
+                        span,
+                    ));
+                    RuntimeSourcePayload::Term(source)
+                },
                 (SourceKind::Term(expected), ActionArg::Term { value, .. }) => {
                     let Some(term) = value.downcast_ref::<OwnedTerm>() else {
                         return Ok(());

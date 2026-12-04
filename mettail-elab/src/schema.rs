@@ -16,7 +16,7 @@ mod graph_declarations_tests;
 #[cfg(test)]
 mod graph_membership_tests;
 pub(crate) mod rule_context;
-mod stored_layouts;
+pub(crate) mod stored_layouts;
 #[cfg(test)]
 mod stored_layouts_tests;
 mod token_observations;
@@ -5447,7 +5447,7 @@ impl LanguageSchema {
             grammar,
             theory,
         };
-        self.prepare_stored_layouts(&mut language)?;
+        stored_layouts::prepare_source_stored_layouts(&mut language)?;
         language.validate().map_err(|errors| {
             ValueDecodeError::new("$.oslf", format!("invalid LanguageCore: {errors:?}"))
         })?;
@@ -6348,9 +6348,9 @@ fn lower_syntax_node(
                 let token = *tokens.get(name).ok_or_else(|| {
                     ValueDecodeError::new(path, format!("unknown token kind `{name}`"))
                 })?;
-                output.push(match binding {
-                    Some(slot) => core::SyntaxItem::CaptureToken { token, slot: slot.clone() },
-                    None => core::SyntaxItem::Token(token),
+                output.push(core::SyntaxItem::CaptureToken {
+                    token,
+                    slot: binding.clone().unwrap_or_else(|| format!("__tok_{name}")),
                 });
             },
             Task::Visit {

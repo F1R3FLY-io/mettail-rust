@@ -51,6 +51,7 @@ pub enum SyntheticRole {
     Apply,
     MApply,
     Lam,
+    MLam,
 }
 
 /// Structural fields of an original synthetic rule.
@@ -73,6 +74,12 @@ pub enum SyntheticParam<K> {
         ty: SyntheticType<K>,
     },
     Abstraction {
+        binder: String,
+        body: String,
+        domain: String,
+        codomain: String,
+    },
+    MultiAbstraction {
         binder: String,
         body: String,
         domain: String,
@@ -121,6 +128,7 @@ pub enum SynthesisPhase {
     BinderNames,
     Pairs,
     Lambdas,
+    MultipleLambdas,
 }
 
 /// Borrowed callback inputs at their original invocation sites.
@@ -735,6 +743,50 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
                 };
                 adapter = emit(adapter, &mut per_cat, home_i, lam_rule)?;
             }
+        }
+        for (home, admits_variables) in &category_names {
+            if !admits_variables {
+                continue;
+            }
+            admit(&mut adapter, SynthesisEvent::Visit(SynthesisPhase::MultipleLambdas))?;
+            admit(&mut adapter, SynthesisEvent::CategoryLookup(home))?;
+            let Some(&home_i) = cat_idx.get(home.as_str()) else {
+                continue;
+            };
+            admit(&mut adapter, SynthesisEvent::Format { prefix: "MLam", body: home, suffix: "" })?;
+            let label = format!("MLam{home}");
+            let (items, mut params, mut syntax) = recipe_vectors(&mut adapter, 0, 1, 8)?;
+            let category = copy(&mut adapter, home)?;
+            params.push(SyntheticParam::MultiAbstraction {
+                binder: copy(&mut adapter, "x")?,
+                body: copy(&mut adapter, "p")?,
+                domain: copy(&mut adapter, home)?,
+                codomain: copy(&mut adapter, home)?,
+            });
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "^")?));
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "[")?));
+            syntax.push(InfixSyntaxShape::Sep {
+                collection: copy(&mut adapter, "x")?,
+                separator: copy(&mut adapter, ",")?,
+            });
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "]")?));
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, ".")?));
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "{")?));
+            syntax.push(InfixSyntaxShape::Param(copy(&mut adapter, "p")?));
+            syntax.push(InfixSyntaxShape::Literal(copy(&mut adapter, "}")?));
+            adapter = emit(
+                adapter,
+                &mut per_cat,
+                home_i,
+                SyntheticRule {
+                    role: Some(SyntheticRole::MLam),
+                    label,
+                    category,
+                    items,
+                    term_context: Some(params),
+                    syntax_pattern: Some(syntax),
+                },
+            )?;
         }
     }
 

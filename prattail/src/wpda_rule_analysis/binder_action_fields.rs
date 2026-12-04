@@ -168,7 +168,7 @@ fn add_owner<'s, R: BinderRuleReader<'s>, E>(
     Ok(())
 }
 
-fn action_leaves<'a, P, S, N, T, E>(
+pub fn try_action_leaves<'a, P, S, N, T, E>(
     args: &'a [ActionArgKind],
     admit: &mut impl FnMut(ActionSelectionEvent<P, S, N, T>) -> Result<(), E>,
 ) -> Result<Vec<(Vec<usize>, &'a ActionArgKind)>, ActionSelectionError<E>> {
@@ -381,7 +381,7 @@ pub fn try_select_fields_in<'s, R: BinderRuleReader<'s>, E>(
             },
         })?;
     }
-    let leaves = action_leaves(&shape.action_args, &mut admit)?;
+    let leaves = try_action_leaves(&shape.action_args, &mut admit)?;
     let mut occurrences = HashMap::new();
     let mut selected = Vec::new();
     admit(ActionSelectionEvent::Read).map_err(ActionSelectionError::Admission)?;

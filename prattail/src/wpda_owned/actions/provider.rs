@@ -60,6 +60,7 @@ struct Row<'grammar> {
     inputs: Vec<Input>,
     production: Option<ProductionId>,
     category_children: Vec<usize>,
+    selected_fields: Vec<RuntimeSourceField>,
     retained: Option<retained::RetainedAction>,
     synthetic: Option<SyntheticAction>,
 }
@@ -68,6 +69,7 @@ enum SyntheticAction {
     Apply { domain: u16, core_domain: CategoryId },
     MApply { domain: u16, core_domain: CategoryId },
     Lam { binder: Vec<usize>, body: Vec<usize> },
+    MLam { binder: Vec<usize>, body: Vec<usize> },
 }
 
 enum Input {
@@ -112,6 +114,11 @@ fn collection_action_slot(item: &SyntaxItem) -> Option<(&CategoryId, &Collection
     }
 }
 
+pub enum OwnedActionPreparationEvent<'a, P> {
+    Domain(&'a OwnedWpdaDescriptors<P>),
+    Selection { slots: usize, bytes: usize },
+}
+
 pub struct OwnedActionProvider<'source, 'session, 'parser, 'input, 'grammar> {
     source: &'source OwnedTokenSource<'session, 'parser, 'input, 'grammar>,
     rows: Vec<Vec<Row<'grammar>>>,
@@ -130,7 +137,21 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
         descriptors: &OwnedWpdaDescriptors<P>,
         admit: impl FnOnce(&OwnedWpdaDescriptors<P>) -> Result<(), OwnedActionBuildError>,
     ) -> Result<Self, OwnedActionBuildError> {
-        admit(descriptors)?;
+        let mut admit = Some(admit);
+        Self::new_with_preparation(source, descriptors, |event| match event {
+            OwnedActionPreparationEvent::Domain(descriptors) => {
+                admit.take().expect("one action preparation domain")(descriptors)
+            },
+            OwnedActionPreparationEvent::Selection { .. } => Ok(()),
+        })
+    }
+
+    pub fn new_with_preparation<P>(
+        source: &'source OwnedTokenSource<'session, 'parser, 'input, 'grammar>,
+        descriptors: &OwnedWpdaDescriptors<P>,
+        mut admit: impl FnMut(OwnedActionPreparationEvent<'_, P>) -> Result<(), OwnedActionBuildError>,
+    ) -> Result<Self, OwnedActionBuildError> {
+        admit(OwnedActionPreparationEvent::Domain(descriptors))?;
         if !crate::wpda_owned::structural::category_domain_is_disjoint(
             descriptors.synthesis.categories.len(),
         ) {
@@ -178,13 +199,37 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 } else {
                     None
                 };
-                Ok((observation.into_shape(), retained, synthetic))
+                let selected_fields = if synthetic.is_some() || retained.is_some() {
+                    Vec::new()
+                } else {
+                    match &observation {
+                        AuthoredActionObservation::Binder(shape) => {
+                            let AuthoredRuleOrigin::User { production_index, .. } = context.selected_rule.origin else {
+                                return Err(OwnedActionBuildError::Source("flat selected synthetic action".into()));
+                            };
+                            let production = grammar.productions.get(production_index)
+                                .ok_or(OwnedActionBuildError::InvalidProduction(production_index))?;
+                            retained::selected_fields(&context, shape, production, &mut |slots, bytes| {
+                                admit(OwnedActionPreparationEvent::Selection { slots, bytes })
+                            })?
+                        },
+                        AuthoredActionObservation::Collection { inputs, .. }
+                        | AuthoredActionObservation::Atomic { inputs, .. }
+                        | AuthoredActionObservation::Infix { inputs, .. } => inputs.iter().map(|input| {
+                            RuntimeSourceField::Value { path: vec![input.input_index] }
+                        }).collect(),
+                        AuthoredActionObservation::Unsupported(_) => Vec::new(),
+                    }
+                };
+                Ok((observation.into_shape(), retained, synthetic, selected_fields))
             },
         ).map_err(|error| OwnedActionBuildError::Source(format!("{error:?}")))?;
         let mut rows = Vec::with_capacity(shapes.len());
         for (cat, shapes) in shapes.into_iter().enumerate() {
             let mut category_rows = Vec::with_capacity(shapes.len());
-            for (rule, (shape, retained, synthetic)) in shapes.into_iter().enumerate() {
+            for (rule, (shape, retained, synthetic, selected_fields)) in
+                shapes.into_iter().enumerate()
+            {
                 let category = cat as u16;
                 let local_rule = rule as u16;
                 let unsupported = |feature| OwnedActionBuildError::Unsupported {
@@ -197,7 +242,9 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     let expected = match &synthetic {
                         SyntheticAction::Apply { domain, .. } => vec![category, *domain],
                         SyntheticAction::MApply { .. } => vec![category, ANY_CAT],
-                        SyntheticAction::Lam { .. } => vec![ANY_CAT, category],
+                        SyntheticAction::Lam { .. } | SyntheticAction::MLam { .. } => {
+                            vec![ANY_CAT, category]
+                        },
                     };
                     category_rows.push(Row {
                         plan: None,
@@ -211,6 +258,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         inputs: Vec::new(),
                         production: None,
                         category_children: Vec::new(),
+                        selected_fields: Vec::new(),
                         retained: None,
                         synthetic: Some(synthetic),
                     });
@@ -239,6 +287,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         inputs: Vec::new(),
                         production: None,
                         category_children: Vec::new(),
+                        selected_fields: Vec::new(),
                         retained: None,
                         synthetic: None,
                     });
@@ -263,6 +312,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                         inputs: Vec::new(),
                         production: None,
                         category_children: Vec::new(),
+                        selected_fields: Vec::new(),
                         retained: None,
                         synthetic: None,
                     });
@@ -413,6 +463,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     inputs,
                     production: Some(production.id),
                     category_children,
+                    selected_fields,
                     retained,
                     synthetic: None,
                 });
@@ -456,6 +507,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 | SyntheticRole::Apply
                 | SyntheticRole::MApply
                 | SyntheticRole::Lam
+                | SyntheticRole::MLam
         ) {
             return Ok(None);
         }
@@ -537,16 +589,20 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     }
                 }))
             },
-            SyntheticRole::Lam => {
+            SyntheticRole::Lam | SyntheticRole::MLam => {
+                let multiple = role == SyntheticRole::MLam;
                 let AuthoredActionObservation::Binder(shape) = observation else {
                     return Err(invalid());
                 };
-                let [ActionArgKind::BinderName, ActionArgKind::Term(body_category)] =
+                let [binder_kind, ActionArgKind::Term(body_category)] =
                     shape.action_args.as_slice()
                 else {
                     return Err(invalid());
                 };
-                if shape.action_arity != 2
+                if !matches!(
+                    (multiple, binder_kind),
+                    (false, ActionArgKind::BinderName) | (true, ActionArgKind::BinderList)
+                ) || shape.action_arity != 2
                     || categories.get(body_category.as_str()).copied() != Some(home)
                 {
                     return Err(invalid());
@@ -570,18 +626,28 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 let [SelectedActionField::Scope {
                     binder,
                     body,
-                    multiple: false,
+                    multiple: selected_multiple,
                     optional: false,
                 }] = selected.as_slice()
                 else {
                     return Err(invalid());
                 };
-                if binder.as_slice() != [0] || body.as_slice() != [1] {
+                if *selected_multiple != multiple
+                    || binder.as_slice() != [0]
+                    || body.as_slice() != [1]
+                {
                     return Err(invalid());
                 }
-                Ok(Some(SyntheticAction::Lam {
-                    binder: binder.clone(),
-                    body: body.clone(),
+                Ok(Some(if multiple {
+                    SyntheticAction::MLam {
+                        binder: binder.clone(),
+                        body: body.clone(),
+                    }
+                } else {
+                    SyntheticAction::Lam {
+                        binder: binder.clone(),
+                        body: body.clone(),
+                    }
                 }))
             },
             _ => Err(invalid()),
@@ -870,28 +936,33 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     value_fields(),
                 )
             },
-            SyntheticAction::Lam { binder, body } => {
+            SyntheticAction::Lam { binder, body } | SyntheticAction::MLam { binder, body } => {
+                let multiple = matches!(action, SyntheticAction::MLam { .. });
                 let Some(ActionArg::BinderScope(handle)) = args.first() else {
                     return Ok(());
                 };
                 let Some(body_term) = child(1, category) else {
                     return Ok(());
                 };
-                if handle.names.len() != 1 {
+                if !multiple && handle.names.len() != 1 {
                     return Ok(());
                 }
                 let body_source = self.source_of(body_term)?;
                 let domain = self.core_categories[usize::from(category)];
                 let Some((variables, _)) = retained::pattern(
                     &handle.names,
-                    false,
+                    multiple,
                     retained::BinderProjection::Category(domain),
                     |name| mettail_grammar_core::native_variable::get_or_create_var(name),
                 ) else {
                     return Ok(());
                 };
                 (
-                    RuntimeSourceHead::Lam { domain },
+                    if multiple {
+                        RuntimeSourceHead::MLam { domain }
+                    } else {
+                        RuntimeSourceHead::Lam { domain }
+                    },
                     vec![
                         RuntimeSourceArgument {
                             path: binder.clone(),
@@ -907,7 +978,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     vec![RuntimeSourceField::Scope {
                         binder: binder.clone(),
                         body: body.clone(),
-                        multiple: false,
+                        multiple,
                         optional: false,
                     }],
                 )
@@ -1169,24 +1240,13 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
             kind: RuntimeSourceKind::Action {
                 head: mettail_grammar_core::RuntimeSourceHead::Constructor(plan.constructor),
                 arguments,
-                fields: plan
-                    .fields
-                    .iter()
-                    .map(|field| match field {
-                        mettail_grammar_core::FieldSource::Input(index) => {
-                            Ok(RuntimeSourceField::Value { path: vec![usize::from(*index)] })
-                        },
-                        mettail_grammar_core::FieldSource::Text(_) => {
-                            Err(ActionInvocationError::InvalidActionContext)
-                        },
-                        mettail_grammar_core::FieldSource::EmptySequence => {
-                            Ok(RuntimeSourceField::EmptySequence)
-                        },
-                        mettail_grammar_core::FieldSource::Unit => Ok(RuntimeSourceField::Unit),
-                    })
-                    .collect::<Result<Vec<_>, _>>()?,
+                fields: row.selected_fields.clone(),
                 native_value: plan.evaluation.as_ref().map(|_| term.value.clone()),
-                reduction: None,
+                reduction: Some(mettail_grammar_core::RuntimeSourceReduction {
+                    input_paths: (0..inputs.len()).map(|index| vec![index]).collect(),
+                    capture_paths: Vec::new(),
+                    fields: plan.fields.clone(),
+                }),
             },
         });
         term.syntax = DynamicValue::Source {

@@ -1,0 +1,30 @@
+{
+  "task": 14783,
+  "name": "stored-dispatch-and-ordinary-judgment",
+  "expected_tests": 5,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "dovetail-runtime",
+    "--lib",
+    "--",
+    "semantic_transition_kernel::tests::stored_fields::",
+    "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed",
+    "--test-threads=1"
+  ],
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796397436.0008442,
+  "seconds": 9.696,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r9-inputs.json",
+  "inputs_sha256": "75ddf3e6b939de3c488f50ea15058bb509e2bbe409fc76a5ec40f083a6cfa233",
+  "log": "rust-r9-check-2.log",
+  "log_sha256": "6fc0693b7a8fdb3dbe7f0c1b79c228d8a6a41145a8c12d28ccea3dd9941d80fb"
+}

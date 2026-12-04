@@ -24,6 +24,32 @@ pub(super) fn base() -> LanguageCoreV1 {
     mettail_elab::canonical::value_to_language_core(&value).unwrap()
 }
 
+pub(super) fn complete_source_layouts(core: &mut LanguageCoreV1) {
+    let grammar = core.grammar.clone();
+    core.theory.stored_layouts.clear();
+    mettail_elab::canonical::prepare_source_stored_layouts(core)
+        .expect("edited source fixture produces its complete layout table");
+    assert_eq!(core.grammar, grammar);
+}
+
+fn assert_pair_layout_refusal(core: &LanguageCoreV1, expected: &str) {
+    let index = core.theory.stored_layouts.iter().position(|row| {
+        matches!(&row.origin, StoredLayoutOrigin::Authored { constructor, .. } if constructor == "Pair")
+    }).unwrap();
+    let errors = core
+        .validate()
+        .expect_err("changed stored source must refuse");
+    let [LanguageCoreValidationError::Theory(TheoryValidationError::InvalidStoredLayout {
+        source,
+        reason,
+    })] = errors.as_slice()
+    else {
+        panic!("expected exact stored-layout refusal: {errors:?}")
+    };
+    assert_eq!(*source, index);
+    assert_eq!(reason, expected);
+}
+
 pub(super) fn pair_index(core: &LanguageCoreV1) -> usize {
     core.grammar
         .productions
@@ -420,6 +446,8 @@ proptest! {
         let fields: Vec<_> = indices.iter().map(|&input| FieldSource::Input(input as u16)).collect();
         let pair = pair_index(&core);
         set_occurrences(&mut core, pair, &order, fields.clone());
+        assert_pair_layout_refusal(&core, "stored layout does not identify its original production");
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 0;
         let mut cancel = || false;
@@ -432,7 +460,9 @@ proptest! {
         prop_assert_eq!(alternative.roster, Some(pair));
         prop_assert_eq!(alternative.rule, installed.core().productions[pair].authored);
         prop_assert_eq!(&alternative.fields, &fields);
+        prop_assert_eq!(alternative.raw_inputs.len(), order.len());
         for (input, &ordinal) in order.iter().enumerate() {
+            prop_assert_eq!(alternative.raw_inputs[input], (input, 0));
             let [component] = alternative.inputs[input].as_slice() else { panic!("whole source input") };
             prop_assert_eq!(&component.path, &[input]);
             prop_assert_eq!(component.slot, input);
@@ -465,6 +495,7 @@ proptest! {
         let width = fields.len();
         fields.rotate_left(rotation % width);
         capture_core.grammar.reductions[reduction].fields = fields.clone();
+        complete_source_layouts(&mut capture_core);
         let captured = install_binding_core(&capture_core);
         let source = captured.core().authored.as_ref().unwrap().clone();
         let mut capture_work = 0;
@@ -473,6 +504,7 @@ proptest! {
         let (capture_plan, _) = pair_plan(&capture_adapter.bindings);
         prop_assert!(capture_plan.whole.is_none());
         prop_assert_eq!(&capture_plan.alternatives[0].fields, &fields);
+        prop_assert_eq!(&capture_plan.alternatives[0].raw_inputs, &[(0, 0), (1, 0), (2, 0)]);
         let [auxiliary] = capture_plan.alternatives[0].inputs[2].as_slice() else { panic!("capture source input") };
         prop_assert_eq!(&auxiliary.path, &[2]);
         prop_assert_eq!(auxiliary.slot, 2);
@@ -523,6 +555,7 @@ proptest! {
             ];
             replace_rule(&mut candidate, pair, source);
         }
+        complete_source_layouts(&mut candidate);
         let installed = install_binding_core(&candidate);
         let mut work = 0;
         let mut cancel = || false;
@@ -533,6 +566,42 @@ proptest! {
         prop_assert_eq!(plan.is_none(), legacy);
         if let Some(plan) = plan {
             prop_assert_eq!(plan.alternatives[0].rule, installed.core().productions[pair].authored);
+        }
+        if legacy {
+            let row = candidate.theory.stored_layouts.iter().position(|row| {
+                matches!(&row.origin, StoredLayoutOrigin::Authored { constructor, .. } if constructor == "Pair")
+            }).unwrap();
+            for mutation in 0..4 {
+                let mut malformed = candidate.clone();
+                let stored = &mut malformed.theory.stored_layouts[row];
+                let expected = match mutation {
+                    0 => {
+                        stored.fields.pop();
+                        "stored selected source layout"
+                    },
+                    1 => {
+                        let mut extra = stored.fields.last().unwrap().clone();
+                        extra.slot = stored.fields.len() as u32;
+                        stored.fields.push(extra);
+                        "stored selected source layout"
+                    },
+                    2 => {
+                        stored.engine = None;
+                        "legacy stored engine coordinate"
+                    },
+                    _ => {
+                        stored.engine = Some((u16::MAX, u16::MAX));
+                        "legacy stored engine coordinate"
+                    },
+                };
+                prop_assert!(malformed.validate().is_ok(), "local Core checks retain their existing boundary");
+                let rejected = install_binding_core(&malformed);
+                let mut rejected_work = 0;
+                let mut rejected_budget = ReflectedCodecBudget::new(&mut rejected_work, WORK, BYTES, &mut cancel);
+                prop_assert!(matches!(InstalledFltBindings::new(&rejected, &mut rejected_budget),
+                    Err(InstalledFltBindingError::InconsistentBinding(reason)) if reason == expected),
+                    "complete source checks reject malformed legacy rows");
+            }
         }
     }
 
@@ -546,6 +615,7 @@ proptest! {
         let mut core = base();
         let parameters = pair_parameters(&core);
         optional_pair(&mut core, depth);
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 0;
         let mut cancel = || false;
@@ -568,6 +638,7 @@ proptest! {
         let mut function_core = base();
         let physical = function_core.grammar.productions[pair_index(&function_core)].syntax.clone();
         let (parameter, ty, function_sort) = function_pair(&mut function_core, ordinal, depth, nested_domain, nested_codomain);
+        complete_source_layouts(&mut function_core);
         let function_installed = install_binding_core(&function_core);
         let source = function_installed.core().authored.as_ref().unwrap().clone();
         let mut function_work = 0;
@@ -591,6 +662,10 @@ proptest! {
                 1 => { *codomain = "ArgumentOther".into(); if nested_codomain { "argument Function sort" } else { "argument nominal sort name" } },
                 _ => { *multiple = true; "argument Function multiple flag" },
             };
+            if mutation == 1 {
+                assert_pair_layout_refusal(&changed, "stored field shape or nominal sort is invalid");
+                continue;
+            }
             let changed_installed = install_binding_core(&changed);
             prop_assert_eq!(changed_installed.core(), function_installed.core());
             let mut changed_work = 0;
@@ -608,6 +683,7 @@ proptest! {
         let mut core = base();
         let mut productions = vec![pair_index(&core)];
         for reverse in reversed { productions.push(duplicate_pair(&mut core, reverse)); }
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 0;
         let mut cancel = || false;
@@ -625,6 +701,7 @@ proptest! {
         let mut mixed = core.clone();
         mixed.grammar.productions[last].authored = None;
         mixed.grammar.wpda_original_occurrences.as_mut().unwrap().retain(|id| id.0 as usize != last);
+        complete_source_layouts(&mut mixed);
         let mixed_installed = install_binding_core(&mixed);
         let mut mixed_work = 0;
         let mut mixed_budget = ReflectedCodecBudget::new(&mut mixed_work, WORK, BYTES, &mut cancel);
@@ -660,6 +737,7 @@ proptest! {
     fn generated_argument_plan_first_refusal(repeats in 1usize..4, seed in any::<usize>()) {
         let mut core = base();
         for index in 0..repeats { duplicate_pair(&mut core, index % 2 == 0); }
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 7;
         let mut calls = 0;
@@ -697,6 +775,20 @@ proptest! {
             budget.finish();
             prop_assert_eq!(count, stop);
         }
+        let mut work = 0;
+        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
+        let bindings = InstalledFltBindings::new(&installed, &mut budget).unwrap();
+        let (plan, _) = pair_plan(&bindings);
+        let alternative = &plan.alternatives[0];
+        let paths = alternative.raw_inputs.iter().map(|&(group, index)| alternative.inputs[group][index].path.clone()).collect::<Vec<_>>();
+        let original = super::argument_plan::connect_raw_inputs(&alternative.inputs, paths.iter().map(Vec::as_slice), paths.len(), &mut budget).unwrap();
+        prop_assert_eq!(original, alternative.raw_inputs.clone());
+        let mut changed = paths.clone();
+        changed.last_mut().unwrap().push(seed);
+        prop_assert!(matches!(super::argument_plan::connect_raw_inputs(&alternative.inputs, changed.iter().map(Vec::as_slice), paths.len(), &mut budget), Err(InstalledFltBindingError::InconsistentBinding("missing raw source path"))));
+        *changed.last_mut().unwrap() = vec![usize::MAX];
+        prop_assert!(matches!(super::argument_plan::connect_raw_inputs(&alternative.inputs, changed.iter().map(Vec::as_slice), paths.len(), &mut budget), Err(InstalledFltBindingError::InconsistentBinding("raw action coordinate"))));
+        prop_assert!(matches!(super::argument_plan::connect_raw_inputs(&alternative.inputs, paths.iter().take(paths.len() - 1).map(Vec::as_slice), paths.len(), &mut budget), Err(InstalledFltBindingError::InconsistentBinding("raw source input width"))));
     }
 }
 
@@ -714,6 +806,7 @@ fn unsupported_carriers_preserve_source() {
         } else {
             optional_pair(&mut core, 1);
         }
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let source = installed.core().authored.as_ref().unwrap().clone();
         let fingerprint = installed.core().fingerprint().unwrap();
@@ -871,7 +964,10 @@ proptest! {
         let kind = capture.then(|| captured_pair(&mut core, suffix));
         let reduction = core.grammar.productions[pair].reduction as usize;
         core.grammar.reductions[reduction].input_arity = (order.len() + usize::from(capture)) as u16;
+        let raw_fields = core.grammar.reductions[reduction].fields.clone();
         optional_pair(&mut core, depth);
+        core.grammar.reductions[reduction].fields = raw_fields.clone();
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 0;
         let mut cancel = || false;
@@ -884,11 +980,14 @@ proptest! {
         prop_assert_eq!(alternative.rule, installed.core().productions[pair].authored);
         prop_assert!(alternative.engine.is_some());
         prop_assert_eq!(alternative.selected.len(), order.len() + usize::from(capture));
+        prop_assert_eq!(alternative.raw_inputs.len(), order.len() + usize::from(capture));
+        prop_assert_eq!(&alternative.fields, &raw_fields);
         for (slot, field) in alternative.selected.iter().enumerate() {
             prop_assert_eq!(field.slot, slot);
             prop_assert_eq!(field.shape.optional, depth != 0);
             let SelectedArgumentComponents::Value((input, component)) = field.components else { panic!("value field") };
             let actual = &alternative.inputs[input][component];
+            prop_assert_eq!(alternative.raw_inputs[slot], (input, component));
             let mut path = vec![0; depth];
             path.push(slot);
             prop_assert_eq!(&actual.path, &path);
@@ -913,7 +1012,12 @@ proptest! {
             scoped.grammar.reductions[reduction].input_arity = 4;
             Some(kind)
         } else { None };
+        let scoped_pair = pair_index(&scoped);
+        let scoped_reduction = scoped.grammar.productions[scoped_pair].reduction as usize;
+        let scoped_raw_fields = scoped.grammar.reductions[scoped_reduction].fields.clone();
         optional_pair(&mut scoped, depth);
+        scoped.grammar.reductions[scoped_reduction].fields = scoped_raw_fields.clone();
+        complete_source_layouts(&mut scoped);
         let installed = install_binding_core(&scoped);
         let mut work = 0;
         let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
@@ -922,6 +1026,8 @@ proptest! {
         let alternative = &plan.alternatives[0];
         prop_assert!(plan.whole.is_none());
         prop_assert_eq!(alternative.selected.len(), 2 + usize::from(capture));
+        prop_assert_eq!(alternative.raw_inputs.len(), 3 + usize::from(capture));
+        prop_assert_eq!(&alternative.fields, &scoped_raw_fields);
         let expected_roster = match (depth == 0, capture) {
             (true, false) => vec![FieldShapeTag::Term("Expr".into()), FieldShapeTag::Scope],
             (true, true) => vec![FieldShapeTag::Term("Expr".into()), FieldShapeTag::TokenText, FieldShapeTag::Scope],
@@ -942,6 +1048,7 @@ proptest! {
             };
             let SelectedArgumentComponents::Value((input, index)) = field.components else { panic!("selected value") };
             let component = &alternative.inputs[input][index];
+            prop_assert_eq!(alternative.raw_inputs[action_index], (input, index));
             let mut path = vec![0; depth]; path.push(action_index);
             prop_assert_eq!(&component.path, &path);
             prop_assert_eq!(component.slot, slot);
@@ -963,6 +1070,7 @@ proptest! {
         prop_assert_eq!(actual_multiple, multiple);
         for (coordinate, role, action_index) in [(binder, ComponentRole::Binder, 0), (body, ComponentRole::Body, 1)] {
             let component = &alternative.inputs[coordinate.0][coordinate.1];
+            prop_assert_eq!(alternative.raw_inputs[action_index], coordinate);
             let mut path = vec![0; depth]; path.push(action_index);
             prop_assert_eq!(&component.path, &path);
             prop_assert_eq!(component.slot, scope.slot);
@@ -974,10 +1082,7 @@ proptest! {
         let function = changed.theory.sorts.iter_mut().find(|sort| sort.name == "SelectedFunction").unwrap();
         let TheorySortKindV1::Function { multiple: flag, .. } = &mut function.kind else { panic!() };
         *flag = !multiple;
-        let changed = install_binding_core(&changed);
-        let mut work = 0;
-        let mut budget = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut cancel);
-        prop_assert!(matches!(InstalledFltBindings::new(&changed, &mut budget), Err(InstalledFltBindingError::InconsistentBinding("argument Function multiple flag"))));
+        assert_pair_layout_refusal(&changed, "stored field shape or nominal sort is invalid");
     }
 
     #[test]
@@ -988,6 +1093,7 @@ proptest! {
         let mut core = base();
         let mut productions = vec![(pair_index(&core), false)];
         for reverse in reversed { productions.push((duplicate_pair(&mut core, reverse), reverse)); }
+        complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
         let mut work = 0;
         let mut cancel = || false;

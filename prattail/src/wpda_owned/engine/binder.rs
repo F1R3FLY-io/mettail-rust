@@ -116,7 +116,9 @@ pub(super) fn prepare_sites<'grammar, P>(
         match position {
             BinderPosition::Literal(_)
             | BinderPosition::IdentTextCapture { .. }
-            | BinderPosition::TokenKindCapture { .. } => {},
+            | BinderPosition::TokenKindCapture { .. }
+            | BinderPosition::GuestBodyCapture { .. }
+            | BinderPosition::GuardSlot => {},
             BinderPosition::BinderIdent if !top_level => {},
             BinderPosition::ParamParse { cat, collection } => {
                 if !descriptors.synthesis.categories.contains(cat) {
@@ -521,6 +523,17 @@ impl<P> OwnedWpdaEngine<'_, P> {
             BinderPosition::BinderListLoop { .. } => {
                 self.binder_list_entry(category, rule, bp, item)
             },
+            BinderPosition::GuestBodyCapture {
+                open_kind, nested_open_kinds, close_kind, ..
+            } => binder::position_guest_body(
+                symbol,
+                state,
+                open_kind,
+                || nested_open_kinds.clone(),
+                close_kind,
+                one,
+            ),
+            BinderPosition::GuardSlot => binder::position_guard(symbol, state, one),
             _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }
@@ -616,6 +629,17 @@ impl<P> OwnedWpdaEngine<'_, P> {
             BinderPosition::BinderListLoop { .. } => {
                 self.binder_list_entry(category, rule, bp, item)
             },
+            BinderPosition::GuestBodyCapture {
+                open_kind, nested_open_kinds, close_kind, ..
+            } => binder::position_guest_body(
+                symbol,
+                state,
+                open_kind,
+                || nested_open_kinds.clone(),
+                close_kind,
+                one,
+            ),
+            BinderPosition::GuardSlot => binder::position_guard(symbol, state, one),
             _ => unreachable!("constructor rejects unsupported binder positions"),
         }
     }

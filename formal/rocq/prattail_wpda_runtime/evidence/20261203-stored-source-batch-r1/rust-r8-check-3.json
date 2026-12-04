@@ -1,0 +1,37 @@
+{
+  "task": 14788,
+  "tasks": [
+    14788,
+    14789
+  ],
+  "name": "guest-and-mlam-source-properties",
+  "expected_tests": 5,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "macros",
+    "--test",
+    "owned_engine_parity",
+    "--",
+    "parity::owned_guest_predicate_source::",
+    "owned_mlam_source::",
+    "--test-threads=1"
+  ],
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796372068.676685,
+  "seconds": 211.962,
+  "exit_code": 0,
+  "passed": 5,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 98.19s"
+  ],
+  "inputs": "rust-r8-inputs.json",
+  "inputs_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+  "log": "rust-r8-check-3.log",
+  "log_sha256": "ce3830d66e5f1429f2eb14f45df2fe10f0864f8d4c21e03121c87fca305cbeb9"
+}

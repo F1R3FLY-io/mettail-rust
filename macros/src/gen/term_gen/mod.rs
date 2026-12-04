@@ -227,6 +227,9 @@ pub(crate) fn fixed_field_value(
                 )
             })
         })()),
+        FieldSlotSource::Param(TermParam::GuardBody { .. }) => {
+            Some(Ok(quote! { mettail_runtime::BehavioralPred::Top }))
+        },
         FieldSlotSource::Param(_) => None,
     };
     value.map(|result| {
@@ -302,6 +305,7 @@ pub(crate) fn required_field_categories(layout: &FieldLayout<'_>) -> syn::Result
                     | TermParam::Abstraction { ty, .. }
                     | TermParam::MultiAbstraction { ty, .. },
                 ) => Some(ty.physical_category().map(|(_, cat)| cat.clone())),
+                FieldSlotSource::Param(TermParam::GuardBody { .. }) => None,
                 FieldSlotSource::Param(_) => Some(Err(syn::Error::new(
                     proc_macro2::Span::call_site(),
                     "this field has no term sampler",
@@ -338,10 +342,11 @@ pub(crate) fn capture_only_construction(
     let layout =
         field_layout(rule.term_context.as_deref().unwrap_or(&[]), rule.syntax_pattern.as_deref());
     if layout.slots.is_empty()
-        || layout
-            .slots
-            .iter()
-            .any(|slot| !slot.optional && matches!(slot.source, FieldSlotSource::Param(_)))
+        || layout.slots.iter().any(|slot| {
+            !slot.optional
+                && matches!(slot.source, FieldSlotSource::Param(param)
+                        if !matches!(param, TermParam::GuardBody { .. }))
+        })
     {
         return None;
     }
@@ -572,5 +577,96 @@ mod tests {
         // exhaustive.rs simple/binder cases), never by the None-suffix.
         let ctx = vec![simple("k", "Int"), guard("g")];
         assert_eq!(count_optional_positions(&ctx), (0, 0));
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn fixed_guard_generation_preserves_physical_fields(
+            required in 1usize..4,
+            repeats in 1usize..4,
+            before in proptest::bool::ANY,
+            after in proptest::bool::ANY,
+            optional_depth in 0usize..4,
+            suffix in "[a-z]{1,6}",
+        ) {
+            let label = format_ident!("Probe{}", suffix);
+            let mut declarations = (0..required)
+                .map(|index| format!("?g{index}:Guard"))
+                .collect::<Vec<_>>();
+            let mut syntax = vec!["\"probe\"".to_owned()];
+            let mut expected_values = Vec::new();
+            if before {
+                syntax.push("before@Word".into());
+                expected_values.push(quote! { "z".to_string() });
+            }
+            for index in 0..required {
+                for _ in 0..repeats {
+                    syntax.push(format!("g{index}"));
+                    expected_values.push(quote! { mettail_runtime::BehavioralPred::Top });
+                }
+                if index == 0 && optional_depth > 0 {
+                    let mut optional_param = "?optional_guard:Guard".to_owned();
+                    let mut optional_syntax = "optional@Word optional_guard".to_owned();
+                    for _ in 0..optional_depth {
+                        optional_param = format!("*opt({optional_param})");
+                        optional_syntax = format!("*opt(\"[\" {optional_syntax} \"]\")");
+                    }
+                    declarations.push(optional_param);
+                    syntax.push(optional_syntax);
+                    expected_values.extend([quote! { None }, quote! { None }]);
+                }
+            }
+            if after {
+                syntax.push("after@Word".into());
+                expected_values.push(quote! { "z".to_string() });
+            }
+            let text = format!(
+                "name: GuardSamples, types {{ Expr }}, tokens {{ Word = \"z\"; }}, \
+                 terms {{ A . |- \"A\" : Expr; \
+                 {label} . {} |- {} : Expr; \
+                 Plain . item:Expr |- \"plain\" item : Expr; \
+                 Recursive . item:Expr, ?guard:Guard |- \"recursive\" item guard : Expr; }}, \
+                 equations {{}}, rewrites {{}}",
+                declarations.join(", "), syntax.join(" "),
+            );
+            let language: LanguageDef = syn::parse_str(&text).unwrap();
+            let sampling = CaptureSamplingContext::new(&language);
+            let rule = language.terms.iter().find(|rule| rule.label == label).unwrap();
+            let expected = quote! { Expr::#label(#(#expected_values),*) }.to_string();
+            let expression = capture_only_construction(rule, &rule.category, &rule.label, &sampling)
+                .expect("all required fields have their existing fixed sample");
+            proptest::prop_assert_eq!(expression.to_string(), expected.clone());
+            let parsed: syn::ExprCall = syn::parse2(expression).unwrap();
+            proptest::prop_assert_eq!(parsed.args.len(), expected_values.len());
+            proptest::prop_assert_eq!(
+                parsed.args.iter().filter(|value| quote! { #value }.to_string()
+                    == quote! { mettail_runtime::BehavioralPred::Top }.to_string()).count(),
+                required * repeats,
+            );
+            proptest::prop_assert_eq!(
+                parsed.args.iter().filter(|value| quote! { #value }.to_string() == "None").count(),
+                if optional_depth > 0 { 2 } else { 0 },
+            );
+            for name in ["A", "Plain", "Recursive"] {
+                let original = language.terms.iter().find(|rule| rule.label == name).unwrap();
+                proptest::prop_assert!(
+                    capture_only_construction(original, &original.category, &original.label, &sampling).is_none(),
+                    "ordinary fields retain their original dispatch",
+                );
+            }
+            let recursive = language.terms.iter().find(|rule| rule.label == "Recursive").unwrap();
+            proptest::prop_assert!(crate::gen::generatability::term_rule_gap(recursive, &language).is_some());
+            for generated in [generate_term_generation(&language), generate_random_generation(&language)] {
+                syn::parse2::<syn::File>(generated.clone()).unwrap();
+                let source = generated.to_string();
+                proptest::prop_assert!(source.contains(&expected), "the complete fixed-field constructor must remain generated");
+                proptest::prop_assert!(!source.contains("compile_error"));
+                proptest::prop_assert!(!source.contains("Expr :: Recursive"));
+                proptest::prop_assert!(source.contains("Expr :: A"));
+                proptest::prop_assert!(source.contains("Expr :: Plain"));
+            }
+        }
     }
 }

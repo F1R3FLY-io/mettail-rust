@@ -1,0 +1,32 @@
+{
+  "name": "argument-plans",
+  "expected_tests": 8,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "installed_flt::argument_plan_tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "task": 14783,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796364463.4799564,
+  "seconds": 26.405,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [],
+  "inputs": "rust-r5-inputs.json",
+  "inputs_sha256": "30cd08dce222dff5c0d66f639574feab2106dac81162036fea7cd5088f2b7fec",
+  "log": "rust-r5-check-3.log",
+  "log_sha256": "72a211664c16829664dc4203f8737872ef9031bc2854812d5d66ca587769d31b"
+}

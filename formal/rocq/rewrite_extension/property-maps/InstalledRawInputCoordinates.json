@@ -1,7 +1,7 @@
 {
   "task": 14783,
   "public_id": "mettail-m1-complete-stored-head-admission",
-  "status": "local-model-compilation-passed-durable-assumptions-and-kernel-pending",
+  "status": "proof-passed-Rust-draft-tests-pending",
   "model": "formal/rocq/rewrite_extension/theories/InstalledRawInputCoordinates.v",
   "model_sha256": "f89556722f31b26e04b49c3c94db89167aa36201e49c7d96d4a56db6369dada1",
   "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/proof-before-rust.json",
@@ -73,7 +73,7 @@
   "source_correspondence": [
     {
       "path": "mettail-elab/src/schema.rs",
-      "sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+      "sha256": "463ab160b53503ee3a6bd88dd0e7c2eaa471de8cd81ed41775a70c01542eca60",
       "functions": [
         "lower_term_body",
         "collect_core_slots"
@@ -106,12 +106,12 @@
     },
     {
       "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
-      "sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1",
+      "sha256": "f778b7f5e01e6f2ad5543a0b59d3ec778ad73f1395a4b178e7278ba30b8b3de1",
       "functions": [
-        "action_leaves",
+        "try_action_leaves",
         "try_select_fields_in"
       ],
-      "contract": "Reuse the existing accounted action-leaf iterator and exact selector. A visibility-only access change may be necessary. No second flattening algorithm is permitted."
+      "contract": "The unchanged accounted action-leaf iterator is public. The new consumer uses the same full-path order. The original selector remains unchanged."
     },
     {
       "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
@@ -124,15 +124,16 @@
     },
     {
       "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
-      "sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+      "sha256": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e",
       "functions": [
         "append_component",
         "build_alternative",
         "components_for",
         "same_mapping",
-        "whole_arguments"
+        "whole_arguments",
+        "connect_raw_inputs"
       ],
-      "contract": "Keep selected groups indexed by original action head. Retain a separate raw-input map through the exact full path to the existing component. Reduction reads use this map."
+      "contract": "Action groups use the original action arity. The new raw_inputs vector retains only component coordinates. It checks exact full paths and original raw width before publication. Reduction fields use that vector."
     }
   ],
   "properties": [
@@ -141,14 +142,14 @@
         "installed_flt::argument_plan_tests::generated_source_argument_coordinates",
         "installed_flt::argument_plan_tests::generated_selected_layout_annotations_preserve_physical_roster"
       ],
-      "status": "existing-properties-amendment-planned",
+      "status": "amended-tests-pending",
       "obligations": "Use original canonical nested Optional and capture declarations. Compare raw Input positions with original source paths, selected Scope components, and complete domain coordinates. Keep reorder/repeat/drop and constants."
     },
     {
       "selectors": [
         "installed_flt::argument_plan_tests::generated_argument_plan_first_refusal"
       ],
-      "status": "existing-control-amendment-planned",
+      "status": "amended-tests-pending",
       "obligations": "Refuse a missing raw slot, changed full path, malformed coordinate, and late resource refusal. Return no partial plan."
     },
     {
@@ -161,6 +162,14 @@
       ],
       "status": "R4-failed-before-behavior",
       "obligations": "Keep the complete fixture and all existing assertions. Rerun after the production connection is checked and applied."
+    },
+    {
+      "selectors": [
+        "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields"
+      ],
+      "status": "amended-tests-pending",
+      "cases": 64,
+      "obligations": "Compare actual Core raw slots, complete reduction arity, and Input fields against the independent binder/body/repeated-right/implicit-capture roster. Cover Optional and both binder modes."
     }
   ],
   "limits": [
@@ -289,5 +298,103 @@
     "assumptions_checked": false,
     "kernel_gate_run": false,
     "scope": "Proof-script repair only. This result does not replace the durable gate."
+  },
+  "proof_receipt_sha256": "da9bfbd491b043c23895fdddf1bec448c0166cb22a7827c23993b39b78b3693b",
+  "proof_result": {
+    "attempt": 3,
+    "closed_assumptions": 8,
+    "coqchk": "passed",
+    "seconds": 12.363,
+    "memory_cap_bytes": 536870912,
+    "swap_cap_bytes": 0,
+    "input_archive": "formal/rocq/rewrite_extension/evidence/20261204-raw-input-coordinates-r1/attempt-3-inputs"
+  },
+  "implementation_draft": {
+    "files": [
+      {
+        "path": "mettail-elab/src/schema.rs",
+        "base_sha256": "0f390b81e2b53c667c020afe783df292f94d3e96839369743789299d8c7f40be",
+        "draft_sha256": "463ab160b53503ee3a6bd88dd0e7c2eaa471de8cd81ed41775a70c01542eca60"
+      },
+      {
+        "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+        "base_sha256": "e5473662bd3ba0eb36c882687ccb9f43741201c057199a4a1e5e180af8d89c7a",
+        "draft_sha256": "02d2585ea33e11cb81da328f248336399f687935b1f82e2391156a459d36a390"
+      },
+      {
+        "path": "prattail/src/wpda_rule_analysis/binder_action_fields.rs",
+        "base_sha256": "d5e79bfb3be6a89bf83bd9634b5883aaa3b282e6114d30e23077ed105ba81da1",
+        "draft_sha256": "f778b7f5e01e6f2ad5543a0b59d3ec778ad73f1395a4b178e7278ba30b8b3de1"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+        "base_sha256": "3ce4a6e6c7941dfdffebb48ab5af917a05714926833a72c7c290c0b179a09c5b",
+        "draft_sha256": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+        "base_sha256": "fdfb154e0c313e7d46fe9869fb9ff4e4a23ae48376458d4f0ea41e08f171a538",
+        "draft_sha256": "bab381f20598b019d09355a8b7361ef86df9cdae5f45e6b33d160c8e61600d9a"
+      }
+    ],
+    "checks": [
+      {
+        "name": "canonical-implicit-capture",
+        "expected_tests": 1,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "mettail-elab",
+          "--lib",
+          "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_nominal_fields",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ]
+      },
+      {
+        "name": "argument-plans",
+        "expected_tests": 8,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "installed_flt::argument_plan_tests::",
+          "--",
+          "--test-threads=1"
+        ]
+      },
+      {
+        "name": "complete-stored-adoption",
+        "expected_tests": 5,
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "rholang-runtime",
+          "--no-default-features",
+          "--features",
+          "rholang-runtime",
+          "--lib",
+          "installed_flt::complete_stored_tests::",
+          "--",
+          "--test-threads=1"
+        ]
+      }
+    ],
+    "expected_tests": 14,
+    "five_complete_stored_properties_changed": false,
+    "budget": "Reserve16 logical bytes per raw coordinate and increase each retained alternative tariff from68 to84. The original leaf iterator uses its existing charged callbacks. Charge each path comparison before access.",
+    "whole_value_boundary": "The original Whole role, Optional flag, semantic ordinal, and complete domain checks remain unchanged. A raw connection does not admit a Scope or auxiliary capture as a whole argument.",
+    "raw_constants": "Text, EmptySequence, and Unit keep the original distinct branches and are not remapped."
   }
 }

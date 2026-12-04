@@ -1,0 +1,13 @@
+{
+  "task": 14783,
+  "plan_progress": 31986,
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+  "receipt_sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69",
+  "model": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+  "model_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+  "claims": [
+    "completed_observation_has_exact_stored_flag",
+    "checked_observation_selects_exact_dispatch"
+  ],
+  "scope": "Only the three existing properties in the two approved test files change. No production source or new property family."
+}

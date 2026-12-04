@@ -1,0 +1,85 @@
+{
+  "task": 14783,
+  "status": "draft-not-built",
+  "plan_progress": 31986,
+  "prior_gate": {
+    "task": 14783,
+    "plan_progress": 31986,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+    "receipt_sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69",
+    "model": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+    "model_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+    "claims": [
+      "completed_observation_has_exact_stored_flag",
+      "checked_observation_selects_exact_dispatch"
+    ],
+    "scope": "Only the three existing properties in the two approved test files change. No production source or new property family."
+  },
+  "patch_sha256": "a09645c80234165590e47ff5d17a90281bcbbea4b536d1159952ad967809d13f",
+  "sources": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "base_sha256": "2687d59a1bbb013a6c17cae59f03a17878c4920e3d3eaae4fbee6e28e8b878de",
+      "output_sha256": "5638949ab63be142d3b18558f5e744ff88051c59e587f42f75fb4015fb9208dd"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "base_sha256": "69094299576c05937eeae24373140a26af8c1743db3a17334f7d66102354c485",
+      "output_sha256": "5094df672cc95931b2783c2b9452fc1f988392a48157a9c12ebb5e32e475e6fd"
+    }
+  ],
+  "changed_properties": [
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding",
+    "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_first_refusal",
+    "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields"
+  ],
+  "planned_commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "semantic_transition_kernel::tests::stored_fields::",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_tests": 4
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "dovetail-runtime",
+        "--lib",
+        "theory_image_compiler::tests::judgment_proof_search_is_recursive_bounded_and_fail_closed",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime",
+        "--lib",
+        "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "expected_tests": 1
+    }
+  ]
+}

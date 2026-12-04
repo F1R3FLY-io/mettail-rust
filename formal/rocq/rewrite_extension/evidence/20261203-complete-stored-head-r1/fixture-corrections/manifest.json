@@ -1,0 +1,22 @@
+{
+  "task": 14783,
+  "status": "draft_not_applied_not_tested",
+  "patch_sha256": "44f8c149a4a6130fa464de66a82fbccc4e28e86596a1ec919c4c7a8878738bdf",
+  "files": [
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "before_sha256": "59c44fc4b6a5febe490cab541b63eece77557029453a8f9ee53001d670d189fa",
+      "after_sha256": "bb3d0a99e262aed196f1c89f7e32dd92e2efe1c81c28179c9db9be73c1a398cd"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+      "before_sha256": "d7dd00c3bead2678d12c79107427d924dfaa6f130417acbfab1c0ba61dd555d4",
+      "after_sha256": "70da8b68fe7b44cfb60d9c230c49b780833b7e288ffafe230d5b002714ca6db2"
+    }
+  ],
+  "property_bodies_changed": false,
+  "production_changed": false,
+  "proof_rerun": false,
+  "retained_shared_passes": 57,
+  "remaining_shared_failed_tests": 9
+}

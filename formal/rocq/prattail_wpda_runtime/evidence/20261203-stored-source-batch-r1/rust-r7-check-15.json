@@ -1,0 +1,30 @@
+{
+  "task": 14791,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "runtime",
+    "--lib",
+    "checked_cmp::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 19,
+  "head": "ad0473de7848d16fba3e4000e95a0acb9479ae50",
+  "started_at": 1796369096.5515122,
+  "seconds": 6.896,
+  "exit_code": 0,
+  "passed": 19,
+  "failed": 0,
+  "source_unchanged": true,
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 402 filtered out; finished in 1.55s"
+  ],
+  "inputs": "rust-r7-inputs.json",
+  "inputs_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+  "log": "rust-r7-check-15.log",
+  "log_sha256": "859588d6619e4162283be4a22cc3271f2154d2b73ff1c862de327d66405dab26"
+}

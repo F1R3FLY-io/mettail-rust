@@ -1,0 +1,41 @@
+{
+  "task": 14791,
+  "status": "root_approved_before_correction",
+  "base_path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+  "base_sha256": "18abcd0b7caad980351d3be738a0c0f0049a159e46d9f1372cf8aade7c8c3ab5",
+  "failure_log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-check-2.log",
+  "failure_log_sha256": "03d64c2dcc9ebad27280a491c22455bfe4454d3c05eaf4a2ff80b16e98f8a402",
+  "prior_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/source-reuse.json",
+  "prior_reuse_sha256": "31484d550c9412a12e725ea0105726e4828eadfe4487fb5f53601c8bf4827314",
+  "prior_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/proof-before-rust.json",
+  "prior_receipt_sha256": "3ce7464da1c7634c802e379ba76c6649f5905cfa27e9538b1c78c5b56f3e9b0a",
+  "cause": "The selected-fields extraction discarded FieldLayout and converted Vec<SelectedActionField> before retained guest-token pairing used both original outputs.",
+  "correspondence": "The helper returns the existing layout and selected vector by move. It runs each original layout, selector, and shape check once. Flat callers convert once and discard layout. Retained preparation uses the original layout and selected vector until its original final conversion.",
+  "path_check": "selected remains &SelectedActionField. selected_path remains &Vec<usize>. selected_path == &path remains unchanged.",
+  "preserved": [
+    "source rule checks",
+    "selection order",
+    "Optional and Scope fields",
+    "guest-token pairing",
+    "first refusal",
+    "read and reservation events",
+    "existing capacity tariff"
+  ],
+  "new_allocations": 0,
+  "new_traversals": 0,
+  "new_proofs": 0,
+  "cargo_runs": 0,
+  "validation": "pending root R7",
+  "correction_patch_sha256": "abb1c91222473775be2adae61913470c9387b71ad28935606581b6a16bfde948",
+  "output_sha256": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99",
+  "unchanged_guest_pairing_sha256": "1a627ed89dabc8cca46dc74a5ae35178f01b90c49a787fa058a6e13cbc8429a0",
+  "original_worker_call_counts": {
+    "layout": 1,
+    "selection": 1,
+    "shape_agreement": 1
+  },
+  "reused_claims": [
+    "OwnedActionSourceRetention.complete_retention_erases_to_the_original_assembly",
+    "OwnedReductionSourceProjection.raw_and_selected_schedules_compose_without_equal_width"
+  ]
+}

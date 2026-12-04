@@ -1,0 +1,28 @@
+{
+  "task": 14783,
+  "status": "reuse-before-test-edit",
+  "recorded_at": "2026-12-04T08:16:41.621894+00:00",
+  "source_hashes": {
+    "mettail-elab/src/schema/stored_layouts_tests.rs": "62a1d1af6b980cc9ab63fdacc04b74cc486461817a71fd5df6776655a52e0e98",
+    "mettail-elab/src/schema/stored_layouts.rs": "d1b1568dc1ce579a17ff038e5bfa7a80c514f7ace043dce3b7925208b4b58371",
+    "prattail/src/wpda_rule_analysis/synthetic.rs": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+    "prattail/src/wpda_owned/semantic_roster.rs": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+    "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+    "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.json": "4cb03cc0da7ffdfc7518d1c0eaf94338471ecf98e2c8974990ec647434c3cc15",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.log": "58391d06dc938d838fb3670e1b01422212703e88c496fe1f94c7c10fe94d46b8"
+  },
+  "cause": "The old property required engine=None for every MLam layout. The approved MLam pass now appends the exact home/home row. The unchanged table producer attaches that selected engine row. Cross-domain rows remain metadata only.",
+  "laws": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body"
+  ],
+  "correspondence": [
+    "synthetic.rs appends MLam only after old Lam rows, under the existing binder gate and admitted non-data home filter",
+    "semantic_roster.rs synthetic_variant identifies MLam(home) only from one exact Scope(home,home,multiple=true) field",
+    "schema/stored_layouts.rs attaches existing selected engine rows and retains None when that variant has no engine row"
+  ],
+  "test_change": "Use the original synthesis with exact Core occurrence order. For admitted home=domain, require the final category row to have Synthetic origin and MLam role and compare its exact engine coordinate. Retain None for cross-domain cases. Preserve every existing field, nominal sort, count, tag and round-trip assertion.",
+  "test": "schema::stored_layouts_tests::generated_source_stored_layouts_preserve_generated_roles",
+  "validation": "pending; one property rerun; no production change or proof run"
+}

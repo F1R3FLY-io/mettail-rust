@@ -1,0 +1,26 @@
+{
+  "source": "AccountedSelectedComparison.v",
+  "sha256": "d036a70dfddc2572554089ef86ba090482f5f3dfeb0035d836a8e5e4625bfca2",
+  "tool": "/home/dylon/.opam/default/bin/coqc",
+  "tool_sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f",
+  "runner_sha256": "13f4def6482b3f6d235837b36bda9b370eda0f0ab2f4521e17ce49154be190e4",
+  "cgroup": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1285610-i173155815.scope",
+    "memory_max": 536870912,
+    "memory_swap_max": 0
+  },
+  "filesystem": {
+    "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/corrections",
+    "root": "/",
+    "mount": "/",
+    "filesystem": "ext4"
+  },
+  "command": [
+    "/home/dylon/.opam/default/bin/coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/corrections/local-1",
+    "PrattailWpdaRuntime",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14791-selected-source/corrections/local-1/AccountedSelectedComparison.v"
+  ],
+  "kind": "coqc-only-diagnostic"
+}

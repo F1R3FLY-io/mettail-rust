@@ -1,0 +1,81 @@
+{
+  "task": 14783,
+  "status": "reuse-recorded-before-draft",
+  "recorded_at": "2026-12-04T07:32:21.959524+00:00",
+  "sources": [
+    {
+      "path": "rholang-runtime/src/installed_flt.rs",
+      "sha256": "8f3321e7d53a78c435023eafa014a548880a7df5d61cde86b29647accb99fbd9"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+      "sha256": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+      "sha256": "beef6f6ff6ee62e077561e9eae9a9b2b9a9bb3339855b7d0c2ce677e7c802d1c"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_action.rs",
+      "sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde"
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+      "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+      "sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v",
+      "sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+      "sha256": "2659839f881cbd8482a302a88f97b141a54bba827f65d35e44a8402d94fc3ece"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261202-source-stored-layouts-r1/refinement-before-rust.json",
+      "sha256": "09ed6b6366c1001a0e8ebd5e197336bb9f118d35e0096444688bd712d7122f1b"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261120-field-layout-syntax-r1/proof-result.json",
+      "sha256": "5e7da08023d9bf19bf1f538b6a82ed7c2252a3c76096002e45ec221863c55d49"
+    }
+  ],
+  "claims": {
+    "coverage": "Each legacy row resolves an exact User engine cell before observation. The existing nested enumerate/map/collect calls the callback once per cell and returns only after all callbacks succeed. Each matching row is checked before returning None. No additional coverage allocation is required.",
+    "authority": "Production, roster, original rule and engine are checked separately from the selected normalized handle. Legacy rows never receive typed argument authority.",
+    "fields": "Reuse existing fallible field_layout and declared_field_shapes workers. Extract the current shape comparison body for typed and legacy callers. Preserve source_fields unchanged-rule and singleton Var/literal policy. Core admission supplies exact legacy nominal recipe checks. Scope additionally uses the existing argument-type checker against the selected normalized Arrow.",
+    "failure": "Existing fallible fold and first-refusal laws prevent partial binding publication. All added scans and temporary fields use the current codec budget and selection/layout callbacks."
+  },
+  "laws": [
+    "CompleteStoredHeadAdmission.checked_outer_selects_exact_row",
+    "CompleteStoredHeadAdmission.checked_field_retains_exact_obligation",
+    "InstalledArgumentJoin.untyped_original_cannot_acquire_typed_authority",
+    "InstalledArgumentJoin.legacy_occurrences_never_enter_typed_join",
+    "InstalledArgumentJoin.successful_traversal_keeps_every_row",
+    "InstalledArgumentJoin.publication_retains_the_complete_roster",
+    "AuthoredActionOccurrenceRetention.successful_retention_erases_to_original_descriptor",
+    "AuthoredActionOccurrenceRetention.first_retention_refusal_has_no_partial_output",
+    "AuthoredActionOccurrenceRetention.retained_origins_do_not_identify_original_and_normalized"
+  ],
+  "limits": "No new theorem or normalization algorithm. Existing model meaning is reused. The exact descriptor indexing and callback correspondence are reviewed source obligations."
+}

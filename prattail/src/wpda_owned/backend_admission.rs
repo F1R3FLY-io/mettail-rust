@@ -378,6 +378,30 @@ impl PreparationBudget {
         self.descriptors(&descriptors.synthesis)
     }
 
+    pub(super) fn selected_actions_and_routing<P>(
+        &mut self,
+        descriptors: &OwnedWpdaDescriptors<P>,
+    ) -> Result<(), RuntimeError> {
+        self.actions_and_routing(descriptors)?;
+        let rows = descriptors
+            .synthesis
+            .per_category
+            .iter()
+            .try_fold(0usize, |count, rows| count.checked_add(rows.len()).ok_or_else(exhausted))?;
+        let (slots, bytes) =
+            selected_field_tariff(rows, retained_action_slots(&descriptors.synthesis)?)?;
+        self.selection_capacity(slots, bytes)
+    }
+
+    pub(super) fn selection_capacity(
+        &mut self,
+        slots: usize,
+        bytes: usize,
+    ) -> Result<(), RuntimeError> {
+        self.slots(slots)?;
+        self.bytes(bytes)
+    }
+
     pub(super) fn action_observation_tariff<P>(
         &mut self,
         descriptors: &OwnedWpdaDescriptors<P>,
@@ -406,6 +430,22 @@ impl PreparationBudget {
     pub(super) fn scope_observation_slots(&mut self, count: usize) -> Result<(), RuntimeError> {
         self.slots(count)
     }
+}
+
+fn selected_field_tariff(rows: usize, occurrences: usize) -> Result<(usize, usize), RuntimeError> {
+    let slots = occurrences
+        .checked_mul(2)
+        .and_then(|count| count.checked_add(rows))
+        .ok_or_else(exhausted)?;
+    let bytes = rows
+        .checked_mul(8)
+        .and_then(|bytes| {
+            occurrences
+                .checked_mul(17)
+                .and_then(|fields| bytes.checked_add(fields))
+        })
+        .ok_or_else(exhausted)?;
+    Ok((slots, bytes))
 }
 
 fn retained_action_row_slots(syntax: usize) -> Result<usize, RuntimeError> {
@@ -600,6 +640,9 @@ mod tests {
         let width = 13;
         assert_eq!(retained_action_bytes(usize::MAX / width).unwrap(), usize::MAX / width * width);
         assert!(retained_action_bytes(usize::MAX / width + 1).is_err());
+        assert_eq!(selected_field_tariff(1, 2).unwrap(), (5, 42));
+        assert!(selected_field_tariff(usize::MAX, 0).is_err());
+        assert!(selected_field_tariff(0, usize::MAX).is_err());
     }
 
     proptest::proptest! {
@@ -643,6 +686,23 @@ mod tests {
             let slots = retained_action_slots(&synthesis).unwrap();
             prop_assert_eq!(slots, expected);
             prop_assert_eq!(retained_action_bytes(slots).unwrap(), expected * 13);
+            let rows = repeats * lengths.len();
+            let (cache_slots, cache_bytes) = selected_field_tariff(rows, slots).unwrap();
+            prop_assert_eq!(cache_slots, rows + 2 * expected);
+            prop_assert_eq!(cache_bytes, 8 * rows + 17 * expected);
+            let mut exact = PreparationBudget { slots: cache_slots, bytes: cache_bytes };
+            prop_assert!(exact.selection_capacity(cache_slots, cache_bytes).is_ok());
+            prop_assert_eq!((exact.slots, exact.bytes), (0, 0));
+            if cache_slots != 0 {
+                let mut short = PreparationBudget { slots: cache_slots - 1, bytes: cache_bytes };
+                prop_assert!(short.selection_capacity(cache_slots, cache_bytes).is_err());
+            }
+            if cache_bytes != 0 {
+                let mut short = PreparationBudget { slots: cache_slots, bytes: cache_bytes - 1 };
+                prop_assert!(short.selection_capacity(cache_slots, cache_bytes).is_err());
+                prop_assert_eq!(short.slots, 0);
+            }
+
         }
     }
 }

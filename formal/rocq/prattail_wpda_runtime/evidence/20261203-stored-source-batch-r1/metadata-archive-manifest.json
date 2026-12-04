@@ -1,0 +1,360 @@
+{
+  "status": "exact_metadata_archives_pending_root_application",
+  "files": [
+    {
+      "source": "target/scratch/14788-tests/checks.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/initial-checks.json",
+      "sha256": "96f7a4d531dd12a6d0bd199fdf493512dd02bd066969b6feaa425f763cea52b6",
+      "bytes": 789,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/sources.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/initial-sources.json",
+      "sha256": "cb0425d4270ae726c4ee8498f0dab04329f0bd31cc188c4c841b0cbebb27c863",
+      "bytes": 1641,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/source-hashes.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/initial-source-hashes.json",
+      "sha256": "ed7e503c63f91ec4233f1607a8be2b08cba58cce32c4b6f360fe516ee52b4517",
+      "bytes": 10554,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/test-hashes.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/initial-test-hashes.json",
+      "sha256": "6b3924b811901ca828c19e481c7316238771f4312c8af11d8dff5f6f87b3c484",
+      "bytes": 1126,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/tests.patch",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/initial-tests.patch",
+      "sha256": "e433ebadd0ccbf427bcd01dcb07b0e1070826d5723e867148ea011dd7c602a8c",
+      "bytes": 35964,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/compiler-correction/correction.patch",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/compiler-correction-correction.patch",
+      "sha256": "2e7f3296589683c48cd15343a7cde1e9ab78baf97e76e56f2d5a0fb58611a1e0",
+      "bytes": 1252,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-tests/compiler-correction/manifest.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/tests/compiler-correction-manifest.json",
+      "sha256": "72cf0456126cd523167cdc98f863bddcd53d3b4e164eda213dd5c5fe14496afd",
+      "bytes": 746,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/dependency-correction/correction.patch",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/dependency/correction.patch",
+      "sha256": "e7d5f96fbff5f6d22cf9aeda4d72043908fc1238425a52f8339b61b9223a2898",
+      "bytes": 471,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/dependency-correction/manifest.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/dependency/manifest.json",
+      "sha256": "56126626c335aea289db7b8a06929220398b16456483e87a33943505998ee083",
+      "bytes": 1050,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/dependency-correction/plan.md",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/dependency/plan.md",
+      "sha256": "f326d76334a4a80959ca74a650652e5a6cc897ba9a57078ec808ddd666341a69",
+      "bytes": 1311,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/metadata-fixture-correction/handoff.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/metadata-fixture-correction/handoff.json",
+      "sha256": "3a6272c99f85521bdfadcdc36e1baae0be8e78ddffb953a37b59b39a769d0c7a",
+      "bytes": 2449,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/metadata-fixture-correction/plan.md",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/metadata-fixture-correction/plan.md",
+      "sha256": "503f34a415e9b608cadafee8b9ee8813a6e326502cf04d40cddaec29f08a27f3",
+      "bytes": 1259,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788/metadata-fixture-correction/test-only.patch",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/metadata-fixture-correction/test-only.patch",
+      "sha256": "839d41371f48da12aad3d5d76bb8610e75ce3758e10eb577e1f9e75c303f76c2",
+      "bytes": 1364,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-test-corrections/corrections.patch",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/test-corrections/corrections.patch",
+      "sha256": "d096c6ea802bc43d9bfbcfd9426fa7b17eeb850371b4e51ec8af343a5d3ea4b7",
+      "bytes": 1681,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-fixture-corrections/corrections.patch",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/fixture-corrections/corrections.patch",
+      "sha256": "44f8c149a4a6130fa464de66a82fbccc4e28e86596a1ec919c4c7a8878738bdf",
+      "bytes": 2084,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-test-corrections/manifest.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/test-corrections/manifest.json",
+      "sha256": "5fde1a60f876718017c412a4b343db7fdadf34d369a735f636fda9280676af84",
+      "bytes": 1078,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-fixture-corrections/manifest.json",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/fixture-corrections/manifest.json",
+      "sha256": "65ae9dd006638759b21dcd963f12d14d78805aa382f95032c57e33564ff57e66",
+      "bytes": 863,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-test-corrections/rationale.md",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/test-corrections/rationale.md",
+      "sha256": "4a4f809501e5f1c8c086e39691d600642af98a2502d5c8b4e41a0afc6001224b",
+      "bytes": 1433,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-fixture-corrections/rationale.md",
+      "destination": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/fixture-corrections/rationale.md",
+      "sha256": "38ed1d6a29ad62869171ebd1ad71fca3da41e26342fdde007a8b963b1f1793f1",
+      "bytes": 1942,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks.json",
+      "sha256": "1f5d1d06edf63e4ec160b43fa5f69fb5fefe1ba88b2a46f61bc9599880f3557c",
+      "bytes": 2291,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources.json",
+      "sha256": "742cd480b121a55a81ce2c20a917e6e125b306a6e43fd6e2a8021216c0982e6b",
+      "bytes": 2945,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r2.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r2.json",
+      "sha256": "64c0808ff463a12bbc3235baa38b71790d746e3826b8098f8ec4da546fcfb630",
+      "bytes": 2047,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r2.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r2.json",
+      "sha256": "742cd480b121a55a81ce2c20a917e6e125b306a6e43fd6e2a8021216c0982e6b",
+      "bytes": 2945,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r3.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r3.json",
+      "sha256": "6edf69666b3ef65ff0607e841bc12e79e4e1628804f8d18c23fa16e59128d640",
+      "bytes": 2213,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r3.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r3.json",
+      "sha256": "bdfe9c6ac00758fec42b78d1420f8d97cac1443ce8c0b8775bc5ccd51ec44b27",
+      "bytes": 3592,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r4.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r4.json",
+      "sha256": "99ba91cfd43690ef16a297daab2b73cee9f2ba88ef4b67c84c3f325fa11fa651",
+      "bytes": 1039,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r4.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r4.json",
+      "sha256": "bdfe9c6ac00758fec42b78d1420f8d97cac1443ce8c0b8775bc5ccd51ec44b27",
+      "bytes": 3592,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r5.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r5.json",
+      "sha256": "5dac98c3039bef7a562e6eda2f88faf52fb9a31004404cb009a55a259f6c87c6",
+      "bytes": 3013,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r5.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r5.json",
+      "sha256": "8a26ef3ce7fa81e4714fc27748b66932603a119f3b1dfac3fc7586f2a606e5c4",
+      "bytes": 4051,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r6.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r6.json",
+      "sha256": "1f3e42af08aece5c31abe7b8f0374eea10cca2ad82f2bece8d2aab22136a46a4",
+      "bytes": 4488,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r6.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r6.json",
+      "sha256": "a0c50e17c6f1bcfd1544e5c0267e7d7031f2d93d54601ef6a2fb32b47d9295ca",
+      "bytes": 4562,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/checks-r7.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r7.json",
+      "sha256": "2487d58882669dcbd714838aa7d5658c8821f4a80e618c61cbab053c2db19d03",
+      "bytes": 4232,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14783-14788-batch/sources-r7.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r7.json",
+      "sha256": "a0c50e17c6f1bcfd1544e5c0267e7d7031f2d93d54601ef6a2fb32b47d9295ca",
+      "bytes": 4562,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r8/checks-r8.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/checks-r8.json",
+      "sha256": "f9930e021b6dd32af968a76742170f2e337af7fc1c5f2ff3c4c4733add85a9da",
+      "bytes": 1774,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-batch-r8/sources-r8.json",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/sources-r8.json",
+      "sha256": "b4d3ab88274df9d88318da168a95a59dfaa3207f7de5ccea458b45c975fecc70",
+      "bytes": 4778,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/14788-test-evidence/edit/formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/run-batch.py",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/run-batch-r1-r5.py",
+      "sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884",
+      "bytes": 3707,
+      "exact_copy": true
+    },
+    {
+      "source": "target/scratch/m1-source-evidence-batch.py",
+      "destination": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/run-batch.py",
+      "sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a",
+      "bytes": 3788,
+      "exact_copy": true
+    }
+  ],
+  "round_input_connections": [
+    {
+      "round": 1,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r1-inputs.json",
+      "input_manifest_sha256": "723d9eeff62cc45dfa074fc56de5af4fa1dbd1df1729d6321145e137169eb08a",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+    },
+    {
+      "round": 2,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-inputs.json",
+      "input_manifest_sha256": "443fb6d33d74aa6d77b4512bf4cbdded09b07c85fe48b3263cae34e8e634aa9b",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+    },
+    {
+      "round": 3,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r3-inputs.json",
+      "input_manifest_sha256": "d4ddcd09a998ecac3cfcd8012a44c685473fba92a763a8d77707bafeb8bcf050",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+    },
+    {
+      "round": 4,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r4-inputs.json",
+      "input_manifest_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+    },
+    {
+      "round": 5,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r5-inputs.json",
+      "input_manifest_sha256": "30cd08dce222dff5c0d66f639574feab2106dac81162036fea7cd5088f2b7fec",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884"
+    },
+    {
+      "round": 6,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r6-inputs.json",
+      "input_manifest_sha256": "08f35eae646c879d9fa834b083df9bab587e7f1556b8ad668ebbae412b7ba083",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a"
+    },
+    {
+      "round": 7,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-inputs.json",
+      "input_manifest_sha256": "436448966b16c37d7331c6123efc13866693a64ce4e9067d7213de38c3f9cde0",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a"
+    },
+    {
+      "round": 8,
+      "input_manifest": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-inputs.json",
+      "input_manifest_sha256": "54939a199d575c82e2b8a06c1627911dd80c3fcc44f1470bc0ffecf9addd4606",
+      "checks_match_input_manifest": true,
+      "source_paths_match_input_manifest": true,
+      "runner_sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a"
+    }
+  ],
+  "runner_versions": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/run-batch-r1-r5.py",
+      "sha256": "98c52b0f221b9a79cb712f33bff2729dda6c62a291123e0b18ee7a523ad31884",
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/run-batch.py",
+      "sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a",
+      "rounds": [
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "missing_historical_runner_provenance": [],
+  "remaining_pending_paths": [
+    "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/test-results.json",
+    "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/test-results.json"
+  ],
+  "result_limit": "The two result templates are stale. This package does not copy or rewrite them. R8 result receipts remain outside this archive.",
+  "source_limit": "Source lists identify paths. Each retained input manifest supplies that round's exact source hashes. This package does not claim historical source bytes are present.",
+  "no_source_mutation_or_build": true
+}

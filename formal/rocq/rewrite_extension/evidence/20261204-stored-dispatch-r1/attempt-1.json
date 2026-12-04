@@ -1,0 +1,89 @@
+{
+  "task_id": 14783,
+  "public_id": "mettail-m1-complete-stored-head-admission",
+  "agent_id": "codex-m1-stored-head-plan",
+  "status": "passed",
+  "checked_at": "2026-12-04T15:03:05.782541+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+  "source_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+  "input_manifest_sha256": "fba5eef2f6cac55929e39881220a4244716af983852b285df3758db390dbc4d2",
+  "runner_sha256": "ef2c66871f28aa351628efe32c460adef184c7574fd26fb9069c35d5de1fb182",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p4187175-i184299120.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "completed_observation_has_exact_stored_flag",
+    "checked_observation_selects_exact_dispatch"
+  ],
+  "closed_assumptions": 2,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite/CompleteStoredHeadAdmission.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite/StoredDispatchAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.164,
+      "log": "attempt-1-command-2.log",
+      "log_sha256": "e48860f73316a42d574e923cda848bcb6d474abd18fef10499e88630d5a78335"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14783-stored-head-admission/r8-dispatch-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.CompleteStoredHeadAdmission"
+      ],
+      "exit_code": 0,
+      "seconds": 6.474,
+      "log": "attempt-1-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-1.log",
+  "error": null,
+  "elapsed_seconds": 7.003,
+  "log_sha256": "ae639ad110a12bd28423f740a1a62f22aef35d8da2119d8b7972d85db3def4f5",
+  "object_sha256": "1aa88628be59b18f7dc4d1f9c6e81844043c6ad2b19f36b43790b04b3ebc2700"
+}

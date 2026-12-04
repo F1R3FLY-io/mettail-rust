@@ -1,0 +1,69 @@
+{
+  "task": 14791,
+  "public_id": "mettail-m1-complete-selected-source-preparation",
+  "status": "prior_review_draft",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/AccountedSelectedComparison.v",
+  "model_sha256": "bfa96ed4d5e7b4d943400bc3c62b96e3f476a3a8ba37bef8223783a2d939c6df",
+  "theorem_count": 3,
+  "proof_status": "not_run",
+  "plan": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/plan.md",
+  "source_reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261203-selected-source-preparation-r1/source-reuse.json",
+  "properties": [
+    {
+      "name": "generated_selected_prefill_equality_matches_original_observations",
+      "cases": 64,
+      "laws": [
+        "guarded_predicate_event_preserves_original_result_and_calls",
+        "successful_stream_pairing_is_exact_prefill_agreement"
+      ],
+      "oracle": "Original BehavioralPred::eq, exact_event semantics, complete direct payload values, and original source observations before fill substitution.",
+      "status": "planned"
+    },
+    {
+      "name": "generated_selected_prefill_equality_accounts_payload_work",
+      "cases": 64,
+      "laws": [
+        "first_refusal_keeps_only_the_paid_prefix",
+        "successful_stream_pairing_is_exact_prefill_agreement"
+      ],
+      "oracle": "Actual guarded calls and cumulative budgets. Every reached cut stops before the refused effect and returns no comparison result.",
+      "status": "planned"
+    }
+  ],
+  "unchanged_semantics": [
+    "BehavioralPred equality and branch order",
+    "ExactViewEvent observations",
+    "DynamicValue equality error policy",
+    "Semantic key and collection policies"
+  ],
+  "formal_parameters": {
+    "original_leaf_eq": "The original native leaf operation on unchanged borrowed operands. No replacement equality is permitted.",
+    "original_profile": "The actual inspected fixed groups, string ranges and reached vector pairs. Source review must match the original cost helpers.",
+    "admit": "The existing cumulative reservation callback with first-refusal and cancellation semantics.",
+    "paid_view_pair": "Two successful accounted source-view calls on the same context, left then right. Existing view laws establish emitted observations."
+  },
+  "source_correspondence_required": [
+    "The concrete predicate branches retain the original field comparison and right-then-left push order.",
+    "Rust uses its existing iterative worklist. The proof ComparisonProgram is not a proposed runtime representation.",
+    "Each new guard precedes the actual original read, metadata step, native operation, or allocation.",
+    "Event field projection exactly matches exact_event and does not replace payloads with hashes or source handles.",
+    "Allocation failure propagates before push/publication through the existing error boundary.",
+    "The new flat cache uses the original selector or retained occurrence coordinates and the separate checked capacity tariff."
+  ],
+  "capacity": {
+    "rows": "R",
+    "candidate_bound": "T=sum_rows(2+2*S)",
+    "cached_slots": "R+2*T",
+    "logical_bytes": "8*R+17*T",
+    "domain": "New flat Value fields with singleton paths only",
+    "temporary_storage": "Existing selector reserve callbacks or a separately prepaid original domain. The output tariff does not pay these twice or omit them."
+  },
+  "excluded": [
+    "New binding or native comparison foundations",
+    "New selector or classifier",
+    "Par publication",
+    "MLam producer",
+    "Free transport",
+    "Physical allocator/RSS/CPU bounds"
+  ]
+}

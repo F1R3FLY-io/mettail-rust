@@ -1,0 +1,82 @@
+--- a/dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs
++++ b/dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs
+@@ -8,6 +8,18 @@
+ use proptest::prelude::*;
+ 
+ use super::*;
++
++fn transition_diagnostic(decision: &SemanticTransitionDecision) -> String {
++    match decision {
++        SemanticTransitionDecision::Proven(_) => "Proven".into(),
++        SemanticTransitionDecision::ProvenRelation(_) => "ProvenRelation".into(),
++        SemanticTransitionDecision::ProvenSteps(_) => "ProvenSteps".into(),
++        SemanticTransitionDecision::Refuted { reason, .. } => format!("Refuted({reason:?})"),
++        SemanticTransitionDecision::Undetermined { reason, work, .. } => {
++            format!("Undetermined({reason:?}, work={work})")
++        },
++    }
++}
+ 
+ fn input_limits() -> SemanticInputLimits {
+     SemanticInputLimits {
+@@ -520,7 +532,7 @@
+                 limits: semantic_limits(),
+             }, || false);
+             let SemanticTransitionDecision::Proven(proven) = decision else {
+-                return Err(TestCaseError::fail(format!("the registered forwarding rule must publish one result complete={complete} nested={nested}: {decision:?}")));
++                return Err(TestCaseError::fail(format!("the registered forwarding rule must publish one result complete={complete} nested={nested}: {}", transition_diagnostic(&decision))));
+             };
+             let (graph, transitions) = proven.into_parts();
+             prop_assert_eq!(transitions.len(), 1);
+@@ -617,19 +629,19 @@
+             };
+             let mut polls = 0;
+             let (expected, used) = run(100_000, &mut || { polls += 1; false });
+-            let SemanticTransitionDecision::Proven(expected) = expected else { return Err(TestCaseError::fail(format!("complete dispatch must finish before limit checks: {expected:?}"))); };
++            let SemanticTransitionDecision::Proven(expected) = expected else { return Err(TestCaseError::fail(format!("complete dispatch must finish before limit checks: {}", transition_diagnostic(&expected)))); };
+             let (expected_graph, expected_rows) = expected.into_parts();
+             prop_assert_eq!(expected_rows.len(), 1);
+             let expected_key = complete_key(&expected_graph, expected_rows[0].output);
+             prop_assert!(used > 0 && polls > 1);
+             let (exact, exact_used) = run(used, &mut || false);
+-            let SemanticTransitionDecision::Proven(exact) = exact else { return Err(TestCaseError::fail(format!("exact complete dispatch work: {exact:?}"))); };
++            let SemanticTransitionDecision::Proven(exact) = exact else { return Err(TestCaseError::fail(format!("exact complete dispatch work: {}", transition_diagnostic(&exact)))); };
+             let (exact_graph, exact_rows) = exact.into_parts();
+             prop_assert_eq!(exact_rows.len(), 1);
+             prop_assert_eq!(complete_key(&exact_graph, exact_rows[0].output), expected_key.clone());
+             prop_assert_eq!(exact_used, used);
+             let (under, under_used) = run(used - 1, &mut || false);
+-            prop_assert!(matches!(under, SemanticTransitionDecision::Undetermined { reason: SemanticMatchUndetermined::WorkBudgetExhausted, .. }), "late action work refusal must return no result: {under:?}");
++            prop_assert!(matches!(under, SemanticTransitionDecision::Undetermined { reason: SemanticMatchUndetermined::WorkBudgetExhausted, .. }), "late action work refusal must return no result: {}", transition_diagnostic(&under));
+             prop_assert!(under_used <= used - 1);
+             for stop in [1, 1 + initial as usize % polls, polls] {
+                 let mut observed = 0;
+@@ -644,7 +656,7 @@
+                 if requested {
+                     prop_assert_eq!(observed, stop);
+                 } else {
+-                    let SemanticTransitionDecision::Proven(proven) = decision else { return Err(TestCaseError::fail(format!("unreached action cancellation must return a complete result: {decision:?}"))); };
++                    let SemanticTransitionDecision::Proven(proven) = decision else { return Err(TestCaseError::fail(format!("unreached action cancellation must return a complete result: {}", transition_diagnostic(&decision)))); };
+                     let (graph, rows) = proven.into_parts();
+                     prop_assert_eq!(rows.len(), 1);
+                     prop_assert_eq!(complete_key(&graph, rows[0].output), expected_key.clone());
+--- a/rholang-runtime/src/installed_flt/complete_stored_tests.rs
++++ b/rholang-runtime/src/installed_flt/complete_stored_tests.rs
+@@ -643,7 +643,16 @@
+             image, action: TheoryActionId(0), granted_rights: &rights, input,
+             limits: SemanticTransitionLimits { work: WORK, normalization_steps: 1_000, outputs: 8, frontier: 64, proofs: 16, proof_nodes: 1_000, term_nodes: 10_000, term_bytes: BYTES, output_nodes: 10_000, output_bytes: BYTES },
+         }, || false);
+-        let SemanticTransitionDecision::Proven(bundle) = decision else { return Err(TestCaseError::fail(format!("complete C(f) must forward f: {decision:?}"))); };
++        let SemanticTransitionDecision::Proven(bundle) = decision else {
++            let detail = match &decision {
++                SemanticTransitionDecision::Refuted { reason, .. } => format!("Refuted({reason:?})"),
++                SemanticTransitionDecision::Undetermined { reason, work, .. } => format!("Undetermined({reason:?}, work={work})"),
++                SemanticTransitionDecision::ProvenRelation(_) => "ProvenRelation".into(),
++                SemanticTransitionDecision::ProvenSteps(_) => "ProvenSteps".into(),
++                SemanticTransitionDecision::Proven(_) => unreachable!(),
++            };
++            return Err(TestCaseError::fail(format!("complete C(f) must forward f: {detail}")));
++        };
+         let (graph, transitions) = bundle.into_parts();
+         prop_assert_eq!(transitions.len(), 1);
+         let [output] = graph.nodes(transitions[0].output) else { panic!("forwarded D root") };

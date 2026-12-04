@@ -1,0 +1,76 @@
+{
+  "task": 14783,
+  "status": "prior-reuse-recorded-before-draft",
+  "progress": 31933,
+  "new_proof": false,
+  "proof_rerun": false,
+  "premise": "Relocate the exact producer body. Preserve the nonempty-table refusal, every existing worker, and final validation. Complete source fixtures explicitly before negative mutations.",
+  "inputs": [
+    {
+      "path": "mettail-elab/src/schema/stored_layouts.rs",
+      "sha256": "3c2251d85d84d4379c94f42fc8842b319814bb9a5f6983f064a34149b7cba04f"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+      "sha256": "bab381f20598b019d09355a8b7361ef86df9cdae5f45e6b33d160c8e61600d9a"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/RewriteFieldProvenance.v",
+      "sha256": "a2f1ef95a7a7fb210aab8b6cd4b168e63545cae281bf6a1771e815eef7db619c"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261110-field-provenance-r1/proof-before-rust.json",
+      "sha256": "fe212301864578c0b3a8a6f18d96070677332000bc586c648ff896d1a1c40b3c"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledArgumentJoin.v",
+      "sha256": "255c65a00d5032ddcb01cd139518f4514a39d701a1932ce394b20c2c8ace0a81"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261120-installed-argument-join-r1/proof-before-rust.json",
+      "sha256": "fa98e6f7b126a092c136f9bb3158351a8d74815a0b9461d633a47533736e6ddf"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261202-source-stored-layouts-r1/reuse-before-rust.json",
+      "sha256": "68c2993b49f166021accb8b6462dc584e890388e21f0718286c6a85513627dbb"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/property-maps/SourceStoredLayoutDeclarations.json",
+      "sha256": "e61061dc7d3ccd37b6713cbd3bbf913126dee6a7dc24b19e262cdc07d73125f1"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-3.log",
+      "sha256": "a229875b6105840e1c79cf36c186d94bc5c759ef13820c87d9f5f9d79c7c9c26"
+    },
+    {
+      "path": "mettail-elab/src/schema/stored_layouts_tests.rs",
+      "sha256": "02d2585ea33e11cb81da328f248336399f687935b1f82e2391156a459d36a390"
+    }
+  ],
+  "relocation_callers": [
+    "schema::lower_language_base",
+    "schema::stored_layouts_tests::prepare",
+    "schema::stored_layouts_tests::generated_source_stored_layouts_reject_changed_declarations"
+  ],
+  "unchanged_body_correspondence": {
+    "original_body_sha256": "0d41f1ea4f1baf9f4d3f79c33027a9453acfd46c2439d826aa80e064c65b5e35",
+    "relocated_body_reindented_sha256": "0d41f1ea4f1baf9f4d3f79c33027a9453acfd46c2439d826aa80e064c65b5e35",
+    "equal_after_whitespace_normalization": true,
+    "unchanged_validator_sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4",
+    "formatted_function_matches_relocated_original_body": true,
+    "normalized_body_token_sha256": "094fe584694a1fe44c2448eda7087fd3abd1564279d5c0f19021df74504b7820",
+    "public_api": "mettail_elab::canonical::prepare_source_stored_layouts(&mut LanguageCoreV1) -> Result<(), ValueDecodeError>"
+  }
+}

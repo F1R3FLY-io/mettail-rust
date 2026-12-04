@@ -1,0 +1,33 @@
+{
+  "task": 14783,
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "rholang-runtime",
+    "--no-default-features",
+    "--features",
+    "rholang-runtime",
+    "--lib",
+    "installed_flt::complete_stored_tests::",
+    "--",
+    "--test-threads=1"
+  ],
+  "expected_tests": 5,
+  "head": "a8595015ffaced3aef4abfb1025c9626e241a4c0",
+  "started_at": 1796356262.0567539,
+  "seconds": 320.667,
+  "exit_code": 101,
+  "passed": 0,
+  "failed": 5,
+  "source_unchanged": true,
+  "status": "failed",
+  "summaries": [
+    "test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 804 filtered out; finished in 10.81s"
+  ],
+  "inputs": "rust-r4-inputs.json",
+  "inputs_sha256": "172fd51acd2d35bafb9b69a22553cfd7765cd18fadb2a0bd68dbb28513eb278e",
+  "log": "rust-r4-check-2.log",
+  "log_sha256": "b9ea8d7ab2768b1155980058d9b6c65c9111c0aeb3cc3ca466231c198f71022b"
+}

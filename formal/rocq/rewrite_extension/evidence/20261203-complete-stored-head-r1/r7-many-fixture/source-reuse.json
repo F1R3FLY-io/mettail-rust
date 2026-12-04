@@ -1,0 +1,76 @@
+{
+  "task": 14783,
+  "status": "diagnosed; proposed fixture-only correction awaits root review",
+  "sources": [
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "bb3d0a99e262aed196f1c89f7e32dd92e2efe1c81c28179c9db9be73c1a398cd"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+      "sha256": "e27cc95d881a6b8ffa9730c5809a40193c566037cbea5077d50c4ad126b8013e"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_action.rs",
+      "sha256": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder/rule.rs",
+      "sha256": "0e56121e57f2446d859815d6bdc05616ae6ff36a166b7136a133aef13b01d829"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection.rs",
+      "sha256": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/atomic.rs",
+      "sha256": "4fbdfe67750e5322966a13bc48bcc3b69b7ca897bf266667fb7da2d2d381de6a"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/infix_projection.rs",
+      "sha256": "4773241a6bcf79e0b300d9c644b415913d91e6f366748a25defb369a01a28d77"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis.rs",
+      "sha256": "a94dfaafe1824b0b69481a48d38d77b76289af12544a7b2aa18d4d219cfc6311"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/binder.rs",
+      "sha256": "5f1e8da9fc7963a89bb2119b3790b887b3bfa7389b54e0f398b0a3a15fb852be"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs",
+      "sha256": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df"
+    },
+    {
+      "path": "macros/tests/support/owned_engine_parity.rs",
+      "sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/BinderRuleProjection.v",
+      "sha256": "4f292eabbcfe7524a45b46cd13c4232ca02b5f70384093f478928837615bcf01"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredActionOccurrenceRetention.v",
+      "sha256": "4f9ed2acf5ac5936aa4a06eae2a883504cc5e5e5c74129f8ae37536020ed454a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261120-action-occurrences-r1/proof-before-rust.json",
+      "sha256": "2659839f881cbd8482a302a88f97b141a54bba827f65d35e44a8402d94fc3ece"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-4.log",
+      "sha256": "435e73ff05658c6c3b29d4e7439226e36a647b604cedcde9056e204a668cc26d"
+    }
+  ],
+  "proof_scope": "Existing classifier correspondence and selected witness retention only. No new proof run.",
+  "changes": "No source changes in this diagnosis."
+}

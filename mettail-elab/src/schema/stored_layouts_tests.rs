@@ -1,5 +1,5 @@
-use super::{core, decode_composed, RhoValue};
-use crate::canonical::value_to_language_core;
+use super::{core, RhoValue};
+use crate::canonical::{prepare_source_stored_layouts, value_to_language_core};
 use crate::core_value::{language_core_to_value, LANGUAGE_CORE_VALUE_SCHEMA_V8};
 use proptest::prelude::*;
 
@@ -247,7 +247,6 @@ fn collection_sort(
 }
 
 fn prepare(value: &RhoValue, extra_occurrences: usize, reverse: bool) -> core::LanguageCoreV1 {
-    let schema = decode_composed(value, None).expect("primary declaration decodes");
     let mut language = value_to_language_core(value).expect("primary declaration lowers");
     assert!(!language.theory.stored_layouts.is_empty());
     language.theory.stored_layouts.clear();
@@ -266,9 +265,7 @@ fn prepare(value: &RhoValue, extra_occurrences: usize, reverse: bool) -> core::L
     language
         .validate()
         .expect("original occurrence roster remains valid");
-    schema
-        .prepare_stored_layouts(&mut language)
-        .expect("original source table prepares");
+    prepare_source_stored_layouts(&mut language).expect("original source table prepares");
     language
 }
 
@@ -328,6 +325,14 @@ proptest! {
             let core::StoredLayoutOrigin::Authored { occurrence, production, rule, .. } = row.origin else { unreachable!() };
             prop_assert_eq!(language.grammar.wpda_original_occurrences.as_ref().unwrap()[occurrence as usize], production);
             prop_assert_eq!(language.grammar.productions[production.0 as usize].authored, Some(rule));
+            let production_row = &language.grammar.productions[production.0 as usize];
+            let mut raw_slots = vec!["x", "body"];
+            raw_slots.extend(std::iter::repeat_n("right", repeats));
+            if capture { raw_slots.push("__tok_Word"); }
+            prop_assert_eq!(super::collect_core_slots(&production_row.syntax), raw_slots.clone());
+            let reduction = &language.grammar.reductions[production_row.reduction as usize];
+            prop_assert_eq!(usize::from(reduction.input_arity), raw_slots.len());
+            prop_assert_eq!(&reduction.fields, &(0..raw_slots.len()).map(|index| core::FieldSource::Input(index as u16)).collect::<Vec<_>>());
             prop_assert!(row.engine.is_some());
             for (slot, field) in row.fields.iter().enumerate() {
                 prop_assert_eq!(field.slot as usize, slot);
@@ -406,6 +411,11 @@ proptest! {
         values.insert("literals".into(), l([m([("category", s("Number")), ("pattern", s("[0-9]+")), ("eval", tag("handler", [s("mtl:test:stored-number")]))])]));
         with_native_collections(&mut value, seed, false);
         let language = prepare(&value, 0, reverse);
+        let occurrences = language.grammar.wpda_original_occurrences.as_ref().unwrap()
+            .iter().map(|id| id.0 as usize).collect::<Vec<_>>();
+        let synthesis = mettail_prattail::wpda_rule_analysis::authored_synthesis::derive_authored_rules(
+            &language.grammar, &occurrences, |_| Ok::<_, std::convert::Infallible>(()),
+        ).unwrap();
         let domains = [category(&language, &format!("Expr{seed}")), category(&language, &format!("Name{seed}"))];
         for category in &language.grammar.categories {
             let rows = language.theory.stored_layouts.iter().filter(|row| row.category == category.id).collect::<Vec<_>>();
@@ -426,7 +436,18 @@ proptest! {
                         prop_assert!(function(&language, &row.result_sort, domain_name, &category.name, multiple));
                         prop_assert_eq!(row.fields[0].shape.kind, K::Scope { domain, body: category.id, multiple });
                         prop_assert_eq!(&row.fields[0].nominal_sort, &Some(row.result_sort.clone()));
-                        if role == R::MLam { prop_assert_eq!(row.engine, None); }
+                        if role == R::MLam {
+                            let expected_engine = if domain == category.id && category.admits_variables {
+                                let engine_category = synthesis.categories.iter().position(|name| name == &category.name).unwrap();
+                                let selected = &synthesis.per_category[engine_category];
+                                let engine_rule = selected.len().checked_sub(1).unwrap();
+                                let payload = selected[engine_rule];
+                                prop_assert_eq!(payload.origin, mettail_prattail::wpda_rule_analysis::authored_synthesis::AuthoredRuleOrigin::Synthetic);
+                                prop_assert_eq!(payload.synthetic_role, Some(mettail_prattail::wpda_rule_analysis::synthetic::SyntheticRole::MLam));
+                                Some((u16::try_from(engine_category).unwrap(), u16::try_from(engine_rule).unwrap()))
+                            } else { None };
+                            prop_assert_eq!(row.engine, expected_engine);
+                        }
                     } else {
                         prop_assert_eq!(&row.result_sort, &category.name);
                         prop_assert_eq!(row.fields.len(), 2);
@@ -522,9 +543,8 @@ proptest! {
         prop_assert_eq!(error.path.as_str(), "$.oslf.stored_layouts");
         prop_assert_eq!(error.message.as_str(), "original semantic roster is unavailable");
         prop_assert_eq!(heterogeneous_value, before_heterogeneous);
-        let schema = decode_composed(&value, None).unwrap();
         let before = bad.clone();
-        prop_assert!(schema.prepare_stored_layouts(&mut bad).is_err());
+        prop_assert!(prepare_source_stored_layouts(&mut bad).is_err());
         prop_assert_eq!(bad, before);
     }
 }

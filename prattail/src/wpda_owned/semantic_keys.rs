@@ -67,9 +67,7 @@ impl OwnedSemanticKeys {
             row.fields.iter().any(|field| {
                 matches!(
                     field.kind,
-                    SourceSemanticFieldKind::GuestBody
-                        | SourceSemanticFieldKind::Predicate
-                        | SourceSemanticFieldKind::Collection { kind: CollectionKind::PathMap, .. }
+                    SourceSemanticFieldKind::Collection { kind: CollectionKind::PathMap, .. }
                 )
             })
         }) {
@@ -112,13 +110,17 @@ impl OwnedSemanticKeys {
                                 };
                                 Some(RuntimeSourceHead::MApply { domain })
                             },
-                            SyntheticRole::Lam => {
+                            SyntheticRole::Lam | SyntheticRole::MLam => {
                                 let SourceSemanticFieldKind::Scope { domain, .. } =
                                     row.fields.first()?.kind
                                 else {
                                     return None;
                                 };
-                                Some(RuntimeSourceHead::Lam { domain })
+                                Some(if payload.synthetic_role == Some(SyntheticRole::MLam) {
+                                    RuntimeSourceHead::MLam { domain }
+                                } else {
+                                    RuntimeSourceHead::Lam { domain }
+                                })
                             },
                             _ => None,
                         };
@@ -587,6 +589,27 @@ impl OwnedSemanticKeys {
             },
             ClosedExpectation::Field(field) => match field.kind {
                 SourceSemanticFieldKind::Term(category) => category,
+                SourceSemanticFieldKind::GuestBody => {
+                    let RuntimeSourceViewValue::GuestBody { capture, selector, bounds } = value
+                    else {
+                        return Err(invalid);
+                    };
+                    mettail_grammar_core::hash_flt_structural(
+                        capture,
+                        &selector.as_var(),
+                        bounds,
+                        capture.position,
+                        &mut key,
+                    );
+                    return Ok(ClosedFrame { kind: ClosedFrameKind::Leaf, key });
+                },
+                SourceSemanticFieldKind::Predicate => {
+                    let RuntimeSourceViewValue::Predicate(predicate) = value else {
+                        return Err(invalid);
+                    };
+                    Hash::hash(predicate, &mut key);
+                    return Ok(ClosedFrame { kind: ClosedFrameKind::Leaf, key });
+                },
                 SourceSemanticFieldKind::Text => {
                     let RuntimeSourceViewValue::Text(text) = value else {
                         return Err(invalid);

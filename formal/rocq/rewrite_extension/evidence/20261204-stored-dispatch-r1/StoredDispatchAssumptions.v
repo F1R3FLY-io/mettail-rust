@@ -1,0 +1,3 @@
+From IntegratedRewrite Require Import CompleteStoredHeadAdmission.
+Print Assumptions CompleteStoredHeadAdmission.CompleteStoredHeadAdmission.completed_observation_has_exact_stored_flag.
+Print Assumptions CompleteStoredHeadAdmission.CompleteStoredHeadAdmission.checked_observation_selects_exact_dispatch.

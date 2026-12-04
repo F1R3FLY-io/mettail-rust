@@ -1,10 +1,10 @@
 {
   "task": 14783,
   "public_id": "mettail-m1-complete-stored-head-admission",
-  "status": "local-guard-proof-passed-implementation-pending",
-  "dependency_gate": "14782 claimed_done; no claim obtained during this preparation",
-  "model_sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366",
-  "model_status": "two laws compiled; two closed assumptions; independent kernel check passed",
+  "status": "scoped-checks-passed",
+  "dependency_gate": "14782 and 14787 claimed_done; 14783 claimed under codex-m1-stored-head-plan",
+  "model_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+  "model_status": "Two original guard laws and two added dispatch laws passed in separate retained receipts.",
   "new_laws": [
     "checked_outer_selects_exact_row",
     "checked_field_retains_exact_obligation"
@@ -106,12 +106,28 @@
         "empty_initial_cache_requires_actual_context_checks"
       ],
       "reuse_limit": "Reuse the existing scheduling and complete-context rule. The source correspondence must retain the new field discriminator, layout, slot, phase, and frame. This receipt does not prove a key that drops those coordinates."
+    },
+    {
+      "status": "recorded-before-collection-branches",
+      "source": "formal/rocq/runtime_grammar/theories/CanonicalSemanticTermImage.v",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "laws": [
+        "decode_encode_node",
+        "operator_observation_preserved",
+        "exact_semantic_key_input_preserved",
+        "pathmap_mode_is_preserved_in_canonical_nodes"
+      ],
+      "source_checks": "Unchanged view_ground Collection/Product checks and pathmap_mode; no new canonical sorting theorem or receipt is claimed.",
+      "model": "CanonicalSemanticTermImage",
+      "source_sha256": "3b4e97d3bee12c88d3493b2f30771481bca4cbc249614e467eaf13a6c6d082d5",
+      "reuse_limit": "Existing operator bytes and ordered children only. Unchanged kernel Collection/Product checks enforce current canonicality. No new sorting theorem is claimed."
     }
   ],
   "properties": [
     {
       "name": "generated_complete_stored_heads_preserve_layout_and_presence",
-      "status": "planned",
+      "status": "passed",
       "new_laws": [
         "checked_outer_selects_exact_row",
         "checked_field_retains_exact_obligation"
@@ -120,11 +136,13 @@
         "Exact layout position, row origin, result sort, physical width, and marker",
         "Explicit absent/present width and unchanged old Scope/Bound encodings",
         "Distinct alternative layouts retain distinct exact physical keys"
-      ]
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r2-check-3.json",
+      "cases": 64
     },
     {
       "name": "generated_complete_stored_adoption_preserves_nominal_fields",
-      "status": "planned",
+      "status": "passed",
       "reused_laws": [
         "every_associated_storage_occurrence_has_the_declared_argument_value",
         "repeated_storage_occurrences_cannot_disagree",
@@ -135,11 +153,13 @@
         "Full physical fields and native payloads match copied input",
         "Complete C(f)-to-D(f) matching forwards the original stored f class",
         "Scope/Bound coordinates, empty/multiple scopes, and ordered empty/repeated MApply remain exact"
-      ]
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-2.json",
+      "cases": 64
     },
     {
       "name": "generated_complete_stored_adoption_refuses_late_mismatch",
-      "status": "planned",
+      "status": "passed",
       "new_laws": [
         "checked_outer_selects_exact_row",
         "checked_field_retains_exact_obligation"
@@ -152,8 +172,11 @@
       "oracles": [
         "Wrong final kind/sort/layout/presence/marker/reference returns no input",
         "Exact and one-under limits use cumulative structural plus typed work",
-        "Only observed cancellation establishes cancellation refusal"
-      ]
+        "Only observed cancellation establishes cancellation refusal",
+        "Unsorted and duplicate collection keys refuse copied input and direct structural readback through the existing canonicality checks."
+      ],
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "cases": 64
     }
   ],
   "existing_property_coverage": {
@@ -189,22 +212,9 @@
     }
   },
   "unmet_complete_payload_premise": {
-    "kinds": [
-      "GuestBody",
-      "Predicate"
-    ],
-    "facts": [
-      "No retained RuntimeSourcePayload arm or faithful reflected codec was identified.",
-      "The owned retained provider refuses these action kinds.",
-      "Typed lowering uses FieldOpaque. Guest reflection refuses a lossless Debug inverse."
-    ],
-    "coordination": "Reported to root and m1_body_finder for 14785. No Text replacement, fake nominal sort, or generic success/refusal fallback is approved.",
-    "proposal": {
-      "path": "target/scratch/14785-live-source-publication/payload-prerequisite.md",
-      "sha256": "aa4f35f1c1e74b731f6396f2ca4dae9e97e10a2dc7218606edfec2fcca5232ec",
-      "status": "root review pending; no relocation or payload proof authorized by this package",
-      "boundary": "Original guest and passive predicate records, exact selected source observation, and record transport through existing scalar/positional codecs."
-    }
+    "resolution": "14787 moved the original passive records without changing their shape. CompleteStoredPayloadRecords passed four local laws before this draft. The current codec covers every declared physical field kind.",
+    "live_source_dependency": "14788 owns source capture retention. 14785 owns live publication. Neither is claimed by copied-value admission.",
+    "selector_limit": "Store the exact original selector observation. Do not reconstruct a FreeVar or FltNode from the stored observation."
   },
   "excluded": [
     "beta 12365",
@@ -213,16 +223,22 @@
     "new term family",
     "new adapter",
     "new semantic-key algorithm",
-    "proof or Rust execution"
+    "FltNode or FreeVar rehydration",
+    "new proof run"
   ],
   "model": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
   "planned_proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
   "reuse_before_rust": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/reuse-before-rust.json",
   "work_log": "docs/work-logs/2026-12-03-complete-stored-head-admission.md",
   "progress": [
-    31755
+    31755,
+    31796,
+    31803,
+    31808,
+    31814,
+    31816
   ],
-  "implementation_status": "not-started; bounded GuestBody/Predicate prerequisite under root review",
+  "implementation_status": "Applied. All selected checks passed.",
   "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
   "proof_receipt_sha256": "1601608b35e40d6948e0ebe3b72d85ff985a693f355814cda699e39bc1401a40",
   "proof_result": {
@@ -240,6 +256,296 @@
     "runner_sha256": "613f51d96043417ef6970dc42ba1a4c3ffc2502857c0100925ce492658085e21",
     "log": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/attempt-1.log",
     "log_sha256": "afb3255e424db7e9abcfdcf25daf04a6a510bb7b32dba63a3db76709185c975e",
-    "scope": "Only the two guard laws passed. No Rust implementation or payload codec result is claimed."
-  }
+    "scope": "This retained receipt covers only the two original guard laws. Separate receipts cover payload records and dispatch. Rust results are recorded in validation_result."
+  },
+  "implementation_source_index": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/implementation-source-index.json",
+  "source_correspondence": [
+    {
+      "source": "grammar-core/src/stored_layout.rs::StoredPayloadTag",
+      "check": "Exact 27 tags, fixed widths, Rows width, child roles, and Optional Domain/pretty/category/rest wrappers.",
+      "laws": [
+        "local_record_round_trip",
+        "accepted_record_retains_exact_fields",
+        "predicate_source_observation_round_trip"
+      ]
+    },
+    {
+      "source": "rholang-codegen/src/reflected_codec.rs::ReflectedStoredField and ReflectedPositionalHead::stored_field",
+      "check": "Canonical labels, exact owner, fixed/variable width, marker-list length, and existing hereditary conjunction. Scope/Bound encodings remain unchanged.",
+      "laws": [
+        "checked_outer_selects_exact_row",
+        "checked_field_retains_exact_obligation",
+        "field_marker_must_match_children",
+        "head_success_retains_exact_child_width"
+      ]
+    },
+    {
+      "source": "rholang-runtime/src/installed_flt.rs::check_stored_layout_bindings",
+      "check": "Compare the actual retained production, occurrence, original rule, engine row, slot order, field kind, Optional flag, and available ordinal/sort association.",
+      "laws": [
+        "annotations_preserve_the_actual_physical_roster",
+        "attached_field_uses_the_existing_argument_association",
+        "parameter_join_derives_exact_association_and_domain"
+      ]
+    },
+    {
+      "source": "dovetail-runtime/src/semantic_transition_kernel.rs::validate_ground_term",
+      "check": "Visited identity includes class, complete obligation, and frame. Field/presence/payload steps keep the frame. Only Scope creates a frame. Bound selectors use the same frame walker without a nominal-sort premise.",
+      "laws": [
+        "checked_field_retains_exact_obligation",
+        "skipped_visit_requires_the_complete_context",
+        "scope_body_uses_one_new_frame_and_keeps_siblings",
+        "completion_checks_every_scheduled_context"
+      ]
+    },
+    {
+      "source": "dovetail-runtime/src/semantic_transition_kernel.rs::stored_outer_arguments, view_ground, unify_all",
+      "check": "Expose authored constructor arguments only with complete exact nominal coverage and repeated full-key agreement. Preserve original Ground handles. Outer or predicate ground equality uses exact physical ContentKey bytes.",
+      "laws": [
+        "every_associated_storage_occurrence_has_the_declared_argument_value",
+        "repeated_storage_occurrences_cannot_disagree",
+        "an_uninterpreted_parameter_occurrence_refuses_complete_constructor_arguments"
+      ]
+    },
+    {
+      "source": "rholang-runtime/src/installed_flt.rs::to_kernel_at_sort and reflect_roots",
+      "check": "Use the existing occurrence stack, positional assembly, native scalars, structural admission, and accounted typed validation. Check every physical field and return no partial result. Keep the ordinary whole=None gate. New structural readback validates the complete root once through the existing typed worker before assembly. Validation uses remaining work/bytes and graph class count. Every occurrence task-buffer slot reserves 34 logical bytes, the maximum variant width. This uniform bound covers later reuse of batched capacity.",
+      "laws": [
+        "a_late_refusal_prevents_publication",
+        "completion_checks_every_scheduled_context",
+        "accepted_record_retains_exact_fields"
+      ]
+    }
+  ],
+  "review_corrections": [
+    "Quantified.domain uses Optional(Domain), as required by the checked SourceQuantified/PDomain observation.",
+    "Variable-width head marker checks require the actual child count.",
+    "Reflection retains the Scope/Collection field-kind guard before nominal traversal.",
+    "The completed semantic argument vector has an explicit work debit before reservation.",
+    "Every occurrence task-buffer slot reserves 34 logical bytes. Per-variant charging cannot cover batched-capacity reuse.",
+    "The first new structural output branch validates the original complete root with cumulative work accounting before assembly."
+  ],
+  "logical_task_widths": {
+    "reference": 8,
+    "borrowed_span": 16,
+    "enum_tag": 1,
+    "coordinate": 4,
+    "boolean": 1,
+    "new_variants": {
+      "Physical": 19,
+      "StoredMarker": 23,
+      "AssembleStored": 22,
+      "PhysicalChildren.Fields": 27,
+      "PhysicalChildren.Payload": 25,
+      "PhysicalChildren.Nominal": 22,
+      "PhysicalChildren.Sorts": 34,
+      "PhysicalChildren.PathMap": 27
+    },
+    "premise": "PhysicalChildren(Sorts) has two borrowed spans and two discriminators. Every task-buffer reservation uses this maximum element bound because capacity is reserved in batches and reused. The existing reservation worker remains unchanged. No size_of tariff or allocator claim.",
+    "uniform_task_tariff": 34,
+    "previous_task_tariff": 33
+  },
+  "output_validation": {
+    "worker": "rholang-runtime/src/installed_flt.rs::reflect_roots -> validate_ground_term_accounted",
+    "trigger": "Once per original output root, before the first Outer, Payload, Collection, Product, or PathMapMode structural branch.",
+    "root_and_frame": "Pass the original complete root and its exact output sort. Do not validate an inner collection outside its enclosing Scope frames.",
+    "limits": {
+      "work": "Current remaining cumulative work",
+      "nodes": "Current graph.class_count()",
+      "bytes": "Current remaining converter payload bytes as a separate validation ceiling"
+    },
+    "accounting": "run_accounted_stage absorbs reported work on success and refusal. It does not debit or replenish converter payload bytes. Existing assembly reservations retain their byte charges.",
+    "reuse": "Existing complete-context worklist, collection canonicality checks, and accounted-stage semantics. No new validator or ordering algorithm.",
+    "property": "generated_complete_stored_adoption_refuses_late_mismatch",
+    "property_status": "passed in R8; retain the separate failed forwarding result",
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
+  },
+  "test_drafts": {
+    "status": "historical initial draft snapshot; current sources and results are recorded separately",
+    "files": [
+      {
+        "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+        "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+        "sha256": "cc210a1c4c59f8cfdac398113cd0feaabe4064cd08548eaff9905a96c2cfeaf8"
+      }
+    ],
+    "patch_sha256": "0d0da3af63a535b3365c8355541e7117c7037acf5c31ed2d0999f9362bddee36"
+  },
+  "r7_fixture_source_repair": {
+    "status": "implemented-scoped-checks-passed",
+    "progress": [
+      31933,
+      31934,
+      31939
+    ],
+    "failed_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-3.json",
+    "failed_log_sha256": "a229875b6105840e1c79cf36c186d94bc5c759ef13820c87d9f5f9d79c7c9c26",
+    "prior_reuse": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/r7-fixture-reuse-before-rust.json",
+    "cause": "Fixture mutations replaced original rule handles after source layout production. The exact source validator correctly rejected stale rows.",
+    "production_change": "Expose the unchanged source-layout producer. The original lowerer and producer controls call the same function. Keep nonempty-table refusal, worker order, budget and validation.",
+    "fixture_change": "Complete the full source table explicitly after legitimate fixture changes, before negative mutations. Keep general installation unchanged.",
+    "negative_boundaries": {
+      "opaque_function_codomain": "Term(Expr) cannot retain an Opaque terminal. Require the exact existing InvalidStoredLayout shape error.",
+      "scope_multiple": "Retained Scope.multiple must equal its Function descriptor. Require the exact existing InvalidStoredLayout shape error.",
+      "function_domain_and_simple_multiple": "Physical layout remains valid. Keep the original later nominal-type refusals."
+    },
+    "positive_obligations": [
+      "all Function and nested Function positives",
+      "all Optional depths",
+      "ordered and repeated original parameters",
+      "exact capture metadata",
+      "complete Scope fields",
+      "all source alternatives"
+    ],
+    "properties": [
+      "installed_flt::argument_plan_tests::",
+      "installed_flt::stored_field_tests::generated_copied_scope_argument_mapping",
+      "schema::stored_layouts_tests::"
+    ],
+    "expected_tests": [
+      8,
+      1,
+      3
+    ],
+    "new_model": false,
+    "proof_rerun": false,
+    "known_separate_issue": "The applied legacy connection preserves the successful Pair oracle and its None argument plan. Its source-authority and reservation controls passed in R8.",
+    "receipts": [
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-2.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+      "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r9-check-1.json"
+    ]
+  },
+  "legacy_selected_layout_connection": {
+    "status": "implemented-scoped-checks-passed",
+    "reuse": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/r7-legacy-reuse-before-rust.json",
+    "progress_before_draft": 31950,
+    "authority": "Each authored legacy row must resolve an exact existing User engine cell with the same production, roster and original rule. The normalized selected handle remains separate.",
+    "coverage": "The existing nested enumerate/map/collect observer calls every engine cell once. Every referenced legacy cell validates its matching table row before returning None. Successful collection therefore establishes complete row checking. The final table pass repeats the exact origin resolution. There is no new coverage vector or output record.",
+    "shape": "Typed and legacy rows call the same extracted field-shape comparison. Normalized legacy rows use the existing fallible field layout and declared-shape workers. Scope checks reuse the nominal argument-type worker. Unchanged rows retain the original singleton Var/literal and ordered terminal/category/collection policy.",
+    "nominal_boundary": "Existing Core admission checks the exact legacy source type recipe. No legacy semantic argument ordinal or typed plan is manufactured. Typed argument association checks remain unchanged.",
+    "budget": "The existing observer tariff is paid before observation. New origin/table scans use the existing work debit. Field-layout and declaration workers use their existing callbacks. The unchanged-item branch charges its temporary name copy. No new persistent row storage is allocated.",
+    "properties": [
+      {
+        "test": "installed_flt::argument_plan_tests::generated_original_source_authority",
+        "status": "passed",
+        "controls": [
+          "preserve successful legacy Pair with None argument plan",
+          "preserve typed source authority control",
+          "Core-valid missing field refuses at complete source comparison",
+          "Core-valid extra field refuses at complete source comparison",
+          "missing engine refuses",
+          "out-of-range engine refuses"
+        ],
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
+      },
+      {
+        "test": "installed_flt::optional_grammar_tests::mixed_index_preserves_complete_reservations_and_cancellation",
+        "status": "passed",
+        "controls": [
+          "unchanged independent base index formula",
+          "exact separately measured plan debit",
+          "exact and one-under work/bytes",
+          "cancellation"
+        ],
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json"
+      }
+    ],
+    "sources": [
+      {
+        "path": "rholang-runtime/src/installed_flt.rs",
+        "sha256": "ad6d2efcd8768032791c22f2385f0da6384e52e5f8276c213303d1caf20b9a1f"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan.rs",
+        "sha256": "fe20ac7f69709c1466ae351689dc92f80c4ae783c1c66424538392e84e911309"
+      },
+      {
+        "path": "rholang-runtime/src/installed_flt/argument_plan_tests.rs",
+        "sha256": "0abf04b97c57d0886506716b8cecf3479261b0fdb9199dfef6c77eac3222d303"
+      }
+    ],
+    "limitation": "This source connection instantiates existing row/field, normalization, fallible traversal and source-authority laws. It introduces no new theorem, normalizer, typed legacy authority or parser behavior."
+  },
+  "stored_dispatch_gate": {
+    "status": "proof-passed-implementation-applied-scoped-checks-passed",
+    "source": "formal/rocq/rewrite_extension/theories/CompleteStoredHeadAdmission.v",
+    "source_sha256": "7f28545c56f89be69214374d0f086eef8bf3656a12448b643a8331516999e890",
+    "prior_guard_source_archive": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/prior-checked-model.v",
+      "sha256": "887993792eb95a4baec80def24467cdb0fd9241b48359600d5255781b9b3f366"
+    },
+    "prior_guard_receipt_unchanged": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/proof-before-rust.json",
+    "planned_receipt": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+    "reuse_before_rust": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/reuse-before-rust.json",
+    "failure_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-4.json",
+    "new_laws": [
+      {
+        "law": "completed_observation_has_exact_stored_flag",
+        "implementation": "Existing HornEvaluator::validate_ground_term checked-node branch, with one operation-local sticky boolean",
+        "properties": [
+          "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+          "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding"
+        ],
+        "oracle": "Compare ordinary input with stored roots and stored descendants. A nested Outer must select the same complete source constructor rule. Preserve the exact forwarded child key.",
+        "status": "passed",
+        "receipts": [
+          "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-1.json",
+          "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-2.json"
+        ]
+      },
+      {
+        "law": "checked_observation_selects_exact_dispatch",
+        "implementation": "match_transition_rules_accounted and prove_ground_judgment_accounted choose between the original positional route and the existing complete Horn roster",
+        "properties": [
+          "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_forwarding",
+          "installed_flt::complete_stored_tests::generated_complete_stored_adoption_preserves_nominal_fields",
+          "semantic_transition_kernel::tests::stored_fields::generated_stored_scope_first_refusal"
+        ],
+        "oracle": "Check actual C(f)->D(f), nested stored inputs, ground judgment candidates, ordinary dispatch controls, observed cancellation and late work refusal. Require no duplicate results or partial success.",
+        "status": "passed",
+        "receipts": [
+          "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-1.json",
+          "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-check-2.json"
+        ]
+      }
+    ],
+    "coverage_reuse": "StoredFieldValidationWorklist.empty_initial_cache_requires_actual_context_checks supplies the coverage premise for the actual successful trace. The two new laws do not prove another graph traversal.",
+    "accounting_reuse": "Keep the same validation charges and error paths. Ordinary inputs retain the current positional scan. Stored inputs pay for the existing Horn route. Absorb reported work on every outcome.",
+    "source_boundary": "The observation comes from actual stored-head decoding in the same validator. The graph remains unchanged. Complete semantic projection and full physical equality remain separate existing workers.",
+    "proof_scope": "Two new local claims only. The original two guard claims and all prior receipts remain unchanged. No project object closure is recompiled.",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-stored-dispatch-r1/proof-before-rust.json",
+    "receipt_sha256": "421945931f0408573fa725343e3704c551fb8bed02f8edbf2a1a1eb1ed801f69",
+    "implementation_source": {
+      "path": "dovetail-runtime/src/semantic_transition_kernel.rs",
+      "sha256": "d86b90a6b13bedc86a687791fa8bcf1cf2d4471b42d68293d7bfca94b059327b",
+      "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+    },
+    "source_correspondence": {
+      "observation": "A private successful Boolean comes from the existing complete validation walk. Only a checked Outer sets it. Refusal returns no flag.",
+      "transition": "Stored inputs skip the physical automaton and use all selected rules in the existing Horn loop. Ordinary inputs retain their original scan and accounting.",
+      "judgment": "Ground judgments use the same admitted observation. Stored inputs bypass only the exclusion filter and retain the original complete clause loop.",
+      "public_api": "validate_ground_term_accounted still returns Result<()>. The public positional match_judgment_heads accelerator is unchanged.",
+      "unchanged": "Argument projection, unification, physical equality, materialization, selected order, cancellation and atomic publication retain their existing workers."
+    }
+  },
+  "validation_result": "formal/rocq/rewrite_extension/evidence/20261203-complete-stored-head-r1/result.json",
+  "current_test_sources": [
+    {
+      "path": "rholang-codegen/src/reflected_codec/complete_stored_tests.rs",
+      "sha256": "76ca01d7565a729f2f82060e8674ddb5101a1bbcd024ff472ce5a45aa86c0231",
+      "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be",
+      "frozen_by": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r10-inputs.json"
+    }
+  ],
+  "result_limits": [
+    "No prior proof inputs or failed test receipts are changed by this result update."
+  ]
 }

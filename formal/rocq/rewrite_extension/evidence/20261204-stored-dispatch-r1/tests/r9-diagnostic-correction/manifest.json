@@ -1,0 +1,17 @@
+{
+  "task": 14783,
+  "scope": "Test diagnostics only. All assertions remain unchanged.",
+  "patch_sha256": "0f6da3c0d2437860b90d6a70236129a00a6c2b2e826016e514fda75ae4e51442",
+  "sources": [
+    {
+      "path": "dovetail-runtime/src/semantic_transition_kernel/tests/stored_fields.rs",
+      "base_sha256": "5638949ab63be142d3b18558f5e744ff88051c59e587f42f75fb4015fb9208dd",
+      "output_sha256": "9b55f607860c1c9652fc8ac966ae793b0d2106ed6bc9622fb7f5e90e95ae965a"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "base_sha256": "5094df672cc95931b2783c2b9452fc1f988392a48157a9c12ebb5e32e475e6fd",
+      "output_sha256": "5026b42e12183df79e7e88e5dc45cee79a563c3ab253efe5436dc65bdfd4d0be"
+    }
+  ]
+}
