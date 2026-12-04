@@ -1,0 +1,46 @@
+{
+  "prattail/src/wpda_owned/token_bindings.rs": {
+    "sha256": "591a8e905865a1f598b4ca2b5cc3199497fc507370450fc7b07f9db28196a250",
+    "state": "planned_after_patch"
+  },
+  "prattail/src/grammar_core_bridge.rs": {
+    "sha256": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270",
+    "state": "planned_after_patch"
+  },
+  "macros/tests/support/owned_mlam_source.rs": {
+    "sha256": "4aaddfa34b3f15218130da7d47eaacc6f9a7379c29a55120811e6a5b06a4cd2c",
+    "state": "planned_after_patch"
+  },
+  "prattail/src/lexer.rs": {
+    "sha256": "8cae1988e4f36817cf8922e0fe0e27ae3b8a28504a2f82e4ec3681ecd5961289",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/pipeline/state.rs": {
+    "sha256": "bdf5b8a1926d18ad2d65249d89098ac465b6d12b421184254735d19666dc2f8e",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/pipeline/wfst_emit.rs": {
+    "sha256": "549bbb271a730a1afe94b7d243cc5e268aaa1a6d3c71d671a0eae6d8fa4ec167",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/automata/codegen.rs": {
+    "sha256": "a0cddf517c1e5fa944e65326e9c36d62ffc099b16d1773c30509b44b236d81b4",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/lib.rs": {
+    "sha256": "3052d84d9e3744fc8d9fbc7948621e2d9c8a6b57d61192ddcf8600e32fe2780f",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/wpda_owned/actions/provider.rs": {
+    "sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+    "state": "unchanged_live_source"
+  },
+  "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs": {
+    "sha256": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df",
+    "state": "unchanged_live_source"
+  },
+  "prattail/src/wpda_transitions/prefix.rs": {
+    "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "state": "unchanged_live_source"
+  }
+}

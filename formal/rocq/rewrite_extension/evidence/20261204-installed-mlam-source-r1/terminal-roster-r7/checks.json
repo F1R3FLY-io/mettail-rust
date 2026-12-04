@@ -1,0 +1,36 @@
+[
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "prattail",
+      "--lib",
+      "grammar_core_bridge::tests::compile_time_frontend_reaches_grammar_core_without_source_actions",
+      "--",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "expected_tests": 1,
+    "coverage": "Existing roster control, extended with eight binder/category/native-Boolean combinations. Checks exact original order, deduplication and writer observations."
+  },
+  {
+    "task": 14789,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--test",
+      "owned_engine_parity",
+      "owned_mlam_source::",
+      "--",
+      "--test-threads=1"
+    ],
+    "expected_tests": 2,
+    "coverage": "Existing two 64-case MLam properties. Actual parser and all wrong-body/role assertions remain."
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "task": 14789,
+  "plan_progress": 31945,
+  "source_edits": [
+    {
+      "path": "prattail/src/wpda_owned/token_bindings.rs",
+      "before_sha256": "18fc49f1119bdb81d212a0f2d4ef386816978c1f72a709328e6bfa8422502020",
+      "after_sha256": "591a8e905865a1f598b4ca2b5cc3199497fc507370450fc7b07f9db28196a250"
+    },
+    {
+      "path": "prattail/src/grammar_core_bridge.rs",
+      "before_sha256": "dcd93e4bbd34ac7e8f3837edd6387d72917725a73c19254a9aac80d88d5bb8ee",
+      "after_sha256": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270"
+    },
+    {
+      "path": "macros/tests/support/owned_mlam_source.rs",
+      "before_sha256": "e059f6171061f65a6c5805d565f22d67dba8d66bef55b8e97109a37e991cd950",
+      "after_sha256": "4aaddfa34b3f15218130da7d47eaacc6f9a7379c29a55120811e6a5b06a4cd2c"
+    }
+  ],
+  "correction_patch_sha256": "bf29ef5f46fbcf9bead90243750a8803eb5e1df7469e612d93cf04fccfcbf2df",
+  "reuse_record_sha256": "64a184e1c7c15cc420a2696c384eb9394af5ef992fcd2aaa6b4dca544f947157",
+  "checks_sha256": "f2944b83f71d0d439432acbdb3bdb99fbb9a4c548474b9d8754c50e7a997d4c8",
+  "sources_sha256": "758a5a1b83802764f364cc14155978e07dbf399f8532edbd67423cd7ee625638",
+  "source_hashes_sha256": "20dfb355b431ab0218114143886516a7acb7905b8a5ab6d3c82a74811693aea6",
+  "prior_failure": {
+    "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-10.json",
+    "receipt_sha256": "de0c11225ec728d688d9213a169c3dc9db4136741f0ccdac97a5ad249e948747",
+    "log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-10.log",
+    "log_sha256": "ac96ac5aed629eaf1051161e1c9549d680d0c36280ef75900b3404aeccdc0a22",
+    "passed": 0,
+    "failed": 2
+  },
+  "validation": {
+    "git_apply_check": "passed against current MTL source",
+    "rustfmt_check": "passed with the existing MTL config and skip_children=true for isolated scratch files",
+    "cargo": "not run",
+    "proof": "prior exact sources reused, no rerun"
+  },
+  "source_correspondence": {
+    "terminal_roster": "TokenObservationProducer::for_spec already calls extract_lexer_bundle and lexer_input_for_bundle once. terminal_texts borrows selected_terminals keys. Both original TerminalPattern::cmp and BTreeMap keys order by String text. No second traversal or terminal policy is added.",
+    "append": "Existing append logic preserves TokenDefinition, actual append ID, record_terminal observation, reservation and default mode membership. Previously absent literal rows change later literal IDs and GrammarCore fingerprints.",
+    "keyword": "Original TerminalKeyword actions require one ANY_CAT token and ignore its payload when they create the nullary AST value. The test now supplies its known literal token to both existing direct invocations."
+  },
+  "limits": [
+    "No parser or lexer algorithm changes.",
+    "No original MLam property assertion changes.",
+    "Focused tests remain pending root batch."
+  ]
+}

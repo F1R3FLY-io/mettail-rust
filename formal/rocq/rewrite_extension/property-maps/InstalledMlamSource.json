@@ -1,0 +1,444 @@
+{
+  "task_id": 14789,
+  "public_id": "mettail-m1-installed-mlam-source",
+  "agent_id": "codex-m1-mlam-source",
+  "implementation_status": "applied-scoped-tests-passed",
+  "proof_status": "passed-before-rust",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+  "model_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+  "law_subset": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body"
+  ],
+  "excluded_sibling_claims": [
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+  ],
+  "reuse_manifest": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/reuse-before-rust.json",
+  "reuse_manifest_sha256": "423df2528ff5150629b37c808898fe58d42def82c7f02702c8e82ba8e1fe3e35",
+  "verified_reuse": [
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+      "source_sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+      "receipt_sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be",
+      "source_matches_receipt": true,
+      "laws": [
+        "guarded_view_step_erases_admission",
+        "view_refusal_stops_before_later_effects"
+      ],
+      "verified_current_source_and_receipt": true
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+      "source_matches_receipt": true,
+      "laws": [
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "absent_scope_has_no_body_visit",
+        "complete_source_schedule_preserves_order_and_multiplicity",
+        "successful_publication_keeps_the_complete_carrier"
+      ],
+      "verified_current_source_and_receipt": true
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AuthoredMultiTypeProjection.v",
+      "source_sha256": "7ff7c71ea2f093d941307f249e22d1af260a4efb7f4cbb45629355e51e361ec5",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261121-authored-multi-r1/proof-before-rust.json",
+      "receipt_sha256": "b942614bbfbbefb9567396decaad0cab5cc4ef059fa11a086f4f3253dfe5a0ba",
+      "laws": [
+        "macro_marker_retains_one_exact_type_child",
+        "explicit_multiple_scope_reads_the_macro_marker"
+      ],
+      "scope": "Reuse the unchanged actual MultiBinder child and explicit multiple interpretation. This does not establish a new synthetic recipe."
+    },
+    {
+      "model": "OwnedBinderPatternErasure",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderPatternErasure.v",
+      "source_sha256": "e706d889e5f3bbf01d7d955fc925435a1cff8062a0724ebfdb6c98f3dd7fd635",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261123-owned-action-retention-r1/binder-erasure-before-rust.json",
+      "receipt_sha256": "75012f1034111d9368f4ed8b2d1ef3c5e656a7350e357036ad40e66fd6626caa",
+      "laws": [
+        "materialization_calls_each_name_once_in_order",
+        "multiple_erasure_preserves_order_and_multiplicity",
+        "retention_preserves_original_state_and_interner_calls"
+      ],
+      "implementation": "execute_synthetic checks one binder and the body before its single call to the unchanged retained::pattern worker. That worker uses the original get_or_create_var callback.",
+      "properties": [
+        "generated_owned_synthesized_role_authority",
+        "generated_owned_synthesized_first_refusal"
+      ],
+      "premise": "The generated properties inspect actual identities and refusal. They do not instrument interner call counts. The call-order claim reuses the unchanged worker and its checked law.",
+      "scope": "Instantiate the existing multiple=true pattern worker. Empty/repeated rosters remain allowed."
+    }
+  ],
+  "properties": [
+    {
+      "name": "generated_mlam_append_preserves_original_prefix",
+      "cases": 64,
+      "status": "passed",
+      "laws": [
+        "appended_mlam_recipe_materializes_exactly"
+      ],
+      "oracle": "Independent existing phase roster: Var, ordered Apply/MApply pairs, then Lam. MLam appends after that prefix. Compare original multiple parameter and all eight syntax positions. Vary HOL demand and variable admission.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-6.json"
+      }
+    },
+    {
+      "name": "generated_owned_mlam_parse_preserves_original_scope",
+      "cases": 64,
+      "status": "passed",
+      "laws": [
+        "appended_mlam_recipe_materializes_exactly",
+        "authorized_mlam_keeps_original_roster_and_body"
+      ],
+      "oracle": "Run the actual owned and generated walkers from the independently exported GrammarCore. Compare exact semantic keys and weights. Check empty, single, repeated and generated ordered names, actual identities, first-identity Bound slots, shared source body, and one non-Optional multiple Scope.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+      }
+    },
+    {
+      "name": "generated_owned_mlam_refuses_wrong_body_and_role",
+      "cases": 64,
+      "status": "passed",
+      "laws": [
+        "authorized_mlam_keeps_original_roster_and_body"
+      ],
+      "oracle": "An actual wrong-category body and wrong argument kind publish no result. A Lam head under the MLam row fails exact key authority and leaves its cache empty. Provider admission refusal returns no provider.",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json"
+      }
+    }
+  ],
+  "existing_controls": [
+    {
+      "name": "synthesis_baseline_binder_pair_order_and_one_lambda_per_home",
+      "oracle": "Exact original macro GrammarRule for Lam and the appended MLam, with independent MultiAbstraction/MultiBinder structure.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-9.json"
+      }
+    },
+    {
+      "name": "owned_synthesis_matches_original_cross_category_binder_families",
+      "oracle": "Original macro capture and owned materialization have equal payload structure and preserve the original arena prefix.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-9.json"
+      }
+    },
+    {
+      "name": "fallible_synthesis_every_denial_or_callback_error_stops_exact_prefix_and_drops_owner",
+      "oracle": "Cut every actual callback, including the appended pass. Retain exact error prefix and release every partial payload.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-6.json"
+      }
+    },
+    {
+      "name": "fallible_synthesis_keeps_pair_prelude_before_apply_and_all_pairs_before_lambda",
+      "oracle": "Original application and Lam ordering remains. Every Lam callback precedes the first MLam callback.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-6.json"
+      }
+    },
+    {
+      "name": "generated_source_roster_preserves_macro_tag_order",
+      "oracle": "Original complete_category_variants determines MLam tag. No new tag policy.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-7.json"
+      }
+    },
+    {
+      "name": "generated_selected_layouts_match_original_variant_policy",
+      "oracle": "The self-domain MLam row now exists. Other nominal-domain slots remain metadata only.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-7.json"
+      }
+    },
+    {
+      "name": "generated_owned_synthesized_role_authority",
+      "oracle": "Unchanged Lam/Apply/MApply field and body behavior.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-8.json"
+      }
+    },
+    {
+      "name": "generated_owned_synthesized_first_refusal",
+      "oracle": "Unchanged old role/body/admission refusal behavior.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-8.json"
+      }
+    }
+  ],
+  "source_correspondence": [
+    {
+      "files": [
+        "prattail/src/wpda_rule_analysis/synthetic.rs"
+      ],
+      "claim": "Append after the complete original Lam pass. Use the original HOL gate, declaration order, admission callback and emit worker. Do not add cross-category MLam parser rows."
+    },
+    {
+      "files": [
+        "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+        "macros/src/gen/runtime/wpda_codegen/synthetic.rs"
+      ],
+      "claim": "The existing materializers produce MultiAbstraction over Arrow(MultiBinder(Base(home)),Base(home)). Original node append and name admission remain in force."
+    },
+    {
+      "files": [
+        "prattail/src/wpda_owned/actions/provider.rs"
+      ],
+      "claim": "The existing binder descriptor and selected field worker require BinderList plus same-category body, exact multiple flag, and paths [0]/[1]. The original pattern worker retains name order, repetition and identity."
+    },
+    {
+      "files": [
+        "prattail/src/wpda_owned/semantic_roster.rs",
+        "prattail/src/wpda_owned/semantic_keys.rs"
+      ],
+      "claim": "Use the existing MLam variant slot and exact source row authority. Preserve original tags, fields and semantic key construction."
+    },
+    {
+      "files": [
+        "grammar-core/src/runtime_source.rs",
+        "grammar-core/src/dynamic.rs"
+      ],
+      "claim": "Append the MLam source head and flat synthetic code3. Apply0, MApply1 and Lam2 remain unchanged. Existing selected view, lifecycle and admission paths remain unchanged."
+    },
+    {
+      "files": [
+        "prattail/src/wpda_owned/token_bindings.rs",
+        "prattail/src/grammar_core_bridge.rs"
+      ],
+      "claim": "Borrow the original retained terminal roster at the existing Core append loop. Preserve text order, deduplication, selected writer observations, binder gates, has_var selection, and native Boolean policy.",
+      "control": "compile_time_frontend_reaches_grammar_core_without_source_actions"
+    }
+  ],
+  "checks": [
+    {
+      "command": "cargo test -p prattail --lib wpda_rule_analysis::synthetic:: -- --test-threads=1",
+      "expected_tests": 16,
+      "task": 14789,
+      "original_plan_status": "pending-root-batch",
+      "retained_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-6.json",
+      "status": "passed-across-r7-r8"
+    },
+    {
+      "command": "cargo test -p prattail --lib wpda_owned::semantic_roster::tests:: -- --test-threads=1",
+      "expected_tests": 8,
+      "task": 14789,
+      "original_plan_status": "pending-root-batch",
+      "retained_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-7.json",
+      "status": "passed-retained"
+    },
+    {
+      "command": "cargo test -p prattail --lib generated_owned_synthesized_ -- --test-threads=1",
+      "expected_tests": 2,
+      "task": 14789,
+      "original_plan_status": "pending-root-batch",
+      "retained_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-8.json",
+      "status": "passed-retained"
+    },
+    {
+      "command": "cargo test -p macros --lib gen::runtime::wpda_codegen::synthetic::tests:: -- --test-threads=1",
+      "expected_tests": 16,
+      "task": 14789,
+      "original_plan_status": "pending-root-batch",
+      "retained_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-9.json",
+      "status": "passed-retained"
+    },
+    {
+      "command": "cargo test -p macros --test owned_engine_parity owned_mlam_source:: -- --test-threads=1",
+      "expected_tests": 2,
+      "task": 14789,
+      "original_plan_status": "pending-root-batch",
+      "retained_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-10.json",
+      "status": "passed-r8"
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "grammar-core/src/dynamic.rs",
+      "base_sha256": "0c17a8af47e737e787506675388fe2b0973c670c514dbe9cb7f1e71c1fdfa263",
+      "draft_sha256": "0bb167e6c605f55193d76ef14d1c4e732c04be90271874482973cbb1191a2170",
+      "original_draft_matches_base": true,
+      "applied_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "r8_input_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "r7_input_sha256": "7e11c3eb7c4bd52e2b97703f137ddbb89fd2533356523907bb4a16caa0690a0b",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "grammar-core/src/runtime_source.rs",
+      "base_sha256": "9d2c671b330f50150a702a99e0c15e3242f36e89454680ed85111e77f803e8c7",
+      "draft_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "original_draft_matches_base": true,
+      "applied_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "r8_input_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "r7_input_sha256": "84810e5df5b1df2b8c9d2f92fb3c41207632ec03982922435c97d62f0cd237b2",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/synthetic.rs",
+      "base_sha256": "41851b07cec60cff62b5b023d8cba8da50eebaebd5c931cf756068a09475f550",
+      "draft_sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+      "original_draft_matches_base": true,
+      "applied_sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+      "r8_input_sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+      "r7_input_sha256": "05e762c12c9f7326ea4e15e9ad1fd03a6d7a8fd43c201d803eec30f8ee7eabd4",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "macros/tests/support/owned_engine_parity.rs",
+      "base_sha256": "85b04b78cb1f59d2c73e02ec5c54fc82568a56c740c66015bbf63a037f426f0b",
+      "draft_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "original_draft_matches_base": true,
+      "applied_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "r8_input_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "r7_input_sha256": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "macros/tests/support/owned_mlam_source.rs",
+      "base_sha256": null,
+      "draft_sha256": "e059f6171061f65a6c5805d565f22d67dba8d66bef55b8e97109a37e991cd950",
+      "original_draft_matches_base": true,
+      "applied_sha256": "4aaddfa34b3f15218130da7d47eaacc6f9a7379c29a55120811e6a5b06a4cd2c",
+      "r8_input_sha256": "4aaddfa34b3f15218130da7d47eaacc6f9a7379c29a55120811e6a5b06a4cd2c",
+      "r7_input_sha256": "e059f6171061f65a6c5805d565f22d67dba8d66bef55b8e97109a37e991cd950",
+      "same_r7_r8_input": false
+    },
+    {
+      "path": "prattail/src/grammar_core_bridge.rs",
+      "applied_sha256": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270",
+      "r8_input_sha256": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270",
+      "r7_input_sha256": null,
+      "same_r7_r8_input": false
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "base_sha256": "5aea6c4cdddcbd3a66741c9ced6d472936ec6ce76f9f4374e1a4ca9a81b63f2d",
+      "draft_sha256": "d9fe28a560c200ea15fe76ec35efeaa8cc1dde667a37a0d90a453f2e99eb3245",
+      "original_draft_matches_base": true,
+      "applied_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+      "r8_input_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+      "r7_input_sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_keys.rs",
+      "base_sha256": "b00de0c8c361ed1c8eb8f83b33403a4d19fd9ee6c594f83b1323dc2029d7039c",
+      "draft_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "original_draft_matches_base": true,
+      "applied_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "r8_input_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "r7_input_sha256": "659a58654a95dab1612a008cefa76355324416ffd49ecfbbe677ccfe8b547d55",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster.rs",
+      "base_sha256": "1297dc7e8465c6515e7ee376c1068a9ea61c8a99c7e33b5dfe735a390676dd9a",
+      "draft_sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+      "original_draft_matches_base": true,
+      "applied_sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+      "r8_input_sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+      "r7_input_sha256": "ba840b0de6b07982fb9dcaec1fc102cf0d9a144b021dbbf1d8ca5803e129bed3",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_owned/semantic_roster/tests.rs",
+      "base_sha256": "7909502cec3bf11772d880b2aad3f9eca6afa02771f9b313dcaebcd70a813c0a",
+      "draft_sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+      "original_draft_matches_base": true,
+      "applied_sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+      "r8_input_sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+      "r7_input_sha256": "735ec01d8c84959276081a633de99ea4ace6c71987d4f3bc8924dbb1407165eb",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_owned/token_bindings.rs",
+      "applied_sha256": "591a8e905865a1f598b4ca2b5cc3199497fc507370450fc7b07f9db28196a250",
+      "r8_input_sha256": "591a8e905865a1f598b4ca2b5cc3199497fc507370450fc7b07f9db28196a250",
+      "r7_input_sha256": null,
+      "same_r7_r8_input": false
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_normalization.rs",
+      "base_sha256": "e3e1dafd3a0400da1ed164770ac623a9be79d8ff0fb2435f81969e2b40fc126d",
+      "draft_sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+      "original_draft_matches_base": true,
+      "applied_sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+      "r8_input_sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+      "r7_input_sha256": "6deaad10312a0f9d6024bb021bd5cb7902bb54901ba2cf7a14b6762869c0eb33",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "base_sha256": "bba36ddc80f520565412fc6490d16be3efdcc0ffdd1e72d7086198c7743e833d",
+      "draft_sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+      "original_draft_matches_base": true,
+      "applied_sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+      "r8_input_sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+      "r7_input_sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic/baseline_tests.rs",
+      "base_sha256": "ebc3489e7cff120152ded8d00a1e2226039fbe6ebacede7fc4596b8fc6ead8e2",
+      "draft_sha256": "28ab5fca86f737d759e653875f5b0dae4b2c5852f4ad06926e71e6e562c6f22e",
+      "original_draft_matches_base": true,
+      "applied_sha256": "28ab5fca86f737d759e653875f5b0dae4b2c5852f4ad06926e71e6e562c6f22e",
+      "r8_input_sha256": "28ab5fca86f737d759e653875f5b0dae4b2c5852f4ad06926e71e6e562c6f22e",
+      "r7_input_sha256": "28ab5fca86f737d759e653875f5b0dae4b2c5852f4ad06926e71e6e562c6f22e",
+      "same_r7_r8_input": true
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs",
+      "base_sha256": "b8f908b24d2fefafa13aea70e9901dd3dee15df6438a1b66cb434b9a509313b9",
+      "draft_sha256": "c4748766b45ef9cbe45bc5a70948b7379c89b419357ebd73ccdc2045c83462e7",
+      "original_draft_matches_base": true,
+      "applied_sha256": "3795d9a5f5cb22bb8f75701c0d5da223ac452847fb046109d6fa65e9ad35b2d3",
+      "r8_input_sha256": "3795d9a5f5cb22bb8f75701c0d5da223ac452847fb046109d6fa65e9ad35b2d3",
+      "r7_input_sha256": "c4748766b45ef9cbe45bc5a70948b7379c89b419357ebd73ccdc2045c83462e7",
+      "same_r7_r8_input": false
+    }
+  ],
+  "limits": [
+    "No new parser, binder classifier, pattern worker or key format.",
+    "No Free transport, beta reduction, selected metadata preparation or public Par publication is included.",
+    "The live source parser is exercised by actual owned/generated walkers. Installed public Par completion remains14792.",
+    "Only named scoped results apply. Shared guest and installed-field outcomes do not establish or prevent this component's actual MLam result."
+  ],
+  "result_record": "formal/rocq/rewrite_extension/evidence/20261204-installed-mlam-source-r1/result.json",
+  "validation_status": "scoped-tests-passed",
+  "focused_corrections": {
+    "copy_attribution": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/r7-copy-attribution/correction.json",
+    "terminal_roster": "formal/rocq/rewrite_extension/evidence/20261204-installed-mlam-source-r1/terminal-roster-r7/manifest.json",
+    "terminal_proof_reuse": "formal/rocq/rewrite_extension/evidence/20261204-installed-mlam-source-r1/terminal-roster-r7/reuse-before-edit.json",
+    "r8_producer_controls": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-1.json",
+    "actual_mlam_result": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r8-check-3.json",
+    "scope": "Reuse the original selected terminal roster and original keyword input contract. Preserve the actual MLam parser and every property assertion."
+  }
+}

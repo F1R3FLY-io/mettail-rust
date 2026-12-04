@@ -1,0 +1,61 @@
+--- a/prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs
++++ b/prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs
+@@ -359,10 +359,55 @@
+     );
+     assert!(matches!(&syntax[3], InfixSyntaxShape::Literal(text) if text == "]"));
+     let log = log.borrow();
+-    assert!(log.iter().any(|entry| entry == "admit:trim:Bag((("));
++    let collection_start = log
++        .iter()
++        .position(|entry| entry == "call:collection:B")
++        .expect("collection metadata is produced");
++    let collection_end = log
++        .iter()
++        .position(|entry| entry == "call:emit:B:BagLit")
++        .expect("collection recipe is emitted");
++    let collection_log = &log[collection_start..=collection_end];
++    assert_eq!(
++        collection_log
++            .iter()
++            .filter(|entry| entry.as_str() == "admit:trim:Bag(((")
++            .count(),
++        1
++    );
+     for moved in ["admit:copy:;", "admit:copy:]", "admit:copy:BagLit"] {
+-        assert!(!log.iter().any(|entry| entry == moved), "owned metadata moves: {moved}");
+-    }
++        assert!(
++            !collection_log.iter().any(|entry| entry == moved),
++            "owned metadata moves: {moved}"
++        );
++    }
++    let mut multiple_emits = 0;
++    for (end, entry) in log.iter().enumerate() {
++        if !entry.starts_with("call:emit:") || !entry.contains(":MLam") {
++            continue;
++        }
++        let start = log[..end]
++            .iter()
++            .rposition(|entry| entry == "admit:visit:MultipleLambdas")
++            .expect("MLam has its own synthesis phase");
++        assert_eq!(
++            log[start..end]
++                .iter()
++                .filter(|entry| entry.as_str() == "admit:copy:]")
++                .count(),
++            1,
++            "MLam pays for its closing delimiter before emission"
++        );
++        multiple_emits += 1;
++    }
++    assert_eq!(
++        multiple_emits,
++        output
++            .recipes
++            .iter()
++            .filter(|rule| rule.role == Some(SyntheticRole::MLam))
++            .count()
++    );
+ }
+ 
+ #[test]

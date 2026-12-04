@@ -1,0 +1,40 @@
+{
+  "task": 14789,
+  "status": "approved-test-only-source-plan-before-draft",
+  "pins": [
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs",
+      "sha256": "c4748766b45ef9cbe45bc5a70948b7379c89b419357ebd73ccdc2045c83462e7"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleAdmission.v",
+      "sha256": "32b0efc1ddad3d675f6ee3eb83dbd01f0fc1d819c79fbff556c4b5bdac436451"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+      "sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+      "sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r7-check-6.log",
+      "sha256": "c4a11ab4d678be34edb6ebf2a0a94b0954521553cecf59ea1968d5fa3d981196"
+    }
+  ],
+  "reuse_limits": [
+    "SyntheticRuleAdmission source matches archived hash32b0efc1 and object90feeced. No fresh dependency-closure check is claimed.",
+    "InstalledSourceProducerAmendment current source matches passed receipt20d73f16.",
+    "Reuse generic schedule prefix/debit laws, not the old complete source schedule for the added MLam pass.",
+    "No new proof or production behavior."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "task": 14789,
+  "public_id": "mettail-m1-installed-mlam-source",
+  "agent_id": "codex-m1-mlam-source",
+  "status": "prior-proof-reuse-before-Rust-draft",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+  "source_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+  "receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+  "receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+  "local_laws": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body"
+  ],
+  "excluded_laws": [
+    "free_transport_retains_physical_data_and_identity_observation",
+    "checked_free_keeps_exact_sort_frame_and_all_physical_children"
+  ],
+  "reuse_manifest": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/reuse-before-rust.json",
+  "reuse_sha256": "423df2528ff5150629b37c808898fe58d42def82c7f02702c8e82ba8e1fe3e35",
+  "scope": "Append MLam after all existing Lam rows. Reuse original materializers, BinderList, pattern, source observation and semantic keys. No Free codec or publisher edits.",
+  "root_claim": "scheduler3368 lease86400 codex-m1-mlam-source",
+  "rust_draft_started": false,
+  "builds_run": false
+}

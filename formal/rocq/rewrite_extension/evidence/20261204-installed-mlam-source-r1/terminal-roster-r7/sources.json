@@ -1,0 +1,13 @@
+[
+  "prattail/src/wpda_owned/token_bindings.rs",
+  "prattail/src/grammar_core_bridge.rs",
+  "macros/tests/support/owned_mlam_source.rs",
+  "prattail/src/lexer.rs",
+  "prattail/src/pipeline/state.rs",
+  "prattail/src/pipeline/wfst_emit.rs",
+  "prattail/src/automata/codegen.rs",
+  "prattail/src/lib.rs",
+  "prattail/src/wpda_owned/actions/provider.rs",
+  "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs",
+  "prattail/src/wpda_transitions/prefix.rs"
+]

@@ -1,0 +1,29 @@
+{
+  "task": 14789,
+  "public_id": "mettail-m1-installed-mlam-source",
+  "agent_id": "codex-m1-mlam-source",
+  "cause": "The provider row signature match omitted the new MLam variant. Compilation stopped before tests.",
+  "correction": "MLam shares the existing Lam expected input categories [ANY_CAT, category]. The binder handle has no term category. The second input remains the exact body category.",
+  "source_correspondence": "prepare_synthetic already requires MLam BinderList, exact multiple Scope, and body category. execute_synthetic already consumes BinderScope through the original ordered pattern worker with multiple=true. This patch connects that checked branch to the existing two-input signature. It adds no fallback and changes no dispatch, admission, errors, or publication.",
+  "existing_laws": [
+    "appended_mlam_recipe_materializes_exactly",
+    "authorized_mlam_keeps_original_roster_and_body"
+  ],
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+  "proof_receipt_sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+  "failure_log": "formal/rocq/prattail_wpda_runtime/evidence/20261203-stored-source-batch-r1/rust-r5-check-1.log",
+  "failure_log_sha256": "72a211664c16829664dc4203f8737872ef9031bc2854812d5d66ca587769d31b",
+  "path": "prattail/src/wpda_owned/actions/provider.rs",
+  "base_sha256": "d9fe28a560c200ea15fe76ec35efeaa8cc1dde667a37a0d90a453f2e99eb3245",
+  "draft_sha256": "54e8ad869c555ddfb1fcf289994cb072013cc6f9307303416d642bce0b648854",
+  "patch_sha256": "5926b20f87e064d647f4ea94c925c78383ac4a53d02d2b1bb07e1498422832f8",
+  "bounded_match_review": [
+    "SyntheticAction has only two exhaustive match sites. This corrects the row signature; execution already includes MLam.",
+    "SyntheticRole source preparation, roster, authority and tests include MLam or intentional existing catch-all refusal.",
+    "SyntheticParam and ParamRecipe materializers include MultiAbstraction.",
+    "RuntimeSourceHead flat semantic projection includes MLam. Other source dispatch uses explicit Constructor handling and existing synthetic traversal.",
+    "SynthesisPhase event consumers use the existing Visit wildcard."
+  ],
+  "validation": "git apply --check only; no Cargo, MTL write or proof run",
+  "tests": "Existing44-test plan unchanged. The actual owned parser properties construct this provider and exercise the corrected signature."
+}

@@ -1,0 +1,66 @@
+{
+  "task": 14789,
+  "progress_plan": 31945,
+  "root_approval": "Root approved the exact existing-worker reuse before this draft. No new model or proof run is required.",
+  "recorded_before_draft_edits": true,
+  "source_hashes": {
+    "prattail/src/grammar_core_bridge.rs": "dcd93e4bbd34ac7e8f3837edd6387d72917725a73c19254a9aac80d88d5bb8ee",
+    "prattail/src/wpda_owned/token_bindings.rs": "18fc49f1119bdb81d212a0f2d4ef386816978c1f72a709328e6bfa8422502020",
+    "prattail/src/pipeline/state.rs": "bdf5b8a1926d18ad2d65249d89098ac465b6d12b421184254735d19666dc2f8e",
+    "prattail/src/lexer.rs": "8cae1988e4f36817cf8922e0fe0e27ae3b8a28504a2f82e4ec3681ecd5961289",
+    "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df",
+    "macros/tests/support/owned_mlam_source.rs": "e059f6171061f65a6c5805d565f22d67dba8d66bef55b8e97109a37e991cd950",
+    "formal/rocq/prattail_wpda_runtime/theories/TokenKindBindingObservation.v": "325776099e03bb6a46745422cd4cb4e33f4f2c3adceef102ab578595843c5e5b",
+    "formal/rocq/prattail_wpda_runtime/theories/StructuralTerminalRoster.v": "6547807b8dba0c613f0f5af99bc7b9676181671453080752743d1c8d1c544ad2",
+    "formal/rocq/prattail_wpda_runtime/theories/OwnedBinderDispatchConnection.v": "ed37229ff54efaaa1dceb54bb7dc89782e64ebf4c0511f1636de37a89bfdcca3",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+    "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90",
+    "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4"
+  },
+  "reused_laws": [
+    {
+      "model": "TokenKindBindingObservation",
+      "laws": [
+        "exact_append_site_observation",
+        "selected_terminal_uses_original_writer",
+        "boolean_terminal_collision_uses_payload"
+      ],
+      "premise": "The existing producer retains the original active terminal and writer roster. The bridge borrows that exact producer and preserves its existing observation append site.",
+      "archive_object_sha256": "c6d5664c2b737906672926d9f3c08d39d7baedc6c6b06ef0c5d7c2ed6f08c3b7"
+    },
+    {
+      "model": "StructuralTerminalRoster",
+      "laws": [
+        "prior_ids_are_unchanged",
+        "exact_append_site_pairs_definition_and_observation"
+      ],
+      "premise": "The existing ordered append loop still pairs each TokenDefinition with its observation. Previously present built-in and custom IDs remain before the literal append. Literal IDs and fingerprints can change.",
+      "limit": "The fixed seven-member theorem does not prove conditional binder or native Boolean completeness. The original retained producer supplies the complete source roster directly.",
+      "archive_object_sha256": "88d9d4dce27eafc0a7012f5576b3b59bbec2d6af71b2080e31ca61095a6d5eb0"
+    },
+    {
+      "model": "OwnedBinderDispatchConnection",
+      "mapping": "formal/rocq/prattail_wpda_runtime/property-maps/OwnedBinderDispatchConnection.json#integration.original_contract",
+      "premise": "TerminalKeyword takes one ANY_CAT capture. Its original action ignores the token when it creates the nullary AST value."
+    },
+    {
+      "model": "InstalledSourceProducerAmendment",
+      "laws": [
+        "appended_mlam_recipe_materializes_exactly",
+        "authorized_mlam_keeps_original_roster_and_body"
+      ],
+      "premise": "Both existing MLam properties retain their original generated parser, action, identity, body, key, and refusal assertions."
+    }
+  ],
+  "limits": [
+    "No complete lexical-lattice or parser-equivalence claim is added.",
+    "The old archived token-observation and structural-roster source/object inventory is retained. No separate historical proof log was recovered for those two models.",
+    "This draft changes no parser, lexer algorithm, action semantics, or category policy."
+  ],
+  "planned_files": [
+    "prattail/src/wpda_owned/token_bindings.rs",
+    "prattail/src/grammar_core_bridge.rs",
+    "macros/tests/support/owned_mlam_source.rs"
+  ]
+}

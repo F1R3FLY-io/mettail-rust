@@ -1,0 +1,14 @@
+diff --git a/prattail/src/wpda_owned/actions/provider.rs b/prattail/src/wpda_owned/actions/provider.rs
+--- a/prattail/src/wpda_owned/actions/provider.rs
++++ b/prattail/src/wpda_owned/actions/provider.rs
+@@ -198,7 +198,9 @@
+                     let expected = match &synthetic {
+                         SyntheticAction::Apply { domain, .. } => vec![category, *domain],
+                         SyntheticAction::MApply { .. } => vec![category, ANY_CAT],
+-                        SyntheticAction::Lam { .. } => vec![ANY_CAT, category],
++                        SyntheticAction::Lam { .. } | SyntheticAction::MLam { .. } => {
++                            vec![ANY_CAT, category]
++                        },
+                     };
+                     category_rows.push(Row {
+                         plan: None,

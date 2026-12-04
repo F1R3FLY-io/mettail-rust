@@ -1,0 +1,13 @@
+{
+  "task": 14789,
+  "prior_reuse_progress": 31942,
+  "source": "prattail/src/wpda_rule_analysis/synthetic/fallible_tests.rs",
+  "before_sha256": "c4748766b45ef9cbe45bc5a70948b7379c89b419357ebd73ccdc2045c83462e7",
+  "after_sha256": "3795d9a5f5cb22bb8f75701c0d5da223ac452847fb046109d6fa65e9ad35b2d3",
+  "patch_sha256": "112aca6df11e02ed01f903f614c494675200bbb6fb35523f27dc9ff5c93b8426",
+  "scope": "One existing test only. Production, fixture and other tests are byte-unchanged.",
+  "checks": "Formatting and patch application checks only. No build or proof run.",
+  "expected_filter": "wpda_rule_analysis::synthetic::",
+  "expected_tests": 16,
+  "refusal_control": "fallible_synthesis_every_denial_or_callback_error_stops_exact_prefix_and_drops_owner remains byte-unchanged."
+}
