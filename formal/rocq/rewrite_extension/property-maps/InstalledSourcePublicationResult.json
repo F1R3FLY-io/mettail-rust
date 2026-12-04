@@ -1,0 +1,112 @@
+{
+  "task": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "status": "prior-proof-passed-rust-pending",
+  "commit_role": "proof-support-only",
+  "frozen_property_map": {
+    "path": "formal/rocq/rewrite_extension/property-maps/InstalledSourcePublication.json",
+    "sha256": "50906ea717814599721d5a6842f26b3074c6a9ee1cffd0f9c243f92344bb16a2"
+  },
+  "frozen_plan": {
+    "path": "docs/work-logs/2026-12-03-installed-source-publication.md",
+    "sha256": "577b68884e3e5001259d47d33adc5ac93826ac24bdffd14b020909817115c60b"
+  },
+  "source": {
+    "path": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+    "sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e"
+  },
+  "receipt": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+    "sha256": "48bf11ce357c48eed86fbd9189f818e350b2858839db5a7f00cf3886f5702589",
+    "status": "passed",
+    "attempt": 3,
+    "closed_assumptions": 3,
+    "elapsed_seconds": 13.566,
+    "model_compile_exit": 0,
+    "assumptions_exit": 0,
+    "independent_kernel_exit": 0,
+    "verified_environment": {
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p540908-i168206933.scope",
+      "memory.max": "536870912",
+      "memory.swap.max": "0",
+      "scratch_filesystems": [
+        {
+          "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+          "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+          "type": "ext2/ext3"
+        },
+        {
+          "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+          "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+          "type": "ext2/ext3"
+        }
+      ]
+    }
+  },
+  "input_manifest": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/input-manifest.json",
+    "sha256": "66709e69aaad72e649fb5533f169bb170bdff5e21bc115d447a8df666c93ff4c",
+    "unchanged": true
+  },
+  "law_status": [
+    {
+      "law": "closing_keeps_the_exact_prefix_and_fields",
+      "proof": "passed",
+      "properties": [
+        "generated_installed_source_publication_preserves_complete_fields"
+      ],
+      "property_status": "planned-rust-pending"
+    },
+    {
+      "law": "publication_has_one_complete_original_root",
+      "proof": "passed",
+      "properties": [
+        "generated_installed_source_publication_preserves_complete_fields",
+        "generated_installed_function_publication_preserves_outer_roles"
+      ],
+      "property_status": "planned-rust-pending"
+    },
+    {
+      "law": "first_failed_step_prevents_publication",
+      "proof": "passed",
+      "properties": [
+        "generated_installed_source_publication_rejects_wrong_context",
+        "generated_installed_source_publication_accounts_all_stages"
+      ],
+      "property_status": "planned-rust-pending"
+    }
+  ],
+  "preserved_attempts": [
+    {
+      "attempt": 1,
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1.json",
+      "sha256": "1b53f669cad7d8f6f7f6692ffdc5ffd9c8c6aaa5ca0e355404e33d0f98a70e21",
+      "status": "failed-proof-script",
+      "model": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-model.v",
+      "input_manifest": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-input-manifest.json",
+      "reuse_ledger": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-reuse-before-rust.json"
+    },
+    {
+      "attempt": 2,
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2.json",
+      "sha256": "a42ebe1d2c4b5e657889fc6291761f32bd15a4ef889ddd983634fba61ba1f1da",
+      "status": "failed-proof-script",
+      "model": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-model.v",
+      "input_manifest": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-input-manifest.json",
+      "reuse_ledger": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-reuse-before-rust.json"
+    }
+  ],
+  "source_premises_unchanged": [
+    "CompleteFields is a later typed-field predicate, not established from schema alone.",
+    "RootPublicationAt describes the later kernel graph, not the local Par fold.",
+    "ReflectedLocalAssembly receipt remains unlocated. Its exact local equation is a source-review premise.",
+    "No rebuilt prior proof dependency closure is needed for this Stdlib-only local gate."
+  ],
+  "remaining": [
+    "Concrete branch correspondence for the actual source-event assembly worker",
+    "Rust implementation and four actual installed-publication properties",
+    "Actual live MLam producer connection",
+    "Prerequisite implementation results and complete public Par adoption controls"
+  ],
+  "claim_limit": "This is a prior-proof result. It does not complete task14785 or report passing Rust tests."
+}

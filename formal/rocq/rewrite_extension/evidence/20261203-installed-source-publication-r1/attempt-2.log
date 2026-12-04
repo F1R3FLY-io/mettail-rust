@@ -1,0 +1,46 @@
+{"role": "local-model", "command": ["coqc", "-Q", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite", "IntegratedRewrite", "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v"]}
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v", line 121, characters 12-24:
+Warning: Notation skipn_length is deprecated since 8.20.
+Use length_skipn instead.
+[deprecated-syntactic-definition-since-8.20,deprecated-since-8.20,deprecated-syntactic-definition,deprecated,default]
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v", line 121, characters 12-24:
+Warning: Notation skipn_length is deprecated since 8.20.
+Use length_skipn instead.
+[deprecated-syntactic-definition-since-8.20,deprecated-since-8.20,deprecated-syntactic-definition,deprecated,default]
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v", line 121, characters 12-24:
+Warning: Notation skipn_length is deprecated since 8.20.
+Use length_skipn instead.
+[deprecated-syntactic-definition-since-8.20,deprecated-since-8.20,deprecated-syntactic-definition,deprecated,default]
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v", line 189, characters 53-64:
+Error:
+In environment
+Row : Type
+Field : Type
+Head : Type
+Value : Type
+row_fields : Row -> list Field
+row_head : Row -> Head
+check_row : Row -> bool
+check_field : Field -> Value -> bool
+FieldAt : Field -> Value -> Prop
+assemble : Row -> list Value -> option Value
+observe : Value -> option (Head * list Value)
+field_check_sound :
+  forall (field : Field) (value : Value),
+  check_field field value = true -> FieldAt field value
+assembly_observation :
+  forall (row : Row) (children : list Value) (value : Value),
+  assemble row children = Some value ->
+  observe value = Some (row_head row, children)
+events : list Event
+root : Value
+frames : list Frame
+output : list Value
+Hrun :
+  run events {| pending := []; values := [] |} =
+  Some {| pending := frames; values := output |}
+H : finish {| pending := frames; values := output |} = Some root
+Unable to unify "Forall ?M1330 (?M1331 :: ?M1332)" with
+ "Forall (fun saved : Frame => check_row (selected_row saved) = true)
+    (pending ?before)".
+

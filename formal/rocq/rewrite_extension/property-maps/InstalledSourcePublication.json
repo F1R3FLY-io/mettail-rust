@@ -1,0 +1,231 @@
+{
+  "task": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "status": "scratch-model-compiled-final-gate-pending-rust-pending",
+  "model": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+  "model_sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e",
+  "new_laws": [
+    {
+      "law": "closing_keeps_the_exact_prefix_and_fields",
+      "source": "installed_flt.rs selected-source End assembly",
+      "property": "generated_installed_source_publication_preserves_complete_fields",
+      "premises": [
+        "Exact selected local row and original field roster",
+        "Concrete local field checks",
+        "Existing assembler preserves exact head and ordered child vector"
+      ]
+    },
+    {
+      "law": "publication_has_one_complete_original_root",
+      "source": "installed_flt.rs selected-source completed-root check",
+      "properties": [
+        "generated_installed_source_publication_preserves_complete_fields",
+        "generated_installed_function_publication_preserves_outer_roles"
+      ],
+      "premises": [
+        "Checked source view supplies actual event order and roles",
+        "No extra root or pending frame",
+        "Subsequent existing copied admission supplies nominal and lexical judgments"
+      ]
+    },
+    {
+      "law": "first_failed_step_prevents_publication",
+      "source": "installed_flt.rs and language_install.rs fallible local publication",
+      "properties": [
+        "generated_installed_source_publication_rejects_wrong_context",
+        "generated_installed_source_publication_accounts_all_stages"
+      ],
+      "premises": [
+        "Every source/field/assembly failure returns before public Par publication",
+        "Existing budget retains consumed work on refusal"
+      ]
+    }
+  ],
+  "reuse": [
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/AccountedRuntimeSourceView.v",
+      "source_sha256": "582bc68083f1c52dd3d75ec3375077823f30dfa2de32605021f1f77ee120b23c",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261202-accounted-source-view-r1/proof-before-rust.json",
+      "receipt_sha256": "39b071354e6c9543709ebc228cf0d7ddaf90bf585dc2071840c66dade7c1b1be",
+      "source_matches_receipt": true,
+      "laws": [
+        "guarded_view_step_erases_admission",
+        "view_refusal_stops_before_later_effects"
+      ]
+    },
+    {
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedSynthesizedActions.v",
+      "source_sha256": "a9bea45202341df06d6f274e826bdbe5d5d054b2a348c8763dc6ad9cd11ce0e4",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-synthesized-actions-r1/proof-before-rust.json",
+      "receipt_sha256": "cf75b4f99b9b6ad4223d4d79335626f00061ef4dbcb5b24a163d62e38f3ba716",
+      "source_matches_receipt": true,
+      "laws": [
+        "source_schedule_is_the_exact_selected_field_schedule",
+        "selected_value_keeps_its_inherited_frame",
+        "selected_scope_uses_its_exact_roster_and_body",
+        "absent_scope_has_no_body_visit",
+        "complete_source_schedule_preserves_order_and_multiplicity",
+        "successful_publication_keeps_the_complete_carrier"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/InstalledStoredFieldTransport.v",
+      "source_sha256": "f6fbdbd7281fe692103fce7687e7bd4d4f7731845dc1af69a1894cb43fde5e4c",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261123-installed-stored-field-r1/proof-before-rust.json",
+      "receipt_sha256": "95f3046f2b5cc3a550951849d1efd7981b806c52bd7d90ee3bee677fe3ef1375",
+      "source_matches_receipt": true,
+      "laws": [
+        "copied_field_adopts_the_same_exact_head",
+        "checked_scope_uses_exact_function_descriptor",
+        "checked_bound_has_exact_nominal_binding",
+        "source_body_and_original_close_remain_linked"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/StoredFieldValidationWorklist.v",
+      "source_sha256": "1b561f0654d2f75461cdaee3219781b4f18e4ed0dabb88cc6a4b27e036744df5",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261201-stored-field-kernel-r1/proof-before-rust.json",
+      "receipt_sha256": "b6956568583fabcc578f299d98dc99281d23e82c1b8b2cad7109b160a3990f59",
+      "source_matches_receipt": true
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/RewriteInstalledValueAdoption.v",
+      "source_sha256": "791262976969ef4c58044a6a0954fd84143c94bb6fad62c48668b11dd13aa2f9",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261103-p08b1-r1/result.json",
+      "receipt_sha256": "58fb8a738d20406992929238f6834805d764f33c6cac271b35b760ca3aefa878",
+      "source_matches_receipt": true,
+      "laws": [
+        "independent_source_and_loader_observations_construct_adoption",
+        "complete_adoption_retains_each_reference_category_and_frame",
+        "publication_keeps_the_complete_prepared_root_child_vector",
+        "completed_adoption_joins_the_source_root_to_the_exact_published_input",
+        "late_kernel_refusal_cannot_return_a_partial_input"
+      ]
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/GeneratedSemanticAdapter.v",
+      "source_sha256": "f583255e7ff7ee1142a74757ea399164e247bd7972b6180a697051bb3a90c26b",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_matches_receipt": true
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/InstalledFltTraversal.v",
+      "source_sha256": "8b03e8e1888accc958f67736914b25da21a34806f4f0807955af445a73dbab86",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_matches_receipt": true,
+      "laws": [
+        "constructor_executes_all_arguments_before_assembly",
+        "resolved_schedule_retains_exact_child_occurrences",
+        "flt_assembly_preserves_the_enclosing_prefix",
+        "successful_root_requires_complete_unique_result",
+        "occurrence_charging_preserves_full_prefix_and_ceiling"
+      ]
+    },
+    {
+      "source": "formal/rocq/rho_bridge/theories/FltSelectorBinding.v",
+      "source_sha256": "3a9a5367f65f3c6af70a3548f2a50add94c3d262bf85a70bd7f7fa41b85935b9",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_matches_receipt": true
+    },
+    {
+      "source": "formal/rocq/runtime_grammar/theories/NativeReflectionCodec.v",
+      "source_sha256": "e859322a2206473d921cae686797bfcc44bc5dc17796140f7b6e690cb53a1bf1",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/checked-sources.json",
+      "receipt_sha256": "c676a89bd9a99fced605e1d818b322c34976f08bfcb4ba5f4f13b80b0789b155",
+      "source_matches_receipt": true,
+      "laws": [
+        "decode_encoded_bytes",
+        "encode_decoded_bytes",
+        "decode_encoded_integer",
+        "encode_decoded_integer",
+        "decode_encoded_boolean",
+        "encode_decoded_boolean"
+      ]
+    },
+    {
+      "source": "formal/rocq/rewrite_extension/theories/CompleteStoredPayloadRecords.v",
+      "source_sha256": "0e2172240c06dfec027aeb429cc6be2b3efdb269b433fb60bca68c40befb49f6",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-stored-payload-records-r1/proof-before-rust.json",
+      "receipt_sha256": "27810d76529f61b7f9be5de12f7daf82c35062ba932c5f2b0f2112035e99a498",
+      "source_matches_receipt": true,
+      "laws": [
+        "local_record_round_trip",
+        "accepted_record_retains_exact_fields",
+        "guest_source_observation_round_trip",
+        "predicate_source_observation_round_trip"
+      ]
+    }
+  ],
+  "source_boundary": [
+    "CompleteFields is a later typed-field predicate, not established from schema alone.",
+    "RootPublicationAt describes the later kernel graph, not the local Par fold.",
+    "ReflectedLocalAssembly receipt remains unlocated. Its exact local equation is a source-review premise.",
+    "No rebuilt prior proof dependency closure is needed for this Stdlib-only local gate."
+  ],
+  "unchanged": [
+    "Selected source schedule",
+    "Native and record codecs",
+    "Scope/Bound semantics",
+    "Collection normalization",
+    "Cumulative budget semantics",
+    "Portable Source refusal"
+  ],
+  "outstanding": [
+    "Root review and local proof check",
+    "14783/14788 test results",
+    "Actual live MLam producer",
+    "Rust implementation and four actual-publication properties"
+  ],
+  "proof_receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/proof-before-rust.json",
+  "prior_gate_result": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261104-g01-r1/result.json",
+    "sha256": "aea7c6daefd195adeb3c5d2c223bfd3ea597eea2b1c48744a00b74b23f84ce18",
+    "status": "passed",
+    "limitation": "The checked-sources ledger binds the unchanged source. No prior theorem or implementation property was rerun."
+  },
+  "proof_attempts": [
+    {
+      "attempt": 1,
+      "status": "failed-proof-script",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1.json",
+      "receipt_sha256": "1b53f669cad7d8f6f7f6692ffdc5ffd9c8c6aaa5ca0e355404e33d0f98a70e21",
+      "source_sha256": "fae2586dbbd71db56bf23004df6ad52c955bdeadfec448da229ecdc99818e365",
+      "input_manifest_sha256": "12ed9d5d3f30c698e30ed19957d2342640ca496cd445214746925e3cca59922d",
+      "reuse_sha256": "94eb021b987d5ec55d685c1c9d962aae3042feda683cee60ceff9e3a6b9df9ac",
+      "reason": "BuiltNode child-list inference selected an unresolved list. Explicit row, children, and value arguments fix the proof application. Definitions, theorem statements, and assumptions are unchanged.",
+      "retained_inputs": [
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-model.v",
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-input-manifest.json",
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-1-reuse-before-rust.json"
+      ]
+    },
+    {
+      "attempt": 2,
+      "status": "failed-proof-script",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2.json",
+      "receipt_sha256": "a42ebe1d2c4b5e657889fc6291761f32bd15a4ef889ddd983634fba61ba1f1da",
+      "source_sha256": "a060257fd565ed54f55bbdb1a22c4815ea98592a515e28b1be016aeb0973f136",
+      "input_manifest_sha256": "d3fba874a4c3e892b2c0cc5227e12d1d124b8e4a77edb77b54347380c641a0c7",
+      "reuse_sha256": "dfb22c6abd81aa42f6d6903005211253824ee902546cdfbe8c50643173d951d3",
+      "reason": "The initial state remained unconstrained when constructing the invariant. The correction supplies events, empty initial state, and final state explicitly. Definitions, theorem statements, and assumptions are unchanged.",
+      "retained_inputs": [
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-model.v",
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-input-manifest.json",
+        "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/attempt-2-reuse-before-rust.json"
+      ]
+    }
+  ],
+  "scratch_model_check": {
+    "status": "model-coqc-passed",
+    "source_sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e",
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/scratch-attempt-1.json",
+    "receipt_sha256": "2ab7c44ae35e682a2cfb533f71f4088b91aa011e3aa676d6ef6e6bf544c85045",
+    "log": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/scratch-attempt-1.log",
+    "log_sha256": "1a10c55bcfb7a18cb6d35dada6b1e21e20bb978aa861cc8528b695456b9c9244",
+    "command": "formal/rocq/rewrite_extension/evidence/20261203-installed-source-publication-r1/scratch-check-command.txt",
+    "limitation": "Local model compilation only. Root must run the durable assumptions and independent kernel check."
+  }
+}

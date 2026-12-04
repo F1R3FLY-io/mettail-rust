@@ -1,0 +1,90 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "agent_id": "codex-m1-source-publication-plan",
+  "status": "passed",
+  "checked_at": "2026-12-04T01:24:34.521908+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+  "source_sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e",
+  "input_manifest_sha256": "66709e69aaad72e649fb5533f169bb170bdff5e21bc115d447a8df666c93ff4c",
+  "runner_sha256": "d18f63d6c642740ffe1bf41c3a442de229128abe82a3b1b2169ecda9ea645ba2",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p540908-i168206933.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "closing_keeps_the_exact_prefix_and_fields",
+    "publication_has_one_complete_original_root",
+    "first_failed_step_prevents_publication"
+  ],
+  "closed_assumptions": 3,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.465,
+      "log": "attempt-3-command-1.log",
+      "log_sha256": "7f5281b82c39f588259dc5737b081cf38a1e522f742d53ce6f93de5dc3336a41"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublicationAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.715,
+      "log": "attempt-3-command-2.log",
+      "log_sha256": "e70ed2b02bbb05140ba7ad843b0286e87e58d01206b3dd29392066a9b0b9e012"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "IntegratedRewrite.InstalledSourcePublication"
+      ],
+      "exit_code": 0,
+      "seconds": 12.386,
+      "log": "attempt-3-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-3.log",
+  "error": null,
+  "elapsed_seconds": 13.566,
+  "log_sha256": "4211c676ba7b085ab4851a731621fdb3606111a670971df3e419feec79bdc9f5",
+  "object_sha256": "5f0d80540eae449179bbe16c7dd60a36b00196c111c80af9d3cfbb4682bd98ba"
+}

@@ -1,0 +1,60 @@
+{
+  "task_id": 14785,
+  "public_id": "mettail-m1-live-source-par-publication",
+  "agent_id": "codex-m1-source-publication-plan",
+  "status": "failed",
+  "checked_at": "2026-12-04T01:11:16.853647+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/rewrite_extension/theories/InstalledSourcePublication.v",
+  "source_sha256": "a060257fd565ed54f55bbdb1a22c4815ea98592a515e28b1be016aeb0973f136",
+  "input_manifest_sha256": "d3fba874a4c3e892b2c0cc5227e12d1d124b8e4a77edb77b54347380c641a0c7",
+  "runner_sha256": "d18f63d6c642740ffe1bf41c3a442de229128abe82a3b1b2169ecda9ea645ba2",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p369827-i168015041.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "closing_keeps_the_exact_prefix_and_fields",
+    "publication_has_one_complete_original_root",
+    "first_failed_step_prevents_publication"
+  ],
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite",
+        "IntegratedRewrite",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/proof-work/IntegratedRewrite/InstalledSourcePublication.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.414,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "b43400362dc7a2f63ba65442e991fd4706e293ae2e38a3a6dcd61fb34fc8b10d"
+    }
+  ],
+  "log": "attempt-2.log",
+  "error": "The local-model command failed with exit code 1.",
+  "elapsed_seconds": 0.415,
+  "log_sha256": "a9aeb1845cd146d199b593e92052d050e09a6b6b8753e0293f6bbb564160771b"
+}

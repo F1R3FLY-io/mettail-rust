@@ -1,0 +1,33 @@
+{
+  "role": "scratch-model-compile-only",
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction/proof-work/IntegratedRewrite",
+    "IntegratedRewrite",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction/proof-work/IntegratedRewrite/InstalledSourcePublication.v"
+  ],
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p398648-i168079641.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction/proof-work/IntegratedRewrite",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14785-live-source-publication/prior-gate/attempt-2-correction/proof-work/IntegratedRewrite",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "source_sha256": "eb5755df5037cdd1b015c4b3ebe6da2c26158be775c483ca3ebc5c5b2980aa4e",
+  "command_exit_code": 0,
+  "seconds": 0.465,
+  "log": "local-attempt-1.log",
+  "log_sha256": "1a10c55bcfb7a18cb6d35dada6b1e21e20bb978aa861cc8528b695456b9c9244",
+  "independent_kernel_check": "root-pending"
+}
