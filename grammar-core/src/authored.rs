@@ -1267,6 +1267,44 @@ mod tests {
                 SourceObservation::Known(Some(LiteralNativeObservation::ExactNativeType(native)))
             }),
         );
+        observations.extend(
+            [
+                crate::CollectionKind::List,
+                crate::CollectionKind::Bag,
+                crate::CollectionKind::Map,
+                crate::CollectionKind::Set,
+                crate::CollectionKind::PathMap,
+            ]
+            .into_iter()
+            .map(|kind| {
+                SourceObservation::Known(Some(LiteralNativeObservation::CanonicalCollection(kind)))
+            }),
+        );
+        for observation in &observations {
+            if let SourceObservation::Known(Some(literal)) = observation {
+                let expected = match literal {
+                    LiteralNativeObservation::ExactNativeType(native) => {
+                        let mut bytes = vec![0];
+                        bytes.extend(
+                            postcard::to_allocvec(native).expect("existing native payload encodes"),
+                        );
+                        bytes
+                    },
+                    LiteralNativeObservation::CanonicalOpaque => vec![1],
+                    LiteralNativeObservation::CanonicalCollection(kind) => {
+                        let mut bytes = vec![2];
+                        bytes.extend(
+                            postcard::to_allocvec(kind).expect("existing collection kind encodes"),
+                        );
+                        bytes
+                    },
+                };
+                assert_eq!(
+                    postcard::to_allocvec(literal).expect("literal observation encodes"),
+                    expected
+                );
+            }
+        }
         let mut fingerprints = std::collections::HashSet::new();
         for observation in observations {
             let header = AuthoredDeclarations {

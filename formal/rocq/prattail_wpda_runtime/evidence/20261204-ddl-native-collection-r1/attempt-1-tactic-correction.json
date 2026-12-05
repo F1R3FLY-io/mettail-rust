@@ -1,0 +1,42 @@
+{
+  "task": 14803,
+  "attempt": 1,
+  "status": "tactic-only correction awaiting root check",
+  "failure": "The final rewrite did not find the constructor application after cbn/unfold. The theorem and model parsed, but this proof script did not close the local claim.",
+  "change": "Replace reduction followed by syntactic rewrite with an explicit convertible P.invoke goal. Apply the existing selected_constructor_invoked_once theorem to Built.",
+  "unchanged": [
+    "all definitions",
+    "the theorem statement",
+    "all premises",
+    "source correspondence",
+    "reused dependencies",
+    "runner",
+    "Rust sources"
+  ],
+  "contract_prefix_sha256": "4d3737a11fd9dc53c335ea53cb521b68d2130ffb6e9c2cbd4784c25a76fb4f86",
+  "old_model_sha256": "6ca1937e91328945b5cc44e2bdfaab43a11bf6323e166efc55bae8a13f2cc0b6",
+  "new_model_sha256": "88f4012e30103b30c8da8723eb92eb45ad8c74c36fc669f1b5ee9390c567b52a",
+  "attempt_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1.json",
+    "sha256": "d8ccca7185bcf1410d65edad51fb1bcad994eee542039bbfeb5450b7cf856833"
+  },
+  "attempt_log": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-command-1.log",
+    "sha256": "dc30168c91d1be4e38dbf31370b13d488805a4b8bcaac89b60caf4eb160c83c4"
+  },
+  "archived_inputs": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-model.v",
+      "sha256": "6ca1937e91328945b5cc44e2bdfaab43a11bf6323e166efc55bae8a13f2cc0b6"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-input-manifest.json",
+      "sha256": "454183542acbe5d698a1324dbd8a39498ea1abf0a19bbcae6af81e2ec212448e"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-property-map.json",
+      "sha256": "4c52378922b1c51b4d781dd75a6e6b9db95d3a2b00b8f7e731b58fb674939cf2"
+    }
+  ],
+  "no_proof_run_by_agent": true
+}

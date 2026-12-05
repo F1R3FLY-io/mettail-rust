@@ -1,0 +1,93 @@
+{
+  "task": 14803,
+  "public_id": "mettail-m1-ddl-native-collection-observations",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+  "model_sha256": "6ca1937e91328945b5cc44e2bdfaab43a11bf6323e166efc55bae8a13f2cc0b6",
+  "proof_status": "pending root review and capped check",
+  "rust_status": "not drafted",
+  "proof_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/proof-before-rust.json",
+  "reuse": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/reuse-before-rust.json",
+  "source_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/source-correspondence.json",
+  "laws": [
+    {
+      "name": "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome",
+      "properties": [
+        "generated_canonical_collection_labels_preserve_original_selection",
+        "generated_schema_collection_observations_preserve_original_kind_and_key"
+      ],
+      "oracle": "Use the actual canonical carrier kind, current renamed first key, and original declared_collection_literal_label. Compare the exact callback trace and constructor success/error outcome.",
+      "status": "planned"
+    }
+  ],
+  "property_plan": [
+    {
+      "name": "generated_canonical_collection_labels_preserve_original_selection",
+      "path": "grammar-core/src/constructor_labels.rs",
+      "cases": 64,
+      "checks": [
+        "all five kinds",
+        "original label helper oracle",
+        "exact byte/native/constructor schedule",
+        "constructor failure propagation",
+        "byte-true suppression"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "generated_schema_collection_observations_preserve_original_kind_and_key",
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "cases": 64,
+      "checks": [
+        "actual decoded canonical carriers",
+        "distinct key/value categories",
+        "current renamed first key",
+        "exact captured kind and header root order",
+        "existing original label selector"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "every_native_observation_round_trips_and_changes_the_commitment",
+      "path": "grammar-core/src/authored.rs",
+      "checks": [
+        "append all five new variants to existing round-trip and commitment controls",
+        "preserve old variant serialized bytes"
+      ],
+      "status": "existing control to extend"
+    },
+    {
+      "name": "schema_native_observations_borrow_renamed_first_keys_in_header_root_order",
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "checks": [
+        "replace obsolete unavailable expectation with exact positive collection kind",
+        "preserve every key and root-order assertion"
+      ],
+      "status": "existing control to update"
+    },
+    {
+      "name": "schema_four_observations_per_category_are_prepaid_at_exact_boundary",
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "checks": [
+        "unchanged exact/one-under admission"
+      ],
+      "status": "existing control to retain"
+    },
+    {
+      "name": "generated_installed_source_publication_preserves_complete_fields",
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "checks": [
+        "unchanged Table=Map(Name,Expr)",
+        "complete fields and exact ordered native map assertions"
+      ],
+      "status": "existing integration control pending separate shared batch"
+    }
+  ],
+  "unchanged_controls": [
+    "observed_constructor_labels_preserve_every_original_native_case",
+    "canonical_opaque_constructor_keeps_order_and_exact_result",
+    "schema_native_observations_keep_every_scalar_width_and_original_alias",
+    "schema_native_observations_keep_absence_and_urn_independent_positive_opacity",
+    "schema_native_observations_pay_before_probes_and_other_spelling_copies"
+  ],
+  "completion_scope": "Positive DDL native-collection observations only. Task14792 completion still requires its actual passing publication checks and other prerequisites."
+}

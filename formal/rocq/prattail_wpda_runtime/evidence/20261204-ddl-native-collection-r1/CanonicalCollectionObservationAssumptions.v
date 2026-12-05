@@ -1,0 +1,2 @@
+From PrattailWpdaRuntime Require Import CanonicalCollectionObservation.
+Print Assumptions PrattailWpdaRuntime.CanonicalCollectionObservation.CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome.

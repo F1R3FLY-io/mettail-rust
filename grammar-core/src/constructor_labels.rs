@@ -4,7 +4,7 @@
 //! No type parsing, Unicode table, or constructor validation is introduced.
 //! ConstructorLabelProjection.v covers the scoped observation/callback boundary.
 
-use crate::NativeType;
+use crate::{CollectionKind, NativeType};
 
 /// A positive source observation, not a recovered Rust type or a cached label.
 /// Canonical opaque carriers expose no Rust wrapper spelling. Their registry
@@ -13,6 +13,7 @@ use crate::NativeType;
 pub enum LiteralNativeObservation {
     ExactNativeType(NativeType),
     CanonicalOpaque,
+    CanonicalCollection(CollectionKind),
 }
 
 /// Apply the original first-scalar uppercase rule, then construct the Var label.
@@ -88,6 +89,11 @@ pub fn try_generate_literal_label_observed<Label, Error>(
     let nt = match native_type()? {
         LiteralNativeObservation::ExactNativeType(native) => native,
         LiteralNativeObservation::CanonicalOpaque => return construct("Lit"),
+        LiteralNativeObservation::CanonicalCollection(kind) => {
+            return construct(crate::collection_declaration::declared_collection_literal_label(
+                kind,
+            ));
+        },
     };
     // Group integer-like (including `CanonicalBigInt`) before narrower classifiers
     // so `is_integer()` correctly covers arbitrary-precision ints.
@@ -133,6 +139,53 @@ pub fn try_generate_literal_label_observed<Label, Error>(
 mod tests {
     use super::*;
     use std::cell::RefCell;
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_canonical_collection_labels_preserve_original_selection(
+            initial in proptest::prelude::any::<u32>(),
+            byte in proptest::bool::ANY,
+            fail in proptest::bool::ANY,
+        ) {
+            for kind in [CollectionKind::List, CollectionKind::Bag, CollectionKind::Map, CollectionKind::Set, CollectionKind::PathMap] {
+                let trace = RefCell::new(Vec::new());
+                let state = std::cell::Cell::new(initial);
+                let expected_label = if byte {
+                    "BytesLit"
+                } else {
+                    crate::collection_declaration::declared_collection_literal_label(kind)
+                };
+                let result = try_generate_literal_label_observed(
+                    || {
+                        trace.borrow_mut().push("byte");
+                        state.set(state.get().wrapping_add(1));
+                        Ok(byte)
+                    },
+                    || {
+                        trace.borrow_mut().push("native");
+                        state.set(state.get().wrapping_add(2));
+                        Ok(LiteralNativeObservation::CanonicalCollection(kind))
+                    },
+                    |label| {
+                        trace.borrow_mut().push("construct");
+                        state.set(state.get().wrapping_add(4));
+                        let outcome = (label, state.get());
+                        if fail { Err(outcome) } else { Ok(outcome) }
+                    },
+                );
+                let final_state = initial.wrapping_add(if byte { 5 } else { 7 });
+                let outcome = (expected_label, final_state);
+                let expected_result = if fail { Err(outcome) } else { Ok(outcome) };
+                proptest::prop_assert_eq!(result, expected_result);
+                proptest::prop_assert_eq!(state.get(), final_state);
+                let expected_trace: &[&str] = if byte { &["byte", "construct"] } else { &["byte", "native", "construct"] };
+                let trace = trace.into_inner();
+                proptest::prop_assert_eq!(trace.as_slice(), expected_trace);
+            }
+        }
+    }
 
     #[test]
     fn observed_constructor_labels_preserve_every_original_native_case() {

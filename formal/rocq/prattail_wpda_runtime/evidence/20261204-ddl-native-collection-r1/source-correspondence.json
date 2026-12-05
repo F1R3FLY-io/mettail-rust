@@ -1,0 +1,45 @@
+{
+  "task": 14803,
+  "status": "reviewed plan; Rust implementation pending",
+  "law": "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome",
+  "sites": [
+    {
+      "source": "mettail-elab/src/schema/authored_capture.rs",
+      "worker": "declaration_header",
+      "model": "CollectionSource/project",
+      "obligation": "Read actual Carrier::Collection.kind and current collection.key. Preserve element root order, value category, declaration, and existing prepaid observation count. Supply Known(false) and Known(Some(CanonicalCollection(kind)))."
+    },
+    {
+      "source": "grammar-core/src/constructor_labels.rs",
+      "worker": "LiteralNativeObservation / try_generate_literal_label_observed",
+      "model": "CollectionObservation/select",
+      "obligation": "Append the new enum variant after the two old variants. Add one match arm after the existing fallible byte and native probes. Call declared_collection_literal_label(kind), then the existing construct callback once. Do not change old branches or unavailable-observation handling."
+    },
+    {
+      "source": "grammar-core/src/collection_declaration.rs",
+      "worker": "declared_collection_literal_label",
+      "model": "SyntheticRuleProjection.collection_label",
+      "obligation": "Reuse all five existing literal names exactly. Do not infer a Rust type, inspect category spelling, or substitute CanonicalOpaque."
+    },
+    {
+      "source": "prattail/src/wpda_owned/absorption.rs",
+      "worker": "derive_absorption_rows_admitted",
+      "model": "reused IterAbsorptionObservation",
+      "obligation": "No source change. Keep original literal callback and empty-match behavior."
+    }
+  ],
+  "counterexample": {
+    "receipt_directory": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1",
+    "log": "rust-r6-check-1.log",
+    "observed_error": "shared WPDA preparation: UnavailableByteObservation",
+    "fixture": "Table = Map(Name, Expr)",
+    "complete_category_census": {
+      "Expr": "dynamic, byte Known(false), literal Known(None)",
+      "Name": "dynamic, byte Known(false), literal Known(None)",
+      "Table": "collection, byte Unavailable, literal Unavailable, element Known(Name)"
+    },
+    "separate_failure": "LeadingTokenKindCapture routing belongs to task14802."
+  },
+  "wire_compatibility": "Append CanonicalCollection(CollectionKind). Preserve the serialized positions and payloads of ExactNativeType and CanonicalOpaque. Verify old bytes and all five new round trips in the existing authored observation tests.",
+  "proof_limit": "The local law covers the positive projection and selected constructor outcome. Source review must verify placement after the original fallible probes. Existing laws cover unchanged capture and callback workers."
+}

@@ -1,0 +1,95 @@
+{
+  "task": 14803,
+  "public_id": "mettail-m1-ddl-native-collection-observations",
+  "status": "implemented in scratch; Rust tests pending",
+  "prior_gate_progress": 32139,
+  "implementation_start": 32140,
+  "proof_receipt": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/proof-before-rust.json",
+    "sha256": "2b18e5903a072da0d37800920ae689f5b6bb0b1e9115f7d30557b22edb089b86"
+  },
+  "model": {
+    "path": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+    "sha256": "88f4012e30103b30c8da8723eb92eb45ad8c74c36fc669f1b5ee9390c567b52a"
+  },
+  "law": "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome",
+  "sources": [
+    {
+      "path": "grammar-core/src/constructor_labels.rs",
+      "base_sha256": "ceb0a5a3275f6a62affe0427ed348e6fc9f23a36698ae3b037637ec03b751ab4",
+      "draft_sha256": "12882c857ca76bbeb9fb4c3f2750094aa62a4523801094d05b19c23dd2357e50"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "base_sha256": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e",
+      "draft_sha256": "905e5191ed743dfc2a859a3ea8660c6308c05eb26f8e875f0915577756d14e76"
+    },
+    {
+      "path": "grammar-core/src/authored.rs",
+      "base_sha256": "feef59cf8c04e25452c1c86cdf76643b96b32b733e52e54d4f5ea70af694d786",
+      "draft_sha256": "90e0120ceadee98639fbf7cec9fe7b94fbcafeb50f5affc1ecda01b727c819a4"
+    }
+  ],
+  "source_review": [
+    "The new enum variant follows ExactNativeType and CanonicalOpaque. Their payloads and order are unchanged.",
+    "The new selector arm follows the existing fallible byte/native probes and invokes the original declared_collection_literal_label once.",
+    "Removing only the approved additions restores the complete old selector production source byte-for-byte.",
+    "The producer reads Carrier::Collection.kind directly. The first key expression, declaration roster, capture worker, and prepaid row counts are unchanged.",
+    "Restoring only the two old Unavailable expressions restores the complete old producer production source byte-for-byte.",
+    "The authored.rs change is test-only. Its existing round-trip and commitment loop covers all old payloads plus five new collection payloads."
+  ],
+  "test_updates": [
+    "The old collection Unavailable assertions now require Known(false) and the exact source collection kind. All current-key and root-order assertions remain.",
+    "The existing exact/one-under observation test retains both scalar rows and adds one actual decoded collection row. Every prior refusal/accounting assertion remains.",
+    "The serialization control checks old outer bytes 0 and1 with the unchanged native payload serializer. The appended collection variant uses byte2 and the unchanged CollectionKind serializer."
+  ],
+  "tests": [
+    {
+      "package": "mettail-grammar-core",
+      "selector": "constructor_labels::tests::generated_canonical_collection_labels_preserve_original_selection",
+      "expected_tests": 1,
+      "cases": 64
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::generated_schema_collection_observations_preserve_original_kind_and_key",
+      "expected_tests": 1,
+      "cases": 64
+    },
+    {
+      "package": "mettail-grammar-core",
+      "selector": "authored::tests::every_native_observation_round_trips_and_changes_the_commitment",
+      "expected_tests": 1,
+      "cases": null
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::schema_native_observations_borrow_renamed_first_keys_in_header_root_order",
+      "expected_tests": 1,
+      "cases": null
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::schema_four_observations_per_category_are_prepaid_at_exact_boundary",
+      "expected_tests": 1,
+      "cases": null
+    }
+  ],
+  "expected_component_tests": 5,
+  "retained_accounts_all_stages": {
+    "status": "unchanged R6 result remains applicable to this delta",
+    "scope": "This review establishes independence from task14803 only. Task14802 has a separate source review.",
+    "property": "generated_installed_source_publication_accounts_all_stages",
+    "reason": "The property constructs complete_value(true,true), whose category roster is only dynamic Expr and Name. SetHolder is an authored field, not a native collection category. No publication or budget worker changes in14803.",
+    "source": {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5"
+    },
+    "fixture": {
+      "path": "rholang-runtime/src/installed_flt/complete_stored_tests.rs",
+      "sha256": "334eae1aaf687ed0ce9f967c97e7c5a50be2746e0998f7b1626f39d8d6db27a6"
+    }
+  },
+  "integration": "Root will run unchanged generated_installed_source_publication_preserves_complete_fields with the separate capture repair. Table=Map(Name,Expr) and every publication assertion remain unchanged.",
+  "prior_inputs": "The checked model, proof receipt, input manifest, reuse record, map, and work log remain untouched by this implementation patch."
+}

@@ -1,0 +1,5 @@
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-1/PrattailWpdaRuntime/CanonicalCollectionObservation.v", line 55, characters 2-19:
+Error: Found no subterm matching
+"construct (S.collection_label (source_kind source)) state"
+in the current goal.
+

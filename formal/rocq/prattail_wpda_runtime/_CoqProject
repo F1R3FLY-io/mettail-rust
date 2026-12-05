@@ -209,3 +209,4 @@ theories/LexicalInfixReturn.v
 
 theories/TypedUnaryPublication.v
 theories/IndependentGrammarPublication.v
+theories/CanonicalCollectionObservation.v

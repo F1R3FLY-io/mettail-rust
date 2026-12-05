@@ -1,0 +1,160 @@
+{
+  "task": 14803,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+  "base_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+  "files": [
+    {
+      "path": "docs/work-logs/2026-12-04-ddl-native-collection-observations.md",
+      "sha256": "8d2a8b219d42eabb1e4c08fb34f836d218fc0d55ae96bc210864a89a7cba2fb4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/_CoqProject",
+      "sha256": "63d33702f8002ee9f556296f0f2234931af6be3af908c8fe36ba1e515d3f1684"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/CanonicalCollectionObservationAssumptions.v",
+      "sha256": "0705974299b48e6f0746915fccfa9d997c38e983c0b096ac5f7b405bc539637b"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/check_proof.py",
+      "sha256": "948714d9b803b03c24327cb474fad5602c1e5875348ed8a3c879b4d7dc277504"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/reuse-before-rust.json",
+      "sha256": "3f4bc6d1b9b2df1e769591bb0aebfe8e254e961ffb06fda10f3255e08376de9a"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/source-correspondence.json",
+      "sha256": "68a2a563fb410e24fd60252da4bdc570e0e820e902abff31236dd2da788c100f"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/property-maps/CanonicalCollectionObservation.json",
+      "sha256": "94f12ae61cd7c72a4fe781d536c099aac1883990f1c3aa49baa55d3d107ba8d6"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+      "sha256": "88f4012e30103b30c8da8723eb92eb45ad8c74c36fc669f1b5ee9390c567b52a"
+    },
+    {
+      "path": "grammar-core/src/constructor_labels.rs",
+      "sha256": "ceb0a5a3275f6a62affe0427ed348e6fc9f23a36698ae3b037637ec03b751ab4"
+    },
+    {
+      "path": "grammar-core/src/collection_declaration.rs",
+      "sha256": "1c198a70a718692d8cbbac90f44bb269a633ef69979a732a75332cacec8c3896"
+    },
+    {
+      "path": "grammar-core/src/authored.rs",
+      "sha256": "feef59cf8c04e25452c1c86cdf76643b96b32b733e52e54d4f5ea70af694d786"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "sha256": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+      "sha256": "8370e9311f66f72f9c952c90e99993fafacb1325c1251e6b4f5852ac58178f6e"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/iter_absorption.rs",
+      "sha256": "06988e89a3aec201cfada181a7303c208174d5cf5f2718ba5d1536035c4b4022"
+    },
+    {
+      "path": "prattail/src/wpda_owned/absorption.rs",
+      "sha256": "24f1613e97cc10f5e7b2ca089bce0e07487a234616470f81ffe57834a5e794d2"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "sha256": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-model.v",
+      "sha256": "6ca1937e91328945b5cc44e2bdfaab43a11bf6323e166efc55bae8a13f2cc0b6"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-input-manifest.json",
+      "sha256": "454183542acbe5d698a1324dbd8a39498ea1abf0a19bbcae6af81e2ec212448e"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-property-map.json",
+      "sha256": "4c52378922b1c51b4d781dd75a6e6b9db95d3a2b00b8f7e731b58fb674939cf2"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1-tactic-correction.json",
+      "sha256": "d369ffef18a611fd939df5f490ba7d70dba81292f8073449cb34387620d5fa34"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v",
+      "sha256": "b2e9e115ee77aa11cfaa89510225b11659212701c9d53acb3a8cae495592a06c",
+      "copy_as": "NativeFirstDescriptorProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo",
+      "sha256": "20c6cff633e73254fd8365f1a9cfb38bd2e3583a834b1669979722c4745a14fe",
+      "copy_as": "NativeFirstDescriptorProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v",
+      "sha256": "805ecd935b65a026fd38c31f9307ae005b35842569a04263c8b251bea9c48a34",
+      "copy_as": "NativeKindProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo",
+      "sha256": "b44cded2adfe9682338eac540e0c5395362d65729a49902d6e634be9ec854e9d",
+      "copy_as": "NativeKindProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/reused/SyntheticRuleProjection.checked.v",
+      "sha256": "479b90f6a972b7a38bd673ae1425595b1c89e6bbd984a0bf10bc5de058190e3e",
+      "copy_as": "SyntheticRuleProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo",
+      "sha256": "a30ef88c11afa88a5f6d85c808f0a72bd122da3eea9d1b060f11360c369adee3",
+      "copy_as": "SyntheticRuleProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v",
+      "sha256": "01982f93f9bf610bf7752d8bee18a4f6d4cadf083d6ae22a6e1f435ab3960848",
+      "copy_as": "ConstructorLabelProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo",
+      "sha256": "d7fe1f3182775aca9c6a60fd9734c5dd8b9f80f01ba6e42d9d28a2cbe660e906",
+      "copy_as": "ConstructorLabelProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo"
+    }
+  ],
+  "toolchain": [
+    {
+      "path": "/home/dylon/.opam/default/bin/coqc",
+      "sha256": "a2b92d0e0b632de17b5f52901644769e30a8fddcff207bf9b83de00a0062ce3f"
+    },
+    {
+      "path": "/home/dylon/.opam/default/bin/coqchk",
+      "sha256": "571eeac724a90d41736abd07cb0712cbf9ccd770a021d5e07334a6fe5ded4105"
+    }
+  ],
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=512M -p MemorySwapMax=0 -p TasksMax=32"
+}

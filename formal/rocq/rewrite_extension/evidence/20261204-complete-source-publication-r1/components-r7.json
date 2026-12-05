@@ -1,0 +1,48 @@
+{
+  "tasks": {
+    "14802": {
+      "selectors": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches",
+        "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals"
+      ],
+      "expected_tests": 3,
+      "prior_gate": 32116
+    },
+    "14803": {
+      "selectors": [
+        "constructor_labels::tests::generated_canonical_collection_labels_preserve_original_selection",
+        "schema::authored_capture::tests::generated_schema_collection_observations_preserve_original_kind_and_key",
+        "authored::tests::every_native_observation_round_trips_and_changes_the_commitment",
+        "schema::authored_capture::tests::schema_native_observations_borrow_renamed_first_keys_in_header_root_order",
+        "schema::authored_capture::tests::schema_four_observations_per_category_are_prepaid_at_exact_boundary"
+      ],
+      "expected_tests": 5,
+      "prior_gate": 32139
+    },
+    "14800": {
+      "selectors": [
+        "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+        "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded"
+      ],
+      "expected_tests": 3,
+      "retained_r5_original_controls": 5
+    },
+    "14792": {
+      "selectors": [
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields"
+      ],
+      "expected_tests": 1,
+      "retained_r4_checks": 8,
+      "retained_r5_unaffected_checks": 10,
+      "retained_r6_accounting_check": 1
+    }
+  },
+  "shared_controls": [
+    "parity::owned_parser_returns_nested_binder_capture_source"
+  ],
+  "expected_tests": 13,
+  "source_paths": 187,
+  "policy": "One Cargo invocation and the unchanged six-package feature graph. Keep sources fixed until terminal results. Retain prior receipts and only unaffected scoped results."
+}

@@ -1,0 +1,158 @@
+{
+  "task": 14803,
+  "public_id": "mettail-m1-ddl-native-collection-observations",
+  "status": "scoped validation passed; commit and tracker closure remain root actions",
+  "source_count": 187,
+  "scope": "Positive canonical collection observations only. This result does not close14802,14800,14792, or M1.",
+  "prior_map": "formal/rocq/prattail_wpda_runtime/property-maps/CanonicalCollectionObservation.json",
+  "prior_proof": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/proof-before-rust.json",
+    "sha256": "2b18e5903a072da0d37800920ae689f5b6bb0b1e9115f7d30557b22edb089b86"
+  },
+  "proof_law": "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome",
+  "law_to_properties": {
+    "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome": [
+      "constructor_labels::tests::generated_canonical_collection_labels_preserve_original_selection",
+      "schema::authored_capture::tests::generated_schema_collection_observations_preserve_original_kind_and_key"
+    ]
+  },
+  "control_to_obligation": {
+    "authored::tests::every_native_observation_round_trips_and_changes_the_commitment": "Old outer variant bytes and native payload encoding remain stable. All old and new retained observations round-trip and affect the commitment.",
+    "schema::authored_capture::tests::schema_native_observations_borrow_renamed_first_keys_in_header_root_order": "The new positive kind replaces the obsolete unavailable expectation. The current first key and exact header root order remain unchanged.",
+    "schema::authored_capture::tests::schema_four_observations_per_category_are_prepaid_at_exact_boundary": "The same prepaid four-observation tariff retains exact and one-under refusal with an actual collection row."
+  },
+  "model": {
+    "path": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+    "sha256": "88f4012e30103b30c8da8723eb92eb45ad8c74c36fc669f1b5ee9390c567b52a"
+  },
+  "tests": [
+    {
+      "package": "mettail-grammar-core",
+      "selector": "constructor_labels::tests::generated_canonical_collection_labels_preserve_original_selection",
+      "expected_tests": 1,
+      "cases": 64,
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json"
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::generated_schema_collection_observations_preserve_original_kind_and_key",
+      "expected_tests": 1,
+      "cases": 64,
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json"
+    },
+    {
+      "package": "mettail-grammar-core",
+      "selector": "authored::tests::every_native_observation_round_trips_and_changes_the_commitment",
+      "expected_tests": 1,
+      "cases": null,
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json"
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::schema_native_observations_borrow_renamed_first_keys_in_header_root_order",
+      "expected_tests": 1,
+      "cases": null,
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json"
+    },
+    {
+      "package": "mettail-elab",
+      "selector": "schema::authored_capture::tests::schema_four_observations_per_category_are_prepaid_at_exact_boundary",
+      "expected_tests": 1,
+      "cases": null,
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json"
+    }
+  ],
+  "passed_component_tests": 5,
+  "new_generated_properties": 2,
+  "cases_per_property": 64,
+  "affected_existing_controls": 3,
+  "shared_batch": {
+    "receipt": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+      "sha256": "eee7f39f53a1335dbaad60b550595fc46d3bf4096111bca43283089cfacc7bc3"
+    },
+    "summary": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-summary.json",
+      "sha256": "56282973febb92b307c0458af773ec999ce17dd321af289e9d765f4f561d3ed5"
+    },
+    "inputs": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-inputs.json",
+      "sha256": "4badb8d023de292db958c884bfa2d9c52152d2854214497d736f623f03900e60"
+    },
+    "log": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.log",
+      "sha256": "67ee64b593a2fbad423c1be00ee7db1f99e71cd8738765c596c179c8d6e59f64"
+    },
+    "aggregate": {
+      "status": "failed",
+      "exit_code": 101,
+      "passed": 9,
+      "failed": 4,
+      "seconds": 959.173,
+      "source_unchanged": true
+    }
+  },
+  "source_hashes": [
+    {
+      "path": "grammar-core/src/constructor_labels.rs",
+      "sha256": "12882c857ca76bbeb9fb4c3f2750094aa62a4523801094d05b19c23dd2357e50"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "sha256": "905e5191ed743dfc2a859a3ea8660c6308c05eb26f8e875f0915577756d14e76"
+    },
+    {
+      "path": "grammar-core/src/authored.rs",
+      "sha256": "90e0120ceadee98639fbf7cec9fe7b94fbcafeb50f5affc1ecda01b727c819a4"
+    }
+  ],
+  "source_correspondence": [
+    "The new enum variant follows ExactNativeType and CanonicalOpaque. Their payloads and order are unchanged.",
+    "The new selector arm follows the existing fallible byte/native probes and invokes the original declared_collection_literal_label once.",
+    "Removing only the approved additions restores the complete old selector production source byte-for-byte.",
+    "The producer reads Carrier::Collection.kind directly. The first key expression, declaration roster, capture worker, and prepaid row counts are unchanged.",
+    "Restoring only the two old Unavailable expressions restores the complete old producer production source byte-for-byte.",
+    "The authored.rs change is test-only. Its existing round-trip and commitment loop covers all old payloads plus five new collection payloads."
+  ],
+  "control_changes": [
+    "The old collection Unavailable assertions now require Known(false) and the exact source collection kind. All current-key and root-order assertions remain.",
+    "The existing exact/one-under observation test retains both scalar rows and adds one actual decoded collection row. Every prior refusal/accounting assertion remains.",
+    "The serialization control checks old outer bytes 0 and1 with the unchanged native payload serializer. The appended collection variant uses byte2 and the unchanged CollectionKind serializer."
+  ],
+  "history": {
+    "proof_attempt1": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-1.json",
+      "sha256": "d8ccca7185bcf1410d65edad51fb1bcad994eee542039bbfeb5450b7cf856833"
+    },
+    "proof_attempt2": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-native-collection-r1/attempt-2.json",
+      "sha256": "e19a6a0e58bbc08e95198a0a23d8c820ee95d5078a6fd172be5f6c082f2bb387"
+    },
+    "proof_failure": "Attempt1 stopped in a tactic. Definitions and theorem statements remained unchanged for the passing attempt2.",
+    "r6_receipt": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r6-check-1.json",
+      "sha256": "b60080b4a911d59bf6c56b1eefcbc74016fdadf22c90e7763b5e2a8a37735192"
+    },
+    "r6_log": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r6-check-1.log",
+      "sha256": "8ebeb4474b4c52a4300093204cf18d90dae47abf7cbca8bd94d6ba50c5eedeab"
+    },
+    "r6_aggregate": {
+      "passed": 3,
+      "failed": 4,
+      "seconds": 544.721
+    },
+    "r6_collection_failure": "The unchanged Table=Map(Name,Expr) fixture reached UnavailableByteObservation during shared WPDA preparation."
+  },
+  "continuity_limits": [
+    "All R7 pinned sources match the sealed input manifest at finalization.",
+    "The five component tests passed even if another task failed in the shared command. Aggregate counts remain separate.",
+    "The R6 accounting property is not counted among the five tests. Its task14803 source-continuity review remains in implementation-before-tests.json.",
+    "Prior proof inputs, source maps, receipts, and failed attempts remain unchanged. This result is an unpinned supplement."
+  ]
+}

@@ -249,8 +249,10 @@ fn declaration_header<'a>(
     for category in &schema.types {
         let (byte_observation, literal_observation, element_observation) = match &category.carrier {
             Carrier::Collection(collection) => (
-                SourceObservation::Unavailable,
-                SourceObservation::Unavailable,
+                SourceObservation::Known(false),
+                SourceObservation::Known(Some(LiteralNativeObservation::CanonicalCollection(
+                    collection.kind,
+                ))),
                 SourceObservation::Known(Some(name(&collection.key))),
             ),
             Carrier::Extern { .. } => (
@@ -1044,6 +1046,11 @@ mod tests {
         schema
             .types
             .push(observed_type("Text", RhoValue::String("String".into()), None));
+        schema.types.push(observed_type(
+            "Names",
+            RhoValue::List(vec![RhoValue::String("vec".into()), RhoValue::String("Nat".into())]),
+            Some("list"),
+        ));
         let observation_work = 4 * schema.types.len();
         let mut exact = Budget {
             context_work: MAX_CANONICAL_COLLECTION_ITEMS - observation_work,
@@ -1235,8 +1242,16 @@ mod tests {
             ]
         );
         for (index, row) in header.categories[2..].iter().enumerate() {
-            assert_eq!(row.byte_observation, SourceObservation::Unavailable);
-            assert_eq!(row.literal_observation, SourceObservation::Unavailable);
+            assert_eq!(row.byte_observation, SourceObservation::Known(false));
+            let Carrier::Collection(source) = &schema.types[index + 2].carrier else {
+                panic!("fixture collection carrier is retained");
+            };
+            assert_eq!(
+                row.literal_observation,
+                SourceObservation::Known(Some(LiteralNativeObservation::CanonicalCollection(
+                    source.kind
+                )))
+            );
             let SourceObservation::Known(Some(element)) = &row.element_observation else {
                 panic!("canonical collection must retain its first key name");
             };
@@ -1252,6 +1267,80 @@ mod tests {
             if index >= 3 {
                 assert_eq!(carrier.value.as_deref(), Some("Value"));
             }
+        }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_schema_collection_observations_preserve_original_kind_and_key(
+            salt in proptest::prelude::any::<u16>(),
+            rename in proptest::bool::ANY,
+        ) {
+            let key = format!("Key{salt}");
+            let value = format!("Value{salt}");
+            let current_key = if rename { format!("RenamedKey{salt}") } else { key.clone() };
+            let mut schema = observation_fixture();
+            for name in [&key, &value] {
+                schema.types.push(super::super::decode_type(
+                    &RhoValue::String(name.clone()), "$.types"
+                ).expect("declared category is admitted"));
+            }
+            let cases = [
+                ("vec", "list", CollectionKind::List, false),
+                ("bag", "bag", CollectionKind::Bag, false),
+                ("map", "map", CollectionKind::Map, true),
+                ("set", "set", CollectionKind::Set, false),
+                ("pathmap", "pathmap", CollectionKind::PathMap, true),
+            ];
+            for (index, (tag, declaration, _, keyed)) in cases.iter().enumerate() {
+                let mut carrier = vec![RhoValue::String((*tag).into()), RhoValue::String(key.clone())];
+                if *keyed { carrier.push(RhoValue::String(value.clone())); }
+                schema.types.push(observed_type(
+                    &format!("Collection{salt}_{index}"), RhoValue::List(carrier), Some(declaration)
+                ));
+            }
+            if rename { schema.rename_category(&key, &current_key); }
+            let captured = capture_language(&schema).expect("canonical collection facts capture");
+            let header = captured.store.declarations().expect("complete declaration header");
+            let mut ordered = Vec::new();
+            header.try_for_each_name(|id| {
+                ordered.push(named(&captured.store, id).spelling.as_str());
+                Ok::<_, ()>(())
+            }).expect("captured names are valid");
+            let mut expected = vec![current_key.clone(), value.clone()];
+            for (index, (_, _, kind, keyed)) in cases.iter().enumerate() {
+                expected.push(format!("Collection{salt}_{index}"));
+                expected.push(current_key.clone());
+                let source = &schema.types[index + 2];
+                let Carrier::Collection(carrier) = &source.carrier else {
+                    panic!("decoded source retains its collection carrier");
+                };
+                proptest::prop_assert_eq!(carrier.kind, *kind);
+                proptest::prop_assert_eq!(&carrier.key, &current_key);
+                let expected_value = if *keyed { Some(value.as_str()) } else { None };
+                proptest::prop_assert_eq!(carrier.value.as_deref(), expected_value);
+                let row = &header.categories[index + 2];
+                proptest::prop_assert_eq!(&row.byte_observation, &SourceObservation::Known(false));
+                proptest::prop_assert_eq!(&row.literal_observation, &SourceObservation::Known(Some(LiteralNativeObservation::CanonicalCollection(*kind))));
+                let SourceObservation::Known(Some(element)) = &row.element_observation else {
+                    panic!("collection keeps its current first key");
+                };
+                proptest::prop_assert_eq!(&named(&captured.store, *element).spelling, &current_key);
+                proptest::prop_assert_eq!(named(&captured.store, *element).equality_class, named(&captured.store, header.categories[0].name).equality_class);
+                let SourceObservation::Known(byte) = &row.byte_observation else {
+                    panic!("collection byte observation is known");
+                };
+                let SourceObservation::Known(Some(observation)) = &row.literal_observation else {
+                    panic!("collection literal observation is present");
+                };
+                let label = constructor_labels::generate_literal_label_observed(
+                    || *byte, || observation.clone(), str::to_owned
+                );
+                proptest::prop_assert_eq!(label, mettail_grammar_core::collection_declaration::declared_collection_literal_label(*kind));
+            }
+            proptest::prop_assert_eq!(ordered, expected.iter().map(String::as_str).collect::<Vec<_>>());
         }
     }
 

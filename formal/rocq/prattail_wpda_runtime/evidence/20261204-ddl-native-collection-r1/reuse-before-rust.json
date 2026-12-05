@@ -1,0 +1,168 @@
+{
+  "task": 14803,
+  "public_id": "mettail-m1-ddl-native-collection-observations",
+  "status": "prior proof pending; no Rust draft",
+  "approved_plan": 32115,
+  "preparation_progress": 32117,
+  "checked_inventory": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+    "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+  },
+  "evidence_limit": "The retained inventory pins checked source/object inputs. It is not a recovered standalone kernel log for every reused module. This local gate checks only the new module.",
+  "imported_object_closure": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v",
+      "sha256": "b2e9e115ee77aa11cfaa89510225b11659212701c9d53acb3a8cae495592a06c",
+      "copy_as": "NativeFirstDescriptorProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo",
+      "sha256": "20c6cff633e73254fd8365f1a9cfb38bd2e3583a834b1669979722c4745a14fe",
+      "copy_as": "NativeFirstDescriptorProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v",
+      "sha256": "805ecd935b65a026fd38c31f9307ae005b35842569a04263c8b251bea9c48a34",
+      "copy_as": "NativeKindProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo",
+      "sha256": "b44cded2adfe9682338eac540e0c5395362d65729a49902d6e634be9ec854e9d",
+      "copy_as": "NativeKindProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/reused/SyntheticRuleProjection.checked.v",
+      "sha256": "479b90f6a972b7a38bd673ae1425595b1c89e6bbd984a0bf10bc5de058190e3e",
+      "copy_as": "SyntheticRuleProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo",
+      "sha256": "a30ef88c11afa88a5f6d85c808f0a72bd122da3eea9d1b060f11360c369adee3",
+      "copy_as": "SyntheticRuleProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v",
+      "sha256": "01982f93f9bf610bf7752d8bee18a4f6d4cadf083d6ae22a6e1f435ab3960848",
+      "copy_as": "ConstructorLabelProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo",
+      "sha256": "d7fe1f3182775aca9c6a60fd9734c5dd8b9f80f01ba6e42d9d28a2cbe660e906",
+      "copy_as": "ConstructorLabelProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo"
+    }
+  ],
+  "reused_laws": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v",
+      "sha256": "01982f93f9bf610bf7752d8bee18a4f6d4cadf083d6ae22a6e1f435ab3960848",
+      "laws": [
+        "collection_and_wrapper_labels_remain_distinct",
+        "selected_constructor_invoked_once",
+        "exact_lazy_literal_callback_schedule"
+      ],
+      "premise": "Reuse the original label spelling and constructor invocation. The local model imports the exact checked object."
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/FallibleConstructorLabelProjection.v",
+      "sha256": "2270319d7072b7ab98a1e66d4a75fdad660a2a6c8a915b8f7b58185489db1ad8",
+      "laws": [
+        "byte_error_stops_all_later_callbacks",
+        "byte_true_skips_every_native_observation",
+        "native_error_stops_constructor",
+        "selected_constructor_failure_is_preserved",
+        "owned_present_inputs_retain_old_callback_schedule"
+      ],
+      "premise": "The existing probe order and error propagation remain unchanged. The new branch runs only after successful probes."
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredNativeObservationsProjection.v",
+      "sha256": "fb5e3b054d4838035f0b0d1c15f32b7fca7ce7086771cc54432dabec7601d4a4",
+      "laws": [
+        "known_present_element_is_a_name_root",
+        "existing_capture_returns_the_extended_ordered_roster",
+        "original_rule_positions_are_unchanged",
+        "remap_moves_all_nonname_payloads_exactly",
+        "header_and_observation_work_accumulate"
+      ],
+      "premise": "Reuse the unchanged capture, root, remap, and payment workers. The old collection-keeps-first-key theorem also states unavailable literals, so it does not prove the new positive observation."
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionDeclarationProjection.v",
+      "sha256": "cf7c6689ea9661ef09b243525dfa94d96c15fd05f5ede6886331dc8da08ef591",
+      "laws": [
+        "exact_ordered_source_observation_projection",
+        "defaults_relocation_preserves_every_field",
+        "collection_recipe_materialization_is_reused"
+      ],
+      "premise": "Reuse the exact original collection declaration and generated literal label. No collection declaration or synthesis recipe changes."
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/IterAbsorptionObservation.v",
+      "sha256": "fd7f033535d2261bce967fa91229e03f002debbf41d8d06de045b9b2e94e9d10",
+      "laws": [
+        "same_source_worker_preserves_trace",
+        "original_empty_match_is_explicit_none",
+        "original_first_matching_arm_wins"
+      ],
+      "premise": "Absorption keeps the same original worker. A positive literal observation supplies its existing callback. No fallback or absorption-policy change."
+    }
+  ],
+  "missing_connection": "The canonical collection carrier supplies Known(false), its exact CollectionKind, and the current first key. The selector passes that kind to the existing collection label worker and preserves the original constructor outcome.",
+  "source_before_rust": [
+    {
+      "path": "grammar-core/src/constructor_labels.rs",
+      "sha256": "ceb0a5a3275f6a62affe0427ed348e6fc9f23a36698ae3b037637ec03b751ab4"
+    },
+    {
+      "path": "grammar-core/src/collection_declaration.rs",
+      "sha256": "1c198a70a718692d8cbbac90f44bb269a633ef69979a732a75332cacec8c3896"
+    },
+    {
+      "path": "grammar-core/src/authored.rs",
+      "sha256": "feef59cf8c04e25452c1c86cdf76643b96b32b733e52e54d4f5ea70af694d786"
+    },
+    {
+      "path": "grammar-core/src/stored_layout.rs",
+      "sha256": "0034437d25556e3ceeaeaad87b5aec9a8f8ac7a9ee445c147f85426c721f2aa4"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "sha256": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/authored_capture.rs",
+      "sha256": "8370e9311f66f72f9c952c90e99993fafacb1325c1251e6b4f5852ac58178f6e"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/iter_absorption.rs",
+      "sha256": "06988e89a3aec201cfada181a7303c208174d5cf5f2718ba5d1536035c4b4022"
+    },
+    {
+      "path": "prattail/src/wpda_owned/absorption.rs",
+      "sha256": "24f1613e97cc10f5e7b2ca089bce0e07487a234616470f81ffe57834a5e794d2"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "sha256": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "c6b956de697afc161694d7f064d3472ffdd22d2bd7d196499a89088120e0cba5"
+    }
+  ],
+  "excluded_claims": [
+    "Rust type reconstruction",
+    "native decoder or value equivalence",
+    "a new absorption rule",
+    "serialization correctness from the local theorem",
+    "full parent publication completion"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "task_id": 14803,
+  "public_id": "mettail-m1-ddl-native-collection-observations",
+  "status": "passed",
+  "checked_at": "2026-12-05T03:29:46.752587+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/CanonicalCollectionObservation.v",
+  "source_sha256": "88f4012e30103b30c8da8723eb92eb45ad8c74c36fc669f1b5ee9390c567b52a",
+  "input_manifest_sha256": "431f706ed71e972b96c4b236a66f05a106bfb114b2d538f1362e4c259749b3a8",
+  "runner_sha256": "948714d9b803b03c24327cb474fad5602c1e5875348ed8a3c879b4d7dc277504",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1844993-i198856813.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystem": "ext2/ext3"
+  },
+  "reused_dependencies": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v",
+      "sha256": "b2e9e115ee77aa11cfaa89510225b11659212701c9d53acb3a8cae495592a06c",
+      "copy_as": "NativeFirstDescriptorProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo",
+      "sha256": "20c6cff633e73254fd8365f1a9cfb38bd2e3583a834b1669979722c4745a14fe",
+      "copy_as": "NativeFirstDescriptorProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeFirstDescriptorProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v",
+      "sha256": "805ecd935b65a026fd38c31f9307ae005b35842569a04263c8b251bea9c48a34",
+      "copy_as": "NativeKindProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo",
+      "sha256": "b44cded2adfe9682338eac540e0c5395362d65729a49902d6e634be9ec854e9d",
+      "copy_as": "NativeKindProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/NativeKindProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/reused/SyntheticRuleProjection.checked.v",
+      "sha256": "479b90f6a972b7a38bd673ae1425595b1c89e6bbd984a0bf10bc5de058190e3e",
+      "copy_as": "SyntheticRuleProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo",
+      "sha256": "a30ef88c11afa88a5f6d85c808f0a72bd122da3eea9d1b060f11360c369adee3",
+      "copy_as": "SyntheticRuleProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.vo"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v",
+      "sha256": "01982f93f9bf610bf7752d8bee18a4f6d4cadf083d6ae22a6e1f435ab3960848",
+      "copy_as": "ConstructorLabelProjection.v",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.v"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo",
+      "sha256": "d7fe1f3182775aca9c6a60fd9734c5dd8b9f80f01ba6e42d9d28a2cbe660e906",
+      "copy_as": "ConstructorLabelProjection.vo",
+      "checked_inventory_path": "formal/rocq/prattail_wpda_runtime/theories/ConstructorLabelProjection.vo"
+    }
+  ],
+  "kernel_scope": "Local module only. The four imported modules use their exact retained checked source/object pins. No dependency module is recompiled.",
+  "declarations": [
+    "CanonicalCollectionObservation.canonical_collection_preserves_original_label_and_outcome"
+  ],
+  "closed_assumptions": 1,
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-2/PrattailWpdaRuntime/CanonicalCollectionObservation.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.505,
+      "log": "attempt-2-command-1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-2/PrattailWpdaRuntime/CanonicalCollectionObservationAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.332,
+      "log": "attempt-2-command-2.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "kernel-local",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14803-collection-observations/proof-objects/attempt-2/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-norec",
+        "PrattailWpdaRuntime.CanonicalCollectionObservation"
+      ],
+      "exit_code": 0,
+      "seconds": 0.371,
+      "log": "attempt-2-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": null,
+  "elapsed_seconds": 1.209,
+  "object_sha256": "d05c27c7e79db0897de36ffbf81a4cf12481c7dc2bd7733bff74800a735d8ba7"
+}
