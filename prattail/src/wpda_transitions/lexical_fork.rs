@@ -525,10 +525,21 @@ pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
                     // LeadingGuestBody). Emit the singleton
                     // `LeadingTokenKindCapture` branch:
                     // `GuardedConsumeTokenKindAndPush`.
-                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                        body_src_idx,
-                        kind_name,
-                    } => {
+                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                        ..
+                    }
+                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
+                        let (body_src_idx, kind_name) = match &capture {
+                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                                body_src_idx,
+                                kind_name,
+                            } => (*body_src_idx, *kind_name),
+                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
+                                body_src_idx,
+                                kind_name,
+                            } => (*body_src_idx, kind_name.as_str()),
+                            _ => unreachable!(),
+                        };
                         let sym =
                             StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
                         __branches.push(crate::wpda_walker::ForkBranch {
@@ -811,10 +822,21 @@ pub fn prefix<'grammar, W: SemiringRef, K: Copy>(
                             ));
                         }
                     },
-                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
-                        body_src_idx,
-                        kind_name,
-                    } => {
+                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                        ..
+                    }
+                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
+                        let (body_src_idx, kind_name) = match &capture {
+                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+                                body_src_idx,
+                                kind_name,
+                            } => (*body_src_idx, *kind_name),
+                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
+                                body_src_idx,
+                                kind_name,
+                            } => (*body_src_idx, kind_name.as_str()),
+                            _ => unreachable!(),
+                        };
                         let alt_next_pos = tokens.next_pos(*pos, sec_idx + 1).unwrap_or(*pos + 1);
                         let sym =
                             StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));

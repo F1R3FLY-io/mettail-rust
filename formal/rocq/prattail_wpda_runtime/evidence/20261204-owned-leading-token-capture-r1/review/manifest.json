@@ -1,0 +1,21 @@
+{
+  "task": 14802,
+  "files": [
+    {
+      "path": "target/scratch/14800-leading-token-capture-plan/plan.md",
+      "sha256": "aff3f45027ec95519f100174e676f17cc5967a25904bd3e3b3b1f0a2915f5d55"
+    },
+    {
+      "path": "target/scratch/14800-leading-token-capture-plan/source-reuse.json",
+      "sha256": "7ebcc8fa1d5ced94949098f6057eb621a209ecac8fb2c87efb2f21a801f6631f"
+    },
+    {
+      "path": "target/scratch/14800-leading-token-capture-plan/source-correspondence.json",
+      "sha256": "43917343038153a1c39b7d71c7b26288a3026aa19a3f390fed30c2d68bca342e"
+    },
+    {
+      "path": "target/scratch/14800-leading-token-capture-plan/fixture-census.json",
+      "sha256": "e1741195a9f5be5743c4c5e5f75cb9dc037a5021a0d9901ef99a3346d13affca"
+    }
+  ]
+}

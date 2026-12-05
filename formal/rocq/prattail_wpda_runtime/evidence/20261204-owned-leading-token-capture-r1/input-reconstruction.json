@@ -1,0 +1,16 @@
+{
+  "base_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+  "base_files": [
+    "prattail/src/wpda_owned/engine.rs",
+    "prattail/src/wpda_runtime.rs",
+    "prattail/src/wpda_transitions/lexical_fork.rs"
+  ],
+  "base_source": "Read each base file from the pinned Git object into inputs/base/<path>.",
+  "integration_source": "Copy base inputs to inputs/integration, then apply cross-category-input.patch.",
+  "outputs": "Apply capture-only.patch to the base inputs and integration.patch to the integration inputs. Save them under base-rust and rust.",
+  "checker": "The archived source-comparison.py is byte-identical to the executed package.py. It expects those sibling paths and emits the recorded comparisons.",
+  "cross_category_input_sha256": "69b82ec08ad4bf3dab563dd7f14fcfc4101546907cfaa9f5a2ad1c8f4018e0be",
+  "checker_sha256": "bc3c669e36776d47c7cf0d1a80d48b6505f2b950e160b05bd91137b6bab0974b",
+  "input_manifest_sha256": "385997f17bf3f1f493ad6aaee02918b4287f641660c5461d9cb5c134940a2532",
+  "prior_review_note": 32116
+}

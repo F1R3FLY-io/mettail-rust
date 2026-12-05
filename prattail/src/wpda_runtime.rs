@@ -1535,6 +1535,10 @@ pub enum LexAltRuleKind {
         body_src_idx: u16,
         kind_name: &'static str,
     },
+    OwnedLeadingTokenKindCapture {
+        body_src_idx: u16,
+        kind_name: String,
+    },
 }
 
 /// M6c.6.4: dispatch-site discriminator for `lex_alt_rule_for_*`

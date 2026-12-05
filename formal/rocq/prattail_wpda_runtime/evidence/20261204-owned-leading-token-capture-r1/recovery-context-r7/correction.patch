@@ -1,0 +1,74 @@
+diff --git a/macros/tests/support/owned_leading_token_capture.rs b/macros/tests/support/owned_leading_token_capture.rs
+--- a/macros/tests/support/owned_leading_token_capture.rs
++++ b/macros/tests/support/owned_leading_token_capture.rs
+@@ -453,35 +453,41 @@
+         let unrelated = SliceTokenSource::with_texts(&kinds, &texts);
+         let state = WpdaState::PrefixDispatch { pos: 0, cur_bp: 0 };
+         let gss = WpdaGss::new();
+-        for category in ["Solo", "Many"] {
+-            let label = if category == "Solo" { "One" } else { "First" };
+-            let owner = coordinate(descriptors, category, label).0;
+-            let top = WpdaGssNode {
+-                pos: 0,
+-                symbol: StackSymbolV2::category_entry_goal(owner),
+-            };
+-            assert!(matches!(
+-                admitted.as_ref().unwrap().step(
+-                    &state,
+-                    &gss,
+-                    Some(&top),
+-                    0,
+-                    &unrelated,
+-                    FrameCtx::EMPTY
+-                ),
+-                WpdaStepAction::Error(_)
+-            ));
+-            assert!(matches!(
+-                fixture::OwnedLeadingTokenCaptureWpdaEngine.step(
+-                    &state,
+-                    &gss,
+-                    Some(&top),
+-                    0,
+-                    &unrelated,
+-                    FrameCtx::EMPTY
+-                ),
+-                WpdaStepAction::Error(_)
+-            ));
++        {
++            let mut recovery = mettail_prattail::recovery::RecoveryConfig::default();
++            recovery.max_recovery_depth = 0;
++            let _recovery_guard =
++                mettail_prattail::recovery_cohort::RecoveryConfigPinGuard::pin(&recovery);
++            for category in ["Solo", "Many"] {
++                let label = if category == "Solo" { "One" } else { "First" };
++                let owner = coordinate(descriptors, category, label).0;
++                let top = WpdaGssNode {
++                    pos: 0,
++                    symbol: StackSymbolV2::category_entry_goal(owner),
++                };
++                assert!(matches!(
++                    admitted.as_ref().unwrap().step(
++                        &state,
++                        &gss,
++                        Some(&top),
++                        0,
++                        &unrelated,
++                        FrameCtx::EMPTY
++                    ),
++                    WpdaStepAction::Error(_)
++                ));
++                assert!(matches!(
++                    fixture::OwnedLeadingTokenCaptureWpdaEngine.step(
++                        &state,
++                        &gss,
++                        Some(&top),
++                        0,
++                        &unrelated,
++                        FrameCtx::EMPTY
++                    ),
++                    WpdaStepAction::Error(_)
++                ));
++            }
+         }
+         drop(admitted);
+         assert!(spent > 0);

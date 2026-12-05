@@ -1,0 +1,25 @@
+{
+  "task": 14802,
+  "public_id": "mettail-m1-owned-leading-token-capture",
+  "prior_gate": 32116,
+  "base_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+  "inputs": [
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "base_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "integration_sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "base_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "integration_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "base_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "integration_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0"
+    }
+  ],
+  "prior_manifest_sha256": "a8c2be1c9c87179c7528504cea2b31a31c094095ec87f48654431b97382586b8",
+  "source_mutations": "NODE scratch only"
+}

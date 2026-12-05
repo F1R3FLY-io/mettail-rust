@@ -1,0 +1,155 @@
+{
+  "status": "read-only-plan-awaiting-root-review",
+  "parent_task": 14785,
+  "blocked_task": 14800,
+  "component": "owned-leading-token-capture",
+  "owner": "root-to-claim",
+  "review_note": 32111,
+  "base_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+  "models": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+      "source_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "archived_object_sha256": "958ce06a6b0634af98d8e8f5b9a634c3ae48c4ae79dcced2bc1f1d2cf16a50ed",
+      "laws": [
+        "descriptor_identity",
+        "descriptor_composition"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+      "source_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "archived_object_sha256": "8dfc957ad6a3053072981b45c24108691b12945fff55fd0f3ce337acfe2e8fd9",
+      "laws": [
+        "complete_original_driver_source_projection",
+        "binder_branch_projection"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "archived_object_sha256": "e3842e7858fb42f294271379eb057017f40b178cb4c08dc6e5ca0c1902b22cd5",
+      "laws": [
+        "finite_bucket_sequence_preserves_maps_order_and_events",
+        "member_order_and_duplicates_are_not_normalized",
+        "member_observation_preserves_static_position_and_tag"
+      ]
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "archived_object_sha256": "8febbbcec975720336490bc2af18d3d6d80470fef3b047a2da7abf9a223641f4",
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output",
+        "relocation_preserves_order_and_duplicates"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+      "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+      "sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/attempt-2.log",
+      "sha256": "3ecd7ef1303836a7b12067ee7bf010ae8161e2022823069c88e62afb146112b1"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r6-check-1.json",
+      "sha256": "b60080b4a911d59bf6c56b1eefcbc74016fdadf22c90e7763b5e2a8a37735192"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r6-check-1.log",
+      "sha256": "8ebeb4474b4c52a4300093204cf18d90dae47abf7cbca8bd94d6ba50c5eedeab"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/prefix.rs",
+      "sha256": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/control.rs",
+      "sha256": "d823ac467257f61f24784b549ad1dc30eba678937acb91cf3f537f78797894e3"
+    },
+    {
+      "path": "prattail/src/wpda_owned/backend.rs",
+      "sha256": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine/binder.rs",
+      "sha256": "afa196afc90ddbfea89dc8bfac8aa6927945fa1c38003215e304ef9934bea441"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/atomic_prefix.rs",
+      "sha256": "69507a2058392000cd55230dd57851b9db2fe2d297efc99e304a2b73a6ff13a9"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/prefix_bucket.rs",
+      "sha256": "157c46acd6443625be25bd154920e33e66b41989c4f42f862fc025261268f2c7"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/prefix.rs",
+      "sha256": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72"
+    },
+    {
+      "path": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs",
+      "sha256": "76543eb297defcebf1c6fa6161d482c072a2322fcea185ef5101670e4f724eff"
+    },
+    {
+      "path": "macros/tests/support/owned_cross_category_prefix.rs",
+      "sha256": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee"
+    },
+    {
+      "path": "macros/tests/support/fixture_host.rs",
+      "sha256": "941e19074c3fa17ca0039d6056a9d65ab41d94176df343941fc3cf498b0ddc3f"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider.rs",
+      "sha256": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748"
+    },
+    {
+      "path": "prattail/src/wpda_owned/actions/provider/retained.rs",
+      "sha256": "1fda521bf8531236e9030c814202387bd478f5116ee30e83e134be56bf6e4f99"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/binder/rule.rs",
+      "sha256": "0e56121e57f2446d859815d6bdc05616ae6ff36a166b7136a133aef13b01d829"
+    }
+  ],
+  "proof_limits": [
+    "The original archive is a checked source/object inventory. It is not a recovered standalone kernel log for each model.",
+    "The binder-dispatch receipt compiles and kernel-checks the exact transition model as a dependency.",
+    "The generic equal-observation theorem requires actual Rust body and argument correspondence. It does not establish parser completeness."
+  ],
+  "no_new_theorem_required_if": [
+    "Static and owned capture metadata supply identical category, rule, body, name, floor, token, alternative, position and weight observations.",
+    "Both representations invoke the same original primary and secondary branch bodies.",
+    "Original branch order, duplicate rows, ordinals, callback order and eligibility gates remain unchanged."
+  ],
+  "rust_draft": "not-started",
+  "proof_execution": "none",
+  "rust_execution": "none",
+  "plan_sha256": "aff3f45027ec95519f100174e676f17cc5967a25904bd3e3b3b1f0a2915f5d55",
+  "task": 14802,
+  "public_id": "mettail-m1-owned-leading-token-capture",
+  "base_engine_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+  "base_applicability": "Capture-only implementation is independent of the pending cross-category unary branches. The implementation has not been drafted."
+}

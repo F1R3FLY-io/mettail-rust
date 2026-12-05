@@ -1,0 +1,95 @@
+{
+  "task": 14802,
+  "prior_gate": 32116,
+  "status": "pass",
+  "checks": [
+    {
+      "view": "base",
+      "scope": "primary dispatch and intervening methods",
+      "unchanged": true,
+      "sha256": "c530acbba6a53e3d6e3e34140ff3ccc132ea3906ff19d9160e339aea23123edf"
+    },
+    {
+      "view": "base",
+      "scope": "primary capture body",
+      "unchanged": true,
+      "sha256": "24113e1525e5a72bfac5e1f28e68715dbdc7443a5189ca27f89cbbbadf2a7359"
+    },
+    {
+      "view": "base",
+      "scope": "secondary capture body",
+      "unchanged": true,
+      "sha256": "49f7d6d142a461081da97cb7d300ea68b3b1a4d2c5ba6beecc5063b38b9a5b4b"
+    },
+    {
+      "view": "base",
+      "scope": "complete lexical file after removal of the two metadata projections",
+      "unchanged": true,
+      "sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0"
+    },
+    {
+      "view": "integration",
+      "scope": "primary dispatch and intervening methods",
+      "unchanged": true,
+      "sha256": "3eca9ad723ea5f7d31880112076ace6f9cca705dbca47963ade21e6a7ed60a5c"
+    },
+    {
+      "view": "integration",
+      "scope": "primary capture body",
+      "unchanged": true,
+      "sha256": "24113e1525e5a72bfac5e1f28e68715dbdc7443a5189ca27f89cbbbadf2a7359"
+    },
+    {
+      "view": "integration",
+      "scope": "secondary capture body",
+      "unchanged": true,
+      "sha256": "49f7d6d142a461081da97cb7d300ea68b3b1a4d2c5ba6beecc5063b38b9a5b4b"
+    },
+    {
+      "view": "integration",
+      "scope": "complete lexical file after removal of the two metadata projections",
+      "unchanged": true,
+      "sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0"
+    }
+  ],
+  "inputs_and_outputs": [
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "view": "base",
+      "input_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "output_sha256": "054d0a125658c70199d58d0681889e17b04ba0b8bc1632f679a6aade31043ed6"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "view": "base",
+      "input_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "output_sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "view": "base",
+      "input_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "output_sha256": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "view": "integration",
+      "input_sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f",
+      "output_sha256": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "view": "integration",
+      "input_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "output_sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "view": "integration",
+      "input_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "output_sha256": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584"
+    }
+  ],
+  "scope": "Literal source correspondence only. This is not a Rust build or a new formal proof.",
+  "checker_sha256": "bc3c669e36776d47c7cf0d1a80d48b6505f2b950e160b05bd91137b6bab0974b"
+}

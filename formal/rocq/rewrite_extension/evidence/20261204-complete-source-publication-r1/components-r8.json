@@ -1,0 +1,45 @@
+{
+  "tasks": {
+    "14802": {
+      "selectors": [
+        "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals"
+      ],
+      "expected_tests": 1,
+      "retained_r7_selectors": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ],
+      "retained_shared_r7_selector": "parity::owned_parser_returns_nested_binder_capture_source",
+      "distinct_component_tests_after_pass": 3,
+      "prior_gate": 32116,
+      "correction_gate": 32159
+    },
+    "14800": {
+      "selectors": [
+        "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants"
+      ],
+      "expected_tests": 2,
+      "retained_r7_selector": "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded",
+      "retained_r5_original_controls": 5,
+      "distinct_component_tests_after_pass": 8,
+      "prior_gate": 32083,
+      "correction_gate": 32158
+    }
+  },
+  "expected_tests": 3,
+  "source_paths": 190,
+  "added_source_paths": [
+    "prattail/src/wpda_rule_analysis/authored_prefix.rs",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/r7-prefix-observation/correction.json",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/recovery-context-r7/correction.json"
+  ],
+  "excluded_publication": "14792 waits for14804/14805. No publication selector runs here.",
+  "completed_collection": "14803 claimed_done at4b54f768; no collection selector rerun.",
+  "retained_r7": {
+    "passed": 9,
+    "failed": 4,
+    "status": "failed"
+  },
+  "policy": "Preserve the exact R7 six-package feature graph and targets. Use the unchanged serial14GiB/no-swap runner. Preserve all prior receipts and reuse only the listed unaffected results."
+}

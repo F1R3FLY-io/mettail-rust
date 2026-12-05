@@ -1,0 +1,44 @@
+[
+  {
+    "task": 14800,
+    "name": "owned-prefix-and-capture-corrections",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "-p",
+      "prattail",
+      "-p",
+      "mettail-elab",
+      "-p",
+      "rholang-codegen",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "macros",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime",
+      "--lib",
+      "--test",
+      "cross_category_prefix_frame",
+      "--test",
+      "owned_engine_parity",
+      "--no-fail-fast",
+      "--",
+      "--exact",
+      "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals",
+      "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+      "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+      "--test-threads=1"
+    ],
+    "expected_tests": 3,
+    "component_tasks": [
+      14802,
+      14800
+    ],
+    "cases_per_generated_property": 64
+  }
+]

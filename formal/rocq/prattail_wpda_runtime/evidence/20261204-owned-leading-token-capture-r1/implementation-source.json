@@ -1,0 +1,56 @@
+{
+  "task": 14802,
+  "status": "draft-ready-validation-pending",
+  "base_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+  "files": [
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "view": "base",
+      "input_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "output_sha256": "054d0a125658c70199d58d0681889e17b04ba0b8bc1632f679a6aade31043ed6"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "view": "base",
+      "input_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "output_sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "view": "base",
+      "input_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "output_sha256": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "view": "integration",
+      "input_sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f",
+      "output_sha256": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec"
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "view": "integration",
+      "input_sha256": "e7eb6840042dce3912af1ae6c2cfc1ad219c349a14baf3ca92023f1e30b3fb55",
+      "output_sha256": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e"
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "view": "integration",
+      "input_sha256": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+      "output_sha256": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584"
+    }
+  ],
+  "patches": [
+    {
+      "path": "capture-only.patch",
+      "sha256": "93ec27599d18adb8958eba88dd82486b65b11f36214fd7bf498bb3f23e7e1eae"
+    },
+    {
+      "path": "integration.patch",
+      "sha256": "59b98d78cf8e40fd4a5070029411cf2f5d2f3cc7c7d1a3c26fb6e80051a73d4b"
+    }
+  ],
+  "source_comparison_sha256": "a28843b7122e9b59815618ec26b42a0b783e3316660bb5ae9080ad748cb61be4",
+  "rust_tests": "not-run",
+  "new_proof": "none"
+}

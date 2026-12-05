@@ -1,0 +1,81 @@
+{
+  "task": 14802,
+  "status": "source-correspondence-recorded-before-results",
+  "prior_gate": 32116,
+  "engine": {
+    "tested_sha256": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec",
+    "capture_only_sha256": "054d0a125658c70199d58d0681889e17b04ba0b8bc1632f679a6aade31043ed6",
+    "base_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+    "capture_only_patch_sha256": "93ec27599d18adb8958eba88dd82486b65b11f36214fd7bf498bb3f23e7e1eae",
+    "pending_unary_delta_is_exactly_preserved": true
+  },
+  "fixture": {
+    "path": "macros/tests/support/owned_leading_token_capture.rs",
+    "categories": [
+      "Solo",
+      "Many"
+    ],
+    "rows": [
+      [
+        "Solo",
+        "One",
+        "Ident"
+      ],
+      [
+        "Many",
+        "First",
+        "Ident"
+      ],
+      [
+        "Many",
+        "Second",
+        "Ident"
+      ],
+      [
+        "Many",
+        "Custom",
+        "Word"
+      ]
+    ],
+    "all_rows": "LeadingTokenKindCapture",
+    "source_census_exact": true,
+    "native": false,
+    "variable_or_function_synthesis": false,
+    "cross_category_unary": false,
+    "r7_sha256": "7dc315c33c56d6e79f6ed388aec44090d00a9ee7b0ca7a33a90fc3935efeadbf",
+    "r8_sha256": "6527352af6f9e3660b62a324b5b9ca5f5cc5edb64a9eea715e441debe1fe12e6"
+  },
+  "shared_control": {
+    "selector": "parity::owned_parser_returns_nested_binder_capture_source",
+    "source": "macros/tests/support/owned_engine_parity.rs",
+    "sha256": "95a6912e028ad6c5b1c4fa0371371448340b186b1e76db33d0793305f718c356",
+    "fixture": "retained_source_fixture",
+    "category": "Expr",
+    "cross_category_unary": false,
+    "basis": "The retained fixture has one category. Its explicit and synthesized operand/result categories are Expr, so the original foreign-prefix classifier cannot produce CrossCatPrefixUnary."
+  },
+  "host_extraction": {
+    "path": "macros/tests/support/fixture_host.rs",
+    "sha256": "941e19074c3fa17ca0039d6056a9d65ab41d94176df343941fc3cf498b0ddc3f",
+    "original_commit": "43069b5099ae94696c29ae46dc252f6cab838112",
+    "original_path": "macros/tests/support/owned_engine_parity.rs",
+    "impl_byte_equal": true,
+    "impl_sha256": "5848b36c26041f4f940c8f92655c6767c526ac12aeb53bbaa35f2c6e63be9856"
+  },
+  "unary_delta_relevance": [
+    "Capture fixture rows never select the added unary registration, admission, lexical, singleton or bucket cases.",
+    "The shared control has one category and no foreign unary descriptor.",
+    "With no unary descriptor, the pending primary-dispatch addition returns exactly the old result. All inspected tables are local immutable data and that predicate has no external callbacks.",
+    "The original capture bodies, weights, token callbacks, fork ordinals and preparation capacity calls are identical in tested and capture-only sources.",
+    "The optional-floor callback runs only for a CrossCatPrefixUnary row. Neither retained fixture has such a row."
+  ],
+  "evidence_limit": "R7 and R8 use the integration engine, not a separate capture-only build. Reuse requires the exact fixture census, literal body correspondence, and unreachable unary callback.",
+  "excluded": [
+    "Task14800 unary production changes",
+    "Task14800 cross-category test sources",
+    "Task14803 native collection changes",
+    "Task14792 publisher changes"
+  ],
+  "test_correction": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/recovery-context-r7/correction.json",
+  "callback_correction": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/r7-prefix-observation/correction.json"
+}

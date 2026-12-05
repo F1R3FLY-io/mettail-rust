@@ -1,0 +1,201 @@
+{
+  "task": 14802,
+  "prior_gate": 32116,
+  "status": "scoped-tests-passed",
+  "test_file": "macros/tests/support/owned_leading_token_capture.rs",
+  "laws": [
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+      "source_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "law": "descriptor_identity",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+      "source_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "law": "descriptor_composition",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+      "source_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "law": "complete_original_driver_source_projection",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+      "source_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "law": "binder_branch_projection",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "law": "finite_bucket_sequence_preserves_maps_order_and_events",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "law": "member_order_and_duplicates_are_not_normalized",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "law": "member_observation_preserves_static_position_and_tag",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "law": "original_body_is_called_unchanged",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "law": "equal_observations_preserve_complete_output",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    },
+    {
+      "model": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "law": "relocation_preserves_order_and_duplicates",
+      "properties": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "selector": "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+      "cases": 64,
+      "checks": [
+        "The actual image lexer and both walkers retain singleton and duplicate-trigger capture rows.",
+        "The generated AST and independent raw constructor oracle have exact captured text, span, category and action row.",
+        "All result occurrences and full weights are compared without deduplication.",
+        "Direct prefix outputs retain symbol, floor, body, rule, action kind and emission ordinal."
+      ],
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/result.json"
+    },
+    {
+      "selector": "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches",
+      "cases": 64,
+      "checks": [
+        "Both primary orders retain every capture branch.",
+        "The original generated engine is the complete transition oracle.",
+        "Independent expectations check branch order, token name, actual token kind, text, target position and length-sensitive weight."
+      ],
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/result.json"
+    },
+    {
+      "selector": "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals",
+      "cases": 1,
+      "checks": [
+        "Every capture row requires its original action.",
+        "The cumulative preparation debit accepts the measured exact capacity and rejects one less.",
+        "Both original and owned engines refuse the unrelated Integer family in the original nonrecovering parser context. Error text is not constrained."
+      ],
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/result.json"
+    }
+  ],
+  "fixture_domain": {
+    "categories": [
+      "Solo",
+      "Many"
+    ],
+    "rows": [
+      [
+        "Solo",
+        "One",
+        "Ident"
+      ],
+      [
+        "Many",
+        "First",
+        "Ident"
+      ],
+      [
+        "Many",
+        "Second",
+        "Ident"
+      ],
+      [
+        "Many",
+        "Custom",
+        "Word"
+      ]
+    ],
+    "native": false,
+    "binder": false,
+    "cross_category_unary": false,
+    "synthetic_function": false,
+    "capability_host": "macros/tests/support/fixture_host.rs",
+    "capability_policy": "The original Reduce manifest is reused. Decoder and evaluator calls remain forbidden by the host.",
+    "descriptor_census": "The fixture declares four capture rows and no cross-category unary rule. Both64-case properties passed with exact emitted-order checks inR7."
+  },
+  "limits": [
+    "The original archive is a checked source/object inventory. It is not a recovered standalone kernel log for each model.",
+    "The binder-dispatch receipt compiles and kernel-checks the exact transition model as a dependency.",
+    "The generic equal-observation theorem requires actual Rust body and argument correspondence. It does not establish parser completeness."
+  ],
+  "production_patch": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/integration.patch",
+    "sha256": "59b98d78cf8e40fd4a5070029411cf2f5d2f3cc7c7d1a3c26fb6e80051a73d4b"
+  },
+  "test_source_sha256": "6527352af6f9e3660b62a324b5b9ca5f5cc5edb64a9eea715e441debe1fe12e6",
+  "test_hook": "macros/tests/owned_engine_parity.rs",
+  "test_hook_sha256": "4c2b866c7572512034989f6b6fce872164715ebe9425789fa003488b2453b68d",
+  "recovery_context_correction": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/recovery-context-r7/correction.json",
+  "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/result.json",
+  "validation": {
+    "component_distinct_tests": 3,
+    "including_shared_control": 4,
+    "selectors_by_run": {
+      "r7": [
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+        "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches",
+        "parity::owned_parser_returns_nested_binder_capture_source"
+      ],
+      "r8": [
+        "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals"
+      ]
+    },
+    "source_unchanged_within_each_run": true
+  }
+}

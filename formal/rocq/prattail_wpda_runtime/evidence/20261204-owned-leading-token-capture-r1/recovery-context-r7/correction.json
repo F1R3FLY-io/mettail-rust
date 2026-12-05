@@ -1,0 +1,75 @@
+{
+  "task": 14802,
+  "prior_review": 32159,
+  "diagnosis_progress": 32153,
+  "status": "reviewed-test-only-correction-pending-rerun",
+  "correction": "Pin the original RecoveryConfig at depth0 only around the two-category wrong-family loop. The scoped guard restores the previous configuration before preparation-budget and MissingAction checks.",
+  "cause": "The generated direct step reached default recovery. The original nonrecovering parser facade sets depth0. Integer has no declared capture or native literal production in this fixture.",
+  "source_correspondence": {
+    "original_loop_unchanged_except_indentation": true,
+    "prefix_before_loop_unchanged": true,
+    "suffix_budget_and_missing_action_checks_unchanged": true,
+    "production_unchanged": true,
+    "fixture_unchanged": true,
+    "capture_properties_unchanged": true
+  },
+  "proof_reuse": {
+    "gate": 32116,
+    "prior_review": 32159,
+    "models": "Existing four capture projection/relocation models remain unchanged.",
+    "premise": "Equal capture observations use the same original bodies. This claim does not equate different recovery continuations.",
+    "existing_control": "prattail/src/recovery_dispatch.rs::tests::emit_recovery_fork_with_config_respects_disabled_recovery",
+    "new_theorem": false
+  },
+  "r7": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+    "receipt_sha256": "eee7f39f53a1335dbaad60b550595fc46d3bf4096111bca43283089cfacc7bc3",
+    "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.log",
+    "log_sha256": "67ee64b593a2fbad423c1be00ee7db1f99e71cd8738765c596c179c8d6e59f64",
+    "inputs": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-inputs.json",
+    "inputs_sha256": "4badb8d023de292db958c884bfa2d9c52152d2854214497d736f623f03900e60",
+    "aggregate": {
+      "passed": 9,
+      "failed": 4,
+      "source_unchanged": true
+    },
+    "retained_passes": [
+      "owned_leading_token_capture::generated_owned_leading_capture_preserves_parser_observations",
+      "owned_leading_token_capture::generated_owned_leading_capture_preserves_lexical_branches",
+      "parity::owned_parser_returns_nested_binder_capture_source"
+    ],
+    "retained_failure": "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals"
+  },
+  "test_source": {
+    "path": "macros/tests/support/owned_leading_token_capture.rs",
+    "before_sha256": "7dc315c33c56d6e79f6ed388aec44090d00a9ee7b0ca7a33a90fc3935efeadbf",
+    "after_sha256": "6527352af6f9e3660b62a324b5b9ca5f5cc5edb64a9eea715e441debe1fe12e6"
+  },
+  "patch": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-leading-token-capture-r1/recovery-context-r7/correction.patch",
+    "sha256": "ed6bc90a2ace0c07e6340a292bbed8c680d7bce9b5fa6221e3ec6ef851f4cecc"
+  },
+  "rerun": {
+    "selector": "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals",
+    "expected_tests": 1,
+    "status": "pending",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "macros",
+      "--no-default-features",
+      "--test",
+      "owned_engine_parity",
+      "--",
+      "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals",
+      "--exact",
+      "--test-threads=1"
+    ]
+  },
+  "validation": [
+    "rustfmt with skip_children=true passed",
+    "Original loop, surrounding source, and retained log results checked without Cargo"
+  ]
+}

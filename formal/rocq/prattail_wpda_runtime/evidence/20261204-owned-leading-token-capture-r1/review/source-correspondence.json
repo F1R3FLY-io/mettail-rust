@@ -1,0 +1,133 @@
+{
+  "status": "required-before-implementation",
+  "sites": [
+    {
+      "site": "E1",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::new represented-row registration",
+      "line": 420,
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs:2014 and :2398",
+      "obligation": "Use the original rule coordinate in the existing represented/fork ordinal path. Preserve singleton ordinal zero, bucket position, duplicate handling and special-opener union offsets.",
+      "laws": [
+        "descriptor_identity",
+        "member_observation_preserves_static_position_and_tag",
+        "member_order_and_duplicates_are_not_normalized"
+      ]
+    },
+    {
+      "site": "E2",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::new descriptor admission",
+      "line": 516,
+      "original": "prattail/src/wpda_rule_analysis/prefix_bucket.rs:321 and :359",
+      "obligation": "Remove only the unconditional capture refusal. Keep existing action/category/shape/factoring admission. The original descriptor already carries the complete required inputs.",
+      "laws": [
+        "complete_original_driver_source_projection",
+        "binder_branch_projection",
+        "descriptor_identity"
+      ]
+    },
+    {
+      "site": "E3",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::lexical_prefix",
+      "line": 713,
+      "original": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs:2191",
+      "obligation": "Retain original named-family predicate, category/rule/body/name and rule-local output order. Construct the owned metadata variant without static lifetime fabrication.",
+      "laws": [
+        "descriptor_identity",
+        "finite_bucket_sequence_preserves_maps_order_and_events"
+      ]
+    },
+    {
+      "site": "E4",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::prefix_route singleton",
+      "line": 965,
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs:2020",
+      "obligation": "Call unchanged singleton_token_capture with caller floor, category, rule, body, exact borrowed name and original lexical weight callback.",
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output"
+      ]
+    },
+    {
+      "site": "E5",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::push_ordinary_prefix_branch",
+      "line": 1060,
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs:2406",
+      "obligation": "Call unchanged push_token_capture at the original bucket position, with identical arguments and branch order.",
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output",
+        "relocation_preserves_order_and_duplicates"
+      ]
+    },
+    {
+      "site": "L1",
+      "file": "prattail/src/wpda_runtime.rs",
+      "symbol": "LexAltRuleKind",
+      "line": 1534,
+      "obligation": "Add owned name storage only. Static and owned borrowed observations must have equal body index and name bytes. Keep existing generated static rows unchanged.",
+      "laws": [
+        "descriptor_identity",
+        "descriptor_composition"
+      ]
+    },
+    {
+      "site": "L2",
+      "file": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "symbol": "primary LeadingTokenKindCapture arm",
+      "line": 528,
+      "obligation": "Factor the original body once for static and owned metadata. Retain RuleAt(1), Some(cur_bp), lex_w(0.0,category,rule), BinderRule, exact name, guarded action and survivor update.",
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output"
+      ]
+    },
+    {
+      "site": "L3",
+      "file": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "symbol": "secondary LeadingTokenKindCapture arm",
+      "line": 814,
+      "obligation": "Factor the original body once. Retain next_pos lookup and fallback, alt_idx, open_len, symbol/floor, survivor update before push, exact weight callback, kind/text clones and action fields.",
+      "laws": [
+        "original_body_is_called_unchanged",
+        "equal_observations_preserve_complete_output",
+        "relocation_preserves_order_and_duplicates"
+      ]
+    },
+    {
+      "site": "U1",
+      "file": "prattail/src/wpda_owned/engine.rs",
+      "symbol": "OwnedWpdaEngine::primary_dispatch",
+      "line": 816,
+      "obligation": "Keep the original fixed-trigger-only policy. Capture names must not become fixed dispatch rows.",
+      "laws": [
+        "equal_observations_preserve_complete_output"
+      ]
+    },
+    {
+      "site": "U2",
+      "file": "prattail/src/wpda_transitions/control.rs",
+      "symbol": "prefix_token_has_non_atom_start",
+      "line": 8,
+      "obligation": "Leave the original lexical-first short-circuit body unchanged. New capture metadata satisfies the existing non-Atomic branch.",
+      "laws": [
+        "original_body_is_called_unchanged"
+      ]
+    },
+    {
+      "site": "U3",
+      "file": "prattail/src/wpda_owned/engine/binder.rs",
+      "symbol": "prepare_sites / existing binder continuation",
+      "line": 119,
+      "obligation": "Keep the admitted TokenText/ANY_CAT action and slot-one continuation. Empty remaining positions complete through the existing worker.",
+      "laws": [
+        "original_body_is_called_unchanged"
+      ]
+    }
+  ],
+  "tests": "Retain all existing 14800 properties and add direct static/owned capture output checks under the same original fixture workers. No test has been run for this plan."
+}

@@ -1,0 +1,64 @@
+{
+  "task": 14802,
+  "progress": 32153,
+  "kind": "test-only correction plan; not applied",
+  "failure": {
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+    "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.log",
+    "log_sha256": "67ee64b593a2fbad423c1be00ee7db1f99e71cd8738765c596c179c8d6e59f64",
+    "selector": "owned_leading_token_capture::owned_leading_capture_admission_preserves_refusals",
+    "location": "macros/tests/support/owned_leading_token_capture.rs:474"
+  },
+  "diagnosis": "The direct generated step uses default recovery, unlike its nonrecovering parser facade. Integer matches no declared capture or implicit literal production. The generated recovery continuation returns a Fork. The owned engine's existing unmatched-prefix continuation returns Error. The assertion omitted the parser's disabled-recovery context.",
+  "original_census": [
+    "Solo rule0 One: LeadingTokenKindCapture(Ident)",
+    "Many rule0 First: LeadingTokenKindCapture(Ident)",
+    "Many rule1 Second: LeadingTokenKindCapture(Ident)",
+    "Many rule2 Custom: LeadingTokenKindCapture(Word)"
+  ],
+  "native_literal_premise": "Solo and Many have no native_type. category_emits_parseable_auto_literal requires native_type. Builtin lexer or RuntimeHost literal availability creates no category production.",
+  "source_anchors": [
+    "target/generated/ownedleadingtokencapture/wpda.rs:133 exact four-row lexical table",
+    "target/generated/ownedleadingtokencapture/wpda.rs:1036 unmatched Solo and Many arms return None",
+    "target/generated/ownedleadingtokencapture/wpda.rs:1261 generated recovery fallback",
+    "target/generated/ownedleadingtokencapture/wpda.rs:2484 nonrecovering facade sets max_recovery_depth=0",
+    "target/generated/ownedleadingtokencapture/wpda.rs:5052 per-category RecoveryInfra",
+    "macros/src/gen/mod.rs:2817 original auto-literal gate",
+    "prattail/src/wpda_owned/engine.rs:1064 unmatched owned Error",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs:249 recover uses active config or infra default",
+    "prattail/src/recovery_cohort.rs:450 existing scoped RecoveryConfigPinGuard",
+    "prattail/src/recovery_cohort.rs:511 no active config outside a walker",
+    "prattail/src/recovery/config.rs:161 default max_recovery_depth=3",
+    "prattail/src/recovery_dispatch.rs:305 zero-depth refusal before search",
+    "prattail/src/recovery_dispatch.rs:1201 existing disabled-recovery control"
+  ],
+  "plan": [
+    "Keep the fixture and all production unchanged.",
+    "Create a local original RecoveryConfig with max_recovery_depth=0.",
+    "Pin that configuration with the existing guard only for the unrelated-token two-category assertion loop.",
+    "Retain both Error assertions, exact and one-under preparation budgets, and all four MissingAction checks.",
+    "Update the existing map text to state that wrong-family refusal uses the original nonrecovering parser context.",
+    "Retain R7 failed evidence and rerun only this corrected fixed control."
+  ],
+  "proof_reuse": {
+    "gate": 32116,
+    "model": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+    "sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "laws": [
+      "original_body_is_called_unchanged",
+      "equal_observations_preserve_complete_output",
+      "fragment_fallthrough_uses_observed_state"
+    ],
+    "limits": "The capture laws do not equate different recovery continuations. This correction restores the source-level nonrecovering context. No runtime body or theorem changes."
+  },
+  "source_pins": {
+    "macros/tests/support/owned_leading_token_capture.rs": "7dc315c33c56d6e79f6ed388aec44090d00a9ee7b0ca7a33a90fc3935efeadbf",
+    "target/generated/ownedleadingtokencapture/wpda.rs": "5fe49b7ba3a04a9b7cb77b88cd8611ed01e635e47fee6e5dee0a7dbe1727b610",
+    "prattail/src/wpda_owned/engine.rs": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec",
+    "prattail/src/wpda_transitions/prefix_dispatch.rs": "843bdbf840c74d42a65d38cc5766dcdb4770030e76ddaa72dd1eecff766dcfe4",
+    "prattail/src/recovery_dispatch.rs": "5708193983b1fdd5e7738aa91e7e37db6943dd852d27d3bb12a981daacd4cbd4",
+    "prattail/src/recovery_cohort.rs": "f9b741f0e1921861493acad3da97ae29b87bebf2abcc04def6d5e4d4009f0f52",
+    "prattail/src/recovery/config.rs": "3020f9ab0ef3f87a8dd52cfb85b96710556058f48abb93c3edaf7bbc2924ddb7",
+    "macros/src/gen/mod.rs": "b2564229592973f07b4fb4fd50249298c06277f5e7f32915739959d7aa95ae3d"
+  }
+}

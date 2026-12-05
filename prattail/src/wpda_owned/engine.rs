@@ -418,6 +418,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         UnifiedDescriptor::Atomic(arm) => Some(arm.rule_idx),
                         UnifiedDescriptor::BinderPrefix { rule_idx, .. }
                         | UnifiedDescriptor::LeadingCategory { rule_idx, .. }
+                        | UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. }
                         | UnifiedDescriptor::LeadingGuestBody { rule_idx, .. }
                         | UnifiedDescriptor::CrossCatProjection { rule_idx, .. }
                         | UnifiedDescriptor::NullaryLiteralRun { rule_idx } => Some(*rule_idx),
@@ -518,13 +519,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                             ))
                         },
                         UnifiedDescriptor::LeadingGuestBody { .. } => {},
-                        UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. } => {
-                            return Err(unsupported(
-                                category,
-                                *rule_idx,
-                                "borrowed lexical capture metadata",
-                            ))
-                        },
+                        UnifiedDescriptor::LeadingTokenKindCapture { .. } => {},
                     }
                 }
             }
@@ -781,6 +776,17 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         UnifiedDescriptor::NullaryLiteralRun { rule_idx } => {
                             (*rule_idx, LexAltRuleKind::NullaryPrefixRun)
                         },
+                        UnifiedDescriptor::LeadingTokenKindCapture {
+                            rule_idx,
+                            body_src_idx,
+                            kind_name,
+                        } => (
+                            *rule_idx,
+                            LexAltRuleKind::OwnedLeadingTokenKindCapture {
+                                body_src_idx: *body_src_idx,
+                                kind_name: kind_name.clone(),
+                            },
+                        ),
                         UnifiedDescriptor::LeadingGuestBody {
                             rule_idx,
                             body_src_idx,
@@ -998,6 +1004,18 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 cost,
                             )
                         },
+                        UnifiedDescriptor::LeadingTokenKindCapture {
+                            rule_idx,
+                            body_src_idx,
+                            kind_name,
+                        } => prefix::singleton_token_capture(
+                            *bp,
+                            category,
+                            *rule_idx,
+                            *body_src_idx,
+                            kind_name,
+                            cost,
+                        ),
                         UnifiedDescriptor::LeadingGuestBody {
                             rule_idx,
                             body_src_idx,
@@ -1088,6 +1106,17 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         cost,
                     );
                 }
+            },
+            UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, body_src_idx, kind_name } => {
+                prefix::push_token_capture(
+                    branches,
+                    *bp,
+                    category,
+                    *rule_idx,
+                    *body_src_idx,
+                    kind_name,
+                    cost,
+                )
             },
             UnifiedDescriptor::LeadingGuestBody {
                 rule_idx,

@@ -1,0 +1,102 @@
+{
+  "source": "macros/tests/support/owned_cross_category_prefix.rs",
+  "source_sha256": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee",
+  "generated_observation": {
+    "path": "target/generated/ownedcrosscategoryprefix/wpda.rs",
+    "sha256": "c02bde869946d87eceecdd673db3a02c454f10859774c75d8e0da6c2664ac03b",
+    "role": "Actual compiler output used only to inspect the original descriptor roster. This is not a durable proof input or a source edit target."
+  },
+  "rows": [
+    {
+      "category": "Expr",
+      "rule": 0,
+      "label": "Atom",
+      "descriptor": "Atomic",
+      "body_or_source": null,
+      "name_or_operand_floor": null
+    },
+    {
+      "category": "Expr",
+      "rule": 1,
+      "label": "Text",
+      "descriptor": "LeadingTokenKindCapture",
+      "body_or_source": 0,
+      "name_or_operand_floor": "Ident"
+    },
+    {
+      "category": "Expr",
+      "rule": 2,
+      "label": "Single",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 2
+    },
+    {
+      "category": "Expr",
+      "rule": 3,
+      "label": "High",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 220
+    },
+    {
+      "category": "Expr",
+      "rule": 4,
+      "label": "Fork",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 2
+    },
+    {
+      "category": "Expr",
+      "rule": 5,
+      "label": "Marked",
+      "descriptor": "BinderPrefix",
+      "body_or_source": 1,
+      "name_or_operand_floor": null
+    },
+    {
+      "category": "Expr",
+      "rule": 6,
+      "label": "Union",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 2
+    },
+    {
+      "category": "Expr",
+      "rule": 7,
+      "label": "Quote",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 2
+    },
+    {
+      "category": "Expr",
+      "rule": 8,
+      "label": "Tight",
+      "descriptor": "CrossCatPrefixUnary",
+      "body_or_source": 1,
+      "name_or_operand_floor": 220
+    },
+    {
+      "category": "Name",
+      "rule": 0,
+      "label": "Word",
+      "descriptor": "LeadingTokenKindCapture",
+      "body_or_source": 1,
+      "name_or_operand_floor": "Ident"
+    }
+  ],
+  "unsupported_kinds": [
+    "LeadingTokenKindCapture"
+  ],
+  "not_present": [
+    "synthetic",
+    "infix",
+    "collection",
+    "Optional",
+    "factoring"
+  ],
+  "empty_contextual_keyword_policy_matches_generated_callback": true
+}

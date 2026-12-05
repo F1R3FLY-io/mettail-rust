@@ -1,0 +1,150 @@
+diff --git a/prattail/src/wpda_owned/engine.rs b/prattail/src/wpda_owned/engine.rs
+--- a/prattail/src/wpda_owned/engine.rs
++++ b/prattail/src/wpda_owned/engine.rs
+@@ -418,6 +418,7 @@
+                         UnifiedDescriptor::Atomic(arm) => Some(arm.rule_idx),
+                         UnifiedDescriptor::BinderPrefix { rule_idx, .. }
+                         | UnifiedDescriptor::LeadingCategory { rule_idx, .. }
++                        | UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. }
+                         | UnifiedDescriptor::LeadingGuestBody { rule_idx, .. }
+                         | UnifiedDescriptor::CrossCatProjection { rule_idx, .. }
+                         | UnifiedDescriptor::NullaryLiteralRun { rule_idx } => Some(*rule_idx),
+@@ -518,13 +519,7 @@
+                             ))
+                         },
+                         UnifiedDescriptor::LeadingGuestBody { .. } => {},
+-                        UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. } => {
+-                            return Err(unsupported(
+-                                category,
+-                                *rule_idx,
+-                                "borrowed lexical capture metadata",
+-                            ))
+-                        },
++                        UnifiedDescriptor::LeadingTokenKindCapture { .. } => {},
+                     }
+                 }
+             }
+@@ -781,6 +776,17 @@
+                         UnifiedDescriptor::NullaryLiteralRun { rule_idx } => {
+                             (*rule_idx, LexAltRuleKind::NullaryPrefixRun)
+                         },
++                        UnifiedDescriptor::LeadingTokenKindCapture {
++                            rule_idx,
++                            body_src_idx,
++                            kind_name,
++                        } => (
++                            *rule_idx,
++                            LexAltRuleKind::OwnedLeadingTokenKindCapture {
++                                body_src_idx: *body_src_idx,
++                                kind_name: kind_name.clone(),
++                            },
++                        ),
+                         UnifiedDescriptor::LeadingGuestBody {
+                             rule_idx,
+                             body_src_idx,
+@@ -998,6 +1004,18 @@
+                                 cost,
+                             )
+                         },
++                        UnifiedDescriptor::LeadingTokenKindCapture {
++                            rule_idx,
++                            body_src_idx,
++                            kind_name,
++                        } => prefix::singleton_token_capture(
++                            *bp,
++                            category,
++                            *rule_idx,
++                            *body_src_idx,
++                            kind_name,
++                            cost,
++                        ),
+                         UnifiedDescriptor::LeadingGuestBody {
+                             rule_idx,
+                             body_src_idx,
+@@ -1088,6 +1106,17 @@
+                         cost,
+                     );
+                 }
++            },
++            UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, body_src_idx, kind_name } => {
++                prefix::push_token_capture(
++                    branches,
++                    *bp,
++                    category,
++                    *rule_idx,
++                    *body_src_idx,
++                    kind_name,
++                    cost,
++                )
+             },
+             UnifiedDescriptor::LeadingGuestBody {
+                 rule_idx,
+diff --git a/prattail/src/wpda_runtime.rs b/prattail/src/wpda_runtime.rs
+--- a/prattail/src/wpda_runtime.rs
++++ b/prattail/src/wpda_runtime.rs
+@@ -1535,6 +1535,10 @@
+         body_src_idx: u16,
+         kind_name: &'static str,
+     },
++    OwnedLeadingTokenKindCapture {
++        body_src_idx: u16,
++        kind_name: String,
++    },
+ }
+ 
+ /// M6c.6.4: dispatch-site discriminator for `lex_alt_rule_for_*`
+diff --git a/prattail/src/wpda_transitions/lexical_fork.rs b/prattail/src/wpda_transitions/lexical_fork.rs
+--- a/prattail/src/wpda_transitions/lexical_fork.rs
++++ b/prattail/src/wpda_transitions/lexical_fork.rs
+@@ -525,10 +525,21 @@
+                     // LeadingGuestBody). Emit the singleton
+                     // `LeadingTokenKindCapture` branch:
+                     // `GuardedConsumeTokenKindAndPush`.
+-                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+-                        body_src_idx,
+-                        kind_name,
+-                    } => {
++                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
++                        ..
++                    }
++                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
++                        let (body_src_idx, kind_name) = match &capture {
++                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
++                                body_src_idx,
++                                kind_name,
++                            } => (*body_src_idx, *kind_name),
++                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
++                                body_src_idx,
++                                kind_name,
++                            } => (*body_src_idx, kind_name.as_str()),
++                            _ => unreachable!(),
++                        };
+                         let sym =
+                             StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
+                         __branches.push(crate::wpda_walker::ForkBranch {
+@@ -811,10 +822,21 @@
+                             ));
+                         }
+                     },
+-                    crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
+-                        body_src_idx,
+-                        kind_name,
+-                    } => {
++                    capture @ (crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
++                        ..
++                    }
++                    | crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture { .. }) => {
++                        let (body_src_idx, kind_name) = match &capture {
++                            crate::wpda_runtime::LexAltRuleKind::LeadingTokenKindCapture {
++                                body_src_idx,
++                                kind_name,
++                            } => (*body_src_idx, *kind_name),
++                            crate::wpda_runtime::LexAltRuleKind::OwnedLeadingTokenKindCapture {
++                                body_src_idx,
++                                kind_name,
++                            } => (*body_src_idx, kind_name.as_str()),
++                            _ => unreachable!(),
++                        };
+                         let alt_next_pos = tokens.next_pos(*pos, sec_idx + 1).unwrap_or(*pos + 1);
+                         let sym =
+                             StackSymbolV2::rule_at(primary_src, info.rule_idx, 1u8, Some(*cur_bp));
