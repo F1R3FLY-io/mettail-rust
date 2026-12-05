@@ -440,6 +440,15 @@ impl Builder<'_, '_, '_> {
         let suffix = fragment
             .get(local..)
             .ok_or(RuntimeError::Lex { byte: position.offset })?;
+        if !parser.grammar.modes[mode.0 as usize].raw {
+            let end = crate::try_skip_default_whitespace(fragment, local, |amount| {
+                self.budget.work(amount)
+            })?;
+            if end != local {
+                let offset = base.checked_add(end).ok_or(RuntimeError::InputTooLarge)?;
+                return self.jump(position.at(offset), true);
+            }
+        }
         for &(open, close) in &self.foreign_delimiters {
             self.budget.work(1)?;
             if !suffix.starts_with(open) {

@@ -1,0 +1,80 @@
+{
+  "task_id": 14798,
+  "kind": "test-only oracle correction",
+  "approval": "Root approved the raw-hole and canonical-edge assertions before this draft.",
+  "failure": {
+    "minimal_parts": [],
+    "number": 1,
+    "raw_hole": [
+      5,
+      6
+    ],
+    "actual_public_edge": [
+      5,
+      10
+    ],
+    "seed": "01f90fccb287dc9ea5358cdfd9b70dfb5db81ad2cb9c85892c3c99a8245f79a1",
+    "task_passed": 7,
+    "task_failed": 1
+  },
+  "cause": "The test used the raw hole end as the public structural edge end. The unchanged worker canonicalizes that end through trailing trivia.",
+  "source_correspondence": [
+    "runtime.rs:356 exposes the original raw TemplateHoleOccurrence.",
+    "runtime.rs:989-1012 retains the original category check and canonicalizes both structural edge endpoints.",
+    "runtime/lexical.rs:146 follows only existing trivia aliases and retains the full LexPosition."
+  ],
+  "unchanged_worker_sha256": "49ebfcf6e11cfaf6ba54e24b20c8c093f98576482f7bd32287b7d456dfa62f83",
+  "proof_reuse": [
+    "OwnedLexicalAdapter.typed_holes_are_not_text",
+    "DefaultWhitespacePrefix.raw_mode_or_hole_preserves_source",
+    "DefaultWhitespacePrefix.paid_jump_preserves_context_and_exact_offset"
+  ],
+  "edit": "Assert raw id/category/end through hole_at. Assert the canonical edge end at raw_end plus the exact suffix byte width.",
+  "preserved": [
+    "64 generated cases and saved regression",
+    "raw mode and complete mode context",
+    "source slices and non-trivia hole node",
+    "exact and one-under work, edge and state limits",
+    "all original downstream assertions"
+  ],
+  "production_change": false,
+  "proof_rerun": false,
+  "pins": {
+    "test": {
+      "path": "grammar-core/src/runtime/tests/default_whitespace.rs",
+      "sha256": "a7e6979edb7d5b8f2266af101e1c573bff21588f4bd04304e6c42569fd3236d7"
+    },
+    "worker": {
+      "path": "grammar-core/src/runtime.rs",
+      "sha256": "16234254c83893cb918ce262dbbf01f919e771f7b700f9a77e8eb9fd69f29bb5"
+    },
+    "canonical_worker": {
+      "path": "grammar-core/src/runtime/lexical.rs",
+      "sha256": "9a6ee4b5cc9ca540ca75ddfacadf24259552f5fa774e043d3feae19a680053bc"
+    },
+    "local_model": {
+      "path": "formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v",
+      "sha256": "a3e51b3e7bda59cc821b20574ed7b32035ac4c0759f7c77fe76d3e91497b6a88"
+    },
+    "local_receipt": {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/proof-before-rust.json",
+      "sha256": "b28db099c4e17debfce7b2dbd9c377b11a22596e198cef54f78b5cebb50dbb33"
+    },
+    "reused_model": {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedLexicalAdapter.v",
+      "sha256": "f69c7e8897fc945dc236d0e17da4d105ab05ec194b1a6c82d94d166d71865da1"
+    },
+    "failed_receipt": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json",
+      "sha256": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27"
+    },
+    "failed_log": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log",
+      "sha256": "8d34c2028ec1e2d7a4b373aa88eb9ccb8f6aa243156edbd3d048f664dd2b1543"
+    },
+    "failed_inputs": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-inputs.json",
+      "sha256": "b2a01e5fb12e0ddb0ba3efc3aba12abfea2d669d53e33b67450d0961b11b742e"
+    }
+  }
+}

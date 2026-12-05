@@ -1,0 +1,467 @@
+{
+  "task_id": 14798,
+  "status": "eight distinct component tests passed across retained runs",
+  "selected_passed": 8,
+  "selected_failed": 0,
+  "evidence": {
+    "r4": {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json",
+      "receipt_sha256": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27",
+      "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log",
+      "log_sha256": "8d34c2028ec1e2d7a4b373aa88eb9ccb8f6aa243156edbd3d048f664dd2b1543",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-inputs.json",
+      "inputs_sha256": "b2a01e5fb12e0ddb0ba3efc3aba12abfea2d669d53e33b67450d0961b11b742e",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "-p",
+        "prattail",
+        "-p",
+        "mettail-elab",
+        "-p",
+        "rholang-codegen",
+        "-p",
+        "rholang-runtime",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime/rholang-runtime",
+        "--lib",
+        "--no-fail-fast",
+        "--",
+        "--exact",
+        "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+        "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences",
+        "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+        "dynamic_reflection::tests::deep_dynamic_syntax_reflects_on_a_small_native_stack",
+        "dynamic_reflection::tests::holes_remain_structural_free_leaves",
+        "dynamic_reflection::tests::native_variables_are_not_reflected_as_holes_or_scalar_bytes",
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+        "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output",
+        "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+        "language_install::tests::construction_rechecks_construct_authority",
+        "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+        "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+        "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+        "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+        "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+        "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+        "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+        "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context",
+        "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_binding_roster",
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_operation_and_collection_terminals",
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_guest_mode_receipts",
+        "schema::authored_declarations_tests::ddl_token_observations_follow_append_receipts_and_unqualified_mode_variants",
+        "schema::authored_declarations_tests::ddl_token_observations_preserve_boolean_value_and_original_variant_winner",
+        "schema::authored_declarations_tests::ddl_token_observations_do_not_publish_partial_collection_metadata",
+        "schema::authored_declarations_tests::ddl_token_observations_reuse_original_simple_list_separator_roster",
+        "schema::tests::implicit_terminal_roster_matches_original_lexer_without_widening_metadata",
+        "runtime_types::tests::generated_default_prefix_matches_original_operations",
+        "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+        "runtime_types::tests::explicit_mode_entry_preserves_context_and_token_ownership",
+        "runtime::tests::lexical_session_borrows_original_nodes_and_semantic_workers",
+        "runtime::tests::lexical_template_session_preserves_fragments_and_structural_occurrences",
+        "runtime::tests::lexical_session_keeps_input_and_lexer_budget_failures",
+        "runtime::tests::lexical_session_retains_capability_revalidation",
+        "runtime_types::tests::expand_modal_primary_opener_wins_secondary_ident",
+        "--test-threads=1"
+      ],
+      "command_sha256": "87746fe6603a136de1c69c726692e9a493b638acf8fc9439d1cfc28af2117b5b",
+      "resource_policy": {
+        "memory.max": "15032385536",
+        "memory.swap.max": "0"
+      },
+      "source_unchanged": true,
+      "aggregate": {
+        "passed": 31,
+        "failed": 5,
+        "exit_code": 101,
+        "status": "failed",
+        "seconds": 916.648
+      },
+      "selected_passed": 7,
+      "selected_failed": 1,
+      "retained_passes": 7
+    },
+    "r5": {
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-check-1.json",
+      "receipt_sha256": "fda86ff0cb717ef0f0a90ffe87c8a24bee22cd203992f4d384d631eb9268f9a8",
+      "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-check-1.log",
+      "log_sha256": "227e8c4ccf4b028b98759fe450e5659a0dd274df5d40d4b9f435a0d6a7497f3d",
+      "inputs": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-inputs.json",
+      "inputs_sha256": "c58fc2ff6329c8849ece7c355accb24a0b30f6a191b8a89f1c7ad43ee031d362",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "mettail-grammar-core",
+        "-p",
+        "prattail",
+        "-p",
+        "mettail-elab",
+        "-p",
+        "rholang-codegen",
+        "-p",
+        "rholang-runtime",
+        "-p",
+        "macros",
+        "--no-default-features",
+        "--features",
+        "rholang-runtime/rholang-runtime",
+        "--lib",
+        "--test",
+        "cross_category_prefix_frame",
+        "--no-fail-fast",
+        "--",
+        "--exact",
+        "foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor",
+        "a_literal_primary_does_not_absorb_a_local_postfix_tail",
+        "isolated_prefix_preserves_floor_payload_and_span",
+        "local_prefix_keeps_postfix_outside_its_operand",
+        "inactive_floor::inactive_floor_preserves_isolated_operand_selection",
+        "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+        "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded",
+        "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+        "language_install::tests::construction_rechecks_construct_authority",
+        "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+        "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+        "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+        "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+        "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+        "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+        "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+        "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context",
+        "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+        "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+        "--test-threads=1"
+      ],
+      "command_sha256": "f5655dcb7e476405dd6b9ff6642dadbd2181dda78db2d8a980ee3d15a1f96d0e",
+      "resource_policy": {
+        "memory.max": "15032385536",
+        "memory.swap.max": "0"
+      },
+      "source_unchanged": true,
+      "aggregate": {
+        "passed": 17,
+        "failed": 4,
+        "exit_code": 101,
+        "status": "failed",
+        "seconds": 1599.398
+      },
+      "selected_passed": 1,
+      "selected_failed": 0
+    }
+  },
+  "selected_tests": [
+    {
+      "selector": "runtime_types::tests::generated_default_prefix_matches_original_operations",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r5-check-1.json"
+    },
+    {
+      "selector": "runtime_types::tests::explicit_mode_entry_preserves_context_and_token_ownership",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime::tests::lexical_session_borrows_original_nodes_and_semantic_workers",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime::tests::lexical_template_session_preserves_fragments_and_structural_occurrences",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime::tests::lexical_session_keeps_input_and_lexer_budget_failures",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime::tests::lexical_session_retains_capability_revalidation",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    {
+      "selector": "runtime_types::tests::expand_modal_primary_opener_wins_secondary_ident",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    }
+  ],
+  "properties": [
+    {
+      "selector": "runtime_types::tests::generated_default_prefix_matches_original_operations",
+      "cases": 64
+    },
+    {
+      "selector": "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+      "cases": 64
+    }
+  ],
+  "final_tested_sources": [
+    {
+      "path": "grammar-core/src/default_whitespace.rs",
+      "r4_sha256": "0a41b730d07a6b3042fb61c4352c3e5e01944e69cee61aeaf0aa18051de4b386",
+      "r5_sha256": "0a41b730d07a6b3042fb61c4352c3e5e01944e69cee61aeaf0aa18051de4b386",
+      "changed": false
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "r4_sha256": "829a12bc0ef35bf17c2cfd9bc27849572b9b8cf1db5438308e1a4b9aaad75468",
+      "r5_sha256": "829a12bc0ef35bf17c2cfd9bc27849572b9b8cf1db5438308e1a4b9aaad75468",
+      "changed": false
+    },
+    {
+      "path": "grammar-core/src/runtime/lexical.rs",
+      "r4_sha256": "9a6ee4b5cc9ca540ca75ddfacadf24259552f5fa774e043d3feae19a680053bc",
+      "r5_sha256": "9a6ee4b5cc9ca540ca75ddfacadf24259552f5fa774e043d3feae19a680053bc",
+      "changed": false
+    },
+    {
+      "path": "grammar-core/src/runtime/tests/default_whitespace.rs",
+      "r4_sha256": "a7e6979edb7d5b8f2266af101e1c573bff21588f4bd04304e6c42569fd3236d7",
+      "r5_sha256": "f11404c5da28c79c20b0325ed73f76cdacb708cd80c8fd9dd26e149cddd17a96",
+      "changed": true
+    },
+    {
+      "path": "grammar-core/src/runtime.rs",
+      "r4_sha256": "16234254c83893cb918ce262dbbf01f919e771f7b700f9a77e8eb9fd69f29bb5",
+      "r5_sha256": "16234254c83893cb918ce262dbbf01f919e771f7b700f9a77e8eb9fd69f29bb5",
+      "changed": false
+    },
+    {
+      "path": "prattail/src/runtime_types.rs",
+      "r4_sha256": "b8c0e380a81918f849c4f58ea0f5a4a21420dad138b10b4ed5be9519cb5afd23",
+      "r5_sha256": "b8c0e380a81918f849c4f58ea0f5a4a21420dad138b10b4ed5be9519cb5afd23",
+      "changed": false
+    }
+  ],
+  "correction_evidence": {
+    "plan-before-edit.json": {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/r4-hole-oracle-correction/plan-before-edit.json",
+      "sha256": "04f70f00f245236e2e9dc4b04c1c339b23e714dd458e775b54df8ba7315c2732"
+    },
+    "correction.patch": {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/r4-hole-oracle-correction/correction.patch",
+      "sha256": "e05bb604b3adb5da3da023cb8bf66118f0b297476e103aa5d61d93d97a134839"
+    },
+    "manifest.json": {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/r4-hole-oracle-correction/manifest.json",
+      "sha256": "e8c9a6100a32f258231d0b88c617efea1c95aafe7697d231aec10cfc7f852907"
+    }
+  },
+  "regression": {
+    "path": "grammar-core/proptest-regressions/runtime/tests/default_whitespace.txt",
+    "sha256": "13c8e4bdd3854f2714f660a9d29888d6c47140b10c8c490bb5217fdd24769060",
+    "seed": "01f90fccb287dc9ea5358cdfd9b70dfb5db81ad2cb9c85892c3c99a8245f79a1",
+    "minimal_parts": [],
+    "minimal_number": 1,
+    "observed_before_r5_terminal": true
+  },
+  "changed_shared_pins": [
+    {
+      "path": "grammar-core/src/runtime/tests/default_whitespace.rs",
+      "r4_sha256": "a7e6979edb7d5b8f2266af101e1c573bff21588f4bd04304e6c42569fd3236d7",
+      "r5_sha256": "f11404c5da28c79c20b0325ed73f76cdacb708cd80c8fd9dd26e149cddd17a96"
+    },
+    {
+      "path": "prattail/src/wpda_owned/engine.rs",
+      "r4_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+      "r5_sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "r4_sha256": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075",
+      "r5_sha256": "2caba4002258adfc49f3af939ad600bfd0a4cb27ac3014dcf5da44e2d0c7e3d9"
+    }
+  ],
+  "separate_parent14792_results": [
+    {
+      "selector": "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "dynamic_reflection::tests::deep_dynamic_syntax_reflects_on_a_small_native_stack",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "dynamic_reflection::tests::holes_remain_structural_free_leaves",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "dynamic_reflection::tests::native_variables_are_not_reflected_as_holes_or_scalar_bytes",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output",
+      "r4": [
+        "ok"
+      ],
+      "r5": []
+    },
+    {
+      "selector": "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::construction_rechecks_construct_authority",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+      "r4": [
+        "FAILED"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+      "r4": [
+        "FAILED"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+      "r4": [
+        "FAILED"
+      ],
+      "r5": [
+        "FAILED"
+      ]
+    },
+    {
+      "selector": "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context",
+      "r4": [
+        "FAILED"
+      ],
+      "r5": [
+        "ok"
+      ]
+    },
+    {
+      "selector": "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication",
+      "r4": [
+        "ok"
+      ],
+      "r5": [
+        "ok"
+      ]
+    }
+  ],
+  "limits": [
+    "Seven tests passed in R4. The image-prefix property passed after its test-only hole oracle correction in R5.",
+    "The six component paths retain exact R4 hashes except for the corrected test. Shared dependency changes are listed separately.",
+    "Original implementation hashes and proof-before-Rust inputs remain unchanged.",
+    "The raw hole span and public canonical edge endpoint are distinct observations of the unchanged structural_hole_edge worker.",
+    "The two generated properties configure 64 cases. The R4 regression seed remains in the correction plan.",
+    "No complete current-tree rerun or parent source-publication completion is claimed.",
+    "The image lexer has no cancellation callback. No cancellation result is claimed.",
+    "Final tracker verification remains deferred until all M1 tasks are claimed_done."
+  ]
+}

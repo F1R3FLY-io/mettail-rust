@@ -1,0 +1,95 @@
+{
+  "task_id": 14798,
+  "public_id": "mettail-m1-image-default-whitespace",
+  "agent_id": "codex-m1-default-whitespace",
+  "status": "passed",
+  "checked_at": "2026-12-04T22:29:00.028189+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v",
+  "source_sha256": "a3e51b3e7bda59cc821b20574ed7b32035ac4c0759f7c77fe76d3e91497b6a88",
+  "input_manifest_sha256": "4c648a137d97a9831ca44442f281dac8c2d0f9dab82d1ad3d6a4940fc315d125",
+  "runner_sha256": "c3cd9cb1222a5fe47b570ea7bd12064f760cae4dc530bee40212a35e293a5029",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p636837-i193439376.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "repeated_original_passes_complete",
+    "complete_prefix_preserves_bytes_and_boundary",
+    "original_pass_stops_exactly_at_boundary",
+    "raw_mode_or_hole_preserves_source",
+    "successful_paid_scan_has_complete_suffix",
+    "paid_jump_preserves_context_and_exact_offset",
+    "failed_scan_or_edge_never_publishes",
+    "guarded_connection_does_not_debit_or_move"
+  ],
+  "closed_assumptions": 8,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar/DefaultWhitespacePrefix.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.565,
+      "log": "attempt-4-command-1.log",
+      "log_sha256": "0a185a0babcae88cd775fef900ea0f75aac4537be4b2da1f592fee0313fbff20"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar/DefaultWhitespaceAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.815,
+      "log": "attempt-4-command-2.log",
+      "log_sha256": "7c97b18da34e49eb514d1cad5901f51c328894ece2ffd401a7bec2d34c3040ac"
+    },
+    {
+      "role": "kernel",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "RuntimeGrammar.DefaultWhitespacePrefix"
+      ],
+      "exit_code": 0,
+      "seconds": 12.335,
+      "log": "attempt-4-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "log": "attempt-4.log",
+  "error": null,
+  "elapsed_seconds": 13.716,
+  "log_sha256": "40f627b170113021a886232495f379439922fc0c37db0b3a0c91ba463a0f2ee7",
+  "object_sha256": "6605d77cd12bc81e5491989a60a6e66fea24148c0408c55985d4407d7264439f"
+}

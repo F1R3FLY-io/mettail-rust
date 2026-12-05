@@ -1,0 +1,32 @@
+{
+  "task_id": 14798,
+  "kind": "test-only correction",
+  "progress": 32080,
+  "path": "grammar-core/src/runtime/tests/default_whitespace.rs",
+  "base_sha256": "a7e6979edb7d5b8f2266af101e1c573bff21588f4bd04304e6c42569fd3236d7",
+  "output_sha256": "f11404c5da28c79c20b0325ed73f76cdacb708cd80c8fd9dd26e149cddd17a96",
+  "patch": "correction.patch",
+  "patch_sha256": "e05bb604b3adb5da3da023cb8bf66118f0b297476e103aa5d61d93d97a134839",
+  "plan": "plan-before-edit.json",
+  "plan_sha256": "04f70f00f245236e2e9dc4b04c1c339b23e714dd458e775b54df8ba7315c2732",
+  "required_rerun": {
+    "selector": "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+    "expected_tests": 1,
+    "cases": 64,
+    "saved_regression": "01f90fccb287dc9ea5358cdfd9b70dfb5db81ad2cb9c85892c3c99a8245f79a1"
+  },
+  "checks": {
+    "rustfmt": "passed",
+    "git_apply_check": "passed",
+    "cargo": "not run"
+  },
+  "production_unchanged": true,
+  "proofs_unchanged": true,
+  "immutable_r4_receipt": {
+    "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json",
+    "sha256": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27"
+  },
+  "retained_r4_task_passes": 7,
+  "completion_status": "pending corrected property result and required completion commit",
+  "finalization_readiness": "Updated finalization/input.json. Original R4 inputs and receipts remain unchanged."
+}

@@ -1,0 +1,10 @@
+From RuntimeGrammar Require Import DefaultWhitespacePrefix.
+Import DefaultWhitespacePrefix.DefaultWhitespacePrefix.
+Print Assumptions repeated_original_passes_complete.
+Print Assumptions complete_prefix_preserves_bytes_and_boundary.
+Print Assumptions original_pass_stops_exactly_at_boundary.
+Print Assumptions raw_mode_or_hole_preserves_source.
+Print Assumptions successful_paid_scan_has_complete_suffix.
+Print Assumptions paid_jump_preserves_context_and_exact_offset.
+Print Assumptions failed_scan_or_edge_never_publishes.
+Print Assumptions guarded_connection_does_not_debit_or_move.

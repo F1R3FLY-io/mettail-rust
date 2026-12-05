@@ -1100,18 +1100,10 @@ fn expand_lex_node_impl<'a, T: Clone>(
     let mut pos = start;
     let (mode, mut accepts) = loop {
         if pos < bytes.len() && !is_raw(resolve_mode(pos)) {
-            {
-                let result = skip_whitespace_simd(bytes, pos, 0, 0);
-                pos = result.pos;
-            }
-            while pos < bytes.len() && bytes[pos] >= 0x80 {
-                match decode_char_at(input, pos) {
-                    Some((ch, ch_len)) if ch.is_whitespace() => {
-                        pos += ch_len;
-                    },
-                    _ => break,
-                }
-            }
+            pos = mettail_grammar_core::try_skip_default_whitespace(input, pos, |_| {
+                Ok::<(), std::convert::Infallible>(())
+            })
+            .unwrap_or_else(|never| match never {});
         }
 
         if pos >= bytes.len() {
@@ -2238,10 +2230,7 @@ pub fn lex_stream_core_modal<'a, T: Clone>(
     Ok((stream, eof_pos))
 }
 
-#[inline(always)]
-pub fn is_whitespace(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | b'\r')
-}
+pub use mettail_grammar_core::is_default_ascii_whitespace as is_whitespace;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // AL03: SIMD-accelerated whitespace skipping (feature = "simd-whitespace")
@@ -3289,6 +3278,89 @@ mod tests {
 
     fn toy_to_kind(t: &crate::automata::TokenKind) -> crate::automata::TokenKind {
         t.clone()
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config::with_cases(64))]
+
+        #[test]
+        fn generated_default_prefix_matches_original_operations(
+            parts in proptest::collection::vec(
+                proptest::sample::select(vec![" ", "\t", "\n", "\r", "\u{85}", "\u{a0}", "\u{2003}", "\u{3000}"]),
+                0..32,
+            ),
+        ) {
+            use proptest::prelude::*;
+            let layout = format!(" \u{2003}\t{}\u{a0} ", parts.concat());
+            let input = format!("{layout}a");
+            let expected: usize = input.chars().take_while(|character| {
+                if character.is_ascii() {
+                    matches!(*character, ' ' | '\t' | '\n' | '\r')
+                } else {
+                    character.is_whitespace()
+                }
+            }).map(char::len_utf8).sum();
+            prop_assert_eq!(expected, layout.len());
+            let mut original = 0;
+            loop {
+                let before = original;
+                original = skip_whitespace_simd(input.as_bytes(), original, 0, 0).pos;
+                while original < input.len() && input.as_bytes()[original] >= 0x80 {
+                    match decode_char_at(&input, original) {
+                        Some((character, width)) if character.is_whitespace() => original += width,
+                        _ => break,
+                    }
+                }
+                if original == before { break; }
+            }
+            prop_assert_eq!(original, expected);
+            let mut widths = Vec::new();
+            let mut remaining = expected;
+            let paid = mettail_grammar_core::try_skip_default_whitespace(&input, 0, |width| {
+                remaining = remaining.checked_sub(width).ok_or(())?;
+                widths.push(width);
+                Ok::<(), ()>(())
+            });
+            prop_assert_eq!(paid, Ok(expected));
+            prop_assert_eq!(remaining, 0);
+            prop_assert_eq!(widths, layout.chars().map(char::len_utf8).collect::<Vec<_>>());
+            let mut short = expected - 1;
+            let refused = mettail_grammar_core::try_skip_default_whitespace(&input, 0, |width| {
+                short = short.checked_sub(width).ok_or(())?;
+                Ok::<(), ()>(())
+            });
+            prop_assert_eq!(refused, Err(()));
+            for control in ['\u{b}', '\u{c}', '\0', 'x', '中'] {
+                let source = format!("{layout}{control} ");
+                let end = mettail_grammar_core::try_skip_default_whitespace(&source, 0, |_| Ok::<(), ()>(()));
+                prop_assert_eq!(end, Ok(expected));
+            }
+            let ordinary_map = vec![0; input.len()];
+            let ordinary = expand_lex_node_modal(
+                &input, 0, &ordinary_map, &toy_cc, &toy_dnext, &toy_isacc,
+                &toy_alts, &toy_to_kind, &|_| false, &toy_stream_none, true,
+            ).expect("complete mixed default prefix");
+            prop_assert_eq!(ordinary.byte_start, expected);
+            prop_assert_eq!(ordinary.edges.len(), 1);
+            prop_assert_eq!(&ordinary.edges[0].kind, &crate::automata::TokenKind::Ident);
+            prop_assert_eq!(ordinary.edges[0].end_byte, input.len());
+            let raw_map = vec![1; input.len()];
+            let raw = expand_lex_node_modal(
+                &input, 0, &raw_map, &toy_cc, &toy_dnext, &toy_isacc,
+                &toy_alts, &toy_to_kind, &|_| true, &toy_stream_none, true,
+            ).expect("original raw guest bytes");
+            prop_assert_eq!(raw.byte_start, 0);
+            prop_assert_eq!(raw.edges.len(), 1);
+            prop_assert_eq!(&raw.edges[0].kind, &tk("GuestChunk"));
+            prop_assert_eq!(raw.edges[0].end_byte, input.len());
+            let eof_map = vec![0; layout.len()];
+            let eof = expand_lex_node_modal(
+                &layout, 0, &eof_map, &toy_cc, &toy_dnext, &toy_isacc,
+                &toy_alts, &toy_to_kind, &|_| false, &toy_stream_none, true,
+            ).expect("mixed layout EOF");
+            prop_assert_eq!(eof.byte_start, layout.len());
+            prop_assert!(eof.edges.is_empty());
+        }
     }
 
     proptest::proptest! {

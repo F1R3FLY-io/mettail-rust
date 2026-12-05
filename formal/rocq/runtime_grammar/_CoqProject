@@ -26,6 +26,7 @@ theories/ForestTermination.v
 theories/ZeroSpanCertificate.v
 theories/CaptureArity.v
 theories/LexerModeOwnership.v
+theories/DefaultWhitespacePrefix.v
 theories/ResourceBounds.v
 theories/SemanticIdentity.v
 theories/CapabilitySeparation.v

@@ -1,0 +1,44 @@
+{
+  "task_id": 14798,
+  "public_id": "mettail-m1-image-default-whitespace",
+  "runner_sha256": "c3cd9cb1222a5fe47b570ea7bd12064f760cae4dc530bee40212a35e293a5029",
+  "durable_inputs": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v",
+      "filename": "DefaultWhitespacePrefix.v",
+      "sha256": "63379fc6a04d15e3c6d51f1bf72b3220a7a6b7414692bd8ffb8d8f2a5840d900"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/DefaultWhitespaceAssumptions.v",
+      "filename": "DefaultWhitespaceAssumptions.v",
+      "sha256": "0a131cf7eca1826c514861666d0b3df2ff8de1fcdc489dac9c3387a3cd905a38"
+    }
+  ],
+  "local_sources": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v",
+      "filename": "DefaultWhitespacePrefix.v",
+      "sha256": "63379fc6a04d15e3c6d51f1bf72b3220a7a6b7414692bd8ffb8d8f2a5840d900"
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/evidence/20261204-default-whitespace-r1/DefaultWhitespaceAssumptions.v",
+      "filename": "DefaultWhitespaceAssumptions.v",
+      "sha256": "0a131cf7eca1826c514861666d0b3df2ff8de1fcdc489dac9c3387a3cd905a38"
+    }
+  ],
+  "declarations": [
+    "repeated_original_passes_complete",
+    "complete_prefix_preserves_bytes_and_boundary",
+    "original_pass_stops_exactly_at_boundary",
+    "raw_mode_or_hole_preserves_source",
+    "successful_paid_scan_has_complete_suffix",
+    "paid_jump_preserves_context_and_exact_offset",
+    "failed_scan_or_edge_never_publishes",
+    "guarded_connection_does_not_debit_or_move"
+  ],
+  "project_dependencies": [],
+  "limits": {
+    "memory_bytes": 536870912,
+    "swap_bytes": 0
+  }
+}

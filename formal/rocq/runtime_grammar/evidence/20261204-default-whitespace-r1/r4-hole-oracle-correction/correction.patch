@@ -1,0 +1,15 @@
+--- a/grammar-core/src/runtime/tests/default_whitespace.rs
++++ b/grammar-core/src/runtime/tests/default_whitespace.rs
+@@ -121,8 +121,11 @@
+         let template = parser.lexical_template_session(&pieces, &holes).expect("fragment layout and hole");
+         let hole_position = LexPosition::START.at(prefix.len());
+         prop_assert_eq!(template.canonical_position(LexPosition::START), hole_position);
++        let raw_hole = template.hole_at(hole_position.offset).expect("raw typed hole");
++        prop_assert_eq!((raw_hole.id, raw_hole.category, raw_hole.end), (0, Some(CategoryId(0)), prefix.len() + 1));
+         let hole = template.structural_hole_edge(0, hole_position).expect("original typed hole");
+-        prop_assert_eq!((hole.id, hole.category, hole.start, hole.end), (0, CategoryId(0), hole_position, hole_position.at(prefix.len() + 1)));
++        prop_assert_eq!((hole.id, hole.category, hole.start, hole.end), (0, CategoryId(0), hole_position, hole_position.at(raw_hole.end + suffix.len())));
++        prop_assert_eq!(template.canonical_position(hole_position.at(raw_hole.end)), hole.end);
+         prop_assert!(template.node(hole_position).expect("hole node").trivia.is_none());
+         prop_assert_eq!(template.input_slice(prefix.len(), prefix.len() + 1), None);
+         prop_assert_eq!(template.canonical_position(hole.end), LexPosition::START.at(prefix.len() + 1 + suffix.len()));

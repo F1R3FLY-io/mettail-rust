@@ -1,0 +1,84 @@
+{
+  "task_id": 14798,
+  "production_base_inputs": [
+    {
+      "path": "prattail/src/runtime_types.rs",
+      "sha256": "9da2e5851143cbbeb9d1349e19fbdd79ffeb0936a6cc088309080507f1199689",
+      "anchors": "expand_lex_node_impl:1091-1118; is_whitespace:2242; skip_whitespace_scalar:2345",
+      "connection": "Move the exact four-byte predicate to the shared lower helper. Replace only the DAG default-prefix block. Existing SIMD/scalar callers keep the old public predicate path."
+    },
+    {
+      "path": "grammar-core/src/runtime/lexical.rs",
+      "sha256": "0d42817edceda734fd96c32fca72be4e8c31277e66d8db9e8ee9a3c897a0cfa2",
+      "anchors": "Builder::expand:373, structural hole:423, current fragment:426, Builder::jump:356, Budget::work:266",
+      "connection": "After the hole check, use only the current fragment and active mode raw flag. Debit work per consumed unit. Use position.at and existing jump(..., true) after success."
+    },
+    {
+      "path": "prattail/src/automata/codegen.rs",
+      "sha256": "a0cddf517c1e5fa944e65326e9c36d62ffc099b16d1773c30509b44b236d81b4",
+      "anchors": "write_modal_lex_functions:3640, raw guard:3663, Unicode fallback:3673",
+      "connection": "Original generated-loop policy supplies the complete mixed-prefix behavior. This file remains unchanged."
+    },
+    {
+      "path": "prattail/src/automata/utf8.rs",
+      "sha256": "9c0f11165ef494701b8736efd7c06b33ec37f46882a8c308593bab6d8634b1ca",
+      "anchors": "decode_char_at",
+      "connection": "Valid UTF-8 decode and exact byte width remain a source premise. No Unicode table changes."
+    },
+    {
+      "path": "grammar-core/src/runtime.rs",
+      "sha256": "98b23eca2848b32594734d7dcfac179f3d5405d899965e33bd2c98c7724970ed",
+      "anchors": "lexical_session:477; lexical_template_session:497; integer_grammar; lexical session controls",
+      "connection": "Retain the original session builder, template fragment and typed-hole representation. Use its existing fixture for the new property."
+    },
+    {
+      "path": "grammar-core/src/lib.rs",
+      "sha256": "f408b10b21222381512fd9ab597722432777e02ab6a9336d55078f5f098fdc29",
+      "anchors": "shared helper export",
+      "connection": "Expose the same lower helper to the image lexer and original DAG scanner."
+    }
+  ],
+  "reused_models": [
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LexerModeOwnership.v",
+      "sha256": "a909d9791c2b942c6b83529430111ed87c1835ddb9822f310bca262667e98942",
+      "laws": [
+        "EntryContext.raw_mode_preserves_layout",
+        "EntryContext.ordinary_mode_skips_layout",
+        "EntryContext.ordinary_token_keeps_context",
+        "EntryContext.completion_requires_original_context"
+      ],
+      "provenance": "docs/design/test-framework.md:2543 records sixteen checked mode claims. The original terminal check logs were not recovered. No new foundation check is claimed."
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedLexicalAdapter.v",
+      "sha256": "f69c7e8897fc945dc236d0e17da4d105ab05ec194b1a6c82d94d166d71865da1",
+      "laws": [
+        "accepted_order",
+        "accepted_exactly_original",
+        "original_ordinal_retained",
+        "refutations_remain_observable",
+        "dense_lookup_preserves_context",
+        "distinct_contexts_are_distinct_positions",
+        "admission_covers_all_storage",
+        "typed_holes_are_not_text"
+      ],
+      "provenance": "Task8514 progress14699 records eight claims checked with coqc and coqchk before Rust. Exact current source matches prior commit40776a2970184f010a61ec212cd224771218e660. Original terminal logs were not recovered."
+    },
+    {
+      "path": "formal/rocq/runtime_grammar/theories/LexicalSurvivorAdapter.v",
+      "sha256": "32c288dea12c86f57d3b5117df83069805195d12abffe06e11e6882edb6ca821",
+      "laws": [
+        "unequal_contexts_are_distinct_positions",
+        "completed_child_preserves_exact_connection_context",
+        "resource_exhaustion_never_refutes_a_branch",
+        "successful_reservation_is_bounded",
+        "insufficient_reservation_is_explicit"
+      ],
+      "provenance": "Reuse the unchanged full-context, resource-failure and checked-reservation laws. The new local gate does not recheck this foundation."
+    }
+  ],
+  "local_model_sha256": "a3e51b3e7bda59cc821b20574ed7b32035ac4c0759f7c77fe76d3e91497b6a88",
+  "proof_receipt_sha256": "b28db099c4e17debfce7b2dbd9c377b11a22596e198cef54f78b5cebb50dbb33",
+  "rust_started": false
+}

@@ -1,0 +1,50 @@
+{
+  "tasks": {
+    "14800": {
+      "expected_tests": 8,
+      "selectors": [
+        "foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor",
+        "a_literal_primary_does_not_absorb_a_local_postfix_tail",
+        "isolated_prefix_preserves_floor_payload_and_span",
+        "local_prefix_keeps_postfix_outside_its_operand",
+        "inactive_floor::inactive_floor_preserves_isolated_operand_selection",
+        "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+        "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded"
+      ]
+    },
+    "14798": {
+      "expected_tests": 1,
+      "selectors": [
+        "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits"
+      ],
+      "retained_passes": 7,
+      "retained_receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    },
+    "14792": {
+      "expected_tests": 12,
+      "selectors": [
+        "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+        "language_install::tests::construction_rechecks_construct_authority",
+        "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+        "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+        "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+        "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+        "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+        "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+        "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+        "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context",
+        "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication"
+      ],
+      "retained_passes": 8,
+      "retained_receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json"
+    }
+  },
+  "expected_tests": 21,
+  "source_paths": 152,
+  "status": "reviewed-applied-ready-for-source-freeze",
+  "runner": "formal/rocq/rewrite_extension/evidence/20261204-nominal-free-transport-r1/check.py",
+  "package_graph": "Existing five packages plus macros with the same namespaced runtime feature.",
+  "policy": "One job,14GiB,no swap. Preserve prior passing source-view and raw-reflection controls. Do not execute8997 before14785claimed_done."
+}

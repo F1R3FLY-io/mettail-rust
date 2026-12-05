@@ -1,0 +1,10 @@
+{
+  "actor_id": "codex-mcp-client",
+  "created_at": "2026-09-25T15:47:48.830915Z",
+  "id": 14699,
+  "item_id": 8514,
+  "note": "8514 bulk implementation underway in parallel: original transition routing, exact retained token-kind producer/consumer, semantic action composition, and root-owned source adapter. Source adapter implemented over original RuntimeLexicalSession and LatticeTokenSource, with checked storage census, full LexPosition identities, original edge ordinals/evidence, and structural holes separate from text. LogicalEoiObservation17, OwnedLexicalAdapter8, TokenKindBindingObservation6, OwnedActionAdapter10 laws coqc+coqchk PASS under3G before corresponding nontrivial Rust. Actual source integration tests now running. Concrete outstanding Regex admission gap: shared authored infix projection currently refuses nonassoc, and PConcat juxtaposition needs original leading-category routing plus existing core precedence predicate/production provenance (not a fabricated operator). Existing UnaryPostfixPrecedence/JuxtapositionPrecedence models and runtime predicate are reuse sources. These remain8514 demo blockers, not a new exploratory campaign; no Regex/fullengine completion claim. Required action span context and missing original query metadata remain to connect.",
+  "percent": null,
+  "provenance": "agent_write",
+  "session_id": null
+}

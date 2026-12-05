@@ -1,0 +1,65 @@
+{
+  "task_id": 14798,
+  "public_id": "mettail-m1-image-default-whitespace",
+  "agent_id": "codex-m1-default-whitespace",
+  "status": "failed",
+  "checked_at": "2026-12-04T22:27:44.859780+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/runtime_grammar/theories/DefaultWhitespacePrefix.v",
+  "source_sha256": "b7404e90d6bde8e18c6fb454db107be924305b71456010015497ae6ab7fc9233",
+  "input_manifest_sha256": "0582e5ed0d3f1ca144a1c52010f7367f744ff2a1377b1b28379b8758ec32eba5",
+  "runner_sha256": "c3cd9cb1222a5fe47b570ea7bd12064f760cae4dc530bee40212a35e293a5029",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p633653-i193439234.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystems": [
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix",
+        "type": "ext2/ext3"
+      },
+      {
+        "path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "checked_path": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix",
+        "type": "ext2/ext3"
+      }
+    ]
+  },
+  "required_outer_command": "systemd-run --user --scope -p MemoryMax=536870912 -p MemorySwapMax=0 -p TasksMax=32",
+  "project_dependencies": [],
+  "declarations": [
+    "repeated_original_passes_complete",
+    "complete_prefix_preserves_bytes_and_boundary",
+    "original_pass_stops_exactly_at_boundary",
+    "raw_mode_or_hole_preserves_source",
+    "successful_paid_scan_has_complete_suffix",
+    "paid_jump_preserves_context_and_exact_offset",
+    "failed_scan_or_edge_never_publishes",
+    "guarded_connection_does_not_debit_or_move"
+  ],
+  "closed_assumptions": 0,
+  "closed_assumptions_scope": "local-assumptions command only",
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar",
+        "RuntimeGrammar",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/default-whitespace-prefix/build/proof-work/RuntimeGrammar/DefaultWhitespacePrefix.v"
+      ],
+      "exit_code": 1,
+      "seconds": 0.365,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "b50c4313b18e53bfddcd7c5193bf2196763d96f4de5b0342bb2e2d02f91c7370"
+    }
+  ],
+  "log": "attempt-1.log",
+  "error": "The local-model command failed with exit code 1.",
+  "elapsed_seconds": 0.365,
+  "log_sha256": "06ac7a7e040cbea41a1aecd9bacc34dd1075e07c425518f3a3badeae70818b4d"
+}

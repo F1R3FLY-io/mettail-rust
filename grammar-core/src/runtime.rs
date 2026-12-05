@@ -2334,6 +2334,8 @@ fn evaluate_operator(operator: &str, inputs: &[DynamicValue]) -> Result<DynamicV
 
 #[cfg(test)]
 mod tests {
+    mod default_whitespace;
+
     use super::*;
     use crate::{
         BuiltinToken, Carrier, Category, ConstructorId, EngineTables, FieldSource, IndexWidth,
