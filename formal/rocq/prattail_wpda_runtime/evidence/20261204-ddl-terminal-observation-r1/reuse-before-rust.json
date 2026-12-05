@@ -1,0 +1,276 @@
+{
+  "task": 14799,
+  "public_id": "mettail-m1-ddl-terminal-observations",
+  "owner": "codex-m1-ddl-terminals",
+  "status": "reviewed-reuse-local-elaboration-passed-canonical-gate-pending",
+  "base_commit": "fe5f91f0a27f4373c4e29e3879a29b80fc50abe9",
+  "archive": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+    "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+    "limit": "Archived source/object inventory. Separate historical checker logs were not recovered for every model. No new execution is claimed."
+  },
+  "models": [
+    {
+      "model": "TokenKindBindingObservation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TokenKindBindingObservation.v",
+      "sha256": "325776099e03bb6a46745422cd4cb4e33f4f2c3adceef102ab578595843c5e5b",
+      "archive_source_matches": true,
+      "archive_object_sha256": "c6d5664c2b737906672926d9f3c08d39d7baedc6c6b06ef0c5d7c2ed6f08c3b7",
+      "laws": [
+        "exact_append_site_observation",
+        "selected_terminal_uses_original_writer",
+        "boolean_terminal_collision_uses_payload"
+      ],
+      "premise_limit": "Reuse the exact selected writer and append site. No lexer equivalence is inferred."
+    },
+    {
+      "model": "StructuralTerminalRoster",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/StructuralTerminalRoster.v",
+      "sha256": "6547807b8dba0c613f0f5af99bc7b9676181671453080752743d1c8d1c544ad2",
+      "archive_source_matches": true,
+      "archive_object_sha256": "88d9d4dce27eafc0a7012f5576b3b59bbec2d6af71b2080e31ca61095a6d5eb0",
+      "laws": [
+        "prior_ids_are_unchanged",
+        "exact_append_site_pairs_definition_and_observation"
+      ],
+      "premise_limit": "The built-in/custom prefix remains. Literal IDs can change. Seven-member completeness does not prove conditional binder/native completeness."
+    },
+    {
+      "model": "TokenDeclarationProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TokenDeclarationProjection.v",
+      "sha256": "48ec7436e4b8e0a0f4a55a0f1227370e1249821967c9253962a1ecd25909ef54",
+      "archive_source_matches": true,
+      "archive_object_sha256": "1765c8980b86797577c64312912ce51ef1a8e61518dd138d29513b9756bea856",
+      "laws": [
+        "same_worker_preserves_state_and_reader_trace",
+        "execution_position_uses_its_source_receipt",
+        "append_order_does_not_reorder_writer",
+        "missing_writer_row_has_no_fallback",
+        "display_name_and_decoder_are_not_inputs"
+      ],
+      "premise_limit": "Keep exact source order and the current reader/writer bodies."
+    },
+    {
+      "model": "SeparatedTerminalObservation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SeparatedTerminalObservation.v",
+      "sha256": "2c18343f4711eca4c9804ab9ed097aaa182075b3f05d522f253f9aa07aa11c02",
+      "archive_source_matches": true,
+      "archive_object_sha256": "eed078f5d4a71d4991239e0f1707fff667d8795cc49b976b924135fb9fc20ed4",
+      "laws": [
+        "admitted_list_source_observation_is_original",
+        "original_optional_key_value_presence_is_preserved",
+        "terminal_empty_spelling_is_not_separator_empty_gate",
+        "original_source_order_precedes_sort_and_dedup",
+        "identical_observations_use_identical_normalized_roster"
+      ],
+      "premise_limit": "The source-shape theorem covers direct nonbinding List(Base) only. Generic emission laws do not establish new source projections."
+    },
+    {
+      "model": "BinderPresenceProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/BinderPresenceProjection.v",
+      "sha256": "bc87f666a04aa2c6ca23b232077b67023162cad3f9707b4e759b65dcf5a8f262",
+      "archive_source_matches": true,
+      "archive_object_sha256": "b5e910d8cd78235af80aa7b9df221725bb06b7470be41e4f2f88fbf04487df73",
+      "laws": [
+        "reader_scan_is_original_scan",
+        "successful_scan_is_original_recursive_predicate",
+        "rule_combines_both_original_predicates",
+        "successful_language_is_original_any"
+      ],
+      "premise_limit": "Use the actual reader scan over context and legacy items, including ordered Optional leaves."
+    },
+    {
+      "model": "CollectionDeclarationProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/CollectionDeclarationProjection.v",
+      "sha256": "cf7c6689ea9661ef09b243525dfa94d96c15fd05f5ede6886331dc8da08ef591",
+      "archive_source_matches": true,
+      "archive_object_sha256": "89d40c09b5c345c0fc87e5f03152aaf83a044636498bf9091f56dee0a8e645a0",
+      "laws": [
+        "defaults_relocation_preserves_every_field",
+        "explicit_empty_and_absent_key_separator_are_not_defaulted",
+        "collection_recipe_materialization_is_reused"
+      ],
+      "premise_limit": "Reuse defaults and exact overrides. Recipe materialization requires the original opener trim/split observation."
+    },
+    {
+      "model": "AuthoredRuleStoreProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AuthoredRuleStoreProjection.v",
+      "sha256": "a17d5598960819fdad645e3e6e808b9f9aa17bb5bd94aaf1c8a608b3f8530cda",
+      "archive_source_matches": true,
+      "archive_object_sha256": "d54c00759142411c7d3c3b4fcdf8017cfa91612f5ebd9bed01f8ddfe8554c71a",
+      "laws": [
+        "captured_parameter_observation",
+        "captured_parameter_sequence",
+        "captured_syntax_sequence",
+        "captured_operation_observation",
+        "captured_type_observation",
+        "operation_source_and_alias_identity"
+      ],
+      "premise_limit": "Use captured roots at exact term ordinals. Do not reconstruct source handles or alias identity."
+    },
+    {
+      "model": "SyntheticRuleProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SyntheticRuleProjection.v",
+      "current_sha256": "fe116685de747fdf12499e7db02dfc7a0c65bda7ef19a182940b5c2f25c4a728",
+      "checked_snapshot_revision": "d13497df3555a7ff2b6bdead12a11b6dbaf9796f^",
+      "checked_snapshot_path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/reused/SyntheticRuleProjection.checked.v",
+      "checked_snapshot_sha256": "479b90f6a972b7a38bd673ae1425595b1c89e6bbd984a0bf10bc5de058190e3e",
+      "archive_object_sha256": "a30ef88c11afa88a5f6d85c808f0a72bd122da3eea9d1b060f11360c369adee3",
+      "laws": [
+        "materialize_collection"
+      ],
+      "premise_limit": "The current file adds TokenKind materialization. Collection definitions and this theorem are unchanged. The archived object does not check the current whole file."
+    },
+    {
+      "model": "GuestModeDescriptorProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/GuestModeDescriptorProjection.v",
+      "sha256": "7e2324ca5f3b34a5102c952c4b07bc9573714a13339d84fb59e86691f656c192",
+      "receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+      "receipt_dependency_matches": true,
+      "laws": [
+        "original_guest_descriptor_relocation",
+        "first_matching_token_without_push_stops_lookup",
+        "first_matching_mode_controls_output"
+      ],
+      "premise_limit": "Keep the original token/mode association. No lexer or payload reconstruction claim."
+    }
+  ],
+  "receipts": [
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261203-source-producer-amendment-r1/proof-before-rust.json",
+      "sha256": "20d73f164fafde7c4c993a868e445bcea9da861bcdd22cb91b3281ae7d40e4b4",
+      "status": "passed",
+      "source": "formal/rocq/rewrite_extension/theories/InstalledSourceProducerAmendment.v",
+      "source_sha256": "8aae796d4df92f921601472febef409cd0eb628f28c4ed876f6b2f5956d63e90"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261203-owned-guest-predicate-source-r1/proof-before-rust.json",
+      "sha256": "ae29a51b85f1b9e1817ca2a217161c6945c10ff6d130f3f598dd66a81164d660",
+      "status": "passed",
+      "source": "formal/rocq/prattail_wpda_runtime/theories/OwnedGuestPredicateSource.v",
+      "source_sha256": "d1f14ab6691f0cdbd2b71a6dd172878f9d944af64971682b3d6612e4819936a0"
+    },
+    {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-installed-mlam-source-r1/terminal-roster-r7/reuse-before-edit.json",
+      "sha256": "64a184e1c7c15cc420a2696c384eb9394af5ef992fcd2aaa6b4dca544f947157",
+      "status": "prior-reuse-record",
+      "source": null,
+      "source_sha256": null
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "mettail-elab/src/schema/token_observations.rs",
+      "sha256": "e952f331842047618ab56535ad99cb7f54521e53e9ff68232f9ec492bf275b69"
+    },
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "sha256": "e9555be40c8f85c7ff0d704dc7559874c4ffaab0f393fd2755145a60863fb34a"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_capture.rs",
+      "sha256": "21105aa199d61bbfa37e7e5291fc0a61bc901ed98d8f3ccaa5badba958e2957e"
+    },
+    {
+      "path": "mettail-elab/src/schema/authored_declarations_tests.rs",
+      "sha256": "e75b39014c883bf2bc0f441ee29f6571f5f1985f8defa285ea32db1c3853aed4"
+    },
+    {
+      "path": "macros/src/gen/syntax/parser/prattail_bridge.rs",
+      "sha256": "a81168a0d1c0e5da68b0e261d60d32fbb8a651b77d4a4975b4ccce9e6a8942f4"
+    },
+    {
+      "path": "prattail/src/pipeline/state.rs",
+      "sha256": "bdf5b8a1926d18ad2d65249d89098ac465b6d12b421184254735d19666dc2f8e"
+    },
+    {
+      "path": "prattail/src/syntax_item.rs",
+      "sha256": "65e9f142a743dba7789601500fb4ccb4c711fbc81b3b569a22699165b5d48c4e"
+    },
+    {
+      "path": "prattail/src/lexer.rs",
+      "sha256": "8cae1988e4f36817cf8922e0fe0e27ae3b8a28504a2f82e4ec3681ecd5961289"
+    },
+    {
+      "path": "prattail/src/token_declarations.rs",
+      "sha256": "6b7b33cf2fd60eff1d090cc7fbd305555bb5a21517a57e73b8cf934b3dcc5341"
+    },
+    {
+      "path": "prattail/src/wpda_owned/token_bindings.rs",
+      "sha256": "591a8e905865a1f598b4ca2b5cc3199497fc507370450fc7b07f9db28196a250"
+    },
+    {
+      "path": "prattail/src/grammar_core_bridge.rs",
+      "sha256": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored.rs",
+      "sha256": "52ad8921b4b4160d01645e3f5e4551ae735dd42875e7bb0e19acde089c179e5b"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/collection.rs",
+      "sha256": "3c76aa409dbf160bd1380a838d7583ef50437ad5570e5e221a20fb8b2f1dcc14"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored_synthesis.rs",
+      "sha256": "2b49173f322c3dabb84c541b105cd90da6511c8ab0fafb3a1358cd7a3043a8fd"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/synthetic.rs",
+      "sha256": "aa3e181afb41fc9cdf03ecdc85020066497efba596f9a7edbd1a83276c76d786"
+    },
+    {
+      "path": "grammar-core/src/term_param_walk.rs",
+      "sha256": "78f0a51a5c0923b5d0d8609c1fdbaac03426de0c0bb92430639b619a427f444f"
+    },
+    {
+      "path": "grammar-core/src/collection_declaration.rs",
+      "sha256": "1c198a70a718692d8cbbac90f44bb269a633ef69979a732a75332cacec8c3896"
+    },
+    {
+      "path": "prattail/src/runtime_backend.rs",
+      "sha256": "82d2c059806e1e5f2406be57995a7ef4328f2bc82c11bf9afa1f74c390d92fac"
+    },
+    {
+      "path": "grammar-core/src/installed.rs",
+      "sha256": "007f0f877c6b9c9cab89671ce8f5db41013e1a251742a8c2d4fbaf7f78e6153a"
+    },
+    {
+      "path": "grammar-core/src/runtime/lexical.rs",
+      "sha256": "0d42817edceda734fd96c32fca72be4e8c31277e66d8db9e8ee9a3c897a0cfa2"
+    },
+    {
+      "path": "rholang-runtime/src/installed_flt/stored_field_tests.rs",
+      "sha256": "4f5e2770f9c59b542d4c16880dcf83eb61f81de96765bc2598c69c5d6e04daff"
+    },
+    {
+      "path": "rholang-runtime/src/language_install/tests/source_publication.rs",
+      "sha256": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075"
+    },
+    {
+      "path": "macros/tests/support/owned_mlam_source.rs",
+      "sha256": "4aaddfa34b3f15218130da7d47eaacc6f9a7379c29a55120811e6a5b06a4cd2c"
+    }
+  ],
+  "local_gap": {
+    "name": "generalized_source_terminal_erasure",
+    "status": "model-written-local-coqc-passed-canonical-kernel-pending",
+    "statement": "Terminal erasure of the existing DDL worklist equals the original bridge observations for the admitted operation branches and native declaration recipes.",
+    "premises": [
+      "same captured source ordinal and exact reader observations",
+      "original operation admission clauses",
+      "original defaults and actual trim/split",
+      "unchanged collector and original writer"
+    ],
+    "excludes": [
+      "binder-presence reproof",
+      "lexer or parser equivalence",
+      "new syntax acceptance",
+      "BNF Map normalization equivalence",
+      "whitespace behavior"
+    ],
+    "model": "formal/rocq/prattail_wpda_runtime/theories/DdlTerminalObservation.v",
+    "model_sha256": "0949220056e50f92d005c4de5c459469bce35d33bc8f21d5c1a84ebad6349a3e",
+    "exported_declaration": "DdlTerminalObservation.admitted_worklist_preserves_original_terminal_erasure"
+  }
+}

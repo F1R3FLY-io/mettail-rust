@@ -197,6 +197,7 @@ theories/OwnedCollectionAction.v
 theories/OwnedVariableAction.v
 theories/TokenDeclarationProjection.v
 theories/SeparatedTerminalObservation.v
+theories/DdlTerminalObservation.v
 theories/OwnedSeparatedCollectionSlot.v
 theories/IterAbsorptionObservation.v
 theories/SourceRoleVariableAuthority.v

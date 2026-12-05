@@ -138,7 +138,7 @@ impl<'store> AuthoredRuleReader<'store> {
 }
 
 /// Only a finite discriminator mapping; no type AST is constructed.
-pub(super) fn collection_kind(kind: CollectionKind) -> &'static CollectionType {
+pub fn collection_kind(kind: CollectionKind) -> &'static CollectionType {
     match kind {
         CollectionKind::Bag => &CollectionType::HashBag,
         CollectionKind::Set => &CollectionType::HashSet,

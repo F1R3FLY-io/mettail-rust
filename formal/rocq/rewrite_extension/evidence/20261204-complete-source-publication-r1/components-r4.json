@@ -1,0 +1,72 @@
+{
+  "status": "applied-ready-for-r4",
+  "hashes_frozen": false,
+  "packages": [
+    "mettail-grammar-core",
+    "prattail",
+    "mettail-elab",
+    "rholang-codegen",
+    "rholang-runtime"
+  ],
+  "original14792": {
+    "expected_tests": 20,
+    "selectors": [
+      "runtime_source::view::tests::generated_accounted_source_view_matches_selected_events",
+      "runtime_source::view::tests::generated_accounted_source_view_preserves_contextual_occurrences",
+      "runtime_source::view::tests::generated_accounted_source_view_refuses_at_each_boundary",
+      "dynamic_reflection::tests::deep_dynamic_syntax_reflects_on_a_small_native_stack",
+      "dynamic_reflection::tests::holes_remain_structural_free_leaves",
+      "dynamic_reflection::tests::native_variables_are_not_reflected_as_holes_or_scalar_bytes",
+      "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_preserves_original_fields_and_holes",
+      "dynamic_reflection::tests::source_tests::generated_raw_source_reflection_refuses_unpaid_or_malformed_output",
+      "language_install::tests::construction_and_pattern_preparation_require_an_explicit_root_category",
+      "language_install::tests::construction_rechecks_construct_authority",
+      "language_install::tests::construction_rejects_ambiguous_structural_meanings",
+      "language_install::tests::installed_flt_adapter_connects_parsed_regex_to_actual_kernel_outputs",
+      "language_install::tests::installed_flt_adapter_conversion_budget_is_cumulative_and_cancellable",
+      "language_install::tests::installed_language_constructs_a_structural_hole_without_source_interpolation",
+      "language_install::tests::semantic_service_executes_regex_reductions_and_observations_with_one_budget",
+      "language_install::tests::source_publication::generated_installed_function_publication_preserves_outer_roles",
+      "language_install::tests::source_publication::generated_installed_source_publication_accounts_all_stages",
+      "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields",
+      "language_install::tests::source_publication::generated_installed_source_publication_rejects_wrong_context",
+      "semantic_service::tests::semantic_service_preparation_preserves_wire_prefixes_and_delays_publication"
+    ]
+  },
+  "14799": {
+    "expected_tests": 8,
+    "selectors": [
+      "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_binding_roster",
+      "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_operation_and_collection_terminals",
+      "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_guest_mode_receipts",
+      "schema::authored_declarations_tests::ddl_token_observations_follow_append_receipts_and_unqualified_mode_variants",
+      "schema::authored_declarations_tests::ddl_token_observations_preserve_boolean_value_and_original_variant_winner",
+      "schema::authored_declarations_tests::ddl_token_observations_do_not_publish_partial_collection_metadata",
+      "schema::authored_declarations_tests::ddl_token_observations_reuse_original_simple_list_separator_roster",
+      "schema::tests::implicit_terminal_roster_matches_original_lexer_without_widening_metadata"
+    ],
+    "status": "applied-tests-pending",
+    "test_handoff": "target/scratch/14799-ddl-terminal-tests/handoff.json"
+  },
+  "14798": {
+    "expected_tests": 8,
+    "selectors": [
+      "runtime_types::tests::generated_default_prefix_matches_original_operations",
+      "runtime::tests::default_whitespace::generated_image_default_prefix_preserves_positions_and_limits",
+      "runtime_types::tests::explicit_mode_entry_preserves_context_and_token_ownership",
+      "runtime::tests::lexical_session_borrows_original_nodes_and_semantic_workers",
+      "runtime::tests::lexical_template_session_preserves_fragments_and_structural_occurrences",
+      "runtime::tests::lexical_session_keeps_input_and_lexer_budget_failures",
+      "runtime::tests::lexical_session_retains_capability_revalidation",
+      "runtime_types::tests::expand_modal_primary_opener_wins_secondary_ident"
+    ],
+    "status": "applied-tests-pending"
+  },
+  "known_expected_tests": 36,
+  "remaining": [
+    "Run the shared36checks with the unchanged source-hashing runner."
+  ],
+  "runner": "target/scratch/m1-source-evidence-batch.py",
+  "no_build_performed": true,
+  "source_count": 127
+}

@@ -1,0 +1,39 @@
+{
+  "task": 14799,
+  "public_id": "mettail-m1-ddl-terminal-observations",
+  "status": "passed",
+  "passed": 8,
+  "failed": 0,
+  "generated_properties": 3,
+  "cases_per_generated_property": 64,
+  "selectors": [
+    "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_binding_roster",
+    "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_operation_and_collection_terminals",
+    "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_guest_mode_receipts",
+    "schema::authored_declarations_tests::ddl_token_observations_follow_append_receipts_and_unqualified_mode_variants",
+    "schema::authored_declarations_tests::ddl_token_observations_preserve_boolean_value_and_original_variant_winner",
+    "schema::authored_declarations_tests::ddl_token_observations_do_not_publish_partial_collection_metadata",
+    "schema::authored_declarations_tests::ddl_token_observations_reuse_original_simple_list_separator_roster",
+    "schema::tests::implicit_terminal_roster_matches_original_lexer_without_widening_metadata"
+  ],
+  "source_hashes": {
+    "mettail-elab/src/schema.rs": "3de1dd4b822d5dbffb7c33a33cc4142d597a7c4f338b0c3e7008cd4d37f5b594",
+    "mettail-elab/src/schema/token_observations.rs": "036797f202f404096bb0f315ae9c5ebd39328ba70806c116176fe40069e6c31f",
+    "prattail/src/wpda_rule_analysis/authored.rs": "f4d379c52ad82db57c2e43a8a03e29dad6cdd4f2837da3fb4ad979a36eb9137a",
+    "mettail-elab/src/schema/authored_declarations_tests.rs": "fbb5bf51c362dbc547dab8a5a597133d6657bdb6954a174ba311800a771d7f08"
+  },
+  "references": {
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-summary.json": "2ccc80d542de0b41a7d9860571a443df2ce6cc0479261cbaf980dc9149e5b5ca",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-inputs.json": "b2a01e5fb12e0ddb0ba3efc3aba12abfea2d669d53e33b67450d0961b11b742e",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log": "8d34c2028ec1e2d7a4b373aa88eb9ccb8f6aa243156edbd3d048f664dd2b1543"
+  },
+  "shared_check_status": "failed",
+  "shared_check_passed": 31,
+  "shared_check_failed": 5,
+  "scope": "These results cover only the eight task 14799 selectors. Other shared results retain their original status.",
+  "prior_gate": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/proof-before-rust.json",
+  "prior_gate_sha256": "8062e9614ebc2a3715f454c99574e08cec4e431dee8b9d214e4de1b202ebf37e",
+  "proof_scope": "One local terminal-erasure theorem and its recorded original-worker premises. No lexer/parser equivalence or whitespace claim.",
+  "history": "All prior inputs, elaboration attempts, logs, source correspondence, and the preflight source amendment remain unchanged."
+}

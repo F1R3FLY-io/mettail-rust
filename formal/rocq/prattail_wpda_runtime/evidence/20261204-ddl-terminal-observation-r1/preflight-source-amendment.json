@@ -1,0 +1,15 @@
+{
+  "status": "preflight-failed-before-proof",
+  "exit_code": 1,
+  "scope": "run-p995474-i193811115.scope",
+  "cause": "Source pin changed after independently proved task14798 whitespace repair. No DDL metadata worker, local model or imported proof changed.",
+  "old_manifest_sha256": "2020c2e34dc29b150dbd998375b2e90b704a818d12a7b940f8d87e102267776a",
+  "changes": [
+    {
+      "path": "grammar-core/src/runtime/lexical.rs",
+      "previous_sha256": "0d42817edceda734fd96c32fca72be4e8c31277e66d8db9e8ee9a3c897a0cfa2",
+      "current_sha256": "9a6ee4b5cc9ca540ca75ddfacadf24259552f5fa774e043d3feae19a680053bc"
+    }
+  ],
+  "next": "Use the amended pin for the same canonical proof check."
+}

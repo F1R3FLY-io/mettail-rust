@@ -1,0 +1,35 @@
+{
+  "task": 14799,
+  "kind": "local-elaboration-only",
+  "checked_at": "2026-12-04T22:34:32.710430+00:00",
+  "source": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/formal/DdlTerminalObservation.v",
+  "snapshot": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-5/PrattailWpdaRuntime/DdlTerminalObservation.v",
+  "source_sha256": "1006dec24c9e332805d5b384a88640433a915ad548dc9bb7c28ed16fdf0785f7",
+  "runner_sha256": "e0bff60bc1a8dcfba9b5c5933c39b62625d888b0ce87c73e23338cc1f4c0ac1e",
+  "command": [
+    "coqc",
+    "-Q",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-5/PrattailWpdaRuntime",
+    "PrattailWpdaRuntime",
+    "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-5/PrattailWpdaRuntime/DdlTerminalObservation.v"
+  ],
+  "exit_code": 1,
+  "seconds": 0.537,
+  "limits": {
+    "memory.max": "536870912",
+    "memory.swap.max": "0"
+  },
+  "filesystem": "ext2/ext3",
+  "dependencies": [
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/SeparatedTerminalObservation.v",
+      "sha256": "2c18343f4711eca4c9804ab9ed097aaa182075b3f05d522f253f9aa07aa11c02"
+    },
+    {
+      "path": "/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/formal/rocq/prattail_wpda_runtime/theories/SeparatedTerminalObservation.vo",
+      "sha256": "eed078f5d4a71d4991239e0f1707fff667d8795cc49b976b924135fb9fc20ed4"
+    }
+  ],
+  "log": "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-5.log",
+  "log_sha256": "ece3ba02e1ab8839f9efb69592bbb83670dd501a64ba7ac6f00b888230f7b317"
+}

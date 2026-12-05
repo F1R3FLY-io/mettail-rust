@@ -5276,7 +5276,7 @@ impl LanguageSchema {
         } else {
             let mut terminals = BTreeSet::new();
             for term in &self.terms {
-                collect_term_literals(&term.body, &mut terminals);
+                collect_term_literals(&term.body, &mut terminals, |_, _| true);
             }
             terminals
         };
@@ -5946,11 +5946,18 @@ fn category_id(
         .ok_or_else(|| ValueDecodeError::new(path, format!("unknown category `{name}`")))
 }
 
-fn collect_term_literals(body: &TermBody, output: &mut BTreeSet<String>) {
+fn collect_term_literals(
+    body: &TermBody,
+    output: &mut BTreeSet<String>,
+    mut observe: impl FnMut(&SyntaxNode, &mut BTreeSet<String>) -> bool,
+) -> bool {
     match body {
         TermBody::Judgement(values) => {
             let mut work: Vec<_> = values.iter().rev().collect();
             while let Some(node) = work.pop() {
+                if !observe(node, output) {
+                    return false;
+                }
                 match node {
                     SyntaxNode::Literal(value) => {
                         output.insert(value.clone());
@@ -5976,6 +5983,7 @@ fn collect_term_literals(body: &TermBody, output: &mut BTreeSet<String>) {
             }
         },
     }
+    true
 }
 
 fn parameter_descriptors(
@@ -6732,7 +6740,10 @@ mod tests {
                 [("types", l(types)), ("terms", l([term("Atom", "Expr", "A")]))],
             ))
             .expect("existing schema lowering");
-            let authored = ["A".to_owned()];
+            let mut authored = vec!["A".to_owned()];
+            if collection_source {
+                authored.extend(["list", "(", ",", ")"].map(str::to_owned));
+            }
             let original =
                 mettail_prattail::lexer::extract_terminals_from_source(&authored, &[], false, &[]);
             let literals: Vec<_> = grammar
@@ -6759,11 +6770,7 @@ mod tests {
                     .map(|terminal| terminal.text.clone())
                     .collect::<Vec<_>>()
             );
-            assert_eq!(
-                grammar.wpda_token_observations.is_none(),
-                collection_source,
-                "universal terminals do not publish unsupported collection metadata"
-            );
+            assert!(grammar.wpda_token_observations.is_some());
         }
     }
 

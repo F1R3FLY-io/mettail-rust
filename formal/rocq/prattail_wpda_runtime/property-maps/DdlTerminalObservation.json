@@ -1,0 +1,111 @@
+{
+  "task": 14799,
+  "public_id": "mettail-m1-ddl-terminal-observations",
+  "model": "formal/rocq/prattail_wpda_runtime/theories/DdlTerminalObservation.v",
+  "model_sha256": "0949220056e50f92d005c4de5c459469bce35d33bc8f21d5c1a84ebad6349a3e",
+  "prior_gate": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/proof-before-rust.json",
+  "prior_gate_status": "passed",
+  "reused_laws": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/reuse-before-rust.json",
+  "source_correspondence": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/source-correspondence.json",
+  "local_obligations": [
+    {
+      "theorem": "DdlTerminalObservation.admitted_worklist_preserves_original_terminal_erasure",
+      "implementation": [
+        "mettail-elab/src/schema.rs::collect_term_literals",
+        "mettail-elab/src/schema/token_observations.rs::prepare",
+        "mettail-elab/src/schema/token_observations.rs::term_observations",
+        "mettail-elab/src/schema/token_observations.rs::direct_separator",
+        "mettail-elab/src/schema/token_observations.rs::collection_observations"
+      ],
+      "properties": [
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_binding_roster",
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_operation_and_collection_terminals",
+        "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_guest_mode_receipts"
+      ],
+      "meaning": "For enough finite worklist steps, the source worklist and original bridge terminal erasure return the same complete result or refusal.",
+      "status": "coqc-closed-assumptions-and-local-kernel-passed"
+    }
+  ],
+  "private_proof_helpers": [
+    "concatenate_append",
+    "erased_atoms",
+    "original_step",
+    "step_size",
+    "work_size_append"
+  ],
+  "private_helper_scope": "Finite list/step algebra used only by the exported correspondence theorem.",
+  "properties": [
+    {
+      "selector": "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_binding_roster",
+      "cases": 64,
+      "laws": [
+        "BinderPresenceProjection.reader_scan_is_original_scan",
+        "BinderPresenceProjection.successful_language_is_original_any",
+        "TokenKindBindingObservation.selected_terminal_uses_original_writer",
+        "StructuralTerminalRoster.exact_append_site_pairs_definition_and_observation"
+      ],
+      "oracle": "Explicit complete conditional terminals, data-category exclusions, exact append observations, and closed-core roundtrip.",
+      "status": "passed",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json"
+    },
+    {
+      "selector": "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_operation_and_collection_terminals",
+      "cases": 64,
+      "laws": [
+        "DdlTerminalObservation.admitted_worklist_preserves_original_terminal_erasure",
+        "SeparatedTerminalObservation.original_optional_key_value_presence_is_preserved",
+        "SeparatedTerminalObservation.terminal_empty_spelling_is_not_separator_empty_gate",
+        "CollectionDeclarationProjection.defaults_relocation_preserves_every_field",
+        "SyntheticRuleProjection.materialize_collection"
+      ],
+      "oracle": "Independent terminal expectations for direct/Optional/chained syntax, five native kinds, unequal Map categories, exact empty/absent cases, and invalid-chain no-partial-table refusal.",
+      "status": "passed",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json"
+    },
+    {
+      "selector": "schema::authored_declarations_tests::generated_ddl_token_metadata_preserves_guest_mode_receipts",
+      "cases": 64,
+      "laws": [
+        "TokenDeclarationProjection.same_worker_preserves_state_and_reader_trace",
+        "TokenDeclarationProjection.execution_position_uses_its_source_receipt",
+        "TokenDeclarationProjection.append_order_does_not_reorder_writer",
+        "TokenDeclarationProjection.display_name_and_decoder_are_not_inputs",
+        "GuestModeDescriptorProjection.original_guest_descriptor_relocation"
+      ],
+      "oracle": "Explicit token variant and ordinal expectations, raw/push/pop mode fields, capture aliases, and complete-table width.",
+      "status": "passed",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json"
+    }
+  ],
+  "existing_filters": [
+    {
+      "filter": "ddl_token_observations_",
+      "expected_tests": 4,
+      "status": "passed",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json"
+    },
+    {
+      "filter": "implicit_terminal_roster_matches_original_lexer_without_widening_metadata",
+      "expected_tests": 1,
+      "status": "passed",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json"
+    }
+  ],
+  "implementation_status": "applied-and-validated",
+  "rust_results": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/result.json",
+  "limits": [
+    "No full lexer/parser equivalence.",
+    "No new source syntax acceptance.",
+    "No BNF Map normalization claim.",
+    "No whitespace behavior.",
+    "Existing source operation and payload/type laws remain premises."
+  ],
+  "prior_gate_sha256": "8062e9614ebc2a3715f454c99574e08cec4e431dee8b9d214e4de1b202ebf37e",
+  "implementation_source": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/implementation-source.json",
+  "tested_source_hashes": {
+    "mettail-elab/src/schema.rs": "3de1dd4b822d5dbffb7c33a33cc4142d597a7c4f338b0c3e7008cd4d37f5b594",
+    "mettail-elab/src/schema/token_observations.rs": "036797f202f404096bb0f315ae9c5ebd39328ba70806c116176fe40069e6c31f",
+    "prattail/src/wpda_rule_analysis/authored.rs": "f4d379c52ad82db57c2e43a8a03e29dad6cdd4f2837da3fb4ad979a36eb9137a",
+    "mettail-elab/src/schema/authored_declarations_tests.rs": "fbb5bf51c362dbc547dab8a5a597133d6657bdb6954a174ba311800a771d7f08"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "task": 14799,
+  "model": "formal/rocq/prattail_wpda_runtime/theories/DdlTerminalObservation.v",
+  "model_sha256": "0949220056e50f92d005c4de5c459469bce35d33bc8f21d5c1a84ebad6349a3e",
+  "model_premises": [
+    "Source forms are observations of the exact captured source ordinal. Reader/capture laws retain the original handles and operation aliases.",
+    "lookup is the original first matching TermParamLeaves result. Only its exact multiple-binder or simple collection result reaches DirectSep.",
+    "ChainedMapZipSep is selected only for the original Sep(Map(Zip)) clause. Its flat body guard retains the original refusal for nested operations.",
+    "MapBody erases only the original mapped body. Its valid source references and Zip operands contain no terminal.",
+    "NativeRecipe fields are the actual original default/override and kv_sep_for results. original_trim is the unchanged trim_end_matches worker.",
+    "The worklist reverse-push implements children-before-rest. Valid captured source is finite. Fuel is a proof measure, not a new runtime cap.",
+    "The theorem compares both success and refusal outcomes. It does not assume equal terminal rosters."
+  ],
+  "branches": [
+    {
+      "model": "Literal / ParamField / TokenCapture / GuestCapture / Zip",
+      "original": "macros/src/gen/syntax/parser/prattail_bridge.rs::convert_syntax_pattern and classify_param_from_context",
+      "planned": "schema.rs existing source worklist with exact borrowed TerminalObservation emission",
+      "reuse": [
+        "AuthoredRuleStoreProjection.captured_syntax_sequence",
+        "SeparatedTerminalObservation.terminal_empty_spelling_is_not_separator_empty_gate"
+      ]
+    },
+    {
+      "model": "DirectSep / lookup",
+      "original": "prattail_bridge.rs::convert_pattern_op and find_collection_info",
+      "planned": "AuthoredRuleReader plus TermParamLeaves, exact collection-kind observation, unchanged kv_sep_for",
+      "reuse": [
+        "AuthoredRuleStoreProjection.captured_parameter_observation",
+        "BinderPresenceProjection.reader_scan_is_original_scan"
+      ]
+    },
+    {
+      "model": "OptionalBody / MapBody / ChainedMapZipSep / UnsupportedChain",
+      "original": "prattail_bridge.rs::convert_pattern_op and convert_chained_sep; prattail/src/syntax_item.rs::preorder",
+      "planned": "reuse schema.rs::collect_term_literals worklist schedule, replacing shallow term_terminals projection",
+      "local_law": "admitted_worklist_preserves_original_terminal_erasure"
+    },
+    {
+      "model": "NativeRecipe / native_rows",
+      "original": "prattail_bridge.rs::language_def_to_spec native collection loop; synthetic.rs collection recipe",
+      "planned": "same five default records, exact overrides, kv_sep_for, opener trim/split, original terminal collector",
+      "reuse": [
+        "CollectionDeclarationProjection.defaults_relocation_preserves_every_field",
+        "CollectionDeclarationProjection.collection_recipe_materialization_is_reused"
+      ]
+    },
+    {
+      "model": "erase / E.emit / E.collected",
+      "original": "prattail/src/pipeline/state.rs::collect_terminals_recursive and lexer.rs::collect_terminal_observations",
+      "planned": "invoke the unchanged collector with exact source observations",
+      "reuse": [
+        "SeparatedTerminalObservation.original_source_order_precedes_sort_and_dedup",
+        "SeparatedTerminalObservation.identical_observations_use_identical_normalized_roster"
+      ]
+    },
+    {
+      "model": "post-theorem original producer connection",
+      "original": "lexer.rs::extract_terminals_from_source and token_bindings.rs::TokenObservationProducer",
+      "planned": "pass actual declares_binder result, retain complete input.terminals, and preserve existing exact append calls",
+      "reuse": [
+        "TokenKindBindingObservation.selected_terminal_uses_original_writer",
+        "TokenDeclarationProjection.execution_position_uses_its_source_receipt",
+        "StructuralTerminalRoster.exact_append_site_pairs_definition_and_observation"
+      ]
+    }
+  ],
+  "limits": [
+    "No full lexer/parser equivalence.",
+    "No new source syntax acceptance.",
+    "No BNF Map normalization claim.",
+    "No whitespace behavior.",
+    "Existing source operation and payload/type laws remain premises."
+  ]
+}

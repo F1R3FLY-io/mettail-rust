@@ -1,0 +1,67 @@
+{
+  "task": 14799,
+  "public_id": "mettail-m1-ddl-terminal-observations",
+  "prior_gate": "formal/rocq/prattail_wpda_runtime/evidence/20261204-ddl-terminal-observation-r1/proof-before-rust.json",
+  "prior_gate_sha256": "8062e9614ebc2a3715f454c99574e08cec4e431dee8b9d214e4de1b202ebf37e",
+  "prior_gate_result": "passed before Rust draft",
+  "source_files": [
+    {
+      "path": "mettail-elab/src/schema.rs",
+      "base_sha256": "e9555be40c8f85c7ff0d704dc7559874c4ffaab0f393fd2755145a60863fb34a",
+      "sha256": "3de1dd4b822d5dbffb7c33a33cc4142d597a7c4f338b0c3e7008cd4d37f5b594"
+    },
+    {
+      "path": "mettail-elab/src/schema/token_observations.rs",
+      "base_sha256": "e952f331842047618ab56535ad99cb7f54521e53e9ff68232f9ec492bf275b69",
+      "sha256": "036797f202f404096bb0f315ae9c5ebd39328ba70806c116176fe40069e6c31f"
+    },
+    {
+      "path": "prattail/src/wpda_rule_analysis/authored.rs",
+      "base_sha256": "52ad8921b4b4160d01645e3f5e4551ae735dd42875e7bb0e19acde089c179e5b",
+      "sha256": "f4d379c52ad82db57c2e43a8a03e29dad6cdd4f2837da3fb4ad979a36eb9137a"
+    }
+  ],
+  "source_correspondence": [
+    {
+      "implementation": "schema.rs::collect_term_literals",
+      "original": "unchanged reverse-push source worklist and literal insertion",
+      "connection": "The added observer runs before each existing syntax branch. It emits only the original operation observations. Map sources are checked references or Zip nodes and emit no terminal."
+    },
+    {
+      "implementation": "token_observations.rs::direct_separator",
+      "original": "prattail_bridge.rs::convert_pattern_op/find_collection_info",
+      "connection": "The original multi-binder scan precedes the original first-name leaf lookup. The exact captured root belongs to the same term ordinal. LanguageSchema::lower checks equal root and term counts before prepare. Existing parameter validation rejects duplicate names before public output."
+    },
+    {
+      "implementation": "token_observations.rs::term_observations",
+      "original": "prattail_bridge.rs::convert_pattern_op/convert_chained_sep",
+      "connection": "Optional and standalone Map reuse the existing worklist. Chained Sep admits only Map(Zip) with the original flat body branches. Unsupported original chains return no metadata table."
+    },
+    {
+      "implementation": "token_observations.rs::collection_observations",
+      "original": "original collection defaults, kv_sep_for, and native collection bridge recipe",
+      "connection": "All five kinds use the existing defaults only for absent fields. Present empty key separators remain present. The original opener trim emits one extra parenthesis exactly when changed."
+    },
+    {
+      "implementation": "authored.rs::collection_kind",
+      "original": "unchanged five-arm kind mapping",
+      "connection": "Only visibility changes. This permits the original kv_sep_for call without a new dependency or duplicated separator rule."
+    },
+    {
+      "implementation": "token_observations.rs::prepare",
+      "original": "declares_binder, extract_terminals_from_source, token declaration projection, and TokenObservationProducer",
+      "connection": "Actual binder presence replaces the flat-only rejection. Complete input.terminals feeds the existing fixed-token append loop. Token declaration and append workers are unchanged."
+    }
+  ],
+  "limits": [
+    "BNF collection projection remains outside this metadata domain.",
+    "No whitespace, parser, action, or collection policy change.",
+    "The local theorem relies on the existing capture, lookup, and original branch premises."
+  ],
+  "checks": {
+    "rustfmt": "passed",
+    "cargo": "not run",
+    "planned_new_properties": 3,
+    "planned_existing_controls": 5
+  }
+}

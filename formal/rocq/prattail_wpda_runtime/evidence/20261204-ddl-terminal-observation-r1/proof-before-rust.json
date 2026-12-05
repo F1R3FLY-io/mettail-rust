@@ -1,0 +1,83 @@
+{
+  "task_id": 14799,
+  "public_id": "mettail-m1-ddl-terminal-observations",
+  "status": "passed",
+  "checked_at": "2026-12-04T23:13:02.066729+00:00",
+  "checked_before_rust": true,
+  "source": "formal/rocq/prattail_wpda_runtime/theories/DdlTerminalObservation.v",
+  "source_sha256": "0949220056e50f92d005c4de5c459469bce35d33bc8f21d5c1a84ebad6349a3e",
+  "input_manifest_sha256": "90f85fdde169b81f5cdcfb006ead0aa86e26432a8cf0841d51250134eef7017a",
+  "runner_sha256": "90b2342a20734b61c51b0176c827b1ca9e06a3fb89c6319ec83b961a03a1936d",
+  "memory_cap_bytes": 536870912,
+  "swap_cap_bytes": 0,
+  "verified_environment": {
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1483441-i194235751.scope",
+    "memory.max": "536870912",
+    "memory.swap.max": "0",
+    "scratch_filesystem": "ext2/ext3"
+  },
+  "reused_dependencies": [
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SeparatedTerminalObservation.v",
+      "sha256": "2c18343f4711eca4c9804ab9ed097aaa182075b3f05d522f253f9aa07aa11c02"
+    },
+    {
+      "path": "formal/rocq/prattail_wpda_runtime/theories/SeparatedTerminalObservation.vo",
+      "sha256": "eed078f5d4a71d4991239e0f1707fff667d8795cc49b976b924135fb9fc20ed4"
+    }
+  ],
+  "kernel_scope": "Local module only. The imported module uses its exact previously checked source/object pins.",
+  "declarations": [
+    "DdlTerminalObservation.admitted_worklist_preserves_original_terminal_erasure"
+  ],
+  "closed_assumptions": 1,
+  "commands": [
+    {
+      "role": "local-model",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/canonical/attempt-1/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/canonical/attempt-1/PrattailWpdaRuntime/DdlTerminalObservation.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.743,
+      "log": "attempt-1-command-1.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "local-assumptions",
+      "command": [
+        "coqc",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/canonical/attempt-1/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/canonical/attempt-1/PrattailWpdaRuntime/DdlTerminalObservationAssumptions.v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.661,
+      "log": "attempt-1-command-2.log",
+      "log_sha256": "188ff29b8a0705f491438ebf47623e533fe60658944f3f1f58e1f9b5badb1bcf"
+    },
+    {
+      "role": "kernel-local",
+      "command": [
+        "coqchk",
+        "-silent",
+        "-Q",
+        "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/canonical/attempt-1/PrattailWpdaRuntime",
+        "PrattailWpdaRuntime",
+        "-norec",
+        "PrattailWpdaRuntime.DdlTerminalObservation"
+      ],
+      "exit_code": 0,
+      "seconds": 0.269,
+      "log": "attempt-1-command-3.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": null,
+  "elapsed_seconds": 1.674,
+  "object_sha256": "041b60c641606a5564f83f213dd93ee8a2009789c6330bc7f565b556641fbc2f"
+}

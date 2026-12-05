@@ -1,0 +1,48 @@
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+(work_size children <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      children))
+(work_size children <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      children))
+(work_size children <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      children))
+(work_size [] <
+ S
+   (fold_right (fun (child : Source) (total : nat) => size child + total) 0
+      nested))
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-5/PrattailWpdaRuntime/DdlTerminalObservation.v", line 193, characters 0-4:
+Error:  (in proof step_size): Attempt to save an incomplete proof
+(there are remaining open goals).
+

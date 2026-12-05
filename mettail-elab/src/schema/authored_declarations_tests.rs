@@ -2,7 +2,8 @@
 use super::{core, RhoValue};
 use crate::canonical::{value_to_core, value_to_language_core};
 use crate::core_value::{language_core_to_value, LANGUAGE_CORE_VALUE_SCHEMA_CURRENT};
-use std::collections::BTreeMap;
+use proptest::prelude::*;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn s(value: &str) -> RhoValue {
     RhoValue::String(value.into())
@@ -344,7 +345,6 @@ fn ddl_token_observations_preserve_boolean_value_and_original_variant_winner() {
 
 #[test]
 fn ddl_token_observations_do_not_publish_partial_collection_metadata() {
-    use mettail_prattail::wpda_owned::token_bindings::{OwnedTokenBindings, TokenBindingError};
     let grammar = value_to_core(&language([(
         "types",
         l([
@@ -357,14 +357,9 @@ fn ddl_token_observations_do_not_publish_partial_collection_metadata() {
         ]),
     )]))
     .expect("existing collection lowering remains accepted");
-    assert!(
-        grammar.wpda_token_observations.is_none(),
-        "collection-source lexer projection is not yet retained"
-    );
-    assert!(matches!(
-        OwnedTokenBindings::new(&grammar),
-        Err(TokenBindingError::MissingTable)
-    ));
+    let mut expected = structural_terminal_roster();
+    expected.insert("list".into());
+    assert_eq!(fixed_terminal_roster(&grammar), expected);
 }
 
 #[test]
@@ -562,4 +557,293 @@ fn authored_declarations_width_changes_identity_but_omitted_defaults_do_not() {
         shorthand.fingerprint().expect("shorthand hashes"),
         explicit.fingerprint().expect("explicit defaults hash")
     );
+}
+
+fn tag(name: &str, values: impl IntoIterator<Item = RhoValue>) -> RhoValue {
+    l(std::iter::once(s(name)).chain(values))
+}
+
+fn metadata_term(
+    label: &str,
+    category: &str,
+    params: impl IntoIterator<Item = RhoValue>,
+    syntax: impl IntoIterator<Item = RhoValue>,
+) -> RhoValue {
+    m([
+        ("label", s(label)),
+        ("category", s(category)),
+        ("context", l(params)),
+        ("syntax", l(syntax)),
+    ])
+}
+
+fn structural_terminal_roster() -> BTreeSet<String> {
+    mettail_prattail::lexer::IMPLICIT_STRUCTURAL_TERMINALS
+        .iter()
+        .map(|text| (*text).to_owned())
+        .collect()
+}
+
+fn fixed_terminal_roster(grammar: &core::GrammarCoreV1) -> BTreeSet<String> {
+    use mettail_prattail::automata::TokenKind;
+    use mettail_prattail::wpda_owned::token_bindings::OwnedTokenBindings;
+    let table = grammar
+        .wpda_token_observations
+        .as_ref()
+        .expect("accepted source publishes a complete table");
+    assert_eq!(table.len(), grammar.tokens.len());
+    assert!(table.iter().all(Option::is_some));
+    let observations = OwnedTokenBindings::new(grammar).expect("complete append receipts");
+    grammar
+        .tokens
+        .iter()
+        .filter_map(|token| {
+            let core::TokenPattern::Literal(text) = &token.pattern else {
+                return None;
+            };
+            assert_eq!(
+                observations
+                    .resolve(token.id, text)
+                    .expect("fixed append receipt"),
+                TokenKind::Fixed(text.clone())
+            );
+            Some(text.clone())
+        })
+        .collect()
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn generated_ddl_token_metadata_preserves_binding_roster(
+        seed in any::<u16>(),
+        has_binder in any::<bool>(),
+        multiple in any::<bool>(),
+        optional in any::<bool>(),
+        separator in prop::sample::select(vec![";", "::", "λ", ""]),
+    ) {
+        let home = format!("Expr{seed}");
+        let domain = format!("Name{seed}");
+        let data = format!("Data{seed}");
+        let prefix = format!("holder{seed}(");
+        let arrow = tag("arrow", [s(&domain), s(&home)]);
+        let mut params = vec![tag("param", [s("f"), arrow.clone()])];
+        let mut syntax = vec![tag("lit", [s(&prefix)]), s("f")];
+        if has_binder {
+            params.push(tag(if multiple { "binders" } else { "binder" }, [s("x"), s("body"), arrow]));
+            syntax.push(if multiple { tag("sep", [s("x"), s(separator)]) } else { s("x") });
+            syntax.push(s("body"));
+        } else {
+            params.push(tag("param", [s("body"), s(&home)]));
+            syntax.push(s("body"));
+        }
+        syntax.push(tag("lit", [s(")")]));
+        if optional {
+            params = vec![tag("optional", [l(params)])];
+            syntax = vec![tag("opt", [l(syntax)])];
+        }
+        let value = language([
+            ("types", l([
+                s(&home), s(&domain),
+                m([("name", s(&data)), ("admits_variables", RhoValue::Boolean(false))]),
+            ])),
+            ("terms", l([
+                metadata_term("Atom", &home, [], [tag("lit", [s("a")])]),
+                metadata_term("NameAtom", &domain, [], [tag("lit", [s("n")])]),
+                metadata_term("Holder", &home, params, syntax),
+            ])),
+        ]);
+        let lowered = value_to_language_core(&value).expect("accepted binder and Arrow source lowers");
+        let mut expected = structural_terminal_roster();
+        expected.extend(["a".into(), "n".into(), prefix]);
+        if has_binder {
+            expected.extend(["^".into(), ".".into()]);
+            for category in [&home, &domain] {
+                expected.insert(format!("${}", category.to_lowercase()));
+                expected.insert(format!("$${}(", category.to_lowercase()));
+            }
+            if multiple && !separator.is_empty() {
+                expected.insert(separator.into());
+            }
+        }
+        let actual = fixed_terminal_roster(&lowered.grammar);
+        prop_assert!(!actual.contains(&format!("${}", data.to_lowercase())), "data category has no generated single-application terminal");
+        prop_assert!(!actual.contains(&format!("$${}(", data.to_lowercase())), "data category has no generated multiple-application terminal");
+        prop_assert_eq!(actual, expected);
+        let encoded = language_core_to_value(&lowered).expect("complete retained Core encodes");
+        let decoded = value_to_language_core(&encoded).expect("complete retained Core decodes");
+        prop_assert_eq!(decoded, lowered);
+    }
+
+    #[test]
+    fn generated_ddl_token_metadata_preserves_operation_and_collection_terminals(
+        seed in any::<u16>(),
+        custom in any::<bool>(),
+        separator in prop::sample::select(vec![";", "::", "λ", ""]),
+        key_separator in prop::sample::select(vec![None, Some(":"), Some(""), Some("=>")]),
+        optional in any::<bool>(),
+    ) {
+        let mut expected = structural_terminal_roster();
+        let mut types = vec![s("Expr"), s("Name")];
+        for (index, (carrier, kind, default_open)) in [
+            ("vec", "list", "list"),
+            ("bag", "bag", "bag"),
+            ("set", "set", "Set"),
+            ("map", "map", "map"),
+            ("pathmap", "pathmap", "pathmap"),
+        ].into_iter().enumerate() {
+            let mapping = index >= 3;
+            let mut collection = m([("kind", s(kind))]);
+            if custom {
+                let prefix = format!("c{seed}_{index}");
+                let close = format!("end{seed}_{index}");
+                map_mut(&mut collection).extend([
+                    ("open".into(), s(&format!("{prefix}((("))),
+                    ("close".into(), s(&close)),
+                    ("sep".into(), s(separator)),
+                ]);
+                expected.extend([prefix, close]);
+                if !separator.is_empty() {
+                    expected.insert(separator.into());
+                }
+            } else {
+                expected.insert(default_open.into());
+            }
+            if mapping {
+                if let Some(text) = key_separator {
+                    map_mut(&mut collection).insert("key_val_sep".into(), s(text));
+                }
+                expected.insert(key_separator.unwrap_or(":").into());
+            }
+            types.push(m([
+                ("name", s(&format!("Collection{index}"))),
+                ("carrier", if mapping { l([s(carrier), s("Name"), s("Expr")]) } else { l([s(carrier), s("Expr")]) }),
+                ("admits_variables", RhoValue::Boolean(false)),
+                ("collection", collection),
+            ]));
+        }
+        let list_params = || vec![
+            tag("param", [s("xs"), tag("vec", [s("Expr")])]),
+            tag("param", [s("ys"), tag("vec", [s("Expr")])]),
+        ];
+        let mapped = |body| tag("map", [tag("zip", [s("xs"), s("ys")]), l([s("x"), s("y")]), l(body)]);
+        let mut direct = vec![tag("lit", [s("direct")]), tag("sep", [s("xs"), s(separator)]), tag("sep", [s("ys"), s(separator)])];
+        if optional {
+            direct = vec![tag("opt", [l(direct)])];
+        }
+        let flat_body = || vec![s("x"), tag("lit", [s("pair")]), s("y")];
+        let value = language([
+            ("types", l(types)),
+            ("terms", l([
+                metadata_term("Atom", "Expr", [], [tag("lit", [s("a")])]),
+                metadata_term("NameAtom", "Name", [], [tag("lit", [s("n")])]),
+                metadata_term("Direct", "Expr", if optional { vec![tag("optional", [l(list_params())])] } else { list_params() }, direct),
+                metadata_term("Mapped", "Expr", list_params(), [tag("lit", [s("mapped")]), mapped(flat_body())]),
+                metadata_term("Chained", "Expr", list_params(), [tag("lit", [s("chained")]), tag("sep", [mapped(flat_body()), s(separator)])]),
+            ])),
+        ]);
+        expected.extend(["a", "n", "direct", "mapped", "pair", "chained"].map(str::to_owned));
+        if !separator.is_empty() {
+            expected.insert(separator.into());
+        }
+        let grammar = value_to_core(&value).expect("supported original syntax and native collections lower");
+        prop_assert_eq!(fixed_terminal_roster(&grammar), expected);
+        for index in 3..5 {
+            let declaration = header(&grammar).categories[index + 2].collection.as_ref().unwrap();
+            prop_assert_eq!(declaration.key_value_separator.as_deref(), key_separator);
+            prop_assert!(matches!(&grammar.categories[index + 2].carrier,
+                core::Carrier::Collection(carrier) if carrier.key == "Name" && carrier.value.as_deref() == Some("Expr")),
+                "Map and PathMap retain unequal key and value categories");
+        }
+        let unsupported = language([
+            ("types", l([s("Expr")])),
+            ("terms", l([metadata_term("Unsupported", "Expr", list_params(), [
+                tag("lit", [s("retained")]),
+                tag("sep", [mapped(vec![tag("opt", [l([tag("lit", [s("?")]), s("x")])]), s("y")]), s(separator)]),
+            ])])),
+        ]);
+        let schema = super::decode(&unsupported).expect("canonical nested operation source decodes");
+        let captured = super::authored_capture::capture_language(&schema).expect("original source capture");
+        prop_assert!(super::token_observations::prepare(&schema, &captured.store, &captured.roots)
+            .expect("source preparation is checked").is_none(), "unsupported original chain publishes no partial metadata");
+        let refused = schema.lower().expect("existing Core syntax lowering supports the nested operation");
+        prop_assert!(refused.wpda_token_observations.is_none());
+        prop_assert!(matches!(mettail_prattail::wpda_owned::token_bindings::OwnedTokenBindings::new(&refused),
+            Err(mettail_prattail::wpda_owned::token_bindings::TokenBindingError::MissingTable)),
+            "unsupported original chain has no usable partial binding table");
+    }
+
+    #[test]
+    fn generated_ddl_token_metadata_preserves_guest_mode_receipts(
+        seed in any::<u16>(),
+        explicit_alias in any::<bool>(),
+        raw in any::<bool>(),
+    ) {
+        use mettail_prattail::automata::TokenKind as K;
+        use mettail_prattail::wpda_owned::token_bindings::OwnedTokenBindings;
+        let alias = format!("captured{seed}");
+        let open = format!("open{seed}");
+        let close = format!("close{seed}");
+        let mut value = modal_value();
+        let RhoValue::List(tokens) = map_mut(&mut value).get_mut("tokens").unwrap() else {
+            unreachable!()
+        };
+        map_mut(&mut tokens[0]).insert("pattern".into(), s(&open));
+        let RhoValue::List(modes) = map_mut(&mut value).get_mut("modes").unwrap() else {
+            unreachable!()
+        };
+        map_mut(&mut modes[0]).insert("raw".into(), RhoValue::Boolean(raw));
+        let RhoValue::List(tokens) = map_mut(&mut modes[0]).get_mut("tokens").unwrap() else {
+            unreachable!()
+        };
+        map_mut(&mut tokens[0]).insert("pattern".into(), s(&close));
+        map_mut(&mut value).insert("terms".into(), l([
+            metadata_term("Guest", "Expr", [], [
+                tag("tok", [s("Word"), if explicit_alias { s(&alias) } else { RhoValue::Nil }]),
+                tag("flt", [s("body"), s(&open), s(&close)]),
+            ]),
+            metadata_term("Guard", "Expr", [tag("guard", [s("condition")])], [tag("lit", [s("guard")]), s("condition")]),
+        ]));
+        let grammar = value_to_core(&value).expect("actual guest and guard source lowers with declared modes");
+        let mut expected = structural_terminal_roster();
+        expected.insert("guard".into());
+        prop_assert_eq!(fixed_terminal_roster(&grammar), expected);
+        prop_assert_eq!(&header(&grammar).global_tokens, &[0, 1, 2]);
+        prop_assert_eq!(&header(&grammar).modes[0].tokens, &[3, 4]);
+        prop_assert_eq!(&header(&grammar).modes[1].tokens, &[5]);
+        let execution: Vec<_> = bindings(&grammar).tokens.iter().map(|row| row.direct.0).collect();
+        prop_assert_eq!(execution, vec![2, 3, 1, 4, 5, 6]);
+        prop_assert_eq!(grammar.modes[1].raw, raw);
+        prop_assert!(!grammar.modes[2].raw);
+        prop_assert_eq!(grammar.tokens[2].transition.push, Some(core::ModeId(1)));
+        prop_assert_eq!(&grammar.tokens[2].pattern, &core::TokenPattern::Regex(open.clone()));
+        prop_assert_eq!(&grammar.tokens[4].pattern, &core::TokenPattern::Regex(close.clone()));
+        prop_assert_eq!(grammar.tokens[5].transition.push, Some(core::ModeId(2)));
+        prop_assert!(grammar.tokens[4].transition.pop && grammar.tokens[6].transition.pop);
+        let guest = &grammar.productions[0];
+        let expected_alias = if explicit_alias { alias.as_str() } else { "__tok_Word" };
+        prop_assert!(matches!(&guest.syntax[0], core::SyntaxItem::CaptureToken { token, slot }
+            if *token == core::TokenId(2) && slot == expected_alias), "capture alias remains independent of the token variant");
+        prop_assert!(matches!(&guest.syntax[1], core::SyntaxItem::ForeignLanguage { slot, open: actual_open, close: actual_close }
+            if slot == "body" && actual_open == &open && actual_close == &close), "actual guest delimiters and binding remain exact");
+        prop_assert!(matches!(&grammar.productions[1].syntax[1], core::SyntaxItem::Guard { slot }
+            if slot == "condition"), "Guard remains a sibling source field");
+        let observations = OwnedTokenBindings::new(&grammar).expect("complete source token receipts");
+        let kinds = [K::Ident, K::Integer, K::Custom("Word".into()), K::Custom("Bare".into()),
+            K::Custom("End".into()), K::Custom("Nest".into()), K::Custom("End".into())];
+        for (index, expected_kind) in kinds.iter().enumerate() {
+            prop_assert_eq!(&observations.resolve(core::TokenId(index as u32), "text").unwrap(), expected_kind);
+        }
+        let mut relabeled = grammar.clone();
+        for (index, token) in relabeled.tokens.iter_mut().enumerate() {
+            token.name = format!("display{seed}_{index}");
+            token.category = Some(core::CategoryId(0));
+            token.decoder = core::TokenDecoder::Unit;
+        }
+        let relabeled_observations = OwnedTokenBindings::new(&relabeled).expect("receipt width is unchanged");
+        for token in &grammar.tokens {
+            prop_assert_eq!(relabeled_observations.resolve(token.id, "text").unwrap(), observations.resolve(token.id, "text").unwrap());
+        }
+    }
 }

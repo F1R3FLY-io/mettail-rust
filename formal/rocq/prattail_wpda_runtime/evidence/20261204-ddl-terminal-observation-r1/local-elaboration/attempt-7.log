@@ -1,0 +1,3 @@
+File "/home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/target/scratch/14792-ddl-token-plan/check-output/attempt-7/PrattailWpdaRuntime/DdlTerminalObservation.v", line 196, characters 60-63:
+Error: Tactic failure:  Cannot find witness.
+
