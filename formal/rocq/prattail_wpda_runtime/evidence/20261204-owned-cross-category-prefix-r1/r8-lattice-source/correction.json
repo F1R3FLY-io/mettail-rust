@@ -1,0 +1,68 @@
+{
+  "task": 14800,
+  "public_id": "mettail-m1-owned-cross-category-prefix",
+  "status": "reviewed-test-correction-rerun-pending",
+  "prior_gate": 32083,
+  "review": "14800-r8-lattice-fixture-review",
+  "plan_sha256": "382f8fe5e751ae3089c8f68a4ff5369e051eb4c3533dde027017a3961bbe6404",
+  "test_source": {
+    "path": "macros/tests/support/owned_cross_category_prefix.rs",
+    "before_sha256": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee",
+    "after_sha256": "8d4aa554df06b4919c77645e9cd97113b27f0fe748a1431776766f59e5ef35a5"
+  },
+  "patch_sha256": "201012966174620aa9790728641ed03c2b33de9cf89eebf338b0c5af4eb06050",
+  "change": "Use the existing LatticeTokenSource for distinct destinations. Keep every assertion and real-source realization check.",
+  "source_contract": {
+    "fixed_target": 1,
+    "ident_target": 2,
+    "fixed_primary": "The Ident edge uses the shorter trigger prefix.",
+    "fixed_secondary": "The Ident edge uses trigger plus x.",
+    "order": "Each case stores the longer edge first and assigns sibling alt_idx from that order.",
+    "targets": "Each end_byte equals the target node byte_start. The byte_to_node map retains all three coordinates.",
+    "eof": "The longer endpoint is the EOF node. The shorter endpoint is an empty secondary dead end, as permitted by LexDag."
+  },
+  "preserved": {
+    "all_assertion_and_panic_lines": true,
+    "property_body_before_source_construction": true,
+    "entire_source_after_source_construction": true,
+    "cases": 64,
+    "production_changes": false
+  },
+  "proof_reuse": {
+    "laws": [
+      "TransitionBodyRelocation.original_body_is_called_unchanged",
+      "TransitionBodyRelocation.equal_observations_preserve_complete_output",
+      "TransitionBodyRelocation.relocation_preserves_order_and_duplicates"
+    ],
+    "premise": "Both engines receive the same actual original lattice observations. Correct the test premise without changing the original branch policy. No law proves that different end_byte values in a linear source produce distinct destinations.",
+    "receipt_limit": "Reuse the existing checked transition dependency receipt and prior source correspondence. No new proof or complete parser claim.",
+    "new_proof_required": false
+  },
+  "pins": {
+    "macros/tests/support/owned_cross_category_prefix.rs": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee",
+    "prattail/src/wpda_runtime.rs": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e",
+    "prattail/src/lexer_types.rs": "d1ddc8d63e07d95ee73915ef663b0edd4e8edada24aed7f0104a76837a52c234",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584",
+    "target/generated/ownedcrosscategoryprefix/wpda.rs": "c02bde869946d87eceecdd673db3a02c454f10859774c75d8e0da6c2664ac03b",
+    "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/test-correspondence.json": "ae6d2e654b62a5388dd0280f8cd99a16ce8601cdae9ae57994070eac4368d07a",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.json": "81b3878499840a92b534afb7ec772e6c8e4896b4386189adc722251b086334da",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.log": "090ac2a4d4b4f5d84beadeb10773036a7778df97d36ee51d20a57dddf23c39a5"
+  },
+  "validation": {
+    "format": "passed with skip_children=true",
+    "apply_check": "passed",
+    "rust": "pending shared R9",
+    "selector": "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+    "expected_tests": 1
+  },
+  "retained_r8": {
+    "status": "failed",
+    "passed": 2,
+    "failed": 1,
+    "source_unchanged": true,
+    "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.json",
+    "log": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.log"
+  }
+}

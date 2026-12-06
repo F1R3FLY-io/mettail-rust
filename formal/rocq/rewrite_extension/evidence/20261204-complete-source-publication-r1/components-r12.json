@@ -1,0 +1,104 @@
+{
+  "status": "prepared-pending-root-application-and-run",
+  "expected_tests": 8,
+  "checks": [
+    {
+      "task": 14800,
+      "name": "independent-cross-category-lexical",
+      "expected_tests": 1
+    },
+    {
+      "task": 14804,
+      "name": "collection-source-and-publication-libraries",
+      "expected_tests": 7
+    }
+  ],
+  "graph": {
+    "package_feature_prefix": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "mettail-grammar-core",
+      "-p",
+      "prattail",
+      "-p",
+      "mettail-elab",
+      "-p",
+      "rholang-codegen",
+      "-p",
+      "rholang-runtime",
+      "-p",
+      "macros",
+      "-p",
+      "ast",
+      "--no-default-features",
+      "--features",
+      "rholang-runtime/rholang-runtime"
+    ],
+    "basis": "Unchanged R11 packages and feature flags. Each command selects only its required target."
+  },
+  "tasks": {
+    "14800": {
+      "selectors": [
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants"
+      ],
+      "expected_tests": 1,
+      "completion_receipt": "rust-r12-check-1.json",
+      "retains": "R5 five original controls, R7 admission and shared-host controls, R8 unary route property."
+    },
+    "14804": {
+      "selectors": [
+        "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_preserves_admitted_row",
+        "language_install::tests::source_publication::collection_binding::generated_collection_source_binding_refuses_incomplete_action",
+        "runtime_source::carrier_tests::generated_owned_closed_collection_normalization",
+        "runtime_source::carrier_tests::legacy_semantic_bytes_stay_exact_with_source_wrappers",
+        "wpda_owned::actions::tests::generated_owned_synthesized_role_authority",
+        "wpda_owned::actions::tests::generated_owned_synthesized_first_refusal",
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields"
+      ],
+      "expected_tests": 7,
+      "completion": "Remains open for the retained-walker control and committed B14805 descriptor dependency."
+    },
+    "14792": {
+      "selectors": [
+        "language_install::tests::source_publication::generated_installed_source_publication_preserves_complete_fields"
+      ],
+      "expected_tests": 1,
+      "deduplicated_in": 14804
+    }
+  },
+  "excluded_current_target": {
+    "name": "owned_engine_parity",
+    "reason": "R11 has 39 compile errors in the distinct Key/Value fixture. No test or module is removed from source. B's production repair has a separate owner."
+  },
+  "walker_control": {
+    "selector": "parity::owned_binder_optional_walker_preserves_action_observations",
+    "historical_receipt": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/rust-r5-check-1.json",
+    "historical_result": "One exact pass under task14681, with stable source pins.",
+    "reuse_decision": "Do not count this historical pass as current A coverage. The current engine, walker, descriptors, fixture helper and collection generator differ. No complete current source correspondence was established.",
+    "scope_limit": "This observer control checks CollectionDrain and binder scheduling. It never directly established retained helper result coverage."
+  },
+  "compiled_binary": {
+    "path": "target/debug/build/macros/11f2e2cd99955a15/out/cross_category_prefix_frame-11f2e2cd99955a15",
+    "observed_mtime_utc": "2026-12-05T22:57:10.224673+00:00",
+    "meaning": "An ELF executable exists. Cargo still checks source freshness. Old owned_engine_parity executables do not establish current coverage."
+  },
+  "retained_r11": {
+    "status": "failed",
+    "passed": 0,
+    "failed": 0,
+    "exit_code": 101,
+    "source_unchanged": true
+  },
+  "source_paths": 314,
+  "resource_policy": {
+    "memory.max": "15032385536",
+    "memory.swap.max": "0"
+  },
+  "runner_sha256": "25b21936790cbaeb18aec2c4f63846eefd858b2d992898cb0c56dc8e3b15c10a",
+  "completion_order_if_other_obligations_pass": [
+    14805,
+    14804
+  ]
+}

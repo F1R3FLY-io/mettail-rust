@@ -1,0 +1,19 @@
+{
+  "task": 14800,
+  "status": "formatted-draft-pending-application-and-tests",
+  "source": "prattail/src/wpda_owned/engine.rs",
+  "input_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+  "output_sha256": "08232e544eb4b56bf4eea8ce94aa37cafbb8d86cc6bf84326c87dc5f33f3413f",
+  "gate": 32083,
+  "format": "rustfmt with the MTL configuration and skip_children=true",
+  "format_note": "The first formatting call could not resolve a child module outside the isolated draft. The second call formatted only this file.",
+  "builds": "not-run",
+  "proofs": "not-rerun",
+  "later_context_changes": {
+    "rholang-runtime/src/language_install/tests/source_publication.rs": {
+      "reviewed_sha256": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075",
+      "current_sha256": "2caba4002258adfc49f3af939ad600bfd0a4cb27ac3014dcf5da44e2d0c7e3d9",
+      "role": "The publication fixture is a downstream context source. Its later edit does not change the reviewed descriptor or transition workers."
+    }
+  }
+}

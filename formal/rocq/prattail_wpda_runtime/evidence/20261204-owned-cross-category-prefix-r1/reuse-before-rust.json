@@ -1,0 +1,101 @@
+{
+  "status": "reviewed-before-rust",
+  "parent": 14785,
+  "blocked_consumer": 14792,
+  "separate_from": 14799,
+  "base_commit": "968acea84f0fde9d2e08985a9a9c73f5a0028998",
+  "committed_engine_has_same_refusal": true,
+  "committed_engine_sha256": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+  "archive": {
+    "path": "formal/rocq/prattail_wpda_runtime/evidence/20261105-inline-capture-r1/input-hashes.json",
+    "sha256": "68b5be3f48251e9ef0a8dcbb62cc16afa56a8068da5a1ec29875f6a65b0ad5f3",
+    "limit": "Checked source/object inventory. This review does not claim recovered standalone historical kernel logs for every model."
+  },
+  "models": [
+    {
+      "model": "OriginalPrefixBucketDriverProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+      "current_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "archived_source_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "archive_source_matches": true,
+      "archived_object_sha256": "8dfc957ad6a3053072981b45c24108691b12945fff55fd0f3ce337acfe2e8fd9"
+    },
+    {
+      "model": "AtomicPrefixDescriptorProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+      "current_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "archived_source_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "archive_source_matches": true,
+      "archived_object_sha256": "958ce06a6b0634af98d8e8f5b9a634c3ae48c4ae79dcced2bc1f1d2cf16a50ed"
+    },
+    {
+      "model": "UnifiedPrefixDescriptorProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "current_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "archived_source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "archive_source_matches": true,
+      "archived_object_sha256": "e3842e7858fb42f294271379eb057017f40b178cb4c08dc6e5ca0c1902b22cd5"
+    },
+    {
+      "model": "TransitionBodyRelocation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "current_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "archived_source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "archive_source_matches": true,
+      "archived_object_sha256": "8febbbcec975720336490bc2af18d3d6d80470fef3b047a2da7abf9a223641f4"
+    },
+    {
+      "model": "OwnedActionAdapter",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "current_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "archived_source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "archive_source_matches": true,
+      "archived_object_sha256": "3abec256c7a9faf1764a243dc8ef68f0dd37be07c7487663c1a0abcc433dcb34"
+    }
+  ],
+  "atomic_model_limit": {
+    "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicClassifierProjection.v",
+    "current_sha256": "c09831d74cdc3d931d8d4935bb695a49a283af728ccf83301042d6de47b2d6b1",
+    "archived_source_sha256": "a8b226ebdf1aa6ff763d5a878e8848be8a5bbb1a34f0e3c0735e291980208072",
+    "change_commit": "d13497df3555a7ff2b6bdead12a11b6dbaf9796f",
+    "change": "Only literal_run_projection_exact induction pattern gained the existing TokenKind syntax case. Cross-category definitions and theorem statements are unchanged. No whole-current-file checked claim."
+  },
+  "receipts": {
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/cross_category_prefix_frame-attempt4.json": "3ab8f2537a2501f92d4e56a2dd35028aee425d11f59d466f0ba836dd1406a65b",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log": "8d34c2028ec1e2d7a4b373aa88eb9ccb8f6aa243156edbd3d048f664dd2b1543"
+  },
+  "source_pins": {
+    "prattail/src/wpda_owned/engine.rs": "6e2e49c1c3457ba11d5a43b1be069c21dbc47ad3733c040971da387f6da04d99",
+    "prattail/src/wpda_owned/backend.rs": "7633ecdbc40b0bf54aa2af93e091e64d6927733504fc968273c8cf15f54c2d46",
+    "prattail/src/wpda_owned/backend_admission.rs": "7da3e63bbb4a965695569fd74b835886c809e2acb76a76d0bc6e1a4675448f86",
+    "prattail/src/wpda_owned/actions/provider.rs": "7d0fbd64015367f7d28b73e0107b37ce44ee59c0fa6ddb16dd5a6f44451bf748",
+    "prattail/src/wpda_rule_analysis/atomic.rs": "4fbdfe67750e5322966a13bc48bcc3b69b7ca897bf266667fb7da2d2d381de6a",
+    "prattail/src/wpda_rule_analysis/prefix_bucket.rs": "157c46acd6443625be25bd154920e33e66b41989c4f42f862fc025261268f2c7",
+    "prattail/src/wpda_rule_analysis/authored_action.rs": "b124c23a623e32c5ab305f98698b0dc126b9a084e71726209c5bd9178018ecde",
+    "prattail/src/wpda_transitions/prefix.rs": "78e81043b17b8ad69018c44c5e501df3b4aa7596c1bb28cabc802f7889a0da08",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "605fe1ed369e3d6b640c41084c7adf7114038b542d482d0e0e1a0f2299bc06c0",
+    "prattail/src/wpda_transitions/control.rs": "d823ac467257f61f24784b549ad1dc30eba678937acb91cf3f537f78797894e3",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs": "76543eb297defcebf1c6fa6161d482c072a2322fcea185ef5101670e4f724eff",
+    "macros/src/gen/runtime/wpda_codegen/semantic_actions.rs": "10513827dcd1b1853293a4a022adaaf6b66b76b9f6722b7e2c6bd3cb2c62d9df",
+    "macros/tests/cross_category_prefix_frame.rs": "ea6bc09460e091a2e89c30b050b7df0f4112e63e700f91951d804896babc5bfb",
+    "macros/tests/support/owned_engine_parity.rs": "4b032f9a7b57ebed5d0b701552bad658ed66e8252d3abff8e7c556fc1cf3fc7b",
+    "rholang-runtime/src/installed_flt/complete_stored_tests.rs": "334eae1aaf687ed0ce9f967c97e7c5a50be2746e0998f7b1626f39d8d6db27a6",
+    "rholang-runtime/src/language_install/tests/source_publication.rs": "8295c0a371927516796140460cf0b7e2ff28d20459f1466c60d287d41c242075"
+  },
+  "required_before_rust": "Root reviews exact existing-worker/argument/order/ordinal source correspondence. No new transition or classifier is authorized.",
+  "new_proof_required": false,
+  "execution": "No new proof or Rust test execution. The unchanged models and original workers supply the reviewed premises.",
+  "plan_sha256": "414de359ac5a9edf3094bb896080094909df6d1f13c2ecfe109a69dac75f3ca7",
+  "task": 14800,
+  "public_id": "mettail-m1-owned-cross-category-prefix",
+  "owner": "codex-m1-cross-category-unary",
+  "review_gate": 32083,
+  "scheduler_revision": 3375,
+  "relation": 16619,
+  "prior_plan_sha256": "414de359ac5a9edf3094bb896080094909df6d1f13c2ecfe109a69dac75f3ca7",
+  "prior_reuse_sha256": "f47240f23024dede9dfcf0a9e2da767df02743e70817ebaa0f407a5360b9e0d6",
+  "gate": "Root verified all five model, seventeen source, and four receipt/log pins before authorizing this draft."
+}

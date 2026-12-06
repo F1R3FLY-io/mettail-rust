@@ -1,0 +1,9 @@
+{
+  "key": "14800-r8-lattice-fixture-review",
+  "public_id": "mettail-m1-owned-cross-category-prefix",
+  "task": 14800,
+  "status": "not-confirmed-in-pgmcp",
+  "reviewed_at": "2026-12-05T05:39:20.129062+00:00",
+  "plan_sha256": "382f8fe5e751ae3089c8f68a4ff5369e051eb4c3533dde027017a3961bbe6404",
+  "note": "Root inspected the property, original linear next_pos, lattice target selection and unchanged lexical fall-through policy. The property compared equal complete actions before its false distinct-target premise. Approve only replacement of this property source construction by the existing lattice source, valid longest-first ordering for both primary choices, distinct destinations and unchanged assertions. Reuse the checked TransitionBodyRelocation laws with exact source correspondence. No production change or new formal theorem. Prepare draft only after this review."
+}

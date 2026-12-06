@@ -1,0 +1,47 @@
+diff --git a/macros/tests/support/owned_cross_category_prefix.rs b/macros/tests/support/owned_cross_category_prefix.rs
+--- a/macros/tests/support/owned_cross_category_prefix.rs
++++ b/macros/tests/support/owned_cross_category_prefix.rs
+@@ -7,7 +7,7 @@
+     lex_weight::LexicographicWeight, semiring::TropicalWeight, TokenKind,
+ };
+ use mettail_prattail::gss::{WpdaGss, WpdaGssNode};
+-use mettail_prattail::lexer_types::{LexAlternative, LexEntry, LexStream};
++use mettail_prattail::lexer_types::{LexDag, LexDagEdge, LexDagNode};
+ use mettail_prattail::runtime_backend::{
+     compile_parser_image, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
+ };
+@@ -24,7 +24,7 @@
+     derive_authored_rules, AuthoredSynthesisEvent,
+ };
+ use mettail_prattail::wpda_runtime::{
+-    ActionArg, ActionContext, ActionInvocationError, ActionSignature, FrameCtx, MultiTokenSource,
++    ActionArg, ActionContext, ActionInvocationError, ActionSignature, FrameCtx, LatticeTokenSource,
+     SemanticBuilder, SliceTokenSource, StackSymbolV2, WpdaResolveResult, WpdaState,
+     WpdaTokenSource,
+ };
+@@ -364,11 +364,20 @@
+                 let (owner, rule, foreign, operand_bp) = unary(descriptors, label);
+                 let owned = OwnedWpdaEngine::new(descriptors, &actions, owner, &[], &absorption, |_| Ok(()), |_| Ok(())).unwrap();
+                 for secondary in [secondary, !secondary] {
+-                    let short = &trigger[..trigger.len() - 1];
+-                    let fixed = LexAlternative { kind: TokenKind::Fixed(trigger.into()), text: trigger.into(), end_byte: trigger.len(), weight: TropicalWeight::new(0.0) };
+-                    let ident = LexAlternative { kind: TokenKind::Ident, text: short.into(), end_byte: short.len(), weight: TropicalWeight::new(1.0) };
+-                    let alternatives = if secondary { vec![ident, fixed] } else { vec![fixed, ident] };
+-                    let tokens = MultiTokenSource::new(LexStream { entries: vec![LexEntry { byte_start: 0, alternatives }] });
++                    let ident_text = if secondary { format!("{trigger}x") } else { trigger[..trigger.len() - 1].to_owned() };
++                    let ident_end = ident_text.len();
++                    let fixed = LexDagEdge { kind: TokenKind::Fixed(trigger.into()), text: trigger.into(), end_byte: trigger.len(), target_node: 1, weight: TropicalWeight::new(0.0), alt_idx: u16::from(secondary) };
++                    let ident = LexDagEdge { kind: TokenKind::Ident, text: ident_text, end_byte: ident_end, target_node: 2, weight: TropicalWeight::new(1.0), alt_idx: u16::from(!secondary) };
++                    let edges = if secondary { vec![ident, fixed] } else { vec![fixed, ident] };
++                    let tokens = LatticeTokenSource::new(LexDag {
++                        nodes: vec![
++                            LexDagNode { byte_start: 0, edges },
++                            LexDagNode { byte_start: trigger.len(), edges: vec![] },
++                            LexDagNode { byte_start: ident_end, edges: vec![] },
++                        ],
++                        byte_to_node: [(0, 0), (trigger.len(), 1), (ident_end, 2)].into_iter().collect(),
++                        eof_node: if secondary { 2 } else { 1 },
++                    });
+                     let action = assert_step(&owned, &tokens, floor, owner);
+                     let WpdaStepAction::Fork { branches, .. } = action else { panic!("different-length original lexical alternatives require a fork") };
+                     let selected: Vec<_> = branches.iter().filter(|branch| branch.symbol.rule_index_in_category == rule).collect();

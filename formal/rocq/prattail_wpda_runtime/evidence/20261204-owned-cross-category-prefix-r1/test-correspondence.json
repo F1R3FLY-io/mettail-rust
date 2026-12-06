@@ -1,0 +1,151 @@
+{
+  "task": 14800,
+  "prior_gate": 32083,
+  "status": "scoped-tests-passed",
+  "reuse_before_tests_sha256": "4dc736967adca7bdf12f6dec04e9d0f96e7e9a9f07b4ccfbe57bd980720cc72b",
+  "checked_models": [
+    {
+      "model": "OriginalPrefixBucketDriverProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+      "current_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "archived_source_sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+      "archive_source_matches": true,
+      "archived_object_sha256": "8dfc957ad6a3053072981b45c24108691b12945fff55fd0f3ce337acfe2e8fd9"
+    },
+    {
+      "model": "AtomicPrefixDescriptorProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+      "current_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "archived_source_sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+      "archive_source_matches": true,
+      "archived_object_sha256": "958ce06a6b0634af98d8e8f5b9a634c3ae48c4ae79dcced2bc1f1d2cf16a50ed"
+    },
+    {
+      "model": "UnifiedPrefixDescriptorProjection",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+      "current_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "archived_source_sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+      "archive_source_matches": true,
+      "archived_object_sha256": "e3842e7858fb42f294271379eb057017f40b178cb4c08dc6e5ca0c1902b22cd5"
+    },
+    {
+      "model": "TransitionBodyRelocation",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+      "current_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "archived_source_sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+      "archive_source_matches": true,
+      "archived_object_sha256": "8febbbcec975720336490bc2af18d3d6d80470fef3b047a2da7abf9a223641f4"
+    },
+    {
+      "model": "OwnedActionAdapter",
+      "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+      "current_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "archived_source_sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+      "archive_source_matches": true,
+      "archived_object_sha256": "3abec256c7a9faf1764a243dc8ef68f0dd37be07c7487663c1a0abcc433dcb34"
+    }
+  ],
+  "prior_receipts": {
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261113-leading-gate-r1/focused/cross_category_prefix_frame-attempt4.json": "3ab8f2537a2501f92d4e56a2dd35028aee425d11f59d466f0ba836dd1406a65b",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.json": "3d307302b82ba8c5720dd5ded1ebe755e232a386baf105b6084419e48e7f0d27",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r4-check-1.log": "8d34c2028ec1e2d7a4b373aa88eb9ccb8f6aa243156edbd3d048f664dd2b1543"
+  },
+  "source_files": {
+    "macros/tests/cross_category_prefix_frame.rs": {
+      "base_sha256": "ea6bc09460e091a2e89c30b050b7df0f4112e63e700f91951d804896babc5bfb",
+      "draft_sha256": "0a615a5e32c3eab945dfa5f33f66660f16c64d13aa5d5aa9b1f3dcc7c4c3d840"
+    },
+    "macros/tests/support/owned_cross_category_prefix.rs": {
+      "base_sha256": null,
+      "draft_sha256": "eff25abb658d20be310a51508aef46e62b13fde365f5cf5cda7c478553850f1d",
+      "current_sha256": "8d4aa554df06b4919c77645e9cd97113b27f0fe748a1431776766f59e5ef35a5"
+    }
+  },
+  "original_controls": "The original integration source is unchanged before the appended child-module hook. All five existing controls remain.",
+  "properties": [
+    {
+      "name": "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+      "cases": 64,
+      "laws": [
+        "AtomicPrefixDescriptorProjection.descriptor_identity",
+        "AtomicPrefixDescriptorProjection.descriptor_composition",
+        "OriginalPrefixBucketDriverProjection.complete_original_driver_source_projection",
+        "UnifiedPrefixDescriptorProjection.finite_bucket_sequence_preserves_maps_order_and_events",
+        "UnifiedPrefixDescriptorProjection.member_observation_preserves_static_position_and_tag",
+        "TransitionBodyRelocation.original_body_is_called_unchanged",
+        "TransitionBodyRelocation.equal_observations_preserve_complete_output",
+        "TransitionBodyRelocation.relocation_preserves_order_and_duplicates",
+        "OwnedActionAdapter.owned_reduction_calls_the_original_composition",
+        "OwnedActionAdapter.argument_projection_preserves_each_position"
+      ],
+      "oracle": "The original macro-generated engine receives the same descriptors, source, and complete frame. Full action observations, fork ordinals, exact semantic keys, composed weights, declared values, and source spans must agree. The fixture exercises singleton, shared-trigger fork, and grouping-opener union.",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/result.json"
+    },
+    {
+      "name": "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+      "cases": 64,
+      "laws": [
+        "AtomicPrefixDescriptorProjection.descriptor_identity",
+        "OriginalPrefixBucketDriverProjection.complete_original_driver_source_projection",
+        "TransitionBodyRelocation.original_body_is_called_unchanged",
+        "TransitionBodyRelocation.equal_observations_preserve_complete_output",
+        "OwnedActionAdapter.argument_projection_preserves_each_position"
+      ],
+      "oracle": "Original generated and owned dispatch receive the same longest-first lattice edges through LatticeTokenSource. Distinct target nodes preserve the fixed token in both primary positions. Every existing action, category, floor, trigger, next-position, ordinal, value, weight, and span assertion remains.",
+      "status": "passed",
+      "correction": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/r8-lattice-source/correction.json",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r12-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/result.json"
+    },
+    {
+      "name": "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded",
+      "cases": 1,
+      "oracle": "The existing action signature and engine admission reject a missing unary action, invalid category, wrong-category argument, and unsupported CrossCatLhs descriptor. A separately measured exact slot debit succeeds. One-under refuses without an engine.",
+      "status": "passed",
+      "receipt": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+      "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/result.json"
+    }
+  ],
+  "limits": "The tests exercise existing workers. They do not prove an arbitrary dispatcher or a complete generated-parser theorem. Distinct-destination lattice edges test both original fork arms. R8 showed that different end bytes in MultiTokenSource do not establish this premise. Real lexical sessions supply the complete-value and span controls. No new parser, generator, policy table, or production API is introduced.",
+  "selectors": [
+    "foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor",
+    "a_literal_primary_does_not_absorb_a_local_postfix_tail",
+    "isolated_prefix_preserves_floor_payload_and_span",
+    "local_prefix_keeps_postfix_outside_its_operand",
+    "inactive_floor::inactive_floor_preserves_isolated_operand_selection",
+    "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+    "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants",
+    "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded"
+  ],
+  "expected_tests": 8,
+  "proof_execution": "No proof run. Checked prior hashes were verified before draft edits.",
+  "r8_lattice_source_correction": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/r8-lattice-source/correction.json",
+  "result": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/result.json",
+  "validation": {
+    "component_distinct_tests": 8,
+    "including_shared_control": 9,
+    "selectors_by_run": {
+      "r5": [
+        "foreign_prefix_postfix_tail_obeys_the_enclosing_prefix_floor",
+        "a_literal_primary_does_not_absorb_a_local_postfix_tail",
+        "isolated_prefix_preserves_floor_payload_and_span",
+        "local_prefix_keeps_postfix_outside_its_operand",
+        "inactive_floor::inactive_floor_preserves_isolated_operand_selection"
+      ],
+      "r7": [
+        "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded",
+        "parity::owned_parser_returns_nested_binder_capture_source"
+      ],
+      "r8": [
+        "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes"
+      ],
+      "r12": [
+        "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants"
+      ]
+    },
+    "source_unchanged_within_each_run": true
+  }
+}

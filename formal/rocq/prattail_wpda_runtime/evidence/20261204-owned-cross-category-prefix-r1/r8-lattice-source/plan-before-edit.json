@@ -1,0 +1,66 @@
+{
+  "task": 14800,
+  "status": "source-plan-awaiting-root-review",
+  "finding": "The property uses a linear source for a distinct-target lexical premise. Both engines agree before the failing Fork assertion.",
+  "source_evidence": [
+    {
+      "path": "macros/tests/support/owned_cross_category_prefix.rs",
+      "lines": "359-385",
+      "observation": "The fixture changes end_byte but uses MultiTokenSource. assert_step compares complete original and owned actions before the Fork assertion."
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "lines": "1222-1242,2066-2149",
+      "observation": "MultiTokenSource inherits next_pos(pos,alt)=Some(pos+1). Its end_byte override does not change the destination."
+    },
+    {
+      "path": "prattail/src/wpda_transitions/lexical_fork.rs",
+      "lines": "989-1009",
+      "observation": "Original lexical policy compares next_pos for all alternatives. Equal destinations allow fixed-primary dispatch fall-through."
+    },
+    {
+      "path": "prattail/src/wpda_runtime.rs",
+      "lines": "2258-2277",
+      "observation": "Existing LatticeTokenSource returns each LexDagEdge.target_node."
+    },
+    {
+      "path": "prattail/src/lexer_types.rs",
+      "lines": "129-205",
+      "observation": "The original lattice records retain end_byte, target_node, weight, sibling alt_idx, byte_start, byte_to_node and eof_node. Edge order is longest first."
+    }
+  ],
+  "proposed_change": {
+    "files": [
+      "macros/tests/support/owned_cross_category_prefix.rs"
+    ],
+    "scope": "Only the lexical property source construction and necessary imports. No production edit.",
+    "source": "Use existing LatticeTokenSource with a three-node LexDag. Fixed edge targets node1. Ident edge targets node2. Retain both primary orders with longest-first edges.",
+    "primary_fixed": "Ident text is the existing shorter trigger prefix.",
+    "secondary_fixed": "Ident text is trigger plus x, so the fixed edge is a valid shorter secondary.",
+    "coordinates": "Each target node byte_start equals its edge end_byte. Sibling alt_idx follows edge order. EOF is the node at the longer endpoint.",
+    "preserved": "Keep 64 cases, generated/owned action equality, Fork assertion, selected count, rule/owner/foreign coordinates, caller floor, operand floor, action kind, fixed next_pos1, and ordinal checks. Keep real-source realization checks."
+  },
+  "proof_reuse": {
+    "laws": [
+      "TransitionBodyRelocation.original_body_is_called_unchanged",
+      "TransitionBodyRelocation.equal_observations_preserve_complete_output",
+      "TransitionBodyRelocation.relocation_preserves_order_and_duplicates"
+    ],
+    "premise": "Both engines receive the same actual original lattice observations. Correct the test premise without changing the original branch policy. No law proves that different end_byte values in a linear source produce distinct destinations.",
+    "receipt_limit": "Reuse the existing checked transition dependency receipt and prior source correspondence. No new proof or complete parser claim.",
+    "new_proof_required": false
+  },
+  "validation": "Rerun only generated_owned_cross_category_lexical_variants after review. Retain R8 unary_routes and capture admission passes, and all R8 failed evidence.",
+  "source_pins": {
+    "macros/tests/support/owned_cross_category_prefix.rs": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee",
+    "prattail/src/wpda_runtime.rs": "11c4af0ce94f1d70f975d2211133679445d13d27a618f4eb2092199af6f8937e",
+    "prattail/src/lexer_types.rs": "d1ddc8d63e07d95ee73915ef663b0edd4e8edada24aed7f0104a76837a52c234",
+    "prattail/src/wpda_transitions/lexical_fork.rs": "e71b364b90080d564c52ba3e9465a0a8ac0b3ffbfc21761ef3841c2ecacb4584",
+    "target/generated/ownedcrosscategoryprefix/wpda.rs": "c02bde869946d87eceecdd673db3a02c454f10859774c75d8e0da6c2664ac03b",
+    "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4",
+    "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/test-correspondence.json": "ae6d2e654b62a5388dd0280f8cd99a16ce8601cdae9ae57994070eac4368d07a",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.json": "81b3878499840a92b534afb7ec772e6c8e4896b4386189adc722251b086334da",
+    "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r8-check-1.log": "090ac2a4d4b4f5d84beadeb10773036a7778df97d36ee51d20a57dddf23c39a5"
+  }
+}

@@ -651,7 +651,13 @@ impl<'reader, 'store, E> TryPrefixBucketContext<'store, OccurrenceReader<'reader
             .map_err(AuthoredPrefixError::BindingPower)
     }
     fn try_explicit_prefix_bp(&self, rule: AuthoredRulePayload) -> Result<Option<u8>, Self::Error> {
-        self.explicit_prefix_bp(rule)
+        self.precedence(rule)?
+            .binding_power
+            .map(|power| {
+                u8::try_from(power)
+                    .map_err(|_| AuthoredPrefixError::PrefixBindingPowerOverflow(power))
+            })
+            .transpose()
     }
     fn try_binder_shape(
         &mut self,

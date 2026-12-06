@@ -1,0 +1,99 @@
+{
+  "task": 14800,
+  "public_id": "mettail-m1-owned-cross-category-prefix",
+  "status": "plan-only-awaiting-root-review",
+  "diagnosis": {
+    "observed_direction": "Owned inner_cur_bp is 0. Generated inner_cur_bp is 2. assert_step uses owned as actual/left and generated as expected/right.",
+    "cause": "Context::explicit_prefix_bp uses explicit_operands for the result category. High and Tight retain explicit 220, so the Expr category has ranked levels. Single and Quote have no explicit annotation but receive Some(0). High and Tight would receive ranked entry 1 instead of original 220.",
+    "unchanged_consumers": "The original and owned singleton, fork, and lexical routes pass descriptor operand_bp unchanged to the same transition bodies.",
+    "source_authority": "MacroFirstSetContext::explicit_prefix_bp returns GrammarRule.prefix_bp. LanguageSpec::to_grammar_core stores RuleSpec.prefix_precedence unchanged in Production.precedence.binding_power. The shared cross-category driver calls compute_prefix_bp with that optional source value and the supplied table."
+  },
+  "minimal_plan": [
+    "Change only TryPrefixBucketContext::try_explicit_prefix_bp in authored_prefix.rs to read precedence(rule).binding_power directly and use the existing checked u16-to-u8 conversion.",
+    "Preserve None, explicit zero, and each representable explicit source value. Preserve PrefixBindingPowerOverflow for values above u8.",
+    "Leave Context::explicit_prefix_bp, explicit_operands, ranked infix and leading observations, descriptor construction, transitions, and all fixture assertions unchanged.",
+    "Rerun the two existing parity properties. They independently cover absent and explicit 220 metadata across singleton, fork, structural opener, and both lexical positions."
+  ],
+  "production_files": [
+    "prattail/src/wpda_rule_analysis/authored_prefix.rs"
+  ],
+  "proof_reuse": {
+    "existing_reuse_record": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261204-owned-cross-category-prefix-r1/reuse-before-rust.json",
+      "sha256": "6c1149827a759ec75ed8aa56aac00fb8e1ef2bb4a28fdf9dfe6cf946e9c7de54"
+    },
+    "models": [
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OriginalPrefixBucketDriverProjection.v",
+        "sha256": "2ccb291d0dc0d709af34c191f1526e35040e900e4d3d50cf60af6de701254123",
+        "matches_prior_checked_source_inventory": true
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/AtomicPrefixDescriptorProjection.v",
+        "sha256": "7b2f08d5f9961872f150b38752adb7cf1e8cf165403c9518b05c15d1c29e8e9f",
+        "matches_prior_checked_source_inventory": true
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/UnifiedPrefixDescriptorProjection.v",
+        "sha256": "f89a34c7041fc4d0854fa5f6cd156e0e832859f7d568aaf67f417d6efdfda2e0",
+        "matches_prior_checked_source_inventory": true
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/TransitionBodyRelocation.v",
+        "sha256": "a4b1fc951366685fdd500bfbe77bd30b82154f5be07b0f4731c4765e5b7fd9e6",
+        "matches_prior_checked_source_inventory": true
+      },
+      {
+        "path": "formal/rocq/prattail_wpda_runtime/theories/OwnedActionAdapter.v",
+        "sha256": "0ccb9b565d103e11894c5172d64d5dbf2006ced2095bc0914e353d623093e719",
+        "matches_prior_checked_source_inventory": true
+      }
+    ],
+    "checked_receipt": {
+      "path": "formal/rocq/prattail_wpda_runtime/evidence/20261128-owned-binder-dispatch-r1/proof-before-rust.json",
+      "sha256": "13c1220f27380d3a2614695ed5e42b78b903445b8d7c2f98db9a3212ce66e7b4"
+    },
+    "archive_limit": "Checked source/object inventory. This review does not claim recovered standalone historical kernel logs for every model.",
+    "applicable_laws": [
+      "OriginalPrefixBucketDriverProjection.pass_one_rule_projection",
+      "OriginalPrefixBucketDriverProjection.complete_original_driver_source_projection",
+      "TransitionBodyRelocation.equal_observations_preserve_complete_output"
+    ],
+    "source_premise": "The driver model retains the exact option-valued explicit_prefix_bp field and invokes the original prefix callback. The repair restores this observation before unchanged compute_prefix_bp and transition workers.",
+    "ranked_policy_limit": "OwnedExplicitPrattLevels is a separate Core precedence order representation. Its ranked leading/infix consumers remain unchanged. This repair does not claim arbitrary source-category binding-power tables equal across different precedence profiles.",
+    "new_proof_required": false,
+    "proof_execution": "No proof run."
+  },
+  "validation": {
+    "receipt": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.json",
+      "sha256": "eee7f39f53a1335dbaad60b550595fc46d3bf4096111bca43283089cfacc7bc3"
+    },
+    "log": {
+      "path": "formal/rocq/rewrite_extension/evidence/20261204-complete-source-publication-r1/rust-r7-check-1.log",
+      "sha256": "67ee64b593a2fbad423c1be00ee7db1f99e71cd8738765c596c179c8d6e59f64"
+    },
+    "failed_selectors": [
+      "owned_cross_category_prefix::generated_owned_cross_category_prefix_routes",
+      "owned_cross_category_prefix::generated_owned_cross_category_lexical_variants"
+    ],
+    "retained_passing_selector": "owned_cross_category_prefix::owned_cross_category_prefix_admission_is_complete_and_bounded",
+    "cases_each": 64,
+    "source_unchanged": true,
+    "assertions_changed": false,
+    "test_execution": "No new test run."
+  },
+  "source_hashes": {
+    "prattail/src/wpda_rule_analysis/authored_prefix.rs": "d4106a389d57c871fce34a6892503b01a1d7d87880005a86ea3266ba3c1189cd",
+    "prattail/src/wpda_rule_analysis/prefix_bucket.rs": "157c46acd6443625be25bd154920e33e66b41989c4f42f862fc025261268f2c7",
+    "prattail/src/wpda_rule_analysis/authored_descriptors.rs": "05b0cef5096478e1aa53cdc05a88a734dc0b1f0a05539cc0a43607b2a98af91d",
+    "prattail/src/wpda_owned/engine.rs": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec",
+    "prattail/src/grammar_core_bridge.rs": "d7b64414f19abca7575e7f713e7cd12cdd010e9e1bc68192c7c13e941092e270",
+    "prattail/src/binding_power.rs": "97e49a1740c429b358c4c12bd777758c448514e7478a4cc9af32868fd9ad8b3a",
+    "grammar-core/src/precedence.rs": "de7dcea3f69b6c3d8a46b8bc580bd355616d6e37b7c7b19d6ebaf31f64d0492b",
+    "macros/src/gen/runtime/wpda_codegen/prefix.rs": "4c4558ec2ca9c481469c38e472c0ea2335478074ecd37113d64e03dc1e4a0f72",
+    "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs": "76543eb297defcebf1c6fa6161d482c072a2322fcea185ef5101670e4f724eff",
+    "macros/src/gen/runtime/wpda_codegen/infix.rs": "41de5ccf4d549a6854fd0594e8a81071fda2409debfc54d8378b6055bc69c1c6",
+    "macros/tests/support/owned_cross_category_prefix.rs": "c1717ddc26601cfd6f0275a4f23a8b7bade3215e1444467e4b5f9e24db0f35ee"
+  }
+}

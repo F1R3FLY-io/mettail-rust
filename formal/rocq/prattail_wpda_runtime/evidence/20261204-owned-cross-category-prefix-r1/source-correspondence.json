@@ -1,0 +1,108 @@
+{
+  "task": 14800,
+  "gate": 32083,
+  "connections": [
+    {
+      "site": "OwnedWpdaEngine::new represented rows and fork_ordinals",
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs singleton and fork CrossCatPrefixUnary branches",
+      "change": "Retain the existing unary rule index in the same registration match. Use the existing ordinary and structural-union ordinal loops.",
+      "preserves": [
+        "owner category",
+        "rule index",
+        "bucket order",
+        "duplicates",
+        "structural-route prefix length",
+        "static branch ordinal"
+      ]
+    },
+    {
+      "site": "OwnedWpdaEngine::new admission",
+      "original": "prattail/src/wpda_rule_analysis/prefix_bucket.rs CrossCatPrefixUnary descriptor",
+      "change": "Accept only the already-derived unary descriptor after complete action/descriptor admission.",
+      "preserves": [
+        "missing action refusal",
+        "other unsupported descriptors",
+        "existing cumulative preparation admission"
+      ]
+    },
+    {
+      "site": "OwnedWpdaEngine::lexical_prefix",
+      "original": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs emit_prefix_pushes_for_shape CrossCatPrefixUnary arm",
+      "change": "Emit the existing LexAltRuleKind::CrossCatPrefixUnary from the borrowed descriptor.",
+      "fields": [
+        "rule_idx",
+        "source_src_idx",
+        "operand_bp"
+      ],
+      "preserves": [
+        "source rule order",
+        "bucket match",
+        "original lexical_fork primary and secondary workers"
+      ]
+    },
+    {
+      "site": "OwnedWpdaEngine::primary_dispatch",
+      "original": "macros/src/gen/runtime/wpda_codegen/kind_dispatch.rs emit_prefix_primary_dispatch_arms and emit_prefix_primary_non_atom_dispatch_arms",
+      "change": "Recognize the exact unary fixed trigger in both predicates through the existing borrowed bucket scan.",
+      "preserves": [
+        "non-Fixed refusal",
+        "Atomic only when non_atom is false",
+        "existing remaining row predicate",
+        "no allocation or external callback"
+      ]
+    },
+    {
+      "site": "OwnedWpdaEngine::prefix_route singleton",
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs singleton CrossCatPrefixUnary arm",
+      "worker": "prattail/src/wpda_transitions/prefix.rs::singleton_crosscat_unary",
+      "arguments_in_order": [
+        "caller *bp",
+        "result category",
+        "descriptor rule_idx",
+        "descriptor source_src_idx",
+        "descriptor operand_bp",
+        "existing cost"
+      ],
+      "preserves": [
+        "with_kind_return marker",
+        "ConsumeAsTriggerOnly",
+        "source category delegation",
+        "caller floor distinct from operand floor",
+        "original weight callback"
+      ]
+    },
+    {
+      "site": "OwnedWpdaEngine::push_ordinary_prefix_branch",
+      "original": "macros/src/gen/runtime/wpda_codegen/prefix.rs fork CrossCatPrefixUnary arm",
+      "worker": "prattail/src/wpda_transitions/prefix.rs::push_crosscat_unary",
+      "arguments_in_order": [
+        "existing branches",
+        "caller *bp",
+        "result category",
+        "descriptor rule_idx",
+        "descriptor source_src_idx",
+        "descriptor operand_bp",
+        "existing cost"
+      ],
+      "preserves": [
+        "same ordinary and structural-union callers",
+        "existing branch order",
+        "original transition body",
+        "original weight callback"
+      ]
+    }
+  ],
+  "unchanged": [
+    "original classifier",
+    "prefix bucket producer",
+    "action observer/provider",
+    "prefix transition bodies",
+    "lexical fork bodies",
+    "CrossCatDelegate control worker",
+    "walker realization",
+    "public publication fixtures and assertions"
+  ],
+  "new_routing_storage": false,
+  "new_proof": false,
+  "validation": "pending shared parity, admission, and public-path tests"
+}

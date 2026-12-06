@@ -1,0 +1,3869 @@
+warning: unused workspace dependency `proc-macro-error`
+  --> Cargo.toml:60:1
+   |
+60 | proc-macro-error = "1.0"
+   | ^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `proc-macro-error`
+warning: unused workspace dependency `query`
+  --> Cargo.toml:69:1
+   |
+69 | query = { path = "query" }
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `query`
+warning: unused workspace dependency `regex`
+  --> Cargo.toml:61:1
+   |
+61 | regex = "1.0"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `regex`
+warning: workspace (manifest) generated 3 warnings
+warning: binary `flt_demo` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../flt_demo
+   |                                                                             ^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `flt-demo`, convert `bin.name`
+  --> repl/Cargo.toml:41:8
+   |
+41 - name = "flt_demo"
+41 + name = "flt-demo"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> repl/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `repl` (manifest) generated 2 warnings
+warning: binary `bench_par_branches` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches
+  |                                                                             ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-branches`, convert the file stem
+  |
+1 - src/bin/bench_par_branches.rs
+1 + src/bin/bench-par-branches.rs
+  |
+warning: binary `bench_par_branches_channel_reuse` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_branches_channel_reuse
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: to change the binary name to `bench-par-branches-channel-reuse`, convert the file stem
+  |
+1 - src/bin/bench_par_branches_channel_reuse.rs
+1 + src/bin/bench-par-branches-channel-reuse.rs
+  |
+warning: binary `rspace_plus_plus` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../rspace_plus_plus
+   |                                                                             ^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `rspace-plus-plus`, convert `package.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:2:8
+   |
+ 2 - name = "rspace_plus_plus"
+ 2 + name = "rspace-plus-plus"
+   |
+help: to change the binary name to `rspace-plus-plus`, specify `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rspace++/Cargo.toml:70:35
+   |
+70 ~ # tempfile = { workspace = true }
+71 + [[bin]]
+72 + name = "rspace-plus-plus"
+73 + path = "src/main.rs"
+   |
+warning: `rspace_plus_plus` (manifest) generated 3 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> ast/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ast` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> ascent_syntax_export/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `ascent_syntax_export` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> macros/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `macros` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> query/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `query` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> semantic-key/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-semantic-key` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> grammar-core/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-grammar-core` (manifest) generated 1 warning
+warning: binary `formula_pda_depth_probe` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../formula_pda_depth_probe
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `formula-pda-depth-probe`, convert `bin.name`
+  --> runtime/Cargo.toml:55:8
+   |
+55 - name = "formula_pda_depth_probe"
+55 + name = "formula-pda-depth-probe"
+   |
+warning: `package.homepage` is redundant with `package.repository`
+ --> runtime/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `runtime` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:16:1
+   |
+15 | repository.workspace = true
+   | ----------
+16 | homepage.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> mettail-elab/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-elab` (manifest) generated 1 warning
+warning: binary `bench_e3_construction` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e3_construction
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-e3-construction`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:737:8
+    |
+737 - name = "bench_e3_construction"
+737 + name = "bench-e3-construction"
+    |
+warning: binary `bench_e6a_pathmap_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_e6a_pathmap_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-e6a-pathmap-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:769:8
+    |
+769 - name = "bench_e6a_pathmap_driver"
+769 + name = "bench-e6a-pathmap-driver"
+    |
+warning: binary `bench_sa_vs_naive_driver` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_sa_vs_naive_driver
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `bench-sa-vs-naive-driver`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:721:8
+    |
+721 - name = "bench_sa_vs_naive_driver"
+721 + name = "bench-sa-vs-naive-driver"
+    |
+warning: binary `observation_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../observation_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `observation-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:945:8
+    |
+945 - name = "observation_depth_probe"
+945 + name = "observation-depth-probe"
+    |
+warning: binary `stack_depth_probe` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../stack_depth_probe
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `stack-depth-probe`, convert `bin.name`
+   --> rholang-runtime/Cargo.toml:937:8
+    |
+937 - name = "stack_depth_probe"
+937 + name = "stack-depth-probe"
+    |
+warning: `rholang-runtime` (manifest) generated 5 warnings
+warning: binary `dump_golden` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../dump_golden
+    |                                                                             ^^^^^^^^^^^
+    |
+    = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `dump-golden`, convert `bin.name`
+   --> languages/Cargo.toml:213:8
+    |
+213 - name = "dump_golden"
+213 + name = "dump-golden"
+    |
+warning: binary `simulate_ambient` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ambient
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ambient`, convert `bin.name`
+   --> languages/Cargo.toml:240:8
+    |
+240 - name = "simulate_ambient"
+240 + name = "simulate-ambient"
+    |
+warning: binary `simulate_appsubst` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_appsubst
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-appsubst`, convert `bin.name`
+   --> languages/Cargo.toml:220:8
+    |
+220 - name = "simulate_appsubst"
+220 + name = "simulate-appsubst"
+    |
+warning: binary `simulate_basemath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_basemath
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-basemath`, convert `bin.name`
+   --> languages/Cargo.toml:250:8
+    |
+250 - name = "simulate_basemath"
+250 + name = "simulate-basemath"
+    |
+warning: binary `simulate_calculator` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_calculator
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-calculator`, convert `bin.name`
+   --> languages/Cargo.toml:225:8
+    |
+225 - name = "simulate_calculator"
+225 + name = "simulate-calculator"
+    |
+warning: binary `simulate_class2hashmapsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2hashmapsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2hashmapsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:285:8
+    |
+285 - name = "simulate_class2hashmapsmoke"
+285 + name = "simulate-class2hashmapsmoke"
+    |
+warning: binary `simulate_class2multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2multi`, convert `bin.name`
+   --> languages/Cargo.toml:290:8
+    |
+290 - name = "simulate_class2multi"
+290 + name = "simulate-class2multi"
+    |
+warning: binary `simulate_class2optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:295:8
+    |
+295 - name = "simulate_class2optsmoke"
+295 + name = "simulate-class2optsmoke"
+    |
+warning: binary `simulate_class2smoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class2smoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class2smoke`, convert `bin.name`
+   --> languages/Cargo.toml:280:8
+    |
+280 - name = "simulate_class2smoke"
+280 + name = "simulate-class2smoke"
+    |
+warning: binary `simulate_class3multi` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3multi
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3multi`, convert `bin.name`
+   --> languages/Cargo.toml:300:8
+    |
+300 - name = "simulate_class3multi"
+300 + name = "simulate-class3multi"
+    |
+warning: binary `simulate_class3opt` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_class3opt
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-class3opt`, convert `bin.name`
+   --> languages/Cargo.toml:305:8
+    |
+305 - name = "simulate_class3opt"
+305 + name = "simulate-class3opt"
+    |
+warning: binary `simulate_extmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_extmath
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-extmath`, convert `bin.name`
+   --> languages/Cargo.toml:255:8
+    |
+255 - name = "simulate_extmath"
+255 + name = "simulate-extmath"
+    |
+warning: binary `simulate_importedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_importedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-importedmath`, convert `bin.name`
+   --> languages/Cargo.toml:265:8
+    |
+265 - name = "simulate_importedmath"
+265 + name = "simulate-importedmath"
+    |
+warning: binary `simulate_lambda` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_lambda
+    |                                                                             ^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-lambda`, convert `bin.name`
+   --> languages/Cargo.toml:230:8
+    |
+230 - name = "simulate_lambda"
+230 + name = "simulate-lambda"
+    |
+warning: binary `simulate_ledtest` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_ledtest
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-ledtest`, convert `bin.name`
+   --> languages/Cargo.toml:245:8
+    |
+245 - name = "simulate_ledtest"
+245 + name = "simulate-ledtest"
+    |
+warning: binary `simulate_mixedmath` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_mixedmath
+    |                                                                             ^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-mixedmath`, convert `bin.name`
+   --> languages/Cargo.toml:260:8
+    |
+260 - name = "simulate_mixedmath"
+260 + name = "simulate-mixedmath"
+    |
+warning: binary `simulate_optsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_optsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-optsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:275:8
+    |
+275 - name = "simulate_optsmoke"
+275 + name = "simulate-optsmoke"
+    |
+warning: binary `simulate_refinementsmoke` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_refinementsmoke
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-refinementsmoke`, convert `bin.name`
+   --> languages/Cargo.toml:270:8
+    |
+270 - name = "simulate_refinementsmoke"
+270 + name = "simulate-refinementsmoke"
+    |
+warning: binary `simulate_rholang` should have a kebab-case name
+    |
+  1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../simulate_rholang
+    |                                                                             ^^^^^^^^^^^^^^^^
+    |
+help: to change the binary name to `simulate-rholang`, convert `bin.name`
+   --> languages/Cargo.toml:235:8
+    |
+235 - name = "simulate_rholang"
+235 + name = "simulate-rholang"
+    |
+warning: `package.homepage` is redundant with `package.repository`
+ --> languages/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `languages` (manifest) generated 20 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> rholang-frontend/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `mettail-rholang-frontend` (manifest) generated 1 warning
+warning: binary `bench_par_propose` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_propose
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `bench-par-propose`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:22:8
+   |
+22 - name = "bench_par_propose"
+22 + name = "bench-par-propose"
+   |
+warning: binary `bench_par_reducer` should have a kebab-case name
+   |
+ 1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../bench_par_reducer
+   |                                                                             ^^^^^^^^^^^^^^^^^
+   |
+help: to change the binary name to `bench-par-reducer`, convert `bin.name`
+  --> /home/dylon/Workspace/f1r3fly.io/f1r3node-rust-f1r3lang/rholang/Cargo.toml:18:8
+   |
+18 - name = "bench_par_reducer"
+18 + name = "bench-par-reducer"
+   |
+warning: `rholang` (manifest) generated 2 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> prattail/Cargo.toml:8:1
+  |
+7 | repository.workspace = true
+  | ----------
+8 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `prattail` (manifest) generated 1 warning
+warning: binary `harvest_proptest_corpus` should have a kebab-case name
+  |
+1 | /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/.../harvest_proptest_corpus
+  |                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::non_kebab_case_bins` is set to `warn` by default
+help: to change the binary name to `harvest-proptest-corpus`, convert the file stem
+  |
+1 - src/bin/harvest_proptest_corpus.rs
+1 + src/bin/harvest-proptest-corpus.rs
+  |
+warning: `testkit` (manifest) generated 1 warning
+warning: method `retained_heap_weight` is never used
+   --> grammar-core/src/dynamic.rs:120:19
+    |
+113 | impl DynamicValue {
+    | ----------------- method in this implementation
+...
+120 |     pub(crate) fn retained_heap_weight(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mettail-grammar-core` (lib) generated 1 warning
+warning: `mettail-grammar-core` (lib) generated 1 warning (1 duplicate)
+warning: unreachable pattern
+   --> prattail/src/wpda_owned/engine/binder.rs:537:13
+    |
+537 |             _ => unreachable!("constructor rejects unsupported binder positions"),
+    |             ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> prattail/src/wpda_owned/engine/binder.rs:537:13
+    |
+498 |             BinderPosition::Literal(text) => binder::position_literal(symbol, state, text, one),
+    |             ----------------------------- matches some of the same values
+499 |             BinderPosition::IdentTextCapture { .. } | BinderPosition::TokenKindCapture { .. } => {
+    |             --------------------------------------------------------------------------------- matches some of the same values
+...
+513 |             BinderPosition::BinderIdent => binder::position_binder_ident(symbol, state, one),
+    |             --------------------------- matches some of the same values
+514 |             BinderPosition::ParamParse { cat, .. } => binder::position_parameter(
+    |             -------------------------------------- matches some of the same values
+...
+537 |             _ => unreachable!("constructor rejects unsupported binder positions"),
+    |             ^ ...and 4 other patterns collectively make this unreachable
+    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+   --> prattail/src/wpda_owned/engine/binder.rs:643:13
+    |
+643 |             _ => unreachable!("constructor rejects unsupported binder positions"),
+    |             ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> prattail/src/wpda_owned/engine/binder.rs:643:13
+    |
+599 |             BinderPosition::Literal(text) => binder::position_literal(symbol, state, text, one),
+    |             ----------------------------- matches some of the same values
+600 |             BinderPosition::IdentTextCapture { .. } | BinderPosition::TokenKindCapture { .. } => {
+    |             --------------------------------------------------------------------------------- matches some of the same values
+...
+614 |             BinderPosition::BinderIdent => {
+    |             --------------------------- matches some of the same values
+...
+617 |             BinderPosition::ParamParse { cat, collection: None } => binder::position_parameter(
+    |             ---------------------------------------------------- matches some of the same values
+...
+643 |             _ => unreachable!("constructor rejects unsupported binder positions"),
+    |             ^ ...and 5 other patterns collectively make this unreachable
+
+warning: unreachable pattern
+   --> prattail/src/wpda_owned/semantic_keys.rs:754:17
+    |
+754 |                 _ => return Err(invalid),
+    |                 ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> prattail/src/wpda_owned/semantic_keys.rs:754:17
+    |
+676 |                 SourceSemanticFieldKind::Term(category) => category,
+    |                 --------------------------------------- matches some of the same values
+677 |                 SourceSemanticFieldKind::GuestBody => {
+    |                 ---------------------------------- matches some of the same values
+...
+691 |                 SourceSemanticFieldKind::Predicate => {
+    |                 ---------------------------------- matches some of the same values
+...
+698 |                 SourceSemanticFieldKind::Text => {
+    |                 ----------------------------- matches some of the same values
+...
+754 |                 _ => return Err(invalid),
+    |                 ^ ...and 2 other patterns collectively make this unreachable
+
+warning: function `derive_authored_action_shapes_admitted` is never used
+   --> prattail/src/wpda_rule_analysis/authored_action.rs:112:15
+    |
+112 | pub(crate) fn derive_authored_action_shapes_admitted<P>(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `assemble_guest_body` is never used
+     --> prattail/src/wpda_walker.rs:21926:8
+      |
+ 6276 | / impl<W, E> WpdaWalker<W, E>
+ 6277 | | where
+ 6278 | |     W: SemiringRef
+ 6279 | |         + crate::automata::semiring::TropicalDeltaWeight
+ 6280 | |         + crate::automata::semiring::LexProvenance,
+ 6281 | |     E: WpdaEngine<W>,
+      | |_____________________- method in this implementation
+...
+21926 |       fn assemble_guest_body(
+      |          ^^^^^^^^^^^^^^^^^^^
+
+warning: `prattail` (lib) generated 5 warnings
+warning: `prattail` (lib) generated 5 warnings (5 duplicates)
+warning: function `atom_label` is never used
+   --> rholang-codegen/src/dynamic_reflection.rs:778:4
+    |
+778 | fn atom_label(prefix: &str, bytes: &[u8]) -> String {
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rholang-codegen` (lib) generated 1 warning
+warning: unused import: `CollectionSepInfo`
+   --> macros/src/gen/runtime/wpda_codegen/binder.rs:173:49
+    |
+173 |     ActionArgKind, BinderPosition, BinderShape, CollectionSepInfo,
+    |                                                 ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `Generator` is never used
+  --> macros/src/gen/generatability.rs:78:17
+   |
+78 | pub(crate) enum Generator {
+   |                 ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `ALL` and `as_str` are never used
+  --> macros/src/gen/generatability.rs:91:22
+   |
+89 | impl Generator {
+   | -------------- associated items in this implementation
+90 |     /// Every generator, so the census cannot range over a subset by omission.
+91 |     pub(crate) const ALL: [Generator; 4] =
+   |                      ^^^
+...
+95 |     pub(crate) const fn as_str(self) -> &'static str {
+   |                         ^^^^^^
+
+warning: variants `NoStaticLeafForField`, `CollectionElementSetup`, and `MultiBinderVecBinder` are never constructed
+   --> macros/src/gen/generatability.rs:134:5
+    |
+111 | pub(crate) enum GeneratorGap {
+    |                 ------------ variants in this enum
+...
+134 |     NoStaticLeafForField,
+    |     ^^^^^^^^^^^^^^^^^^^^
+...
+137 |     CollectionElementSetup,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+...
+140 |     MultiBinderVecBinder,
+    |     ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `GeneratorGap` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `as_str` is never used
+   --> macros/src/gen/generatability.rs:167:25
+    |
+165 | impl GeneratorGap {
+    | ----------------- method in this implementation
+166 |     /// The stable, assertable spelling.
+167 |     pub(crate) const fn as_str(self) -> &'static str {
+    |                         ^^^^^^
+
+warning: enum `Generatability` is never used
+   --> macros/src/gen/generatability.rs:194:17
+    |
+194 | pub(crate) enum Generatability {
+    |                 ^^^^^^^^^^^^^^
+
+warning: method `gap` is never used
+   --> macros/src/gen/generatability.rs:203:25
+    |
+201 | impl Generatability {
+    | ------------------- method in this implementation
+202 |     /// The gap, when refused.
+203 |     pub(crate) const fn gap(self) -> Option<GeneratorGap> {
+    |                         ^^^
+
+warning: function `generatability` is never used
+   --> macros/src/gen/generatability.rs:220:15
+    |
+220 | pub(crate) fn generatability(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `unit_variant_gap` is never used
+   --> macros/src/gen/generatability.rs:382:15
+    |
+382 | pub(crate) fn unit_variant_gap(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:496:16
+    |
+484 | pub(crate) struct CommRewrite {
+    |                   ----------- field in this struct
+...
+496 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `CommRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `nonlinear_var` is never read
+   --> macros/src/gen/runtime/dovetail_report.rs:811:16
+    |
+801 | pub(crate) struct StructuralAcRewrite {
+    |                   ------------------- field in this struct
+...
+811 |     pub(crate) nonlinear_var: Ident,
+    |                ^^^^^^^^^^^^^
+    |
+    = note: `StructuralAcRewrite` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `source` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:102:5
+    |
+ 98 | pub(crate) struct SemanticFieldLayout<'src> {
+    |                   ------------------- field in this struct
+...
+102 |     source: FieldSource<'src>,
+    |     ^^^^^^
+    |
+    = note: `SemanticFieldLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `source` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:118:19
+    |
+105 | impl<'src> SemanticFieldLayout<'src> {
+    | ------------------------------------ method in this implementation
+...
+118 |     pub(crate) fn source(&self) -> FieldSource<'src> {
+    |                   ^^^^^^
+
+warning: field `provenance` is never read
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:131:5
+    |
+125 | pub(crate) struct SemanticVariantLayout<'src> {
+    |                   --------------------- field in this struct
+...
+131 |     provenance: VariantProvenance<'src>,
+    |     ^^^^^^^^^^
+    |
+    = note: `SemanticVariantLayout` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `provenance` is never used
+   --> macros/src/gen/runtime/dovetail_report/semantic_adapter.rs:139:19
+    |
+134 | impl<'src> SemanticVariantLayout<'src> {
+    | -------------------------------------- method in this implementation
+...
+139 |     pub(crate) fn provenance(&self) -> &VariantProvenance<'src> {
+    |                   ^^^^^^^^^^
+
+warning: methods `position`, `positions`, `refusals`, and `refusal_errors` are never used
+   --> macros/src/gen/runtime/dovetail_report/withholding.rs:148:19
+    |
+134 | impl WithholdingSet {
+    | ------------------- methods in this implementation
+...
+148 |     pub(crate) fn position(
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn positions(&self) -> &[WithheldPosition] {
+    |                   ^^^^^^^^^
+...
+165 |     pub(crate) fn refusals(&self) -> &[WithholdingRefusal] {
+    |                   ^^^^^^^^
+...
+199 |     pub(crate) fn refusal_errors(&self) -> Vec<proc_macro2::TokenStream> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: variants `RawBytesJustified` and `None` are never constructed
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:203:5
+    |
+185 | pub(crate) enum Discharge {
+    |                 --------- variants in this enum
+...
+203 |     RawBytesJustified(&'static str),
+    |     ^^^^^^^^^^^^^^^^^
+204 |     /// Undeclared. Emits [`compile_error!`] into the generated source.
+205 |     None,
+    |     ^^^^
+    |
+    = note: `Discharge` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `site_literals` is never used
+   --> macros/src/gen/runtime/wpda_codegen/scan_site.rs:575:15
+    |
+575 | pub(crate) fn site_literals(
+    |               ^^^^^^^^^^^^^
+
+warning: function `emit_action_for_body` is never used
+   --> macros/src/gen/runtime/wpda_codegen/semantic_actions.rs:131:8
+    |
+131 | pub fn emit_action_for_body(
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `sample_surface_with_lead` is never used
+   --> macros/src/gen/syntax/synonymy.rs:212:15
+    |
+212 | pub(crate) fn sample_surface_with_lead(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `emit_shared_field_schedule` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1662:4
+     |
+1662 | fn emit_shared_field_schedule(layout: &SemanticFieldLayout, source: &Ident) -> TokenStream {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_regular_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1829:4
+     |
+1829 | fn generate_shared_regular_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_collection_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1867:4
+     |
+1867 | fn generate_shared_collection_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `generate_shared_binder_visit_arm` is never used
+    --> macros/src/gen/term_ops/normalize.rs:1946:4
+     |
+1946 | fn generate_shared_binder_visit_arm(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `slot`, `argument`, and `optional` are never read
+    --> macros/src/gen/term_ops/subst.rs:3741:9
+     |
+3740 |     Authored {
+     |     -------- fields in this variant
+3741 |         slot: crate::gen::capture::FieldSlotSource<'a>,
+     |         ^^^^
+3742 |         argument: Option<usize>,
+     |         ^^^^^^^^
+3743 |         optional: bool,
+     |         ^^^^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `index` and `item` are never read
+    --> macros/src/gen/term_ops/subst.rs:3746:9
+     |
+3745 |     Item {
+     |     ---- fields in this variant
+3746 |         index: usize,
+     |         ^^^^^
+3747 |         item: &'a GrammarItem,
+     |         ^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `binder_index`, `body_index`, and `items` are never read
+    --> macros/src/gen/term_ops/subst.rs:3750:9
+     |
+3749 |     ItemScope {
+     |     --------- fields in this variant
+3750 |         binder_index: usize,
+     |         ^^^^^^^^^^^^
+3751 |         body_index: usize,
+     |         ^^^^^^^^^^
+3752 |         items: &'a [GrammarItem],
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `index` is never read
+    --> macros/src/gen/term_ops/subst.rs:3755:9
+     |
+3754 |     Generated {
+     |     --------- field in this variant
+3755 |         index: usize,
+     |         ^^^^^
+     |
+     = note: `FieldSource` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `rule` and `generated_ordinal` are never read
+    --> macros/src/gen/term_ops/subst.rs:3792:16
+     |
+3791 | pub(crate) struct VariantProvenance<'a> {
+     |                   ----------------- fields in this struct
+3792 |     pub(crate) rule: Option<&'a GrammarRule>,
+     |                ^^^^
+3793 |     pub(crate) generated_ordinal: Option<usize>,
+     |                ^^^^^^^^^^^^^^^^^
+     |
+     = note: `VariantProvenance` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `hosted_in` is never used
+  --> macros/src/gen/test_gen/mod.rs:69:8
+   |
+69 | pub fn hosted_in(language: &LanguageDef) -> Option<String> {
+   |        ^^^^^^^^^
+
+warning: `macros` (lib) generated 30 warnings (run `cargo fix --lib -p macros` to apply 1 suggestion)
+warning: field `0` is never read
+  --> mettail-elab/src/schema/rule_context.rs:11:14
+   |
+11 |     Ordinary(&'a RhoValue),
+   |     -------- ^^^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `DecodedRuleContext` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+11 -     Ordinary(&'a RhoValue),
+11 +     Ordinary(()),
+   |
+
+warning: field `uses` is never read
+   --> mettail-elab/src/theory_compile/rewrite_family.rs:626:9
+    |
+623 | pub(crate) struct ClassifiedRewriteBinding {
+    |                   ------------------------ field in this struct
+...
+626 |     pub uses: Vec<BindingUse>,
+    |         ^^^^
+    |
+    = note: `ClassifiedRewriteBinding` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `owner` is never read
+ --> mettail-elab/src/theory_compile/source_registration.rs:6:9
+  |
+5 | pub(super) struct SourceRegistration<'a> {
+  |                   ------------------ field in this struct
+6 |     pub owner: &'a core::TheoryCoreV1,
+  |         ^^^^^
+  |
+  = note: `SourceRegistration` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `mettail-elab` (lib) generated 3 warnings
+   Compiling macros v0.1.0 (/home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/macros)
+  linting grammar `CrossCategoryPrefixFrame`
+warning[D02] (CrossCategoryPrefixFrame): 2 unresolvable ambiguity in 1 categories
+  Name[1]: unresolvable ambiguity at [At] between Quote and QuoteMarked — no finite lookahead can disambiguate
+  Name[2]: unresolvable ambiguity at [Hash] between Loose and LooseMarked — no finite lookahead can disambiguate
+  = hint: this is an inherent grammar conflict; consider adding a distinguishing terminal or factoring the grammar
+  summary (CrossCategoryPrefixFrame): 0 error(s), 1 warning(s), 7 note(s), 1 info(s) [1 shown, 8 hidden by PRATTAIL_LINT_LEVEL]
+  linting grammar `InactivePrefixFloor`
+warning[D02] (InactivePrefixFloor): unresolvable ambiguity at [Star] between Drop and DropMarked — no finite lookahead can disambiguate
+  = in category `Expr`
+  = hint: this is an inherent grammar conflict; consider adding a distinguishing terminal or factoring the grammar
+warning[G03] (InactivePrefixFloor): 2 ambiguous prefix dispatch in 2 categories
+  Expr: ambiguous prefix dispatch for token `*` in category `Expr`: rules [Drop, DropMarked] all match
+  Label: ambiguous prefix dispatch for token `@` in category `Label`: rules [Quote, QuoteShort] all match
+  = hint: add unique dispatch tokens to disambiguate; WFST auto-assigns weights by declaration order when prefixes overlap
+warning[A01] (InactivePrefixFloor): rule `Add` has 2 self-referential nonterminals with 1 terminal(s) — potential unbounded term growth under repeated rewriting
+  --> <macro>:152:12
+  = in category `Expr`, rule `Add`
+  = hint: orient the rules around a well-founded decreasing measure, remove redundant growth rules, or isolate the recursive family into an independently measured rewrite stratum
+  summary (InactivePrefixFloor): 0 error(s), 3 warning(s), 17 note(s), 3 info(s) [3 shown, 20 hidden by PRATTAIL_LINT_LEVEL]
+note[FORK-ORD] (InactivePrefixFloor): 2 multi-bucket-ambiguous rule(s) resolved to the site-2 fallback 0 (zero K-C movement); inventory in WPDA_FORK_EMISSION_ORDINAL's doc comment
+  linting grammar `OwnedCrossCategoryPrefix`
+warning[D02] (OwnedCrossCategoryPrefix): unresolvable ambiguity at [Hash] between Fork and Marked — no finite lookahead can disambiguate
+  = in category `Expr`
+  = hint: this is an inherent grammar conflict; consider adding a distinguishing terminal or factoring the grammar
+warning[G03] (OwnedCrossCategoryPrefix): ambiguous prefix dispatch for token `#` in category `Expr`: rules [Fork, Marked] all match
+  = in category `Expr`
+  = hint: add unique dispatch tokens to disambiguate; WFST auto-assigns weights by declaration order when prefixes overlap
+warning[G09] (OwnedCrossCategoryPrefix): rule `Union` in category `Expr` has unbalanced delimiters: 1 `(` vs 0 `)`
+  --> <macro>:50:12
+  = in category `Expr`, rule `Union`
+  = hint: add the missing `)` delimiter
+warning[W05] (OwnedCrossCategoryPrefix): 3 ambiguities resolved by tropical shortest path
+  Expr: Kw_61→Atom (vs VarExpr wt 11.00); Kw_71_75_6f_74_65→Quote (vs VarExpr wt 11.00); Kw_74_69_67_68_74→Tight (vs VarExpr wt 11.00)
+  = hint: WFST weights are auto-assigned by rule specificity and declaration order; restructure rules to have distinct first tokens, or reorder rule declarations to change priority
+  summary (OwnedCrossCategoryPrefix): 0 error(s), 4 warning(s), 15 note(s), 3 info(s) [4 shown, 18 hidden by PRATTAIL_LINT_LEVEL]
+note[FORK-ORD] (OwnedCrossCategoryPrefix): 1 multi-bucket-ambiguous rule(s) resolved to the site-2 fallback 0 (zero K-C movement); inventory in WPDA_FORK_EMISSION_ORDINAL's doc comment
+warning: unexpected `cfg` condition value: `strategies`
+  --> macros/tests/cross_category_prefix_frame.rs:5:1
+   |
+ 5 | / mettail_macros::language! {
+ 6 | |     name: CrossCategoryPrefixFrame,
+ 7 | |     options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+ 8 | |     types { noadmit Value noadmit Name },
+...  |
+24 | |     rewrites {},
+25 | | }
+   | |_^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+   = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+   = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/random_generation.rs:130:13
+    |
+130 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/random_generation.rs:155:33
+    |
+155 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused import: `StackSymbolV2`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/wpda.rs:1985:46
+     |
+1985 |         use mettail_prattail::wpda_runtime::{StackSymbolV2, WpdaState};
+     |                                              ^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/wpda.rs:1988:13
+     |
+1988 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/wpda.rs:1990:31
+     |
+1990 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/wpda.rs:4684:9
+     |
+4684 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/wpda.rs:6879:9
+     |
+6879 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+   --> macros/tests/cross_category_prefix_frame.rs:139:5
+    |
+139 | /     mettail_macros::language! {
+140 | |         name: InactivePrefixFloor,
+141 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+142 | |         types { noadmit Expr noadmit Label },
+...   |
+155 | |         rewrites {},
+156 | |     }
+    | |_____^
+    |
+    = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language.rs:29:7
+   |
+29 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:159:13
+    |
+159 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:184:33
+    |
+184 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/ast.rs:63:55
+   |
+63 | pub use __mettail_inactiveprefixfloor_var_inference::{VarCategory, InferredType};
+   |                                                       ^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::runtime_types::*`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:73:5
+   |
+73 | use mettail_prattail::runtime_types::*;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:2071:13
+     |
+2071 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:2073:31
+     |
+2073 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:5010:9
+     |
+5010 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:7137:9
+     |
+7137 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition value: `strategies`
+  --> macros/tests/support/owned_cross_category_prefix.rs:38:5
+   |
+38 | /     mettail_macros::language! {
+39 | |         name: OwnedCrossCategoryPrefix,
+40 | |         options { emit_tests: false, emit_simulator: false, emit_blockly: false },
+41 | |         types { noadmit Expr noadmit Name },
+...  |
+55 | |         rewrites {},
+56 | |     }
+   | |_____^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+   = help: try referring to `mettail_macros::language` crate for guidance on how handle this unexpected cfg
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: this warning originates in the macro `mettail_macros::language` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language.rs:10:7
+   |
+10 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language.rs:14:7
+   |
+14 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language.rs:18:7
+   |
+18 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `rho-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language.rs:22:7
+   |
+22 | #[cfg(feature = "rho-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `rho-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `dovetail-codegen`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language.rs:26:7
+   |
+26 | #[cfg(feature = "dovetail-codegen")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `default`, `runtime-codegen`, and `walker-trace`
+   = help: consider adding `dovetail-codegen` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused imports: `__SIGIL_OPERAND_WRAP_SAMPLES`, `__SIGIL_OPERAND_WRAP_TERM_ROWS`, `__SURFACE_INERT_GROUPINGS`, `__SURFACE_SYNONYMY_CLASSES`, `__SURFACE_SYNONYMY_SAMPLES`, `__sigil_frame_normalise`, `__sigil_operand_wrap_surface`, `__sigil_term_frame_surface`, and `__surface_synonymy_normalise`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/ast.rs:24:5
+   |
+24 |     __surface_synonymy_normalise, __SURFACE_SYNONYMY_CLASSES, __SURFACE_SYNONYMY_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     __SURFACE_INERT_GROUPINGS, __SIGIL_OPERAND_WRAP_SAMPLES,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     __SIGIL_OPERAND_WRAP_TERM_ROWS, __sigil_term_frame_surface, __sigil_frame_normalise,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^
+27 |     __sigil_operand_wrap_surface,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rand::Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:18:13
+   |
+18 |         use rand::Rng;
+   |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:43:33
+   |
+43 |         use rand::{SeedableRng, Rng};
+   |                                 ^^^
+
+warning: unused import: `rand::Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:170:13
+    |
+170 |         use rand::Rng;
+    |             ^^^^^^^^^
+
+warning: unused import: `Rng`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:195:33
+    |
+195 |         use rand::{SeedableRng, Rng};
+    |                                 ^^^
+
+warning: unused imports: `SourceConstructor`, `SourceProfileError`, `SourceProfile`, and `source_constructor`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/ast.rs:47:5
+   |
+47 |     source_constructor, SourceConstructor, SourceProfile, SourceProfileError,
+   |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `VarCategory`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/ast.rs:63:60
+   |
+63 | pub use __mettail_ownedcrosscategoryprefix_var_inference::{VarCategory, InferredType};
+   |                                                            ^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::Semiring`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:1879:13
+     |
+1879 |         use mettail_prattail::automata::semiring::Semiring;
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `lex_w_alt_with_len` and `lex_w_with_len`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:1881:31
+     |
+1881 |             lex_w, lex_w_alt, lex_w_alt_with_len, lex_w_with_len, lex_one,
+     |                               ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3288:9
+     |
+3288 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `mettail_prattail::automata::semiring::SemiringRef`
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4612:9
+     |
+4612 |     use mettail_prattail::automata::semiring::SemiringRef;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/term_wrapper.rs:224:13
+    |
+224 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_wrapper.rs:222:13
+    |
+222 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::hash::Hasher`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_wrapper.rs:224:13
+    |
+224 |         use std::hash::Hasher as _;
+    |             ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:11:13
+   |
+11 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:10:34
+   |
+10 |     pub fn substitute_env(&self, env: &CrossCategoryPrefixFrameEnv) -> Self {
+   |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:33:13
+   |
+33 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:31:9
+   |
+31 |         env: &CrossCategoryPrefixFrameEnv,
+   |         ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:105:13
+    |
+105 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:104:34
+    |
+104 |     pub fn substitute_env(&self, env: &CrossCategoryPrefixFrameEnv) -> Self {
+    |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:127:13
+    |
+127 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/env_subst.rs:125:9
+    |
+125 |         env: &CrossCategoryPrefixFrameEnv,
+    |         ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: unused variable: `other`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/match_pattern.rs:15:29
+   |
+15 |     pub fn merge(&mut self, other: MatchBindings) {}
+   |                             ^^^^^ help: if this is intentional, prefix it with an underscore: `_other`
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:11:13
+   |
+11 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:10:34
+   |
+10 |     pub fn substitute_env(&self, env: &InactivePrefixFloorEnv) -> Self {
+   |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:30:13
+   |
+30 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:29:47
+   |
+29 |     pub fn substitute_env_no_normalize(&self, env: &InactivePrefixFloorEnv) -> Self {
+   |                                               ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:102:13
+    |
+102 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:101:34
+    |
+101 |     pub fn substitute_env(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:121:13
+    |
+121 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:120:47
+    |
+120 |     pub fn substitute_env_no_normalize(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |                                               ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: unused variable: `other`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/match_pattern.rs:15:29
+   |
+15 |     pub fn merge(&mut self, other: MatchBindings) {}
+   |                             ^^^^^ help: if this is intentional, prefix it with an underscore: `_other`
+
+warning: variable does not need to be mutable
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:2924:13
+     |
+2924 |         let mut out: Vec<u16> = Vec::new();
+     |             ----^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:2934:13
+     |
+2934 |         let mut out: Vec<mettail_prattail::wpda_walker::ChainAtomProducer> = Vec::new();
+     |             ----^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:11:13
+   |
+11 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:10:34
+   |
+10 |     pub fn substitute_env(&self, env: &OwnedCrossCategoryPrefixEnv) -> Self {
+   |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:33:13
+   |
+33 |         let mut result = self.clone();
+   |             ----^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `env`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:31:9
+   |
+31 |         env: &OwnedCrossCategoryPrefixEnv,
+   |         ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:105:13
+    |
+105 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:104:34
+    |
+104 |     pub fn substitute_env(&self, env: &OwnedCrossCategoryPrefixEnv) -> Self {
+    |                                  ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: variable does not need to be mutable
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:127:13
+    |
+127 |         let mut result = self.clone();
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `env`
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_subst.rs:125:9
+    |
+125 |         env: &OwnedCrossCategoryPrefixEnv,
+    |         ^^^ help: if this is intentional, prefix it with an underscore: `_env`
+
+warning: unused variable: `other`
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/match_pattern.rs:15:29
+   |
+15 |     pub fn merge(&mut self, other: MatchBindings) {}
+   |                             ^^^^^ help: if this is intentional, prefix it with an underscore: `_other`
+
+warning: unreachable pattern
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/match_pattern.rs:94:9
+   |
+89 |         (Name::Word(g0), Name::Word(p0)) => {
+   |         -------------------------------- matches all the relevant values
+...
+94 |         _ => return None,
+   |         ^ no value can reach this
+   |
+   = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/iterative_drop.rs:172:9
+    |
+169 |         Name::Word(ref mut f0) => {
+    |         ---------------------- matches all the relevant values
+...
+172 |         _ => unreachable!("iterative drop dispatched the wrong constructor"),
+    |         ^ no value can reach this
+
+warning: method `under_scope` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/subst.rs:28:8
+   |
+27 | impl SubstOp {
+   | ------------ method in this implementation
+28 |     fn under_scope(&self) -> Self {
+   |        ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Binder` and `MultiBinder` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language_struct.rs:486:13
+    |
+484 |         enum CollectTask {
+    |              ----------- variants in this enum
+485 |             Visit(*const Value),
+486 |             Binder(
+    |             ^^^^^^
+...
+493 |             MultiBinder(
+    |             ^^^^^^^^^^^
+
+warning: variants `Binder` and `MultiBinder` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/language_struct.rs:600:13
+    |
+598 |         enum CollectTask {
+    |              ----------- variants in this enum
+599 |             Visit(*const Name),
+600 |             Binder(
+    |             ^^^^^^
+...
+607 |             MultiBinder(
+    |             ^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_value` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/iterative_cmp.rs:265:4
+    |
+265 | fn cmp_resume_collection_value(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/iterative_cmp.rs:280:4
+    |
+280 | fn cmp_resume_collection_name(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variant `LeftSort` is never constructed
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:1914:5
+     |
+1913 | enum InspectCmpPairFamily {
+     |      -------------------- variant in this enum
+1914 |     LeftSort,
+     |     ^^^^^^^^
+     |
+     = note: `InspectCmpPairFamily` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `InspectCmpCollectionSource` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:1919:6
+     |
+1919 | enum InspectCmpCollectionSource {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_add_collection_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:1923:4
+     |
+1923 | fn inspect_cmp_add_collection_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `try_for_map_hash` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:2016:8
+     |
+2015 | impl InspectCmpPairCursor {
+     | ------------------------- associated function in this implementation
+2016 |     fn try_for_map_hash<E>(
+     |        ^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_schedule_collection` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:2158:4
+     |
+2158 | fn inspect_cmp_schedule_collection<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_native_map_hash_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/checked_binding.rs:3957:4
+     |
+3957 | fn inspect_native_map_hash_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `normalize` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/normalize.rs:1042:12
+     |
+1036 | impl Expr {
+     | --------- method in this implementation
+...
+1042 |     pub fn normalize(&self) -> Self {
+     |            ^^^^^^^^^
+
+warning: method `normalize` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/normalize.rs:1098:12
+     |
+1092 | impl Label {
+     | ---------- method in this implementation
+...
+1098 |     pub fn normalize(&self) -> Self {
+     |            ^^^^^^^^^
+
+warning: method `under_scope` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/subst.rs:28:8
+   |
+27 | impl SubstOp {
+   | ------------ method in this implementation
+28 |     fn under_scope(&self) -> Self {
+   |        ^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/subst.rs:499:8
+    |
+498 | impl Expr {
+    | --------- methods in this implementation
+499 |     fn apply_scope_operation(&self, operation: SubstOp) -> Self {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+511 |     pub fn shift_bound_scopes(&self, amount: u32) -> Option<Self> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+522 |     pub fn substitute(
+    |            ^^^^^^^^^^
+...
+531 |     pub fn subst(
+    |            ^^^^^
+...
+541 |     pub fn multi_substitute(
+    |            ^^^^^^^^^^^^^^^^
+...
+550 |     pub fn subst_expr(
+    |            ^^^^^^^^^^
+...
+559 |     pub fn substitute_expr(
+    |            ^^^^^^^^^^^^^^^
+...
+568 |     pub fn multi_substitute_expr(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/subst.rs:577:8
+    |
+576 | impl Label {
+    | ---------- methods in this implementation
+577 |     fn apply_scope_operation(&self, operation: SubstOp) -> Self {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+589 |     pub fn shift_bound_scopes(&self, amount: u32) -> Option<Self> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+600 |     pub fn substitute(
+    |            ^^^^^^^^^^
+...
+609 |     pub fn subst(
+    |            ^^^^^
+...
+619 |     pub fn multi_substitute(
+    |            ^^^^^^^^^^^^^^^^
+...
+628 |     pub fn subst_label(
+    |            ^^^^^^^^^^^
+...
+637 |     pub fn substitute_label(
+    |            ^^^^^^^^^^^^^^^^
+...
+646 |     pub fn multi_substitute_label(
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ExprEnv` is never constructed
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:3:12
+  |
+3 | pub struct ExprEnv(pub indexmap::IndexMap<std::string::String, Expr>);
+  |            ^^^^^^^
+
+warning: multiple associated items are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:6:12
+   |
+ 4 | impl ExprEnv {
+   | ------------ associated items in this implementation
+ 5 |     /// Create a new empty environment
+ 6 |     pub fn new() -> Self {
+   |            ^^^
+...
+10 |     pub fn get(&self, name: &str) -> Option<&Expr> {
+   |            ^^^
+...
+14 |     pub fn set(&mut self, name: std::string::String, value: Expr) {
+   |            ^^^
+...
+18 |     pub fn remove(&mut self, name: &str) -> Option<Expr> {
+   |            ^^^^^^
+...
+22 |     pub fn iter(&self) -> impl Iterator<Item = (&std::string::String, &Expr)> {
+   |            ^^^^
+...
+26 |     pub fn is_empty(&self) -> bool {
+   |            ^^^^^^^^
+...
+30 |     pub fn len(&self) -> usize {
+   |            ^^^
+...
+34 |     pub fn clear(&mut self) {
+   |            ^^^^^
+
+warning: struct `LabelEnv` is never constructed
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:40:12
+   |
+40 | pub struct LabelEnv(pub indexmap::IndexMap<std::string::String, Label>);
+   |            ^^^^^^^^
+
+warning: multiple associated items are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:43:12
+   |
+41 | impl LabelEnv {
+   | ------------- associated items in this implementation
+42 |     /// Create a new empty environment
+43 |     pub fn new() -> Self {
+   |            ^^^
+...
+47 |     pub fn get(&self, name: &str) -> Option<&Label> {
+   |            ^^^
+...
+51 |     pub fn set(&mut self, name: std::string::String, value: Label) {
+   |            ^^^
+...
+55 |     pub fn remove(&mut self, name: &str) -> Option<Label> {
+   |            ^^^^^^
+...
+59 |     pub fn iter(&self) -> impl Iterator<Item = (&std::string::String, &Label)> {
+   |            ^^^^
+...
+63 |     pub fn is_empty(&self) -> bool {
+   |            ^^^^^^^^
+...
+67 |     pub fn len(&self) -> usize {
+   |            ^^^
+...
+71 |     pub fn clear(&mut self) {
+   |            ^^^^^
+
+warning: struct `InactivePrefixFloorEnv` is never constructed
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:77:12
+   |
+77 | pub struct InactivePrefixFloorEnv {
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `new`, `clear`, `is_empty`, `set_comment`, `get_comment`, and `remove_comment` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_types.rs:85:12
+    |
+ 83 | impl InactivePrefixFloorEnv {
+    | --------------------------- associated items in this implementation
+ 84 |     /// Create a new empty environment
+ 85 |     pub fn new() -> Self {
+    |            ^^^
+...
+ 93 |     pub fn clear(&mut self) {
+    |            ^^^^^
+...
+ 99 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+...
+103 |     pub fn set_comment(&mut self, name: &str, comment: std::string::String) {
+    |            ^^^^^^^^^^^
+...
+107 |     pub fn get_comment(&self, name: &str) -> Option<&std::string::String> {
+    |            ^^^^^^^^^^^
+...
+111 |     pub fn remove_comment(&mut self, name: &str) {
+    |            ^^^^^^^^^^^^^^
+
+warning: methods `substitute_env`, `substitute_env_no_normalize`, `unify_freevars`, and `unify_freevars_impl` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:10:12
+   |
+ 1 | impl Expr {
+   | --------- methods in this implementation
+...
+10 |     pub fn substitute_env(&self, env: &InactivePrefixFloorEnv) -> Self {
+   |            ^^^^^^^^^^^^^^
+...
+29 |     pub fn substitute_env_no_normalize(&self, env: &InactivePrefixFloorEnv) -> Self {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+44 |     pub fn unify_freevars(&self) -> Self {
+   |            ^^^^^^^^^^^^^^
+...
+51 |     pub fn unify_freevars_impl(&self) -> Self {
+   |            ^^^^^^^^^^^^^^^^^^^
+
+warning: methods `substitute_env`, `substitute_env_no_normalize`, `unify_freevars`, and `unify_freevars_impl` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/env_subst.rs:101:12
+    |
+ 92 | impl Label {
+    | ---------- methods in this implementation
+...
+101 |     pub fn substitute_env(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |            ^^^^^^^^^^^^^^
+...
+120 |     pub fn substitute_env_no_normalize(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+135 |     pub fn unify_freevars(&self) -> Self {
+    |            ^^^^^^^^^^^^^^
+...
+142 |     pub fn unify_freevars_impl(&self) -> Self {
+    |            ^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `new`, `generate_all`, `generate_expr`, and `generate_label` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_generation.rs:11:8
+    |
+ 10 | impl GenerationContext {
+    | ---------------------- associated items in this implementation
+ 11 |     fn new(vars: Vec<String>, max_depth: usize, max_collection_width: usize) -> Self {
+    |        ^^^
+...
+ 38 |     fn generate_all(mut self) -> Self {
+    |        ^^^^^^^^^^^^
+...
+ 45 |     fn generate_expr(&mut self, depth: usize) {
+    |        ^^^^^^^^^^^^^
+...
+111 |     fn generate_label(&mut self, depth: usize) {
+    |        ^^^^^^^^^^^^^^
+
+warning: associated function `generate_terms` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_generation.rs:157:12
+    |
+143 | impl Expr {
+    | --------- associated function in this implementation
+...
+157 |     pub fn generate_terms(
+    |            ^^^^^^^^^^^^^^
+
+warning: associated function `generate_terms` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_generation.rs:189:12
+    |
+175 | impl Label {
+    | ---------- associated function in this implementation
+...
+189 |     pub fn generate_terms(
+    |            ^^^^^^^^^^^^^^
+
+warning: associated functions `generate_random_at_depth`, `generate_random_at_depth_with_seed`, and `generate_random_at_depth_internal` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:13:12
+   |
+ 1 | impl Expr {
+   | --------- associated functions in this implementation
+...
+13 |     pub fn generate_random_at_depth(
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+37 |     pub fn generate_random_at_depth_with_seed(
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+53 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `generate_random_at_depth`, `generate_random_at_depth_with_seed`, and `generate_random_at_depth_internal` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/random_generation.rs:154:12
+    |
+142 | impl Label {
+    | ---------- associated functions in this implementation
+...
+154 |     pub fn generate_random_at_depth(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+178 |     pub fn generate_random_at_depth_with_seed(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+194 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `merge` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/match_pattern.rs:15:12
+   |
+ 9 | impl MatchBindings {
+   | ------------------ method in this implementation
+...
+15 |     pub fn merge(&mut self, other: MatchBindings) {}
+   |            ^^^^^
+
+warning: methods `match_pattern`, `match_pattern_expr`, and `match_pattern_label` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/match_pattern.rs:128:12
+    |
+118 | impl Expr {
+    | --------- methods in this implementation
+...
+128 |     pub fn match_pattern(&self, pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^
+...
+141 |     pub fn match_pattern_expr(&self, pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+146 |     pub fn match_pattern_label(&self, _pattern: &Label) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^^
+
+warning: methods `match_pattern`, `match_pattern_label`, and `match_pattern_expr` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/match_pattern.rs:160:12
+    |
+150 | impl Label {
+    | ---------- methods in this implementation
+...
+160 |     pub fn match_pattern(&self, pattern: &Label) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^
+...
+173 |     pub fn match_pattern_label(&self, pattern: &Label) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+178 |     pub fn match_pattern_expr(&self, _pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: enum `TriState` is never used
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/guard_codegen.rs:7:10
+  |
+7 | pub enum TriState {
+  |          ^^^^^^^^
+
+warning: methods `and`, `or`, `not`, and `to_bool_conservative` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/guard_codegen.rs:15:12
+   |
+12 | impl TriState {
+   | ------------- methods in this implementation
+...
+15 |     pub fn and(self, other: TriState) -> TriState {
+   |            ^^^
+...
+24 |     pub fn or(self, other: TriState) -> TriState {
+   |            ^^
+...
+32 |     pub fn not(self) -> TriState {
+   |            ^^^
+...
+40 |     pub fn to_bool_conservative(self) -> bool {
+   |            ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `accept_weight` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:170:4
+    |
+170 | fn accept_weight(state: u32) -> f64 {
+    |    ^^^^^^^^^^^^^
+
+warning: function `lex_weighted` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:187:8
+    |
+187 | pub fn lex_weighted<'a>(input: &'a str) -> Result<Vec<(Token<'a>, Range, f64)>, String> {
+    |        ^^^^^^^^^^^^
+
+warning: function `lex_weighted_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:190:8
+    |
+190 | pub fn lex_weighted_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_lattice` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:232:8
+    |
+232 | pub fn lex_lattice<'a>(
+    |        ^^^^^^^^^^^
+
+warning: function `lex_lattice_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:237:8
+    |
+237 | pub fn lex_lattice_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_stream` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:262:8
+    |
+262 | pub fn lex_stream<'a>(
+    |        ^^^^^^^^^^
+
+warning: function `lex_stream_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:267:8
+    |
+267 | pub fn lex_stream_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_dag_lazy` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:307:8
+    |
+307 | pub fn lex_dag_lazy(
+    |        ^^^^^^^^^^^^
+
+warning: static `WFST_TRANSITIONS_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:335:8
+    |
+335 | static WFST_TRANSITIONS_Expr: &[(u16, u32, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_STATE_OFFSETS_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:346:8
+    |
+346 | static WFST_STATE_OFFSETS_Expr: &[(usize, usize, bool, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_TOKEN_NAMES_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:352:8
+    |
+352 | static WFST_TOKEN_NAMES_Expr: &[&str] = &["At", "Ident", "LParen", "Star", "LBracket"];
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_BEAM_WIDTH_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:354:8
+    |
+354 | static WFST_BEAM_WIDTH_Expr: Option<f64> = None;
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: static `PREDICTION_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:356:8
+    |
+356 | static PREDICTION_Expr: std::sync::LazyLock<mettail_prattail::wfst::PredictionWfst> = std::sync::LazyLock::new(||
+    |        ^^^^^^^^^^^^^^^
+
+warning: static `WFST_TRANSITIONS_Label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:367:8
+    |
+367 | static WFST_TRANSITIONS_Label: &[(u16, u32, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_STATE_OFFSETS_Label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:373:8
+    |
+373 | static WFST_STATE_OFFSETS_Label: &[(usize, usize, bool, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_TOKEN_NAMES_Label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:378:8
+    |
+378 | static WFST_TOKEN_NAMES_Label: &[&str] = &["At", "Ident", "LParen", "Star"];
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_BEAM_WIDTH_Label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:380:8
+    |
+380 | static WFST_BEAM_WIDTH_Label: Option<f64> = None;
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `PREDICTION_Label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:382:8
+    |
+382 | static PREDICTION_Label: std::sync::LazyLock<mettail_prattail::wfst::PredictionWfst> = std::sync::LazyLock::new(||
+    |        ^^^^^^^^^^^^^^^^
+
+warning: multiple associated functions are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:729:12
+     |
+ 423 | impl Expr {
+     | --------- associated functions in this implementation
+...
+ 729 |     pub fn parse_via_wpda_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 738 |     pub fn parse_via_wpda_all_with_weights_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1283 |     pub fn parse_via_wpda_prefix_with_weights(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1515 |     pub fn parse_via_wpda_prefix(
+     |            ^^^^^^^^^^^^^^^^^^^^^
+...
+1527 |     pub fn parse_via_wpda_all(input: &str) -> Result<Vec<Expr>, ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^
+...
+1580 |     pub fn parse_with_source(input: &str) -> Result<Expr, std::string::String> {
+     |            ^^^^^^^^^^^^^^^^^
+...
+1606 |     pub fn parse_recovering(input: &str) -> (Option<Expr>, Vec<ParseError>) {
+     |            ^^^^^^^^^^^^^^^^
+...
+1794 |     pub fn parse_structured_weighted(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1812 |     pub fn parse_with_confidence(input: &str) -> Result<(Expr, f64), ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated functions are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parser.rs:2208:12
+     |
+1914 | impl Label {
+     | ---------- associated functions in this implementation
+...
+2208 |     pub fn parse_via_wpda_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2217 |     pub fn parse_via_wpda_all_with_weights_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2763 |     pub fn parse_via_wpda_prefix_with_weights(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+3001 |     pub fn parse_via_wpda_prefix(
+     |            ^^^^^^^^^^^^^^^^^^^^^
+...
+3013 |     pub fn parse_via_wpda_all(input: &str) -> Result<Vec<Label>, ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^
+...
+3066 |     pub fn parse_with_source(input: &str) -> Result<Label, std::string::String> {
+     |            ^^^^^^^^^^^^^^^^^
+...
+3092 |     pub fn parse_recovering(input: &str) -> (Option<Label>, Vec<ParseError>) {
+     |            ^^^^^^^^^^^^^^^^
+...
+3280 |     pub fn parse_structured_weighted(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+3298 |     pub fn parse_with_confidence(input: &str) -> Result<(Label, f64), ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `InactivePrefixFloorMetadata` is never constructed
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/metadata.rs:2:12
+  |
+2 | pub struct InactivePrefixFloorMetadata;
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variants `Expr` and `Label` are never constructed
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_wrapper.rs:11:5
+   |
+10 | pub enum InactivePrefixFloorTermInner {
+   |          ---------------------------- variants in this enum
+11 |     Expr(Expr),
+   |     ^^^^
+12 |     Label(Label),
+   |     ^^^^^
+
+warning: associated items `extraction_semantic_fingerprint`, `from_alternatives`, `substitute_env`, `substitute_env_no_normalize`, `all_alts`, and `all_displays` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_wrapper.rs:259:8
+    |
+210 | impl InactivePrefixFloorTermInner {
+    | --------------------------------- associated items in this implementation
+...
+259 |     fn extraction_semantic_fingerprint(&self) -> Vec<u8> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+292 |     fn from_alternatives(alts: Vec<Self>) -> Self {
+    |        ^^^^^^^^^^^^^^^^^
+...
+327 |     pub fn substitute_env(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |            ^^^^^^^^^^^^^^
+...
+384 |     pub fn substitute_env_no_normalize(&self, env: &InactivePrefixFloorEnv) -> Self {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+460 |     pub fn all_alts(&self) -> Vec<&Self> {
+    |            ^^^^^^^^
+...
+474 |     pub fn all_displays(&self) -> Vec<std::string::String> {
+    |            ^^^^^^^^^^^^
+
+warning: struct `InactivePrefixFloorTerm` is never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_wrapper.rs:511:12
+    |
+511 | pub struct InactivePrefixFloorTerm(pub InactivePrefixFloorTermInner);
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `InactivePrefixFloorLanguage` is never constructed
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language_struct.rs:2:12
+  |
+2 | pub struct InactivePrefixFloorLanguage;
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated functions are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language_struct.rs:5:12
+    |
+  3 | impl InactivePrefixFloorLanguage {
+    | -------------------------------- associated functions in this implementation
+  4 |     /// Parse a term from a string (clears var cache). Tries all category parsers.
+  5 |     pub fn parse(input: &str) -> Result<InactivePrefixFloorTerm, std::string::String> {
+    |            ^^^^^
+...
+ 17 |     pub fn parse_preserving_vars(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+...
+ 94 |     pub fn parse_template_preserving_vars(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+232 |     pub fn parse_preserving_vars_with_weighted_rewrite_seeds(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+394 |     pub fn parse_preserving_vars_with_weighted_seed_ids(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+417 |     pub fn drain_weight_corrections() -> Vec<mettail_prattail::wfst::WeightCorrection> {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+421 |     pub fn create_env() -> InactivePrefixFloorEnv {
+    |            ^^^^^^^^^^
+...
+424 |     fn inferred_to_term_type(t: &InferredType) -> mettail_runtime::TermType {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+443 |     pub fn infer_expr_type(term: &Expr) -> mettail_runtime::TermType {
+    |            ^^^^^^^^^^^^^^^
+...
+448 |     pub fn infer_label_type(term: &Label) -> mettail_runtime::TermType {
+    |            ^^^^^^^^^^^^^^^^
+...
+460 |     pub fn prediction_wfst_expr() -> &'static mettail_prattail::wfst::PredictionWfst {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+470 |     pub fn prediction_wfst_label() -> &'static mettail_prattail::wfst::PredictionWfst {
+    |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `collect_all_expr_vars` and `collect_all_label_vars` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/language_struct.rs:476:8
+    |
+475 | impl InactivePrefixFloorLanguage {
+    | -------------------------------- associated functions in this implementation
+476 |     fn collect_all_expr_vars(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+580 |     fn collect_all_label_vars(
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `WPDA_CATEGORIES` is never used
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:3:11
+  |
+3 | pub const WPDA_CATEGORIES: &[&str] = &["Expr", "Label"];
+  |           ^^^^^^^^^^^^^^^
+
+warning: constant `WPDA_RULES` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:10:11
+   |
+10 | pub const WPDA_RULES: &[&[(&str, u16)]] = &[
+   |           ^^^^^^^^^^
+
+warning: fields `message`, `position`, and `recovery` are never read
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:3837:9
+     |
+3835 | pub struct RecoveryAttempt {
+     |            --------------- fields in this struct
+3836 |     /// Diagnostic message from the walker's `WpdaState::Error`.
+3837 |     pub message: std::string::String,
+     |         ^^^^^^^
+3838 |     /// Token position where the error surfaced.
+3839 |     pub position: usize,
+     |         ^^^^^^^^
+...
+3842 |     pub recovery: Option<std::string::String>,
+     |         ^^^^^^^^
+     |
+     = note: `RecoveryAttempt` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `frontier_ess_x1000` is never read
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:3888:9
+     |
+3879 |     AmbiguityBudget {
+     |     --------------- field in this variant
+...
+3888 |         frontier_ess_x1000: u32,
+     |         ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `WpdaParseError` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `parse_Expr_via_wpda_prefix_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:5447:8
+     |
+5447 | pub fn parse_Expr_via_wpda_prefix_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_ranked_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:5465:8
+     |
+5465 | pub fn parse_Expr_via_wpda_ranked_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:5575:8
+     |
+5575 | pub fn parse_Expr_via_wpda_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_prefix` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:5749:8
+     |
+5749 | pub fn parse_Expr_via_wpda_prefix(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_recovering` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:6118:8
+     |
+6118 | pub fn parse_Expr_via_wpda_recovering(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Label_via_wpda_prefix_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:7574:8
+     |
+7574 | pub fn parse_Label_via_wpda_prefix_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Label_via_wpda_ranked_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:7592:8
+     |
+7592 | pub fn parse_Label_via_wpda_ranked_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Label_via_wpda_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:7702:8
+     |
+7702 | pub fn parse_Label_via_wpda_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Label_via_wpda_prefix` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:7876:8
+     |
+7876 | pub fn parse_Label_via_wpda_prefix(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Label_via_wpda_recovering` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:8245:8
+     |
+8245 | pub fn parse_Label_via_wpda_recovering(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lexer_config` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/wpda.rs:8476:8
+     |
+8476 | pub fn lexer_config() -> mettail_prattail::lexer_types::LexerConfig {
+     |        ^^^^^^^^^^^^
+
+warning: method `is_ground` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/is_ground.rs:100:12
+    |
+ 89 | impl Expr {
+    | --------- method in this implementation
+...
+100 |     pub fn is_ground(&self) -> bool {
+    |            ^^^^^^^^^
+
+warning: method `is_ground` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/is_ground.rs:121:12
+    |
+110 | impl Label {
+    | ---------- method in this implementation
+...
+121 |     pub fn is_ground(&self) -> bool {
+    |            ^^^^^^^^^
+
+warning: method `is_uniformly_auto_injected` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parse_alt_filter.rs:104:12
+    |
+ 98 | impl Expr {
+    | --------- method in this implementation
+...
+104 |     pub fn is_uniformly_auto_injected(&self) -> bool {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `is_uniformly_auto_injected` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parse_alt_filter.rs:120:12
+    |
+114 | impl Label {
+    | ---------- method in this implementation
+...
+120 |     pub fn is_uniformly_auto_injected(&self) -> bool {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `is_uniformly_auto_injected` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/parse_alt_filter.rs:137:12
+    |
+130 | impl InactivePrefixFloorTermInner {
+    | --------------------------------- method in this implementation
+...
+137 |     pub fn is_uniformly_auto_injected(&self) -> bool {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `term_depth` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_depth.rs:166:12
+    |
+151 | impl Expr {
+    | --------- method in this implementation
+...
+166 |     pub fn term_depth(&self) -> u32 {
+    |            ^^^^^^^^^^
+
+warning: method `term_depth` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/term_depth.rs:191:12
+    |
+176 | impl Label {
+    | ---------- method in this implementation
+...
+191 |     pub fn term_depth(&self) -> u32 {
+    |            ^^^^^^^^^^
+
+warning: enum `SourceConstructor` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:22:10
+   |
+22 | pub enum SourceConstructor {
+   |          ^^^^^^^^^^^^^^^^^
+
+warning: methods `category_name` and `constructor_name` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:27:12
+   |
+26 | impl SourceConstructor {
+   | ---------------------- methods in this implementation
+27 |     pub fn category_name(self) -> &'static str {
+   |            ^^^^^^^^^^^^^
+...
+33 |     pub fn constructor_name(self) -> &'static str {
+   |            ^^^^^^^^^^^^^^^^
+
+warning: trait `SourceProfile` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:60:11
+   |
+60 | pub trait SourceProfile {
+   |           ^^^^^^^^^^^^^
+
+warning: enum `SourceProfileError` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:68:10
+   |
+68 | pub enum SourceProfileError<E, R> {
+   |          ^^^^^^^^^^^^^^^^^^
+
+warning: enum `SourceTask` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:79:6
+   |
+79 | enum SourceTask<'a, R: Copy> {
+   |      ^^^^^^^^^^
+
+warning: function `reverse_source_task_batch` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:83:4
+   |
+83 | fn reverse_source_task_batch<R: Copy, E>(
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_worklist` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:90:4
+   |
+90 | fn check_source_worklist<P: SourceProfile, E>(
+   |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:131:4
+    |
+131 | fn check_source_expr<'a, P: SourceProfile, E, F: FnMut(usize, usize) -> Result<(), E>>(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Atom` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:193:4
+    |
+193 | fn check_source_expr_Atom<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Drop` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:241:4
+    |
+241 | fn check_source_expr_Drop<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_DropMarked` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:302:4
+    |
+302 | fn check_source_expr_DropMarked<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Emit` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:363:4
+    |
+363 | fn check_source_expr_Emit<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Add` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:445:4
+    |
+445 | fn check_source_expr_Add<
+    |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:527:4
+    |
+527 | fn check_source_label<'a, P: SourceProfile, E, F: FnMut(usize, usize) -> Result<(), E>>(
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_label_LabelText` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:587:4
+    |
+587 | fn check_source_label_LabelText<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_label_Quote` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:635:4
+    |
+635 | fn check_source_label_Quote<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_label_QuoteShort` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:696:4
+    |
+696 | fn check_source_label_QuoteShort<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_label_Group` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:757:4
+    |
+757 | fn check_source_label_Group<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `try_check_source_profile` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:820:12
+    |
+816 | impl Expr {
+    | --------- method in this implementation
+...
+820 |     pub fn try_check_source_profile<P: SourceProfile, E>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `try_check_source_profile` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_source.rs:835:12
+    |
+831 | impl Label {
+    | ---------- method in this implementation
+...
+835 |     pub fn try_check_source_profile<P: SourceProfile, E>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/iterative_cmp.rs:247:4
+    |
+247 | fn cmp_resume_collection_expr(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_label` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/iterative_cmp.rs:262:4
+    |
+262 | fn cmp_resume_collection_label(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hash_opaque_task` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/iterative_hash.rs:30:4
+   |
+30 | fn hash_opaque_task<T, H>(value: &T) -> HashTask
+   |    ^^^^^^^^^^^^^^^^
+
+warning: variant `LeftSort` is never constructed
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:1877:5
+     |
+1876 | enum InspectCmpPairFamily {
+     |      -------------------- variant in this enum
+1877 |     LeftSort,
+     |     ^^^^^^^^
+     |
+     = note: `InspectCmpPairFamily` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `InspectCmpCollectionSource` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:1882:6
+     |
+1882 | enum InspectCmpCollectionSource {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_add_collection_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:1886:4
+     |
+1886 | fn inspect_cmp_add_collection_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `try_for_map_hash` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:1979:8
+     |
+1978 | impl InspectCmpPairCursor {
+     | ------------------------- associated function in this implementation
+1979 |     fn try_for_map_hash<E>(
+     |        ^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_schedule_collection` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:2121:4
+     |
+2121 | fn inspect_cmp_schedule_collection<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_native_map_hash_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:3715:4
+     |
+3715 | fn inspect_native_map_hash_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_hash_contribution_opaque_task` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:3786:4
+     |
+3786 | fn inspect_hash_contribution_opaque_task<T: mettail_runtime::CheckedFxHashLeaf, E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `try_rebuild_hashbag_entries` and `try_rebuild_map_entries` are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:4451:12
+     |
+4447 | impl Expr {
+     | --------- associated functions in this implementation
+...
+4451 |     pub fn try_rebuild_hashbag_entries<E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+4467 |     pub fn try_rebuild_map_entries<V, E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `try_rebuild_hashbag_entries` and `try_rebuild_map_entries` are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/checked_binding.rs:4603:12
+     |
+4599 | impl Label {
+     | ---------- associated functions in this implementation
+...
+4603 |     pub fn try_rebuild_hashbag_entries<E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+4619 |     pub fn try_rebuild_map_entries<V, E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variants `Expr` and `Label` are never constructed
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:5:5
+  |
+4 | pub enum VarCategory {
+  |          ----------- variants in this enum
+5 |     Expr,
+  |     ^^^^
+6 |     Label,
+  |     ^^^^^
+  |
+  = note: `VarCategory` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Base`, `Arrow`, and `MultiArrow` are never constructed
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:12:5
+   |
+10 | pub enum InferredType {
+   |          ------------ variants in this enum
+11 |     /// Base category (Name, Proc, etc.)
+12 |     Base(VarCategory),
+   |     ^^^^
+13 |     /// Function type [Domain -> Codomain]
+14 |     Arrow(Box<InferredType>, Box<InferredType>),
+   |     ^^^^^
+15 |     /// Multi-argument function type [Domain* -> Codomain]
+16 |     MultiArrow(Box<InferredType>, Box<InferredType>),
+   |     ^^^^^^^^^^
+   |
+   = note: `InferredType` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `base_type` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:23:12
+   |
+18 | impl InferredType {
+   | ----------------- method in this implementation
+...
+23 |     pub fn base_type(&self) -> VarCategory {
+   |            ^^^^^^^^^
+
+warning: function `infer_var_category_iterative` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:218:4
+    |
+218 | fn infer_var_category_iterative(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `infer_var_type_iterative` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:237:4
+    |
+237 | fn infer_var_type_iterative(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `infer_var_category` and `infer_var_type` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:258:12
+    |
+254 | impl Expr {
+    | --------- methods in this implementation
+...
+258 |     pub fn infer_var_category(&self, var_name: &str) -> Option<VarCategory> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+270 |     pub fn infer_var_type(&self, var_name: &str) -> Option<InferredType> {
+    |            ^^^^^^^^^^^^^^
+
+warning: methods `infer_var_category` and `infer_var_type` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/var_inference.rs:284:12
+    |
+280 | impl Label {
+    | ---------- methods in this implementation
+...
+284 |     pub fn infer_var_category(&self, var_name: &str) -> Option<VarCategory> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+296 |     pub fn infer_var_type(&self, var_name: &str) -> Option<InferredType> {
+    |            ^^^^^^^^^^^^^^
+
+warning: method `under_scope` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/subst.rs:28:8
+   |
+27 | impl SubstOp {
+   | ------------ method in this implementation
+28 |     fn under_scope(&self) -> Self {
+   |        ^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/subst.rs:452:8
+    |
+451 | impl Expr {
+    | --------- methods in this implementation
+452 |     fn apply_scope_operation(&self, operation: SubstOp) -> Self {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+464 |     pub fn shift_bound_scopes(&self, amount: u32) -> Option<Self> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+475 |     pub fn substitute(
+    |            ^^^^^^^^^^
+...
+484 |     pub fn subst(
+    |            ^^^^^
+...
+494 |     pub fn multi_substitute(
+    |            ^^^^^^^^^^^^^^^^
+...
+503 |     pub fn subst_expr(
+    |            ^^^^^^^^^^
+...
+512 |     pub fn substitute_expr(
+    |            ^^^^^^^^^^^^^^^
+...
+521 |     pub fn multi_substitute_expr(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/subst.rs:530:8
+    |
+529 | impl Name {
+    | --------- methods in this implementation
+530 |     fn apply_scope_operation(&self, operation: SubstOp) -> Self {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+...
+542 |     pub fn shift_bound_scopes(&self, amount: u32) -> Option<Self> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+553 |     pub fn substitute(
+    |            ^^^^^^^^^^
+...
+562 |     pub fn subst(
+    |            ^^^^^
+...
+572 |     pub fn multi_substitute(
+    |            ^^^^^^^^^^^^^^^^
+...
+581 |     pub fn subst_name(
+    |            ^^^^^^^^^^
+...
+590 |     pub fn substitute_name(
+    |            ^^^^^^^^^^^^^^^
+...
+599 |     pub fn multi_substitute_name(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `len` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_types.rs:30:12
+   |
+ 4 | impl ExprEnv {
+   | ------------ method in this implementation
+...
+30 |     pub fn len(&self) -> usize {
+   |            ^^^
+
+warning: method `len` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_types.rs:67:12
+   |
+41 | impl NameEnv {
+   | ------------ method in this implementation
+...
+67 |     pub fn len(&self) -> usize {
+   |            ^^^
+
+warning: methods `get_comment` and `remove_comment` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/env_types.rs:107:12
+    |
+ 83 | impl OwnedCrossCategoryPrefixEnv {
+    | -------------------------------- methods in this implementation
+...
+107 |     pub fn get_comment(&self, name: &str) -> Option<&std::string::String> {
+    |            ^^^^^^^^^^^
+...
+111 |     pub fn remove_comment(&mut self, name: &str) {
+    |            ^^^^^^^^^^^^^^
+
+warning: associated items `new`, `generate_all`, `generate_expr`, and `generate_name` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_generation.rs:11:8
+    |
+ 10 | impl GenerationContext {
+    | ---------------------- associated items in this implementation
+ 11 |     fn new(vars: Vec<String>, max_depth: usize, max_collection_width: usize) -> Self {
+    |        ^^^
+...
+ 38 |     fn generate_all(mut self) -> Self {
+    |        ^^^^^^^^^^^^
+...
+ 45 |     fn generate_expr(&mut self, depth: usize) {
+    |        ^^^^^^^^^^^^^
+...
+105 |     fn generate_name(&mut self, depth: usize) {
+    |        ^^^^^^^^^^^^^
+
+warning: associated function `generate_terms` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_generation.rs:129:12
+    |
+115 | impl Expr {
+    | --------- associated function in this implementation
+...
+129 |     pub fn generate_terms(
+    |            ^^^^^^^^^^^^^^
+
+warning: associated function `generate_terms` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_generation.rs:161:12
+    |
+147 | impl Name {
+    | --------- associated function in this implementation
+...
+161 |     pub fn generate_terms(
+    |            ^^^^^^^^^^^^^^
+
+warning: associated functions `generate_random_at_depth`, `generate_random_at_depth_with_seed`, and `generate_random_at_depth_internal` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:13:12
+   |
+ 1 | impl Expr {
+   | --------- associated functions in this implementation
+...
+13 |     pub fn generate_random_at_depth(
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+37 |     pub fn generate_random_at_depth_with_seed(
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+53 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `generate_random_at_depth`, `generate_random_at_depth_with_seed`, and `generate_random_at_depth_internal` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/random_generation.rs:165:12
+    |
+153 | impl Name {
+    | --------- associated functions in this implementation
+...
+165 |     pub fn generate_random_at_depth(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+189 |     pub fn generate_random_at_depth_with_seed(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+205 |     fn generate_random_at_depth_internal<R: rand::Rng>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `merge` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/match_pattern.rs:15:12
+   |
+ 9 | impl MatchBindings {
+   | ------------------ method in this implementation
+...
+15 |     pub fn merge(&mut self, other: MatchBindings) {}
+   |            ^^^^^
+
+warning: methods `match_pattern`, `match_pattern_expr`, and `match_pattern_name` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/match_pattern.rs:127:12
+    |
+117 | impl Expr {
+    | --------- methods in this implementation
+...
+127 |     pub fn match_pattern(&self, pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^
+...
+140 |     pub fn match_pattern_expr(&self, pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub fn match_pattern_name(&self, _pattern: &Name) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: methods `match_pattern`, `match_pattern_name`, and `match_pattern_expr` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/match_pattern.rs:159:12
+    |
+149 | impl Name {
+    | --------- methods in this implementation
+...
+159 |     pub fn match_pattern(&self, pattern: &Name) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^
+...
+172 |     pub fn match_pattern_name(&self, pattern: &Name) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+...
+177 |     pub fn match_pattern_expr(&self, _pattern: &Expr) -> Option<MatchBindings> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: enum `TriState` is never used
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/guard_codegen.rs:7:10
+  |
+7 | pub enum TriState {
+  |          ^^^^^^^^
+
+warning: methods `and`, `or`, `not`, and `to_bool_conservative` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/guard_codegen.rs:15:12
+   |
+12 | impl TriState {
+   | ------------- methods in this implementation
+...
+15 |     pub fn and(self, other: TriState) -> TriState {
+   |            ^^^
+...
+24 |     pub fn or(self, other: TriState) -> TriState {
+   |            ^^
+...
+32 |     pub fn not(self) -> TriState {
+   |            ^^^
+...
+40 |     pub fn to_bool_conservative(self) -> bool {
+   |            ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `accept_weight` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:381:4
+    |
+381 | fn accept_weight(state: u32) -> f64 {
+    |    ^^^^^^^^^^^^^
+
+warning: function `lex_weighted` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:408:8
+    |
+408 | pub fn lex_weighted<'a>(input: &'a str) -> Result<Vec<(Token<'a>, Range, f64)>, String> {
+    |        ^^^^^^^^^^^^
+
+warning: function `lex_weighted_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:411:8
+    |
+411 | pub fn lex_weighted_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_lattice` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:478:8
+    |
+478 | pub fn lex_lattice<'a>(
+    |        ^^^^^^^^^^^
+
+warning: function `lex_lattice_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:483:8
+    |
+483 | pub fn lex_lattice_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_stream` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:508:8
+    |
+508 | pub fn lex_stream<'a>(
+    |        ^^^^^^^^^^
+
+warning: function `lex_stream_with_file_id` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:513:8
+    |
+513 | pub fn lex_stream_with_file_id<'a>(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lex_dag_lazy` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:553:8
+    |
+553 | pub fn lex_dag_lazy(
+    |        ^^^^^^^^^^^^
+
+warning: static `WFST_TRANSITIONS_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:581:8
+    |
+581 | static WFST_TRANSITIONS_Expr: &[(u16, u32, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_STATE_OFFSETS_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:596:8
+    |
+596 | static WFST_STATE_OFFSETS_Expr: &[(usize, usize, bool, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_TOKEN_NAMES_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:602:8
+    |
+602 | static WFST_TOKEN_NAMES_Expr: &[&str] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_BEAM_WIDTH_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:614:8
+    |
+614 | static WFST_BEAM_WIDTH_Expr: Option<f64> = None;
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: static `PREDICTION_Expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:616:8
+    |
+616 | static PREDICTION_Expr: std::sync::LazyLock<mettail_prattail::wfst::PredictionWfst> = std::sync::LazyLock::new(||
+    |        ^^^^^^^^^^^^^^^
+
+warning: static `WFST_TRANSITIONS_Name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:627:8
+    |
+627 | static WFST_TRANSITIONS_Name: &[(u16, u32, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_STATE_OFFSETS_Name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:632:8
+    |
+632 | static WFST_STATE_OFFSETS_Name: &[(usize, usize, bool, f64)] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_TOKEN_NAMES_Name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:637:8
+    |
+637 | static WFST_TOKEN_NAMES_Name: &[&str] = &[
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: static `WFST_BEAM_WIDTH_Name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:648:8
+    |
+648 | static WFST_BEAM_WIDTH_Name: Option<f64> = None;
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: static `PREDICTION_Name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:650:8
+    |
+650 | static PREDICTION_Name: std::sync::LazyLock<mettail_prattail::wfst::PredictionWfst> = std::sync::LazyLock::new(||
+    |        ^^^^^^^^^^^^^^^
+
+warning: multiple associated functions are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:924:12
+     |
+ 693 | impl Expr {
+     | --------- associated functions in this implementation
+...
+ 924 |     pub fn parse_via_wpda_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 933 |     pub fn parse_via_wpda_all_with_weights_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1308 |     pub fn parse_via_wpda_prefix_with_weights(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1540 |     pub fn parse_via_wpda_prefix(
+     |            ^^^^^^^^^^^^^^^^^^^^^
+...
+1605 |     pub fn parse_with_source(input: &str) -> Result<Expr, std::string::String> {
+     |            ^^^^^^^^^^^^^^^^^
+...
+1631 |     pub fn parse_recovering(input: &str) -> (Option<Expr>, Vec<ParseError>) {
+     |            ^^^^^^^^^^^^^^^^
+...
+1819 |     pub fn parse_structured_weighted(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1837 |     pub fn parse_with_confidence(input: &str) -> Result<(Expr, f64), ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated functions are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/parser.rs:1944:12
+     |
+1939 | impl Name {
+     | --------- associated functions in this implementation
+...
+1944 |     pub fn parse(input: &str) -> Result<Name, std::string::String> {
+     |            ^^^^^
+...
+1953 |     pub fn parse_via_wpda(input: &str) -> Result<Name, ParseError> {
+     |            ^^^^^^^^^^^^^^
+...
+2170 |     pub fn parse_via_wpda_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2179 |     pub fn parse_via_wpda_all_with_weights_in_lexer_mode(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2202 |     fn parse_via_wpda_surface_exact(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2554 |     pub fn parse_via_wpda_prefix_with_weights(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+2786 |     pub fn parse_via_wpda_prefix(
+     |            ^^^^^^^^^^^^^^^^^^^^^
+...
+2810 |     pub fn parse_structured(input: &str) -> Result<Name, ParseError> {
+     |            ^^^^^^^^^^^^^^^^
+...
+2851 |     pub fn parse_with_source(input: &str) -> Result<Name, std::string::String> {
+     |            ^^^^^^^^^^^^^^^^^
+...
+2877 |     pub fn parse_recovering(input: &str) -> (Option<Name>, Vec<ParseError>) {
+     |            ^^^^^^^^^^^^^^^^
+...
+3065 |     pub fn parse_structured_weighted(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+3083 |     pub fn parse_with_confidence(input: &str) -> Result<(Name, f64), ParseError> {
+     |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `all_displays` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_wrapper.rs:483:12
+    |
+212 | impl OwnedCrossCategoryPrefixTermInner {
+    | -------------------------------------- method in this implementation
+...
+483 |     pub fn all_displays(&self) -> Vec<std::string::String> {
+    |            ^^^^^^^^^^^^
+
+warning: associated functions `drain_weight_corrections`, `prediction_wfst_expr`, and `prediction_wfst_name` are never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language_struct.rs:419:12
+    |
+  3 | impl OwnedCrossCategoryPrefixLanguage {
+    | ------------------------------------- associated functions in this implementation
+...
+419 |     pub fn drain_weight_corrections() -> Vec<mettail_prattail::wfst::WeightCorrection> {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+462 |     pub fn prediction_wfst_expr() -> &'static mettail_prattail::wfst::PredictionWfst {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+472 |     pub fn prediction_wfst_name() -> &'static mettail_prattail::wfst::PredictionWfst {
+    |            ^^^^^^^^^^^^^^^^^^^^
+
+warning: variants `Binder` and `MultiBinder` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language_struct.rs:486:13
+    |
+484 |         enum CollectTask {
+    |              ----------- variants in this enum
+485 |             Visit(*const Expr),
+486 |             Binder(
+    |             ^^^^^^
+...
+493 |             MultiBinder(
+    |             ^^^^^^^^^^^
+
+warning: variants `Binder` and `MultiBinder` are never constructed
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/language_struct.rs:582:13
+    |
+580 |         enum CollectTask {
+    |              ----------- variants in this enum
+581 |             Visit(*const Name),
+582 |             Binder(
+    |             ^^^^^^
+...
+589 |             MultiBinder(
+    |             ^^^^^^^^^^^
+
+warning: constant `WPDA_CATEGORIES` is never used
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3:11
+  |
+3 | pub const WPDA_CATEGORIES: &[&str] = &["Expr", "Name"];
+  |           ^^^^^^^^^^^^^^^
+
+warning: constant `WPDA_RULES` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:10:11
+   |
+10 | pub const WPDA_RULES: &[&[(&str, u16)]] = &[
+   |           ^^^^^^^^^^
+
+warning: fields `message`, `position`, and `recovery` are never read
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3168:9
+     |
+3166 | pub struct RecoveryAttempt {
+     |            --------------- fields in this struct
+3167 |     /// Diagnostic message from the walker's `WpdaState::Error`.
+3168 |     pub message: std::string::String,
+     |         ^^^^^^^
+3169 |     /// Token position where the error surfaced.
+3170 |     pub position: usize,
+     |         ^^^^^^^^
+...
+3173 |     pub recovery: Option<std::string::String>,
+     |         ^^^^^^^^
+     |
+     = note: `RecoveryAttempt` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: field `frontier_ess_x1000` is never read
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3219:9
+     |
+3210 |     AmbiguityBudget {
+     |     --------------- field in this variant
+...
+3219 |         frontier_ess_x1000: u32,
+     |         ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `WpdaParseError` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `parse_Expr_via_wpda_prefix_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3725:8
+     |
+3725 | pub fn parse_Expr_via_wpda_prefix_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_ranked_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3743:8
+     |
+3743 | pub fn parse_Expr_via_wpda_ranked_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:3853:8
+     |
+3853 | pub fn parse_Expr_via_wpda_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_prefix` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4027:8
+     |
+4027 | pub fn parse_Expr_via_wpda_prefix(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Expr_via_wpda_recovering` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4396:8
+     |
+4396 | pub fn parse_Expr_via_wpda_recovering(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4584:8
+     |
+4584 | pub fn parse_Name_via_wpda(
+     |        ^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4601:8
+     |
+4601 | pub fn parse_Name_via_wpda_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_with_weight` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4830:8
+     |
+4830 | pub fn parse_Name_via_wpda_with_weight(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_surface_exact_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4854:8
+     |
+4854 | pub fn parse_Name_via_wpda_surface_exact_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_surface_exact` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:4988:8
+     |
+4988 | pub fn parse_Name_via_wpda_surface_exact(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_prefix_with_source` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5049:8
+     |
+5049 | pub fn parse_Name_via_wpda_prefix_with_source(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_ranked_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5067:8
+     |
+5067 | pub fn parse_Name_via_wpda_ranked_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_prefix_with_source_and_bounding_mode` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5177:8
+     |
+5177 | pub fn parse_Name_via_wpda_prefix_with_source_and_bounding_mode(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_prefix` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5351:8
+     |
+5351 | pub fn parse_Name_via_wpda_prefix(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_Name_via_wpda_recovering` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5720:8
+     |
+5720 | pub fn parse_Name_via_wpda_recovering(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lexer_config` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/wpda.rs:5951:8
+     |
+5951 | pub fn lexer_config() -> mettail_prattail::lexer_types::LexerConfig {
+     |        ^^^^^^^^^^^^
+
+warning: method `term_depth` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_depth.rs:169:12
+    |
+154 | impl Expr {
+    | --------- method in this implementation
+...
+169 |     pub fn term_depth(&self) -> u32 {
+    |            ^^^^^^^^^^
+
+warning: method `term_depth` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/term_depth.rs:194:12
+    |
+179 | impl Name {
+    | --------- method in this implementation
+...
+194 |     pub fn term_depth(&self) -> u32 {
+    |            ^^^^^^^^^^
+
+warning: enum `SourceConstructor` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:23:10
+   |
+23 | pub enum SourceConstructor {
+   |          ^^^^^^^^^^^^^^^^^
+
+warning: methods `category_name` and `constructor_name` are never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:28:12
+   |
+27 | impl SourceConstructor {
+   | ---------------------- methods in this implementation
+28 |     pub fn category_name(self) -> &'static str {
+   |            ^^^^^^^^^^^^^
+...
+34 |     pub fn constructor_name(self) -> &'static str {
+   |            ^^^^^^^^^^^^^^^^
+
+warning: trait `SourceProfile` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:62:11
+   |
+62 | pub trait SourceProfile {
+   |           ^^^^^^^^^^^^^
+
+warning: enum `SourceProfileError` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:70:10
+   |
+70 | pub enum SourceProfileError<E, R> {
+   |          ^^^^^^^^^^^^^^^^^^
+
+warning: enum `SourceTask` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:81:6
+   |
+81 | enum SourceTask<'a, R: Copy> {
+   |      ^^^^^^^^^^
+
+warning: function `reverse_source_task_batch` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:85:4
+   |
+85 | fn reverse_source_task_batch<R: Copy, E>(
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_worklist` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:92:4
+   |
+92 | fn check_source_worklist<P: SourceProfile, E>(
+   |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:133:4
+    |
+133 | fn check_source_expr<'a, P: SourceProfile, E, F: FnMut(usize, usize) -> Result<(), E>>(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Atom` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:209:4
+    |
+209 | fn check_source_expr_Atom<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Text` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:249:4
+    |
+249 | fn check_source_expr_Text<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Single` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:297:4
+    |
+297 | fn check_source_expr_Single<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_High` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:358:4
+    |
+358 | fn check_source_expr_High<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Fork` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:419:4
+    |
+419 | fn check_source_expr_Fork<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Marked` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:480:4
+    |
+480 | fn check_source_expr_Marked<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Union` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:541:4
+    |
+541 | fn check_source_expr_Union<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Quote` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:602:4
+    |
+602 | fn check_source_expr_Quote<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_expr_Tight` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:663:4
+    |
+663 | fn check_source_expr_Tight<
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:724:4
+    |
+724 | fn check_source_name<'a, P: SourceProfile, E, F: FnMut(usize, usize) -> Result<(), E>>(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `check_source_name_Word` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:768:4
+    |
+768 | fn check_source_name_Word<
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `try_check_source_profile` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:818:12
+    |
+814 | impl Expr {
+    | --------- method in this implementation
+...
+818 |     pub fn try_check_source_profile<P: SourceProfile, E>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `try_check_source_profile` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_source.rs:833:12
+    |
+829 | impl Name {
+    | --------- method in this implementation
+...
+833 |     pub fn try_check_source_profile<P: SourceProfile, E>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_expr` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/iterative_cmp.rs:244:4
+    |
+244 | fn cmp_resume_collection_expr(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `cmp_resume_collection_name` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/iterative_cmp.rs:259:4
+    |
+259 | fn cmp_resume_collection_name(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hash_opaque_task` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/iterative_hash.rs:30:4
+   |
+30 | fn hash_opaque_task<T, H>(value: &T) -> HashTask
+   |    ^^^^^^^^^^^^^^^^
+
+warning: variant `LeftSort` is never constructed
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:1743:5
+     |
+1742 | enum InspectCmpPairFamily {
+     |      -------------------- variant in this enum
+1743 |     LeftSort,
+     |     ^^^^^^^^
+     |
+     = note: `InspectCmpPairFamily` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `InspectCmpCollectionSource` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:1748:6
+     |
+1748 | enum InspectCmpCollectionSource {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_add_collection_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:1752:4
+     |
+1752 | fn inspect_cmp_add_collection_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `try_for_map_hash` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:1845:8
+     |
+1844 | impl InspectCmpPairCursor {
+     | ------------------------- associated function in this implementation
+1845 |     fn try_for_map_hash<E>(
+     |        ^^^^^^^^^^^^^^^^
+
+warning: function `inspect_cmp_schedule_collection` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:1987:4
+     |
+1987 | fn inspect_cmp_schedule_collection<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_native_map_hash_overhead` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:3494:4
+     |
+3494 | fn inspect_native_map_hash_overhead<E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_hash_contribution_opaque_task` is never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:3565:4
+     |
+3565 | fn inspect_hash_contribution_opaque_task<T: mettail_runtime::CheckedFxHashLeaf, E>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `try_rebuild_hashbag_entries` and `try_rebuild_map_entries` are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:4219:12
+     |
+4215 | impl Expr {
+     | --------- associated functions in this implementation
+...
+4219 |     pub fn try_rebuild_hashbag_entries<E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+4235 |     pub fn try_rebuild_map_entries<V, E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `try_rebuild_hashbag_entries` and `try_rebuild_map_entries` are never used
+    --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/checked_binding.rs:4371:12
+     |
+4367 | impl Name {
+     | --------- associated functions in this implementation
+...
+4371 |     pub fn try_rebuild_hashbag_entries<E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+4387 |     pub fn try_rebuild_map_entries<V, E>(
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variants `Expr` and `Name` are never constructed
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:5:5
+  |
+4 | pub enum VarCategory {
+  |          ----------- variants in this enum
+5 |     Expr,
+  |     ^^^^
+6 |     Name,
+  |     ^^^^
+  |
+  = note: `VarCategory` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Base`, `Arrow`, and `MultiArrow` are never constructed
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:12:5
+   |
+10 | pub enum InferredType {
+   |          ------------ variants in this enum
+11 |     /// Base category (Name, Proc, etc.)
+12 |     Base(VarCategory),
+   |     ^^^^
+13 |     /// Function type [Domain -> Codomain]
+14 |     Arrow(Box<InferredType>, Box<InferredType>),
+   |     ^^^^^
+15 |     /// Multi-argument function type [Domain* -> Codomain]
+16 |     MultiArrow(Box<InferredType>, Box<InferredType>),
+   |     ^^^^^^^^^^
+   |
+   = note: `InferredType` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: method `base_type` is never used
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:23:12
+   |
+18 | impl InferredType {
+   | ----------------- method in this implementation
+...
+23 |     pub fn base_type(&self) -> VarCategory {
+   |            ^^^^^^^^^
+
+warning: function `infer_var_category_iterative` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:204:4
+    |
+204 | fn infer_var_category_iterative(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `infer_var_category` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:242:12
+    |
+238 | impl Expr {
+    | --------- method in this implementation
+...
+242 |     pub fn infer_var_category(&self, var_name: &str) -> Option<VarCategory> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: method `infer_var_category` is never used
+   --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/var_inference.rs:268:12
+    |
+264 | impl Name {
+    | --------- method in this implementation
+...
+268 |     pub fn infer_var_category(&self, var_name: &str) -> Option<VarCategory> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/ast_enums.rs:1:10
+  |
+1 | #[derive(mettail_runtime::BoundTerm)]
+  |          ^-------------------------
+  |          |
+  |          `BoundTerm` is not local
+  |          `String` is not local
+  |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Value`
+2 | pub enum Value {
+  |          ----- `Value` is not local
+  |
+  = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+  = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+  = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+  = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+  = note: `#[warn(non_local_definitions)]` on by default
+  = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/crosscategoryprefixframe/ast_enums.rs:10:10
+   |
+10 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Name`
+11 | pub enum Name {
+   |          ---- `Name` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/ast_enums.rs:1:10
+  |
+1 | #[derive(mettail_runtime::BoundTerm)]
+  |          ^-------------------------
+  |          |
+  |          `BoundTerm` is not local
+  |          `String` is not local
+  |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Expr`
+2 | pub enum Expr {
+  |          ---- `Expr` is not local
+  |
+  = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+  = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+  = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+  = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+  = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/inactiveprefixfloor/ast_enums.rs:9:10
+   |
+ 9 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Label`
+10 | pub enum Label {
+   |          ----- `Label` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+ --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/ast_enums.rs:1:10
+  |
+1 | #[derive(mettail_runtime::BoundTerm)]
+  |          ^-------------------------
+  |          |
+  |          `BoundTerm` is not local
+  |          `String` is not local
+  |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Expr`
+2 | pub enum Expr {
+  |          ---- `Expr` is not local
+  |
+  = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+  = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+  = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+  = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+  = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: non-local `impl` definition, `impl` blocks should be written at the same level as their item
+  --> /home/dylon/Workspace/f1r3fly.io/mettail-module-dev/mettail-rust/target/generated/ownedcrosscategoryprefix/ast_enums.rs:13:10
+   |
+13 | #[derive(mettail_runtime::BoundTerm)]
+   |          ^-------------------------
+   |          |
+   |          `BoundTerm` is not local
+   |          `String` is not local
+   |          move the `impl` block outside of this constant `_DERIVE_moniker_BoundTerm_String_FOR_Name`
+14 | pub enum Name {
+   |          ---- `Name` is not local
+   |
+   = note: the derive macro `mettail_runtime::BoundTerm` defines the non-local `impl`, and may need to be changed
+   = note: the derive macro `mettail_runtime::BoundTerm` may come from an old version of the `moniker_derive` crate, try updating your dependency with `cargo update -p moniker_derive`
+   = note: an `impl` is never scoped, even when it is nested inside an item, as it may impact type checking outside of that item, which can be the case if neither the trait or the self type are at the same nesting level as the `impl`
+   = note: items in an anonymous const item (`const _: () = { ... }`) are treated as in the same scope as the anonymous const's declaration for the purpose of this lint
+   = note: this warning originates in the derive macro `mettail_runtime::BoundTerm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `macros` (test "cross_category_prefix_frame") generated 314 warnings (run `cargo fix --test "cross_category_prefix_frame" -p macros` to apply 61 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 11.61s
+     Running tests/cross_category_prefix_frame.rs (target/debug/build/macros/11f2e2cd99955a15/out/cross_category_prefix_frame-11f2e2cd99955a15)
+
+running 1 test
+test owned_cross_category_prefix::generated_owned_cross_category_lexical_variants ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 22.54s
+

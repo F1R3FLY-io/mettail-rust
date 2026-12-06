@@ -421,6 +421,7 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         | UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, .. }
                         | UnifiedDescriptor::LeadingGuestBody { rule_idx, .. }
                         | UnifiedDescriptor::CrossCatProjection { rule_idx, .. }
+                        | UnifiedDescriptor::CrossCatPrefixUnary { rule_idx, .. }
                         | UnifiedDescriptor::NullaryLiteralRun { rule_idx } => Some(*rule_idx),
                         _ => None,
                     };
@@ -510,14 +511,8 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 "cross-category LHS policy metadata",
                             ))
                         },
-                        UnifiedDescriptor::CrossCatProjection { .. } => {},
-                        UnifiedDescriptor::CrossCatPrefixUnary { rule_idx, .. } => {
-                            return Err(unsupported(
-                                category,
-                                *rule_idx,
-                                "cross-category realization metadata",
-                            ))
-                        },
+                        UnifiedDescriptor::CrossCatProjection { .. }
+                        | UnifiedDescriptor::CrossCatPrefixUnary { .. } => {},
                         UnifiedDescriptor::LeadingGuestBody { .. } => {},
                         UnifiedDescriptor::LeadingTokenKindCapture { .. } => {},
                     }
@@ -803,6 +798,17 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                             },
                         ),
                         UnifiedDescriptor::CrossCatProjection { .. } => continue,
+                        UnifiedDescriptor::CrossCatPrefixUnary {
+                            rule_idx,
+                            source_src_idx,
+                            operand_bp,
+                        } => (
+                            *rule_idx,
+                            LexAltRuleKind::CrossCatPrefixUnary {
+                                source_src_idx: *source_src_idx,
+                                operand_bp: *operand_bp,
+                            },
+                        ),
                         _ => unreachable!("constructor rejects unsupported prefix rows"),
                     };
                     if rule_idx == rule {
@@ -821,22 +827,20 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
         // TerminalKeyword also has an original legacy-items form without a
         // syntax_pattern. Its atomic bucket is authoritative for that fixed
         // trigger; absence of authored syntax must not remove the keyword.
-        if !non_atom {
-            if let Some((buckets, order)) = self.descriptors.prefixes.get(usize::from(category)) {
-                if order.iter().any(|key| {
-                    let bucket = &buckets[key];
-                    bucket
-                        .descs
-                        .iter()
-                        .any(|desc| matches!(desc, UnifiedDescriptor::Atomic(_)))
-                        && super::token_bindings::matches_prefix(
-                            &bucket.pat,
-                            bucket.extra_guard.as_ref(),
-                            kind,
-                        )
-                }) {
-                    return true;
-                }
+        if let Some((buckets, order)) = self.descriptors.prefixes.get(usize::from(category)) {
+            if order.iter().any(|key| {
+                let bucket = &buckets[key];
+                bucket.descs.iter().any(|desc| match desc {
+                    UnifiedDescriptor::Atomic(_) => !non_atom,
+                    UnifiedDescriptor::CrossCatPrefixUnary { .. } => true,
+                    _ => false,
+                }) && super::token_bindings::matches_prefix(
+                    &bucket.pat,
+                    bucket.extra_guard.as_ref(),
+                    kind,
+                )
+            }) {
+                return true;
             }
         }
         self.rules.get(usize::from(category)).is_some_and(|rows| {
@@ -1004,6 +1008,18 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                                 cost,
                             )
                         },
+                        UnifiedDescriptor::CrossCatPrefixUnary {
+                            rule_idx,
+                            source_src_idx,
+                            operand_bp,
+                        } => prefix::singleton_crosscat_unary(
+                            *bp,
+                            category,
+                            *rule_idx,
+                            *source_src_idx,
+                            *operand_bp,
+                            cost,
+                        ),
                         UnifiedDescriptor::LeadingTokenKindCapture {
                             rule_idx,
                             body_src_idx,
@@ -1106,6 +1122,17 @@ impl<'grammar, P> OwnedWpdaEngine<'grammar, P> {
                         cost,
                     );
                 }
+            },
+            UnifiedDescriptor::CrossCatPrefixUnary { rule_idx, source_src_idx, operand_bp } => {
+                prefix::push_crosscat_unary(
+                    branches,
+                    *bp,
+                    category,
+                    *rule_idx,
+                    *source_src_idx,
+                    *operand_bp,
+                    cost,
+                )
             },
             UnifiedDescriptor::LeadingTokenKindCapture { rule_idx, body_src_idx, kind_name } => {
                 prefix::push_token_capture(

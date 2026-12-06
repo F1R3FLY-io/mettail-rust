@@ -1,0 +1,39 @@
+{
+  "task": 14800,
+  "status": "conditional-awaiting-executed-lexical-pass",
+  "base_commit": "90e9481365fb752b6267473ace0a09d9cbb02624",
+  "capture_commit": "90e9481365fb752b6267473ace0a09d9cbb02624",
+  "source_files": {
+    "prattail/src/wpda_owned/engine.rs": {
+      "base_sha256": "054d0a125658c70199d58d0681889e17b04ba0b8bc1632f679a6aade31043ed6",
+      "current_sha256": "f99d64c0f750a35bcc1ceb4b1275d01cdb20c3cb673fc580e4009beecc3f62ec"
+    },
+    "prattail/src/wpda_rule_analysis/authored_prefix.rs": {
+      "base_sha256": "d4106a389d57c871fce34a6892503b01a1d7d87880005a86ea3266ba3c1189cd",
+      "current_sha256": "e18be5241350a3c60df6e0eeb36bbcfe0d48192a3fc4cc20d36f20834f538409"
+    },
+    "macros/tests/cross_category_prefix_frame.rs": {
+      "base_sha256": "ea6bc09460e091a2e89c30b050b7df0f4112e63e700f91951d804896babc5bfb",
+      "current_sha256": "0a615a5e32c3eab945dfa5f33f66660f16c64d13aa5d5aa9b1f3dcc7c4c3d840"
+    },
+    "macros/tests/support/owned_cross_category_prefix.rs": {
+      "base_sha256": null,
+      "current_sha256": "8d4aa554df06b4919c77645e9cd97113b27f0fe748a1431776766f59e5ef35a5"
+    }
+  },
+  "engine_delta_sha256": "ad9091a3e56702201c074a1c2ac241cf2c5487359c77f3308f51f75ea9d78ca7",
+  "engine_delta": "Only the reviewed CrossCatPrefixUnary connection remains after the capture commit. No leading-capture line changes.",
+  "other_source_delta": "authored_prefix retains the reviewed raw optional floor. The integration file adds only the unary test module hook. The child test file includes the reviewed lattice source correction.",
+  "excluded_files": [
+    "prattail/src/wpda_transitions/lexical_fork.rs",
+    "macros/tests/support/fixture_host.rs",
+    "macros/tests/support/owned_engine_parity.rs",
+    "prattail/src/wpda_runtime.rs",
+    "macros/tests/owned_engine_parity.rs"
+  ],
+  "excluded_reason": "The capture worker/helper files are already committed. wpda_runtime.rs and owned_engine_parity.rs contain B-only changes and do not belong to this completion.",
+  "owned_source_count": 4,
+  "shared_test_limit": "The batch combines A/B with the unary test. This boundary does not claim independent full-graph compilation before other pending changes.",
+  "r9_result": "Compilation failed before every test. Retain the zero-test receipt without a behavioral pass claim.",
+  "retained_semantic_actions_premise": "B changes value_cat construction and the Map action payload type only. The original prefix controls use non-Map rules and Vec(Value). The unary child declares no collection. The existing non-Map action paths and original prefix workers remain authoritative."
+}
