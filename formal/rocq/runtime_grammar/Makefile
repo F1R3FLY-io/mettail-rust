@@ -96,6 +96,8 @@ RUNTIME_GRAMMAR_SECURITY_MODULES := \
 	RuntimeGrammar.DataFreeWhereConsensus \
 	RuntimeGrammar.LookaheadBoundedTraces \
 	RuntimeGrammar.InstalledLookaheadEveryTrace \
+	RuntimeGrammar.LookaheadOccurrencePaths \
+	RuntimeGrammar.EndpointHoles \
 	RuntimeGrammar.RegexGsltSyntax \
 	RuntimeGrammar.RegexGsltMatch \
 	RuntimeGrammar.RegexGsltNullableMachine \

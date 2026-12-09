@@ -1,0 +1,658 @@
+{
+  "receipt": "zero-admission",
+  "task_id": 12033,
+  "public_id": "mettail-m1-component-9364-1",
+  "agent_id": "claude-proof-lane-m0",
+  "epic_id": 5996,
+  "milestone_id": 7397,
+  "design": "[WORKSPACE_ROOT]/f1r3node-rust-f1r3lang/docs/work-logs/f1r3lang-m1-takeover-20261209-25-multi-slot-holes-pathmap-design.md",
+  "design_scope": "Section 2.1 (LookaheadOccurrencePaths.v), the traversal and occurrence classes of section 3.1, and the wiring and gates of section 2.5.",
+  "rulings": {
+    "OQ7": "Latent FLT activation (receive body, new body, match case, if branch) is in M1. M0a still classifies occurrences as TopLevel, Latent, Pattern or Data. The class assignment theorems are independent of what admission does with a class.",
+    "D9": "Model F1R3Lang language semantics only. The codec, the kernel, the RSpace COMM and reification are explicit section hypotheses or Context parameters, never axioms."
+  },
+  "status": "passed",
+  "head": "e0f9c33ac9062094d4f5f70ca1cbe1f4fcdec0d0",
+  "working_tree": "The checked sources are uncommitted. Their sha256 values identify them.",
+  "sources": {
+    "formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v": "c90d61680e66eae37efb8e29a9c42325bb0051d9b755c31ce95010e4328d8c88"
+  },
+  "source_unchanged": true,
+  "toolchain": {
+    "rocq": "The Rocq Prover, version 9.1.1 (OCaml 5.4.1)",
+    "rocqchk": "The Rocq Proof Checker, version 9.1.1"
+  },
+  "resource_policy": {
+    "runner": "systemd-run --user --pipe --wait --collect",
+    "memory.accounting": "yes",
+    "memory.max": "17179869184",
+    "memory.high": "15032385536",
+    "memory.swap.max": "0",
+    "tasks.max": "128"
+  },
+  "path_placeholders": {
+    "[WORKSPACE_ROOT]": "The directory that holds the campaign checkouts.",
+    "[HOME]": "The home directory of the user who ran the checks."
+  },
+  "log_directory": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/logs",
+  "generator": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/make_receipts.py",
+  "generator_sha256": "e261cadcff331cf3bd2bbd9c1888811d7e13f5fc17d6a7b63ca7cfff25427f21",
+  "declarations": [
+    "RuntimeGrammar.LookaheadOccurrencePaths.role_class_not_top_level",
+    "RuntimeGrammar.LookaheadOccurrencePaths.selector_code_injective",
+    "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_branch",
+    "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_head",
+    "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_lex_lt",
+    "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_not_prefix",
+    "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_irreflexive",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_app",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_map",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_weaken",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_nodup",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_nth",
+    "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_flat_map",
+    "RuntimeGrammar.LookaheadOccurrencePaths.field_children_in",
+    "RuntimeGrammar.LookaheadOccurrencePaths.field_children_selectors",
+    "RuntimeGrammar.LookaheadOccurrencePaths.field_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.element_children_in",
+    "RuntimeGrammar.LookaheadOccurrencePaths.element_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_members",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_complete",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_all_ok",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_keys_decode",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_codes",
+    "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.decode_cursor_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.decode_cursor_ok",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_codes",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_selected",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_root_held",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_members",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_each",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_all_ok",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_error_is_codec",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_sound",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_complete",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_selectors_nodup",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_index_unique",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_root_children_held",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_entered_children_smaller",
+    "RuntimeGrammar.LookaheadOccurrencePaths.walk_nil_inv",
+    "RuntimeGrammar.LookaheadOccurrencePaths.walk_cons_inv",
+    "RuntimeGrammar.LookaheadOccurrencePaths.child_path_functional",
+    "RuntimeGrammar.LookaheadOccurrencePaths.child_path_injective",
+    "RuntimeGrammar.LookaheadOccurrencePaths.walk_resolves",
+    "RuntimeGrammar.LookaheadOccurrencePaths.resolve_walks",
+    "RuntimeGrammar.LookaheadOccurrencePaths.steps_class_innermost",
+    "RuntimeGrammar.LookaheadOccurrencePaths.innermost_field_sets_class",
+    "RuntimeGrammar.LookaheadOccurrencePaths.synthesized_steps_keep_class",
+    "RuntimeGrammar.LookaheadOccurrencePaths.step_class_below_top",
+    "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_walk",
+    "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_keeps_below_top",
+    "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_from_root_class",
+    "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_from_descent",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_ok",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_members",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_all_ok",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_ext",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_sound",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_complete",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_child_paths",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_expands_descents",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_fuel_sufficient",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_total",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_only_fuel_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_fuel_stable",
+    "RuntimeGrammar.LookaheadOccurrencePaths.top_level_exprs_in",
+    "RuntimeGrammar.LookaheadOccurrencePaths.top_level_exprs_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_sound",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_complete",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_strictly_sorted",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_paths_diverge",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_paths_strictly_increasing",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_prefix_free",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_term_at_path",
+    "RuntimeGrammar.LookaheadOccurrencePaths.occurrence_class_is_innermost_field",
+    "RuntimeGrammar.LookaheadOccurrencePaths.occurrence_class_top_level_iff",
+    "RuntimeGrammar.LookaheadOccurrencePaths.data_selectors_hold_data",
+    "RuntimeGrammar.LookaheadOccurrencePaths.data_field_root_reported",
+    "RuntimeGrammar.LookaheadOccurrencePaths.malformed_refuses_whole_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expand_ok_expr",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_ok_entries",
+    "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_ok_cursor",
+    "RuntimeGrammar.LookaheadOccurrencePaths.undecodable_key_refuses_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.zipper_cursor_decodes",
+    "RuntimeGrammar.LookaheadOccurrencePaths.unknown_cursor_kind_refuses_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.bare_cursor_arity_refuses_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.malformed_segment_refuses_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.undecodable_cursor_path_refuses_scan",
+    "RuntimeGrammar.LookaheadOccurrencePaths.encoded_cursor_decodes",
+    "RuntimeGrammar.LookaheadOccurrencePaths.encoded_node_expands",
+    "RuntimeGrammar.LookaheadOccurrencePaths.encoded_subject_scan_total",
+    "RuntimeGrammar.LookaheadOccurrencePaths.encoded_subject_no_codec_error",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_fuel_sufficient",
+    "RuntimeGrammar.LookaheadOccurrencePaths.scan_fuel_stable",
+    "RuntimeGrammar.LookaheadOccurrencePaths.exhausted_scan_never_partial",
+    "RuntimeGrammar.LookaheadOccurrencePaths.decoded_key_injective"
+  ],
+  "closed_assumptions": 105,
+  "closed_assumptions_scope": "The separate Print Assumptions run final-05-occurrence-paths-assumptions, one command for each proved declaration of the file.",
+  "print_assumptions": [
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.role_class_not_top_level",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.selector_code_injective",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_branch",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_head",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_lex_lt",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_not_prefix",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.diverges_before_irreflexive",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_app",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_map",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_weaken",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_nodup",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_nth",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.strongly_sorted_flat_map",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.field_children_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.field_children_selectors",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.field_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.element_children_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.element_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_members",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_all_ok",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_keys_decode",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_codes",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.entry_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.decode_cursor_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.decode_cursor_ok",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_codes",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_selected",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_root_held",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_members",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_each",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_all_ok",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exprs_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_error_is_codec",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_sound",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_selectors_nodup",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_index_unique",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_root_children_held",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_entered_children_smaller",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.walk_nil_inv",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.walk_cons_inv",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.child_path_functional",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.child_path_injective",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.walk_resolves",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.resolve_walks",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.steps_class_innermost",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.innermost_field_sets_class",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.synthesized_steps_keep_class",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.step_class_below_top",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_walk",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_keeps_below_top",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_from_root_class",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.maximal_root_from_descent",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_ok",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_members",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_all_ok",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_ext",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_children_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_sound",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_child_paths",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_expands_descents",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_fuel_sufficient",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_total",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_only_fuel_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_node_fuel_stable",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.top_level_exprs_in",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.top_level_exprs_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_sound",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_complete",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_strictly_sorted",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_paths_diverge",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_paths_strictly_increasing",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_prefix_free",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_term_at_path",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.occurrence_class_is_innermost_field",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.occurrence_class_top_level_iff",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.data_selectors_hold_data",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.data_field_root_reported",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.malformed_refuses_whole_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expand_ok_expr",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_ok_entries",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.expr_children_ok_cursor",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.undecodable_key_refuses_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.zipper_cursor_decodes",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.unknown_cursor_kind_refuses_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.bare_cursor_arity_refuses_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.malformed_segment_refuses_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.undecodable_cursor_path_refuses_scan",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.encoded_cursor_decodes",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.encoded_node_expands",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.encoded_subject_scan_total",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.encoded_subject_no_codec_error",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_fuel_sufficient",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.scan_fuel_stable",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.exhausted_scan_never_partial",
+      "print_assumptions": "Closed under the global context"
+    },
+    {
+      "declaration": "RuntimeGrammar.LookaheadOccurrencePaths.decoded_key_injective",
+      "print_assumptions": "Closed under the global context"
+    }
+  ],
+  "local_axioms": [],
+  "stdlib_axioms": [],
+  "checked_at": "2026-12-09T23:06:37Z",
+  "scanner": "formal/scripts/check_rocq_zero_admission.py",
+  "scanner_sha256": "0473b0926c55a89933df2ec18cf337817ae0c38bc0c87a2c255c9be7c4569e11",
+  "scanner_bans": "Axiom, Conjecture, Parameter and Parameters commands at the start of a line, also after Local, Global, Polymorphic or Monomorphic. Admitted. at the start of a line. The admit. tactic anywhere. The scanner removes Rocq comments first.",
+  "coverage": {
+    "formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v": "Registered in formal/rocq/runtime_grammar/_CoqProject, so steps final-04 and final-08 scan it. Step final-09 scans it by name."
+  },
+  "commands": [
+    {
+      "step": "final-04-critical-zero-admission",
+      "role": "zero-admission-gate",
+      "purpose": "Capped gate rocq-critical-zero-admission: the scanner self-test, then the scan of all registered and critical Rocq sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "make",
+        "-C",
+        "formal",
+        "check-capped",
+        "FORMAL_CAPPED_TARGET=rocq-critical-zero-admission",
+        "FORMAL_MEMORY_MAX_BYTES=17179869184",
+        "FORMAL_MEMORY_HIGH_BYTES=15032385536"
+      ],
+      "started_at": "2026-12-09T23:05:39Z",
+      "finished_at": "2026-12-09T23:05:43Z",
+      "seconds": 4,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/logs/final-04-critical-zero-admission.log",
+      "log_sha256": "d9b8c026d9fcba13637c14033686d59769843e4d0988f1a82e3a2a143cc09b86",
+      "output": "make: Entering directory '[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal'\nmkdir -p \"[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/.formal-tmp\"\ncommand -v \"systemd-run\" >/dev/null\nsystemd-run --user --pipe --wait --collect \\\n\t-p MemoryAccounting=yes \\\n\t-p MemoryMax=17179869184 \\\n\t-p MemoryHigh=15032385536 \\\n\t-p MemorySwapMax=0 \\\n\t-p TasksMax=128 \\\n\t--working-directory=\"[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust\" \\\n\tenv PATH=\"[HOME]/.opam/default/bin:[HOME]/.local/tlaps/bin:[HOME]/.npm-global/bin:[HOME]/.cargo/bin:[HOME]/.local/bin:[HOME]/.opam/default/bin:[HOME]/.local/tlaps/bin:[HOME]/.elan/bin:[HOME]/.npm-global/bin:/usr/local/bin:/opt/intel/oneapi/vtune/latest/bin64/:[HOME]/.local/bin:[HOME]/.cabal/bin:[HOME]/.ghcup/bin:/snap/bin:[HOME]/.elan/bin:[HOME]/.local/tlaps/bin:[HOME]/.elan/bin:[HOME]/.npm-global/bin:/usr/local/bin:/opt/intel/oneapi/vtune/latest/bin64/:[HOME]/perl5/bin:[HOME]/.local/bin:[HOME]/.cabal/bin:[HOME]/.ghcup/bin:/snap/bin:[HOME]/.elan/bin:[HOME]/.nix-profile/bin:/nix/var/nix/profiles/default/bin:[HOME]/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/cuda/bin:/usr/lib/emscripten:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:[HOME]/.local/share/pnpm/bin:/usr/lib/rustup/bin:/var/lib/snapd/snap/bin:/usr/lib/emscripten\" TMPDIR=\"[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/.formal-tmp\" CARGO_TARGET_DIR=\"[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/.formal-tmp/cargo-target\" CARGO_BUILD_JOBS=\"1\" CARGO_INCREMENTAL=0 FORMAL_CAPPED_RUN=1 \\\n\tmake -C formal -j1 rocq-critical-zero-admission\nRunning as unit: run-p1017185-i331983502.service\nmake: Entering directory '[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal'\npython3 scripts/check_rocq_zero_admission.py --self-test\npython3 scripts/check_rocq_zero_admission.py\nRocq zero-admission check passed: 685 registered/critical sources\nmake: Leaving directory '[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal'\n          Finished with result: success\nMain processes terminated with: code=exited, status=0/SUCCESS\n               Service runtime: 3.617s\n             CPU time consumed: 1.796s\n                   Memory peak: 14.1M (swap: 0B)\nmake: Leaving directory '[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust/formal'"
+    },
+    {
+      "step": "final-07-zero-admission-self-test",
+      "role": "zero-admission-self-test",
+      "purpose": "Self-test of the zero-admission scanner, as the make target rocq-critical-zero-admission runs it.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py",
+        "--self-test"
+      ],
+      "started_at": "2026-12-09T23:06:35Z",
+      "finished_at": "2026-12-09T23:06:35Z",
+      "seconds": 0,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/logs/final-07-zero-admission-self-test.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "(empty output, exit code 0 is the pass signal)"
+    },
+    {
+      "step": "final-08-zero-admission",
+      "role": "zero-admission",
+      "purpose": "Zero-admission scan of all registered and critical Rocq sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py"
+      ],
+      "started_at": "2026-12-09T23:06:35Z",
+      "finished_at": "2026-12-09T23:06:37Z",
+      "seconds": 2,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/logs/final-08-zero-admission.log",
+      "log_sha256": "ef3f75569384cb24dae4d51ff56c009baaf2e5d892827d89f3426733e749c220",
+      "output": "Rocq zero-admission check passed: 685 registered/critical sources"
+    },
+    {
+      "step": "final-09-zero-admission-two-sources",
+      "role": "zero-admission",
+      "purpose": "Zero-admission scan of exactly the two new sources.",
+      "cwd": "[WORKSPACE_ROOT]/mettail-module-dev/mettail-rust",
+      "command": [
+        "python3",
+        "formal/scripts/check_rocq_zero_admission.py",
+        "formal/rocq/runtime_grammar/theories/LookaheadOccurrencePaths.v",
+        "formal/rocq/runtime_grammar/theories/EndpointHoles.v"
+      ],
+      "started_at": "2026-12-09T23:06:37Z",
+      "finished_at": "2026-12-09T23:06:37Z",
+      "seconds": 0,
+      "exit_code": 0,
+      "log": "[WORKSPACE_ROOT]/f1r3lang-m1-archive/2026-12-09-takeover/session-scratch/proof-lane-m0/logs/final-09-zero-admission-two-sources.log",
+      "log_sha256": "8e3f01be73def6be9f2ad84778bfaaec500b0c37aac61c266e08dd9f73d8b69a",
+      "output": "Rocq zero-admission check passed: 2 registered/critical sources"
+    }
+  ]
+}

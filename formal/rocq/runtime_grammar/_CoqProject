@@ -141,6 +141,8 @@ theories/DataFreeObservationPolicy.v
 theories/DataFreeWhereConsensus.v
 theories/LookaheadBoundedTraces.v
 theories/InstalledLookaheadEveryTrace.v
+theories/LookaheadOccurrencePaths.v
+theories/EndpointHoles.v
 theories/RegexGsltSyntax.v
 theories/RegexGsltMatch.v
 theories/RegexGsltNullableMachine.v

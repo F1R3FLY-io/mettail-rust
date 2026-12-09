@@ -29,7 +29,7 @@ CREUSOT_XDG_CONFIG_HOME ?= $(FORMAL_TMPDIR)/xdg-config
 .PHONY: prattail-wpda rocq-support
 .PHONY: tla-prattail-wpda tla-prattail-wpda-expected-fail tla-prattail-wpda-binder-broadcast-expected-fail tla-runtime-grammar rust-prattail-wpda
 .PHONY: rust-wpda-codegen rust-wpda-generated-smoke
-.PHONY: rocq-prattail-wpda rocq-runtime-grammar rocq-runtime-grammar-dovetail-deps rocq-runtime-installed-language-authority rocq-runtime-installed-lookahead rocq-runtime-collection-comprehension rocq-runtime-semantic-intrinsics rocq-runtime-semantic-normalization rocq-runtime-regex-gslt rocq-trampoline rocq-advanced-automata rocq-advanced-automata-inrho rocq-advanced-automata-inrho-b rocq-advanced-automata-inrho-c rocq-advanced-automata-inrho-slot rocq-advanced-automata-inrho-indexed-channels rocq-advanced-automata-inrho-ac-rest
+.PHONY: rocq-prattail-wpda rocq-runtime-grammar rocq-runtime-grammar-dovetail-deps rocq-runtime-installed-language-authority rocq-runtime-installed-lookahead rocq-runtime-lookahead-occurrence-paths rocq-runtime-endpoint-holes rocq-runtime-collection-comprehension rocq-runtime-semantic-intrinsics rocq-runtime-semantic-normalization rocq-runtime-regex-gslt rocq-trampoline rocq-advanced-automata rocq-advanced-automata-inrho rocq-advanced-automata-inrho-b rocq-advanced-automata-inrho-c rocq-advanced-automata-inrho-slot rocq-advanced-automata-inrho-indexed-channels rocq-advanced-automata-inrho-ac-rest
 .PHONY: rocq-ascent-optimizations rocq-codegen-optimizations rocq-egraph rocq-dovetail-exact-keys rocq-dovetail rocq-dovetail-refinement rocq-dovetail-requirements rocq-dovetail-cyclic-boundary rocq-critical-zero-admission
 .PHONY: rocq-rho-bridge rocq-rho-bridge-artifact-boundary rocq-rho-bridge-lookahead-delivery rocq-rho-bridge-rejected-coverage rocq-rho-bridge-delta1 rocq-rho-bridge-delta1-matching rocq-rho-bridge-flip-gate rocq-rho-bridge-lowering-boundary rocq-rho-bridge-schedule-family rocq-rho-bridge-cbn-budget rocq-rho-bridge-escrow-settlement rocq-rho-bridge-purse-determinism rocq-rho-bridge-inrho-ix rocq-rho-bridge-inrho-iv rocq-rho-bridge-inrho-vi rocq-rho-bridge-persistent-root
 .PHONY: rocq-lattice rocq-logict rocq-mathematical-analyses
@@ -121,6 +121,18 @@ rocq-runtime-installed-language-authority: require-capped
 rocq-runtime-installed-lookahead: require-capped
 	$(MAKE) -C rocq/runtime_grammar theories/LookaheadBoundedTraces.vo
 	$(MAKE) -C rocq/runtime_grammar theories/InstalledLookaheadEveryTrace.vo
+
+# Focused development target for the occurrence paths of a lookahead subject
+# through PathMaps and zippers (design 25, model M0a). The full runtime-grammar
+# target remains the release gate and runs rocqchk over the complete closure.
+rocq-runtime-lookahead-occurrence-paths: require-capped
+	$(MAKE) -C rocq/runtime_grammar theories/LookaheadOccurrencePaths.vo
+
+# Focused development target for endpoint-typed holes and snapshot fills
+# (design 25, model M0c). The full runtime-grammar target remains the release
+# gate and runs rocqchk over the complete closure.
+rocq-runtime-endpoint-holes: require-capped
+	$(MAKE) -C rocq/runtime_grammar theories/EndpointHoles.vo
 
 # Focused, memory-efficient development target for exact collection
 # comprehensions. The full runtime-grammar target remains the trusted release
