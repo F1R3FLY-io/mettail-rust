@@ -1139,6 +1139,8 @@ fn emit_collection_action_entry(
 ) -> Option<TokenStream> {
     let label_ident = format_ident!("{}", shape.label);
     let element_cat_ident = format_ident!("{}", shape.element_cat);
+    let value_cat_ident =
+        format_ident!("{}", shape.value_cat.as_deref().unwrap_or(&shape.element_cat));
     // The action body diverges between non-Map (sequential element drain)
     // and Map (pair-walking key/value drain). Both produce the runtime
     // container type that matches the AST variant's payload:
@@ -1479,7 +1481,7 @@ fn emit_collection_action_entry(
                 // `FlatDisposition::UnsetValueForbidden`.
                 let mut iter = drained.into_iter();
                 let mut container = mettail_runtime::HashMapLit::<
-                    #element_cat_ident, #element_cat_ident,
+                    #element_cat_ident, #value_cat_ident,
                 >::default();
                 while let Some(k_arg) = iter.next() {
                     let v_arg = match iter.next() {
@@ -1499,7 +1501,7 @@ fn emit_collection_action_entry(
                     };
                     let (k, v) = match (
                         k_arg.try_into_term::<#element_cat_ident>(),
-                        v_arg.try_into_term::<#element_cat_ident>(),
+                        v_arg.try_into_term::<#value_cat_ident>(),
                     ) {
                         (Ok(k), Ok(v)) => (k, v),
                         (Err(_mismatch), _) | (_, Err(_mismatch)) => {

@@ -16341,14 +16341,6 @@ where
     /// `Name` and completes an element-category `Symbol` before any close sees
     /// the flat.
     ///
-    /// ⚠ Per-slot element categories differ (rholang's table shows `Some(0)`,
-    /// `Some(1)`, `Some(2)`, `Some(3)` across slots), but key and value within
-    /// ONE slot share a single `element_src_idx`: `CollectionShape` carries a
-    /// single `element_cat`, `CollectionSpec` a single `element_src_idx`, and the
-    /// codegen splices the same category identifier into both the key and the
-    /// value position. This matches upstream, whose `key_value_pair` is
-    /// `seq(field('key', $._proc), ':', field('value', $._proc))` — both `Proc`.
-    ///
     /// **Unset placement (#74).** The reserved UNSET-VALUE marker
     /// ([`Self::cgll_pure_is_unset_marker`]) is a legal item ONLY at an ODD index
     /// of a `kv_value_optional` slot — the value position of a bare `{| k |}`
@@ -16411,16 +16403,25 @@ where
             .engine
             .collection_element_src_idx(cat_u16, rule_u16, slot_idx)
         {
+            let value_category = self
+                .engine
+                .collection_spec(cat_u16, rule_u16, slot_idx)
+                .and_then(|spec| spec.value_src_idx);
             let cat_mask = !(CGLL_BIN_TAG | CGLL_WRAP_TAG);
             for (index, &item) in items.iter().enumerate() {
                 if let Some(crate::sppf::SppfNode::Symbol { non_terminal_tag, .. }) =
                     self.sppf.node(item)
                 {
                     let tag = *non_terminal_tag & cat_mask;
-                    if tag != ecat as u32 {
+                    let expected = if is_kv && index % 2 == 1 {
+                        value_category.unwrap_or(ecat)
+                    } else {
+                        ecat
+                    };
+                    if tag != expected as u32 {
                         return FlatDisposition::CrossCategory {
                             index,
-                            expected_src_idx: ecat,
+                            expected_src_idx: expected,
                             found_tag: tag,
                         };
                     }

@@ -535,14 +535,19 @@ proptest! {
         prop_assert!(rejected(&changed));
         let mut heterogeneous_value = value.clone();
         with_native_collections(&mut heterogeneous_value, seed, true);
-        let before_heterogeneous = heterogeneous_value.clone();
-        let error = value_to_language_core(&heterogeneous_value).unwrap_err();
-        let crate::canonical::ValueToCoreError::Decode(error) = error else {
-            panic!("expected source-layout decode refusal: {error:?}");
-        };
+        // Changed because public lowering accepts a language whose semantic roster is
+        // unavailable and publishes no source table for it. The direct preparation call
+        // keeps the refusal and preserves its input, as in `9cda4d9a`. Before this change
+        // the test required public lowering to refuse the language with that diagnostic.
+        let mut heterogeneous = value_to_language_core(&heterogeneous_value)
+            .expect("a heterogeneous authored Map language lowers without a source table");
+        prop_assert!(heterogeneous.theory.stored_layouts.is_empty());
+        let before_heterogeneous = heterogeneous.clone();
+        let error = prepare_source_stored_layouts(&mut heterogeneous)
+            .expect_err("the direct preparation call refuses an unavailable roster");
         prop_assert_eq!(error.path.as_str(), "$.oslf.stored_layouts");
         prop_assert_eq!(error.message.as_str(), "original semantic roster is unavailable");
-        prop_assert_eq!(heterogeneous_value, before_heterogeneous);
+        prop_assert_eq!(heterogeneous, before_heterogeneous);
         let before = bad.clone();
         prop_assert!(prepare_source_stored_layouts(&mut bad).is_err());
         prop_assert_eq!(bad, before);

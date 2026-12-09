@@ -38,6 +38,7 @@ pub struct CollectionRecipe<K> {
     pub kind: K,
     pub label: String,
     pub element_category: String,
+    pub value_category: Option<String>,
     pub open: String,
     pub close: String,
     pub separator: String,
@@ -91,6 +92,7 @@ pub enum SyntheticParam<K> {
 pub enum SyntheticType<K> {
     Base(String),
     Collection { kind: K, element: String },
+    Map { key: String, value: String },
 }
 
 /// Source-specific operations retained at their original decision sites.
@@ -512,7 +514,10 @@ pub fn try_build_per_category_rules<A: TrySynthesisAdapter>(
         let category = copy(&mut adapter, cat_name)?;
         params.push(SyntheticParam::Simple {
             name: copy(&mut adapter, "elems")?,
-            ty: SyntheticType::Collection { kind, element: element_cat_str },
+            ty: match collection.value_category {
+                Some(value) => SyntheticType::Map { key: element_cat_str, value },
+                None => SyntheticType::Collection { kind, element: element_cat_str },
+            },
         });
         let synthetic = SyntheticRule {
             role: Some(SyntheticRole::Collection),

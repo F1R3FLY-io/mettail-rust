@@ -230,10 +230,18 @@ fn practical_regex_full_match_input_has_canonical_closed_heads() {
         .service
         .parse(&handle, "yes", Some(bool_category), runtime.host.as_ref())
         .expect("declared Boolean constructor parses");
+    // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). A parse is a source value since
+    // 2026-12-01. The check reads the root constructor through the source view, which gives the
+    // same event for a source value and for a term value.
     assert!(bool_family.iter().all(|parse| matches!(
-        &parse.syntax,
-        DynamicValue::Term(term) if installed.core().productions.iter().any(|production| {
-            production.constructor == term.constructor && production.label == "BTrue"
+        parse.syntax.view().next(),
+        Some(Ok(mettail_grammar_core::RuntimeSourceViewEvent::Value(
+            mettail_grammar_core::RuntimeSourceViewValue::Term {
+                head: mettail_grammar_core::RuntimeSourceHead::Constructor(constructor),
+                ..
+            },
+        ))) if installed.core().productions.iter().any(|production| {
+            production.constructor == constructor && production.label == "BTrue"
         })
     )));
     let input = text_computation(&runtime, token, &["fullMatch(a(b|c)+,", ")"], &["abcb"]);
@@ -262,6 +270,44 @@ fn practical_regex_full_match_input_has_canonical_closed_heads() {
             });
         nodes.extend(head.children().iter().map(|child| (child, depth + 1)));
     }
+}
+
+/// Returns the constructor, the span and the field count of the root term of `value`, and
+/// then the same facts for each direct field of that root. An entry is `None` when the value
+/// at that place is not a constructor term. The source view gives the same events for a
+/// source value and for a term value.
+fn root_and_field_heads(
+    value: &DynamicValue,
+) -> Vec<Option<(mettail_grammar_core::ConstructorId, mettail_grammar_core::SourceSpan, usize)>> {
+    use mettail_grammar_core::{RuntimeSourceHead, RuntimeSourceViewEvent, RuntimeSourceViewValue};
+    let mut heads = Vec::new();
+    let mut depth = 0usize;
+    for event in value.view() {
+        match event.expect("complete source view") {
+            RuntimeSourceViewEvent::Value(value) => {
+                depth += 1;
+                let head = match value {
+                    RuntimeSourceViewValue::Term {
+                        head: RuntimeSourceHead::Constructor(constructor),
+                        span,
+                        fields,
+                        ..
+                    } => Some((constructor, span, fields)),
+                    _ => None,
+                };
+                match (depth, head) {
+                    (1, Some((_, _, fields))) => {
+                        heads.reserve_exact(1 + fields);
+                        heads.push(head);
+                    },
+                    (1 | 2, _) => heads.push(head),
+                    _ => {},
+                }
+            },
+            RuntimeSourceViewEvent::End => depth -= 1,
+        }
+    }
+    heads
 }
 
 #[test]
@@ -380,18 +426,24 @@ fn practical_regex_search_alt_concat_template_parses() {
             Some(&expected_weight),
             "complete weight for {source}"
         );
-        let DynamicValue::Term(root) = &family[0].syntax else {
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). A parse is a source value since
+        // 2026-12-01. These checks read the root and its operands through the source view. Before
+        // this change they accepted only the term carrier.
+        let heads = root_and_field_heads(&family[0].syntax);
+        let Some(&Some((root, root_span, root_arity))) = heads.first() else {
             panic!("alternation must retain its constructor root for {source}")
         };
-        assert_eq!(label(root.constructor), Some("PAlt"), "{source}");
-        assert_eq!(root.span, mettail_grammar_core::SourceSpan { start: 0, end: 4 });
-        assert_eq!(root.fields.len(), 2, "alternation arity for {source}");
-        let DynamicValue::Term(concat) = &root.fields[concat_side] else {
+        assert_eq!(label(root), Some("PAlt"), "{source}");
+        assert_eq!(root_span, mettail_grammar_core::SourceSpan { start: 0, end: 4 });
+        assert_eq!(root_arity, 2, "alternation arity for {source}");
+        assert_eq!(heads.len(), 3, "alternation operands for {source}");
+        let Some(&Some((concat, concat_actual_span, concat_arity))) = heads.get(1 + concat_side)
+        else {
             panic!("alternation must retain its concatenation operand for {source}")
         };
-        assert_eq!(label(concat.constructor), Some("PConcat"), "{source}");
-        assert_eq!(concat.span, concat_span, "{source}");
-        assert_eq!(concat.fields.len(), 2, "concatenation arity for {source}");
+        assert_eq!(label(concat), Some("PConcat"), "{source}");
+        assert_eq!(concat_actual_span, concat_span, "{source}");
+        assert_eq!(concat_arity, 2, "concatenation arity for {source}");
     }
     let holes = [RuntimeTemplateHole { id: 0, category: Some(text) }];
     for (name, before, after) in [
@@ -622,12 +674,15 @@ fn practical_regex_guest_text_is_exact_and_native_text_holes_preserve_whitespace
             RuntimeTemplatePiece::Hole(0),
             RuntimeTemplatePiece::Text(")".into()),
         ];
-        assert!(matches!(
-            runtime.construct_template(token, &spaced, &holes, Some("Computation"), &fills),
-            Err(LanguageFltConstructionError::Runtime(LanguageRuntimeError::Parse(
-                InstalledParseError::Parse(mettail_grammar_core::RuntimeError::Lex { byte })
-            ))) if byte == prefix.len()
-        ));
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). The image lexer skips the
+        // default whitespace prefix since 2026-12-04 (task 14798), as the generated lexer does.
+        // A formatting space before a hole is therefore not a lexical error, and the spaced text
+        // denotes the same computation. Before this change the test required a lexical refusal
+        // at the space. The hole value keeps its whitespace as data.
+        let spaced_actual = runtime
+            .construct_template(token, &spaced, &holes, Some("Computation"), &fills)
+            .expect("the default whitespace prefix before a hole is not guest syntax");
+        assert_eq!(spaced_actual.cmp(&expected), std::cmp::Ordering::Equal);
     }
 }
 
@@ -733,6 +788,158 @@ fn authored_regex_terminal_judgments_observe_all_result_categories_without_actio
         let expected = text_computation(&runtime, handle, &["doneText(", ")"], &[expected_text]);
         observe(operation, "CheckTextTerminal", &input, &expected);
     }
+}
+
+/// The four typed receive patterns that `regex_gslt_application.rho` applies to Regex kernel
+/// results. A theory-bearing pattern with a text piece is published by the pattern mode of
+/// `publish_source`. Each pattern must match the exact term that
+/// `rho:mettail:flt:observe-relation` returns and capture exactly its hole: the template
+/// constructed from the capture is that term again.
+#[test]
+fn practical_regex_typed_receive_patterns_match_observed_relation_results() {
+    use crate::guard_par_substrate::SubstrateGuardMatcher;
+    use models::rhoapi::expr::ExprInstance;
+    use models::rhoapi::{BindPattern, ListParWithRandom};
+    use models::rust::utils::{new_elist_par, new_freevar_par, new_wildcard_par};
+    use rspace_plus_plus::rspace::r#match::Match;
+
+    let runtime = Arc::new(RholangLanguageRuntime::new(Arc::new(LanguageInstallService::new(
+        Arc::new(MemoryRegistry::default()),
+        LanguageInstallPolicy::default(),
+    ))));
+    let batch = runtime
+        .install_all(rholang_ddl_candidate(DATA_FREE_SOURCE))
+        .expect("complete Regex theory installs");
+    let handle = &batch.exports[0].handle;
+    let matcher = SubstrateGuardMatcher::with_language_runtime(Arc::clone(&runtime));
+    let receive = |pattern: &BindPattern, subject: &Par| {
+        matcher.get(
+            pattern,
+            &ListParWithRandom {
+                pars: vec![subject.clone()],
+                random_state: Vec::new(),
+                ..ListParWithRandom::default()
+            },
+        )
+    };
+    let mut prepared = Vec::new();
+    for (judgment, input, [prefix, suffix], (name, category)) in [
+        (
+            "CheckPatternTerminal",
+            computation(&runtime, handle, "derivative(a,a+)"),
+            ["donePattern(", ")"],
+            ("pattern", "Pattern"),
+        ),
+        (
+            "CheckMatchTerminal",
+            text_computation(&runtime, handle, &["search(λ+,", ")"], &["éλλx"]),
+            ["doneMatch(found(2,6,", "))"],
+            ("found", "Text"),
+        ),
+        (
+            "CheckTextTerminal",
+            text_computation(
+                &runtime,
+                handle,
+                &["replaceFirst(a+,literal(", "),", ")"],
+                &["x", "aaba"],
+            ),
+            ["doneText(", ")"],
+            ("output", "Text"),
+        ),
+        (
+            "CheckTextTerminal",
+            text_computation(
+                &runtime,
+                handle,
+                &["replaceAll(a+,literal(", "),", ")"],
+                &["x", "aaba"],
+            ),
+            ["doneText(", ")"],
+            ("output", "Text"),
+        ),
+    ] {
+        let report = runtime.execute_relation_observation(
+            RelationObservationRequest {
+                handle,
+                relation_category: "Computation",
+                terminal_judgment: judgment,
+                terminal_projection: "TerminalVerdict",
+                input: &input,
+                limits: SemanticServiceLimits::default(),
+            },
+            || false,
+        );
+        let results = report.outcome.unwrap_or_else(|error| {
+            panic!("{judgment}: {error:?}; work={}; kernel={:?}", report.work, report.kernel_work)
+        });
+        assert_eq!(results.len(), 1, "{judgment}: one admitted complete normal form");
+        let result = results[0].term.clone();
+        let label = format!("{prefix}${{{name}:{category}}}{suffix}");
+        let pieces = [
+            RuntimeTemplatePiece::Text(prefix.into()),
+            RuntimeTemplatePiece::Hole(0),
+            RuntimeTemplatePiece::Text(suffix.into()),
+        ];
+        let holes = [NamedRuntimeTemplateHole {
+            id: 0,
+            name: name.into(),
+            category: Some(category.into()),
+        }];
+        let token = runtime
+            .prepare_pattern(handle, &pieces, &holes, Some("Computation"))
+            .unwrap_or_else(|error| panic!("{label}: {error:?}"));
+        let envelope = crate::language_install::dynamic_flt_pattern_token_pattern(token.clone());
+        let pattern = BindPattern {
+            patterns: vec![envelope],
+            remainder: None,
+            free_count: 1,
+        };
+        let captures = receive(&pattern, &result)
+            .unwrap_or_else(|| panic!("{label} matches the observed {result:?}"));
+        assert_eq!(captures.pars.len(), 1, "{label}: one typed capture");
+        let filled = runtime
+            .construct_template(
+                handle,
+                &pieces,
+                &holes,
+                Some("Computation"),
+                &BTreeMap::from([(name.to_string(), captures.pars[0].clone())]),
+            )
+            .unwrap_or_else(|error| panic!("{label}: the capture fills its hole: {error:?}"));
+        assert_eq!(filled.cmp(&result), std::cmp::Ordering::Equal, "{label}: exact capture");
+        prepared.push((token, pattern, result));
+    }
+    // A pattern binds only its hole: another result constructor and other ground fields of
+    // the same constructor do not match.
+    assert!(receive(&prepared[2].1, &prepared[0].2).is_none(), "doneText is not donePattern");
+    assert!(
+        receive(&prepared[0].1, &prepared[1].2).is_none(),
+        "donePattern is not doneMatch"
+    );
+    let other_span = text_computation(&runtime, handle, &["doneMatch(found(1,4,", "))"], &["λλ"]);
+    assert!(receive(&prepared[1].1, &other_span).is_none(), "the span 2,6 is ground");
+    // The exact form: the observed result's own constructor tag, a wildcard in its marker slot
+    // and the binder of the hole. `reflect_flt_pattern` gives a template the same form.
+    let (token, _, result) = &prepared[3];
+    let [node] = result.exprs.as_slice() else {
+        panic!("one reflected doneText node: {result:?}");
+    };
+    let Some(ExprInstance::EListBody(list)) = &node.expr_instance else {
+        panic!("a reflected doneText node: {result:?}");
+    };
+    assert_eq!(list.ps.len(), 3, "doneText: tag, marker and text");
+    let elements = vec![
+        list.ps[0].clone(),
+        new_wildcard_par(Vec::new(), true),
+        new_freevar_par(0, Vec::new()),
+    ];
+    let expected = new_elist_par(elements, Vec::new(), true, None, Vec::new(), true);
+    let resolved = runtime
+        .resolve_prepared_pattern(token)
+        .expect("the prepared pattern is live");
+    assert_eq!(resolved.pattern().patterns, vec![expected]);
+    assert_eq!(resolved.pattern().free_count, 1);
 }
 
 #[test]

@@ -2257,7 +2257,9 @@ pub(crate) mod publication_tests {
                         let available = host.remaining();
                         let signature = host.signature();
                         let ordinary = SpeculativeSandbox::new().await.expect("ordinary sandbox");
-                        let local = SpeculativeSandbox::new_standalone().await.expect("local sandbox");
+                        let local = SpeculativeSandbox::new_standalone()
+                            .await
+                            .expect("local sandbox");
                         prop_assert_eq!(ordinary.inner.codec_epoch(), EventCodecEpoch::Legacy);
                         prop_assert_eq!(local.inner.codec_epoch(), EventCodecEpoch::CostV2);
                         prop_assert!(!ordinary.runtime.cost().standalone_resting_comm_enabled());
@@ -2265,21 +2267,31 @@ pub(crate) mod publication_tests {
 
                         for grant_local in transitions {
                             prop_assert!(ordinary.fund_from_standalone(&host).is_err());
-                            prop_assert!(!ordinary.runtime.cost().standalone_resting_comm_enabled());
+                            prop_assert!(!ordinary
+                                .runtime
+                                .cost()
+                                .standalone_resting_comm_enabled());
                             prop_assert_eq!(ordinary.fund_from(&host), available.clone());
                             let funded = if grant_local {
-                                local.fund_from_standalone(&host).expect("local authority grant")
+                                local
+                                    .fund_from_standalone(&host)
+                                    .expect("local authority grant")
                             } else {
                                 local.fund_from(&host)
                             };
                             prop_assert_eq!(funded, available.clone());
-                            prop_assert_eq!(local.runtime.cost().standalone_resting_comm_enabled(), grant_local);
+                            prop_assert_eq!(
+                                local.runtime.cost().standalone_resting_comm_enabled(),
+                                grant_local
+                            );
                             prop_assert_eq!(local.runtime.cost().remaining().value, funding);
                             prop_assert_eq!(host.remaining(), available.clone());
                             prop_assert_eq!(host.signature(), signature.clone());
                         }
 
-                        local.fund_from_standalone(&host).expect("final local authority grant");
+                        local
+                            .fund_from_standalone(&host)
+                            .expect("final local authority grant");
                         prop_assert!(local.runtime.cost().standalone_resting_comm_enabled());
                         local.fund_from(&host);
                         prop_assert!(!local.runtime.cost().standalone_resting_comm_enabled());

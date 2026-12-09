@@ -411,9 +411,30 @@ pub(crate) fn unit_variant_gap(
 // ══════════════════════════════════════════════════════════════════════════════════════════
 
 fn has_collection_item(rule: &GrammarRule) -> bool {
-    rule.items
+    if rule
+        .items
         .iter()
         .any(|item| matches!(item, GrammarItem::Collection { .. }))
+    {
+        return true;
+    }
+    rule.term_context.as_ref().is_some_and(|context| {
+        let variant = crate::gen::term_ops::subst::variant_kind_from_term_context(
+            &rule.label,
+            context,
+            rule.syntax_pattern.as_deref(),
+        );
+        let fields = match &variant {
+            VariantKind::Regular { fields, .. } => fields,
+            VariantKind::Binder { pre_scope_fields, .. }
+            | VariantKind::MultiBinder { pre_scope_fields, .. } => pre_scope_fields,
+            _ => return false,
+        };
+        fields.iter().any(|field| {
+            field.is_collection
+                && field.coll_type == Some(mettail_ast::types::CollectionType::HashMap)
+        })
+    })
 }
 
 /// `random.rs:377` — a MultiAbstraction rule the multi-binder arm cannot serve.
@@ -703,13 +724,15 @@ mod tests {
             extra in proptest::bool::ANY,
             before in proptest::bool::ANY,
             optional in proptest::bool::ANY,
+            distinct in proptest::bool::ANY,
         ) {
             use crate::gen::term_ops::{normalize, subst, match_pattern};
             use mettail_ast::types::CollectionType;
+            let value_category = if distinct { "Other" } else { "Expr" };
             let map_param = if optional {
-                "*opt(values:HashMap(Expr, Expr))"
+                format!("*opt(values:HashMap(Expr, {value_category}))")
             } else {
-                "values:HashMap(Expr, Expr)"
+                format!("values:HashMap(Expr, {value_category})")
             };
             let map_syntax = if optional {
                 "*opt(\"[\" values.*sep(\",\") \"]\")"
@@ -728,9 +751,10 @@ mod tests {
             };
             let source = format!(r#"
                 name: MapDispatch,
-                types {{ Expr }},
+                types {{ Expr; Other }},
                 terms {{
                     Atom . |- "A" : Expr;
+                    OtherAtom . |- "B" : Other;
                     Mapped . {context} |- "map" {syntax} : Expr;
                 }},
                 equations {{}},
@@ -746,7 +770,9 @@ mod tests {
             proptest::prop_assert_eq!(fields.len(), 1 + usize::from(extra));
             let map_index = usize::from(extra && before);
             for (index, field) in fields.iter().enumerate() {
-                proptest::prop_assert_eq!(field.category.to_string(), "Expr");
+                let expected_category = if index == map_index { value_category } else { "Expr" };
+                proptest::prop_assert_eq!(field.category.to_string(), expected_category);
+                proptest::prop_assert_eq!(field.key_category().to_string(), "Expr");
                 proptest::prop_assert_eq!(field.is_collection, index == map_index);
                 proptest::prop_assert_eq!(field.is_optional, index == map_index && optional);
                 proptest::prop_assert_eq!(
@@ -754,13 +780,26 @@ mod tests {
                     &(index == map_index).then_some(CollectionType::HashMap)
                 );
             }
+            let legacy_collection = rule.items.iter().any(|item| matches!(item, GrammarItem::Collection { .. }));
+            proptest::prop_assert_eq!(legacy_collection, !distinct);
+            let expected_gap = if extra && !optional {
+                GeneratorGap::Class2CollectionArity
+            } else if optional {
+                GeneratorGap::OptionalCollectionArity
+            } else {
+                GeneratorGap::CollectionPairSampling
+            };
+            proptest::prop_assert_eq!(term_collection_arity_gap(rule), Some(expected_gap));
+            proptest::prop_assert_eq!(term_rule_gap(rule, &language), Some(expected_gap));
             if !extra && !optional {
                 proptest::prop_assert_eq!(
                     term_collection_arity_gap(rule),
                     Some(GeneratorGap::CollectionPairSampling)
                 );
-                let legacy = subst::variant_kind_from_items(&rule.label, &rule.items, &rule.bindings);
-                proptest::prop_assert!(matches!(legacy, VariantKind::Regular { .. }), "legacy Map also uses regular fields");
+                if !distinct {
+                    let legacy = subst::variant_kind_from_items(&rule.label, &rule.items, &rule.bindings);
+                    proptest::prop_assert!(matches!(legacy, VariantKind::Regular { .. }), "legacy Map also uses regular fields");
+                }
             }
             let compact = |tokens: proc_macro2::TokenStream| {
                 syn::parse2::<syn::File>(tokens.clone()).unwrap();
@@ -788,6 +827,7 @@ mod tests {
             ] {
                 let output = compact(tokens);
                 proptest::prop_assert!(!output.contains("Expr::Mapped("), "pair sampling remains unavailable");
+                proptest::prop_assert!(!output.contains("Expr::Mapped"), "the refused pair cannot become a nullary constructor");
             }
             let matching = compact(match_pattern::generate_match_pattern(&language));
             proptest::prop_assert!(!matching.contains(".take(count)"), "Map values never become bag counts");
@@ -1088,6 +1128,26 @@ mod tests {
         // A: 47 − 2 + 1 + 33 = 79. B: 81 − 2 + 1 + 48 = 128. C: 73 + 2 + 25 = 100.
         // A∩B: 43 − 2 + 1 + 33 = 75. A∩C: 11 − 1 + 10 = 20. B∩C: 21 − 1 + 12 = 32.
         // The intersection listings above name each rule that enters or leaves a pair.
+        //
+        // ★ 2026-12-09 RE-DERIVATION OF THE REWRITE-CONTEXT AND NAMED-GRAPH GROWTH.
+        // (79, 168, 101, 75, 20, 45) is the 2026-10-22 measurement over 57 bundled
+        // languages. The gap of each existing rule is unchanged. Each movement is a
+        // corpus edit, and the intersection listings above name each rule:
+        //
+        // * `380f40cc`: `DdlRewriteContextCategory` enters A and B. `DdlRewriteContextArrow`
+        //   and `DdlRewriteContextMulti` enter B and C. `DdlRewriteContextHashBag`, `Set`,
+        //   `List`, `Rewrite`, `Map`, `PathMap` and `DdlRewriteContextBinding` enter A, B
+        //   and C.
+        // * `d13497df`: `DdlTheoryRewritesNamed`, `DdlEquationTypedDirect` and
+        //   `DdlEquationTypedConditional` enter A, B and C. `DdlTheoryRewritesNamedImplicit`
+        //   enters A and B. `DdlBindingBinder` gains a category operand and enters C.
+        // * `2cd289f4`: the nullary `DdlCarrierStr` refuses nothing.
+        // * `4bb4c4cb`: `FunctionParameter::Proc::Many`, a sole `Vec`, enters B as
+        //   CollectionElementSetup. `FunctionReadback` (`63d5ae2a`) refuses nothing. The
+        //   language count moves 57 → 59.
+        //
+        // A: 79 + 8 + 4 = 91. B: 168 + 10 + 4 + 1 = 183. C: 101 + 9 + 4 = 114.
+        // A∩B: 75 + 8 + 4 = 87. A∩C: 20 + 7 + 4 = 31. B∩C: 45 + 9 + 4 = 58.
         let pair = |a: Generator, b: Generator| {
             refused_by(&rows, a)
                 .intersection(&refused_by(&rows, b))
@@ -1104,7 +1164,7 @@ mod tests {
             ),
             // The collection fixtures and corrected leaf classifier change this census.
             // docs/design/test-framework.md records the measured changes.
-            (79, 168, 101, 75, 20, 45),
+            (91, 183, 114, 87, 31, 58),
             "the ledger moved. These are MEASUREMENTS, not budgets: re-derive what changed and \
              why before touching this tuple, exactly as #150's own transcribed \
              `A∩B=3, A∩C=0, B∩C=2` had to be re-derived.{report}"

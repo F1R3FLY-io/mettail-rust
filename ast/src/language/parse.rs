@@ -593,8 +593,18 @@ fn parse_types(input: ParseStream) -> SynResult<(Vec<LangType>, Vec<RefinementTy
                     _ => false,
                 };
                 if is_hashmap {
-                    syn::parse_str::<Type>("mettail_runtime::HashMapLit<Proc, Proc>")
-                        .expect("parse Map native type")
+                    let mut wrapper =
+                        syn::parse_str::<Type>("mettail_runtime::HashMapLit<Proc, Proc>")
+                            .expect("parse Map native type");
+                    if let (Type::Path(source), Type::Path(target)) =
+                        (&native_type_raw, &mut wrapper)
+                    {
+                        let arguments = &source.path.segments.last().unwrap().arguments;
+                        if matches!(arguments, syn::PathArguments::AngleBracketed(_)) {
+                            target.path.segments.last_mut().unwrap().arguments = arguments.clone();
+                        }
+                    }
+                    wrapper
                 } else {
                     native_type_raw
                 }

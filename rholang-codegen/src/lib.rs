@@ -192,8 +192,9 @@ pub use dynamic_admission::{
     DynamicSyntaxAdmission,
 };
 pub use dynamic_reflection::{
-    dynamic_syntax_to_ground_term, dynamic_template_hole_categories, DynamicNativeRef,
-    DynamicReflectionError,
+    dynamic_syntax_to_ground_term, dynamic_syntax_to_ground_term_with_budget,
+    dynamic_template_hole_categories, dynamic_template_hole_categories_with_budget,
+    DynamicNativeRef, DynamicReflectionError,
 };
 pub use flip::{decide_rho_flip, RhoFlipBlocker, RhoFlipDecision, RhoFlipGates};
 pub use guard_closure::{all_operands_ground, is_binder_closed};

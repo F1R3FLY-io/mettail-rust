@@ -3160,7 +3160,12 @@ pub(crate) fn assemble_positional_node(
     let is_ground = match (label, crate::reflected_codec::ReflectedStoredField::decode(label)) {
         (BOUND_VAR_REFLECT_LABEL, _)
         | (_, Some(crate::reflected_codec::ReflectedStoredField::Bound { .. }))
-        | (_, Some(crate::reflected_codec::ReflectedStoredField::Payload(mettail_grammar_core::StoredPayloadTag::SelectorBound))) => false,
+        | (
+            _,
+            Some(crate::reflected_codec::ReflectedStoredField::Payload(
+                mettail_grammar_core::StoredPayloadTag::SelectorBound,
+            )),
+        ) => false,
         (FREE_VAR_REFLECT_LABEL, _) => true,
         _ => children_ground,
     };

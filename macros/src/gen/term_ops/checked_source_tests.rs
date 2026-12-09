@@ -51,7 +51,11 @@ fn actual_rholang_checked_source_tags_cover_every_original_constructor() {
         })
         .collect();
     assert_eq!(actual, expected, "exact actual constructor identity, including refused forms");
-    assert_eq!(actual.values().map(BTreeSet::len).sum::<usize>(), 2324);
+    // 2324 + 5: `DdlCarrierStr` (`2cd289f4`), `DdlTheoryRewritesNamed`,
+    // `DdlTheoryRewritesNamedImplicit`, `DdlEquationTypedDirect` and
+    // `DdlEquationTypedConditional` (`d13497df`). The sibling pins in
+    // `source_profile_tests.rs` and `iterative_cmp_census_tests.rs` hold the same count.
+    assert_eq!(actual.values().map(BTreeSet::len).sum::<usize>(), 2329);
     let compact: String = emitted.to_string().split_whitespace().collect();
     for forbidden in [
         ".clone(",

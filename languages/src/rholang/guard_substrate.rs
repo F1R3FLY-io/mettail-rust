@@ -59,10 +59,9 @@ use std::sync::Arc;
 
 use mettail_prattail::algebra_tower::Sat3;
 use mettail_prattail::guard_formula::{
-    CONSENSUS_SUBSTRATE_CONFIG, CmpOp, GuardAssignment, GuardAtom, GuardAtomKind, GuardFormula,
-    GuardSiteKind, GuardValue, GuardVarMap, LinearForm, ScalarOperand, StaticVerdict,
     ground_verdict_with, linear_atom, prop_var, static_verdict as substrate_static_verdict,
-    str_equals,
+    str_equals, CmpOp, GuardAssignment, GuardAtom, GuardAtomKind, GuardFormula, GuardSiteKind,
+    GuardValue, GuardVarMap, LinearForm, ScalarOperand, StaticVerdict, CONSENSUS_SUBSTRATE_CONFIG,
 };
 use mettail_prattail::guard_refusal::{
     GuardRefusal, GuardRefusalCause, GuardRefusalClass, RefusalProvenance,
@@ -1190,7 +1189,7 @@ mod recursive_oracle;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mettail_prattail::guard_formula::{UndecidedCause, ground_verdict};
+    use mettail_prattail::guard_formula::{ground_verdict, UndecidedCause};
     use mettail_runtime::get_or_create_var;
 
     fn int(n: i64) -> Proc {

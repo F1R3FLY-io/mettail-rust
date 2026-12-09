@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { beforeFreshSource } from "./verify-fresh-descriptor-boundary.mjs";
+import { beforeFreshSource, reviewed, reviewedSource } from "./verify-fresh-descriptor-boundary.mjs";
 
 // Exact edit-boundary evidence, NOT a Rust equivalence proof. The new sections
 // are pinned to the reviewed source; model checks and executable tests assess
@@ -13,7 +12,6 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const baseline = "8208a95a99c12c1c882f6456fcf1e1bc479b84de";
 const driver = "rholang-runtime/src/rholang_ast.rs";
 const oracle = "rholang-runtime/tests/support/rholang_ast_recursive_oracle.rs";
-const read = path => readFileSync(`${root}${path}`, "utf8");
 const old = path => execFileSync("git",
   ["-c", "core.fsmonitor=false", "show", `${baseline}:${path}`],
   { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -101,10 +99,10 @@ function checkResolver(source) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const current = read(driver);
+  const current = reviewedSource(driver);
   assert.equal(beforeSourceScope(current), old(driver), "all other production code unchanged");
-  assert.equal(beforeScopeOracle(read(oracle)), old(oracle), "only seven oracle signature changes");
-  const resolver = read("rholang-runtime/src/rholang_ast/scope.rs");
+  assert.equal(beforeScopeOracle(reviewedSource(oracle)), old(oracle), "only seven oracle signature changes");
+  const resolver = reviewedSource("rholang-runtime/src/rholang_ast/scope.rs");
   checkResolver(resolver);
   for (const [from, to] of [
     [".or_else(|| flt_hole_bound_level(free_var, env))", ".or(Some(0))"],
@@ -117,5 +115,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   assert.throws(() => beforeSourceScope(current.replace("admission: self.admission", "admission: SourceAdmissionMode::Harness")));
   assert.throws(() => assert.equal(beforeSourceScope(current.replace("fn enter_proc(", "fn changed_enter_proc(")), old(driver)));
-  console.log("Source-scope edit boundary passed; seven oracle signature changes; six rejected mutations. Behavioral correctness requires separate proofs/tests.");
+  console.log(`Source-scope edit boundary passed at reviewed commit ${reviewed} against ${baseline}; seven oracle signature changes; six rejected mutations. Behavioral correctness requires separate proofs/tests.`);
 }

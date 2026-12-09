@@ -714,7 +714,7 @@ impl OwnedActionProvider<'_, '_, '_, '_, '_> {
         }
         for (index, id, category, kind) in collections.into_iter().rev() {
             let drained = builder.drain_collection(id);
-            let Some(term) = self.collection(category, kind, drained, span)? else {
+            let Some(term) = self.collection(category, None, kind, drained, span)? else {
                 return Ok(());
             };
             arguments.push(RuntimeSourceArgument {

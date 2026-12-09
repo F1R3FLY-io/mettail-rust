@@ -1,6 +1,7 @@
 use crate::wpda_rule_analysis::{
     authored::AuthoredRuleReader,
     authored_action::authored_synthesis_categories,
+    authored_collection::derive_authored_collection,
     authored_descriptors::OwnedWpdaDescriptors,
     authored_synthesis::{AuthoredRuleOrigin, AuthoredRulePayload, AuthoredSynthesisOutput},
     binder::rule::BinderRuleReader,
@@ -11,7 +12,7 @@ use crate::wpda_rule_analysis::{
 use mettail_grammar_core::{
     term_param_walk::{try_declares_binder, TermParamLeafKind, TermParamLeaves},
     variant_roster::complete_category_variants,
-    AuthoredLegacyItem, AuthoredNameId, AuthoredNode, AuthoredParam, AuthoredRule,
+    AuthoredLegacyItem, AuthoredNameId, AuthoredNode, AuthoredParam, AuthoredRule, AuthoredRuleId,
     AuthoredRuleStore, AuthoredSyntax, AuthoredType, AuthoredTypeId, CategoryId, CollectionKind,
     ConstructorId, FieldSource, GrammarCoreV1, NativeKind, NonTerminalKind, Production,
     SourceObservation, SyntaxItem,
@@ -409,13 +410,78 @@ fn flat_plan(
 }
 
 fn synthetic_variant(
+    core: &GrammarCoreV1,
     store: &AuthoredRuleStore,
     reader: &AuthoredRuleReader<'_>,
-    rule: &AuthoredRule,
+    rule_id: AuthoredRuleId,
     role: SyntheticRole,
     home: CategoryId,
     categories: &BTreeMap<&str, CategoryId>,
 ) -> Option<(Variant, Vec<SourceSemanticField>)> {
+    let AuthoredNode::Rule(rule) = store.get(rule_id.0)? else {
+        return None;
+    };
+    if role == SyntheticRole::Collection {
+        let source = core
+            .categories
+            .iter()
+            .find(|category| category.id == home)?;
+        let mettail_grammar_core::Carrier::Collection(carrier) = &source.carrier else {
+            return None;
+        };
+        let source_index = core
+            .authored_bindings
+            .as_ref()?
+            .categories
+            .iter()
+            .position(|category| *category == home)?;
+        let original_store = core.authored.as_ref()?;
+        let declaration = original_store
+            .declarations()?
+            .categories
+            .get(source_index)?;
+        let collection = declaration.collection.as_ref()?;
+        let SourceObservation::Known(Some(element)) = declaration.element_observation else {
+            return None;
+        };
+        if declaration.native.is_none()
+            || categories
+                .get(name(original_store, declaration.name)?)
+                .copied()
+                != Some(home)
+            || collection.kind != carrier.kind
+            || name(original_store, element)? != carrier.key
+        {
+            return None;
+        }
+        let shape = derive_authored_collection(reader, rule_id, |_, _, _| Ok::<_, Infallible>(()))
+            .ok()??;
+        if &shape.coll_kind != crate::wpda_rule_analysis::authored::collection_kind(collection.kind)
+            || shape.element_cat != carrier.key
+        {
+            return None;
+        }
+        if collection.kind == CollectionKind::Map {
+            let value = carrier.value.as_deref()?;
+            if shape.value_cat.as_deref() != Some(value) || !categories.contains_key(value) {
+                return None;
+            }
+        } else if shape.value_cat.is_some()
+            || (collection.kind != CollectionKind::PathMap && carrier.value.is_some())
+        {
+            return None;
+        }
+        return Some((
+            Variant::Literal,
+            vec![SourceSemanticField {
+                kind: SourceSemanticFieldKind::Collection {
+                    category: *categories.get(carrier.key.as_str())?,
+                    kind: collection.kind,
+                },
+                optional: false,
+            }],
+        ));
+    }
     if role == SyntheticRole::Literal {
         let [AuthoredLegacyItem::NonTerminal { ident, kind: NonTerminalKind::Category }] =
             rule.items.as_slice()
@@ -438,17 +504,6 @@ fn synthetic_variant(
     let variant = match role {
         SyntheticRole::Variable if fields.is_empty() && special_role(rule) == Some(role) => {
             Variant::Var
-        },
-        SyntheticRole::Collection
-            if matches!(
-                fields.as_slice(),
-                [SourceSemanticField {
-                    kind: SourceSemanticFieldKind::Collection { .. },
-                    optional: false
-                }]
-            ) =>
-        {
-            Variant::Literal
         },
         SyntheticRole::Apply => {
             let [first, SourceSemanticField {
@@ -502,6 +557,7 @@ fn synthetic_variant(
 }
 
 pub(super) fn synthetic_action_fields(
+    core: &GrammarCoreV1,
     store: &AuthoredRuleStore,
     reader: &AuthoredRuleReader<'_>,
     payload: AuthoredRulePayload,
@@ -517,7 +573,7 @@ pub(super) fn synthetic_action_fields(
     if categories.get(name(store, rule.category)?).copied() != Some(home) {
         return None;
     }
-    synthetic_variant(store, reader, rule, payload.synthetic_role?, home, categories)
+    synthetic_variant(core, store, reader, payload.rule, payload.synthetic_role?, home, categories)
         .map(|(_, fields)| fields)
 }
 
@@ -745,9 +801,10 @@ fn derive_roster_in(
                     AuthoredRuleOrigin::Synthetic => {
                         let role = payload.synthetic_role?;
                         let (variant, fields) = synthetic_variant(
+                            core,
                             selected_store,
                             selected_reader,
-                            rule,
+                            payload.rule,
                             role,
                             category,
                             &categories,
@@ -756,24 +813,6 @@ fn derive_roster_in(
                             && (declaration.native.is_none() || declaration.collection.is_some())
                         {
                             return None;
-                        }
-                        if role == SyntheticRole::Collection {
-                            let collection = declaration.collection.as_ref()?;
-                            let SourceObservation::Known(Some(element)) =
-                                declaration.element_observation
-                            else {
-                                return None;
-                            };
-                            let expected = SourceSemanticField {
-                                kind: SourceSemanticFieldKind::Collection {
-                                    category: *categories.get(name(store, element)?)?,
-                                    kind: collection.kind,
-                                },
-                                optional: false,
-                            };
-                            if fields.as_slice() != [expected] {
-                                return None;
-                            }
                         }
                         let local_tag = u8::try_from(roster.iter().position(|entry| {
                             *entry == variant

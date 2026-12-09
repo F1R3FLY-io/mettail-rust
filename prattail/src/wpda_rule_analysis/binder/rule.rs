@@ -220,7 +220,7 @@ where
     }
 
     // B9 / Class 2 (2026-05-08): Class-5 collection-rule structural exclusion.
-    // A rule with exactly one Simple param of Collection type AND a syntax
+    // A rule with exactly one Simple param of Collection or Map type AND a syntax
     // pattern matching the Class-5 shape — `[Literal(open), Op(Sep), Literal(close)]`
     // (3 elements) or `[Literal(open_kw), Literal("("), Op(Sep), Literal(close)]`
     // (4 elements, synthesized by `synthetic.rs` for default-form open delims
@@ -230,11 +230,20 @@ where
     // (which now accept Collection-typed Simple params via
     // ParamKind::SimpleCollection) would emit binder prefix arms +
     // action entries that conflict with the existing Class-5 emission.
+    //
+    // A declared map is typed `Map { key, value }` (see `synthetic.rs`), not
+    // `Collection { HashMap }`. The Map arm below accepts a map whose key and
+    // value categories are equal, so a homogeneous Class-5 map rule needs the
+    // same exclusion: `classify_collection` already claims it as `SimpleMap`.
+    // The model is `class5_excluded` in `BinderRuleProjection.v`.
     if reader.params_len(tc) == 1 {
         if matches!(
             reader.param(reader.param_at(tc, 0).expect("single parameter exists")),
             TermParamObservation::Simple { ty, .. }
-                if matches!(reader.ty(reader.value_type_root(ty)), BinderTypeObservation::Collection { .. })
+                if matches!(
+                    reader.ty(reader.value_type_root(ty)),
+                    BinderTypeObservation::Collection { .. } | BinderTypeObservation::Map { .. }
+                )
         ) {
             let class5_shape_3 = reader.sequence_len(sp) == 3
                 && matches!(

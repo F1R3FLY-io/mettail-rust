@@ -41,7 +41,7 @@
 //! unvisited suffix. Native stack usage is independent of term depth.
 
 use crate::gen::term_ops::collection_walk::{
-    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, WalkOrder,
+    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, SubtermPosition, WalkOrder,
 };
 use mettail_ast::language::LanguageDef;
 use mettail_ast::types::CollectionType;
@@ -359,7 +359,14 @@ fn generate_arm(
         VariantKind::Collection { label, element_cat, coll_type } => {
             // Recurse into elements only if they're same-category.
             let recurse = if element_cat == category {
-                collection_pushes(category, coll_type, &quote! { coll }, language)
+                collection_pushes(
+                    category,
+                    element_cat,
+                    element_cat,
+                    coll_type,
+                    &quote! { coll },
+                    language,
+                )
             } else {
                 quote! {}
             };
@@ -463,14 +470,22 @@ fn field_walk(
         });
     }
     if field.is_optional {
-        if field.category != *home_cat {
+        if field.category != *home_cat && (!field.is_collection || field.key_category() != home_cat)
+        {
             return None;
         }
         // Phase 4 #3 (2026-05-12): Optional-Collection — unwrap
         // Option first, then dispatch by collection kind.
         if field.is_collection {
             let coll = field.coll_type.as_ref().unwrap_or(&CollectionType::HashBag);
-            let inner_walk = collection_pushes(home_cat, coll, &quote! { __c }, language);
+            let inner_walk = collection_pushes(
+                home_cat,
+                field.key_category(),
+                &field.category,
+                coll,
+                &quote! { __c },
+                language,
+            );
             return Some(quote! {
                 if let Some(__c) = #name.as_ref() {
                     #inner_walk
@@ -484,11 +499,18 @@ fn field_walk(
         });
     }
     if field.is_collection {
-        if field.category != *home_cat {
+        if field.category != *home_cat && field.key_category() != home_cat {
             return None;
         }
         let coll = field.coll_type.as_ref().unwrap_or(&CollectionType::HashBag);
-        return Some(collection_pushes(home_cat, coll, &quote! { #name }, language));
+        return Some(collection_pushes(
+            home_cat,
+            field.key_category(),
+            &field.category,
+            coll,
+            &quote! { #name },
+            language,
+        ));
     }
     // Plain Box<Cat> field. Only recurse if same-cat.
     if field.category != *home_cat {
@@ -504,6 +526,8 @@ fn field_walk(
 /// key plus optional Set value—can use the common element boundary.
 fn collection_pushes(
     category: &Ident,
+    key_category: &Ident,
+    value_category: &Ident,
     coll: &CollectionType,
     expression: &TokenStream,
     language: &LanguageDef,
@@ -511,7 +535,15 @@ fn collection_pushes(
     match plan_for(category, coll, OrderSensitivity::OrderAgnostic, language) {
         CollectionPlan::PerElement { coll_type, .. } => {
             let task_variant = format_ident!("Uniform{}", category);
-            for_each_subterm(&coll_type, expression, WalkOrder::Forward, &|element, _| {
+            for_each_subterm(&coll_type, expression, WalkOrder::Forward, &|element, _, position| {
+                let factor = if position == SubtermPosition::Key {
+                    key_category
+                } else {
+                    value_category
+                };
+                if factor != category {
+                    return quote! {};
+                }
                 quote! {
                     stack.push(UniformTask::#task_variant(#element as *const _));
                 }

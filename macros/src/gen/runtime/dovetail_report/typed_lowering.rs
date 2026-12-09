@@ -968,7 +968,7 @@ pub(crate) fn category_lowering_typed(
                     }
                 }
             },
-            VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+            VariantKind::CollectionLiteral { label, element_cat, coll_type, .. } => {
                 collection_literal_lowering_typed(
                     &enum_id,
                     category,

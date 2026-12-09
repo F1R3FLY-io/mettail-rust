@@ -241,7 +241,7 @@ fn variant_line(category: &str, variant: &VariantKind, language: &LanguageDef) -
 
         VariantKind::Literal { label } => format!("V {category} {label} literal\n"),
 
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, coll_type, .. } => {
             format!("V {category} {label} collit collit:{:?}:{element_cat}\n", coll_type)
         },
 

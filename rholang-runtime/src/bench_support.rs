@@ -539,7 +539,9 @@ pub struct CountingSpace {
 
 #[async_trait]
 impl ISpace<Par, BindPattern, ListParWithRandom, TaggedContinuation> for CountingSpace {
-    fn codec_epoch(&self) -> rspace_plus_plus::rspace::hashing::stable_hash_provider::EventCodecEpoch {
+    fn codec_epoch(
+        &self,
+    ) -> rspace_plus_plus::rspace::hashing::stable_hash_provider::EventCodecEpoch {
         self.inner.codec_epoch()
     }
 

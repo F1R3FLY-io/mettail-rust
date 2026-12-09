@@ -47,6 +47,7 @@ pub struct CollectionShape<K> {
     pub pair_separator: Option<String>,
     /// Category name of each element (e.g., `"Proc"`).
     pub element_cat: String,
+    pub value_cat: Option<String>,
     /// Existing backend container kind, retained without reclassification.
     pub coll_kind: K,
     /// Constructor label (e.g., `"PPar"`).
@@ -69,6 +70,12 @@ pub enum CollectionParamShape<'a, K> {
         name: String,
         kind: &'a K,
         element_base: Option<String>,
+    },
+    SimpleMap {
+        name: String,
+        kind: &'a K,
+        key_base: Option<String>,
+        value_base: Option<String>,
     },
     Other,
 }
@@ -96,10 +103,15 @@ pub(crate) fn classify_collection_retaining<K: Clone>(
     if tc.len() != 1 {
         return None;
     }
-    let (param_name, coll_type, element_ident) = match &tc[0] {
+    let (param_name, coll_type, element_ident, value_cat) = match &tc[0] {
         CollectionParamShape::SimpleCollection { name, kind, element_base } => match element_base {
-            Some(elem) => (name, K::clone(*kind), elem.to_string()),
+            Some(elem) => (name, K::clone(*kind), elem.to_string(), None),
             None => return None,
+        },
+        CollectionParamShape::SimpleMap { name, kind, key_base, value_base } => {
+            let key = key_base.as_ref()?;
+            let value = value_base.as_ref()?;
+            (name, K::clone(*kind), key.to_string(), Some(value.to_string()))
         },
         _ => return None,
     };
@@ -137,7 +149,11 @@ pub(crate) fn classify_collection_retaining<K: Clone>(
         },
         _ => return None,
     };
-    let pair_separator = pair_separator();
+    let pair_separator = pair_separator().or_else(|| {
+        value_cat
+            .as_ref()
+            .and_then(|_| kv_sep_for(&CollectionType::HashMap, || None))
+    });
     Some((
         CollectionShape {
             open_token,
@@ -146,6 +162,7 @@ pub(crate) fn classify_collection_retaining<K: Clone>(
             separator,
             pair_separator,
             element_cat: element_ident,
+            value_cat,
             coll_kind: coll_type,
             label: rule.label.to_string(),
         },

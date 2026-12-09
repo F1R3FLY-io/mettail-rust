@@ -164,12 +164,9 @@ impl RholangProgramFrontend {
             }
         };
         let output = match &input {
-            PreparationInput::Source(parsed) => session::lower_public_checked(
-                parsed.proc(),
-                Some(*parsed),
-                context,
-                &mut reserve,
-            ),
+            PreparationInput::Source(parsed) => {
+                session::lower_public_checked(parsed.proc(), Some(*parsed), context, &mut reserve)
+            },
             #[cfg(test)]
             PreparationInput::Tree(proc) => {
                 session::lower_public_checked(proc, None, context, &mut reserve)

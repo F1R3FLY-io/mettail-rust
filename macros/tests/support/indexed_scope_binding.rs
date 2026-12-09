@@ -57,6 +57,7 @@ pub(crate) fn fixture() -> (syn::File, LanguageDef, Vec<VariantKind>) {
         rule.syntax_pattern = None;
     }
     let ordinary = FieldInfo {
+        map_key_category: None,
         category: format_ident!("Term"),
         is_collection: false,
         coll_type: None,

@@ -111,8 +111,21 @@ impl CmpEmissionNames {
         format_ident!("{}{}", self.cmp_handler_prefix, category.to_string().to_lowercase())
     }
 
-    fn resume(&self, category: &Ident) -> Ident {
-        format_ident!("{}{}", self.resume_prefix, category.to_string().to_lowercase())
+    fn resume(&self, category: &Ident, value_category: &Ident) -> Ident {
+        if category == value_category {
+            format_ident!("{}{}", self.resume_prefix, category.to_string().to_lowercase())
+        } else {
+            let key = category.to_string().to_lowercase();
+            let value = value_category.to_string().to_lowercase();
+            format_ident!(
+                "{}PAIR_{}_{}_{}_{}",
+                self.resume_prefix,
+                key.len(),
+                key,
+                value.len(),
+                value
+            )
+        }
     }
 
     fn native_resume(&self, category: &Ident, label: &Ident) -> Ident {
@@ -735,6 +748,7 @@ fn checked_cmp_fields_supported(fields: &[FieldInfo], language: &LanguageDef) ->
         },
         FieldCarrier::Collection { coll_type } | FieldCarrier::OptionalCollection { coll_type } => {
             checked_cmp_collection_supported(&field.category, &coll_type, language)
+                && checked_cmp_collection_supported(field.key_category(), &coll_type, language)
         },
     })
 }
@@ -757,9 +771,12 @@ fn checked_cmp_variant_supported(
         | VariantKind::MultiBinder { pre_scope_fields, .. } => {
             checked_cmp_fields_supported(pre_scope_fields, language)
         },
-        VariantKind::Collection { element_cat, coll_type, .. }
-        | VariantKind::CollectionLiteral { element_cat, coll_type, .. } => {
+        VariantKind::Collection { element_cat, coll_type, .. } => {
             checked_cmp_collection_supported(element_cat, coll_type, language)
+        },
+        VariantKind::CollectionLiteral { element_cat, value_cat, coll_type, .. } => {
+            checked_cmp_collection_supported(element_cat, coll_type, language)
+                && checked_cmp_collection_supported(value_cat, coll_type, language)
         },
         VariantKind::RecursiveNativeLiteral { .. } => false,
     }
@@ -823,6 +840,7 @@ fn generate_cmp_support_fns(language: &LanguageDef, emission: &CmpEmissionNames)
 /// cannot be expressed as an element task.
 fn eq_collection_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     left_expr: &TokenStream,
     right_expr: &TokenStream,
@@ -865,13 +883,14 @@ fn eq_collection_stmts(
             if emission.inspecting() {
                 return inspect_unordered_collection_stmts(
                     element_cat,
+                    value_cat,
                     coll_type,
                     left_expr,
                     right_expr,
                     emission,
                 );
             }
-            let resume_fn = emission.resume(element_cat);
+            let resume_fn = emission.resume(element_cat, value_cat);
             let machine =
                 unordered_collection_cmp_machine_expr(coll_type, left_expr, right_expr, emission);
             let arguments = emission.arguments();
@@ -897,6 +916,7 @@ fn eq_collection_stmts(
 /// length verdict FIRST and the elements in REVERSE index order.
 fn cmp_collection_push_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     left_expr: &TokenStream,
     right_expr: &TokenStream,
@@ -932,6 +952,7 @@ fn cmp_collection_push_stmts(
             reason: WholeValueReason::UnorderedContainer,
         } => unordered_collection_cmp_push_stmts(
             element_cat,
+            value_cat,
             coll_type,
             left_expr,
             right_expr,
@@ -945,6 +966,7 @@ fn cmp_collection_push_stmts(
 
 fn unordered_collection_cmp_push_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     left_expr: &TokenStream,
     right_expr: &TokenStream,
@@ -953,6 +975,7 @@ fn unordered_collection_cmp_push_stmts(
     if emission.inspecting() {
         return inspect_unordered_collection_stmts(
             element_cat,
+            value_cat,
             coll_type,
             left_expr,
             right_expr,
@@ -960,7 +983,7 @@ fn unordered_collection_cmp_push_stmts(
         );
     }
     let task_enum = &emission.task_enum;
-    let resume_fn = emission.resume(element_cat);
+    let resume_fn = emission.resume(element_cat, value_cat);
     let machine = unordered_collection_cmp_machine_expr(coll_type, left_expr, right_expr, emission);
     let owner = emission.collection_owner(machine);
     let push = emission.push_task(quote! {
@@ -973,6 +996,7 @@ fn unordered_collection_cmp_push_stmts(
 /// comparator. All child requests are Ord, including an enclosing Eq recipe.
 fn inspect_unordered_collection_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     left_expr: &TokenStream,
     right_expr: &TokenStream,
@@ -984,7 +1008,8 @@ fn inspect_unordered_collection_stmts(
         |left: *const (), right: *const ()| #task_enum::#variant(left.cast(), right.cast())
     };
     let secondary = if *coll_type == CollectionType::HashMap {
-        quote! { Some((#constructor) as fn(*const (), *const ()) -> #task_enum) }
+        let value_variant = format_ident!("Cmp{}", value_cat);
+        quote! { Some((|left: *const (), right: *const ()| #task_enum::#value_variant(left.cast(), right.cast())) as fn(*const (), *const ()) -> #task_enum) }
     } else {
         quote! { None }
     };
@@ -1802,9 +1827,10 @@ fn generate_eq_variant_arm(
         // the `Literal` arm above is what made `ast_eq` Θ(depth): `a != b` on
         // `&Vec<Proc>` calls `Proc::eq` per element, re-entering this very driver
         // by host recursion with no access to `stack`.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             let stmts = eq_collection_stmts(
                 element_cat,
+                value_cat,
                 coll_type,
                 &quote! { a },
                 &quote! { b },
@@ -1856,6 +1882,7 @@ fn generate_eq_variant_arm(
         // the same boundary as `CollectionLiteral` above.
         VariantKind::Collection { label, element_cat, coll_type } => {
             let stmts = eq_collection_stmts(
+                element_cat,
                 element_cat,
                 coll_type,
                 &quote! { a },
@@ -2013,6 +2040,7 @@ fn eq_arm_stmts(
             // container as its single item, not the container's term elements.
             FieldCarrier::OptionalCollection { coll_type } => {
                 let inner = eq_collection_stmts(
+                    field.key_category(),
                     &field.category,
                     &coll_type,
                     &quote! { __left_collection },
@@ -2056,6 +2084,7 @@ fn eq_arm_stmts(
             // `collection_walk::plan_for` so the per-element/whole-value decision
             // cannot drift between the `eq` and `cmp` halves.
             FieldCarrier::Collection { coll_type } => eq_collection_stmts(
+                field.key_category(),
                 &field.category,
                 &coll_type,
                 &quote! { #lname },
@@ -2213,13 +2242,12 @@ fn generate_cmp_engine(language: &LanguageDef, emission: &CmpEmissionNames) -> T
     let return_root = emission.return_value(quote! { root_ordering });
     let success = emission.success(quote! { std::cmp::Ordering::Equal });
     let routing = emission.routing();
-    let collection_resume_fns: Vec<TokenStream> = language
-        .types
+    let collection_resume_fns: Vec<TokenStream> = super::collection_walk::collection_category_pairs(language)
         .iter()
-        .map(|t| {
-            let cat = &t.name;
+        .map(|(cat, value_cat)| {
             let cmp_variant = format_ident!("Cmp{}", cat);
-            let resume_fn = emission.resume(cat);
+            let value_variant = format_ident!("Cmp{}", value_cat);
+            let resume_fn = emission.resume(cat, value_cat);
             let owner_type = emission.collection_owner_type();
             let owner_binding = if emission.admitted() {
                 quote! { machine }
@@ -2245,6 +2273,9 @@ fn generate_cmp_engine(language: &LanguageDef, emission: &CmpEmissionNames) -> T
             let push_child = emission.push_task(quote! {
                 #task_enum::#cmp_variant(left.cast::<#cat>(), right.cast::<#cat>(),)
             });
+            let push_value = emission.push_task(quote! {
+                #task_enum::#value_variant(left.cast::<#value_cat>(), right.cast::<#value_cat>(),)
+            });
             let none = emission.success(quote! { None });
             let done = emission.success(quote! { Some(ordering) });
             quote! {
@@ -2256,9 +2287,12 @@ fn generate_cmp_engine(language: &LanguageDef, emission: &CmpEmissionNames) -> T
                 ) -> #deliver_type {
                     #begin
                     match #step {
-                        #step_type::Compare { #owner_field left, right, .. } => {
+                        #step_type::Compare { #owner_field role, left, right } => {
                             #push_resume;
-                            #push_child;
+                            match role {
+                                mettail_runtime::CollectionCmpRole::Primary => { #push_child; },
+                                mettail_runtime::CollectionCmpRole::Secondary => { #push_value; },
+                            }
                             #none
                         },
                         #step_type::Done(ordering) => #done,
@@ -2583,9 +2617,10 @@ fn generate_cmp_variant_arm(
 
         // ★ #162 — the collection-literal boundary on the `Ord` side. `a.cmp(b)`
         // on `&Vec<Proc>` was `Proc::cmp` per element, i.e. host recursion.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             let pushes = cmp_collection_push_stmts(
                 element_cat,
+                value_cat,
                 coll_type,
                 &quote! { a },
                 &quote! { b },
@@ -2635,6 +2670,7 @@ fn generate_cmp_variant_arm(
         // ★ #162 — the category-DIRECT collection field, `Ord` side.
         VariantKind::Collection { label, element_cat, coll_type } => {
             let pushes = cmp_collection_push_stmts(
+                element_cat,
                 element_cat,
                 coll_type,
                 &quote! { a },
@@ -2846,6 +2882,7 @@ fn cmp_arm_stmts(
             // schedules the inner container without a host-stack re-entry.
             FieldCarrier::OptionalCollection { coll_type } => {
                 let inner = cmp_collection_push_stmts(
+                    field.key_category(),
                     &field.category,
                     &coll_type,
                     &quote! { __left_collection },
@@ -2901,6 +2938,7 @@ fn cmp_arm_stmts(
             },
 
             FieldCarrier::Collection { coll_type } => cmp_collection_push_stmts(
+                field.key_category(),
                 &field.category,
                 &coll_type,
                 &quote! { #lname },
@@ -3199,6 +3237,7 @@ mod carrier_cell_census {
         opaque_leaf: Option<OpaqueLeafKind>,
     ) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("Proc"),
             is_collection,
             coll_type,
@@ -3518,6 +3557,7 @@ mod carrier_cell_census {
             ));
             let eq = compact(eq_collection_stmts(
                 &proc,
+                &proc,
                 &coll_type,
                 &left,
                 &right,
@@ -3525,6 +3565,7 @@ mod carrier_cell_census {
                 &CmpEmissionNames::ordinary(),
             ));
             let ord = compact(cmp_collection_push_stmts(
+                &proc,
                 &proc,
                 &coll_type,
                 &left,

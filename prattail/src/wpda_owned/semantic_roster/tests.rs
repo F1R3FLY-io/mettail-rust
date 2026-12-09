@@ -739,3 +739,157 @@ proptest::proptest! {
         }
     }
 }
+
+#[test]
+fn synthetic_collection_roster_preserves_exact_declared_pair() {
+    for heterogeneous in [false, true] {
+        let mut grammar = fixture_with_dense_constructors();
+        let mut store = grammar.authored.take().unwrap();
+        let mut header = store.declarations().unwrap().clone();
+        let key = header.categories[0].name;
+        let table = core::AuthoredNameId(
+            store
+                .try_push(AuthoredNode::Name(core::AuthoredName {
+                    spelling: "Table".into(),
+                    equality_class: store.len() as u32,
+                }))
+                .unwrap(),
+        );
+        header.categories.push(core::AuthoredCategoryDeclaration {
+            name: table,
+            native: Some(NativeKind::Other),
+            collection: Some(core::AuthoredCollectionDeclaration {
+                kind: CollectionKind::Map,
+                open: Some("[m".into()),
+                close: Some("]".into()),
+                separator: Some(",".into()),
+                key_value_separator: Some(":".into()),
+            }),
+            data_observation: SourceObservation::Known(false),
+            byte_observation: SourceObservation::Known(false),
+            literal_observation: SourceObservation::Known(Some(
+                core::LiteralNativeObservation::CanonicalCollection(CollectionKind::Map),
+            )),
+            element_observation: SourceObservation::Known(Some(key)),
+        });
+        let nodes = (0..store.len())
+            .map(|index| store.get(index as u32).unwrap().clone())
+            .collect();
+        grammar.authored = Some(
+            AuthoredRuleStore::from_nodes(nodes)
+                .unwrap()
+                .with_declarations(header)
+                .unwrap(),
+        );
+        grammar.categories.push(core::Category {
+            id: CategoryId(2),
+            name: "Table".into(),
+            carrier: core::Carrier::Collection(core::CollectionCarrier {
+                kind: CollectionKind::Map,
+                key: "Expr".into(),
+                value: Some(if heterogeneous { "Text" } else { "Expr" }.into()),
+            }),
+            primary: false,
+            admits_variables: false,
+        });
+        grammar
+            .authored_bindings
+            .as_mut()
+            .unwrap()
+            .categories
+            .push(CategoryId(2));
+        let occurrences = [0, 1, 2, 3];
+        let (store, rows, categories) = source_output(&grammar, &occurrences);
+        let reader = AuthoredRuleReader::new(&store).unwrap();
+        let names = grammar
+            .categories
+            .iter()
+            .map(|category| (category.name.as_str(), category.id))
+            .collect::<BTreeMap<_, _>>();
+        let engine_category = categories
+            .iter()
+            .position(|category| *category == CategoryId(2))
+            .unwrap();
+        let (engine_rule, payload) = rows[engine_category]
+            .iter()
+            .enumerate()
+            .find(|(_, payload)| payload.synthetic_role == Some(SyntheticRole::Collection))
+            .unwrap();
+        let expected = vec![SourceSemanticField {
+            kind: SourceSemanticFieldKind::Collection {
+                category: CategoryId(0),
+                kind: CollectionKind::Map,
+            },
+            optional: false,
+        }];
+        let roster =
+            derive_roster_in(&grammar, &occurrences, &categories, Some((&store, &rows))).unwrap();
+        let selected = &roster.source_rules[&(engine_category as u16, engine_rule as u16)];
+        assert_eq!(selected.local_tag, 0);
+        assert_eq!(selected.fields, expected);
+        assert_eq!(
+            synthetic_action_fields(&grammar, &store, &reader, *payload, CategoryId(2), &names),
+            Some(expected),
+        );
+        let AuthoredNode::Rule(rule) = store.get(payload.rule.0).unwrap() else {
+            unreachable!()
+        };
+        if heterogeneous {
+            assert!(source_fields(&store, &reader, rule, &names).is_none());
+        }
+        for changed_role in [SyntheticRole::Variable, SyntheticRole::Literal] {
+            let mut changed = *payload;
+            changed.synthetic_role = Some(changed_role);
+            assert!(synthetic_action_fields(
+                &grammar,
+                &store,
+                &reader,
+                changed,
+                CategoryId(2),
+                &names,
+            )
+            .is_none());
+        }
+        let mut authored = *payload;
+        authored.origin = AuthoredRuleOrigin::User { roster_index: 0, production_index: 0 };
+        assert!(synthetic_action_fields(
+            &grammar,
+            &store,
+            &reader,
+            authored,
+            CategoryId(2),
+            &names,
+        )
+        .is_none());
+        assert!(synthetic_action_fields(
+            &grammar,
+            &store,
+            &reader,
+            *payload,
+            CategoryId(0),
+            &names,
+        )
+        .is_none());
+        for mutation in 0..4 {
+            let mut changed = grammar.clone();
+            let core::Carrier::Collection(carrier) = &mut changed.categories[2].carrier else {
+                unreachable!()
+            };
+            match mutation {
+                0 => carrier.key = "Text".into(),
+                1 => carrier.value = Some(if heterogeneous { "Expr" } else { "Text" }.into()),
+                2 => carrier.value = None,
+                _ => carrier.kind = CollectionKind::Bag,
+            }
+            assert!(synthetic_action_fields(
+                &changed,
+                &store,
+                &reader,
+                *payload,
+                CategoryId(2),
+                &names,
+            )
+            .is_none());
+        }
+    }
+}

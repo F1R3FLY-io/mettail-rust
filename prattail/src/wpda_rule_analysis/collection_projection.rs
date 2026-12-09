@@ -61,6 +61,16 @@ where
                                     .map(|element| element.to_string()),
                             }
                         },
+                        BinderTypeObservation::Map { key, value } => {
+                            CollectionParamShape::SimpleMap {
+                                name: name.to_string(),
+                                kind: &CollectionType::HashMap,
+                                key_base: reader.value_category(key).map(|name| name.to_string()),
+                                value_base: reader
+                                    .value_category(value)
+                                    .map(|name| name.to_string()),
+                            }
+                        },
                         _ => CollectionParamShape::Other,
                     }
                 },

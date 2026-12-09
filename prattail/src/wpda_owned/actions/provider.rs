@@ -66,10 +66,27 @@ struct Row<'grammar> {
 }
 
 enum SyntheticAction {
-    Apply { domain: u16, core_domain: CategoryId },
-    MApply { domain: u16, core_domain: CategoryId },
-    Lam { binder: Vec<usize>, body: Vec<usize> },
-    MLam { binder: Vec<usize>, body: Vec<usize> },
+    Apply {
+        domain: u16,
+        core_domain: CategoryId,
+    },
+    MApply {
+        domain: u16,
+        core_domain: CategoryId,
+    },
+    Lam {
+        binder: Vec<usize>,
+        body: Vec<usize>,
+    },
+    MLam {
+        binder: Vec<usize>,
+        body: Vec<usize>,
+    },
+    Collection {
+        key: u16,
+        value: Option<u16>,
+        kind: CollectionKind,
+    },
 }
 
 enum Input {
@@ -175,7 +192,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
             |context, observation| {
                 let synthetic = Self::prepare_synthetic(
                     &context, &observation, &descriptors.synthesis.store,
-                    &category_names, &core_categories,
+                    &category_names, &core_categories, grammar,
                 )?;
                 let retained = if synthetic.is_some() {
                     None
@@ -242,6 +259,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                     let expected = match &synthetic {
                         SyntheticAction::Apply { domain, .. } => vec![category, *domain],
                         SyntheticAction::MApply { .. } => vec![category, ANY_CAT],
+                        SyntheticAction::Collection { .. } => vec![ANY_CAT],
                         SyntheticAction::Lam { .. } | SyntheticAction::MLam { .. } => {
                             vec![ANY_CAT, category]
                         },
@@ -486,6 +504,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
         store: &mettail_grammar_core::AuthoredRuleStore,
         categories: &BTreeMap<&str, CategoryId>,
         core_categories: &[CategoryId],
+        grammar: &mettail_grammar_core::GrammarCoreV1,
     ) -> Result<Option<SyntheticAction>, OwnedActionBuildError> {
         use crate::wpda_owned::semantic_roster::{self, SourceSemanticFieldKind as F};
         use crate::wpda_rule_analysis::binder::rule::BinderRuleReader;
@@ -508,6 +527,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 | SyntheticRole::MApply
                 | SyntheticRole::Lam
                 | SyntheticRole::MLam
+                | SyntheticRole::Collection
         ) {
             return Ok(None);
         }
@@ -515,6 +535,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
             .get(context.category_index)
             .ok_or_else(invalid)?;
         let fields = semantic_roster::synthetic_action_fields(
+            grammar,
             store,
             context.reader,
             payload,
@@ -530,6 +551,51 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 .ok_or_else(invalid)
         };
         match role {
+            SyntheticRole::Collection => {
+                let declaration = grammar
+                    .categories
+                    .get(home.0 as usize)
+                    .filter(|declaration| declaration.id == home)
+                    .ok_or_else(invalid)?;
+                let mettail_grammar_core::Carrier::Collection(carrier) = &declaration.carrier
+                else {
+                    return Err(invalid());
+                };
+                let [field] = fields.as_slice() else {
+                    return Err(invalid());
+                };
+                if field.optional
+                    || !matches!(field.kind, F::Collection { kind, .. } if kind == carrier.kind)
+                {
+                    return Err(invalid());
+                }
+                let AuthoredActionObservation::Collection { shape, .. } = observation else {
+                    return Err(invalid());
+                };
+                if shape.element_cat != carrier.key
+                    || (carrier.kind == CollectionKind::Map
+                        && shape.value_cat.as_deref() != carrier.value.as_deref())
+                    || &shape.coll_kind
+                        != crate::wpda_rule_analysis::authored::collection_kind(carrier.kind)
+                {
+                    return Err(invalid());
+                }
+                let key = lookup(*categories.get(carrier.key.as_str()).ok_or_else(invalid)?)?;
+                let value = if matches!(carrier.kind, CollectionKind::Map | CollectionKind::PathMap)
+                {
+                    Some(lookup(
+                        *categories
+                            .get(carrier.value.as_deref().ok_or_else(invalid)?)
+                            .ok_or_else(invalid)?,
+                    )?)
+                } else {
+                    if carrier.value.is_some() {
+                        return Err(invalid());
+                    }
+                    None
+                };
+                Ok(Some(SyntheticAction::Collection { key, value, kind: carrier.kind }))
+            },
             SyntheticRole::Variable => {
                 if !matches!(
                     observation,
@@ -822,6 +888,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
     fn collection(
         &self,
         category: u16,
+        value_category: Option<u16>,
         kind: CollectionKind,
         drained: Vec<ActionArg>,
         span: SourceSpan,
@@ -833,25 +900,72 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 return Ok(None);
             },
         };
-        if items.iter().any(|item| item.category != category) {
+        if (value_category.is_some() && items.len() % 2 != 0)
+            || items.iter().enumerate().any(|(index, item)| {
+                item.category
+                    != if index % 2 == 1 {
+                        value_category.unwrap_or(category)
+                    } else {
+                        category
+                    }
+            })
+        {
             crate::wpda_runtime::note_coll_action_downcast_abandon();
             return Ok(None);
         }
+        let project = |field: fn(&OwnedTerm) -> &DynamicValue| {
+            if value_category.is_some() {
+                items
+                    .chunks_exact(2)
+                    .map(|pair| {
+                        DynamicValue::Sequence(vec![
+                            field(&pair[0]).clone(),
+                            field(&pair[1]).clone(),
+                        ])
+                    })
+                    .collect()
+            } else {
+                items.iter().map(|item| field(item).clone()).collect()
+            }
+        };
         // Exact FinalizeCollection projection order: syntax, then values.
-        let (syntax, syntax_order) = DynamicValue::collection_with_order(
-            kind,
-            items.iter().map(|item| item.syntax.clone()).collect(),
-        )
-        .map_err(Self::collection_error)?;
-        let (value, value_order) = DynamicValue::collection_with_order(
-            kind,
-            items.iter().map(|item| item.value.clone()).collect(),
-        )
-        .map_err(Self::collection_error)?;
+        let (syntax, syntax_order) =
+            DynamicValue::collection_with_order(kind, project(|item| &item.syntax))
+                .map_err(Self::collection_error)?;
+        let (value, value_order) =
+            DynamicValue::collection_with_order(kind, project(|item| &item.value))
+                .map_err(Self::collection_error)?;
         let sources = items
             .iter()
             .map(|item| self.source_of(item))
             .collect::<Result<Vec<_>, _>>()?;
+        let sources = if value_category.is_some() {
+            let origin = self.source_origin(category, None, None, span)?;
+            sources
+                .chunks_exact(2)
+                .map(|pair| {
+                    let project = |projection| {
+                        DynamicValue::Sequence(
+                            pair.iter()
+                                .map(|source| DynamicValue::Source {
+                                    source: source.clone(),
+                                    projection,
+                                })
+                                .collect(),
+                        )
+                    };
+                    RuntimeSource::new(RuntimeSourceNode {
+                        origin: origin.clone(),
+                        kind: RuntimeSourceKind::Leaf {
+                            syntax: project(RuntimeSourceProjection::Syntax),
+                            value: project(RuntimeSourceProjection::Value),
+                        },
+                    })
+                })
+                .collect()
+        } else {
+            sources
+        };
         let source = RuntimeSource::new(RuntimeSourceNode {
             origin: self.source_origin(category, None, None, span)?,
             kind: RuntimeSourceKind::Collection {
@@ -899,6 +1013,20 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
             ]
         };
         let (head, arguments, fields) = match action {
+            SyntheticAction::Collection { key, value, kind } => {
+                let Some(id) = args.first().and_then(ActionArg::as_collection_id) else {
+                    return Ok(());
+                };
+                let drained = builder.drain_collection(id);
+                let Some(collection) = self.collection(*key, *value, *kind, drained, span)? else {
+                    return Ok(());
+                };
+                (
+                    RuntimeSourceHead::Collection { kind: *kind },
+                    vec![term_arg(vec![0], self.source_of(&collection)?)],
+                    vec![RuntimeSourceField::Value { path: vec![0] }],
+                )
+            },
             SyntheticAction::Apply { domain, core_domain } => {
                 let (Some(function), Some(argument)) = (child(0, category), child(1, *domain))
                 else {
@@ -923,7 +1051,7 @@ impl<'source, 'session, 'parser, 'input, 'grammar>
                 let function = self.source_of(function)?;
                 let drained = builder.drain_collection(id);
                 let Some(arguments) =
-                    self.collection(*domain, CollectionKind::List, drained, span)?
+                    self.collection(*domain, None, CollectionKind::List, drained, span)?
                 else {
                     return Ok(());
                 };
@@ -1198,7 +1326,7 @@ impl OwnedEngineActions for OwnedActionProvider<'_, '_, '_, '_, '_> {
             // Original reverse-site loop: drain and immediately materialize.
             for (index, id, category, kind) in collections.into_iter().rev() {
                 let drained = builder.drain_collection(id);
-                let Some(value) = self.collection(category, kind, drained, span)? else {
+                let Some(value) = self.collection(category, None, kind, drained, span)? else {
                     return Ok(());
                 };
                 values[index] = Some(value);

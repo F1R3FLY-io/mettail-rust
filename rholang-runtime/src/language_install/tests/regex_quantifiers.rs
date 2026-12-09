@@ -556,25 +556,16 @@ fn assert_structure(actual: &DynamicValue, expected: &DynamicValue, source: &str
 }
 
 fn same_structure(actual: &DynamicValue, expected: &DynamicValue) -> bool {
-    // Source spans describe the spelling, not constructor structure. Check every
-    // other field with an explicit worklist, including ordered native bounds.
-    let mut pending = vec![(actual, expected)];
-    while let Some((actual, expected)) = pending.pop() {
-        match (actual, expected) {
-            (DynamicValue::Term(actual), DynamicValue::Term(expected)) => {
-                if actual.category != expected.category
-                    || actual.constructor != expected.constructor
-                    || actual.fields.len() != expected.fields.len()
-                {
-                    return false;
-                }
-                pending.extend(actual.fields.iter().zip(&expected.fields));
-            },
-            _ if actual != expected => return false,
-            _ => {},
-        }
-    }
-    true
+    // Source spans describe the spelling, not constructor structure. The semantic key is the
+    // flat form of either carrier without spans. It holds the category, the constructor and
+    // the field count of each term, and each native value in order.
+    // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). A parse is a source value since
+    // 2026-12-01. Before this change a worklist compared two term carriers field by field and
+    // compared each other pair exactly, so a source value never equalled a term without spans.
+    matches!(
+        (actual.semantic_key(), expected.semantic_key()),
+        (Ok(actual), Ok(expected)) if actual == expected
+    )
 }
 
 #[test]

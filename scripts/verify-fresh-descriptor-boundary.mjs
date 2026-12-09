@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Edit-boundary evidence only. Pins identify the reviewed increment; model
@@ -9,12 +8,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // all other source byte for byte, including the URI sort and metadata helper.
 const root = fileURLToPath(new URL("../", import.meta.url));
 const baseline = "73079ebcea44ffe19b357477a0743359d2d89a1a";
+// `reviewed` is the one commit after `baseline`: the reviewed increment. All six
+// composed boundary scripts read the source "after" at this commit, not from
+// the working tree. Later commits (ae3c6da4 onwards) changed the compared files
+// and have no boundary script. They are outside this evidence: do not repin
+// here, give a later increment its own reviewed script and pins.
+export const reviewed = "af981221d94b4b432962d0e727258f07c15a7946";
 const driver = "rholang-runtime/src/rholang_ast.rs";
 const target = "rholang-runtime/src/rholang_ast/target.rs";
 const construction = "rholang-frontend/src/construction.rs";
-const read = path => readFileSync(`${root}${path}`, "utf8");
-const old = path => execFileSync("git", ["-c", "core.fsmonitor=false", "show", `${baseline}:${path}`],
+const show = (revision, path) => execFileSync("git", ["-c", "core.fsmonitor=false", "show", `${revision}:${path}`],
   { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+export const reviewedSource = path => show(reviewed, path);
+const old = path => show(baseline, path);
 const digest = source => createHash("sha256").update(source).digest("hex");
 function section(source, start, end) {
   const i = source.indexOf(start), j = source.indexOf(end, i + start.length);
@@ -67,11 +73,11 @@ function beforeFreshConstruction(source) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.equal(beforeFreshSource(read(driver)), old(driver));
-  assert.equal(beforeFreshTarget(read(target)), old(target));
-  assert.equal(beforeFreshConstruction(read(construction)), old(construction));
+  assert.equal(beforeFreshSource(reviewedSource(driver)), old(driver));
+  assert.equal(beforeFreshTarget(reviewedSource(target)), old(target));
+  assert.equal(beforeFreshConstruction(reviewedSource(construction)), old(construction));
   for (const path of ["rholang-runtime/src/rholang_ast/graph.rs", "rholang-frontend/src/arena.rs"])
-    assert.equal(read(path), old(path), "no unfinished Fresh graph operation introduced");
+    assert.equal(reviewedSource(path), old(path), "no unfinished Fresh graph operation introduced");
   for (const [path, check, from, to] of [
     [driver, beforeFreshSource, "binder_count: binders.len()", "binder_count: 0"],
     [driver, beforeFreshSource, "Target::fresh(*descriptor, body, Vec::new())", "Target::fresh(*descriptor, Par::default(), Vec::new())"],
@@ -79,9 +85,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     [construction, beforeFreshConstruction, "pair[0] < pair[1]", "pair[0] <= pair[1]"],
     [construction, beforeFreshConstruction, ".checked_add(1)", ".wrapping_add(1)"],
   ]) {
-    const source = read(path);
+    const source = reviewedSource(path);
     assert(source.includes(from), "mutation source exists");
     assert.throws(() => assert.equal(check(source.replace(from, to)), old(path)));
   }
-  console.log("Fresh descriptor boundary passed: exact source/target extension, unchanged graph domain and URI/metadata helpers, five rejected mutations. Behavioral evidence remains separate.");
+  console.log(`Fresh descriptor boundary passed at reviewed commit ${reviewed} against ${baseline}: exact source/target extension, unchanged graph domain and URI/metadata helpers, five rejected mutations. Later commits and the working tree are outside this evidence. Behavioral evidence remains separate.`);
 }

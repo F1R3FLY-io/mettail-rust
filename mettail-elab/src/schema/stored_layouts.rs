@@ -42,12 +42,34 @@ pub(super) fn ensure_function_sort(
     Ok(name)
 }
 
+/// Prepares the source stored-layout table and refuses a language whose original
+/// semantic roster is unavailable. A refusal leaves `language` unchanged.
 pub fn prepare_source_stored_layouts(
     language: &mut core::LanguageCoreV1,
 ) -> Result<(), ValueDecodeError> {
+    match prepare_available_source_stored_layouts(language)? {
+        true => Ok(()),
+        false => Err(invalid("original semantic roster is unavailable")),
+    }
+}
+
+/// Prepares the source stored-layout table when the original semantic roster is
+/// available, and returns whether it was.
+///
+/// The roster is unavailable for the whole grammar when it cannot model one authored
+/// field: a Map parameter whose key and value categories differ, or a keyed PathMap
+/// parameter. `Ok(false)` leaves `language` unchanged, so such a language publishes no
+/// source table. Unavailability is not a refusal: public lowering accepted these
+/// languages before `c58d15e4` wired this producer into it, and
+/// `grammar-core/docs/rewrite-families.md` lists `Map(A, B)` and `PathMap(A, B)` among
+/// the accepted rule-context types. Source publication then refuses each term of such a
+/// language, because its selected source layout is absent.
+pub(super) fn prepare_available_source_stored_layouts(
+    language: &mut core::LanguageCoreV1,
+) -> Result<bool, ValueDecodeError> {
     if language.theory.profile != core::TheoryProfileV1::Oslf {
         return if language.theory.stored_layouts.is_empty() {
-            Ok(())
+            Ok(true)
         } else {
             Err(invalid("structural language contains stored layouts"))
         };
@@ -70,8 +92,12 @@ pub fn prepare_source_stored_layouts(
         .collect::<Result<Vec<_>, _>>()?;
     let synthesis = derive_authored_rules(grammar, &occurrences, |event| budget.event(event))
         .map_err(|error| invalid(format!("source synthesis refused: {error:?}")))?;
-    let roster = derive_from_synthesis(grammar, &occurrences, &synthesis)
-        .ok_or_else(|| invalid("original semantic roster is unavailable"))?;
+    // Changed because an unavailable roster means "no source table", not a refused
+    // language. The strict caller above keeps the diagnostic. Before this change an
+    // unavailable roster returned that diagnostic here.
+    let Some(roster) = derive_from_synthesis(grammar, &occurrences, &synthesis) else {
+        return Ok(false);
+    };
     let store = grammar
         .authored
         .as_ref()
@@ -275,7 +301,7 @@ pub fn prepare_source_stored_layouts(
         language.theory = original;
         return Err(invalid(format!("stored source declarations are invalid: {errors:?}")));
     }
-    Ok(())
+    Ok(true)
 }
 
 fn source_name(

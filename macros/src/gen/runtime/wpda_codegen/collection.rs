@@ -400,6 +400,10 @@ pub(crate) fn emit_collection_spec_table(
                 Some(value) => quote! { Some(#value) },
                 None => quote! { None },
             };
+            let value_src_idx = match spec.value_src_idx {
+                Some(value) => quote! { Some(#value) },
+                None => quote! { None },
+            };
             let close_resumes_via_unwinding = spec.close_resumes_via_unwinding;
             quote! {
                 (#result_src_idx, #rule_idx, #slot_idx) => Some(
@@ -412,6 +416,7 @@ pub(crate) fn emit_collection_spec_table(
                         kv_sep: #kv_sep,
                         kv_value_optional: #kv_value_optional,
                         element_src_idx: #element_src_idx,
+                        value_src_idx: #value_src_idx,
                         close_resumes_via_unwinding: #close_resumes_via_unwinding,
                     }
                 ),
@@ -1552,6 +1557,7 @@ mod tests {
             kv_sep: None,
             kv_value_optional: false,
             element_src_idx: Some(3),
+            value_src_idx: None,
             close_resumes_via_unwinding: true,
         }
     }

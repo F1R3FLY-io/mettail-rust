@@ -101,6 +101,7 @@ pub struct CollectionSpec<'grammar> {
     /// The element category's `src_idx`, when it resolves to a declared
     /// category; `None` otherwise.
     pub element_src_idx: Option<u16>,
+    pub value_src_idx: Option<u16>,
     /// `true` ⇒ close resumes via `Unwinding` (binder-internal); `false` ⇒
     /// close resumes the enclosing `InfixLoop` (Class-5 Pratt primary).
     pub close_resumes_via_unwinding: bool,
@@ -1450,7 +1451,9 @@ pub enum LexAltRuleKind {
     /// Literal-leading binder trigger (e.g., unary `Neg` or
     /// `FloatBin . a:Proc, w:Int |- "float" "(" a "," w ")" : Float`).
     /// `body_src_idx` is the initial parsed parameter/body category.
-    PrefixOp { body_src_idx: u16 },
+    PrefixOp {
+        body_src_idx: u16,
+    },
     /// Literal-triggered unary rule whose operand belongs to a different
     /// category from the result. Unlike a transparent projection, this rule
     /// consumes the trigger before delegating to `source_src_idx` at
@@ -1458,7 +1461,10 @@ pub enum LexAltRuleKind {
     /// necessary when the trigger also has another reading, such as an
     /// identifier: the WPDA must retain both readings until syntax supplies
     /// enough evidence to choose one.
-    CrossCatPrefixUnary { source_src_idx: u16, operand_bp: u8 },
+    CrossCatPrefixUnary {
+        source_src_idx: u16,
+        operand_bp: u8,
+    },
     /// Composite rule whose first syntax item is a category-valued parameter.
     /// This is ordinary child descent, not a transparent projection: after the
     /// child returns, the rule resumes at syntax position 1 and eventually
@@ -1466,31 +1472,47 @@ pub enum LexAltRuleKind {
     ///
     /// Same-category Pratt led rules are deliberately absent: they belong to
     /// led dispatch, where both left and right powers are enforced.
-    LeadingCategory { source_src_idx: u16 },
+    LeadingCategory {
+        source_src_idx: u16,
+    },
     /// Transparent cross-category projection (e.g.,
     /// `ProcFloat . a:Float |- a : Proc`) whose source category can consume
     /// the matched token kind.
-    CrossCatProjection { source_src_idx: u16 },
+    CrossCatProjection {
+        source_src_idx: u16,
+    },
     /// Cross-category LHS delegation available at PrefixDispatch through a
     /// source category's FIRST set. The branch does not consume the current
     /// lexical edge in the requesting category; it pushes the source category
     /// and lets that source PrefixDispatch consume whichever lexical
     /// alternative survives by evidence.
-    CrossCatLhs { source_src_idx: u16 },
+    CrossCatLhs {
+        source_src_idx: u16,
+    },
     /// Unary postfix rule (e.g., `Fact . a:Int |- a "!" : Int`).
     /// `l_bp` = left binding power (operand priority gate).
     /// `result_src_idx` carried for cross-cat-postfix completeness.
-    PostfixOp { l_bp: u8, result_src_idx: u16 },
+    PostfixOp {
+        l_bp: u8,
+        result_src_idx: u16,
+    },
     /// Binary infix rule (e.g., `AddInt . a, b:Int |- a "+" b : Int`,
     /// or cross-cat `EqInt . a, b:Int |- a "==" b : Bool`).
     /// `l_bp`/`r_bp` are the Pratt binding powers. `result_src_idx`
     /// differs from `state_cat` for cross-cat infix.
-    InfixOp { l_bp: u8, r_bp: u8, result_src_idx: u16 },
+    InfixOp {
+        l_bp: u8,
+        r_bp: u8,
+        result_src_idx: u16,
+    },
     /// Mixfix rule's first trigger only (e.g., `Tern . c, t, e:Int |-
     /// c "?" t ":" e : Int` — only the `?` trigger goes through
     /// InfixLoop dispatch; subsequent triggers are handled by
     /// `MixfixLiteralRun` state machine).
-    MixfixFirstTrigger { l_bp: u8, result_src_idx: u16 },
+    MixfixFirstTrigger {
+        l_bp: u8,
+        result_src_idx: u16,
+    },
     /// GAP-3 (2026-06-28) — 0-operand multi-literal keyword-PREFIX rule
     /// (`MapEmpty . |- "Map" "(" ")"`, `PathmapEmpty`, `NQuoteNil`) whose
     /// trigger ALSO lexes as an identifier (collection category names lex as

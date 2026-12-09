@@ -405,6 +405,7 @@ mod dummy_plan_tests {
 
     fn scalar(category: &str) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("{}", category),
             is_collection: false,
             coll_type: None,
@@ -799,15 +800,22 @@ fn generate_push_children_arm(
         // ★ `Drop` is also the EASIEST of the family to convert, because
         // destruction order is unobservable — so unlike `Hash`/`Ord`/`Debug` it can
         // walk EVERY container shape, not just the order-faithful ones.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             match plan_for(element_cat, coll_type, OrderSensitivity::OrderAgnostic, language) {
                 CollectionPlan::PerElement { element_cat, coll_type } => {
-                    let task_variant = format_ident!("Drop{}", element_cat);
-                    let pushes = for_each_owned_subterm(&coll_type, &quote! { coll }, &|owned| {
-                        quote! {
-                            stack.push(DropTask::#task_variant(#owned));
-                        }
-                    });
+                    let pushes =
+                        for_each_owned_subterm(&coll_type, &quote! { coll }, &|owned, position| {
+                            let category =
+                                if position == super::collection_walk::SubtermPosition::Value {
+                                    value_cat
+                                } else {
+                                    &element_cat
+                                };
+                            let task_variant = format_ident!("Drop{}", category);
+                            quote! {
+                                stack.push(DropTask::#task_variant(#owned));
+                            }
+                        });
                     quote! {
                         #category::#label(ref mut coll) => {
                             #pushes
@@ -953,6 +961,7 @@ fn generate_regular_push_arm(
                 };
             }
             let task_variant = format_ident!("Drop{}", field.category);
+            let key_task = format_ident!("Drop{}", field.key_category());
             let dummy_fn = format_ident!("dummy_{}", field.category.to_string().to_lowercase());
 
             if field.is_optional {
@@ -969,9 +978,15 @@ fn generate_regular_push_arm(
                                 }
                             }
                         },
-                        CollectionType::HashBag
-                        | CollectionType::HashMap
-                        | CollectionType::PathMap => quote! {
+                        CollectionType::HashMap => quote! {
+                            if let Some(__c) = #name.take() {
+                                for (key, value) in __c.into_iter() {
+                                    stack.push(DropTask::#key_task(key));
+                                    stack.push(DropTask::#task_variant(value));
+                                }
+                            }
+                        },
+                        CollectionType::HashBag | CollectionType::PathMap => quote! {
                             if let Some(__c) = #name.take() {
                                 for (elem, _count) in __c.into_iter() {
                                     stack.push(DropTask::#task_variant(elem));
@@ -1021,13 +1036,11 @@ fn generate_regular_push_arm(
                         // the field with a fresh empty HashMapLit (via
                         // `mem::take` + `HashMapLit::default()` provided
                         // by the Default impl). The drained map's entries
-                        // are (key, value) pairs of the SAME `category`
-                        // (per the K==V invariant). Push DropTask per key
-                        // AND per value so both reach drop.
+                        // are (key, value) pairs.
                         quote! {
                             let __taken = std::mem::take(#name);
                             for (k, v) in __taken.into_inner().into_iter() {
-                                stack.push(DropTask::#task_variant(k));
+                                stack.push(DropTask::#key_task(k));
                                 stack.push(DropTask::#task_variant(v));
                             }
                         }

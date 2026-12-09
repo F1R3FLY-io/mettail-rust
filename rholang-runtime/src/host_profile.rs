@@ -672,11 +672,7 @@ mod tests {
             .collect();
         assert_eq!(
             chain_routes,
-            BTreeSet::from([
-                "CostStackChainEmpty",
-                "CostStackChainCons",
-                "CostStackChainGroup",
-            ])
+            BTreeSet::from(["CostStackChainEmpty", "CostStackChainCons", "CostStackChainGroup",])
         );
     }
 

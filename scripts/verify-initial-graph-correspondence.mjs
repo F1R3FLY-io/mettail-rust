@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { beforeSourceScope } from "./verify-source-scope-boundary.mjs";
-import { beforeFreshTarget } from "./verify-fresh-descriptor-boundary.mjs";
+import { beforeFreshTarget, reviewed, reviewedSource } from "./verify-fresh-descriptor-boundary.mjs";
 
 const registration = "\nmod graph;\npub use graph::{interpret_construction_graph, GraphInterpretationError};\n";
 export function beforeInitialGraph(source) {
@@ -79,23 +79,22 @@ function between(source, start, end) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL("../", import.meta.url));
-  const read = path => readFileSync(`${root}${path}`, "utf8");
   const git = (cwd, revision, path) => execFileSync("git",
     ["-c", "core.fsmonitor=false", "show", `${revision}:${path}`],
     { cwd, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
   const driver = "rholang-runtime/src/rholang_ast.rs";
   const baseline = "82e5b777d407edec3c8df3e48a3024ba6eed6b35";
-  assert.equal(beforeInitialGraph(read(driver)), git(root, baseline, driver),
+  assert.equal(beforeInitialGraph(reviewedSource(driver)), git(root, baseline, driver),
     "all pre-existing source lowering remains byte-identical");
   const target = "rholang-runtime/src/rholang_ast/target.rs";
-  const boundTarget = beforeFreshTarget(read(target));
+  const boundTarget = beforeFreshTarget(reviewedSource(target));
   assert.equal(beforeBoundTarget(boundTarget), git(root, baseline, target),
     "existing node target unchanged outside checked bound/wildcard extension");
   assert.throws(() => beforeBoundTarget(boundTarget.replace(
     "CheckedBoundReference::new(scope, index)", "CheckedBoundReference::new(index, scope)")));
   assert.throws(() => beforeBoundTarget(boundTarget.replace(
     "new_wildcard_par(Vec::new(), connective)", "new_wildcard_par(Vec::new(), false)")));
-  const source = read("rholang-runtime/src/rholang_ast/graph.rs");
+  const source = reviewedSource("rholang-runtime/src/rholang_ast/graph.rs");
   checkInterpreter(source);
   for (const [from, to] of [
     ["work.push(Job::Visit(*right), Job::arity)?;", "work.push(Job::Visit(*left), Job::arity)?;"],
@@ -114,6 +113,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     assert.throws(() => checkInterpreter(source.replace(from, to)));
   }
 
+  // Not anchored at `reviewed`: the node helpers are a dependency of each build.
+  // This comparison still reads the node working tree and fails when one drifts.
   const nodeRoot = fileURLToPath(new URL("../../../f1r3node-rust-f1r3lang/", import.meta.url));
   const nodeBaseline = "6781d1d671cc0b98b9de946b3871bdbb8e7f1280";
   for (const [path, start, end] of [
@@ -134,5 +135,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     assert.equal(between(current, start, end), between(git(nodeRoot, nodeBaseline, path), start, end),
       `the exact constructor/copy policy remains pinned: ${start}`);
   }
-  console.log("Graph correspondence passed: unchanged lowering outside declared scope edits, exact bound/wildcard target extension, pinned node helpers, thirteen rejected target/scheduling/charging mutations. Behavioral correctness requires separate proofs/tests.");
+  console.log(`Graph correspondence passed at reviewed commit ${reviewed} against ${baseline}: unchanged lowering outside declared scope edits, exact bound/wildcard target extension, pinned node helpers (node working tree against ${nodeBaseline}), thirteen rejected target/scheduling/charging mutations. Behavioral correctness requires separate proofs/tests.`);
 }

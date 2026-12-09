@@ -3,13 +3,21 @@ use super::*;
 
 pub(super) fn generate_map_hash_contribution_inspection(language: &LanguageDef) -> TokenStream {
     let required = required_map_hash_categories(language);
-    let helpers = language.types.iter().filter(|ty| required.contains(&ty.name.to_string())).map(|ty| {
-        let category = &ty.name;
-        let helper = format_ident!("inspect_map_hash_contributions_{}", category.to_string().to_lowercase());
+    let helpers = required.iter().map(|(key, value)| {
+        let category = &format_ident!("{}", key);
+        let value_category = &format_ident!("{}", value);
+        let helper = if category == value_category {
+            format_ident!("inspect_map_hash_contributions_{}", category.to_string().to_lowercase())
+        } else {
+            let key = category.to_string().to_lowercase();
+            let value = value_category.to_string().to_lowercase();
+            format_ident!("inspect_map_hash_contributions_PAIR_{}_{}_{}_{}", key.len(), key, value.len(), value)
+        };
         let variant = format_ident!("Cmp{}", category);
+        let value_variant = format_ident!("Cmp{}", value_category);
         quote! {
             fn #helper<E>(
-                source: &mettail_runtime::HashMapLit<#category, #category>,
+                source: &mettail_runtime::HashMapLit<#category, #value_category>,
                 state: &mut mettail_runtime::binding_receipt::BindingCharge,
                 reserve: &mut impl FnMut(usize, usize) -> Result<(), E>,
             ) -> Result<(), mettail_runtime::KeyHashFailure<E>> {
@@ -23,13 +31,15 @@ pub(super) fn generate_map_hash_contribution_inspection(language: &LanguageDef) 
                 let n = source.len();
                 let overflow = || mettail_runtime::KeyHashFailure::Admission(
                     mettail_runtime::BindingFailure::SizeOverflow);
-                std::alloc::Layout::array::<(&#category, &#category)>(n).map_err(|_| overflow())?;
+                std::alloc::Layout::array::<(&#category, &#value_category)>(n).map_err(|_| overflow())?;
                 std::alloc::Layout::array::<mettail_runtime::CollectionCmpItem>(n).map_err(|_| overflow())?;
                 let original = source.try_comparison_roster(reserve)?;
                 let constructor = |left: *const (), right: *const ()|
                     InspectCmpContributionTask::#variant(left.cast::<#category>(), right.cast::<#category>());
+                let value_constructor = |left: *const (), right: *const ()|
+                    InspectCmpContributionTask::#value_variant(left.cast::<#value_category>(), right.cast::<#value_category>());
                 let mut cursor = InspectCmpPairCursor::try_for_map_hash(
-                    original, constructor, constructor, reserve)?;
+                    original, constructor, value_constructor, reserve)?;
                 inspect_native_map_hash_overhead(state, n, cursor.factors[0], reserve)?;
                 while let Some(pair) = cursor.try_next(reserve)? {
                     // The same immutable source retains every original pointer.
@@ -37,8 +47,8 @@ pub(super) fn generate_map_hash_contribution_inspection(language: &LanguageDef) 
                     // neither role uses the nested-child-only allowance.
                     mettail_runtime::reserve_binding_parts(1, 0, 0, reserve)
                         .map_err(mettail_runtime::KeyHashFailure::Admission)?;
-                    let roles = [Some(pair.primary), pair.secondary];
-                    for role in roles {
+                    let roles = [(Some(pair.primary), constructor as fn(*const (), *const ()) -> _), (pair.secondary, value_constructor as fn(*const (), *const ()) -> _)];
+                    for (role, constructor) in roles {
                         mettail_runtime::reserve_binding_parts(1, 0, 0, reserve)
                             .map_err(mettail_runtime::KeyHashFailure::Admission)?;
                         let Some((left, right)) = role else { continue };

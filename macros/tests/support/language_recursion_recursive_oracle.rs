@@ -45,7 +45,7 @@ fn recursive_emit_var_collection_recursion(
                                 coll_type,
                                 &quote! { __v },
                                 WalkOrder::ReverseForLifo,
-                                &|element, _| {
+                                &|element, _, _| {
                                     quote! {
                                         stack.push(CollectTask::Visit(#element as *const _));
                                     }

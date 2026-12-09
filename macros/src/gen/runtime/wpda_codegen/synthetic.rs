@@ -26,6 +26,33 @@ use proc_macro2::Span;
 use quote::format_ident;
 use syn::Ident;
 
+pub(crate) fn validate_declared_map_factors(language: &LanguageDef) -> syn::Result<()> {
+    for ty in &language.types {
+        if !ty
+            .collection_kind
+            .as_ref()
+            .is_some_and(|kind| kind.coll_type() == CollectionType::HashMap)
+        {
+            continue;
+        }
+        if language
+            .collection_element_type_for_category(&ty.name)
+            .is_none()
+            || ty
+                .native_type
+                .as_ref()
+                .and_then(crate::gen::syntax::display::extract_map_value_ident)
+                .is_none()
+        {
+            return Err(syn::Error::new(
+                ty.name.span(),
+                "Map collection requires declared key and value type observations",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Build the full rule set per category, combining user-written rules from
 /// `language.terms` with synthetic literal-patterned rules derived from
 /// `language.token_defs`.
@@ -143,15 +170,28 @@ impl mettail_prattail::wpda_rule_analysis::synthetic::SynthesisAdapter
             super::authored_capture::collection_kind(&kind),
         );
         let (open, close, separator) = (d.open.clone(), d.close.clone(), d.sep.clone());
-        let element_category = self
-            .language
-            .collection_element_type_for_category(&ty.name)
-            .map(|i| i.to_string())
-            .unwrap_or_else(|| ty.name.to_string());
+        let element = self.language.collection_element_type_for_category(&ty.name);
+        let element_category = if matches!(kind, CollectionType::HashMap) {
+            element
+                .expect("Map collection requires a declared key category")
+                .to_string()
+        } else {
+            element
+                .map(|i| i.to_string())
+                .unwrap_or_else(|| ty.name.to_string())
+        };
+        let value_category = matches!(kind, CollectionType::HashMap).then(|| {
+            ty.native_type
+                .as_ref()
+                .and_then(crate::gen::syntax::display::extract_map_value_ident)
+                .expect("Map collection requires a declared value category")
+                .to_string()
+        });
         CollectionRecipe {
             kind,
             label: label.to_string(),
             element_category,
+            value_category,
             open,
             close,
             separator,
@@ -183,6 +223,10 @@ fn materialize_synthetic_rule(
     let ident = |name: &str| Ident::new(name, Span::call_site());
     let materialize_type = |ty| match ty {
         SyntheticType::Base(name) => TypeExpr::Base(ident(&name)),
+        SyntheticType::Map { key, value } => TypeExpr::Map {
+            key: Box::new(TypeExpr::Base(ident(&key))),
+            value: Box::new(TypeExpr::Base(ident(&value))),
+        },
         SyntheticType::Collection { kind, element } => TypeExpr::Collection {
             coll_type: kind,
             element: Box::new(TypeExpr::Base(ident(&element))),

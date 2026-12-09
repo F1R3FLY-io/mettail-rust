@@ -5447,7 +5447,18 @@ impl LanguageSchema {
             grammar,
             theory,
         };
-        stored_layouts::prepare_source_stored_layouts(&mut language)?;
+        // Changed because `c58d15e4` put the producer before the final validation, so a
+        // base error surfaced as a `$.oslf.stored_layouts` diagnostic, and a language whose
+        // semantic roster is unavailable was refused. A refused producer leaves the base
+        // language unchanged, so an error that predates the source table keeps the public
+        // `$.oslf` diagnostic. An unavailable roster publishes no source table. Before this
+        // change the strict producer `prepare_source_stored_layouts` ran here.
+        if let Err(error) = stored_layouts::prepare_available_source_stored_layouts(&mut language) {
+            language.validate().map_err(|errors| {
+                ValueDecodeError::new("$.oslf", format!("invalid LanguageCore: {errors:?}"))
+            })?;
+            return Err(error);
+        }
         language.validate().map_err(|errors| {
             ValueDecodeError::new("$.oslf", format!("invalid LanguageCore: {errors:?}"))
         })?;

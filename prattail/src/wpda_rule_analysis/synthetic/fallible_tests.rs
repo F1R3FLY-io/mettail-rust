@@ -151,6 +151,7 @@ impl TrySynthesisAdapter for Adapter {
             kind: (),
             label: "BagLit".into(),
             element_category: "A".into(),
+            value_category: None,
             open: "Bag(((".into(),
             close: "]".into(),
             separator: ";".into(),

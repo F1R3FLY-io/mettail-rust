@@ -357,6 +357,7 @@ impl<'a> RuntimeSourceView<'a> {
 
     fn step<E>(
         &mut self,
+        raw_only: bool,
         admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
     ) -> Result<Option<RuntimeSourceViewEvent<'a>>, RuntimeSourceViewAdmissionError<E>> {
         loop {
@@ -368,8 +369,20 @@ impl<'a> RuntimeSourceView<'a> {
                 Task::End => return Self::emit(RuntimeSourceViewEvent::End, admit),
                 Task::Emit(value) => return self.leaf(value, admit),
                 Task::Source(source, projection, frame) => {
+                    if raw_only && !projection.is_reduction() {
+                        return Err(RuntimeSourceViewError::InvalidField.into());
+                    }
                     admit_view(admit, RuntimeSourceViewSite::ReadSource)?;
                     let node = source.node();
+                    if raw_only
+                        && matches!(
+                            &node.kind,
+                            RuntimeSourceKind::Action { head, .. }
+                                if !matches!(head, RuntimeSourceHead::Constructor(_))
+                        )
+                    {
+                        return Err(RuntimeSourceViewError::InvalidField.into());
+                    }
                     match &node.kind {
                         RuntimeSourceKind::GuestBody { capture, selector, bounds } => {
                             let selector = self.selector(selector, frame, admit)?;
@@ -498,6 +511,9 @@ impl<'a> RuntimeSourceView<'a> {
                     admit_view(admit, RuntimeSourceViewSite::ReadDynamic)?;
                     match value {
                         DynamicValue::Source { source, projection } => {
+                            if raw_only && !projection.is_reduction() {
+                                return Err(RuntimeSourceViewError::InvalidField.into());
+                            }
                             self.push(Task::Source(source, *projection, frame), admit)?;
                         },
                         DynamicValue::Term(term) => {
@@ -785,10 +801,25 @@ impl<'a> RuntimeSourceView<'a> {
         &mut self,
         admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
     ) -> Result<Option<RuntimeSourceViewEvent<'a>>, RuntimeSourceViewAdmissionError<E>> {
+        self.next_with_mode(false, admit)
+    }
+
+    pub fn try_next_raw<E>(
+        &mut self,
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<Option<RuntimeSourceViewEvent<'a>>, RuntimeSourceViewAdmissionError<E>> {
+        self.next_with_mode(true, admit)
+    }
+
+    fn next_with_mode<E>(
+        &mut self,
+        raw_only: bool,
+        admit: &mut impl FnMut(RuntimeSourceViewSite) -> Result<(), E>,
+    ) -> Result<Option<RuntimeSourceViewEvent<'a>>, RuntimeSourceViewAdmissionError<E>> {
         if self.stopped {
             return Ok(None);
         }
-        match self.step(admit) {
+        match self.step(raw_only, admit) {
             Ok(None) => {
                 self.stopped = true;
                 Ok(None)

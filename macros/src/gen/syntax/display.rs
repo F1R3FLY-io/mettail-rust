@@ -4570,7 +4570,7 @@ fn generate_engine_auto_var_arm(category: &syn::Ident) -> TokenStream {
 /// Extract the VALUE type Ident from a two-arg collection native type
 /// (e.g. `HashMap<K, V>` → `Some(V)`, `HashMapLit<K, V>` → `Some(V)`).
 /// Returns None for one-arg collections (Vec, HashBag, HashSet).
-fn extract_map_value_ident(native_type: &syn::Type) -> Option<syn::Ident> {
+pub(crate) fn extract_map_value_ident(native_type: &syn::Type) -> Option<syn::Ident> {
     use syn::GenericArgument;
     let path = match native_type {
         syn::Type::Path(t) => &t.path,

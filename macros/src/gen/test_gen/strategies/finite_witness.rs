@@ -342,6 +342,7 @@ mod tests {
         let compiled = CompiledRecipes::from_language(&language).expect("valid original base");
         let sampling = CaptureSamplingContext::new(&language);
         let field = FieldInfo {
+            map_key_category: None,
             category: format_ident!("Root"),
             is_collection: true,
             coll_type: None,
@@ -630,6 +631,28 @@ impl CompiledRecipes {
             // collection field that carrier empty, with no child (test_gen/unit_tests.rs:444).
             // Other carriers keep a named refusal. The code was:
             // VariantKind::Regular { .. } => {},
+            //
+            // Added because `6f7c56ac` classifies a required sole `HashMap` field as
+            // `Regular` (term_ops/subst.rs, `fields[0].coll_type != Some(HashMap)`), so the
+            // `Regular` arm below admitted it and `field_slot` emitted the empty carrier.
+            // FiniteConstructorWitnessAdapter.v (`admission_refuses_the_other_sole_carriers`)
+            // refuses `MapCarrier`: an empty typed carrier does not establish the display and
+            // parse round trip. An optional Map and a Map beside other fields stay regular.
+            VariantKind::Regular { ref fields, .. }
+                if matches!(
+                    fields.as_slice(),
+                    [FieldInfo {
+                        is_collection: true,
+                        is_optional: false,
+                        coll_type: Some(mettail_ast::types::CollectionType::HashMap),
+                        ..
+                    }]
+                ) =>
+            {
+                return Ok(Err(format!(
+                    "{location}: finite empty `HashMap` sole collection is unsupported",
+                )));
+            },
             VariantKind::Regular { .. }
             | VariantKind::Collection {
                 coll_type: mettail_ast::types::CollectionType::Vec,

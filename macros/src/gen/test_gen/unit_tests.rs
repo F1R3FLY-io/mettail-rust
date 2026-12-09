@@ -582,7 +582,8 @@ mod tests {
                 (CollectionType::HashMap, "mettail_runtime::HashMapLit::default()"),
             ][index].clone();
             let field = FieldInfo {
-                category: quote::format_ident!("Proc"),
+                map_key_category: None,
+            category: quote::format_ident!("Proc"),
                 is_collection: true,
                 coll_type: Some(carrier),
                 is_predicate: false,
@@ -600,6 +601,7 @@ mod tests {
 
     fn pred_field(optional: bool) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: quote::format_ident!("Guard"),
             is_collection: false,
             coll_type: None,

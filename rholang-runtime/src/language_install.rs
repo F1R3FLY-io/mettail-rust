@@ -32,9 +32,10 @@ use mettail_prattail::runtime_backend::{
     compile_parser_image, RuntimeCompileError, RUNTIME_COMPILER_ABI, RUNTIME_UNICODE_ABI,
 };
 use mettail_rholang_codegen::{
-    dynamic_syntax_to_ground_term, dynamic_template_hole_categories, reflect_flt_construction,
-    reflect_flt_pattern, DynamicAdmissionCompileError, DynamicReflectionError,
-    DynamicSyntaxAdmission, FltHole, FltPatternReflection, FltReflectError,
+    dynamic_syntax_to_ground_term, dynamic_syntax_to_ground_term_with_budget,
+    dynamic_template_hole_categories, dynamic_template_hole_categories_with_budget,
+    reflect_flt_construction, reflect_flt_pattern, DynamicAdmissionCompileError,
+    DynamicReflectionError, DynamicSyntaxAdmission, FltHole, FltPatternReflection, FltReflectError,
     LANGUAGE_FLT_CONSTRUCT_BAND, LANGUAGE_FLT_PATTERN_BAND, LANGUAGE_INSTALL_BAND,
     LANGUAGE_PARSE_BAND,
 };
@@ -2154,14 +2155,100 @@ impl RholangLanguageRuntime {
         let first = parses
             .next()
             .ok_or(LanguageFltConstructionError::AmbiguousConstruction)?;
-        let inferred_categories = dynamic_template_hole_categories(&first.syntax, holes.len())
-            .map_err(LanguageFltConstructionError::Reflection)?;
+        let structural = language.language_core().theory.profile
+            == mettail_grammar_core::TheoryProfileV1::StructuralOnly;
+        if let Some(source) = first.source.as_ref().filter(|_| !structural) {
+            let map_error = |error| match error {
+                crate::installed_flt::InstalledFltError::Resource(error)
+                | crate::installed_flt::InstalledFltError::Binding(
+                    crate::installed_flt::InstalledFltBindingError::Resource(error),
+                ) => LanguageFltConstructionError::Reflection(error),
+                error => LanguageFltConstructionError::SourceAdmission(error.into()),
+            };
+            let map_publication_error = |error| match error {
+                crate::installed_flt::SourcePublicationError::Conversion(error) => map_error(error),
+                crate::installed_flt::SourcePublicationError::FillCategory { hole, category } => {
+                    LanguageFltConstructionError::FillCategoryMismatch {
+                        hole: hole_names
+                            .get(&hole)
+                            .expect("the selected hole was checked against the telescope")
+                            .clone(),
+                        category: core.categories.get(category.0 as usize).map_or_else(
+                            || format!("#{}", category.0),
+                            |category| category.name.clone(),
+                        ),
+                    }
+                },
+            };
+            let adapter = crate::installed_flt::InstalledFltAdapter::new(&language, budget)
+                .map_err(map_error)?;
+            for parse in parses.as_slice() {
+                budget
+                    .charge(1, 0)
+                    .map_err(LanguageFltConstructionError::Reflection)?;
+                if first.syntax != parse.syntax || first.value != parse.value {
+                    return Err(LanguageFltConstructionError::AmbiguousConstruction);
+                }
+                let alternative = parse
+                    .source
+                    .as_ref()
+                    .ok_or(LanguageFltConstructionError::AmbiguousConstruction)?;
+                if !adapter
+                    .same_selected_source(source, alternative, budget)
+                    .map_err(map_error)?
+                {
+                    return Err(LanguageFltConstructionError::AmbiguousConstruction);
+                }
+            }
+            let limits = self.service.policy().semantic_service.execution;
+            let limits = mettail_dovetail_runtime::SemanticInputLimits {
+                work: limits.work,
+                nodes: limits.output_nodes,
+                bytes: limits.output_bytes,
+            };
+            let published = adapter
+                .publish_source(source, category, &hole_names, fills, &admission, limits, budget)
+                .map_err(map_publication_error)?;
+            for parse in parses {
+                let alternative = adapter
+                    .publish_source(
+                        parse
+                            .source
+                            .as_ref()
+                            .ok_or(LanguageFltConstructionError::AmbiguousConstruction)?,
+                        category,
+                        &hole_names,
+                        fills,
+                        &admission,
+                        limits,
+                        budget,
+                    )
+                    .map_err(map_publication_error)?;
+                if published.hole_categories != alternative.hole_categories {
+                    return Err(LanguageFltConstructionError::AmbiguousHoleCategories);
+                }
+                if published.sort != alternative.sort || published.value != alternative.value {
+                    return Err(LanguageFltConstructionError::AmbiguousConstruction);
+                }
+            }
+            return Ok(published.value);
+        }
+        let inferred_categories = if structural {
+            dynamic_template_hole_categories_with_budget(&first.syntax, holes.len(), budget)
+        } else {
+            dynamic_template_hole_categories(&first.syntax, holes.len())
+        }
+        .map_err(LanguageFltConstructionError::Reflection)?;
         for parse in parses {
             budget
                 .charge(1, 0)
                 .map_err(LanguageFltConstructionError::Reflection)?;
-            let categories = dynamic_template_hole_categories(&parse.syntax, holes.len())
-                .map_err(LanguageFltConstructionError::Reflection)?;
+            let categories = if structural {
+                dynamic_template_hole_categories_with_budget(&parse.syntax, holes.len(), budget)
+            } else {
+                dynamic_template_hole_categories(&parse.syntax, holes.len())
+            }
+            .map_err(LanguageFltConstructionError::Reflection)?;
             if inferred_categories != categories {
                 return Err(LanguageFltConstructionError::AmbiguousHoleCategories);
             }
@@ -2169,8 +2256,12 @@ impl RholangLanguageRuntime {
                 return Err(LanguageFltConstructionError::AmbiguousConstruction);
             }
         }
-        let ground = dynamic_syntax_to_ground_term(&first.syntax, core, &hole_names)
-            .map_err(LanguageFltConstructionError::Reflection)?;
+        let ground = if structural {
+            dynamic_syntax_to_ground_term_with_budget(&first.syntax, core, &hole_names, budget)
+        } else {
+            dynamic_syntax_to_ground_term(&first.syntax, core, &hole_names)
+        }
+        .map_err(LanguageFltConstructionError::Reflection)?;
         for (hole, category) in holes.iter().zip(&inferred_categories) {
             let fill = fills
                 .get(&hole.name)
@@ -2257,33 +2348,115 @@ impl RholangLanguageRuntime {
             )
             .map_err(LanguageRuntimeError::Parse)
             .map_err(LanguageFltConstructionError::Runtime)?;
-        let mut recognized = None;
-        for parse in parses {
-            let categories = dynamic_template_hole_categories(&parse.syntax, holes.len())
-                .map_err(LanguageFltConstructionError::Reflection)?;
-            let ground = dynamic_syntax_to_ground_term(&parse.syntax, core, &hole_names)
-                .map_err(LanguageFltConstructionError::Reflection)?;
-            match &recognized {
-                Some((first, first_categories))
-                    if first != &ground || first_categories != &categories =>
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster B, repair B1). A parse of a text
+        // piece is Source-valued since `e614f1d5`, and the unbudgeted reflectors refuse a Source
+        // value. A structural-only language has no stored form, so its pattern is the raw
+        // structural term, as in `construct_template_with_budget`. The earlier text called the
+        // unbudgeted reflectors for every profile.
+        //
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster B, pattern publication). A
+        // theory-bearing language publishes a Source-valued pattern with the pattern mode of
+        // `publish_source`: the published form at each hole-free subterm, a binder at each hole
+        // occurrence and a wildcard marker above each binder. A raw pattern has the published
+        // form only for exactly positional rows, and the unbudgeted reflectors refuse a Source
+        // value. Before this change such a language kept those reflectors, so the pattern was
+        // refused.
+        let structural = language.language_core().theory.profile
+            == mettail_grammar_core::TheoryProfileV1::StructuralOnly;
+        let reflection_limits = self.service.policy().semantic_service;
+        let mut reflection_work = 0;
+        let mut reflection_cancel = || false;
+        let mut reflection_budget = mettail_rholang_codegen::ReflectedCodecBudget::new(
+            &mut reflection_work,
+            reflection_limits.execution.work,
+            reflection_limits.boundary_payload_bytes,
+            &mut reflection_cancel,
+        );
+        let fingerprint = grammar_fingerprint_label(handle.fingerprint());
+        let selected = parses
+            .first()
+            .and_then(|parse| parse.source.as_ref())
+            .filter(|_| !structural);
+        let (reflection, capture_categories) = if let Some(source) = selected {
+            let budget = &mut reflection_budget;
+            let map_error = |error| match error {
+                crate::installed_flt::InstalledFltError::Resource(error)
+                | crate::installed_flt::InstalledFltError::Binding(
+                    crate::installed_flt::InstalledFltBindingError::Resource(error),
+                ) => LanguageFltConstructionError::Reflection(error),
+                error => LanguageFltConstructionError::SourceAdmission(error.into()),
+            };
+            let adapter = crate::installed_flt::InstalledFltAdapter::new(&language, budget)
+                .map_err(map_error)?;
+            let published = adapter
+                .publish_source_pattern(source, category, &hole_names, budget)
+                .map_err(map_error)?;
+            for parse in parses.iter().skip(1) {
+                budget
+                    .charge(1, 0)
+                    .map_err(LanguageFltConstructionError::Reflection)?;
+                let other = parse
+                    .source
+                    .as_ref()
+                    .ok_or(LanguageFltConstructionError::AmbiguousPattern)?;
+                let other = adapter
+                    .publish_source_pattern(other, category, &hole_names, budget)
+                    .map_err(map_error)?;
+                if published.sort != other.sort
+                    || published.hole_categories != other.hole_categories
+                    || published.reflection != other.reflection
                 {
                     return Err(LanguageFltConstructionError::AmbiguousPattern);
-                },
-                Some(_) => {},
-                None => recognized = Some((ground, categories)),
+                }
             }
-        }
-        let (ground, capture_categories) =
-            recognized.ok_or(LanguageFltConstructionError::AmbiguousPattern)?;
-        let fingerprint = grammar_fingerprint_label(handle.fingerprint());
+            (published.reflection, published.hole_categories)
+        } else {
+            let mut recognized = None;
+            for parse in &parses {
+                let categories = if structural {
+                    dynamic_template_hole_categories_with_budget(
+                        &parse.syntax,
+                        holes.len(),
+                        &mut reflection_budget,
+                    )
+                } else {
+                    dynamic_template_hole_categories(&parse.syntax, holes.len())
+                }
+                .map_err(LanguageFltConstructionError::Reflection)?;
+                let ground = if structural {
+                    dynamic_syntax_to_ground_term_with_budget(
+                        &parse.syntax,
+                        core,
+                        &hole_names,
+                        &mut reflection_budget,
+                    )
+                } else {
+                    dynamic_syntax_to_ground_term(&parse.syntax, core, &hole_names)
+                }
+                .map_err(LanguageFltConstructionError::Reflection)?;
+                match &recognized {
+                    Some((first, first_categories))
+                        if first != &ground || first_categories != &categories =>
+                    {
+                        return Err(LanguageFltConstructionError::AmbiguousPattern);
+                    },
+                    Some(_) => {},
+                    None => recognized = Some((ground, categories)),
+                }
+            }
+            let (ground, capture_categories) =
+                recognized.ok_or(LanguageFltConstructionError::AmbiguousPattern)?;
+            let reflection = reflect_flt_pattern(&ground, &reflection_holes, &fingerprint)
+                .map_err(LanguageFltConstructionError::Construction)?;
+            (reflection, capture_categories)
+        };
         let admission = self.admission_for(handle.fingerprint(), core)?;
         let FltPatternReflection {
             pattern,
             free_count,
             mut hole_bindings,
             linearity_guards,
-        } = reflect_flt_pattern(&ground, &reflection_holes, &fingerprint)
-            .map_err(LanguageFltConstructionError::Construction)?;
+        } = reflection;
         hole_bindings.sort_by_key(|(_, level)| *level);
         let occurrence_count = usize::try_from(free_count)
             .map_err(|_| LanguageFltConstructionError::PatternTelescopeMismatch)?;
@@ -2446,6 +2619,7 @@ pub enum LanguageFltConstructionError {
     },
     Reflection(DynamicReflectionError),
     Admission(DynamicAdmissionCompileError),
+    SourceAdmission(InstalledSemanticError),
     Construction(FltReflectError),
     FillCategoryMismatch {
         hole: String,
@@ -2491,6 +2665,9 @@ impl fmt::Display for LanguageFltConstructionError {
                 write!(formatter, "dynamic syntax reflection failed: {error}")
             },
             Self::Admission(error) => write!(formatter, "dynamic syntax admission failed: {error}"),
+            Self::SourceAdmission(error) => {
+                write!(formatter, "selected source admission failed: {error:?}")
+            },
             Self::Construction(error) => {
                 write!(formatter, "FLT construction reflection failed: {error}")
             },
@@ -4008,6 +4185,7 @@ pub(crate) mod tests {
     mod regex_quantifiers;
     pub(crate) mod selected_projection;
     mod source_derivation;
+    mod source_publication;
 
     use super::*;
     use mettail_grammar_core::{
@@ -4017,8 +4195,8 @@ pub(crate) mod tests {
     };
     use mettail_languages::rholang::Proc;
     use models::rust::utils::{
-        new_elist_par, new_emap_par, new_gbytearray_par, new_gint_par, new_gstring_par,
-        new_key_value_pair, new_send_par,
+        new_emap_par, new_gbytearray_par, new_gint_par, new_gstring_par, new_key_value_pair,
+        new_send_par,
     };
     use std::collections::HashMap;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -4468,17 +4646,36 @@ pub(crate) mod tests {
                     }),
                     "group body must have one structural meaning"
                 );
-                let body = dynamic_syntax_to_ground_term(
-                    &first.syntax,
-                    installed.core(),
-                    &BTreeMap::new(),
-                )
-                .expect("ground group body");
+                let body = runtime
+                    .construct_template(
+                        token,
+                        &[RuntimeTemplatePiece::Text(body_source.into())],
+                        &[],
+                        Some("Pattern"),
+                        &BTreeMap::new(),
+                    )
+                    .expect("unique installed group body");
                 let owner = grammar_fingerprint_label(installed.commitment().language_fingerprint);
-                mettail_rholang_codegen::reflect_ground_term_par(
-                    &mettail_rholang_codegen::GroundTerm::new("PGroup", vec![body]),
-                    &owner,
-                )
+                let mut work = 0;
+                let mut cancel = || false;
+                let mut budget = mettail_rholang_codegen::ReflectedCodecBudget::new(
+                    &mut work,
+                    1_000_000,
+                    1_000_000,
+                    &mut cancel,
+                );
+                let context =
+                    mettail_rholang_codegen::ReflectedPositionalContext::new(&owner, &mut budget)
+                        .expect("owner");
+                let ground = context
+                    .view(&body, &mut budget)
+                    .expect("group body view")
+                    .expect("closed group body")
+                    .ground();
+                context
+                    .assemble("PGroup", vec![(body, ground)], &mut budget)
+                    .expect("authored group assembly")
+                    .0
             },
         }
     }
@@ -4549,6 +4746,70 @@ pub(crate) mod tests {
         }
     }
 
+    fn assert_regex_group_forwards_literal<C: FnMut() -> bool>(
+        installed: &mettail_grammar_core::InstalledLanguage,
+        input: &Par,
+        output: &Par,
+        text: &str,
+        context: &mettail_rholang_codegen::ReflectedPositionalContext<'_>,
+        budget: &mut mettail_rholang_codegen::ReflectedCodecBudget<'_, C>,
+    ) {
+        use mettail_grammar_core::{DynamicValue, StoredLayoutOrigin};
+        use mettail_rholang_codegen::decode_dynamic_native_label;
+        use prost::Message;
+
+        let group = context
+            .view(input, budget)
+            .expect("group view")
+            .expect("group head");
+        assert_eq!(group.label(), "PGroup");
+        assert_eq!(group.children().len(), 1);
+        assert_eq!(output.encode_to_vec(), group.children()[0].encode_to_vec());
+
+        let head = context
+            .view(output, budget)
+            .expect("output view")
+            .expect("output head");
+        assert_eq!(head.children().len(), 1);
+        let payload = context
+            .view(&head.children()[0], budget)
+            .expect("literal payload view")
+            .expect("literal payload head");
+        assert!(payload.children().is_empty());
+        assert_eq!(
+            decode_dynamic_native_label(payload.label(), budget).expect("native literal"),
+            Some(DynamicValue::Text(text.into()))
+        );
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster B, repair S1). The publisher gives
+        // an exactly positional authored row the ordinary constructor label, the form of every
+        // kernel output. The earlier oracle required the stored head of the literal and read
+        // its row through that head.
+        assert_eq!(head.label(), "PLiteral");
+        let image = installed.semantic_image().expect("semantic image");
+        let mut literal_rows = 0;
+        for row in &image.stored_layouts {
+            let StoredLayoutOrigin::Authored { constructor, .. } = row.origin else {
+                continue;
+            };
+            if installed.language_core().theory.constructors[constructor.0 as usize].name
+                != "PLiteral"
+            {
+                continue;
+            }
+            literal_rows += 1;
+            // Each authored row of the literal is the positional carrier of its constructor,
+            // so the ordinary label loses no field.
+            assert_eq!(row.fields.len(), 1);
+            let signature = &image.constructors[constructor.0 as usize];
+            assert_eq!(signature.id, constructor);
+            assert_eq!(signature.codomain, row.result_sort);
+            assert_eq!(signature.domain.len(), 1);
+            assert_eq!(row.fields[0].argument_ordinal, Some(0));
+            assert_eq!(row.fields[0].nominal_sort, Some(signature.domain[0]));
+        }
+        assert!(literal_rows > 0, "the image holds the authored literal row");
+    }
+
     #[test]
     fn semantic_service_executes_regex_reductions_and_observations_with_one_budget() {
         use mettail_rholang_codegen::{
@@ -4608,6 +4869,8 @@ pub(crate) mod tests {
             let mut budget =
                 ReflectedCodecBudget::new(&mut work, 1_000_000, 1_000_000, &mut cancel);
             let context = ReflectedPositionalContext::new(&owner, &mut budget).expect("owner");
+            // The ordinary label holds for each input again since repair S1 of 2026-12-09, as
+            // in the committed test. The group case also checks the exact forwarded child.
             assert_eq!(
                 context
                     .view(&outputs[0].term, &mut budget)
@@ -4616,6 +4879,16 @@ pub(crate) mod tests {
                     .label(),
                 label
             );
+            if let RegexSemanticTestInput::AuthoredGroupOf(text) = source {
+                assert_regex_group_forwards_literal(
+                    &installed,
+                    &input,
+                    &outputs[0].term,
+                    text,
+                    &context,
+                    &mut budget,
+                );
+            }
             for (work_limit, bytes, expected) in [
                 (total_work, used_bytes, None),
                 (total_work - 1, used_bytes, Some(DynamicReflectionError::WorkLimit)),
@@ -4723,15 +4996,21 @@ pub(crate) mod tests {
     #[test]
     fn semantic_service_rejects_cross_owner_and_wrong_sort_inputs_before_kernel_execution() {
         let (runtime, token, installed) = installed_flt_adapter_fixture();
-        let wrong_sort = runtime
-            .construct_template(
-                &token,
-                &[RuntimeTemplatePiece::Text("true".into())],
-                &[],
-                Some("Bool"),
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster C). Source text `true` at a
+        // `bool`-carrier category decodes to `Unit` for an elaborated language. Public
+        // construction refuses that leaf, because source publication admits its own result
+        // again. The value is now the canonical native Boolean of that sort. The earlier text
+        // built it from the source text `true`.
+        let owner = grammar_fingerprint_label(installed.commitment().language_fingerprint);
+        let wrong_sort = mettail_rholang_codegen::reflect_ground_term_par(
+            &dynamic_syntax_to_ground_term(
+                &mettail_grammar_core::DynamicValue::Boolean(true),
+                installed.core(),
                 &BTreeMap::new(),
             )
-            .expect("valid term of a different installed sort");
+            .expect("native Boolean value of a different installed sort"),
+            &owner,
+        );
         let mut other_core = installed.language_core().clone();
         other_core.theory.limits.max_steps -= 1;
         let other_token = runtime
@@ -5274,7 +5553,19 @@ pub(crate) mod tests {
                 .view(&outputs[0], &mut budget)
                 .expect("view")
                 .expect("closed result");
+            // The ordinary label holds for each input again since repair S1 of 2026-12-09, as
+            // in the committed test. The group case also checks the exact forwarded child.
             assert_eq!((head.label(), head.children().len()), (label, arity));
+            if let RegexSemanticTestInput::AuthoredGroupOf(text) = source {
+                assert_regex_group_forwards_literal(
+                    &installed,
+                    &reflected,
+                    &outputs[0],
+                    text,
+                    &context,
+                    &mut budget,
+                );
+            }
             // The inverse must produce precisely the same semantic term, not
             // merely the same visible root label or a graph-coordinate digest.
             let reconstructed = adapter
@@ -5805,6 +6096,10 @@ pub(crate) mod tests {
         repeated.id = mettail_grammar_core::ProductionId(
             u32::try_from(language.grammar.productions.len()).expect("small fixture"),
         );
+        // Added on 2026-12-09 (F1R3Lang M1 gate G1, cluster C). The copy has no receipt
+        // occurrence in `wpda_original_occurrences`, and a typed production without one is
+        // refused since `d83e4391`. The copy is source-less and takes the positional path.
+        repeated.authored = None;
         language.grammar.productions.push(repeated);
         let installed = install_binding_core(&language);
         assert_eq!(

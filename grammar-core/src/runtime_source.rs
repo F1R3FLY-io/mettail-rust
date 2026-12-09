@@ -59,6 +59,7 @@ pub enum RuntimeSourceHead {
     MApply { domain: CategoryId },
     Lam { domain: CategoryId },
     MLam { domain: CategoryId },
+    Collection { kind: CollectionKind },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -32,6 +32,7 @@ impl<'a> CollectionAssemblyContext<'a, Option<(bool, u8)>> for BracketContext {
             separator: ",".into(),
             pair_separator: None,
             element_cat: "Term".into(),
+            value_cat: None,
             coll_kind: CollectionType::Vec,
             label: "Collection".into(),
         }))

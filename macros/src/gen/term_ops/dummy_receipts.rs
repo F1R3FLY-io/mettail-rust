@@ -399,6 +399,7 @@ mod tests {
 
     fn field(category: &str) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("{}", category),
             is_collection: false,
             coll_type: None,
@@ -457,6 +458,7 @@ mod tests {
         let collection = |element: &str| VariantKind::CollectionLiteral {
             label: format_ident!("Items"),
             element_cat: format_ident!("{}", element),
+            value_cat: format_ident!("{}", element),
             coll_type: CollectionType::Vec,
         };
         let primitive = text(
@@ -507,6 +509,7 @@ mod tests {
                 &VariantKind::CollectionLiteral {
                     label,
                     element_cat: format_ident!("Leaf"),
+                    value_cat: format_ident!("Leaf"),
                     coll_type: CollectionType::HashMap,
                 },
             )

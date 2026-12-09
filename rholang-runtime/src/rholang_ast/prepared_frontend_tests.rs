@@ -195,8 +195,7 @@ fn admitted_preparation_process() -> impl proptest::strategy::Strategy<Value = P
         Just(Proc::PZero),
         any::<i16>().prop_map(|value| Proc::CastInt(Arc::new(Int::NumLit(i64::from(value))))),
         any::<bool>().prop_map(|value| Proc::CastBool(Arc::new(Bool::BoolLit(value)))),
-        "[a-zA-Z0-9 ]{0,48}"
-            .prop_map(|value| Proc::CastStr(Arc::new(Str::StringLit(value)))),
+        "[a-zA-Z0-9 ]{0,48}".prop_map(|value| Proc::CastStr(Arc::new(Str::StringLit(value)))),
     ]
     .prop_recursive(3, 64, 8, |inner| {
         prop_oneof![
@@ -204,7 +203,9 @@ fn admitted_preparation_process() -> impl proptest::strategy::Strategy<Value = P
                 .prop_map(|values| Proc::CastList(Arc::new(List::ListLit(values)))),
             (inner.clone(), prop::collection::vec(inner.clone(), 1..=7))
                 .prop_map(|(first, rest)| Proc::POutputNil2Plus(Arc::new(first), rest)),
-            inner.clone().prop_map(|value| Proc::POutputNil(Arc::new(value))),
+            inner
+                .clone()
+                .prop_map(|value| Proc::POutputNil(Arc::new(value))),
             (inner.clone(), inner)
                 .prop_map(|(left, right)| Proc::PParInfix(Arc::new(left), Arc::new(right))),
         ]

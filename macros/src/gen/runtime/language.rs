@@ -1305,7 +1305,7 @@ fn emit_var_collection_recursion(
                                     coll_type,
                                     &quote! { __v },
                                     WalkOrder::ReverseForLifo,
-                                    &|elem, _| {
+                                    &|elem, _, _| {
                                         quote! {
                                             stack.push(CollectTask::Visit(#elem as *const _));
                                         }
@@ -1574,7 +1574,7 @@ fn generate_var_collection_impl(
                                     coll_type,
                                     &quote! { #field_name },
                                     WalkOrder::ReverseForLifo,
-                                    &|elem, _| {
+                                    &|elem, _, _| {
                                         quote! {
                                             stack.push(CollectTask::Visit(#elem as *const _));
                                         }

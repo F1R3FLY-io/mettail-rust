@@ -239,7 +239,9 @@ fn field_supported(field: &FieldInfo, language: &LanguageDef) -> bool {
             names_a_category(&field.category, language)
         },
         FieldCarrier::Collection { coll_type } => {
-            names_a_category(&field.category, language) && collection_supported(&coll_type)
+            names_a_category(field.key_category(), language)
+                && names_a_category(&field.category, language)
+                && collection_supported(&coll_type)
         },
         FieldCarrier::OptionalChild | FieldCarrier::OptionalCollection { .. } => false,
     }
@@ -284,12 +286,13 @@ fn push_child(category: &Ident, child: TokenStream) -> TokenStream {
 }
 
 fn collection_children(
+    key_category: &Ident,
     category: &Ident,
     collection: &CollectionType,
     source: &Ident,
 ) -> TokenStream {
     let element = push_child(category, quote! { child });
-    let key = push_child(category, quote! { key });
+    let key = push_child(key_category, quote! { key });
     let value = push_child(category, quote! { value });
     match collection {
         CollectionType::Vec => quote! {{
@@ -342,7 +345,7 @@ fn field_children(field: &FieldInfo, index: usize, source: &Ident) -> TokenStrea
         },
         FieldCarrier::Child => push_child(category, quote! { #source.as_ref() }),
         FieldCarrier::Collection { coll_type } => {
-            let entries = collection_children(category, &coll_type, source);
+            let entries = collection_children(field.key_category(), category, &coll_type, source);
             quote! {
                 mettail_runtime::reserve_binding_parts(1, 0, 0, reserve)?;
                 #entries
@@ -370,12 +373,23 @@ fn generate_arm(category: &Ident, kind: &VariantKind, language: &LanguageDef) ->
         },
         VariantKind::Collection { element_cat, coll_type, .. }
         | VariantKind::CollectionLiteral { element_cat, coll_type, .. } => {
-            if !names_a_category(element_cat, language) || !collection_supported(coll_type) {
+            let value_cat = match kind {
+                VariantKind::CollectionLiteral { value_cat, .. } => value_cat,
+                _ => element_cat,
+            };
+            if !names_a_category(element_cat, language)
+                || !names_a_category(value_cat, language)
+                || !collection_supported(coll_type)
+            {
                 return refused();
             }
             let role = select_role(0);
-            let elements =
-                collection_children(element_cat, coll_type, &format_ident!("collection"));
+            let elements = collection_children(
+                element_cat,
+                value_cat,
+                coll_type,
+                &format_ident!("collection"),
+            );
             (
                 quote! { #category::#label(collection) },
                 vec![true],

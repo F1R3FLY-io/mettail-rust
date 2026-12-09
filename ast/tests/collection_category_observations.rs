@@ -137,6 +137,19 @@ fn original_collection_observation_native_first_argument_is_shallow() {
         },
     }));
     assert_eq!(element(&source, "Seq"), None);
+    for (native, expected) in [
+        ("HashMap", "mettail_runtime::HashMapLit<Proc, Proc>"),
+        ("HashMap<Key, Value>", "mettail_runtime::HashMapLit<Key, Value>"),
+        ("HashMap<Value, Key>", "mettail_runtime::HashMapLit<Value, Key>"),
+        ("HashMap<Key, Key>", "mettail_runtime::HashMapLit<Key, Key>"),
+        ("HashMap<>", "mettail_runtime::HashMapLit<>"),
+        ("HashMap<Key>", "mettail_runtime::HashMapLit<Key>"),
+        ("HashMap<Key, &Value>", "mettail_runtime::HashMapLit<Key, &Value>"),
+    ] {
+        let text = format!("name: MapArguments, types {{ ![{native}] as Map }}, terms {{ }}");
+        let parsed: LanguageDef = syn::parse_str(&text).unwrap();
+        assert_eq!(parsed.types[0].native_type, Some(syn::parse_str(expected).unwrap()));
+    }
 }
 
 #[test]

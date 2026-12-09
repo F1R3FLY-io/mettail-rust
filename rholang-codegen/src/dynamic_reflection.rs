@@ -6,11 +6,14 @@
 //! holes remain structural `^free(name)` leaves for the existing FLT pattern and
 //! construction reflectors; no hole content is ever reparsed as guest text.
 
-use crate::rho_net_lower::{GroundTerm, FREE_VAR_REFLECT_LABEL};
+use crate::rho_net_lower::{GroundTerm, BYTES_REFLECT_LABEL, FREE_VAR_REFLECT_LABEL};
+use crate::ReflectedCodecBudget;
 use mettail_ast::types::CollectionType;
 use mettail_grammar_core::{
     is_canonical_big_rational, is_canonical_signed_big_endian, CollectionKind, DynamicValue,
-    GrammarCoreV1,
+    GrammarCoreV1, RuntimeSource, RuntimeSourceHead, RuntimeSourceProjection,
+    RuntimeSourceViewAdmissionError, RuntimeSourceViewEvent, RuntimeSourceViewSite,
+    RuntimeSourceViewValue,
 };
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -126,48 +129,84 @@ pub fn dynamic_template_hole_categories(
     value: &DynamicValue,
     hole_count: usize,
 ) -> Result<Vec<mettail_grammar_core::CategoryId>, DynamicReflectionError> {
+    dynamic_template_hole_categories_in::<fn() -> bool>(value, hole_count, None)
+}
+
+pub fn dynamic_template_hole_categories_with_budget<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    hole_count: usize,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<Vec<mettail_grammar_core::CategoryId>, DynamicReflectionError> {
+    dynamic_template_hole_categories_in(value, hole_count, Some(budget))
+}
+
+fn dynamic_template_hole_categories_in<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    hole_count: usize,
+    mut budget: Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<Vec<mettail_grammar_core::CategoryId>, DynamicReflectionError> {
+    charge_slots(&mut budget, hole_count, 5)?;
     let mut categories = vec![None; hole_count];
+    charge_slots(&mut budget, 1, 4)?;
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
+        charge(&mut budget, 1, 0)?;
         match value {
-            DynamicValue::Term(term) => pending.extend(term.fields.iter()),
-            DynamicValue::TemplateHole { id, category } => {
-                let slot = categories
-                    .get_mut(*id as usize)
-                    .ok_or(DynamicReflectionError::InvalidHoleId(*id))?;
-                match slot {
-                    Some(previous) if previous != category => {
-                        return Err(DynamicReflectionError::HoleCategoryConflict(*id))
-                    },
-                    Some(_) => {},
-                    None => *slot = Some(*category),
+            DynamicValue::Term(term) => {
+                charge_slots(&mut budget, term.fields.len(), 4)?;
+                pending.extend(term.fields.iter());
+            },
+            DynamicValue::Sequence(values) => {
+                charge_slots(&mut budget, values.len(), 4)?;
+                pending.extend(values.iter());
+            },
+            DynamicValue::Collection { entries, .. } => {
+                charge_slots(&mut budget, entries.len(), 4)?;
+                pending.extend(entries.iter());
+            },
+            DynamicValue::Source { source, projection } => {
+                let budget = budget
+                    .as_deref_mut()
+                    .ok_or(DynamicReflectionError::SourceValuePublication)?;
+                raw_projection(*projection)?;
+                let mut view = source
+                    .try_view(*projection, &mut |site| admit_source(site, budget))
+                    .map_err(source_error)?;
+                while let Some(event) = view
+                    .try_next_raw(&mut |site| admit_source(site, budget))
+                    .map_err(source_error)?
+                {
+                    match event {
+                        RuntimeSourceViewEvent::End => {},
+                        RuntimeSourceViewEvent::Value(value) => match value {
+                            RuntimeSourceViewValue::Scalar(value) => {
+                                charge_native_inspection(value, &mut Some(&mut *budget))?;
+                                inspect_hole_leaf(value, &mut categories)?;
+                            },
+                            RuntimeSourceViewValue::Term {
+                                head: RuntimeSourceHead::Constructor(_),
+                                ..
+                            }
+                            | RuntimeSourceViewValue::Sequence(_)
+                            | RuntimeSourceViewValue::Collection { .. }
+                            | RuntimeSourceViewValue::Text(_)
+                            | RuntimeSourceViewValue::Unit => {},
+                            RuntimeSourceViewValue::FreeVariable { .. }
+                            | RuntimeSourceViewValue::BoundVariable { .. } => {
+                                return Err(DynamicReflectionError::NativeVariablePublication);
+                            },
+                            _ => return Err(DynamicReflectionError::SourceValuePublication),
+                        },
+                    }
                 }
             },
-            DynamicValue::Sequence(values) => pending.extend(values.iter()),
-            DynamicValue::Collection { entries, .. } => pending.extend(entries.iter()),
-            DynamicValue::Source { .. } => {
-                return Err(DynamicReflectionError::SourceValuePublication)
-            },
-            DynamicValue::NativeVariable { .. } => {
-                return Err(DynamicReflectionError::NativeVariablePublication)
-            },
-            DynamicValue::Text(_)
-            | DynamicValue::Integer(_)
-            | DynamicValue::Boolean(_)
-            | DynamicValue::Bytes(_)
-            | DynamicValue::Unit => {},
-            DynamicValue::BigInt(bytes) if is_canonical_signed_big_endian(bytes) => {},
-            DynamicValue::BigRat { numerator, denominator }
-                if is_canonical_big_rational(numerator, denominator) => {},
-            DynamicValue::FixedPoint { unscaled, .. }
-                if is_canonical_signed_big_endian(unscaled) => {},
-            DynamicValue::BigInt(_)
-            | DynamicValue::BigRat { .. }
-            | DynamicValue::FixedPoint { .. } => {
-                return Err(DynamicReflectionError::InvalidNativeLiteral)
+            value => {
+                charge_native_inspection(value, &mut budget)?;
+                inspect_hole_leaf(value, &mut categories)?;
             },
         }
     }
+    charge_slots(&mut budget, categories.len(), 4)?;
     categories
         .into_iter()
         .enumerate()
@@ -178,6 +217,42 @@ pub fn dynamic_template_hole_categories(
         .collect()
 }
 
+fn inspect_hole_leaf(
+    value: &DynamicValue,
+    categories: &mut [Option<mettail_grammar_core::CategoryId>],
+) -> Result<(), DynamicReflectionError> {
+    match value {
+        DynamicValue::TemplateHole { id, category } => {
+            let slot = categories
+                .get_mut(*id as usize)
+                .ok_or(DynamicReflectionError::InvalidHoleId(*id))?;
+            match slot {
+                Some(previous) if previous != category => {
+                    return Err(DynamicReflectionError::HoleCategoryConflict(*id));
+                },
+                Some(_) => {},
+                None => *slot = Some(*category),
+            }
+        },
+        DynamicValue::NativeVariable { .. } => {
+            return Err(DynamicReflectionError::NativeVariablePublication);
+        },
+        DynamicValue::BigInt(bytes) if !is_canonical_signed_big_endian(bytes) => {
+            return Err(DynamicReflectionError::InvalidNativeLiteral);
+        },
+        DynamicValue::BigRat { numerator, denominator }
+            if !is_canonical_big_rational(numerator, denominator) =>
+        {
+            return Err(DynamicReflectionError::InvalidNativeLiteral);
+        },
+        DynamicValue::FixedPoint { unscaled, .. } if !is_canonical_signed_big_endian(unscaled) => {
+            return Err(DynamicReflectionError::InvalidNativeLiteral);
+        },
+        _ => {},
+    }
+    Ok(())
+}
+
 /// Convert one GrammarCore recognition witness into the common structural
 /// reflection algebra. The traversal is an explicit post-order PDA: native
 /// stack consumption is independent of guest-term depth.
@@ -186,14 +261,66 @@ pub fn dynamic_syntax_to_ground_term(
     core: &GrammarCoreV1,
     hole_names: &BTreeMap<u32, String>,
 ) -> Result<GroundTerm, DynamicReflectionError> {
+    dynamic_syntax_to_ground_term_in::<fn() -> bool>(value, core, hole_names, None)
+}
+
+pub fn dynamic_syntax_to_ground_term_with_budget<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    core: &GrammarCoreV1,
+    hole_names: &BTreeMap<u32, String>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    dynamic_syntax_to_ground_term_in(value, core, hole_names, Some(budget))
+}
+
+enum Assembly {
+    Term { constructor: u32, children: usize },
+    Sequence { children: usize },
+    Collection { kind: CollectionKind, children: usize },
+}
+
+impl Assembly {
+    fn children(&self) -> usize {
+        match self {
+            Self::Term { children, .. }
+            | Self::Sequence { children }
+            | Self::Collection { children, .. } => *children,
+        }
+    }
+}
+
+fn dynamic_syntax_to_ground_term_in<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    core: &GrammarCoreV1,
+    hole_names: &BTreeMap<u32, String>,
+    mut budget: Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    charge_slots(&mut budget, core.productions.len(), 5)?;
     let mut constructor_labels: Vec<Option<String>> = vec![None; core.productions.len()];
     for production in &core.productions {
+        charge(&mut budget, 1, 0)?;
         let index = production.constructor.0 as usize;
         if index >= constructor_labels.len() {
-            constructor_labels.resize(index + 1, None);
+            let length = index
+                .checked_add(1)
+                .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+            charge_slots(&mut budget, length - constructor_labels.len(), 5)?;
+            constructor_labels.resize(length, None);
+        }
+        if let Some(first) = &constructor_labels[index] {
+            let work = first
+                .len()
+                .checked_add(production.label.len())
+                .ok_or(DynamicReflectionError::WorkLimit)?;
+            charge(&mut budget, work, 0)?;
         }
         match &constructor_labels[index] {
             Some(first) if first != &production.label => {
+                let bytes = first
+                    .len()
+                    .checked_add(production.label.len())
+                    .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+                charge(&mut budget, bytes, bytes)?;
                 return Err(DynamicReflectionError::ConflictingConstructorLabel {
                     constructor: production.constructor.0,
                     first: first.clone(),
@@ -201,126 +328,91 @@ pub fn dynamic_syntax_to_ground_term(
                 });
             },
             Some(_) => {},
-            None => constructor_labels[index] = Some(production.label.clone()),
+            None => {
+                charge(&mut budget, production.label.len(), production.label.len())?;
+                constructor_labels[index] = Some(production.label.clone());
+            },
         }
     }
 
     enum Task<'a> {
         Visit(&'a DynamicValue),
-        AssembleTerm { constructor: u32, children: usize },
-        AssembleSequence { label: &'static str, children: usize },
-        AssembleCollection { kind: CollectionKind, children: usize },
+        Assemble(Assembly),
     }
 
+    charge_slots(&mut budget, 1, 10)?;
     let mut tasks = vec![Task::Visit(value)];
     let mut values = Vec::new();
     while let Some(task) = tasks.pop() {
+        charge(&mut budget, 1, 0)?;
         match task {
             Task::Visit(value) => match value {
-                DynamicValue::Source { .. } => {
-                    return Err(DynamicReflectionError::SourceValuePublication)
-                },
-                DynamicValue::NativeVariable { .. } => {
-                    return Err(DynamicReflectionError::NativeVariablePublication)
+                DynamicValue::Source { source, projection } => {
+                    let budget = budget
+                        .as_deref_mut()
+                        .ok_or(DynamicReflectionError::SourceValuePublication)?;
+                    raw_projection(*projection)?;
+                    let term = reflect_raw_source(
+                        source,
+                        *projection,
+                        &constructor_labels,
+                        hole_names,
+                        budget,
+                    )?;
+                    budget.charge(1, 4)?;
+                    values.push(term);
                 },
                 DynamicValue::Term(term) => {
-                    tasks.push(Task::AssembleTerm {
+                    charge_slots(
+                        &mut budget,
+                        term.fields
+                            .len()
+                            .checked_add(1)
+                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                        10,
+                    )?;
+                    tasks.push(Task::Assemble(Assembly::Term {
                         constructor: term.constructor.0,
                         children: term.fields.len(),
-                    });
+                    }));
                     tasks.extend(term.fields.iter().rev().map(Task::Visit));
                 },
-                DynamicValue::TemplateHole { id, .. } => {
-                    let name = hole_names
-                        .get(id)
-                        .ok_or(DynamicReflectionError::UnknownHole(*id))?;
-                    values.push(GroundTerm::new(
-                        FREE_VAR_REFLECT_LABEL,
-                        vec![GroundTerm::nullary(name.clone())],
-                    ));
-                },
                 DynamicValue::Sequence(children) => {
-                    tasks.push(Task::AssembleSequence {
-                        label: SEQUENCE_LABEL,
-                        children: children.len(),
-                    });
+                    charge_slots(
+                        &mut budget,
+                        children
+                            .len()
+                            .checked_add(1)
+                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                        10,
+                    )?;
+                    tasks.push(Task::Assemble(Assembly::Sequence { children: children.len() }));
                     tasks.extend(children.iter().rev().map(Task::Visit));
                 },
                 DynamicValue::Collection { kind, entries } => {
-                    tasks.push(Task::AssembleCollection { kind: *kind, children: entries.len() });
+                    charge_slots(
+                        &mut budget,
+                        entries
+                            .len()
+                            .checked_add(1)
+                            .ok_or(DynamicReflectionError::PayloadByteLimit)?,
+                        10,
+                    )?;
+                    tasks.push(Task::Assemble(Assembly::Collection {
+                        kind: *kind,
+                        children: entries.len(),
+                    }));
                     tasks.extend(entries.iter().rev().map(Task::Visit));
                 },
-                DynamicValue::Text(text) => {
-                    values.push(GroundTerm::nullary(atom_label(TEXT_LABEL, text.as_bytes())));
+                value => {
+                    let term = reflect_leaf(value, hole_names, &mut budget)?;
+                    charge_slots(&mut budget, 1, 4)?;
+                    values.push(term);
                 },
-                DynamicValue::Integer(integer) => {
-                    values.push(GroundTerm::nullary(native_label(DynamicNativeRef::Integer(
-                        *integer,
-                    ))));
-                },
-                DynamicValue::Boolean(boolean) => {
-                    values.push(GroundTerm::nullary(native_label(DynamicNativeRef::Boolean(
-                        *boolean,
-                    ))));
-                },
-                DynamicValue::BigInt(bytes) => {
-                    if !is_canonical_signed_big_endian(bytes) {
-                        return Err(DynamicReflectionError::InvalidNativeLiteral);
-                    }
-                    values.push(GroundTerm::nullary(native_label(DynamicNativeRef::BigInt(bytes))));
-                },
-                DynamicValue::BigRat { numerator, denominator } => {
-                    if !is_canonical_big_rational(numerator, denominator) {
-                        return Err(DynamicReflectionError::InvalidNativeLiteral);
-                    }
-                    values.push(GroundTerm::nullary(native_label(DynamicNativeRef::BigRat {
-                        numerator,
-                        denominator,
-                    })));
-                },
-                DynamicValue::FixedPoint { unscaled, scale } => {
-                    if !is_canonical_signed_big_endian(unscaled) {
-                        return Err(DynamicReflectionError::InvalidNativeLiteral);
-                    }
-                    values.push(GroundTerm::nullary(native_label(DynamicNativeRef::FixedPoint {
-                        unscaled,
-                        scale: *scale,
-                    })));
-                },
-                DynamicValue::Bytes(bytes) => {
-                    values.push(GroundTerm::bytes(bytes));
-                },
-                DynamicValue::Unit => values.push(GroundTerm::nullary(UNIT_LABEL)),
             },
-            Task::AssembleTerm { constructor, children } => {
-                let fields = take_children(&mut values, children);
-                let label = constructor_labels
-                    .get(constructor as usize)
-                    .and_then(Option::as_ref)
-                    .ok_or(DynamicReflectionError::UnknownConstructor(constructor))?;
-                values.push(GroundTerm::new(label.clone(), fields));
-            },
-            Task::AssembleSequence { label, children } => {
-                let fields = take_children(&mut values, children);
-                values.push(GroundTerm::new(label, fields));
-            },
-            Task::AssembleCollection { kind, children } => {
-                let entries = take_children(&mut values, children);
-                let term = match kind {
-                    CollectionKind::List => GroundTerm::new(LIST_LABEL, entries),
-                    CollectionKind::Bag => {
-                        GroundTerm::collection(CollectionType::HashBag, BAG_LABEL, entries)
-                    },
-                    CollectionKind::Set => {
-                        GroundTerm::collection(CollectionType::HashSet, SET_LABEL, entries)
-                    },
-                    CollectionKind::Map => GroundTerm::collection(
-                        CollectionType::HashMap,
-                        MAP_LABEL,
-                        map_entries(entries)?,
-                    ),
-                    CollectionKind::PathMap => GroundTerm::new(PATHMAP_LABEL, entries),
-                };
+            Task::Assemble(assembly) => {
+                let term = assemble(assembly, &mut values, &constructor_labels, &mut budget)?;
+                charge_slots(&mut budget, 1, 4)?;
                 values.push(term);
             },
         }
@@ -331,6 +423,329 @@ pub fn dynamic_syntax_to_ground_term(
         .ok_or(DynamicReflectionError::UnknownConstructor(u32::MAX))
 }
 
+fn assemble<C: FnMut() -> bool>(
+    assembly: Assembly,
+    values: &mut Vec<GroundTerm>,
+    constructor_labels: &[Option<String>],
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    charge_slots(budget, assembly.children(), 4)?;
+    match assembly {
+        Assembly::Term { constructor, children } => {
+            let fields = take_children(values, children);
+            let label = constructor_labels
+                .get(constructor as usize)
+                .and_then(Option::as_ref)
+                .ok_or(DynamicReflectionError::UnknownConstructor(constructor))?;
+            charge(budget, label.len(), label.len())?;
+            Ok(GroundTerm::new(label.clone(), fields))
+        },
+        Assembly::Sequence { children } => {
+            let fields = take_children(values, children);
+            charge(budget, SEQUENCE_LABEL.len(), SEQUENCE_LABEL.len())?;
+            Ok(GroundTerm::new(SEQUENCE_LABEL, fields))
+        },
+        Assembly::Collection { kind, children } => {
+            let entries = take_children(values, children);
+            let label = match kind {
+                CollectionKind::List => LIST_LABEL,
+                CollectionKind::Bag => BAG_LABEL,
+                CollectionKind::Set => SET_LABEL,
+                CollectionKind::Map => MAP_LABEL,
+                CollectionKind::PathMap => PATHMAP_LABEL,
+            };
+            charge(budget, label.len(), label.len())?;
+            Ok(match kind {
+                CollectionKind::List => GroundTerm::new(LIST_LABEL, entries),
+                CollectionKind::Bag => {
+                    GroundTerm::collection(CollectionType::HashBag, BAG_LABEL, entries)
+                },
+                CollectionKind::Set => {
+                    GroundTerm::collection(CollectionType::HashSet, SET_LABEL, entries)
+                },
+                CollectionKind::Map => GroundTerm::collection(
+                    CollectionType::HashMap,
+                    MAP_LABEL,
+                    map_entries(entries, budget)?,
+                ),
+                CollectionKind::PathMap => GroundTerm::new(PATHMAP_LABEL, entries),
+            })
+        },
+    }
+}
+
+fn reflect_leaf<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    hole_names: &BTreeMap<u32, String>,
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    charge_native_inspection(value, budget)?;
+    let native = match value {
+        DynamicValue::TemplateHole { id, .. } => {
+            let name = hole_names
+                .get(id)
+                .ok_or(DynamicReflectionError::UnknownHole(*id))?;
+            let bytes = name
+                .len()
+                .checked_add(FREE_VAR_REFLECT_LABEL.len())
+                .and_then(|bytes| bytes.checked_add(4))
+                .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+            charge(budget, bytes, bytes)?;
+            return Ok(GroundTerm::new(
+                FREE_VAR_REFLECT_LABEL,
+                vec![GroundTerm::nullary(name.clone())],
+            ));
+        },
+        DynamicValue::NativeVariable { .. } => {
+            return Err(DynamicReflectionError::NativeVariablePublication);
+        },
+        DynamicValue::Text(text) => DynamicNativeRef::Text(text),
+        DynamicValue::Integer(value) => DynamicNativeRef::Integer(*value),
+        DynamicValue::Boolean(value) => DynamicNativeRef::Boolean(*value),
+        DynamicValue::BigInt(bytes) => {
+            if !is_canonical_signed_big_endian(bytes) {
+                return Err(DynamicReflectionError::InvalidNativeLiteral);
+            }
+            DynamicNativeRef::BigInt(bytes)
+        },
+        DynamicValue::BigRat { numerator, denominator } => {
+            if !is_canonical_big_rational(numerator, denominator) {
+                return Err(DynamicReflectionError::InvalidNativeLiteral);
+            }
+            DynamicNativeRef::BigRat { numerator, denominator }
+        },
+        DynamicValue::FixedPoint { unscaled, scale } => {
+            if !is_canonical_signed_big_endian(unscaled) {
+                return Err(DynamicReflectionError::InvalidNativeLiteral);
+            }
+            DynamicNativeRef::FixedPoint { unscaled, scale: *scale }
+        },
+        DynamicValue::Bytes(bytes) => {
+            let length = bytes
+                .len()
+                .checked_mul(2)
+                .and_then(|length| length.checked_add(BYTES_REFLECT_LABEL.len()))
+                .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+            charge(budget, length, length)?;
+            return Ok(GroundTerm::bytes(bytes));
+        },
+        DynamicValue::Unit => {
+            charge(budget, UNIT_LABEL.len(), UNIT_LABEL.len())?;
+            return Ok(GroundTerm::nullary(UNIT_LABEL));
+        },
+        _ => return Err(DynamicReflectionError::SourceValuePublication),
+    };
+    let label = match budget.as_deref_mut() {
+        Some(budget) => crate::encode_dynamic_native_label(native, budget)?,
+        None => native_label(native),
+    };
+    Ok(GroundTerm::nullary(label))
+}
+
+fn reflect_raw_source<C: FnMut() -> bool>(
+    source: &RuntimeSource,
+    projection: RuntimeSourceProjection,
+    constructor_labels: &[Option<String>],
+    hole_names: &BTreeMap<u32, String>,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<GroundTerm, DynamicReflectionError> {
+    let mut view = source
+        .try_view(projection, &mut |site| admit_source(site, budget))
+        .map_err(source_error)?;
+    let mut frames: Vec<(Option<Assembly>, usize)> = Vec::new();
+    let mut values = Vec::new();
+    while let Some(event) = view
+        .try_next_raw(&mut |site| admit_source(site, budget))
+        .map_err(source_error)?
+    {
+        match event {
+            RuntimeSourceViewEvent::Value(value) => {
+                budget.charge(1, 14)?;
+                frames
+                    .try_reserve(1)
+                    .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                let base = values.len();
+                let assembly = match value {
+                    RuntimeSourceViewValue::Term {
+                        head: RuntimeSourceHead::Constructor(constructor),
+                        fields,
+                        ..
+                    } => Some(Assembly::Term {
+                        constructor: constructor.0,
+                        children: fields,
+                    }),
+                    RuntimeSourceViewValue::Sequence(children) => {
+                        Some(Assembly::Sequence { children })
+                    },
+                    RuntimeSourceViewValue::Collection { kind, length } => {
+                        Some(Assembly::Collection { kind, children: length })
+                    },
+                    RuntimeSourceViewValue::Scalar(value) => {
+                        let term = reflect_leaf(value, hole_names, &mut Some(&mut *budget))?;
+                        budget.charge(1, 4)?;
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                        values.push(term);
+                        None
+                    },
+                    RuntimeSourceViewValue::Text(text) => {
+                        let label = crate::encode_dynamic_native_label(
+                            DynamicNativeRef::Text(text),
+                            budget,
+                        )?;
+                        budget.charge(1, 4)?;
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                        values.push(GroundTerm::nullary(label));
+                        None
+                    },
+                    RuntimeSourceViewValue::Unit => {
+                        budget.charge(UNIT_LABEL.len() + 1, UNIT_LABEL.len() + 4)?;
+                        values
+                            .try_reserve(1)
+                            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                        values.push(GroundTerm::nullary(UNIT_LABEL));
+                        None
+                    },
+                    RuntimeSourceViewValue::FreeVariable { .. }
+                    | RuntimeSourceViewValue::BoundVariable { .. } => {
+                        return Err(DynamicReflectionError::NativeVariablePublication);
+                    },
+                    _ => return Err(DynamicReflectionError::SourceValuePublication),
+                };
+                frames.push((assembly, base));
+            },
+            RuntimeSourceViewEvent::End => {
+                let (assembly, base) = frames
+                    .pop()
+                    .ok_or(DynamicReflectionError::SourceValuePublication)?;
+                let expected = assembly.as_ref().map_or(1, Assembly::children);
+                if values.len().checked_sub(base) != Some(expected) {
+                    return Err(DynamicReflectionError::SourceValuePublication);
+                }
+                if let Some(assembly) = assembly {
+                    let term = assemble(
+                        assembly,
+                        &mut values,
+                        constructor_labels,
+                        &mut Some(&mut *budget),
+                    )?;
+                    budget.charge(1, 4)?;
+                    values
+                        .try_reserve(1)
+                        .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+                    values.push(term);
+                }
+            },
+        }
+    }
+    if !frames.is_empty() || values.len() != 1 {
+        return Err(DynamicReflectionError::SourceValuePublication);
+    }
+    Ok(values.pop().expect("one complete raw source result"))
+}
+
+fn raw_projection(projection: RuntimeSourceProjection) -> Result<(), DynamicReflectionError> {
+    if matches!(
+        projection,
+        RuntimeSourceProjection::ReductionSyntax | RuntimeSourceProjection::ReductionValue
+    ) {
+        Ok(())
+    } else {
+        Err(DynamicReflectionError::SourceValuePublication)
+    }
+}
+
+fn source_error(
+    error: RuntimeSourceViewAdmissionError<DynamicReflectionError>,
+) -> DynamicReflectionError {
+    match error {
+        RuntimeSourceViewAdmissionError::Admission(error) => error,
+        RuntimeSourceViewAdmissionError::Allocation => DynamicReflectionError::AllocationFailed,
+        RuntimeSourceViewAdmissionError::View(_) => DynamicReflectionError::SourceValuePublication,
+    }
+}
+
+fn admit_source<C: FnMut() -> bool>(
+    site: RuntimeSourceViewSite,
+    budget: &mut ReflectedCodecBudget<'_, C>,
+) -> Result<(), DynamicReflectionError> {
+    use RuntimeSourceViewSite as S;
+    let (work, slots, bytes) = match site {
+        S::ReserveTasks(count) => (count, count.checked_mul(34), 0),
+        S::ReserveFrames(count) | S::ReserveBinders(count) => (count, count.checked_mul(17), 0),
+        S::CopyBinder { name_bytes } => (name_bytes, Some(0), name_bytes),
+        S::ComparePath { candidate_len, requested_len } => (
+            candidate_len
+                .checked_add(requested_len)
+                .ok_or(DynamicReflectionError::WorkLimit)?,
+            Some(0),
+            0,
+        ),
+        S::CloseVariable { binder_count, source_name_bytes } => (
+            binder_count
+                .checked_add(source_name_bytes)
+                .ok_or(DynamicReflectionError::WorkLimit)?,
+            Some(0),
+            source_name_bytes,
+        ),
+        S::ReadSource
+        | S::ReadDynamic
+        | S::ReadField
+        | S::ReadArgument
+        | S::ReadFrame
+        | S::ReadName
+        | S::PushTask
+        | S::PopTask
+        | S::PushFrame
+        | S::EmitEvent => (1, Some(0), 0),
+    };
+    let bytes = slots
+        .and_then(|slots| slots.checked_add(bytes))
+        .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+    budget.charge(work, bytes)
+}
+
+fn charge<C: FnMut() -> bool>(
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+    work: usize,
+    bytes: usize,
+) -> Result<(), DynamicReflectionError> {
+    if let Some(budget) = budget.as_deref_mut() {
+        budget.charge(work, bytes)?;
+    }
+    Ok(())
+}
+
+fn charge_slots<C: FnMut() -> bool>(
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+    count: usize,
+    width: usize,
+) -> Result<(), DynamicReflectionError> {
+    let bytes = count
+        .checked_mul(width)
+        .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+    charge(budget, count, bytes)
+}
+
+fn charge_native_inspection<C: FnMut() -> bool>(
+    value: &DynamicValue,
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<(), DynamicReflectionError> {
+    let length = match value {
+        DynamicValue::BigInt(bytes) => bytes.len(),
+        DynamicValue::BigRat { numerator, denominator } => numerator
+            .len()
+            .checked_add(denominator.len())
+            .ok_or(DynamicReflectionError::WorkLimit)?,
+        DynamicValue::FixedPoint { unscaled, .. } => unscaled.len(),
+        _ => 0,
+    };
+    charge(budget, length, 0)
+}
+
 fn take_children(values: &mut Vec<GroundTerm>, children: usize) -> Vec<GroundTerm> {
     let first = values
         .len()
@@ -339,13 +754,19 @@ fn take_children(values: &mut Vec<GroundTerm>, children: usize) -> Vec<GroundTer
     values.split_off(first)
 }
 
-fn map_entries(entries: Vec<GroundTerm>) -> Result<Vec<GroundTerm>, DynamicReflectionError> {
+fn map_entries<C: FnMut() -> bool>(
+    entries: Vec<GroundTerm>,
+    budget: &mut Option<&mut ReflectedCodecBudget<'_, C>>,
+) -> Result<Vec<GroundTerm>, DynamicReflectionError> {
+    charge_slots(budget, entries.len(), 4)?;
     entries
         .into_iter()
         .map(|mut entry| {
+            charge(budget, 1, 0)?;
             if entry.constructor != SEQUENCE_LABEL || entry.children.len() != 2 {
                 return Err(DynamicReflectionError::InvalidMapEntry);
             }
+            charge(budget, 3 + 2, 3 + 2 * 4)?;
             let mut fields = std::mem::take(&mut entry.children).into_iter();
             let key = fields.next().expect("checked pair arity");
             let value = fields.next().expect("checked pair arity");
@@ -403,6 +824,8 @@ mod tests {
     use mettail_grammar_core::{
         CategoryId, ConstructorId, DynamicTerm, Production, ProductionId, SourceSpan,
     };
+
+    mod source_tests;
 
     #[test]
     fn native_variables_are_not_reflected_as_holes_or_scalar_bytes() {

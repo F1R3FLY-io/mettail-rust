@@ -592,10 +592,12 @@ fn structural_collection_literal_assemble_arm(
     category: &Ident,
     label: &Ident,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     tag: u32,
 ) -> TokenStream {
     let take_element = rebuild_value_take_method(element_cat);
+    let take_value = rebuild_value_take_method(value_cat);
     let return_result = |collection: TokenStream| {
         quote! {
             ::core::option::Option::Some(#category::#label(#collection))
@@ -657,10 +659,10 @@ fn structural_collection_literal_assemble_arm(
                     let __first = __values.len().checked_sub(__value_count)?;
                     let mut __drained = __values.drain(__first..);
                     let mut __collection =
-                        ::mettail_runtime::HashMapLit::<#element_cat, #element_cat>::new();
+                        ::mettail_runtime::HashMapLit::<#element_cat, #value_cat>::new();
                     while let ::core::option::Option::Some(__key_value) = __drained.next() {
                         let __key = __key_value.#take_element()?;
-                        let __value = __drained.next()?.#take_element()?;
+                        let __value = __drained.next()?.#take_value()?;
                         if __collection.insert(__key, __value).is_some() {
                             return ::core::option::Option::None;
                         }
@@ -1925,7 +1927,7 @@ fn reconstruction_pda_support_mode(
                             ::core::option::Option::Some(#category::#label),
                     });
                 },
-                VariantKind::CollectionLiteral { label, element_cat, coll_type }
+                VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type }
                     if layout.category(&element_cat).is_some() =>
                 {
                     let tag = rebuild_assemble_tag(variant_layout);
@@ -1933,6 +1935,7 @@ fn reconstruction_pda_support_mode(
                         category,
                         &label,
                         &element_cat,
+                        &value_cat,
                         &coll_type,
                         tag,
                     ));
@@ -3068,7 +3071,7 @@ pub(crate) fn category_reconstruct(
                     },
                 });
             },
-            VariantKind::CollectionLiteral { label, element_cat, coll_type }
+            VariantKind::CollectionLiteral { label, element_cat, coll_type, .. }
                 if layout.category(&element_cat).is_some() =>
             {
                 arms.push(structural_collection_literal_rebuild_arm(
@@ -3234,7 +3237,7 @@ fn category_reconstruct_recursive_reference(
                     },
                 });
             },
-            VariantKind::CollectionLiteral { label, element_cat, coll_type }
+            VariantKind::CollectionLiteral { label, element_cat, coll_type, .. }
                 if layout.category(&element_cat).is_some() =>
             {
                 let v = op_variant_ident(category, &label);

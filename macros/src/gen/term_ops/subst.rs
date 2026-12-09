@@ -149,6 +149,7 @@ pub(crate) enum VariantKind {
     CollectionLiteral {
         label: Ident,
         element_cat: Ident,
+        value_cat: Ident,
         coll_type: CollectionType,
     },
     /// A native wrapper whose closed structural carrier contains language
@@ -197,6 +198,7 @@ impl VariantKind {
 /// Information about a field in a constructor
 #[derive(Debug, Clone)]
 pub(crate) struct FieldInfo {
+    pub(crate) map_key_category: Option<Ident>,
     /// The category of this field (e.g., Proc, Name)
     pub(crate) category: Ident,
     /// Whether this is a collection field
@@ -261,6 +263,10 @@ impl OpaqueLeafKind {
 }
 
 impl FieldInfo {
+    pub(crate) fn key_category(&self) -> &Ident {
+        self.map_key_category.as_ref().unwrap_or(&self.category)
+    }
+
     /// True iff this field is an opaque capture leaf (token-text or guest-body)
     /// — the shared predicate every behavioral term-op branch uses BEFORE
     /// reading `category` (whose value is a placeholder for leaf fields).
@@ -299,6 +305,7 @@ impl FieldInfo {
     /// the semantic PDA can clone the coefficient without descending into it.
     pub(crate) fn semantic_boundary_carrier_type(&self) -> TokenStream {
         let category = &self.category;
+        let key_category = self.key_category();
         let bare = if self.is_collection {
             match self.coll_type.as_ref().unwrap_or(&CollectionType::Vec) {
                 CollectionType::Vec => quote! { Vec<#category> },
@@ -307,7 +314,7 @@ impl FieldInfo {
                     quote! { std::collections::HashSet<#category> }
                 },
                 CollectionType::HashMap | CollectionType::PathMap => {
-                    quote! { mettail_runtime::HashMapLit<#category, #category> }
+                    quote! { mettail_runtime::HashMapLit<#key_category, #category> }
                 },
             }
         } else {
@@ -901,7 +908,8 @@ fn generate_assemble_variant_decl(
         // which already re-derives `collection_literal_info` itself (returning
         // `None` — a leaf — for opaque literals). Byte-identical either way.
         VariantKind::Literal { label } | VariantKind::CollectionLiteral { label, .. } => {
-            let (coll_type, _element_cat) = collection_literal_info(category, language)?;
+            let (coll_type, _element_cat, _value_cat) =
+                collection_literal_info(category, language)?;
             let variant_name = format_ident!("Assemble{}_{}Lit", category, label);
             match coll_type {
                 // HashBag carries per-distinct-element multiplicities.
@@ -1413,13 +1421,20 @@ fn generate_recursive_native_visit_arm(
 pub(crate) fn collection_literal_info(
     cat: &Ident,
     language: &LanguageDef,
-) -> Option<(CollectionType, Ident)> {
+) -> Option<(CollectionType, Ident, Ident)> {
     let coll_type = language
         .get_type(cat)
         .and_then(|t| t.collection_kind.as_ref())?
         .coll_type();
     let element_cat = language.collection_element_type_for_category(cat)?;
-    Some((coll_type, element_cat))
+    let value_cat = if matches!(coll_type, CollectionType::HashMap) {
+        crate::gen::syntax::display::extract_map_value_ident(
+            language.get_type(cat)?.native_type.as_ref()?,
+        )?
+    } else {
+        element_cat.clone()
+    };
+    Some((coll_type, element_cat, value_cat))
 }
 
 /// Literal arm: just wrap the cloned literal value. Native literals
@@ -1434,8 +1449,14 @@ fn generate_literal_visit_arm(cat: &Ident, label: &Ident, language: &LanguageDef
     let wrap = format_ident!("Wrap{}", cat);
 
     // GROUP B: collection-literal wrappers recurse into their element terms.
-    if let Some((coll_type, element_cat)) = collection_literal_info(cat, language) {
-        return generate_collection_literal_visit_arm(cat, label, &element_cat, &coll_type);
+    if let Some((coll_type, element_cat, value_cat)) = collection_literal_info(cat, language) {
+        return generate_collection_literal_visit_arm(
+            cat,
+            label,
+            &element_cat,
+            &value_cat,
+            &coll_type,
+        );
     }
 
     // `v` is bound by reference (`#cat::#label(v)` on a borrowed term), so the
@@ -1474,10 +1495,12 @@ fn generate_collection_literal_visit_arm(
     cat: &Ident,
     label: &Ident,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
 ) -> TokenStream {
     let assemble_variant = format_ident!("Assemble{}_{}Lit", cat, label);
     let visit_task = format_ident!("Visit{}", element_cat);
+    let value_visit_task = format_ident!("Visit{}", value_cat);
 
     match coll_type {
         CollectionType::Vec => quote! {
@@ -1547,7 +1570,7 @@ fn generate_collection_literal_visit_arm(
             }
         },
         // Map: interleave key,value into 2N slots (key at even
-        // offsets, value at odd). Both key and value are `element_cat` (Proc).
+        // offsets, value at odd).
         CollectionType::HashMap => quote! {
             #cat::#label(ref coll) => {
                 let elements_start = results.len();
@@ -1567,7 +1590,7 @@ fn generate_collection_literal_visit_arm(
                         slot: elements_start + pair_idx * 2,
                         op_idx,
                     });
-                    stack.push(SubstTask::#visit_task {
+                    stack.push(SubstTask::#value_visit_task {
                         src: v as *const _,
                         slot: elements_start + pair_idx * 2 + 1,
                         op_idx,
@@ -1821,6 +1844,7 @@ fn generate_regular_visit_arm(
     for (i, field) in fields.iter().enumerate() {
         let name = &field_names[i];
         let visit_task = format_ident!("Visit{}", field.category);
+        let key_visit_task = format_ident!("Visit{}", field.key_category());
 
         if field.scope.is_some() {
             let (allocate, push, names) = scope_field_visit_parts(i, "f", field, name);
@@ -1946,7 +1970,7 @@ fn generate_regular_visit_arm(
                         for (entry_idx, (k, v)) in #name.iter().enumerate() {
                             let k_slot = #start_name + entry_idx * 2;
                             let v_slot = #start_name + entry_idx * 2 + 1;
-                            stack.push(SubstTask::#visit_task {
+                            stack.push(SubstTask::#key_visit_task {
                                 src: k as *const _,
                                 slot: k_slot,
                                 op_idx,
@@ -2391,8 +2415,14 @@ fn generate_assemble_arm_for_variant(
         VariantKind::Var { .. } | VariantKind::Nullary { .. } => None,
         // Stage 0 identity: same body for both discriminants.
         VariantKind::Literal { label } | VariantKind::CollectionLiteral { label, .. } => {
-            let (coll_type, element_cat) = collection_literal_info(cat, language)?;
-            Some(generate_collection_literal_assemble_arm(cat, label, &element_cat, &coll_type))
+            let (coll_type, element_cat, value_cat) = collection_literal_info(cat, language)?;
+            Some(generate_collection_literal_assemble_arm(
+                cat,
+                label,
+                &element_cat,
+                &value_cat,
+                &coll_type,
+            ))
         },
         VariantKind::RecursiveNativeLiteral { label, carrier } => {
             Some(generate_recursive_native_assemble_arm(cat, label, carrier))
@@ -2520,11 +2550,13 @@ fn generate_collection_literal_assemble_arm(
     cat: &Ident,
     label: &Ident,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
 ) -> TokenStream {
     let assemble_variant = format_ident!("Assemble{}_{}Lit", cat, label);
     let wrap = format_ident!("Wrap{}", cat);
     let elem_wrap = format_ident!("Wrap{}", element_cat);
+    let value_wrap = format_ident!("Wrap{}", value_cat);
 
     match coll_type {
         CollectionType::Vec => quote! {
@@ -2622,7 +2654,7 @@ fn generate_collection_literal_assemble_arm(
                         let v = match results[elements_start + idx + 1].take()
                             .expect("iterative subst: missing map-literal value")
                         {
-                            AnySubstTerm::#elem_wrap(v) => v,
+                            AnySubstTerm::#value_wrap(v) => v,
                             _ => unreachable!("iterative subst: wrong category in map-literal value slot"),
                         };
                         out.insert(k, v);
@@ -2852,12 +2884,13 @@ fn generate_regular_assemble_arm(
 /// Optional-Collection field. Mirrors `enums.rs::one_optional_field`.
 fn optional_collection_field_type_subst(field: &FieldInfo) -> TokenStream {
     let cat = &field.category;
+    let key_cat = field.key_category();
     match field.coll_type.as_ref().unwrap_or(&CollectionType::Vec) {
         CollectionType::Vec => quote! { Option<Vec<#cat>> },
         CollectionType::HashBag => quote! { Option<mettail_runtime::HashBag<#cat>> },
         CollectionType::HashSet => quote! { Option<std::collections::HashSet<#cat>> },
         CollectionType::HashMap | CollectionType::PathMap => {
-            quote! { Option<mettail_runtime::HashMapLit<#cat, #cat>> }
+            quote! { Option<mettail_runtime::HashMapLit<#key_cat, #cat>> }
         },
     }
 }
@@ -2876,6 +2909,7 @@ fn emit_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -> To
     }
     let result_ident = format_ident!("field_{}", i);
     let wrap = format_ident!("Wrap{}", field.category);
+    let key_wrap = format_ident!("Wrap{}", field.key_category());
 
     if field.is_optional {
         if field.is_collection {
@@ -2935,7 +2969,7 @@ fn emit_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -> To
                         let k = match results[k_slot].take()
                             .expect("iterative subst: missing hashmap key")
                         {
-                            AnySubstTerm::#wrap(v) => v,
+                            AnySubstTerm::#key_wrap(v) => v,
                             _ => unreachable!(
                                 "iterative subst: wrong category in hashmap k slot"
                             ),
@@ -3919,10 +3953,13 @@ fn collect_category_variants_using<'a>(
                                 .push(VariantKind::RecursiveNativeLiteral { label, carrier }),
                             Err(message) => variants.push(VariantKind::Refused { label, message }),
                             Ok(None) => match collection_literal_info(category, language) {
-                                Some((coll_type, element_cat)) if COLLECTION_LITERAL_KIND_GATE => {
+                                Some((coll_type, element_cat, value_cat))
+                                    if COLLECTION_LITERAL_KIND_GATE =>
+                                {
                                     variants.push(VariantKind::CollectionLiteral {
                                         label,
                                         element_cat,
+                                        value_cat,
                                         coll_type,
                                     });
                                 },
@@ -3978,6 +4015,7 @@ fn collect_category_variants_using<'a>(
                     label: apply_label,
                     fields: vec![
                         FieldInfo {
+                            map_key_category: None,
                             category: category.clone(),
                             is_collection: false,
                             coll_type: None,
@@ -3987,6 +4025,7 @@ fn collect_category_variants_using<'a>(
                             scope: None,
                         },
                         FieldInfo {
+                            map_key_category: None,
                             category: domain_name.clone(),
                             is_collection: false,
                             coll_type: None,
@@ -4007,6 +4046,7 @@ fn collect_category_variants_using<'a>(
                     label: mapply_label,
                     fields: vec![
                         FieldInfo {
+                            map_key_category: None,
                             category: category.clone(),
                             is_collection: false,
                             coll_type: None,
@@ -4016,6 +4056,7 @@ fn collect_category_variants_using<'a>(
                             scope: None,
                         },
                         FieldInfo {
+                            map_key_category: None,
                             category: domain_name.clone(),
                             is_collection: true,
                             coll_type: Some(CollectionType::Vec),
@@ -4305,6 +4346,7 @@ fn variant_kind_from_items_with_source<'a>(
                 GrammarItem::NonTerminal { ident: cat, kind } if *kind != NonTerminalKind::Var => {
                     source.fields.push(FieldSource::Item { index, item });
                     Some(FieldInfo {
+                        map_key_category: None,
                         category: cat.clone(),
                         is_collection: false,
                         coll_type: None,
@@ -4317,6 +4359,7 @@ fn variant_kind_from_items_with_source<'a>(
                 GrammarItem::Collection { element_type, coll_type, .. } => {
                     source.fields.push(FieldSource::Item { index, item });
                     Some(FieldInfo {
+                        map_key_category: None,
                         category: element_type.clone(),
                         is_collection: true,
                         coll_type: Some(coll_type.clone()),
@@ -4345,6 +4388,7 @@ fn variant_kind_from_items_with_source<'a>(
             GrammarItem::NonTerminal { ident: cat, kind } if *kind != NonTerminalKind::Var => {
                 source.fields.push(FieldSource::Item { index, item });
                 Some(FieldInfo {
+                    map_key_category: None,
                     category: cat.clone(),
                     is_collection: false,
                     coll_type: None,
@@ -4357,6 +4401,7 @@ fn variant_kind_from_items_with_source<'a>(
             GrammarItem::Collection { element_type, coll_type, .. } => {
                 source.fields.push(FieldSource::Item { index, item });
                 Some(FieldInfo {
+                    map_key_category: None,
                     category: element_type.clone(),
                     is_collection: true,
                     coll_type: Some(coll_type.clone()),
@@ -4406,6 +4451,7 @@ fn scope_field_info(
         extract_base_category(domain)?
     };
     Ok(FieldInfo {
+        map_key_category: None,
         category: physical_category(codomain)?.1.clone(),
         is_collection: false,
         coll_type: None,
@@ -4448,6 +4494,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             field_info_for_token_capture()
         },
         TypeExpr::Base(ident) => FieldInfo {
+            map_key_category: None,
             category: ident.clone(),
             is_collection: false,
             coll_type: None,
@@ -4457,6 +4504,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             scope: None,
         },
         ty @ TypeExpr::Arrow { .. } => FieldInfo {
+            map_key_category: None,
             category: physical_category(ty)?.1.clone(),
             is_collection: false,
             coll_type: None,
@@ -4466,6 +4514,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             scope: None,
         },
         TypeExpr::Collection { coll_type, element } => FieldInfo {
+            map_key_category: None,
             category: extract_base_category(element)?,
             is_collection: true,
             coll_type: Some(coll_type.clone()),
@@ -4474,13 +4523,8 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             opaque_leaf: None,
             scope: None,
         },
-        // Phase 4 #5b (2026-05-12): HashMap(K, V) Map type. Lower to a
-        // collection field with `coll_type: HashMap` mirroring the K==V
-        // invariant enforced by `classify_binder`. The value type is
-        // chosen as the element category (consistent with the
-        // CollectionDrain materialization that produces
-        // `HashMapLit<elem, elem>`).
-        TypeExpr::Map { value, .. } => FieldInfo {
+        TypeExpr::Map { key, value } => FieldInfo {
+            map_key_category: Some(extract_base_category(key)?),
             category: extract_base_category(value)?,
             is_collection: true,
             coll_type: Some(CollectionType::HashMap),
@@ -4490,6 +4534,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
             scope: None,
         },
         _ => FieldInfo {
+            map_key_category: None,
             category: format_ident!("Unknown"),
             is_collection: false,
             coll_type: None,
@@ -4504,6 +4549,7 @@ fn field_info_from_type_expr(ty: &TypeExpr) -> syn::Result<FieldInfo> {
 /// Create a synthetic FieldInfo for a `?guard:Guard` slot.
 pub(crate) fn field_info_for_guard_slot() -> FieldInfo {
     FieldInfo {
+        map_key_category: None,
         category: format_ident!("Guard"),
         is_collection: false,
         coll_type: None,
@@ -4521,6 +4567,7 @@ pub(crate) fn field_info_for_guard_slot() -> FieldInfo {
 /// `field_info_for_guard_slot` for the predicate leaf.
 pub(crate) fn field_info_for_token_capture() -> FieldInfo {
     FieldInfo {
+        map_key_category: None,
         category: format_ident!("String"),
         is_collection: false,
         coll_type: None,
@@ -4538,6 +4585,7 @@ pub(crate) fn field_info_for_token_capture() -> FieldInfo {
 /// `category` is the placeholder ident `FltNode` (never dereferenced).
 pub(crate) fn field_info_for_guest_body() -> FieldInfo {
     FieldInfo {
+        map_key_category: None,
         category: format_ident!("FltNode"),
         is_collection: false,
         coll_type: None,
@@ -4592,6 +4640,7 @@ fn field_infos_from_term_param_with_source<'a>(
                     )?
                 } else {
                     FieldInfo {
+                        map_key_category: None,
                         category: format_ident!("Unknown"),
                         is_collection: false,
                         coll_type: None,
@@ -4739,6 +4788,7 @@ mod task14_tests {
 
     fn pred_field(optional: bool) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("Guard"),
             is_collection: false,
             coll_type: None,
@@ -4751,6 +4801,7 @@ mod task14_tests {
 
     fn scalar_field(cat: &str) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("{}", cat),
             is_collection: false,
             coll_type: None,

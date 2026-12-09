@@ -283,20 +283,13 @@ impl<'a> PatternWalk<'a> {
                         .checked_sub(child_count)
                         .expect("FLT pattern PDA lost a child result");
                     let child_values = values.split_off(first);
-                    let tag = GPrivateBuilder::new_par_from_string(reflect_tag(
-                        self.fingerprint,
+                    let node = assemble_pattern_node(
                         &term.constructor,
-                    ));
-                    let mut elements = Vec::with_capacity(child_values.len() + 2);
-                    elements.push(tag);
-                    if is_marked_object_label(&term.constructor) {
-                        elements.push(new_wildcard_par(Vec::new(), true));
-                    }
-                    elements.extend(child_values.into_iter().map(|(child, _)| child));
-                    values.push((
-                        new_elist_par(elements, Vec::new(), true, None, Vec::new(), true),
-                        true,
-                    ));
+                        child_values.into_iter().map(|(child, _)| child),
+                        self.fingerprint,
+                        Vec::with_capacity(child_count + 2),
+                    );
+                    values.push((node, true));
                 },
             }
         }
@@ -304,6 +297,25 @@ impl<'a> PatternWalk<'a> {
         debug_assert_eq!(values.len(), 1);
         Ok(values.pop().expect("FLT pattern PDA produced no result"))
     }
+}
+
+/// One hole-bearing pattern node (C1): the reflected tag, a `Wildcard` in the marker slot of a
+/// marked label, then the already reflected children in order. The P1 walk above and the
+/// pattern mode of installed source publication share it, so both give one pattern form.
+pub(crate) fn assemble_pattern_node(
+    label: &str,
+    children: impl IntoIterator<Item = Par>,
+    fingerprint: &str,
+    mut elements: Vec<Par>,
+) -> Par {
+    debug_assert!(elements.is_empty());
+    let tag = GPrivateBuilder::new_par_from_string(reflect_tag(fingerprint, label));
+    elements.push(tag);
+    if is_marked_object_label(label) {
+        elements.push(new_wildcard_par(Vec::new(), true));
+    }
+    elements.extend(children);
+    new_elist_par(elements, Vec::new(), true, None, Vec::new(), true)
 }
 
 // ── flt_receive_par ─────────────────────────────────────────────────────────────────────────

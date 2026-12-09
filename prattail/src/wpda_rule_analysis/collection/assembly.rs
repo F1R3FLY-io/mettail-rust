@@ -24,6 +24,7 @@ pub struct GeneratedCollectionSpec {
     pub kv_sep: Option<String>,
     pub kv_value_optional: bool,
     pub element_src_idx: Option<u16>,
+    pub value_src_idx: Option<u16>,
     pub close_resumes_via_unwinding: bool,
 }
 
@@ -40,6 +41,7 @@ impl GeneratedCollectionSpec {
             kv_sep: self.kv_sep.as_deref(),
             kv_value_optional: self.kv_value_optional,
             element_src_idx: self.element_src_idx,
+            value_src_idx: self.value_src_idx,
             close_resumes_via_unwinding: self.close_resumes_via_unwinding,
         }
     }
@@ -71,6 +73,7 @@ pub enum CollectionAssemblyError<E> {
     CategoryIndex { index: usize },
     RuleIndex { index: usize },
     ElementCategoryIndex { index: usize },
+    MissingPairCategory(String),
     MixfixPartIndex { index: usize },
     Conflict(String),
 }
@@ -85,6 +88,9 @@ impl<E: fmt::Display> fmt::Display for CollectionAssemblyError<E> {
             Self::RuleIndex { index } => write!(f, "collection rule index {index} exceeds u16"),
             Self::ElementCategoryIndex { index } => {
                 write!(f, "collection element category index {index} exceeds u16")
+            },
+            Self::MissingPairCategory(category) => {
+                write!(f, "collection pair category {category} is absent")
             },
             Self::MixfixPartIndex { index } => {
                 write!(f, "collection repetition part index {index} exceeds u8")
@@ -237,6 +243,7 @@ where
                     kv_sep: None,
                     kv_value_optional: false,
                     element_src_idx: try_lookup_element_src_idx(&elem_cat, categories)?,
+                    value_src_idx: None,
                     close_resumes_via_unwinding: true,
                 };
                 if conflict.is_none() {
@@ -277,6 +284,7 @@ where
                                 &info.elem_cat,
                                 categories,
                             )?,
+                            value_src_idx: None,
                             close_resumes_via_unwinding: true,
                         };
                         if conflict.is_none() {
@@ -299,6 +307,18 @@ where
                 continue;
             };
             let kv_value_optional = matches!(shape.coll_kind, CollectionType::PathMap);
+            let element_src_idx = try_lookup_element_src_idx(&shape.element_cat, categories)?;
+            let value_src_idx =
+                if let Some(value) = &shape.value_cat {
+                    element_src_idx.ok_or_else(|| {
+                        CollectionAssemblyError::MissingPairCategory(shape.element_cat.clone())
+                    })?;
+                    Some(try_lookup_element_src_idx(value, categories)?.ok_or_else(|| {
+                        CollectionAssemblyError::MissingPairCategory(value.clone())
+                    })?)
+                } else {
+                    None
+                };
             let spec = GeneratedCollectionSpec {
                 open: shape.open_token.clone(),
                 has_synth_paren: shape.has_synth_paren,
@@ -307,7 +327,8 @@ where
                 min_elements: 0,
                 kv_sep: shape.pair_separator.clone(),
                 kv_value_optional,
-                element_src_idx: try_lookup_element_src_idx(&shape.element_cat, categories)?,
+                element_src_idx,
+                value_src_idx,
                 close_resumes_via_unwinding: false,
             };
             if conflict.is_none() {
@@ -490,6 +511,7 @@ mod tests {
             separator: ",".into(),
             pair_separator: Some(":".into()),
             element_cat: "Term".into(),
+            value_cat: None,
             coll_kind: kind,
             label: "Build".into(),
         }
@@ -573,6 +595,7 @@ mod tests {
                     kv_sep: Some(":".into()),
                     kv_value_optional: true,
                     element_src_idx: Some(0),
+                    value_src_idx: None,
                     close_resumes_via_unwinding: false,
                 },
                 first_origin: "collection literal in category 0, rule 0 (Build)".into(),
@@ -647,6 +670,7 @@ mod tests {
             kv_sep: None,
             kv_value_optional: false,
             element_src_idx: None,
+            value_src_idx: None,
             close_resumes_via_unwinding: true,
         };
         let mut arms = vec![];
@@ -755,5 +779,48 @@ mod tests {
                 ("binder", 2),
             ]
         );
+    }
+    #[test]
+    fn declared_map_descriptor_requires_both_original_categories() {
+        struct PairContext;
+        impl<'source> CollectionAssemblyContext<'source, ()> for PairContext {
+            type Error = &'static str;
+            type Label = &'static str;
+            fn try_infix(&mut self, _: &'source ()) -> Result<Option<InfixRuleInfo>, Self::Error> {
+                Ok(None)
+            }
+            fn try_binder(&mut self, _: &'source ()) -> Result<Option<BinderShape>, Self::Error> {
+                Ok(None)
+            }
+            fn try_label(&mut self, _: &'source ()) -> Result<Self::Label, Self::Error> {
+                Ok("Declared")
+            }
+            fn try_collection(
+                &mut self,
+                _: &'source (),
+            ) -> Result<Option<CollectionShape<CollectionType>>, Self::Error> {
+                let mut shape = collection(CollectionType::HashMap);
+                shape.element_cat = "Key".into();
+                shape.value_cat = Some("Value".into());
+                Ok(Some(shape))
+            }
+        }
+        let categories = vec!["Table".into(), "Value".into(), "Key".into()];
+        let rows = vec![vec![()]];
+        let specs = try_build_collection_specs(&categories, &rows, &mut PairContext).unwrap();
+        assert_eq!(specs.len(), 1);
+        assert_eq!(specs[0].key, (0, 0, 0));
+        assert_eq!(specs[0].spec.element_src_idx, Some(2));
+        assert_eq!(specs[0].spec.value_src_idx, Some(1));
+        assert!(!specs[0].spec.kv_value_optional);
+        for (categories, absent) in [
+            (vec!["Table".into(), "Key".into()], "Value"),
+            (vec!["Table".into(), "Value".into()], "Key"),
+        ] {
+            assert_eq!(
+                try_build_collection_specs(&categories, &rows, &mut PairContext),
+                Err(CollectionAssemblyError::MissingPairCategory(absent.into()))
+            );
+        }
     }
 }

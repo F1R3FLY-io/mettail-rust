@@ -118,8 +118,10 @@ fn closed_owner_set_uses_the_same_complete_occurrence_assignment() {
     // let pattern =
     //     CostSig::Set(std::collections::HashSet::from_iter([name_variable("set_rest"), Name::Lit]));
     let ground = CostSig::Set(mettail_runtime::HashSetLit::from_iter([Name::Lit, Name::Lit2]));
-    let pattern =
-        CostSig::Set(mettail_runtime::HashSetLit::from_iter([name_variable("set_rest"), Name::Lit]));
+    let pattern = CostSig::Set(mettail_runtime::HashSetLit::from_iter([
+        name_variable("set_rest"),
+        Name::Lit,
+    ]));
     let bindings = ground
         .match_pattern(&pattern)
         .expect("perfect assignment exists");

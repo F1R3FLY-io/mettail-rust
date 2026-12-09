@@ -337,6 +337,59 @@ pub(crate) fn plan_for(
     }
 }
 
+pub(crate) fn collection_category_pairs(language: &LanguageDef) -> Vec<(syn::Ident, syn::Ident)> {
+    use super::subst::{collect_category_variants, VariantKind};
+    let mut pairs: Vec<_> = language
+        .types
+        .iter()
+        .map(|ty| (ty.name.clone(), ty.name.clone()))
+        .collect();
+    for ty in &language.types {
+        for variant in collect_category_variants(&ty.name, language) {
+            let fields = match variant {
+                VariantKind::CollectionLiteral {
+                    element_cat,
+                    value_cat,
+                    coll_type: CollectionType::HashMap,
+                    ..
+                } => {
+                    let pair = (element_cat, value_cat);
+                    if names_a_category(&pair.0, language)
+                        && names_a_category(&pair.1, language)
+                        && !pairs.contains(&pair)
+                    {
+                        pairs.push(pair);
+                    }
+                    continue;
+                },
+                VariantKind::Regular { fields, .. }
+                | VariantKind::Binder { pre_scope_fields: fields, .. }
+                | VariantKind::MultiBinder { pre_scope_fields: fields, .. } => fields,
+                _ => continue,
+            };
+            for field in fields {
+                if let Some(key) = field.map_key_category {
+                    let pair = (key, field.category);
+                    if names_a_category(&pair.0, language)
+                        && names_a_category(&pair.1, language)
+                        && !pairs.contains(&pair)
+                    {
+                        pairs.push(pair);
+                    }
+                }
+            }
+        }
+    }
+    pairs
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SubtermPosition {
+    Element,
+    Key,
+    Value,
+}
+
 /// Emit a loop over every SUB-TERM position of `coll_expr`, invoking
 /// `subterm(&expr)` once per position with an expression of type `&Elem`.
 ///
@@ -373,7 +426,8 @@ pub(crate) fn plan_for(
 /// `true` exactly for the positions that are not first in container order, and
 /// callers that do not care ignore it. `__walk_index` is the container index, so
 /// the expression means the same thing under both [`WalkOrder`] directions.
-pub(crate) type SubtermBody<'a> = &'a dyn Fn(&TokenStream, &TokenStream) -> TokenStream;
+pub(crate) type SubtermBody<'a> =
+    &'a dyn Fn(&TokenStream, &TokenStream, SubtermPosition) -> TokenStream;
 
 pub(crate) fn for_each_subterm(
     coll_type: &CollectionType,
@@ -385,9 +439,9 @@ pub(crate) fn for_each_subterm(
     // A map VALUE is never the first position of its container — its key precedes
     // it — so it always needs the separator its shape prescribes.
     let always = quote! { true };
-    let elem_body = subterm(&quote! { __walk_elem }, &not_first);
-    let key_body = subterm(&quote! { __walk_key }, &not_first);
-    let value_body = subterm(&quote! { __walk_value }, &always);
+    let elem_body = subterm(&quote! { __walk_elem }, &not_first, SubtermPosition::Element);
+    let key_body = subterm(&quote! { __walk_key }, &not_first, SubtermPosition::Key);
+    let value_body = subterm(&quote! { __walk_value }, &always, SubtermPosition::Value);
 
     match (coll_type, order) {
         // ── single-position shapes ──────────────────────────────────────────
@@ -570,11 +624,11 @@ pub(crate) fn for_each_subterm_pair_with_loop(
 pub(crate) fn for_each_owned_subterm(
     coll_type: &CollectionType,
     coll_place: &TokenStream,
-    owned_subterm: &dyn Fn(&TokenStream) -> TokenStream,
+    owned_subterm: &dyn Fn(&TokenStream, SubtermPosition) -> TokenStream,
 ) -> TokenStream {
-    let elem_body = owned_subterm(&quote! { __walk_owned });
-    let key_body = owned_subterm(&quote! { __walk_owned_key });
-    let value_body = owned_subterm(&quote! { __walk_owned_value });
+    let elem_body = owned_subterm(&quote! { __walk_owned }, SubtermPosition::Element);
+    let key_body = owned_subterm(&quote! { __walk_owned_key }, SubtermPosition::Key);
+    let value_body = owned_subterm(&quote! { __walk_owned_value }, SubtermPosition::Value);
 
     match coll_type {
         CollectionType::Vec | CollectionType::HashSet => quote! {
@@ -640,6 +694,7 @@ mod tests {
         opaque_leaf: Option<OpaqueLeafKind>,
     ) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: quote::format_ident!("Proc"),
             is_collection,
             coll_type,
@@ -924,7 +979,7 @@ mod tests {
     #[test]
     fn the_emitted_walk_carries_the_callers_body_and_respects_order() {
         let coll = quote! { __c };
-        let body = |e: &TokenStream, _sep: &TokenStream| quote! { touch(#e); };
+        let body = |e: &TokenStream, _sep: &TokenStream, _: SubtermPosition| quote! { touch(#e); };
 
         // ⚠ `TokenStream::to_string` spaces punctuation apart (`. rev ()`), so the
         // needle must be matched against a whitespace-STRIPPED rendering. Matching

@@ -42,6 +42,7 @@ impl SynthesisAdapter for RecipeCollector {
             kind: CollectionKind::List,
             label: "ListLit".into(),
             element_category: "Expr".into(),
+            value_category: None,
             open: "list(".into(),
             close: ")".into(),
             separator: ",".into(),

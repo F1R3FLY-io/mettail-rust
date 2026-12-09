@@ -240,8 +240,20 @@ impl HashEmissionNames {
         format_ident!("{}{}", self.handler_prefix, category.to_string().to_lowercase())
     }
 
-    fn map_scheduler(&self, category: &Ident) -> Ident {
-        format_ident!("checked_hash_schedule_map_{}", category.to_string().to_lowercase())
+    fn map_scheduler(&self, category: &Ident, value_category: &Ident) -> Ident {
+        if category == value_category {
+            format_ident!("checked_hash_schedule_map_{}", category.to_string().to_lowercase())
+        } else {
+            let key = category.to_string().to_lowercase();
+            let value = value_category.to_string().to_lowercase();
+            format_ident!(
+                "checked_hash_schedule_map_PAIR_{}_{}_{}_{}",
+                key.len(),
+                key,
+                value.len(),
+                value
+            )
+        }
     }
 
     /// Preserve the native call expression at its existing stream position.
@@ -688,6 +700,7 @@ fn generate_inspection_variant_dispatch(
 /// category-bearing container remains a synchronous recursive escape.
 fn hash_collection_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     coll_expr: &TokenStream,
     language: &LanguageDef,
@@ -726,7 +739,7 @@ fn hash_collection_stmts(
                 }};
             }
             let pushes =
-                for_each_subterm(&coll_type, coll_expr, WalkOrder::ReverseForLifo, &|e, _| {
+                for_each_subterm(&coll_type, coll_expr, WalkOrder::ReverseForLifo, &|e, _, _| {
                     quote! {
                         stack.push(#task_enum::#task_variant(#e as *const _));
                     }
@@ -744,7 +757,9 @@ fn hash_collection_stmts(
         },
         CollectionPlan::WholeValue {
             reason: WholeValueReason::UnorderedContainer,
-        } => unordered_collection_hash_stmts(element_cat, coll_type, coll_expr, emission),
+        } => {
+            unordered_collection_hash_stmts(element_cat, value_cat, coll_type, coll_expr, emission)
+        },
         CollectionPlan::WholeValue {
             reason: WholeValueReason::ElementIsNotACategory,
         } => {
@@ -757,7 +772,9 @@ fn hash_collection_stmts(
 
 /// Select the original supported Map element categories for both checked
 /// execution and metadata inspection, without a second support census.
-fn required_map_hash_categories(language: &LanguageDef) -> std::collections::BTreeSet<String> {
+fn required_map_hash_categories(
+    language: &LanguageDef,
+) -> std::collections::BTreeSet<(String, String)> {
     let mut required = std::collections::BTreeSet::new();
     for ty in &language.types {
         for variant in collect_category_variants(&ty.name, language) {
@@ -769,13 +786,16 @@ fn required_map_hash_categories(language: &LanguageDef) -> std::collections::BTr
                     element_cat,
                     coll_type: CollectionType::HashMap,
                     ..
-                }
-                | VariantKind::CollectionLiteral {
+                } => {
+                    required.insert((element_cat.to_string(), element_cat.to_string()));
+                },
+                VariantKind::CollectionLiteral {
                     element_cat,
+                    value_cat,
                     coll_type: CollectionType::HashMap,
                     ..
                 } => {
-                    required.insert(element_cat.to_string());
+                    required.insert((element_cat.to_string(), value_cat.to_string()));
                 },
                 VariantKind::Regular { fields, .. }
                 | VariantKind::Binder { pre_scope_fields: fields, .. }
@@ -784,7 +804,10 @@ fn required_map_hash_categories(language: &LanguageDef) -> std::collections::BTr
                         if field.is_collection
                             && field.coll_type.as_ref() == Some(&CollectionType::HashMap)
                         {
-                            required.insert(field.category.to_string());
+                            required.insert((
+                                field.key_category().to_string(),
+                                field.category.to_string(),
+                            ));
                         }
                     }
                 },
@@ -803,20 +826,22 @@ fn generate_checked_map_hash_helpers(
     emission: &HashEmissionNames,
 ) -> Vec<TokenStream> {
     let required = required_map_hash_categories(language);
-    language.types.iter().filter(|ty| required.contains(&ty.name.to_string())).map(|ty| {
-        let category = &ty.name;
-        let helper = emission.map_scheduler(category);
+    required.iter().map(|(key, value)| {
+        let category = &format_ident!("{}", key);
+        let value_category = &format_ident!("{}", value);
+        let helper = emission.map_scheduler(category, value_category);
         let task_enum = &emission.task_enum;
         let task_variant = format_ident!("Hash{}", category);
+        let value_task = format_ident!("Hash{}", value_category);
         let routing = emission.routing();
-        let push_value = emission.push_task(quote! { #task_enum::#task_variant(value.cast::<#category>()) });
+        let push_value = emission.push_task(quote! { #task_enum::#value_task(value.cast::<#value_category>()) });
         let push_key = emission.push_task(quote! { #task_enum::#task_variant(key.cast::<#category>()) });
         let push_length = emission.push_task(quote! { #task_enum::AbsorbUsize(length) });
         quote! {
             #[inline(never)]
             #[allow(dead_code)]
             fn #helper<E>(
-                source: &mettail_runtime::HashMapLit<#category, #category>,
+                source: &mettail_runtime::HashMapLit<#category, #value_category>,
                 stack: &mut Vec<#task_enum<E>>,
                 reserve: &mut impl FnMut(usize, usize) -> Result<(), E>,
             ) -> Result<(), mettail_runtime::KeyHashFailure<E>> {
@@ -841,8 +866,8 @@ fn generate_checked_map_hash_helpers(
                             #routing
                             response = Some(match ordering {
                                 std::cmp::Ordering::Equal => unsafe {
-                                    <#category as mettail_runtime::CheckedIterativeComparison>::try_cmp_iterative(
-                                        &*left_value.cast::<#category>(), &*right_value.cast::<#category>(), reserve,
+                                    <#value_category as mettail_runtime::CheckedIterativeComparison>::try_cmp_iterative(
+                                        &*left_value.cast::<#value_category>(), &*right_value.cast::<#value_category>(), reserve,
                                     )
                                 }?,
                                 other => other,
@@ -870,6 +895,7 @@ fn generate_checked_map_hash_helpers(
 
 fn unordered_collection_hash_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     coll_expr: &TokenStream,
     emission: &HashEmissionNames,
@@ -877,6 +903,7 @@ fn unordered_collection_hash_stmts(
     let task_enum = &emission.task_enum;
     let opaque_constructor = &emission.opaque_constructor;
     let task_variant = format_ident!("Hash{}", element_cat);
+    let value_task = format_ident!("Hash{}", value_cat);
     if emission.admitted() && *coll_type == CollectionType::HashBag {
         let push = emission.push_task(emission.opaque_task(quote! { #coll_expr }));
         return quote! { #push; };
@@ -884,13 +911,25 @@ fn unordered_collection_hash_stmts(
     if emission.admitted() && *coll_type == CollectionType::HashMap {
         if emission.inspecting() {
             let routing = emission.routing();
-            let inspect = format_ident!(
-                "inspect_map_hash_contributions_{}",
-                element_cat.to_string().to_lowercase()
-            );
+            let inspect = if element_cat == value_cat {
+                format_ident!(
+                    "inspect_map_hash_contributions_{}",
+                    element_cat.to_string().to_lowercase()
+                )
+            } else {
+                let key = element_cat.to_string().to_lowercase();
+                let value = value_cat.to_string().to_lowercase();
+                format_ident!(
+                    "inspect_map_hash_contributions_PAIR_{}_{}_{}_{}",
+                    key.len(),
+                    key,
+                    value.len(),
+                    value
+                )
+            };
             let error = quote! { mettail_runtime::NativeComparisonFailure::Admission };
             let push_value = emission.push_task_with_error(
-                quote! { #task_enum::#task_variant(value as *const _) },
+                quote! { #task_enum::#value_task(value as *const _) },
                 error.clone(),
             );
             let push_key = emission
@@ -910,7 +949,7 @@ fn unordered_collection_hash_stmts(
                 #push_length;
             }};
         }
-        let helper = emission.map_scheduler(element_cat);
+        let helper = emission.map_scheduler(element_cat, value_cat);
         return quote! { #helper(#coll_expr, stack, reserve)?; };
     }
     match coll_type {
@@ -936,7 +975,7 @@ fn unordered_collection_hash_stmts(
                         .then_with(|| __left_value.cmp(__right_value))
                 });
                 for (__key, __value) in __items.into_iter().rev() {
-                    stack.push(#task_enum::#task_variant(__value as *const _));
+                    stack.push(#task_enum::#value_task(__value as *const _));
                     stack.push(#task_enum::#task_variant(__key as *const _));
                 }
                 stack.push(#task_enum::AbsorbUsize(#coll_expr.len()));
@@ -1017,6 +1056,10 @@ fn checked_hash_fields_supported(fields: &[FieldInfo], language: &LanguageDef) -
                     &field.category,
                     field.coll_type.as_ref().unwrap_or(&CollectionType::HashBag),
                     language,
+                ) && checked_hash_collection_supported(
+                    field.key_category(),
+                    field.coll_type.as_ref().unwrap_or(&CollectionType::HashBag),
+                    language,
                 ))
     })
 }
@@ -1041,9 +1084,12 @@ fn checked_hash_variant_supported(
         | VariantKind::MultiBinder { pre_scope_fields, .. } => {
             checked_hash_fields_supported(pre_scope_fields, language)
         },
-        VariantKind::Collection { element_cat, coll_type, .. }
-        | VariantKind::CollectionLiteral { element_cat, coll_type, .. } => {
+        VariantKind::Collection { element_cat, coll_type, .. } => {
             checked_hash_collection_supported(element_cat, coll_type, language)
+        },
+        VariantKind::CollectionLiteral { element_cat, value_cat, coll_type, .. } => {
+            checked_hash_collection_supported(element_cat, coll_type, language)
+                && checked_hash_collection_supported(value_cat, coll_type, language)
         },
         VariantKind::RecursiveNativeLiteral { .. } => false,
     }
@@ -1094,9 +1140,15 @@ fn generate_hash_variant_arm(
         // ★ #162 — the collection-literal boundary. `Hash::hash(v, state)` on a
         // `&Vec<Proc>` calls `Proc::hash` per element, re-entering this driver by
         // host recursion. See `collection_walk`'s header.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
-            let body =
-                hash_collection_stmts(element_cat, coll_type, &quote! { v }, language, emission);
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
+            let body = hash_collection_stmts(
+                element_cat,
+                value_cat,
+                coll_type,
+                &quote! { v },
+                language,
+                emission,
+            );
             quote! {
                 #category::#label(v) => {
                     #payload_handoff
@@ -1142,8 +1194,14 @@ fn generate_hash_variant_arm(
 
         // ★ #162 — the category-DIRECT collection field, same boundary.
         VariantKind::Collection { label, element_cat, coll_type } => {
-            let body =
-                hash_collection_stmts(element_cat, coll_type, &quote! { coll }, language, emission);
+            let body = hash_collection_stmts(
+                element_cat,
+                element_cat,
+                coll_type,
+                &quote! { coll },
+                language,
+                emission,
+            );
             quote! {
                 #category::#label(coll) => {
                     #payload_handoff
@@ -1413,6 +1471,7 @@ fn hash_arm_stmts(
                 coll_type,
             } => {
                 let collection = hash_collection_stmts(
+                    field.key_category(),
                     &field.category,
                     &coll_type,
                     &quote! { __collection },
@@ -1431,6 +1490,7 @@ fn hash_arm_stmts(
             },
             crate::gen::term_ops::collection_walk::FieldCarrier::Collection { coll_type } => {
                 hash_collection_stmts(
+                    field.key_category(),
                     &field.category,
                     &coll_type,
                     &quote! { #name },
@@ -1862,6 +1922,7 @@ mod tests {
         let cat = format_ident!("Int");
         let label = format_ident!("PCheck");
         let fields = vec![FieldInfo {
+            map_key_category: None,
             category: format_ident!("Guard"),
             is_collection: false,
             coll_type: None,

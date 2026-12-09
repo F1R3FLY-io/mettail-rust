@@ -349,32 +349,35 @@ fn checked_collection_payload<'a>(
     emission: &CloneEmissionNames,
 ) -> Option<(&'a Ident, [FieldInfo; 1])> {
     emission.checked.as_ref()?;
-    match variant {
-        VariantKind::Collection {
-            label,
-            element_cat,
-            coll_type:
-                coll_type @ (CollectionType::Vec | CollectionType::HashBag | CollectionType::HashMap),
-        }
-        | VariantKind::CollectionLiteral {
-            label,
-            element_cat,
-            coll_type:
-                coll_type @ (CollectionType::Vec | CollectionType::HashBag | CollectionType::HashMap),
-        } => Some((
-            label,
-            [FieldInfo {
-                category: element_cat.clone(),
-                is_collection: true,
-                coll_type: Some(coll_type.clone()),
-                is_predicate: false,
-                is_optional: false,
-                opaque_leaf: None,
-                scope: None,
-            }],
-        )),
-        _ => None,
+    let (label, element_cat, value_cat, coll_type) = match variant {
+        VariantKind::Collection { label, element_cat, coll_type } => {
+            (label, element_cat, element_cat, coll_type)
+        },
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
+            (label, element_cat, value_cat, coll_type)
+        },
+        _ => return None,
+    };
+    if !matches!(
+        coll_type,
+        CollectionType::Vec | CollectionType::HashBag | CollectionType::HashMap
+    ) {
+        return None;
     }
+    Some((
+        label,
+        [FieldInfo {
+            map_key_category: matches!(coll_type, CollectionType::HashMap)
+                .then(|| element_cat.clone()),
+            category: value_cat.clone(),
+            is_collection: true,
+            coll_type: Some(coll_type.clone()),
+            is_predicate: false,
+            is_optional: false,
+            opaque_leaf: None,
+            scope: None,
+        }],
+    ))
 }
 
 fn inline_binding_leaf(field: &FieldInfo) -> bool {
@@ -832,15 +835,17 @@ fn generate_visit_arm(
             category,
             label,
             element_cat,
+            element_cat,
             coll_type,
             CollectionSurface::Direct,
             emission,
         ),
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             generate_collection_visit(
                 category,
                 label,
                 element_cat,
+                value_cat,
                 coll_type,
                 CollectionSurface::Literal,
                 emission,
@@ -1097,7 +1102,7 @@ fn vec_child_pushes(
         &CollectionType::Vec,
         &quote! { #source },
         WalkOrder::ReverseForLifo,
-        &|child, _| {
+        &|child, _, _| {
             let push = emission.push_task(
                 quote! {
                     #task_enum::#visit { src: #child as *const _, slot: next_slot }
@@ -1168,11 +1173,25 @@ fn map_child_pushes(
     emission: &CloneEmissionNames,
 ) -> TokenStream {
     let task_enum = &emission.task_enum;
-    let visit = format_ident!("Clone{}", field.category);
-    let push = emission.push_task(
-        quote! { #task_enum::#visit { src: child as *const _, slot: child_slot } },
-        quote! { operation.state() },
-    );
+    let child_push = |category: &Ident, child: TokenStream| {
+        let visit = format_ident!("Clone{}", category);
+        let push = emission.push_task(
+            quote! { #task_enum::#visit { src: #child as *const _, slot: child_slot } },
+            quote! { operation.state() },
+        );
+        quote! {
+            mettail_runtime::reserve_binding_parts(2, 0, 0, reserve)?;
+            if child_slot >= end {
+                return Err(mettail_runtime::BindingFailure::InvalidCollectionInput(
+                    "binding Map scan exceeds its original slot range"));
+            }
+            #push
+            child_slot = child_slot.checked_add(1)
+                .ok_or(mettail_runtime::BindingFailure::SizeOverflow)?;
+        }
+    };
+    let key_push = child_push(field.key_category(), quote! { key });
+    let value_push = child_push(&field.category, quote! { value });
     quote! {{
         mettail_runtime::reserve_binding_parts(2, 1, 0, reserve)?;
         let (start, width) = #range;
@@ -1184,16 +1203,8 @@ fn map_child_pushes(
             (|| -> Result<(), mettail_runtime::BindingFailure<E>> {
                 // Original pair order, then reverse only this paid task batch.
                 mettail_runtime::reserve_binding_parts(4, 3, 0, reserve)?;
-                for child in [key, value] {
-                    mettail_runtime::reserve_binding_parts(2, 0, 0, reserve)?;
-                    if child_slot >= end {
-                        return Err(mettail_runtime::BindingFailure::InvalidCollectionInput(
-                            "binding Map scan exceeds its original slot range"));
-                    }
-                    #push
-                    child_slot = child_slot.checked_add(1)
-                        .ok_or(mettail_runtime::BindingFailure::SizeOverflow)?;
-                }
+                #key_push
+                #value_push
                 Ok(())
             })().map_err(mettail_runtime::NativeComparisonFailure::Admission)
         }).map_err(mettail_runtime::BindingFailure::from)?;
@@ -1501,14 +1512,17 @@ fn generate_scalar_assemble(
             if inline_binding_leaf(field) {
                 return TokenStream::new();
             }
-            let wrap = format_ident!("Wrap{}", field.category);
-            let take = quote! {
+            let take_for = |category: &Ident| {
+                let wrap = format_ident!("Wrap{}", category);
+                quote! {
                 match mettail_runtime::take_binding_slot(results, child_slot,
                     |value| matches!(value, AnyClonedTerm::#wrap(_)), reserve)? {
                     AnyClonedTerm::#wrap(child) => child,
                     _ => unreachable!("checked category discriminant is unchanged during take"),
                 }
+                }
             };
+            let take = take_for(&field.category);
             if required_vec_field(field) {
                 quote! {
                     let #bare = {
@@ -1561,6 +1575,8 @@ fn generate_scalar_assemble(
                 }
             } else if required_map_field(field) {
                 let category = &field.category;
+                let key_category = field.key_category();
+                let key_take = take_for(key_category);
                 quote! {
                     let #bare = {
                         // The existing Vec allowance covers two owned child
@@ -1572,7 +1588,7 @@ fn generate_scalar_assemble(
                             return Err(mettail_runtime::BindingFailure::InvalidCollectionInput(
                                 "binding Map requires complete key/value pairs"));
                         }
-                        std::alloc::Layout::array::<(#category, #category)>(pairs)
+                        std::alloc::Layout::array::<(#key_category, #category)>(pairs)
                             .map_err(|_| mettail_runtime::BindingFailure::SizeOverflow)?;
                         let mut copied = Vec::with_capacity(pairs);
                         for pair in 0..pairs {
@@ -1581,13 +1597,13 @@ fn generate_scalar_assemble(
                                 .ok_or(mettail_runtime::BindingFailure::SizeOverflow)?;
                             let child_slot = start.checked_add(offset)
                                 .ok_or(mettail_runtime::BindingFailure::SizeOverflow)?;
-                            let key = #take;
+                            let key = #key_take;
                             let child_slot = child_slot.checked_add(1)
                                 .ok_or(mettail_runtime::BindingFailure::SizeOverflow)?;
                             let value = #take;
                             copied.push((key, value));
                         }
-                        #category::try_rebuild_map_entries(#name, copied, reserve)?
+                        #key_category::try_rebuild_map_entries(#name, copied, reserve)?
                     };
                 }
             } else if field.is_optional {
@@ -1756,6 +1772,7 @@ fn generate_collection_visit(
     category: &Ident,
     label: &Ident,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     _surface: CollectionSurface,
     emission: &CloneEmissionNames,
@@ -1763,7 +1780,8 @@ fn generate_collection_visit(
     let task_enum = &emission.task_enum;
     let task = format_ident!("Assemble{}_{}", category, label);
     let field = FieldInfo {
-        category: element_cat.clone(),
+        map_key_category: matches!(coll_type, CollectionType::HashMap).then(|| element_cat.clone()),
+        category: value_cat.clone(),
         is_collection: true,
         coll_type: Some(coll_type.clone()),
         is_predicate: false,
@@ -1830,6 +1848,7 @@ fn generate_collection_push(
 ) -> TokenStream {
     let task_enum = &emission.task_enum;
     let visit = format_ident!("Clone{}", field.category);
+    let key_visit = format_ident!("Clone{}", field.key_category());
     let maybe_collection = if optional {
         quote! { #name.as_ref() }
     } else {
@@ -1854,7 +1873,7 @@ fn generate_collection_push(
         },
         CollectionType::HashMap => quote! {
             for (__index, (__key, __value)) in __collection.iter().enumerate() {
-                stack.push(#task_enum::#visit {
+                stack.push(#task_enum::#key_visit {
                     src: __key as *const _,
                     slot: #start + __index * 2,
                 });
@@ -1960,17 +1979,19 @@ fn generate_assemble_arm(
                 category,
                 label,
                 element_cat,
+                element_cat,
                 coll_type,
                 CollectionSurface::Direct,
                 destructure_is_irrefutable,
                 emission,
             ))
         },
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             Some(generate_collection_assemble(
                 category,
                 label,
                 element_cat,
+                value_cat,
                 coll_type,
                 CollectionSurface::Literal,
                 destructure_is_irrefutable,
@@ -2182,6 +2203,7 @@ fn generate_collection_assemble(
     category: &Ident,
     label: &Ident,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     surface: CollectionSurface,
     destructure_is_irrefutable: bool,
@@ -2191,7 +2213,8 @@ fn generate_collection_assemble(
     let task = format_ident!("Assemble{}_{}", category, label);
     let wrap = format_ident!("Wrap{}", category);
     let field = FieldInfo {
-        category: element_cat.clone(),
+        map_key_category: matches!(coll_type, CollectionType::HashMap).then(|| element_cat.clone()),
+        category: value_cat.clone(),
         is_collection: true,
         coll_type: Some(coll_type.clone()),
         is_predicate: false,
@@ -2241,8 +2264,8 @@ fn generate_collection_rebuild(
     source: &TokenStream,
     start: &Ident,
 ) -> TokenStream {
-    let wrap = format_ident!("Wrap{}", field.category);
-    let take = |slot: TokenStream| {
+    let take = |slot: TokenStream, category: &Ident| {
+        let wrap = format_ident!("Wrap{}", category);
         quote! {
             match results[#slot]
                 .take()
@@ -2256,7 +2279,7 @@ fn generate_collection_rebuild(
 
     match field.coll_type.as_ref().unwrap_or(&CollectionType::Vec) {
         CollectionType::Vec => {
-            let value = take(quote! { #start + index });
+            let value = take(quote! { #start + index }, &field.category);
             quote! {{
                 let mut output = Vec::with_capacity(#source.len());
                 for index in 0..#source.len() {
@@ -2266,7 +2289,7 @@ fn generate_collection_rebuild(
             }}
         },
         CollectionType::HashSet => {
-            let value = take(quote! { #start + index });
+            let value = take(quote! { #start + index }, &field.category);
             match surface {
                 // Changed for sole-collection lane (carrier): a declared `HashSet(T)` field is
                 // `mettail_runtime::HashSetLit<T>` in the AST (`gen/types/enums.rs`), which
@@ -2292,7 +2315,7 @@ fn generate_collection_rebuild(
             }
         },
         CollectionType::HashBag => {
-            let value = take(quote! { #start + index });
+            let value = take(quote! { #start + index }, &field.category);
             quote! {{
                 let mut output = mettail_runtime::HashBag::new();
                 for (index, (_source_value, count)) in #source.iter().enumerate() {
@@ -2302,8 +2325,8 @@ fn generate_collection_rebuild(
             }}
         },
         CollectionType::HashMap => {
-            let key = take(quote! { #start + index * 2 });
-            let value = take(quote! { #start + index * 2 + 1 });
+            let key = take(quote! { #start + index * 2 }, field.key_category());
+            let value = take(quote! { #start + index * 2 + 1 }, &field.category);
             quote! {{
                 let mut output = mettail_runtime::HashMapLit::new();
                 for index in 0..#source.len() {
@@ -2313,9 +2336,9 @@ fn generate_collection_rebuild(
             }}
         },
         CollectionType::PathMap => {
-            let set_key = take(quote! { #start + index });
-            let map_key = take(quote! { #start + index * 2 });
-            let map_value = take(quote! { #start + index * 2 + 1 });
+            let set_key = take(quote! { #start + index }, &field.category);
+            let map_key = take(quote! { #start + index * 2 }, &field.category);
+            let map_value = take(quote! { #start + index * 2 + 1 }, &field.category);
             quote! {{
                 match #source.mode() {
                     mettail_runtime::PathMapMode::Empty => mettail_runtime::PathMapLit::Empty,

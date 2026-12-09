@@ -1146,6 +1146,7 @@ mod tests {
         let label = format_ident!("PCheck");
         let fields = vec![
             FieldInfo {
+                map_key_category: None,
                 category: format_ident!("Int"),
                 is_collection: false,
                 coll_type: None,
@@ -1155,6 +1156,7 @@ mod tests {
                 scope: None,
             },
             FieldInfo {
+                map_key_category: None,
                 category: format_ident!("Guard"),
                 is_collection: false,
                 coll_type: None,

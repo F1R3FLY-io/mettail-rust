@@ -23,7 +23,7 @@ const WORK: u64 = 20_000_000;
 const BYTES: usize = 20_000_000;
 
 #[derive(Clone, Debug)]
-enum Record {
+pub(crate) enum Record {
     Text(String),
     Integer(i128),
     Boolean(bool),
@@ -50,7 +50,7 @@ fn text(value: impl Into<String>) -> Record {
     Record::Text(value.into())
 }
 
-fn reflect<C: FnMut() -> bool>(
+pub(crate) fn reflect<C: FnMut() -> bool>(
     value: &Record,
     context: &ReflectedPositionalContext<'_>,
     budget: &mut ReflectedCodecBudget<'_, C>,
@@ -109,7 +109,12 @@ fn term(label: &str, category: &str, context: Vec<RhoValue>, syntax: Vec<RhoValu
     )
 }
 
-fn complete_core(optional: bool, multiple: bool) -> LanguageCoreV1 {
+pub(crate) fn complete_core(optional: bool, multiple: bool) -> LanguageCoreV1 {
+    value_to_language_core(&complete_value(optional, multiple))
+        .expect("original canonical declarations produce complete layouts")
+}
+
+pub(crate) fn complete_value(optional: bool, multiple: bool) -> RhoValue {
     let binder = |many| {
         tag(
             if many { "binders" } else { "binder" },
@@ -200,8 +205,7 @@ fn complete_core(optional: bool, multiple: bool) -> LanguageCoreV1 {
         .into_iter()
         .collect(),
     );
-    value_to_language_core(&value)
-        .expect("original canonical declarations produce complete layouts")
+    value
 }
 
 struct GuestHost(RuntimeCapabilityKey);
@@ -243,7 +247,7 @@ fn install_complete(core: &LanguageCoreV1) -> Arc<InstalledLanguage> {
         .unwrap()
 }
 
-fn authored(installed: &InstalledLanguage, label: &str) -> u32 {
+pub(crate) fn authored(installed: &InstalledLanguage, label: &str) -> u32 {
     let image = installed.semantic_image().unwrap();
     image
         .stored_layouts
@@ -255,7 +259,7 @@ fn authored(installed: &InstalledLanguage, label: &str) -> u32 {
         .unwrap() as u32
 }
 
-fn generated(
+pub(crate) fn generated(
     installed: &InstalledLanguage,
     role: StoredLayoutRole,
     home: &str,
@@ -268,19 +272,19 @@ fn generated(
     }).unwrap() as u32
 }
 
-fn outer(layout: u32, children: Vec<Record>) -> Record {
+pub(crate) fn outer(layout: u32, children: Vec<Record>) -> Record {
     Record::Stored(ReflectedStoredField::Outer { layout }, children)
 }
 
-fn scope(multiple: bool, arity: u32, body: Record) -> Record {
+pub(crate) fn scope(multiple: bool, arity: u32, body: Record) -> Record {
     Record::Stored(ReflectedStoredField::Scope { multiple, arity }, vec![body])
 }
 
-fn bound(depth: u32, slot: u32) -> Record {
+pub(crate) fn bound(depth: u32, slot: u32) -> Record {
     Record::Stored(ReflectedStoredField::Bound { depth, slot }, Vec::new())
 }
 
-fn holder(
+pub(crate) fn holder(
     installed: &InstalledLanguage,
     optional: bool,
     present: bool,
@@ -338,7 +342,7 @@ fn holder(
     )
 }
 
-fn round_trip<C: FnMut() -> bool>(
+pub(crate) fn round_trip<C: FnMut() -> bool>(
     adapter: &InstalledFltAdapter<'_>,
     source: &Par,
     sort: TheorySortId,
@@ -356,7 +360,7 @@ fn round_trip<C: FnMut() -> bool>(
     input
 }
 
-fn free_record(sort: TheorySortId, variable: &FreeVar<String>) -> Record {
+pub(crate) fn free_record(sort: TheorySortId, variable: &FreeVar<String>) -> Record {
     Record::Stored(
         ReflectedStoredField::Free { sort },
         vec![
@@ -373,7 +377,7 @@ fn range(value: FltSourceRange) -> Record {
     )
 }
 
-fn guest_record(value: &FltNode) -> Record {
+pub(crate) fn guest_record(value: &FltNode) -> Record {
     let selector = match &value.selector.0 {
         Var::Free(variable) => record(
             StoredPayloadTag::SelectorFree,
@@ -436,7 +440,12 @@ fn guest_record(value: &FltNode) -> Record {
     )
 }
 
-fn guest_fixture(prefix: &str, typed: bool, repetitions: usize, position: usize) -> FltNode {
+pub(crate) fn guest_fixture(
+    prefix: &str,
+    typed: bool,
+    repetitions: usize,
+    position: usize,
+) -> FltNode {
     let mut body = String::new();
     let mut pieces = Vec::new();
     if !prefix.is_empty() {
@@ -486,7 +495,7 @@ fn argument(value: &PredArg) -> Record {
     }
 }
 
-fn predicate(value: &BehavioralPred) -> Record {
+pub(crate) fn predicate(value: &BehavioralPred) -> Record {
     use BehavioralPred as P;
     match value {
         P::RelationQuery { relation_name, args, negated } => record(

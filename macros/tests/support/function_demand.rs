@@ -311,6 +311,10 @@ fn assert_consumer_agreement(language: &LanguageDef) {
                 .any(|ty| ty.name == item.ident && ty.admits_variables())
         {
             expected_surface.push(format!("Lam{result}"));
+            // `59aef7e1` appends `MLam{home}` after every `Lam` row, under the same
+            // binder gate (`prattail/src/wpda_rule_analysis/synthetic.rs`,
+            // `SynthesisPhase::MultipleLambdas`).
+            expected_surface.push(format!("MLam{result}"));
         }
         let actual_surface: Vec<_> = surface[index]
             .iter()
@@ -336,6 +340,7 @@ fn assert_consumer_agreement(language: &LanguageDef) {
                 .iter()
                 .any(|ty| ty.name == item.ident && ty.admits_variables());
         assert_eq!(rules.contains(&format!("Lam{result}")), home);
+        assert_eq!(rules.contains(&format!("MLam{result}")), home);
     }
 }
 

@@ -405,7 +405,9 @@ where
                         WpdaStepAction::Push {
                             // GEN-1 goal-gate G2 (2026-06-28): strict GOAL =
                             // the kv-collection value element's category.
-                            symbol: StackSymbolV2::category_entry_goal(element_src_idx),
+                            symbol: StackSymbolV2::category_entry_goal(
+                                __spec.value_src_idx.unwrap_or(element_src_idx),
+                            ),
                             weight: lex_w(0.0, *result_src_idx, *rule_idx),
                             new_state: WpdaState::PrefixDispatch { pos: _pos, cur_bp: 0 },
                         }

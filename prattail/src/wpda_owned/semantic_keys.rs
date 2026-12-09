@@ -34,6 +34,7 @@ struct SourceAuthority {
     head: Option<RuntimeSourceHead>,
     production: Option<ProductionId>,
     authored: Option<AuthoredRuleId>,
+    collection_categories: Option<(CategoryId, CategoryId)>,
 }
 
 enum Task<'value> {
@@ -89,10 +90,51 @@ impl OwnedSemanticKeys {
                             head: Some(RuntimeSourceHead::Constructor(production.constructor)),
                             production: Some(production.id),
                             authored: production.authored,
+                            collection_categories: None,
                         }
                     },
                     AuthoredRuleOrigin::Synthetic => {
+                        let mut collection_categories = None;
                         let head = match payload.synthetic_role? {
+                            SyntheticRole::Collection => {
+                                let home = roster.categories.get(category)?.category;
+                                let grammar = source.session().grammar();
+                                let declaration = grammar
+                                    .categories
+                                    .get(home.0 as usize)
+                                    .filter(|entry| entry.id == home)?;
+                                let mettail_grammar_core::Carrier::Collection(carrier) =
+                                    &declaration.carrier
+                                else {
+                                    return None;
+                                };
+                                let [field] = row.fields.as_slice() else {
+                                    return None;
+                                };
+                                if field.optional
+                                    || !matches!(field.kind, SourceSemanticFieldKind::Collection { kind, .. } if kind == carrier.kind)
+                                {
+                                    return None;
+                                }
+                                if carrier.kind == CollectionKind::Map {
+                                    collection_categories = Some((
+                                        grammar
+                                            .categories
+                                            .iter()
+                                            .find(|entry| entry.name == carrier.key)?
+                                            .id,
+                                        grammar
+                                            .categories
+                                            .iter()
+                                            .find(|entry| {
+                                                Some(entry.name.as_str())
+                                                    == carrier.value.as_deref()
+                                            })?
+                                            .id,
+                                    ));
+                                }
+                                Some(RuntimeSourceHead::Collection { kind: carrier.kind })
+                            },
                             SyntheticRole::Apply => {
                                 let SourceSemanticFieldKind::Term(domain) = row.fields.get(1)?.kind
                                 else {
@@ -124,7 +166,12 @@ impl OwnedSemanticKeys {
                             },
                             _ => None,
                         };
-                        SourceAuthority { head, production: None, authored: None }
+                        SourceAuthority {
+                            head,
+                            production: None,
+                            authored: None,
+                            collection_categories,
+                        }
                     },
                 };
                 authority.insert(coordinate, entry);
@@ -309,25 +356,41 @@ impl OwnedSemanticKeys {
 enum ClosedExpectation {
     Category(CategoryId),
     Field(SourceSemanticField),
-    Pair(CategoryId),
+    Pair(CategoryId, CategoryId),
+    NativeCollection(SourceSemanticField, CategoryId),
 }
 
 enum ClosedFields<'a> {
-    Source(&'a [SourceSemanticField]),
+    Source {
+        fields: &'a [SourceSemanticField],
+        collection_categories: Option<(CategoryId, CategoryId)>,
+    },
     Flat(&'a [SemanticField]),
 }
 
 impl ClosedFields<'_> {
     fn len(&self) -> usize {
         match self {
-            Self::Source(fields) => fields.len(),
+            Self::Source { fields, .. } => fields.len(),
             Self::Flat(fields) => fields.len(),
         }
     }
 
     fn get(&self, index: usize) -> Option<ClosedExpectation> {
         match self {
-            Self::Source(fields) => fields.get(index).copied().map(ClosedExpectation::Field),
+            Self::Source { fields, collection_categories } => {
+                fields.get(index).copied().map(|mut field| {
+                    if let Some((key, value)) = collection_categories {
+                        let SourceSemanticFieldKind::Collection { kind, .. } = field.kind else {
+                            unreachable!()
+                        };
+                        field.kind = SourceSemanticFieldKind::Collection { category: *key, kind };
+                        ClosedExpectation::NativeCollection(field, *value)
+                    } else {
+                        ClosedExpectation::Field(field)
+                    }
+                })
+            },
             Self::Flat(fields) => fields.get(index).map(|field| {
                 ClosedExpectation::Field(SourceSemanticField {
                     optional: false,
@@ -360,12 +423,14 @@ enum ClosedFrameKind<'a> {
     },
     Collection {
         category: CategoryId,
+        value_category: CategoryId,
         kind: CollectionKind,
         remaining: usize,
         entries: Vec<ClosedKey>,
     },
     Pair {
         category: CategoryId,
+        value_category: CategoryId,
         remaining: usize,
         keys: Vec<ContentKey>,
     },
@@ -382,15 +447,23 @@ impl ClosedFrame<'_> {
         match &self.kind {
             ClosedFrameKind::Fields { fields, next } => fields.get(*next),
             ClosedFrameKind::Children { expected, remaining } if *remaining > 0 => Some(*expected),
-            ClosedFrameKind::Collection { category, kind, remaining, .. } if *remaining > 0 => {
-                Some(if *kind == CollectionKind::Map {
-                    ClosedExpectation::Pair(*category)
+            ClosedFrameKind::Collection {
+                category,
+                value_category,
+                kind,
+                remaining,
+                ..
+            } if *remaining > 0 => Some(if *kind == CollectionKind::Map {
+                ClosedExpectation::Pair(*category, *value_category)
+            } else {
+                ClosedExpectation::Category(*category)
+            }),
+            ClosedFrameKind::Pair { category, value_category, remaining, .. } if *remaining > 0 => {
+                Some(ClosedExpectation::Category(if *remaining == 2 {
+                    *category
                 } else {
-                    ClosedExpectation::Category(*category)
-                })
-            },
-            ClosedFrameKind::Pair { category, remaining, .. } if *remaining > 0 => {
-                Some(ClosedExpectation::Category(*category))
+                    *value_category
+                }))
             },
             _ => None,
         }
@@ -563,13 +636,25 @@ impl OwnedSemanticKeys {
     ) -> Result<ClosedFrame<'_>, ContentKeyCacheError> {
         let invalid = ContentKeyCacheError::ConstructionInvariant;
         let mut key = SemanticKeyBuilder::with_max_bytes(limit);
+        let (expected, collection_value) = match expected {
+            ClosedExpectation::NativeCollection(field, value_category) => {
+                (ClosedExpectation::Field(field), Some(value_category))
+            },
+            expected => (expected, None),
+        };
         let category = match expected {
-            ClosedExpectation::Pair(category) => {
+            ClosedExpectation::NativeCollection(..) => unreachable!(),
+            ClosedExpectation::Pair(category, value_category) => {
                 if !matches!(value, RuntimeSourceViewValue::Sequence(2)) {
                     return Err(invalid);
                 }
                 return Ok(ClosedFrame {
-                    kind: ClosedFrameKind::Pair { category, remaining: 2, keys: Vec::new() },
+                    kind: ClosedFrameKind::Pair {
+                        category,
+                        value_category,
+                        remaining: 2,
+                        keys: Vec::new(),
+                    },
                     key,
                 });
             },
@@ -656,6 +741,7 @@ impl OwnedSemanticKeys {
                     ) {
                         ClosedFrameKind::Collection {
                             category,
+                            value_category: collection_value.unwrap_or(category),
                             kind,
                             remaining: length,
                             entries: Vec::new(),
@@ -712,7 +798,14 @@ impl OwnedSemanticKeys {
                         .source_rules
                         .get(&coordinate)
                         .ok_or_else(|| invalid.clone())?;
-                    (ClosedFields::Source(&row.fields), row.local_tag, row.transparent)
+                    (
+                        ClosedFields::Source {
+                            fields: &row.fields,
+                            collection_categories: authority.collection_categories,
+                        },
+                        row.local_tag,
+                        row.transparent,
+                    )
                 } else {
                     let RuntimeSourceHead::Constructor(constructor) = head else {
                         return Err(invalid);

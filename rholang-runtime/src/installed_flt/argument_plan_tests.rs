@@ -739,6 +739,56 @@ proptest! {
         for index in 0..repeats { duplicate_pair(&mut core, index % 2 == 0); }
         complete_source_layouts(&mut core);
         let installed = install_binding_core(&core);
+        // Added on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). The installed language retains its
+        // argument plans, so the sweep after this block covers the binding index only. This block
+        // keeps the first-refusal checks of the plan construction, through a direct call.
+        {
+            let image = installed.semantic_image().expect("installed semantic image");
+            let constructors: Vec<_> = image.constructors.iter()
+                .zip(&installed.language_core().theory.constructors)
+                .map(|(signature, source)| InstalledFltConstructor { signature, label: &source.name })
+                .collect();
+            let mut work = 7;
+            let mut calls = 0;
+            let mut counter = || { calls += 1; false };
+            let mut measured = ReflectedCodecBudget::new(&mut work, WORK, BYTES, &mut counter);
+            let plans = super::argument_plan::build_plans(&installed, &constructors, &mut measured)
+                .expect("complete plan construction");
+            prop_assert!(plans.iter().any(Option::is_some));
+            let plan_bytes = BYTES - measured.finish();
+            let plan_work = work;
+            prop_assert!(calls > 0 && plan_bytes > 0 && plan_work > 7);
+            let mut cancel = || false;
+            let mut work = 7;
+            let mut exact = ReflectedCodecBudget::new(&mut work, plan_work, plan_bytes, &mut cancel);
+            super::argument_plan::build_plans(&installed, &constructors, &mut exact)
+                .expect("plan construction at its exact allowance");
+            prop_assert_eq!(exact.remaining_bytes(), 0);
+            prop_assert_eq!(exact.work_used(), plan_work);
+            for (work_limit, bytes, expected) in [
+                (plan_work - 1, plan_bytes, DynamicReflectionError::WorkLimit),
+                (plan_work, plan_bytes - 1, DynamicReflectionError::PayloadByteLimit),
+            ] {
+                let mut work = 7;
+                let mut budget = ReflectedCodecBudget::new(&mut work, work_limit, bytes, &mut cancel);
+                match super::argument_plan::build_plans(&installed, &constructors, &mut budget) {
+                    Err(InstalledFltBindingError::Resource(actual)) => prop_assert_eq!(actual, expected),
+                    _ => return Err(TestCaseError::fail("partial plan must not publish")),
+                }
+                prop_assert!(budget.work_used() >= 7 && budget.work_used() <= work_limit);
+            }
+            for stop in [1, seed % calls + 1, calls] {
+                let mut count = 0;
+                let mut cancelled = || { count += 1; count == stop };
+                let mut work = 7;
+                let mut budget = ReflectedCodecBudget::new(&mut work, plan_work, plan_bytes, &mut cancelled);
+                prop_assert!(matches!(super::argument_plan::build_plans(&installed, &constructors, &mut budget),
+                    Err(InstalledFltBindingError::Resource(DynamicReflectionError::Cancelled))));
+                prop_assert!(budget.work_used() >= 7 && budget.work_used() <= plan_work);
+                budget.finish();
+                prop_assert_eq!(count, stop);
+            }
+        }
         let mut work = 7;
         let mut calls = 0;
         let mut counter = || { calls += 1; false };

@@ -219,18 +219,30 @@ fn original_projection_class5_exclusion_only_sees_sole_top_level_collection() {
             expected,
         );
     }
-    // Map(K,V) is a separate AST variant and is not in the Class-5 exclusion.
+    // Changed on 2026-12-09 (F1R3Lang M1 gate G1, repair b). Map(K,V) is a separate AST variant.
+    // A declared map now keeps that type, and `classify_collection` claims a sole top-level map
+    // rule of the Class-5 shape as `SimpleMap`. The Class-5 exclusion therefore covers that rule,
+    // as it covers a sole top-level collection. The model is `class5_excluded` in
+    // `BinderRuleProjection.v`. Before this change the exclusion did not cover a map, and this
+    // test required the binder shape for the top-level rule. A map below an Optional parameter
+    // is not excluded and keeps that shape.
     let map = TypeExpr::Map {
         key: Box::new(base("Name")),
         value: Box::new(base("Name")),
     };
+    let syntax = vec![literal("["), sep("xs"), literal("]")];
+    assert!(classify_binder_in(
+        &rule(vec![simple("xs", map.clone())], syntax.clone()),
+        &language()
+    )
+    .is_none());
     let mut expected = shape(
         vec![collection_position("Name", "]", 0, Some(":"))],
         vec![drain("Name", CollectionType::HashMap)],
     );
     expected.param_cats = vec!["Name".to_string()];
     assert_shape(
-        &rule(vec![simple("xs", map)], vec![literal("["), sep("xs"), literal("]")]),
+        &rule(vec![TermParam::Optional { params: vec![simple("xs", map)] }], syntax),
         expected,
     );
 }

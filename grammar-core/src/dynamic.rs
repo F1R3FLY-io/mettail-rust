@@ -909,6 +909,11 @@ enum SemanticFlatNodeV1 {
     },
     GuestBody(Vec<u8>),
     Predicate(Vec<u8>),
+    CollectionLiteral {
+        category: CategoryId,
+        kind: CollectionKind,
+        children: u32,
+    },
 }
 
 impl SemanticFlatValueV1 {
@@ -974,13 +979,25 @@ impl SemanticFlatValueV1 {
                 constructor,
                 children: u32::try_from(fields).unwrap_or(u32::MAX),
             },
+            V::Term {
+                category,
+                head: RuntimeSourceHead::Collection { kind },
+                fields,
+                ..
+            } => SemanticFlatNodeV1::CollectionLiteral {
+                category,
+                kind,
+                children: u32::try_from(fields).unwrap_or(u32::MAX),
+            },
             V::Term { category, head, fields, .. } => {
                 let (role, domain) = match head {
                     RuntimeSourceHead::Apply { domain } => (0, domain),
                     RuntimeSourceHead::MApply { domain } => (1, domain),
                     RuntimeSourceHead::Lam { domain } => (2, domain),
                     RuntimeSourceHead::MLam { domain } => (3, domain),
-                    RuntimeSourceHead::Constructor(_) => unreachable!(),
+                    RuntimeSourceHead::Constructor(_) | RuntimeSourceHead::Collection { .. } => {
+                        unreachable!()
+                    },
                 };
                 SemanticFlatNodeV1::Synthetic {
                     category,

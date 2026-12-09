@@ -95,6 +95,7 @@ fn unsupported_checked_shapes_refuse_without_ordinary_assembly() {
         });
     }
     let optional_bag = FieldInfo {
+        map_key_category: None,
         category: category.clone(),
         is_collection: true,
         coll_type: Some(CollectionType::HashBag),

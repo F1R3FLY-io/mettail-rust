@@ -379,6 +379,46 @@ impl<'a> ReflectedPositionalContext<'a> {
         ))
     }
 
+    /// Assemble one hole-bearing receive-pattern node over already reflected
+    /// children: the node `reflect_flt_pattern` gives a template node above a
+    /// hole. A pattern node is not a value, so its ground bit is false, and it
+    /// keeps no free-name metadata. It is charged as `assemble` is, except
+    /// that its marker slot holds a wildcard instead of a marker tag.
+    pub fn assemble_pattern<C: FnMut() -> bool>(
+        &self,
+        label: &str,
+        children: Vec<(Par, bool)>,
+        budget: &mut ReflectedCodecBudget<'_, C>,
+    ) -> Result<(Par, bool), DynamicReflectionError> {
+        let planning_work = children
+            .len()
+            .checked_add(label.len())
+            .and_then(|units| units.checked_add(1))
+            .ok_or(DynamicReflectionError::WorkLimit)?;
+        budget.charge(planning_work, 0)?;
+        let marked = crate::is_marked_object_label(label);
+        let scalar_bytes = reflected_tag_payload_bytes(self.fingerprint.len(), label.len())?;
+        let element_slots = children
+            .len()
+            .checked_add(2)
+            .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+        // Element-buffer slots, the tag unforgeable, the wildcard, outer expression.
+        let bytes = element_slots
+            .checked_add(2 + usize::from(marked))
+            .and_then(|slots| slots.checked_mul(4))
+            .and_then(|slots| slots.checked_add(scalar_bytes))
+            .ok_or(DynamicReflectionError::PayloadByteLimit)?;
+        budget.charge(bytes, bytes)?;
+        let mut elements = Vec::new();
+        elements
+            .try_reserve_exact(element_slots)
+            .map_err(|_| DynamicReflectionError::AllocationFailed)?;
+        let children = children.into_iter().map(|(child, _)| child);
+        let node =
+            crate::rho_net_flt::assemble_pattern_node(label, children, self.fingerprint, elements);
+        Ok((node, false))
+    }
+
     /// Observe a single closed positional head, retaining the original child
     /// slice. `None` means no strict view was established, not category membership
     /// or a complete semantic rejection. Child sorts are checked by the adapter.

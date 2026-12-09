@@ -34,6 +34,8 @@ use models::rhoapi::Par;
 
 mod argument_plan;
 mod argument_types;
+mod source_publication;
+pub(crate) use source_publication::SourcePublicationError;
 
 /// Logical payload schedule over 32-bit declaration coordinates, independent
 /// of host pointer size. This is not a wire encoding or physical allocation
@@ -95,7 +97,47 @@ pub(crate) struct InstalledFltBindings<'a> {
     sort_to_category: Vec<Option<&'a Category>>,
     constructors: Vec<InstalledFltConstructor<'a>>,
     forward: HashMap<(TheorySortId, &'a str), TheoryConstructorId>,
-    argument_plans: Vec<Option<argument_plan::InstalledArgumentPlan>>,
+    argument_plans: std::sync::Arc<InstalledArgumentPlans>,
+}
+
+type InstalledArgumentPlans = Vec<Option<argument_plan::InstalledArgumentPlan>>;
+
+/// The artifact that this module derives once from an installed language and retains with it.
+struct InstalledFltPreparation {
+    argument_plans: Result<std::sync::Arc<InstalledArgumentPlans>, InstalledFltBindingError>,
+}
+
+/// Returns the argument plans of the installed language. The first use builds them.
+///
+/// The plans are a function of the immutable installed language. Their construction observes
+/// each authored action of the grammar. Backend preparation admitted that observation once,
+/// as the action observation tariff, so the construction has no limit of its own. An operation
+/// borrows the result and pays no part of the construction. The charges and the cancellation
+/// polls of an operation are therefore equal for the first use and for each later use.
+fn prepared_argument_plans(
+    installed: &InstalledLanguage,
+    constructors: &[InstalledFltConstructor<'_>],
+) -> Result<std::sync::Arc<InstalledArgumentPlans>, InstalledFltBindingError> {
+    if let Some(preparation) = installed.derived_artifact::<InstalledFltPreparation>() {
+        return preparation.argument_plans.clone();
+    }
+    let mut work = 0;
+    let mut never_cancelled = || false;
+    let mut budget =
+        ReflectedCodecBudget::new(&mut work, u64::MAX, usize::MAX, &mut never_cancelled);
+    match argument_plan::build_plans(installed, constructors, &mut budget) {
+        // A resource refusal is a condition of one attempt, not a property of the language.
+        // The installed language does not retain it, and the next use builds again.
+        Err(InstalledFltBindingError::Resource(error)) => {
+            Err(InstalledFltBindingError::Resource(error))
+        },
+        argument_plans => installed
+            .retain_derived_artifact(std::sync::Arc::new(InstalledFltPreparation {
+                argument_plans: argument_plans.map(std::sync::Arc::new),
+            }))
+            .argument_plans
+            .clone(),
+    }
 }
 
 fn check_stored_field_shape<C: FnMut() -> bool>(
@@ -391,7 +433,10 @@ impl<'a> InstalledFltBindings<'a> {
             }
             constructors.push(InstalledFltConstructor { signature, label: &source.name });
         }
-        let argument_plans = argument_plan::build_plans(installed, &constructors, budget)?;
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). The installed language retains
+        // its argument plans, and each operation borrows them. Before this change each operation
+        // built the plans and paid the whole action observation tariff from its own budget.
+        let argument_plans = prepared_argument_plans(installed, &constructors)?;
         check_stored_layout_bindings(installed, image, &argument_plans, budget)?;
         Ok(Self {
             image,
@@ -2782,7 +2827,7 @@ mod optional_grammar_tests;
 mod argument_plan_tests;
 
 #[cfg(test)]
-mod stored_field_tests;
+pub(crate) mod stored_field_tests;
 
 #[cfg(test)]
-mod complete_stored_tests;
+pub(crate) mod complete_stored_tests;

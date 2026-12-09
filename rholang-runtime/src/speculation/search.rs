@@ -910,7 +910,7 @@ pub struct LevelReport {
 
 impl<'sandbox> Explorer<'sandbox> {
     /// An explorer over `sandbox` in the default mode
-    /// ([`TraceMode::DistinctConfigurations`]).
+    /// ([`TraceMode::IndependenceReduced`]).
     pub fn new(sandbox: &'sandbox SpeculativeSandbox) -> Self {
         Explorer {
             sandbox,

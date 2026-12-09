@@ -212,6 +212,14 @@ impl AuthoredNormalizationSession {
                         kind,
                         element: CategoryName::Spelling(element),
                     },
+                    SyntheticParam::Simple {
+                        name,
+                        ty: SyntheticType::Map { key, value },
+                    } => ParamRecipe::Map {
+                        name,
+                        key: CategoryName::Spelling(key),
+                        value: CategoryName::Spelling(value),
+                    },
                     SyntheticParam::Abstraction { binder, body, domain, codomain } => {
                         ParamRecipe::Abstraction {
                             binder,
@@ -444,6 +452,17 @@ impl AuthoredNormalizationSession {
                     )?);
                     AuthoredParam::MultiAbstraction { binder, body, ty }
                 },
+                ParamRecipe::Map { name, key, value } => {
+                    let name = self.intern(name, admit)?;
+                    let key = self.resolve_category(key, admit)?;
+                    let value = self.resolve_category(value, admit)?;
+                    let key = self.base(key, admit)?;
+                    let value = self.base(value, admit)?;
+                    let ty = AuthoredTypeId(
+                        self.append(AuthoredNode::Type(AuthoredType::Map { key, value }), admit)?,
+                    );
+                    AuthoredParam::Simple { name, ty }
+                },
                 ParamRecipe::Collection { name, kind, element } => {
                     let name = self.intern(name, admit)?;
                     let element = self.resolve_category(element, admit)?;
@@ -575,6 +594,11 @@ enum CategoryName {
 }
 
 enum ParamRecipe {
+    Map {
+        name: String,
+        key: CategoryName,
+        value: CategoryName,
+    },
     Simple {
         name: String,
         category: CategoryName,

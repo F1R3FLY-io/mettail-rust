@@ -6,8 +6,8 @@
 
 use mettail_ast::types::CollectionType;
 
-pub mod traversal;
 pub mod scope_categories;
+pub mod traversal;
 
 /// Build the original unary-prefix map over the original per-category rule rows.
 ///

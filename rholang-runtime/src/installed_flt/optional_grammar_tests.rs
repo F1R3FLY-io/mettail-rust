@@ -112,7 +112,11 @@ proptest! {
         prop_assert_eq!(plans.len(), constructors.len());
         prop_assert!(plans.iter().any(Option::is_some));
         let plan_bytes = 1_000_000 - plan_budget.finish();
-        let exact = index_bytes + plan_bytes;
+        // Changed on 2026-12-09 (F1R3Lang M1 gate G1, cluster A). The installed language retains
+        // its argument plans, so an operation reserves only the index. A direct plan construction
+        // stays charged. Before this change the plan reservation was part of each operation.
+        prop_assert!(plan_bytes > 0);
+        let exact = index_bytes;
         let mut work = 7;
         let mut calls = 0;
         let mut cancel = || { calls += 1; false };

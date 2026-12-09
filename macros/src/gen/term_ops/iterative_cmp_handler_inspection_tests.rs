@@ -123,6 +123,7 @@ fn unordered_inspection_schedules_original_rosters_not_comparator_execution() {
     for kind in [CollectionType::HashBag, CollectionType::HashMap] {
         let tokens = inspect_unordered_collection_stmts(
             &format_ident!("Proc"),
+            &format_ident!("Proc"),
             &kind,
             &quote! { left },
             &quote! { right },

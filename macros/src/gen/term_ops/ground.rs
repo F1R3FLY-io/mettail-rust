@@ -114,7 +114,7 @@
 //! now takes.
 
 use crate::gen::term_ops::collection_walk::{
-    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, WalkOrder,
+    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, SubtermPosition, WalkOrder,
 };
 use mettail_ast::language::LanguageDef;
 use mettail_ast::types::CollectionType;
@@ -326,10 +326,19 @@ fn generate_ground_arm(
         // treated as a finished value, so a false `true` licenses downstream code to
         // skip work that was actually required, and it does so silently. A false
         // `false` would merely cost a redundant descent.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type }
+        VariantKind::CollectionLiteral { label, element_cat, coll_type, .. }
         | VariantKind::Collection { label, element_cat, coll_type } => {
-            let pushes =
-                collection_element_pushes(element_cat, coll_type, &quote! { coll }, language);
+            let value_cat = match variant {
+                VariantKind::CollectionLiteral { value_cat, .. } => value_cat,
+                _ => element_cat,
+            };
+            let pushes = collection_element_pushes(
+                element_cat,
+                value_cat,
+                coll_type,
+                &quote! { coll },
+                language,
+            );
             quote! {
                 #category::#label(coll) => {
                     #pushes
@@ -379,14 +388,19 @@ fn generate_ground_arm(
 /// container mode and contributes no value position for a set entry.
 fn collection_element_pushes(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     coll_expr: &TokenStream,
     language: &LanguageDef,
 ) -> TokenStream {
     match plan_for(element_cat, coll_type, OrderSensitivity::OrderAgnostic, language) {
         CollectionPlan::PerElement { element_cat, coll_type } => {
-            let task_variant = format_ident!("Ground{}", element_cat);
-            for_each_subterm(&coll_type, coll_expr, WalkOrder::Forward, &|elem, _| {
+            for_each_subterm(&coll_type, coll_expr, WalkOrder::Forward, &|elem, _, position| {
+                let category = match position {
+                    SubtermPosition::Key => &element_cat,
+                    SubtermPosition::Value | SubtermPosition::Element => value_cat,
+                };
+                let task_variant = format_ident!("Ground{}", category);
                 quote! {
                     stack.push(GroundTask::#task_variant(#elem as *const _));
                 }
@@ -431,8 +445,13 @@ fn field_ground_pushes(field: &FieldInfo, name: &Ident, language: &LanguageDef) 
             // Phase 4 #3 (2026-05-12): Optional-Collection — `None` is trivially
             // ground; `Some(c)` is ground iff every element is.
             let coll_type = field.coll_type.clone().unwrap_or(CollectionType::HashBag);
-            let inner =
-                collection_element_pushes(&field.category, &coll_type, &quote! { __c }, language);
+            let inner = collection_element_pushes(
+                field.key_category(),
+                &field.category,
+                &coll_type,
+                &quote! { __c },
+                language,
+            );
             return quote! {
                 if let Some(__c) = #name.as_ref() {
                     #inner
@@ -449,7 +468,13 @@ fn field_ground_pushes(field: &FieldInfo, name: &Ident, language: &LanguageDef) 
     }
     if field.is_collection {
         let coll_type = field.coll_type.clone().unwrap_or(CollectionType::HashBag);
-        return collection_element_pushes(&field.category, &coll_type, &quote! { #name }, language);
+        return collection_element_pushes(
+            field.key_category(),
+            &field.category,
+            &coll_type,
+            &quote! { #name },
+            language,
+        );
     }
     let task_variant = format_ident!("Ground{}", field.category);
     quote! {
@@ -531,9 +556,14 @@ mod tests {
     fn collection_ground_hashmap_pushes_both_keys_and_values() {
         let language = crate::gen::collection_literal_language_for_tests();
         let proc = format_ident!("Proc");
-        let generated =
-            collection_element_pushes(&proc, &CollectionType::HashMap, &quote! { coll }, &language)
-                .to_string();
+        let generated = collection_element_pushes(
+            &proc,
+            &proc,
+            &CollectionType::HashMap,
+            &quote! { coll },
+            &language,
+        )
+        .to_string();
         assert_eq!(
             generated.matches("GroundProc").count(),
             2,
@@ -549,9 +579,14 @@ mod tests {
     fn collection_ground_hashbag_pushes_the_element_not_the_count() {
         let language = crate::gen::collection_literal_language_for_tests();
         let proc = format_ident!("Proc");
-        let generated =
-            collection_element_pushes(&proc, &CollectionType::HashBag, &quote! { coll }, &language)
-                .to_string();
+        let generated = collection_element_pushes(
+            &proc,
+            &proc,
+            &CollectionType::HashBag,
+            &quote! { coll },
+            &language,
+        )
+        .to_string();
         assert_eq!(
             generated.matches("GroundProc").count(),
             1,
@@ -576,7 +611,7 @@ mod tests {
             CollectionType::PathMap,
         ] {
             let generated =
-                collection_element_pushes(&proc, &coll_type, &quote! { coll }, &language)
+                collection_element_pushes(&proc, &proc, &coll_type, &quote! { coll }, &language)
                     .to_string();
             assert!(
                 generated.contains("GroundProc"),
@@ -591,9 +626,14 @@ mod tests {
     fn a_pathmap_checks_the_key_always_and_the_value_only_when_set() {
         let language = crate::gen::collection_literal_language_for_tests();
         let proc = format_ident!("Proc");
-        let generated =
-            collection_element_pushes(&proc, &CollectionType::PathMap, &quote! { coll }, &language)
-                .to_string();
+        let generated = collection_element_pushes(
+            &proc,
+            &proc,
+            &CollectionType::PathMap,
+            &quote! { coll },
+            &language,
+        )
+        .to_string();
         assert_eq!(
             generated.matches("GroundProc").count(),
             2,
@@ -620,6 +660,7 @@ mod tests {
         let language = crate::gen::collection_literal_language_for_tests();
         let leaf = FieldInfo {
             category: format_ident!("Proc"),
+            map_key_category: None,
             is_collection: false,
             coll_type: None,
             is_predicate: false,

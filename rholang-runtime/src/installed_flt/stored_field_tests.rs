@@ -19,11 +19,11 @@ use crate::language_install::tests::{install_binding_core, pair_value};
 const WORK: u64 = 20_000_000;
 const BYTES: usize = 20_000_000;
 
-pub(super) fn limits() -> SemanticInputLimits {
+pub(crate) fn limits() -> SemanticInputLimits {
     SemanticInputLimits { work: WORK, nodes: 10_000, bytes: BYTES }
 }
 
-pub(super) fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId {
+pub(crate) fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId {
     TheorySortId(
         installed
             .language_core()
@@ -35,11 +35,11 @@ pub(super) fn sort_id(installed: &InstalledLanguage, name: &str) -> TheorySortId
     )
 }
 
-pub(super) fn owner(installed: &InstalledLanguage) -> String {
+pub(crate) fn owner(installed: &InstalledLanguage) -> String {
     crate::language_install::grammar_fingerprint_label(installed.commitment().language_fingerprint)
 }
 
-pub(super) fn copied(par: &Par) -> Par {
+pub(crate) fn copied(par: &Par) -> Par {
     Par::decode(par.encode_to_vec().as_slice()).unwrap()
 }
 
@@ -210,7 +210,11 @@ fn mapping_core(order: &[usize], fields: Vec<FieldSource>) -> LanguageCoreV1 {
     core
 }
 
-pub(super) fn forwarding_core() -> LanguageCoreV1 {
+pub(crate) fn forwarding_core() -> LanguageCoreV1 {
+    forwarding_core_with_binder(false)
+}
+
+pub(crate) fn forwarding_core_with_binder(binder: bool) -> LanguageCoreV1 {
     let text = |value: &str| RhoValue::String(value.into());
     let mut value =
         pair_value("StoredForwarding", RhoValue::List(vec![text("Construct"), text("Reduce")]));
@@ -240,6 +244,36 @@ pub(super) fn forwarding_core() -> LanguageCoreV1 {
                         RhoValue::List(vec![text("lit"), text(label)]),
                         RhoValue::List(vec![text("lit"), text("(")]),
                         text("f"),
+                        RhoValue::List(vec![text("lit"), text(")")]),
+                    ]),
+                ),
+            ]
+            .into_iter()
+            .collect(),
+        ));
+    }
+    if binder {
+        terms.push(RhoValue::Map(
+            [
+                ("label".into(), text("Bind")),
+                ("category".into(), text("Expr")),
+                (
+                    "context".into(),
+                    RhoValue::List(vec![RhoValue::List(vec![
+                        text("binder"),
+                        text("x"),
+                        text("body"),
+                        RhoValue::List(vec![text("arrow"), text("Expr"), text("Expr")]),
+                    ])]),
+                ),
+                (
+                    "syntax".into(),
+                    RhoValue::List(vec![
+                        RhoValue::List(vec![text("lit"), text("bind")]),
+                        RhoValue::List(vec![text("lit"), text("(")]),
+                        text("x"),
+                        RhoValue::List(vec![text("lit"), text(":")]),
+                        text("body"),
                         RhoValue::List(vec![text("lit"), text(")")]),
                     ]),
                 ),

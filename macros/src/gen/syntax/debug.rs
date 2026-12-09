@@ -61,14 +61,28 @@ pub fn generate_debug(language: &LanguageDef) -> TokenStream {
 }
 
 fn generate_debug_collection_helpers(language: &LanguageDef) -> TokenStream {
-    let mut uses = Vec::<(Ident, CollectionType)>::new();
+    let mut uses = Vec::<(Ident, Ident, CollectionType)>::new();
     let mut native_pathmaps = Vec::<(Ident, Ident)>::new();
     for lang_type in &language.types {
         for variant in collect_category_variants(&lang_type.name, language) {
             match variant {
-                VariantKind::CollectionLiteral { element_cat, coll_type, .. }
-                | VariantKind::Collection { element_cat, coll_type, .. } => {
-                    record_debug_collection_use(&mut uses, element_cat, coll_type, language);
+                VariantKind::CollectionLiteral { element_cat, value_cat, coll_type, .. } => {
+                    record_debug_collection_use(
+                        &mut uses,
+                        element_cat,
+                        value_cat,
+                        coll_type,
+                        language,
+                    );
+                },
+                VariantKind::Collection { element_cat, coll_type, .. } => {
+                    record_debug_collection_use(
+                        &mut uses,
+                        element_cat.clone(),
+                        element_cat,
+                        coll_type,
+                        language,
+                    );
                 },
                 VariantKind::RecursiveNativeLiteral { carrier, .. } => {
                     let pair = (carrier.key_category().clone(), carrier.value_category().clone());
@@ -91,9 +105,9 @@ fn generate_debug_collection_helpers(language: &LanguageDef) -> TokenStream {
         }
     }
 
-    let helpers = uses
-        .iter()
-        .map(|(cat, coll_type)| generate_debug_collection_helper(cat, coll_type));
+    let helpers = uses.iter().map(|(cat, value_cat, coll_type)| {
+        generate_debug_collection_helper(cat, value_cat, coll_type)
+    });
     let native_helpers = native_pathmaps.iter().map(|(key, value)| {
         let helper = native_pathmap_debug_helper_ident(key, value);
         generate_debug_native_pathmap_helper(&helper, key, value)
@@ -110,16 +124,20 @@ fn native_pathmap_debug_helper_ident(key: &Ident, value: &Ident) -> Ident {
 }
 
 fn record_debug_field_collection_uses(
-    uses: &mut Vec<(Ident, CollectionType)>,
+    uses: &mut Vec<(Ident, Ident, CollectionType)>,
     fields: &[FieldInfo],
     language: &LanguageDef,
 ) {
     for field in fields {
         match field_carrier(field) {
             FieldCarrier::Collection { coll_type }
-            | FieldCarrier::OptionalCollection { coll_type } => {
-                record_debug_collection_use(uses, field.category.clone(), coll_type, language)
-            },
+            | FieldCarrier::OptionalCollection { coll_type } => record_debug_collection_use(
+                uses,
+                field.key_category().clone(),
+                field.category.clone(),
+                coll_type,
+                language,
+            ),
             FieldCarrier::Leaf
             | FieldCarrier::Child
             | FieldCarrier::OptionalChild
@@ -129,24 +147,36 @@ fn record_debug_field_collection_uses(
 }
 
 fn record_debug_collection_use(
-    uses: &mut Vec<(Ident, CollectionType)>,
+    uses: &mut Vec<(Ident, Ident, CollectionType)>,
     element_cat: Ident,
+    value_cat: Ident,
     coll_type: CollectionType,
     language: &LanguageDef,
 ) {
     if !names_a_category(&element_cat, language)
-        || uses
-            .iter()
-            .any(|(cat, kind)| *cat == element_cat && *kind == coll_type)
+        || !names_a_category(&value_cat, language)
+        || uses.iter().any(|(cat, value, kind)| {
+            *cat == element_cat && *value == value_cat && *kind == coll_type
+        })
     {
         return;
     }
-    uses.push((element_cat, coll_type));
+    uses.push((element_cat, value_cat, coll_type));
 }
 
-fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> TokenStream {
+fn generate_debug_collection_helper(
+    cat: &Ident,
+    value_cat: &Ident,
+    coll_type: &CollectionType,
+) -> TokenStream {
     let task = format_ident!("Debug{}", cat);
-    let suffix = cat.to_string().to_lowercase();
+    let suffix = if cat == value_cat {
+        cat.to_string().to_lowercase()
+    } else {
+        let key = cat.to_string().to_lowercase();
+        let value = value_cat.to_string().to_lowercase();
+        format!("PAIR_{}_{}_{}_{}", key.len(), key, value.len(), value)
+    };
 
     match coll_type {
         CollectionType::Vec => {
@@ -299,11 +329,12 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
         },
         CollectionType::HashMap => {
             let helper = format_ident!("debug_push_hashmap_{}", suffix);
+            let value_task = format_ident!("Debug{}", value_cat);
             quote! {
                 #[inline(never)]
                 fn #helper(
                     stack: &mut Vec<DebugTask>,
-                    collection: &mettail_runtime::HashMapLit<#cat, #cat>,
+                    collection: &mettail_runtime::HashMapLit<#cat, #value_cat>,
                     depth: usize,
                     alternate: bool,
                 ) {
@@ -319,7 +350,7 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
                             stack.push(DebugTask::Indent(depth + 1));
                             for (key, value) in items.into_iter().rev() {
                                 stack.push(DebugTask::WriteStr(",\n"));
-                                stack.push(DebugTask::#task {
+                                stack.push(DebugTask::#value_task {
                                     value: value as *const _,
                                     depth: depth + 2,
                                 });
@@ -337,7 +368,7 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
                     } else {
                         stack.push(DebugTask::WriteStr("})"));
                         for (index, (key, value)) in items.into_iter().enumerate().rev() {
-                            stack.push(DebugTask::#task {
+                            stack.push(DebugTask::#value_task {
                                 value: value as *const _,
                                 depth,
                             });
@@ -357,11 +388,12 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
         },
         CollectionType::PathMap => {
             let helper = format_ident!("debug_push_pathmap_{}", suffix);
+            let value_task = format_ident!("Debug{}", value_cat);
             quote! {
                 #[inline(never)]
                 fn #helper(
                     stack: &mut Vec<DebugTask>,
-                    collection: &mettail_runtime::PathMapLit<#cat, #cat>,
+                    collection: &mettail_runtime::PathMapLit<#cat, #value_cat>,
                     depth: usize,
                     alternate: bool,
                 ) {
@@ -431,7 +463,7 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
                                     stack.push(DebugTask::Indent(depth + 2));
                                     for (key, value) in items.into_iter().rev() {
                                         stack.push(DebugTask::WriteStr(",\n"));
-                                        stack.push(DebugTask::#task {
+                                        stack.push(DebugTask::#value_task {
                                             value: value as *const _,
                                             depth: depth + 3,
                                         });
@@ -453,7 +485,7 @@ fn generate_debug_collection_helper(cat: &Ident, coll_type: &CollectionType) -> 
                                 for (index, (key, value)) in
                                     items.into_iter().enumerate().rev()
                                 {
-                                    stack.push(DebugTask::#task {
+                                    stack.push(DebugTask::#value_task {
                                         value: value as *const _,
                                         depth,
                                     });
@@ -881,10 +913,11 @@ fn generate_debug_variant_arm(
         // `&Vec<Proc>` formats every element through `Proc::fmt`, re-entering this
         // driver by host recursion — the reason `ast_debug` was the second-worst
         // subject at 10,542 B/level in debug and 463 in release.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
             let label_str = label.to_string();
             let compact = debug_collection_stmts(
                 element_cat,
+                value_cat,
                 coll_type,
                 &quote! { val },
                 language,
@@ -892,6 +925,7 @@ fn generate_debug_variant_arm(
             );
             let alternate = debug_collection_stmts(
                 element_cat,
+                value_cat,
                 coll_type,
                 &quote! { val },
                 language,
@@ -1144,6 +1178,7 @@ fn debug_field_tasks(
         },
         FieldCarrier::OptionalCollection { coll_type } => {
             let compact = debug_collection_stmts(
+                field.key_category(),
                 &field.category,
                 &coll_type,
                 &quote! { __collection },
@@ -1151,6 +1186,7 @@ fn debug_field_tasks(
                 depth,
             );
             let alternate = debug_collection_stmts(
+                field.key_category(),
                 &field.category,
                 &coll_type,
                 &quote! { __collection },
@@ -1177,9 +1213,14 @@ fn debug_field_tasks(
                 }
             }
         },
-        FieldCarrier::Collection { coll_type } => {
-            debug_collection_stmts(&field.category, &coll_type, &quote! { #name }, language, depth)
-        },
+        FieldCarrier::Collection { coll_type } => debug_collection_stmts(
+            field.key_category(),
+            &field.category,
+            &coll_type,
+            &quote! { #name },
+            language,
+            depth,
+        ),
         FieldCarrier::Child if names_a_category(&field.category, language) => {
             let task = format_ident!("Debug{}", field.category);
             quote! {
@@ -1208,12 +1249,14 @@ fn generate_debug_collection_arm(
     let label_str = label.to_string();
     let compact = debug_collection_stmts(
         element_cat,
+        element_cat,
         coll_type,
         &quote! { coll },
         language,
         &quote! { depth },
     );
     let alternate = debug_collection_stmts(
+        element_cat,
         element_cat,
         coll_type,
         &quote! { coll },
@@ -1262,18 +1305,25 @@ fn generate_debug_collection_arm(
 /// alternate layouts are scheduled explicitly, including nested indentation.
 fn debug_collection_stmts(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     coll_expr: &TokenStream,
     language: &LanguageDef,
     depth: &TokenStream,
 ) -> TokenStream {
-    if !names_a_category(element_cat, language) {
+    if !names_a_category(element_cat, language) || !names_a_category(value_cat, language) {
         return quote! {
             stack.push(debug_opaque_task(#coll_expr, #depth));
         };
     }
 
-    let suffix = element_cat.to_string().to_lowercase();
+    let suffix = if element_cat == value_cat {
+        element_cat.to_string().to_lowercase()
+    } else {
+        let key = element_cat.to_string().to_lowercase();
+        let value = value_cat.to_string().to_lowercase();
+        format!("PAIR_{}_{}_{}_{}", key.len(), key, value.len(), value)
+    };
     let helper = match coll_type {
         CollectionType::Vec => format_ident!("debug_push_vec_{}", suffix),
         CollectionType::HashSet => format_ident!("debug_push_hashset_{}", suffix),

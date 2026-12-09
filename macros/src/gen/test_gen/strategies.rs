@@ -2601,6 +2601,7 @@ mod tests {
         // guarded_rho prop suite).
         let language = crate::gen::empty_language_for_tests();
         let opt_pred = FieldInfo {
+            map_key_category: None,
             category: quote::format_ident!("Guard"),
             is_collection: false,
             coll_type: None,
@@ -2621,6 +2622,7 @@ mod tests {
         );
 
         let mandatory_pred = FieldInfo {
+            map_key_category: None,
             category: quote::format_ident!("Guard"),
             is_collection: false,
             coll_type: None,

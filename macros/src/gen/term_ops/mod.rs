@@ -37,3 +37,7 @@ pub mod subst;
 #[cfg(test)]
 #[path = "../../../tests/support/indexed_scope_consumers.rs"]
 pub(crate) mod indexed_scope_consumers;
+
+#[cfg(test)]
+#[path = "../../../tests/support/declared_map_consumers.rs"]
+pub(crate) mod declared_map_consumers;

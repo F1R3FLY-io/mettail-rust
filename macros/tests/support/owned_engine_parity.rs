@@ -1736,29 +1736,83 @@ fn generated_tree(term: &fixture::Expr) -> Tree {
     out
 }
 
+// The owned provider publishes a constructor reading as a reduction source
+// (`DynamicValue::Source`) since e614f1d5, so this oracle reads the value
+// through its source view. Before this change it expected `DynamicValue::Term`.
 fn owned_tree(grammar: &core::GrammarCoreV1, value: &core::DynamicValue) -> Tree {
     let mut out = Vec::new();
-    let mut pending = vec![value];
-    while let Some(value) = pending.pop() {
-        if let core::DynamicValue::NativeVariable { category, variable } = value {
-            assert_eq!(*category, core::CategoryId(0));
-            out.push(TreeNode::Variable(mettail_runtime::OrdVar(mettail_runtime::Var::Free(
-                variable.clone(),
-            ))));
-            continue;
+    for event in value.view() {
+        match event.expect("an owned fixture reading has a complete source view") {
+            core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Term {
+                head: core::RuntimeSourceHead::Constructor(constructor),
+                fields,
+                ..
+            }) => {
+                let production = grammar
+                    .productions
+                    .iter()
+                    .find(|production| production.constructor == constructor)
+                    .expect("every realized constructor belongs to this captured fixture");
+                out.push(TreeNode::Constructor(production.label.clone(), fields));
+            },
+            core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::FreeVariable {
+                category,
+                variable,
+            }) => {
+                assert_eq!(category, core::CategoryId(0));
+                out.push(TreeNode::Variable(mettail_runtime::OrdVar(mettail_runtime::Var::Free(
+                    variable.clone(),
+                ))));
+            },
+            core::RuntimeSourceViewEvent::End => {},
+            other => panic!(
+                "fixture readings contain only constructors and actual native variables: {other:?}"
+            ),
         }
-        let core::DynamicValue::Term(term) = value else {
-            panic!("fixture readings contain only constructors and actual native variables")
-        };
-        let production = grammar
-            .productions
-            .iter()
-            .find(|production| production.constructor == term.constructor)
-            .expect("every realized constructor belongs to this captured fixture");
-        out.push(TreeNode::Constructor(production.label.clone(), term.fields.len()));
-        pending.extend(term.fields.iter().rev());
     }
     out
+}
+
+/// One event of a structural template reading, read through its source view.
+#[derive(Debug, PartialEq, Eq)]
+enum TemplateEvent {
+    Term {
+        category: core::CategoryId,
+        constructor: core::ConstructorId,
+        span: core::SourceSpan,
+        fields: usize,
+    },
+    Hole {
+        id: u32,
+        category: core::CategoryId,
+    },
+    End,
+}
+
+// The owned walker publishes a structural reading as a reduction source
+// (`DynamicValue::Source`) since e614f1d5, and the original parser publishes
+// `DynamicValue::Term`. This oracle compares both through their source views:
+// the category, constructor, span and width of each term, each template hole,
+// and each closing event. Before this change the test compared the two values
+// directly and walked `DynamicValue::Term` fields to count the holes.
+fn template_reading(value: &core::DynamicValue) -> Vec<TemplateEvent> {
+    value
+        .view()
+        .map(|event| match event.expect("a structural reading has a complete source view") {
+            core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Term {
+                category,
+                head: core::RuntimeSourceHead::Constructor(constructor),
+                span,
+                fields,
+                ..
+            }) => TemplateEvent::Term { category, constructor, span, fields },
+            core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Scalar(
+                core::DynamicValue::TemplateHole { id, category },
+            )) => TemplateEvent::Hole { id: *id, category: *category },
+            core::RuntimeSourceViewEvent::End => TemplateEvent::End,
+            other => panic!("unexpected template payload: {other:?}"),
+        })
+        .collect()
 }
 
 #[test]
@@ -2087,39 +2141,32 @@ fn owned_and_generated_engines_drive_the_same_walker_to_real_terms() {
                             .downcast_ref::<OwnedTerm>()
                             .expect("owned structural carrier");
                         assert_eq!(term.category, 0);
-                        let mut pending = vec![&term.syntax];
+                        let reading = template_reading(&term.syntax);
                         let mut count = 0;
-                        while let Some(value) = pending.pop() {
-                            match value {
-                                core::DynamicValue::TemplateHole { id, category } => {
-                                    assert_eq!((*id, *category), (0, core::CategoryId(0)));
-                                    count += 1;
-                                },
-                                core::DynamicValue::Term(value) => {
-                                    pending.extend(value.fields.iter())
-                                },
-                                _ => panic!("unexpected template payload"),
+                        for event in &reading {
+                            if let TemplateEvent::Hole { id, category } = event {
+                                assert_eq!((*id, *category), (0, core::CategoryId(0)));
+                                count += 1;
                             }
                         }
                         assert_eq!(count, 1);
-                        actual.push(term.syntax.clone());
+                        actual.push(reading);
                     }
                 }
                 assert!(!actual.is_empty(), "acceptance must realize structural values");
                 let expected = parser
                     .parse_template(&pieces, &holes, Some(core::CategoryId(0)))
-                    .expect("original category-hole parser");
+                    .expect("original category-hole parser")
+                    .iter()
+                    .map(|result| template_reading(&result.syntax))
+                    .collect::<Vec<_>>();
                 assert!(
-                    actual
-                        .iter()
-                        .all(|value| expected.iter().any(|result| &result.syntax == value)),
+                    actual.iter().all(|reading| expected.contains(reading)),
                     "owned category seed retains original hole construction and surrounding suffix"
                 );
                 if matches!(mode, RealizeRequestMode::BoundedEnumeration) {
                     assert!(
-                        expected
-                            .iter()
-                            .all(|result| actual.contains(&result.syntax)),
+                        expected.iter().all(|reading| actual.contains(reading)),
                         "bounded owned readings retain every original fixture result"
                     );
                 }
@@ -2231,8 +2278,26 @@ proptest::proptest! {
                 let owned = owned.unwrap().try_into_term::<OwnedTerm>().unwrap();
                 prop_assert_eq!(owned.category, 0);
                 prop_assert_eq!(&owned.syntax, &owned.value);
-                let core::DynamicValue::Term(term) = &owned.value else { panic!("declared constructor") };
-                prop_assert_eq!(&term.fields, &vec![core::DynamicValue::Text(text.clone())]);
+                // The owned value is a reduction source view since e614f1d5. Before this
+                // change the test required `DynamicValue::Term` with the fields `[Text(text)]`.
+                // The view closes the text leaf and then the term, so two `End` events follow
+                // the text.
+                let literal = grammar.productions.iter()
+                    .find(|production| production.label == "PLiteral")
+                    .expect("the fixture declares PLiteral").constructor;
+                let events = owned.value.view().collect::<Result<Vec<_>, _>>()
+                    .expect("the owned publication has a complete source view");
+                let [core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Term {
+                        head: core::RuntimeSourceHead::Constructor(constructor), fields: 1, ..
+                    }),
+                    core::RuntimeSourceViewEvent::Value(core::RuntimeSourceViewValue::Text(field)),
+                    core::RuntimeSourceViewEvent::End,
+                    core::RuntimeSourceViewEvent::End] = events.as_slice()
+                else {
+                    panic!("declared constructor with one text field: {events:?}")
+                };
+                prop_assert_eq!(*constructor, literal);
+                prop_assert_eq!(*field, text.as_str());
             }
         }
     }

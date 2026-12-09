@@ -211,13 +211,18 @@ struct FoldAliasSendArm {
 /// machinery it cannot reach.
 #[derive(Default)]
 struct SemanticTaskUsage {
-    unordered_element_categories: HashSet<String>,
+    unordered_element_categories: HashSet<(String, String)>,
     needs_opaque: bool,
     needs_keep_alive: bool,
 }
 
 impl SemanticTaskUsage {
-    fn record_collection(&mut self, element_cat: &Ident, coll_type: &CollectionType) {
+    fn record_collection(
+        &mut self,
+        element_cat: &Ident,
+        value_cat: &Ident,
+        coll_type: &CollectionType,
+    ) {
         if matches!(
             coll_type,
             CollectionType::HashSet
@@ -226,7 +231,7 @@ impl SemanticTaskUsage {
                 | CollectionType::PathMap
         ) {
             self.unordered_element_categories
-                .insert(element_cat.to_string());
+                .insert((element_cat.to_string(), value_cat.to_string()));
         }
     }
 
@@ -235,7 +240,7 @@ impl SemanticTaskUsage {
             FieldCarrier::Leaf => self.needs_opaque = true,
             FieldCarrier::Collection { coll_type }
             | FieldCarrier::OptionalCollection { coll_type } => {
-                self.record_collection(&field.category, &coll_type);
+                self.record_collection(field.key_category(), &field.category, &coll_type);
             },
             FieldCarrier::Child | FieldCarrier::OptionalChild | FieldCarrier::Scope { .. } => {},
         }
@@ -251,13 +256,23 @@ fn semantic_task_usage(language: &LanguageDef, needs_keep_alive: bool) -> Semant
     for lang_type in &language.types {
         for variant in collect_category_variants(&lang_type.name, language) {
             match variant {
-                VariantKind::CollectionLiteral { element_cat, coll_type, .. }
-                | VariantKind::Collection { element_cat, coll_type, .. } => {
-                    usage.record_collection(&element_cat, &coll_type);
+                VariantKind::CollectionLiteral { element_cat, value_cat, coll_type, .. } => {
+                    usage.record_collection(&element_cat, &value_cat, &coll_type);
+                },
+                VariantKind::Collection { element_cat, coll_type, .. } => {
+                    usage.record_collection(&element_cat, &element_cat, &coll_type);
                 },
                 VariantKind::RecursiveNativeLiteral { carrier, .. } => {
-                    usage.record_collection(carrier.key_category(), &CollectionType::PathMap);
-                    usage.record_collection(carrier.value_category(), &CollectionType::PathMap);
+                    usage.record_collection(
+                        carrier.key_category(),
+                        carrier.key_category(),
+                        &CollectionType::PathMap,
+                    );
+                    usage.record_collection(
+                        carrier.value_category(),
+                        carrier.value_category(),
+                        &CollectionType::PathMap,
+                    );
                     usage.needs_opaque = true;
                 },
                 VariantKind::Regular { fields, .. } => {
@@ -724,6 +739,22 @@ fn generate_semantic_task_enum(language: &LanguageDef, usage: &SemanticTaskUsage
 // Engine
 // =============================================================================
 
+fn collection_semantic_schedule_name(category: &Ident, value_category: &Ident) -> Ident {
+    if category == value_category {
+        format_ident!("semantic_hash_schedule_collection_{}", category.to_string().to_lowercase())
+    } else {
+        let key = category.to_string().to_lowercase();
+        let value = value_category.to_string().to_lowercase();
+        format_ident!(
+            "semantic_hash_schedule_collection_PAIR_{}_{}_{}_{}",
+            key.len(),
+            key,
+            value.len(),
+            value
+        )
+    }
+}
+
 fn recursive_native_semantic_schedule_name(category: &Ident, label: &Ident) -> Ident {
     format_ident!(
         "semantic_hash_schedule_native_{}_{}",
@@ -740,34 +771,33 @@ fn generate_semantic_engine(
     usage: &SemanticTaskUsage,
 ) -> TokenStream {
     let has_scratch_target = !usage.unordered_element_categories.is_empty();
-    let homogeneous_schedule_fns: Vec<TokenStream> = language
-        .types
+    let homogeneous_schedule_fns: Vec<TokenStream> = super::collection_walk::collection_category_pairs(language)
         .iter()
-        .filter(|t| {
-            usage
-                .unordered_element_categories
-                .contains(&t.name.to_string())
-        })
-        .map(|t| {
-            let category = &t.name;
+        .filter(|(category, value_category)| usage.unordered_element_categories.contains(&(category.to_string(), value_category.to_string())))
+        .map(|(category, value_category)| {
             let task_variant = format_ident!("SemHash{}", category);
-            let schedule_fn = format_ident!(
-                "semantic_hash_schedule_collection_{}",
-                category.to_string().to_lowercase(),
-            );
+            let value_variant = format_ident!("SemHash{}", value_category);
+            let schedule_fn = collection_semantic_schedule_name(category, value_category);
             quote! {
                 #[inline]
                 fn #schedule_fn(
                     stack: &mut Vec<SemanticHashTask>,
-                    _role: mettail_runtime::CollectionSemanticHashRole,
+                    role: mettail_runtime::CollectionSemanticHashRole,
                     value: *const (),
                     target: SemanticHashTarget,
                 ) {
-                    stack.push(SemanticHashTask::#task_variant {
-                        value: value.cast::<#category>(),
-                        target,
-                        cacheable: false,
-                    });
+                    match role {
+                        mettail_runtime::CollectionSemanticHashRole::Primary => {
+                            stack.push(SemanticHashTask::#task_variant {
+                                value: value.cast::<#category>(), target, cacheable: false,
+                            });
+                        },
+                        mettail_runtime::CollectionSemanticHashRole::Secondary => {
+                            stack.push(SemanticHashTask::#value_variant {
+                                value: value.cast::<#value_category>(), target, cacheable: false,
+                            });
+                        },
+                    }
                 }
             }
         })
@@ -1140,13 +1170,11 @@ fn generate_semantic_engine(
 fn semantic_hash_collection(
     coll_expr: &TokenStream,
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
 ) -> TokenStream {
     let task_variant = format_ident!("SemHash{}", element_cat);
-    let schedule_fn = format_ident!(
-        "semantic_hash_schedule_collection_{}",
-        element_cat.to_string().to_lowercase(),
-    );
+    let schedule_fn = collection_semantic_schedule_name(element_cat, value_cat);
     match coll_type {
         CollectionType::Vec => {
             quote! {
@@ -1361,8 +1389,12 @@ fn semantic_hash_field_tasks(field: &FieldInfo, name: &Ident) -> TokenStream {
             }
         },
         FieldCarrier::OptionalCollection { coll_type } => {
-            let collection =
-                semantic_hash_collection(&quote! { __collection }, &field.category, &coll_type);
+            let collection = semantic_hash_collection(
+                &quote! { __collection },
+                field.key_category(),
+                &field.category,
+                &coll_type,
+            );
             quote! {
                 match #name.as_ref() {
                     None => stack.push(SemanticHashTask::AbsorbU8 {
@@ -1379,9 +1411,12 @@ fn semantic_hash_field_tasks(field: &FieldInfo, name: &Ident) -> TokenStream {
                 }
             }
         },
-        FieldCarrier::Collection { coll_type } => {
-            semantic_hash_collection(&quote! { #name }, &field.category, &coll_type)
-        },
+        FieldCarrier::Collection { coll_type } => semantic_hash_collection(
+            &quote! { #name },
+            field.key_category(),
+            &field.category,
+            &coll_type,
+        ),
         FieldCarrier::Child => {
             let task_variant = format_ident!("SemHash{}", field.category);
             quote! {
@@ -1738,8 +1773,8 @@ fn generate_semantic_variant_arm(
         //
         // ⚠ Gated by `languages/tests/semantic_fingerprint_binder_in_collection_literal.rs`,
         // whose alpha-twin rows go RED the moment this arm rejoins `Literal`'s.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type } => {
-            let body = semantic_hash_collection(&quote! { v }, element_cat, coll_type);
+        VariantKind::CollectionLiteral { label, element_cat, value_cat, coll_type } => {
+            let body = semantic_hash_collection(&quote! { v }, element_cat, value_cat, coll_type);
             quote! {
                 #category::#label(v) => {
                     state.write_u8(#variant_idx);
@@ -2105,7 +2140,7 @@ fn generate_semantic_variant_arm(
             // `exact_key` non-deterministic for terms like Ambient's
             // `{ new(x, P) | Q }` (a `PNew` binder inside a `PPar` bag).
             let coll_expr = quote! { coll };
-            let body = semantic_hash_collection(&coll_expr, element_cat, coll_type);
+            let body = semantic_hash_collection(&coll_expr, element_cat, element_cat, coll_type);
             quote! {
                 #category::#label(coll) => {
                     state.write_u8(#variant_idx);
@@ -2390,6 +2425,7 @@ mod task14_tests {
         let cat = format_ident!("Int");
         let label = format_ident!("PCheck");
         let fields = vec![FieldInfo {
+            map_key_category: None,
             category: format_ident!("Guard"),
             is_collection: false,
             coll_type: None,
@@ -2492,6 +2528,7 @@ mod task_usage_tests {
     fn leaf_and_fold_usage_enable_their_exact_task_shapes() {
         let mut usage = SemanticTaskUsage::default();
         usage.record_field(&FieldInfo {
+            map_key_category: None,
             category: format_ident!("Guard"),
             is_collection: false,
             coll_type: None,

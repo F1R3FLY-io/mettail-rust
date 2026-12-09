@@ -651,6 +651,7 @@ fn generate_assemble_variant_decl(
 #[cfg(test)]
 fn optional_collection_field_type(field: &FieldInfo) -> TokenStream {
     let cat = &field.category;
+    let key_cat = field.key_category();
     match field.coll_type.as_ref().unwrap_or(&CollectionType::Vec) {
         CollectionType::Vec => quote! { Option<Vec<#cat>> },
         CollectionType::HashBag => quote! { Option<mettail_runtime::HashBag<#cat>> },
@@ -659,7 +660,7 @@ fn optional_collection_field_type(field: &FieldInfo) -> TokenStream {
             // HashMap inside Optional uses HashMapLit<K,V>; treat the inner
             // element category as the value category. Map-typed slots aren't
             // exercised yet in the test grammar; emit a best-effort type.
-            quote! { Option<mettail_runtime::HashMapLit<#cat, #cat>> }
+            quote! { Option<mettail_runtime::HashMapLit<#key_cat, #cat>> }
         },
     }
 }
@@ -2190,6 +2191,7 @@ fn emit_collection_field_alloc(
     let start_name = format_ident!("f{}_start", i);
     let count_name = format_ident!("f{}_count", i);
     let visit_task = format_ident!("Visit{}", field.category);
+    let key_visit_task = format_ident!("Visit{}", field.key_category());
 
     match field.coll_type.as_ref().unwrap_or(&CollectionType::Vec) {
         CollectionType::HashBag => {
@@ -2222,9 +2224,7 @@ fn emit_collection_field_alloc(
             // pairs end-to-end, we materialize a Vec slot per BOTH key
             // AND value (one Visit per entry, flattened K then V), then
             // reconstruct via the AssembleReg arm reading 2 results per
-            // entry. Since K and V share the SAME category (per the
-            // K==V invariant `classify_binder` enforces), one
-            // visit_task variant suffices.
+            // entry.
             alloc_stmts.push(quote! {
                 let #start_name = results.len();
                 for _ in 0..#name.len() {
@@ -2237,7 +2237,7 @@ fn emit_collection_field_alloc(
                 for (entry_idx, (k, v)) in #name.iter().enumerate() {
                     let k_slot = #start_name + entry_idx * 2;
                     let v_slot = #start_name + entry_idx * 2 + 1;
-                    stack.push(NormTask::#visit_task {
+                    stack.push(NormTask::#key_visit_task {
                         src: k as *const _,
                         slot: k_slot,
                     });
@@ -3943,6 +3943,9 @@ fn emit_reg_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -
         &field.category,
     );
 
+    let key_take = crate::gen::runtime::dovetail_report::reconstruct::rebuild_value_take_method(
+        field.key_category(),
+    );
     if field.is_optional {
         if field.is_collection {
             // Phase 4 #3 (2026-05-12): Optional-Collection — the cloned
@@ -4005,7 +4008,7 @@ fn emit_reg_field_extract(i: usize, field: &FieldInfo, language: &LanguageDef) -
                         let v_slot = #start_name + entry_idx * 2 + 1;
                         let k = results[k_slot].take()
                             .expect("normalize: missing hashmap key")
-                            .#take()
+                            .#key_take()
                             .expect("normalize: wrong category in hashmap k slot");
                         let v = results[v_slot].take()
                             .expect("normalize: missing hashmap value")
@@ -5241,6 +5244,7 @@ mod tests {
 
     fn pred_field(optional: bool) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("Guard"),
             is_collection: false,
             coll_type: None,
@@ -5253,6 +5257,7 @@ mod tests {
 
     fn scalar_field(cat: &str) -> FieldInfo {
         FieldInfo {
+            map_key_category: None,
             category: format_ident!("{}", cat),
             is_collection: false,
             coll_type: None,

@@ -129,6 +129,11 @@ pub(crate) fn expand_language(input: proc_macro2::TokenStream) -> proc_macro2::T
         // type was written, and that this boundary reached past for months.
         return e.to_compile_error();
     }
+    if let Err(error) =
+        gen::runtime::wpda_codegen::synthetic::validate_declared_map_factors(&language_def)
+    {
+        return error.to_compile_error();
+    }
 
     // ★ #131 / #141-R2 — the `Ident`-capture ROUTING GATE, HOISTED to the macro
     // boundary from inside `generate_wpda_engine_module`.
@@ -736,5 +741,46 @@ mod expansion_boundary {
             rendered.contains("compile_error"),
             "a parse failure must still be a returned diagnostic: {rendered}",
         );
+    }
+
+    #[test]
+    fn declared_map_factors_refuse_before_generation() {
+        for (index, declaration) in [
+            "Map",
+            "![UserPayload] as Map",
+            "![mettail_runtime::HashMapLit<Key>] as Map",
+            "![HashMap<>] as Map",
+            "![HashMap<Key>] as Map",
+            "![mettail_runtime::HashMapLit<Key, &Value>] as Map",
+            "![mettail_runtime::HashMapLit<&Key, Value>] as Map",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let name = format!("MapFactorRefusal{index}");
+            let source =
+                format!("name: {name}, types {{ Key; Value; {declaration}; }}, terms {{ }}")
+                    .parse()
+                    .unwrap();
+            let rendered = expand_language(source).to_string();
+            assert!(rendered.contains("compile_error"), "{rendered}");
+            assert!(rendered.contains("declared key and value"), "{rendered}");
+            assert!(!rendered.contains("include"), "{rendered}");
+            assert!(!crate::logic::writer::lang_generated_dir(&name).exists());
+        }
+        for declaration in [
+            "![HashMap] as Map",
+            "![HashMap<Key, Value>] as Map",
+            "![mettail_runtime::HashMapLit<Key, Value>] as Map",
+        ] {
+            let source = format!(
+                "name: MapFactorControl, types {{ Proc; Key; Value; {declaration}; }}, terms {{ }}"
+            );
+            let language: LanguageDef = syn::parse_str(&source).unwrap();
+            assert!(gen::runtime::wpda_codegen::synthetic::validate_declared_map_factors(
+                &language
+            )
+            .is_ok());
+        }
     }
 }

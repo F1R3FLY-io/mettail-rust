@@ -374,6 +374,10 @@ fn lower_carrier(name: &str) -> core::Carrier {
         ("HashBag<", core::CollectionKind::Bag, 1),
         ("HashSet<", core::CollectionKind::Set, 1),
         ("HashMap<", core::CollectionKind::Map, 2),
+        // `parse_types` rewrites a declared Map's `HashMap<K, V>` to the
+        // `mettail_runtime::HashMapLit<K, V>` wrapper before this bridge runs.
+        // The wrapper is the same Map carrier, so Core keeps both K and V.
+        ("HashMapLit<", core::CollectionKind::Map, 2),
         ("PathMap<", core::CollectionKind::PathMap, 2),
     ] {
         if let Some(arguments) = normalized

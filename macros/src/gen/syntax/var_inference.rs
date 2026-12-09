@@ -6,7 +6,7 @@ use quote::{format_ident, quote};
 use std::collections::BTreeSet;
 
 use crate::gen::capture::{field_layout, FieldSlotSource};
-use crate::gen::term_ops::collection_walk::{for_each_subterm, WalkOrder};
+use crate::gen::term_ops::collection_walk::{for_each_subterm, SubtermPosition, WalkOrder};
 use crate::gen::term_ops::subst::collect_category_variants;
 use crate::gen::{category_has_var_variant, generate_var_label, is_var_rule};
 use mettail_ast::{
@@ -452,6 +452,7 @@ enum InferFieldKind {
     /// boundary in reverse-for-LIFO mode, including PathMap's keys and the
     /// value positions present only in homogeneous map mode.
     Collection(CollectionType),
+    Map(syn::Ident),
     Binder,      // Scope with single binder
     MultiBinder, // Scope with multiple binders
 }
@@ -495,7 +496,7 @@ fn collect_inference_fields(
                         TypeExpr::Collection { coll_type, .. } => {
                             InferFieldKind::Collection(coll_type.clone())
                         },
-                        TypeExpr::Map { .. } => InferFieldKind::Collection(CollectionType::HashMap),
+                        TypeExpr::Map { key, .. } => InferFieldKind::Map(extract_base_cat(key)?),
                         _ => InferFieldKind::Simple,
                     };
                     let name = syn::Ident::new(&format!("f{}", i), proc_macro2::Span::call_site());
@@ -594,16 +595,28 @@ fn inference_field_push(
         InferFieldKind::Binder | InferFieldKind::MultiBinder => quote! {
             stack.push(InferenceTask::#task(&**__v.unsafe_body() as *const _));
         },
-        InferFieldKind::Collection(coll_type) => for_each_subterm(
-            coll_type,
-            &quote! { __v },
-            WalkOrder::ReverseForLifo,
-            &|element, _| {
-                quote! {
-                    stack.push(InferenceTask::#task(#element as *const _));
-                }
-            },
-        ),
+        InferFieldKind::Collection(_) | InferFieldKind::Map(_) => {
+            let (coll_type, key_cat) = match kind {
+                InferFieldKind::Collection(coll_type) => (coll_type, field_cat),
+                InferFieldKind::Map(key_cat) => (&CollectionType::HashMap, key_cat),
+                _ => unreachable!(),
+            };
+            for_each_subterm(
+                coll_type,
+                &quote! { __v },
+                WalkOrder::ReverseForLifo,
+                &|element, _, position| {
+                    let category = match position {
+                        SubtermPosition::Key => key_cat,
+                        SubtermPosition::Value | SubtermPosition::Element => field_cat,
+                    };
+                    let task = format_ident!("Infer{}", category);
+                    quote! {
+                        stack.push(InferenceTask::#task(#element as *const _));
+                    }
+                },
+            )
+        },
     };
     match wrap {
         InferFieldWrap::Direct => quote! {{

@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, RwLock};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, RwLock};
 use std::thread::ThreadId;
 
 static NEXT_REGISTRY_ID: AtomicU64 = AtomicU64::new(1);
@@ -986,6 +986,9 @@ pub struct InstalledLanguage {
     effect_rights: LanguageRights,
     capability_bindings: RuntimeCapabilityBindings,
     symbolic_template_cache: SymbolicTemplateCache,
+    /// One artifact that a consumer crate derives from this installed language and retains
+    /// with it. The installed language is immutable, so the artifact is a function of it.
+    derived_artifact: OnceLock<Arc<dyn std::any::Any + Send + Sync>>,
 }
 
 #[derive(PartialEq)]
@@ -1068,6 +1071,31 @@ impl VerifiedProjectedImageV1 {
 impl InstalledLanguage {
     pub fn core(&self) -> &GrammarCoreV1 {
         &self.language.grammar
+    }
+
+    /// Returns the artifact of type `T` that a consumer crate retained with this installed
+    /// language. The result is `None` when no artifact of that type is retained.
+    pub fn derived_artifact<T: std::any::Any + Send + Sync>(&self) -> Option<Arc<T>> {
+        self.derived_artifact
+            .get()
+            .and_then(|retained| Arc::clone(retained).downcast::<T>().ok())
+    }
+
+    /// Retains one artifact that a consumer crate derived from this installed language.
+    ///
+    /// The installed language is immutable. The artifact is therefore a function of it, and
+    /// two derivations give equal artifacts. The first retained artifact stays for the life
+    /// of the installed language. The result is the retained artifact when it has type `T`.
+    /// When the installed language retains an artifact of another type, the result is the
+    /// given artifact, and the installed language does not retain it.
+    pub fn retain_derived_artifact<T: std::any::Any + Send + Sync>(
+        &self,
+        artifact: Arc<T>,
+    ) -> Arc<T> {
+        let retained = self
+            .derived_artifact
+            .get_or_init(|| -> Arc<dyn std::any::Any + Send + Sync> { artifact.clone() });
+        Arc::clone(retained).downcast::<T>().unwrap_or(artifact)
     }
 
     pub fn language_core(&self) -> &LanguageCoreV1 {
@@ -2338,6 +2366,7 @@ impl InstalledLanguageTable {
                     effect_rights,
                     capability_bindings,
                     symbolic_template_cache: SymbolicTemplateCache::default(),
+                    derived_artifact: OnceLock::new(),
                 },
             ));
         }
@@ -2413,6 +2442,7 @@ impl InstalledLanguageTable {
                 effect_rights,
                 capability_bindings,
                 symbolic_template_cache: SymbolicTemplateCache::default(),
+                derived_artifact: OnceLock::new(),
             },
         )
     }

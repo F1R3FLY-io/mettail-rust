@@ -91,7 +91,7 @@
 //!    `generate_depth_arm` split encoded.
 
 use crate::gen::term_ops::collection_walk::{
-    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, WalkOrder,
+    for_each_subterm, plan_for, CollectionPlan, OrderSensitivity, SubtermPosition, WalkOrder,
 };
 use mettail_ast::language::LanguageDef;
 use mettail_ast::types::CollectionType;
@@ -325,12 +325,17 @@ fn generate_depth_arm(
         // arm once shared the scalar-literal arm and answered 0 unconditionally, so
         // `depth([1, [2, 3]])` was 0 — a term visibly two levels deep measured as a
         // leaf.
-        VariantKind::CollectionLiteral { label, element_cat, coll_type }
+        VariantKind::CollectionLiteral { label, element_cat, coll_type, .. }
         | VariantKind::Collection { label, element_cat, coll_type } => {
+            let value_cat = match variant {
+                VariantKind::CollectionLiteral { value_cat, .. } => value_cat,
+                _ => element_cat,
+            };
             let own = record_own_contribution(1);
             // The container IS the node, so its elements sit at `dist + 1`.
             let pushes = collection_element_pushes(
                 element_cat,
+                value_cat,
                 coll_type,
                 &quote! { coll },
                 &quote! { dist.saturating_add(1) },
@@ -386,6 +391,7 @@ fn generate_depth_arm(
 /// traversals with no residue at the collection boundary, and for the same reason.
 fn collection_element_pushes(
     element_cat: &Ident,
+    value_cat: &Ident,
     coll_type: &CollectionType,
     coll_expr: &TokenStream,
     child_dist: &TokenStream,
@@ -393,8 +399,12 @@ fn collection_element_pushes(
 ) -> TokenStream {
     match plan_for(element_cat, coll_type, OrderSensitivity::OrderAgnostic, language) {
         CollectionPlan::PerElement { element_cat, coll_type } => {
-            let task_variant = format_ident!("Depth{}", element_cat);
-            for_each_subterm(&coll_type, coll_expr, WalkOrder::Forward, &|elem, _| {
+            for_each_subterm(&coll_type, coll_expr, WalkOrder::Forward, &|elem, _, position| {
+                let category = match position {
+                    SubtermPosition::Key => &element_cat,
+                    SubtermPosition::Value | SubtermPosition::Element => value_cat,
+                };
+                let task_variant = format_ident!("Depth{}", category);
                 quote! {
                     stack.push(DepthTask::#task_variant(#elem as *const _, #child_dist));
                 }
@@ -439,6 +449,7 @@ fn field_depth_pushes(
             // contributes its elements' depths.
             let coll_type = field.coll_type.clone().unwrap_or(CollectionType::HashBag);
             let inner = collection_element_pushes(
+                field.key_category(),
                 &field.category,
                 &coll_type,
                 &quote! { __c },
@@ -466,6 +477,7 @@ fn field_depth_pushes(
         // the collection-CATEGORY case is the one way to get this conversion wrong.
         let coll_type = field.coll_type.clone().unwrap_or(CollectionType::HashBag);
         return collection_element_pushes(
+            field.key_category(),
             &field.category,
             &coll_type,
             &quote! { #name },
@@ -563,6 +575,7 @@ mod tests {
         let proc = format_ident!("Proc");
         let generated = collection_element_pushes(
             &proc,
+            &proc,
             &CollectionType::HashMap,
             &quote! { coll },
             &quote! { d },
@@ -584,6 +597,7 @@ mod tests {
         let language = crate::gen::collection_literal_language_for_tests();
         let proc = format_ident!("Proc");
         let generated = collection_element_pushes(
+            &proc,
             &proc,
             &CollectionType::HashBag,
             &quote! { coll },
@@ -615,6 +629,7 @@ mod tests {
         ] {
             let generated = collection_element_pushes(
                 &proc,
+                &proc,
                 &coll_type,
                 &quote! { coll },
                 &quote! { d },
@@ -636,6 +651,7 @@ mod tests {
         let language = crate::gen::collection_literal_language_for_tests();
         let leaf = FieldInfo {
             category: format_ident!("Proc"),
+            map_key_category: None,
             is_collection: false,
             coll_type: None,
             is_predicate: false,

@@ -661,6 +661,40 @@ where
                 .payload()
                 .spelling,
         )?;
+        let value_category = if collection.kind == CollectionKind::Map {
+            admit(
+                &mut self.policy,
+                AuthoredSynthesisEvent::CollectionLookup {
+                    source: self.source,
+                    rules: self.original_rules,
+                },
+            )?;
+            let binding = self
+                .source
+                .authored_bindings
+                .as_ref()
+                .and_then(|bindings| bindings.categories.get(*index))
+                .ok_or(AuthoredSynthesisError::MissingCategoryBinding(*index))?;
+            let carrier = self
+                .source
+                .categories
+                .iter()
+                .find(|entry| entry.id == *binding)
+                .ok_or(AuthoredSynthesisError::MissingCategoryBinding(*index))?;
+            let mettail_grammar_core::Carrier::Collection(carrier) = &carrier.carrier else {
+                return Err(AuthoredSynthesisError::AbsentNativeObservation(*index));
+            };
+            if carrier.kind != CollectionKind::Map || carrier.key != element_category {
+                return Err(AuthoredSynthesisError::AbsentNativeObservation(*index));
+            }
+            let value = carrier
+                .value
+                .as_deref()
+                .ok_or(AuthoredSynthesisError::AbsentNativeObservation(*index))?;
+            Some(copy(&mut self.policy, value)?)
+        } else {
+            None
+        };
         let label = copy(
             &mut self.policy,
             collection_declaration::declared_collection_literal_label(collection.kind),
@@ -669,6 +703,7 @@ where
             kind: collection.kind,
             label,
             element_category,
+            value_category,
             open,
             close,
             separator,

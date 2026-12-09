@@ -503,8 +503,15 @@ mod owned_prefix_reuse {
         ));
     }
 
+    // Changed because `d233f818` makes a cross-category unary prefix keep its declared
+    // binding power (`try_explicit_prefix_bp` in
+    // `prattail/src/wpda_rule_analysis/authored_prefix.rs`). The generated parser uses the
+    // declared power as the operand floor, and `owned_cross_category_prefix.rs` requires
+    // `operand_bp == compute_prefix_bp(..)`. Rank compression gave another floor. A declared
+    // power above `u8::MAX` is a typed refusal again, as this test asserted before `e1dc5bfc`.
+    // The name was: owned_prefix_large_declared_power_uses_ranked_operand_floor
     #[test]
-    fn owned_prefix_large_declared_power_uses_ranked_operand_floor() {
+    fn owned_prefix_cross_category_power_above_u8_is_a_typed_refusal() {
         let mut language = lang_with_int_literal();
         language.types.push(LangType {
             name: id("Expr"),
@@ -537,23 +544,17 @@ mod owned_prefix_reuse {
                 .expect("fixture declares Expr"),
         )
         .expect("Expr category fits u16");
-        let actual = derive_authored_prefix_buckets(
-            &core,
-            &occurrences,
-            &synthesis,
-            category,
-            false,
-            |_, _, _, _| Ok::<_, Infallible>(()),
-        )
-        .expect("source power 256 is rank-compressed into a representable Pratt level");
-        let mut found = false;
-        for descriptor in actual.0.values().flat_map(|bucket| &bucket.descs) {
-            if let D::CrossCatPrefixUnary { operand_bp, .. } = descriptor {
-                assert_eq!(*operand_bp, 1, "one declared level has rank one");
-                found = true;
-            }
-        }
-        assert!(found, "the authored unary prefix must retain its operand floor");
+        assert!(matches!(
+            derive_authored_prefix_buckets(
+                &core,
+                &occurrences,
+                &synthesis,
+                category,
+                false,
+                |_, _, _, _| Ok::<_, Infallible>(())
+            ),
+            Err(AuthoredPrefixError::PrefixBindingPowerOverflow(256))
+        ));
     }
 
     #[test]

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reviewed, reviewedSource } from "./verify-fresh-descriptor-boundary.mjs";
 import { beforeWorklistConstruction } from "./verify-worklist-construction-correspondence.mjs";
 
 // Exact source-boundary evidence, not a Rust equivalence prover. Each entry
@@ -39,12 +39,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const path = "rholang-runtime/src/rholang_ast.rs";
   const before = execFileSync("git", ["-c", "core.fsmonitor=false", "show", `${baseline}:${path}`],
     { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-  const current = readFileSync(`${root}${path}`, "utf8");
+  const current = reviewedSource(path);
   assert.equal(beforeInitialTarget(current), before, "all other lowerer code remains unchanged");
   assert.throws(() => beforeInitialTarget(current.replace(
     "ValueTarget::append(&mut Target, left, right)",
     "ValueTarget::append(&mut Target, right, left)")), "operand reversal rejected");
   assert.throws(() => assert.equal(beforeInitialTarget(current.replace(
     "fn enter_proc(", "fn corrupted_enter_proc(")), before), "producer mutation rejected");
-  console.log(`Initial target delegation correspondence passed against ${baseline}; both mutations rejected.`);
+  console.log(`Initial target delegation correspondence passed at reviewed commit ${reviewed} against ${baseline}; both mutations rejected.`);
 }
